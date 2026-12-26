@@ -1,5 +1,5 @@
 import type { FieldValues } from '@anki-hebrew/anki/note-type.ts';
-import { formsHtml } from './forms.ts';
+import { type FormsByLabel, formsHtml } from './forms.ts';
 
 // The forms are pointed, as the human copies them from a dictionary, and any may be blank.
 export type AdjectiveInputs = {
@@ -17,18 +17,18 @@ export function composeAdjectiveFields(word: string, adjective: AdjectiveInputs)
   return {
     answer: word,
     forms: formsHtml([
-      ['f', adjective.feminine],
-      ['m.pl', adjective.masculinePlural],
-      ['f.pl', adjective.femininePlural],
+      ['feminine', adjective.feminine],
+      ['masculine plural', adjective.masculinePlural],
+      ['feminine plural', adjective.femininePlural],
     ]),
   };
 }
 
 /** An adjective's inputs from the `Forms` that `composeAdjectiveFields` wrote. */
-export function adjectiveInputsFrom(forms: ReadonlyMap<string, string>): AdjectiveInputs {
+export function adjectiveInputsFrom(forms: FormsByLabel): AdjectiveInputs {
   return {
-    feminine: forms.get('f') ?? '',
-    masculinePlural: forms.get('m.pl') ?? '',
-    femininePlural: forms.get('f.pl') ?? '',
+    feminine: forms.get('feminine') ?? '',
+    masculinePlural: forms.get('masculine plural') ?? '',
+    femininePlural: forms.get('feminine plural') ?? '',
   };
 }

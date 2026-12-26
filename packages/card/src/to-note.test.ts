@@ -18,11 +18,11 @@ describe('noteFields', () => {
     test('sends the edit over what composition gives it, with each new line as a <br>', () => {
       expect(
         noteFields({
-          composed: { forms: 'pl: דָּגִים' },
-          edits: { forms: 'f: דָּגָה\nm.pl: דָּגִים' },
+          composed: { forms: 'plural: דָּגִים' },
+          edits: { forms: 'feminine: דָּגָה\nmasculine plural: דָּגִים' },
           shownFields: ['forms'],
         }),
-      ).toEqual({ ...blankFields, Forms: 'f: דָּגָה<br>m.pl: דָּגִים' });
+      ).toEqual({ ...blankFields, Forms: 'feminine: דָּגָה<br>masculine plural: דָּגִים' });
     });
   });
 
@@ -30,11 +30,11 @@ describe('noteFields', () => {
     test('ignores the edit', () => {
       expect(
         noteFields({
-          composed: { forms: 'pl: דָּגִים' },
-          edits: { forms: 'f: דָּגָה', binyan: "pi'el" },
+          composed: { forms: 'plural: דָּגִים' },
+          edits: { forms: 'feminine: דָּגָה', binyan: "pi'el" },
           shownFields: ['notes'],
         }),
-      ).toEqual({ ...blankFields, Forms: 'pl: דָּגִים' });
+      ).toEqual({ ...blankFields, Forms: 'plural: דָּגִים' });
     });
   });
 

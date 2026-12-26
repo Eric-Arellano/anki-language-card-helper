@@ -1,7 +1,7 @@
 // A note's fields as the editor holds them: composition run backwards, with each reader beside the
-// writer it undoes. Every value loads as the note holds it, right or wrong. Nothing here recognizes
-// an old format, and what no input can hold, like a `Forms` line with a label none has, is left
-// for the review before a save to show.
+// writer it undoes. Every value loads as the note holds it, right or wrong. The one old
+// format recognized is the abbreviated labels in `Forms`. What no input can hold, like a `Forms`
+// line with a label none has, is left for the review before a save to show.
 
 import { ankiFieldHtmlToText, ankiFieldHtmlToTextarea } from '@anki-hebrew/anki/html.ts';
 import { soundsInAnkiField, splitImages } from '@anki-hebrew/anki/media.ts';

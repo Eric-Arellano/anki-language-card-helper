@@ -1,6 +1,6 @@
 import type { FieldValues } from '@anki-hebrew/anki/note-type.ts';
 import type { Gender } from '@anki-hebrew/hebrew/gender.ts';
-import { type FormLine, formsHtml } from './forms.ts';
+import { type FormLine, type FormsByLabel, formsHtml } from './forms.ts';
 import { isPluralTov, pointedProductionTov, productionTov } from './tov.ts';
 
 // The forms are pointed, as the human copies them from a dictionary, and any may be blank. A noun
@@ -67,28 +67,28 @@ export function nounDraftFrom({
   tov,
 }: {
   gender: Gender | undefined;
-  forms: ReadonlyMap<string, string>;
+  forms: FormsByLabel;
   tov: string | undefined;
 }): NounDraft {
   return {
     gender,
     pluralOnly: tov !== undefined && isPluralTov(tov),
-    plural: forms.get('pl') ?? forms.get('m.pl') ?? '',
-    feminine: forms.get('f') ?? '',
-    femininePlural: forms.get('f.pl') ?? '',
+    plural: forms.get('plural') ?? forms.get('masculine plural') ?? '',
+    feminine: forms.get('feminine') ?? '',
+    femininePlural: forms.get('feminine plural') ?? '',
   };
 }
 
-// `pl: דָּגִים` alone, or `f: כַּלְבָּה<br>m.pl: כְּלָבִים<br>f.pl: כְּלָבוֹת` once a masculine noun has a
-// feminine counterpart.
+// The plural alone, as דג has, or all three forms once a masculine noun has a feminine counterpart,
+// as כלב has כלבה.
 function formLines(noun: NounInputs): FormLine[] {
   if (noun.pluralOnly) return [];
   if (noun.gender !== 'm' || (noun.feminine.trim() === '' && noun.femininePlural.trim() === '')) {
-    return [['pl', noun.plural]];
+    return [['plural', noun.plural]];
   }
   return [
-    ['f', noun.feminine],
-    ['m.pl', noun.plural],
-    ['f.pl', noun.femininePlural],
+    ['feminine', noun.feminine],
+    ['masculine plural', noun.plural],
+    ['feminine plural', noun.femininePlural],
   ];
 }

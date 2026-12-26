@@ -1,6 +1,7 @@
 <script lang="ts">
 import {
   FIELD_NAMES,
+  FIELDS,
   type FieldKey,
   type PartOfSpeech,
   shownFieldGroups,
@@ -31,7 +32,7 @@ import {
   wordLabel,
 } from '@anki-hebrew/card/inputs.ts';
 import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
-import { wordUsage } from '@anki-hebrew/card/parts-of-speech/forms.ts';
+import { formsOver, wordUsage } from '@anki-hebrew/card/parts-of-speech/forms.ts';
 import { attachmentsToStore, noteFields } from '@anki-hebrew/card/to-note.ts';
 import { VARIANT_PROMPTS, variantFields, variantsUsed } from '@anki-hebrew/card/variants.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
@@ -239,6 +240,7 @@ function ankiFields(storedAs: ReadonlyMap<string, string>) {
   return noteFields({
     composed: {
       ...composed,
+      forms: formsOver(heldNote?.fields[FIELDS.forms.name] ?? '', composed.forms ?? ''),
       examples: examplesToAnkiFieldHtml(
         draft.examples,
         wordUsage(draft.inputs, draft.edits.forms ?? ''),

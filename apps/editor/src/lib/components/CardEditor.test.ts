@@ -296,18 +296,18 @@ describe('CardEditor', () => {
       test('sends what composition gives it instead', async () => {
         const requests = await renderConnectedEditor();
         await fillDag();
-        await typeInto(noteField('Other forms'), 'f: דָּגָה');
+        await typeInto(noteField('Other forms'), 'feminine: דָּגָה');
         await chooseNoun('Masculine');
         await typeInto(input('Masculine plural, with niqqud'), 'דָּגִים');
 
         await skipImage();
-        expect(await addToDeck(requests)).toMatchObject({ fields: { Forms: 'pl: דָּגִים' } });
+        expect(await addToDeck(requests)).toMatchObject({ fields: { Forms: 'plural: דָּגִים' } });
       });
 
       test('sends it blank when composition gives it nothing', async () => {
         const requests = await renderConnectedEditor();
         await fillDag();
-        await typeInto(noteField('Other forms'), 'f: דָּגָה');
+        await typeInto(noteField('Other forms'), 'feminine: דָּגָה');
         await fillVerb("pa'al", 'דוג', 'דג');
         await choosePreposition('fish', 'None');
 
