@@ -14,11 +14,11 @@ the profile. What broke is around them.
 Each was reproduced on 2026-12-26, except where it says otherwise: in headless Anki 26.9.5 with a
 dummy key and throwaway collections, or in the page's own tests with a stubbed add-on.
 
-- **Any script on a card can read the Claude key and the word in progress.** `menus.py` exports
-  `web/.*`, and Anki matches that against the path before it resolves `..`. It then checks only that
-  the file is somewhere in the add-ons folder. From Anki's main window, where cards are reviewed,
-  `fetch('/_addons/<add-on>/web/..%2fuser_files/claude-key')` answered 200 with the key. A shared
-  deck's template can hold such a script, and can send what it reads anywhere.
+- **A script on a card can still read the Claude key and the word in progress through another
+  add-on.** Ours no longer serves them, since `WEB_EXPORTS` in `menus.py` matches no `..`. But Anki
+  checks only that a file is somewhere in the add-ons folder. With a second add-on that exports
+  `web/.*`, `fetch('/_addons/<other>/web/..%2f..%2f<add-on>%2fuser_files%2fclaude-key')` from
+  Anki's main window answered 200.
 - **“Next word” throws away an unsaved edit without asking.** Add a word, fix a typo, click “Next
   word”, and the fix is gone. The header's “Start a new word” does ask, but isn't offered for a word
   just added.
@@ -47,12 +47,12 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
 
 ## Decisions
 
-- **Five small PRs, worst first.** They touch different code, so any one can land or be reverted
+- **Four small PRs, worst first.** They touch different code, so any one can land or be reverted
   alone.
-- **The export names what a file in `web/` may be called, rather than what it may not.** Each folder
-  and file starts with a letter, digit, `_` or `-`, so `..` never matches. All 23 files of today's
-  build do. *Rejected: moving the key out of `user_files/`, because that is the one folder an update
-  keeps.*
+- **Open:** whether to move the key and the drafts out of the add-ons folder, which is all that would
+  close the way in through another add-on. `user_files/` is the one folder in there that an update
+  keeps, so they would go beside Anki's profiles instead, and removing the add-on would leave them
+  behind.
 - **A save works from one copy of the draft, taken as it starts.** *Rejected: locking the page while
   it saves, because that takes the cursor from a learner who has gone on typing.*
 - **While Anki is busy, requests wait in order.** Anki's own timers wait on the same
@@ -64,16 +64,7 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
 - **Details never hold an error's own text**, as `answer_or_error` already has it. That costs words
   like “disk full”, but the error's type and lines still say which call failed.
 
-## PR 1: Keep the Claude key out of Anki's web server
-
-- `menus.py` exports `web/(?:[\w-][\w.-]*/)*[\w-][\w.-]*`. Its comment says why: Anki matches the
-  pattern before it resolves `..`.
-- A test in `tests/gui/` saves a dummy key and a draft, then fetches both from `aqt.mw.web`, as a
-  card's script would. It tries `..%2f` and, for Windows, `..%5c`, and expects 404.
-- A test checks that every file of the build matches the pattern, so a new file name can't break the
-  editor for learners alone.
-
-## PR 2: Never lose or slip in an edit around a save
+## PR 1: Never lose or slip in an edit around a save
 
 - As a save starts, `CardEditor` hands `SaveBar` one frozen copy of the word, from `copyDraft`: its
   attachments, its fields, and what to record as held once Anki answers. An edit made meanwhile
@@ -88,7 +79,7 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
   - “Next word” asks after an edit, keeps the edit on Cancel, and doesn't ask without one.
 - `pnpm screenshots:update save`, with a case for the question.
 
-## PR 3: Wait while Anki is busy
+## PR 2: Wait while Anki is busy
 
 - `EditorWebView` queues each message, and answers the queue in order while `aqt.mw.progress.busy()`
   is false. Otherwise it tries again through `aqt.mw.progress.single_shot`, with one timer at a
@@ -98,7 +89,7 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
   - of two drafts, the later one is kept;
   - an add still waiting when the window closes is never made.
 
-## PR 4: Open a new window after the page crashes
+## PR 3: Open a new window after the page crashes
 
 - `EditorWebView` hears `renderProcessTerminated`, and `EditorWindow` then closes itself as
   `closeWithCallback` does. The end of a page the add-on itself is closing is ignored.
@@ -106,7 +97,7 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
   the Tools menu, and finds the word. The harness's `evaluate` asks once and waits, so a page that
   can't answer hangs the test: check for the new window first.
 
-## PR 5: Fail without naming a path or shutting the learner out
+## PR 4: Fail without naming a path or shutting the learner out
 
 - `writes.py` loses `_failure_as_app_bug`, so `answer_or_error` words those failures like any other.
   The save bar already says what couldn't be done.
@@ -122,7 +113,7 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
 ## Verification
 
 - For each PR, `pnpm lint && pnpm check && pnpm test`, then `pnpm build` and
-  `just lint && just check && just test`. CI's Screenshots job for PR 2.
+  `just lint && just check && just test`. CI's Screenshots job for PR 1.
 - Each new test fails without its fix. Check by undoing the fix once.
 - In `just sandbox-anki`:
   1. Add a word with a recording and a picture, and type in Notes right after clicking “Add to
@@ -132,11 +123,11 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
 
 ## For me to do
 
-- **Land PR 1 before the first GitHub Release**, so no learner ever has the open version. Only the
-  dictionary has been released so far.
-- **Run `just install-addon` once PR 1 lands**, since my own Anki has the same hole for as long as
-  it runs the old add-on. Nothing suggests anyone read my key. Replacing it in the Console is cheap
-  if I have reviewed decks from people I don't know.
+- **Settle the open question above before the first GitHub Release**, so no learner's key has to
+  move. Only the dictionary has been released so far.
+- **Run `just install-addon`**, since my own Anki serves the key itself for as long as it runs an
+  add-on from before `WEB_EXPORTS`. Nothing suggests anyone read my key. Replacing it in the Console
+  is cheap if I have reviewed decks from people I don't know.
 
 ## Looked at and left alone
 
