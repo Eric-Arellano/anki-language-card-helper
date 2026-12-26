@@ -25,23 +25,38 @@
 .listening-prompt { margin: .6em 0; }
 .listening-prompt .replay-button svg { width: 72px; height: 72px; }
 
-/* A picture is a hint, not the answer, so it never pushes the answer off a phone's screen. */
-.card img { max-height: 300px; border-radius: 8px; vertical-align: middle; }
-/* On a back, the front's picture was already seen. */
-img:has(~ #answer), :has(~ #answer) img { max-height: 110px; }
+/* Anki's own play button is white even in night mode. */
+.nightMode .replay-button svg circle, .night_mode .replay-button svg circle { fill: #333; stroke: #ccc; }
+.nightMode .replay-button svg path, .night_mode .replay-button svg path { fill: #ccc; }
 
-/* What a Production card's answer holds, by part of speech and binyan. */
-.what-to-type { font-size: .8em; opacity: .6; margin: .6em 0 .3em; }
-.what-to-type[data-part-of-speech="noun"]::after { content: "type the noun + the form of טוב that agrees with it"; }
-.what-to-type[data-part-of-speech="verb"]::after { content: "type the infinitive + its past for he"; }
-.what-to-type[data-part-of-speech="verb"]:is([data-binyan="pu'al"], [data-binyan="huf'al"])::after { content: "type its past for he"; }
+/* A picture is a hint, not the answer, so it never pushes the answer, or the box to type in, off a
+   phone's screen. */
+.card img { max-height: 300px; border-radius: 8px; vertical-align: middle; }
+@media (max-width: 600px) { .card img { max-height: 110px; } }
+/* On a back, small at any width, since the answer matters more. */
+#answer ~ .pictures img, .variant-prompt:has(~ #answer) img { max-height: 110px; }
+
+/* Side by side, whichever tags Anki or the card helper put around each picture. */
+.pictures { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: .5em 0; }
+.pictures div { display: contents; }
+.pictures br { display: none; }
+
+/* What to do on a front. A Production card's answer depends on the part of speech and binyan. */
+.what-to-type, .what-to-say { font-size: .8em; opacity: .7; margin: .6em 0 .3em; }
+.what-to-type::after { content: "Type the word"; }
+.what-to-type:is([data-part-of-speech="adjective"], [data-part-of-speech="adverb"],
+  [data-part-of-speech="preposition"], [data-part-of-speech="phrase"])::after { content: "Type the " attr(data-part-of-speech); }
+.what-to-type[data-part-of-speech="noun"]::after { content: "Type the noun and the matching form of טוב"; }
+.what-to-type[data-part-of-speech="verb"]::after { content: "Type the infinitive and the past for “he”"; }
+.what-to-type[data-part-of-speech="verb"]:is([data-binyan="pu'al"], [data-binyan="huf'al"])::after { content: "Type the past for “he”"; }
 
 /* The typed answer and its comparison, in the card's font rather than a monospace one, which has
    no Hebrew. */
 #typeans { border-radius: 8px; padding: .2em .5em; }
+input#typeans { border: 1px solid #888; }
 code#typeans { font-family: inherit; font-size: 1.1em; }
 
-/* Prepositions in the meanings: a "?" on the Production front, filled in once answered. */
+/* Prepositions in the meanings: a "?" on the Production front. */
 
 .prep {
   display: inline-block;
@@ -58,10 +73,6 @@ code#typeans { font-family: inherit; font-size: 1.1em; }
 .asks-prepositions .prep { border-style: dashed; background: transparent; }
 .asks-prepositions .prep bdi { display: none; }
 .asks-prepositions .prep::before { content: "?"; font-weight: 600; }
-.answered .asks-prepositions .prep { border-style: solid; background: #fdf3dc; }
-.nightMode .answered .asks-prepositions .prep, .night_mode .answered .asks-prepositions .prep { background: #3a2f15; }
-.answered .asks-prepositions .prep bdi { display: inline; }
-.answered .asks-prepositions .prep::before { content: none; }
 
 /* Answers */
 
@@ -70,9 +81,10 @@ code#typeans { font-family: inherit; font-size: 1.1em; }
 .answer-pointed .replay-button svg { width: 36px; height: 36px; }
 
 .answer-unpointed { font-size: 1.2em; }
-.answer-unpointed:is([data-part-of-speech="verb"], [data-part-of-speech="adjective"],
-  [data-part-of-speech="adverb"], [data-part-of-speech="preposition"],
-  [data-part-of-speech="phrase"], [data-part-of-speech="other"]) { display: none; }
+
+/* Only a noun of both genders needs words, since the טוב beside it is always the masculine one. */
+.gender { font-size: .8em; }
+.gender[data-gender="mf"]::after { content: "either masculine or feminine"; }
 
 [data-gender="m"]  { color: #2563eb; }
 [data-gender="f"]  { color: #db2777; }
