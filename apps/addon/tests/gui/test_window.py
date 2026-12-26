@@ -37,7 +37,12 @@ ADD_DAG = bridge_message(
 
 
 @pytest.fixture
-def busy_anki(aqt: ModuleType, window: Any) -> Iterator[Callable[[], None]]:
+def quick_retry(aqt: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(installed("gui.window"), "BUSY_RETRY_MS", 10)
+
+
+@pytest.fixture
+def busy_anki(aqt: ModuleType, window: Any, quick_retry: None) -> Iterator[Callable[[], None]]:
     """Makes Anki busy, as a sync does. The test calls this to end it."""
     # Any request the page still has to make would mix with the test's own.
     ask_over_the_bridge(window, "/api/draft")
@@ -124,7 +129,7 @@ def test_a_read_and_an_add_wait_until_anki_is_done(
 
 
 def test_a_request_waits_for_anki_to_reopen_an_exported_collection(
-    aqt: ModuleType, window: Any
+    aqt: ModuleType, window: Any, quick_retry: None
 ) -> None:
     replied_to = record_replies(window)
 
