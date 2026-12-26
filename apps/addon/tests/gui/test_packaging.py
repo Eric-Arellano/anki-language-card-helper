@@ -21,5 +21,5 @@ def test_anki_installs_the_file_a_release_ships(
     installed = Path(addons.addonsFolder(PACKAGE_NAME))
     shipped = {path.name for path in installed.iterdir()}
     assert shipped >= {"__init__.py", "hebrew.sqlite", "LICENSE", "LICENSE-dictionary.txt", "web"}
-    assert shipped.isdisjoint({"__pycache__", "user_files", "hebrew_editor_dev"})
+    assert shipped.isdisjoint({"__pycache__", "hebrew_editor_dev"})
     assert {"index.html", "licenses.md"} <= {path.name for path in (installed / "web").iterdir()}

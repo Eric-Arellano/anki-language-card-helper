@@ -20,7 +20,9 @@ class Page:
 
     def __init__(self, collection: Collection, folder: Path) -> None:
         self.collection = collection
-        self.files = AddonFiles.in_folder(folder, downloads=folder)
+        self.files = AddonFiles.in_folder(
+            folder, private_folder=folder / "private", downloads=folder
+        )
         self.replies: dict[str, dict] = {}
         self.changes: list[OpChanges] = []
         self.waiting: list[Callable[[], None]] = []

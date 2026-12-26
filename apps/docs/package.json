@@ -11,6 +11,7 @@
     "check-external-links": "ASTRO_TELEMETRY_DISABLED=1 astro build && node scripts/check-site-links.ts --include-external-links"
   },
   "devDependencies": {
+    "@anki-hebrew/anki": "workspace:*",
     "@astrojs/starlight": "catalog:",
     "astro": "catalog:",
     "typescript": "catalog:",

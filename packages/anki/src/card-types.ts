@@ -22,8 +22,10 @@ const SHOWS_A_FIELD: Record<CardType, (filled: (key: FieldKey) => boolean) => bo
     (['meanings', 'writingHint', 'images', 'partOfSpeech', 'binyan', 'answer'] as const).some(
       filled,
     ),
-  // The computer voice reads `Word pointed` when there's no recording.
-  Listening: (filled) => filled('audio') || filled('wordPointed'),
+  // The computer voice reads one of the last two when there's no recording. Anki counts the
+  // `Word pointed` inside `{{^Binyan}}` even while `Binyan` is filled.
+  Listening: (filled) =>
+    filled('audio') || filled('wordPointed') || (filled('binyan') && filled('answerPointed')),
   // The prompt sits inside a section on the answer, so a card needs both.
   'Variant 1': (filled) => filled('variant1Answer') && filled('variant1Prompt'),
   'Variant 2': (filled) => filled('variant2Answer') && filled('variant2Prompt'),

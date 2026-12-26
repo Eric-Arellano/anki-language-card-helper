@@ -10,19 +10,19 @@ from hebrew_editor_dev.testing.fake_anthropic import FakeAnthropic
 
 
 def test_a_key_is_kept_until_it_is_replaced_or_removed(tmp_path: Path) -> None:
-    user_files = tmp_path / "user_files"
-    assert read_key(user_files) is None
-    assert claude_access(user_files) == {"kind": "noKey"}
+    private_folder = tmp_path / "private"
+    assert read_key(private_folder) is None
+    assert claude_access(private_folder) == {"kind": "noKey"}
 
-    save_key(user_files, "sk-ant-first")
-    save_key(user_files, "sk-ant-second")
-    assert read_key(user_files) == "sk-ant-second"
-    assert claude_access(user_files) == {"kind": "ready"}
-    assert [file.name for file in user_files.iterdir()] == ["claude-key"]
+    save_key(private_folder, "sk-ant-first")
+    save_key(private_folder, "sk-ant-second")
+    assert read_key(private_folder) == "sk-ant-second"
+    assert claude_access(private_folder) == {"kind": "ready"}
+    assert [file.name for file in private_folder.iterdir()] == ["claude-key"]
 
-    remove_key(user_files)
-    remove_key(user_files)
-    assert read_key(user_files) is None
+    remove_key(private_folder)
+    remove_key(private_folder)
+    assert read_key(private_folder) is None
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows has no such modes")
@@ -58,6 +58,15 @@ def test_read_key_answers_only_what_could_be_a_key(
     (tmp_path / "claude-key").write_text(text, encoding="utf-8")
 
     assert read_key(tmp_path) == key
+
+
+def test_a_key_file_that_is_not_text_counts_as_no_key_until_it_is_replaced(tmp_path: Path) -> None:
+    (tmp_path / "claude-key").write_bytes(b"sk-ant-\xff")
+
+    assert claude_access(tmp_path) == {"kind": "noKey"}
+
+    save_key(tmp_path, "sk-ant-key")
+    assert read_key(tmp_path) == "sk-ant-key"
 
 
 @pytest.mark.parametrize(

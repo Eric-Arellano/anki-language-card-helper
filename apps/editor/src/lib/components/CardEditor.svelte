@@ -1,7 +1,6 @@
 <script lang="ts">
 import {
   FIELD_NAMES,
-  FIELDS,
   type FieldKey,
   type PartOfSpeech,
   shownFieldGroups,
@@ -10,7 +9,6 @@ import { meaningsRequest } from '@anki-hebrew/card/ai/meanings.ts';
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
 import { suggestBlocker, suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
 import { examplesWithoutWord } from '@anki-hebrew/card/checks/examples.ts';
-import { composeFields } from '@anki-hebrew/card/compose.ts';
 import {
   type CardDraft,
   changedBeyondWord,
@@ -22,18 +20,10 @@ import {
   stillNeeded,
 } from '@anki-hebrew/card/draft.ts';
 import { type EntryPick, inputsForAnotherWord, pickEntry } from '@anki-hebrew/card/entry-pick.ts';
-import { examplesToAnkiFieldHtml } from '@anki-hebrew/card/examples.ts';
 import { draftFromNote, type NoteDraft } from '@anki-hebrew/card/from-note.ts';
-import {
-  completeInputs,
-  draftRoot,
-  holdsVerbPast,
-  INPUT_NAMES,
-  wordLabel,
-} from '@anki-hebrew/card/inputs.ts';
+import { draftRoot, holdsVerbPast, INPUT_NAMES, wordLabel } from '@anki-hebrew/card/inputs.ts';
 import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
-import { formsOver, wordUsage } from '@anki-hebrew/card/parts-of-speech/forms.ts';
-import { attachmentsToStore, noteFields } from '@anki-hebrew/card/to-note.ts';
+import { noteToSave } from '@anki-hebrew/card/to-note.ts';
 import { VARIANT_PROMPTS, variantFields, variantsUsed } from '@anki-hebrew/card/variants.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
@@ -112,10 +102,7 @@ let picked: EntryPick | undefined = $state.raw(untrack(() => restoredWord?.picke
 let ankiSetup: AnkiSetup = $state.raw({ fieldOrder: FIELD_NAMES });
 let suggested: Suggestions = $state.raw({});
 
-// Composition waits for every input, since each one shapes it. The fields shown depend only on
-// the part of speech, in the order Anki's note type holds them.
-const completed = $derived(completeInputs(draft.inputs));
-const composed = $derived(completed === undefined ? {} : composeFields(completed));
+// The fields shown depend only on the part of speech, in the order Anki's note type holds them.
 const shownGroups = $derived(
   draft.inputs.partOfSpeech === undefined
     ? []
@@ -126,7 +113,12 @@ const shownFields = $derived(shownGroups.flatMap((group) => group.fields));
 const grammarFields = $derived(shownGroups.find(({ group }) => group === 'Grammar')?.fields ?? []);
 const sectionGroups = $derived(shownGroups.filter(({ group }) => group !== 'Grammar'));
 const withVerbPast = $derived(holdsVerbPast(draft.inputs));
-const attachments = $derived(attachmentsToStore(draft.media, { shownFields, withVerbPast }));
+// What the save bar reviews and saves. Each edit makes another rather than changing this one, so a
+// save under way still writes only what was reviewed.
+const wordToSave = $derived.by(() => {
+  const copy = copyDraft(draft);
+  return { draft: copy, ...noteToSave(copy, heldNote?.fields) };
+});
 const draftBlocker = $derived.by((): SaveBlocker | undefined => {
   if (ankiSetup.problem !== undefined) return { kind: 'setupProblem' };
   if (isUntouched(draft)) return { kind: 'untouched' };
@@ -187,11 +179,14 @@ const sameMeaningSearch = $derived(
           ),
       ),
 );
-const replacesDraft = $derived(changedBeyondWord(baseline, draft));
+// A new word's spelling alone is cheap to type again, but one retyped in a note is an edit.
+const replacesDraft = $derived(
+  heldNote === undefined ? changedBeyondWord(baseline, draft) : hasChanged(baseline, draft),
+);
 const claudeReady = $derived(claude.kind === 'ready');
 // What closing the window would lose, or `undefined` once Anki holds it all.
 const wordInProgress: WordInProgress | undefined = $derived(
-  hasChanged(baseline, draft) ? { note: heldNote, draft: copyDraft(draft), picked } : undefined,
+  hasChanged(baseline, draft) ? { note: heldNote, draft: wordToSave.draft, picked } : undefined,
 );
 
 // While editing, a pick fills only what the note leaves blank, rather than starting a new one.
@@ -235,27 +230,9 @@ function setEdit(field: FieldKey, value: string) {
   variantsShown = Math.max(variantsShown, variantsUsed(draft));
 }
 
-function ankiFields(storedAs: ReadonlyMap<string, string>) {
-  return noteFields({
-    composed: {
-      ...composed,
-      forms: formsOver(heldNote?.fields[FIELDS.forms.name] ?? '', composed.forms ?? ''),
-      examples: examplesToAnkiFieldHtml(
-        draft.examples,
-        wordUsage(draft.inputs, draft.edits.forms ?? ''),
-      ),
-    },
-    edits: draft.edits,
-    shownFields,
-    withVerbPast,
-    media: draft.media,
-    storedAs,
-  });
-}
-
-function saved(note: LoadedNote) {
+function saved(note: LoadedNote, savedDraft: CardDraft) {
   heldNote = note;
-  baseline = copyDraft(draft);
+  baseline = savedDraft;
 }
 
 async function loadAgain() {
@@ -473,8 +450,8 @@ $effect(() => keepWordInProgress(wordInProgress));
   </footer>
 
   <SaveBar
-    {attachments}
-    fieldsWith={ankiFields}
+    word={wordToSave}
+    {replacesDraft}
     {onnextcard}
     {heldNote}
     onsaved={saved}

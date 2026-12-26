@@ -22,6 +22,7 @@ const DAG = 'pronunciation_he_דג.mp3';
 const DAG_AGAIN = 'pronunciation_he_דג (1).mp3';
 
 const SEFER = 'pronunciation_he_ספר.mp3';
+const LISTEN_FOR_SEFER = wholeText('Make sure your recording says סֵפֶר, not סַפָּר or סָפַר.');
 
 beforeEach(() => {
   URL.createObjectURL = vi.fn(() => 'blob:recording');
@@ -122,13 +123,7 @@ describe('CardEditor', () => {
         await renderConnectedEditor(oneForSefer);
         await fillInputs({ word: 'ספר', pointed: 'סֵפֶר', gloss: 'book' });
 
-        expect(
-          await audioWidget().findByText(
-            wholeText(
-              'Without niqqud, ספר could also be סַפָּר or סָפַר. Check that a recording says סֵפֶר before you attach it.',
-            ),
-          ),
-        ).toBeTruthy();
+        expect(await audioWidget().findByText(LISTEN_FOR_SEFER)).toBeTruthy();
         expect(audioWidget().getByRole('button', { name: `Attach ${SEFER}` })).toBeTruthy();
         expect(audioWidget().queryByLabelText('Recording')).toBeNull();
       });
@@ -140,13 +135,13 @@ describe('CardEditor', () => {
         expect(
           await audioWidget().findByText(
             wholeText(
-              'Without niqqud, ספר could be סֵפֶר, סַפָּר, or סָפַר. Check which one a recording says before you attach it.',
+              'Your recording could say סֵפֶר, סַפָּר, or סָפַר. Make sure it says the word you mean.',
             ),
           ),
         ).toBeTruthy();
       });
 
-      test('says nothing once a recording is attached', async () => {
+      test('says which reading to check for once a recording is attached', async () => {
         await renderConnectedEditor(oneForSefer);
         await fillInputs({ word: 'ספר', pointed: 'סֵפֶר', gloss: 'book' });
         await fireEvent.click(
@@ -154,7 +149,24 @@ describe('CardEditor', () => {
         );
 
         expect(await attachedName()).toBe(SEFER);
-        expect(audioWidget().queryByText(/Without niqqud/)).toBeNull();
+        expect(audioWidget().getByText(LISTEN_FOR_SEFER)).toBeTruthy();
+      });
+
+      test('says it for a recording attached before the word was typed', async () => {
+        await renderConnectedEditor(oneForSefer);
+        await dropFiles([new File(['mp3'], 'mine.mp3', { type: 'audio/mpeg' })]);
+        await fillInputs({ word: 'ספר', pointed: 'סֵפֶר', gloss: 'book' });
+
+        expect(await audioWidget().findByText(LISTEN_FOR_SEFER)).toBeTruthy();
+        expect(await attachedName()).toBe('mine.mp3');
+      });
+
+      test('says nothing without a recording to check', async () => {
+        await renderConnectedEditor({ ...oneForSefer, forvoFilenames: () => [] });
+        await fillInputs({ word: 'ספר', pointed: 'סֵפֶר', gloss: 'book' });
+        await vi.waitFor(() => expect(spellingsRead()).toEqual(['ספר']));
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(audioWidget().queryByText(/סַפָּר/)).toBeNull();
       });
     });
 

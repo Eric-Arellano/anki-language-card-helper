@@ -71,38 +71,11 @@ describe('stillNeeded', () => {
   ])('needs nothing once %s', (_, media) => {
     expect(stillNeeded(dagDraft(media))).toEqual([]);
   });
-
-  describe("with only the past's recording", () => {
-    const recording = { kind: 'stored', filename: 'pronunciation_he_הלך.mp3' } as const;
-
-    function halakhDraft(binyan: "pa'al" | "pu'al"): CardDraft {
-      const draft = dagDraft({ images: [], noImage: true });
-      return {
-        ...draft,
-        inputs: {
-          ...draft.inputs,
-          partOfSpeech: 'verb',
-          meanings: [{ english: 'to go', preposition: 'none' }],
-          verb: { ...draft.inputs.verb, binyan, unpointedPast: 'הלך' },
-        },
-        media: { ...draft.media, audio: { word: undefined, verbPast: recording } },
-      };
-    }
-
-    test("needs the word's, which it plays after", () => {
-      expect(stillNeeded(halakhDraft("pa'al"))).toEqual(['audio']);
-    });
-
-    test('needs nothing while the note holds no past', () => {
-      expect(stillNeeded(halakhDraft("pu'al"))).toEqual([]);
-    });
-  });
 });
 
 describe('neededName', () => {
   test.each([
     ['images', 'image'],
-    ['audio', 'audio'],
     ['meanings', 'English meaning'],
   ] as const)('names %s as %s', (input, name) => {
     expect(neededName(input, emptyCardDraft().inputs)).toBe(name);

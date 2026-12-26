@@ -5,8 +5,7 @@
 // each, because it needs a page of its own at a URL the site would have to keep, and a height set by
 // hand.*
 //
-// The play buttons are hidden, since nothing plays yet: `.claude/plans/text-to-speech-fallback.md`
-// has the PR that has them speak.
+// The play buttons stay hidden until `card-speech.ts` finds a Hebrew voice to speak in.
 import { CARD_STYLING } from './try-cards.ts';
 
 type Props = { html: string };
@@ -17,23 +16,42 @@ const pictures = import.meta.glob<{ default: ImageMetadata }>('../assets/showcas
 
 const styling = `${CARD_STYLING}
   .card { padding-block: 20px; }
-  .replay-button { display: none; }
+  :host(:not([data-can-speak])) .replay-button { display: none; }
+  button.replay-button { padding: 0; border: 0; background: none; cursor: pointer; }
+  /* From the press, since a voice can take a second to load before it speaks. */
+  .speaking { animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.5; } }
   #typeans { background: white; }`;
 
 // A picture's file name in the card becomes the URL the build gives it. The answer box is only there
-// to look at.
+// to look at. Anki's play button is a link to nowhere, which a keyboard and a screen reader would
+// take for a link.
 const html = Astro.props.html
   .replace(/src="(try-[^"]+)"/, (_, name) => {
     const picture = pictures[`../assets/showcase/${name}`];
     if (!picture) throw new Error(`No picture named ${name}. Run pnpm showcase.`);
     return `src="${picture.default.src}" alt=""`;
   })
+  .replace(
+    /<a (class="replay-button.*?)<\/a>/gs,
+    '<button type="button" aria-label="Listen" $1</button>',
+  )
   .replace('<input ', '<input disabled aria-label="Your answer" ');
 ---
 
-<div>
+<div data-anki-card>
   <template shadowrootmode="open">
     <style set:html={styling} />
     <div class="card" set:html={html} />
   </template>
 </div>
+
+<script>
+import { letCardsSpeak } from './card-speech.ts';
+
+// A browser built without speech has none.
+if ('speechSynthesis' in window) {
+  const hosts = Array.from(document.querySelectorAll<HTMLElement>('[data-anki-card]'));
+  letCardsSpeak(hosts, window.speechSynthesis);
+}
+</script>

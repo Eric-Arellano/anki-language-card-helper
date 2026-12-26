@@ -5,8 +5,6 @@ The page can't skip them, and nothing here can delete a note. The cases in
 
 import base64
 import re
-from collections.abc import Generator
-from contextlib import contextmanager
 from http import HTTPStatus
 from typing import TypedDict, TypeGuard
 
@@ -23,8 +21,6 @@ from .setup_check import find_fields_problem
 STORABLE_FILENAME = re.compile(r"[^/\\]+\.(jpg|mp3)")
 # Past this, JavaScript no longer holds every whole number, so the page can't name such a note.
 MAX_SAFE_INTEGER = 2**53 - 1
-
-WORD_NOT_SAVED = "Anki couldn't save your word."
 
 
 class LoadedNote(TypedDict):
@@ -68,14 +64,15 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
         case NoteFieldsCheckResult.NORMAL | NoteFieldsCheckResult.DUPLICATE:
             pass
         case problem:
-            raise _failed_write(WORD_NOT_SAVED, f"fields_check answered {problem}")
+            raise AppBug(
+                HTTPStatus.INTERNAL_SERVER_ERROR, f"Anki's fields_check answered {problem}"
+            )
 
-    with _failure_as_app_bug(WORD_NOT_SAVED):
-        changes = collection.add_note(note, deck_id).changes
-        if undo_entry is not None:
-            # One Undo takes back the word and everything made for it, and Anki's windows hear of
-            # the new deck too.
-            changes = collection.merge_undo_entries(undo_entry)
+    changes = collection.add_note(note, deck_id).changes
+    if undo_entry is not None:
+        # One Undo takes back the word and everything made for it, and Anki's windows hear of the
+        # new deck too.
+        changes = collection.merge_undo_entries(undo_entry)
     return _answer_with_note(collection, note.id, changes)
 
 
@@ -110,8 +107,7 @@ def save_note(collection: Collection, note_id_in_path: str, request: object) -> 
             HTTPStatus.CONFLICT, "This word changed in Anki since you opened it here."
         )
 
-    with _failure_as_app_bug(WORD_NOT_SAVED):
-        changes = collection.update_note(note)
+    changes = collection.update_note(note)
     return _answer_with_note(collection, note.id, changes)
 
 
@@ -126,9 +122,8 @@ def store_media(collection: Collection, request: object) -> ApiResponse:
                 HTTPStatus.BAD_REQUEST,
                 "filename must be a .jpg or .mp3 file name, and data its bytes in base64",
             )
-    with _failure_as_app_bug(f"Anki couldn't store {filename}."):
-        # With the name taken by different bytes, Anki stores these under a new name.
-        stored_filename = collection.media.write_data(filename, base64.b64decode(data))
+    # With the name taken by different bytes, Anki stores these under a new name.
+    stored_filename = collection.media.write_data(filename, base64.b64decode(data))
     return ApiResponse(HTTPStatus.OK, {"filename": stored_filename})
 
 
@@ -163,20 +158,6 @@ def _set_fields(note: Note, fields: dict[str, str]) -> None:
     """Fills in the note, which nothing has written to Anki yet."""
     for name, text in fields.items():
         note[name] = text
-
-
-@contextmanager
-def _failure_as_app_bug(what_failed: str) -> Generator[None]:
-    """Around one call that writes to Anki, and nothing of ours, whose own bugs it would hide."""
-    try:
-        yield
-    # Of any kind, since another add-on's hook can fail the write too.
-    except Exception as error:
-        raise _failed_write(what_failed, f"{type(error).__name__}: {error}") from error
-
-
-def _failed_write(what_failed: str, details: str) -> AppBug:
-    return AppBug(HTTPStatus.INTERNAL_SERVER_ERROR, f"{what_failed} {details}")
 
 
 def _get_note(collection: Collection, note_id: int) -> Note:

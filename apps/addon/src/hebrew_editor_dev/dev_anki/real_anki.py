@@ -31,7 +31,7 @@ def install_in(base: Path) -> None:
         install_addon(addon, dictionary_index=DICTIONARY_INDEX)
     except FileNotFoundError as error:
         sys.exit(str(error))
-    set_claude_key_from_env(addon)
+    set_claude_key_from_env(base)
     print(
         f"Installed the card helper in {addon}.\n"
         "Restart Anki to run it. If only the editor changed, closing the card helper's window and "

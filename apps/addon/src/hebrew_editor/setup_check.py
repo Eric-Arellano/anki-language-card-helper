@@ -53,9 +53,14 @@ def find_problem(collection: Collection) -> SetupProblem | None:
     elif not _has_our_fields(note_type):
         return THEIR_NOTE_TYPE
     else:
-        problem = find_fields_problem(field_names(note_type))
+        names = field_names(note_type)
+        problem = find_fields_problem(names)
         if problem is not None:
             return problem
+        # Anki looks for a duplicate by the first field alone, and refuses a note that leaves it
+        # blank.
+        if names[0] != FIELD_NAMES[0]:
+            return WORD_NOT_FIRST
 
     deck_id = collection.decks.id_for_name(DECK)
     if has_words(collection):
@@ -138,6 +143,13 @@ def _has_our_fields(note_type: NotetypeDict) -> bool:
     # Most of them, since the learner may have renamed one. No other note type comes close.
     ours = set(FIELD_NAMES).intersection(field_names(note_type))
     return len(ours) > len(FIELD_NAMES) / 2
+
+
+WORD_NOT_FIRST = SetupProblem(
+    f"Anki's “{NOTE_TYPE}” note type must have “{FIELD_NAMES[0]}” as its first field. Choose "
+    f"“{MANAGE_NOTE_TYPES}”, select “{NOTE_TYPE}” and click “Fields”. Then select "
+    f"“{FIELD_NAMES[0]}”, click “Reposition” and enter 1. Click “Save” to keep the new order."
+)
 
 
 def _on_page(problem: SetupProblem) -> ProblemOnPage:

@@ -105,10 +105,10 @@ class KeyDialog(QDialog):
     # Anki closes the dialog with the profile, without asking.
     silentlyClose = True
 
-    def __init__(self, user_files: Path, on_key_change: Callable[[], None]) -> None:
+    def __init__(self, private_folder: Path, on_key_change: Callable[[], None]) -> None:
         """`on_key_change` is called each time a key is saved or removed."""
         super().__init__(aqt.mw)
-        self._user_files = user_files
+        self._private_folder = private_folder
         self._on_key_change = on_key_change
         self._is_open = True
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
@@ -181,20 +181,20 @@ class KeyDialog(QDialog):
         super().done(a0)
 
     def _show_whether_key_is_saved(self) -> None:
-        is_saved = read_key(self._user_files) is not None
+        is_saved = read_key(self._private_folder) is not None
         self.setup_help.setVisible(not is_saved)
         for widget in (self.saved_key_status, self.replace_key_help, self.remove_button):
             widget.setVisible(is_saved)
 
     def _check_saved_key(self) -> None:
         """Ask again, because the key may have been deleted in the Console since."""
-        key = read_key(self._user_files)
+        key = read_key(self._private_folder)
         if key is None:
             return
 
         def show_status(checked: Future[KeyCheck]) -> None:
             # The learner may have closed the dialog, or replaced or removed the key, meanwhile.
-            if self._is_open and read_key(self._user_files) == key:
+            if self._is_open and read_key(self._private_folder) == key:
                 self._show_saved_key_status(SAVED_KEY_STATUSES[checked.result()])
 
         run_in_background(lambda: check_key(key), show_status)
@@ -230,8 +230,8 @@ class KeyDialog(QDialog):
         if check != "accepted":
             self._give_feedback(PASTED_KEY_FAILURES[check], RED)
             return
-        replaces_another = read_key(self._user_files) not in (None, key)
-        save_key(self._user_files, key)
+        replaces_another = read_key(self._private_folder) not in (None, key)
+        save_key(self._private_folder, key)
         self.key_input.clear()
         self._show_whether_key_is_saved()
         self.feedback.hide()
@@ -241,7 +241,7 @@ class KeyDialog(QDialog):
         self._on_key_change()
 
     def _remove(self) -> None:
-        remove_key(self._user_files)
+        remove_key(self._private_folder)
         self._show_whether_key_is_saved()
         self._give_feedback(
             "Claude is off. If you won't use your key again, delete the key in the Claude Console."

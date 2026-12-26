@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { forvoDownloadOf } from './forvo-filename.ts';
+import { forvoDownloadOf, recordedFormNamedBy } from './forvo-filename.ts';
 
 describe('forvoDownloadOf', () => {
   test('stores a download under its own name', () => {
@@ -40,5 +40,37 @@ describe('forvoDownloadOf', () => {
     ['another file', 'דג.mp3'],
   ])('ignores %s', (_, filename) => {
     expect(forvoDownloadOf(filename, 'דג')).toBeUndefined();
+  });
+});
+
+describe('recordedFormNamedBy', () => {
+  const spellings = [
+    { form: 'word', spelling: 'ללכת' },
+    { form: 'verbPast', spelling: 'הלך' },
+  ] as const;
+
+  test.each([
+    ['pronunciation_he_ללכת.mp3', 'word'],
+    ['pronunciation_he_הלך.mp3', 'verbPast'],
+    ['pronunciation_he_הלך (1).mp3', 'verbPast'],
+    ['pronunciation_he_הָלַךְ.mp3', 'verbPast'],
+  ])('names the form %s spells', (filename, form) => {
+    expect(recordedFormNamedBy(filename, spellings)).toBe(form);
+  });
+
+  test.each([
+    ['another word', 'pronunciation_he_דג.mp3'],
+    ['a name Forvo did not give', 'recording.mp3'],
+  ])('names nothing for %s', (_, filename) => {
+    expect(recordedFormNamedBy(filename, spellings)).toBeUndefined();
+  });
+
+  test('names nothing when both forms share the spelling', () => {
+    expect(
+      recordedFormNamedBy('pronunciation_he_דג.mp3', [
+        { form: 'word', spelling: 'דג' },
+        { form: 'verbPast', spelling: 'דג' },
+      ]),
+    ).toBeUndefined();
   });
 });

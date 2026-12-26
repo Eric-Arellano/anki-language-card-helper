@@ -2,6 +2,7 @@
 
 import { noteInfo } from '@anki-hebrew/anki/testing/real-notes.ts';
 import { emptyCardDraft } from '@anki-hebrew/card/draft.ts';
+import { draftFromNote } from '@anki-hebrew/card/from-note.ts';
 import { type ClaudeOff, ClaudeOffError } from '@anki-hebrew/claude/client.ts';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
@@ -18,7 +19,12 @@ import {
   skipImage,
   typeInto,
 } from '#lib/components/testing/editor-page.ts';
-import { type AddonReplies, stubAddon } from '#lib/components/testing/stub-addon.ts';
+import {
+  type AddonReplies,
+  addRequests,
+  heldReply,
+  stubAddon,
+} from '#lib/components/testing/stub-addon.ts';
 import { loadedNote } from '#tests/real-notes.ts';
 import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
 import Page from './+page.svelte';
@@ -113,6 +119,38 @@ describe('the page', () => {
         expect((noImage as HTMLInputElement).checked).toBe(false);
         expect(screen.getByText('Fill in the starred fields.')).toBeTruthy();
       });
+
+      test.each([
+        [
+          'a field',
+          () => typeInto(noteField('Notes'), 'saltwater'),
+          () => noteField('Notes'),
+          'saltwater',
+        ],
+        [
+          'the word alone',
+          () => typeInto(input('Hebrew word, without niqqud'), 'דגים'),
+          () => input('Hebrew word, without niqqud'),
+          'דגים',
+        ],
+      ])(
+        'asks first after an edit to %s, and keeps it when cancelled',
+        async (_, edit, edited, value) => {
+          await addNote();
+          await edit();
+          await fireEvent.click(screen.getByRole('button', { name: 'Next word' }));
+          expect(screen.getByRole('alert').textContent).toBe(
+            "Starting a new word would replace what you've typed here.",
+          );
+
+          await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+          expect(edited().value).toBe(value);
+
+          await fireEvent.click(screen.getByRole('button', { name: 'Next word' }));
+          await fireEvent.click(screen.getByRole('button', { name: 'Replace and start' }));
+          expect(input('Hebrew word, without niqqud').value).toBe('');
+        },
+      );
     });
   });
 
@@ -319,6 +357,24 @@ describe('the page', () => {
       });
     });
 
+    test('is kept when it is changed while Anki adds it', async () => {
+      const { reply, send } = heldReply<Response>();
+      const requests = await renderPage({ addNote: (body) => reply(body) });
+      await fillDag();
+      await skipImage();
+      await fireEvent.click(screen.getByRole('button', { name: 'Check and add' }));
+      await claudeAnswered();
+      await fireEvent.click(screen.getByRole('button', { name: 'Add to deck' }));
+      await waitFor(() => expect(addRequests(requests)).toHaveLength(1));
+      await typeInto(noteField('Notes'), 'freshwater');
+      send(Response.json({ noteId: 1, mod: 1, fields: {} }));
+      await screen.findByText('Added to the deck.');
+      expect(keptWord()).toMatchObject({
+        note: { noteId: 1 },
+        draft: { edits: { notes: 'freshwater' } },
+      });
+    });
+
     test('is dropped when the learner starts another', async () => {
       await renderPageFindingKelev();
       await clickFoundNote();
@@ -387,6 +443,16 @@ describe('the page', () => {
       await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
       expect(input('English meaning').value).toBe('hound');
       expect(screen.getByRole('button', { name: 'Start a new word' })).toBeTruthy();
+    });
+
+    test('asks first once only the word is retyped', async () => {
+      await renderPage(
+        { notes: [kelev] },
+        { note: kelev, draft: draftFromNote(kelev.fields), picked: undefined },
+      );
+      await typeInto(input('Hebrew word, without niqqud'), 'כלבה');
+      await fireEvent.click(screen.getByRole('button', { name: 'Start a new word' }));
+      expect(screen.getByRole('button', { name: 'Replace and start' })).toBeTruthy();
     });
 
     describe('once a save leaves nothing to lose', () => {

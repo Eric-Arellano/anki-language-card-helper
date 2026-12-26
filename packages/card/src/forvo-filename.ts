@@ -1,4 +1,5 @@
 import { toComparisonKey } from '@anki-hebrew/hebrew/normalize.ts';
+import type { RecordedForm } from './attachments.ts';
 
 // Forvo names a download `pronunciation_he_<word>.mp3`, with `_` for each space, and a browser
 // saving a name again adds ` (1)`. A download still in progress, `….mp3.crdownload`, never matches.
@@ -14,4 +15,17 @@ export function forvoDownloadOf(filename: string, word: string): ForvoDownload |
   // A few of Forvo's words are pointed, like `מָלוֹן`, and macOS may hand back either Unicode form.
   if (toComparisonKey(spelled.replaceAll('_', ' ')) !== toComparisonKey(word)) return undefined;
   return { filename, storeAs: `${stem}.mp3` };
+}
+
+/**
+ * The form a Forvo download is named for, as `filename` spells it: the one of `spellings` it
+ * matches. `undefined` for any other name, or when two forms share the spelling.
+ */
+export function recordedFormNamedBy(
+  filename: string,
+  spellings: readonly { form: RecordedForm; spelling: string }[],
+): RecordedForm | undefined {
+  const named = spellings.filter(({ spelling }) => forvoDownloadOf(filename, spelling));
+  const [only, ...others] = named;
+  return only !== undefined && others.length === 0 ? only.form : undefined;
 }
