@@ -21,7 +21,7 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { addRequests, ankiWithoutDeck, saveRequests, stubAddon } from './testing/stub-addon.ts';
+import { addRequests, deckWasRenamed, saveRequests, stubAddon } from './testing/stub-addon.ts';
 
 const kelev = kelevNote();
 
@@ -217,7 +217,7 @@ describe('CardEditor', () => {
 
     describe('while Anki has a problem', () => {
       test('is disabled and says why', async () => {
-        const requests = stubAddon({ ankiForSetup: ankiWithoutDeck });
+        const requests = stubAddon({ setup: () => deckWasRenamed });
         renderEditor();
         await screen.findByText(/^Anki has no deck named/);
         await fillDag();

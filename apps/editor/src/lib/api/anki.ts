@@ -2,12 +2,26 @@
 
 import { createAnkiReadClient } from '@anki-hebrew/anki/client.ts';
 import { toBase64 } from '#lib/api/base64.ts';
-import { postJsonForReply } from '#lib/api/http.ts';
+import { getJson, postJsonForReply } from '#lib/api/http.ts';
+import type { Problem } from '#lib/problem.ts';
 
 /** Anki's read actions, by name, answered by the add-on. */
 export const readOnlyAnki = createAnkiReadClient((action, params) =>
   postJsonForReply('/api/anki/read', { action, params }),
 );
+
+export type AnkiSetup = {
+  /** The note type's fields in Anki's order, or in `FIELD_NAMES`' order until Anki has them all. */
+  fieldOrder: readonly string[];
+  /** What stops a save to this Anki. The add-on refuses a word then, but only once the learner has
+   * filled in the card. */
+  problem?: Problem;
+};
+
+/** Whether Anki can take a word, as `setup_check.py` in the add-on decides. */
+export function fetchAnkiSetup(): Promise<AnkiSetup> {
+  return getJson('/api/anki/setup');
+}
 
 /** A note as Anki holds it, with its fields keyed by Anki name. */
 export type LoadedNote = { noteId: number; mod: number; fields: Record<string, string> };

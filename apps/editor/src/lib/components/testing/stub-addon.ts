@@ -10,13 +10,10 @@ import type {
 import { AiError } from '@anki-hebrew/claude/client.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
-import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebrew.json' with {
-  type: 'json',
-};
 import { vi } from 'vitest';
 import { askForMeanings, askForNoteCheck, askForSuggestions } from '#lib/ai/ask.ts';
 import type { CheckRequest, NoteCheck } from '#lib/ai/check.ts';
-import type { LoadedNote } from '#lib/api/anki.ts';
+import type { AnkiSetup, LoadedNote } from '#lib/api/anki.ts';
 import { fetchReadings } from '#lib/api/dictionary.ts';
 import type { AddonError } from '#lib/api/http.ts';
 
@@ -39,16 +36,12 @@ vi.mock('#lib/ai/ask.ts', async (importOriginal) => ({
   askForNoteCheck: vi.fn(),
 }));
 
-// An Anki with the deck and the note type, its fields as `note-type.ts` has them.
-const ankiWithDeckAndNoteType: FakeActionHandlers = {
-  deckNames: () => ['Default', 'Hebrew'],
-  modelNames: () => ['Basic', 'Hebrew'],
-  modelFieldNames: () => fieldNames,
-};
+// An Anki that holds the deck and the note type, its fields as `note-type.ts` has them.
+export const ankiIsSetUp: AnkiSetup = { fieldOrder: FIELD_NAMES };
 
-export const ankiWithoutDeck: FakeActionHandlers = {
-  ...ankiWithDeckAndNoteType,
-  deckNames: () => ['Default'],
+export const deckWasRenamed: AnkiSetup = {
+  ...ankiIsSetUp,
+  problem: { message: 'Anki has no deck named “Hebrew”.' },
 };
 
 export type AddonRequest = { method: string; path: string; body: unknown };
@@ -78,8 +71,8 @@ export function foundInDictionary(...candidates: DictionaryCandidate[]): Diction
 
 /** How the stub answers each route; a route left out answers as an Anki that is set up, with no notes. */
 export type AddonReplies = {
-  // What Anki answers to the setup check's reads. The notes' reads answer from the options below.
-  ankiForSetup?: FakeActionHandlers;
+  // Whether Anki can take a word, which by default it can.
+  setup?: () => AnkiSetup | Response;
   // The notes Anki's search for the word, the root or the English finds. Each defaults to none.
   foundByWord?: readonly NoteInfo[];
   foundByRoot?: readonly NoteInfo[];
@@ -106,7 +99,7 @@ export type AddonReplies = {
 
 /** The add-on, answering the editor's requests, and recording every one. */
 export function stubAddon({
-  ankiForSetup = ankiWithDeckAndNoteType,
+  setup = () => ankiIsSetUp,
   foundByWord = [],
   foundByRoot = [],
   foundByMeaning = [],
@@ -147,9 +140,13 @@ export function stubAddon({
     requests.push({ method: init?.method ?? 'GET', path: input, body });
     if (input === '/api/anki/read') {
       return answerAsReadRoute(
-        { ...ankiHolding({ held, foundByWord, foundByRoot, foundByMeaning }), ...ankiForSetup },
+        ankiHolding({ held, foundByWord, foundByRoot, foundByMeaning }),
         body,
       );
+    }
+    if (input === '/api/anki/setup') {
+      const answer = setup();
+      return answer instanceof Response ? answer : Response.json(answer);
     }
     if (input === '/api/anki/notes') {
       const response = addNote(body);

@@ -12,7 +12,7 @@ import CardEditor from '../CardEditor.svelte';
 import { type AddonReplies, type AddonRequest, addRequests, stubAddon } from './stub-addon.ts';
 
 /** What the add-on answers for an editor that finds Anki set up. */
-export type ConnectedReplies = Omit<AddonReplies, 'ankiForSetup'>;
+export type ConnectedReplies = Omit<AddonReplies, 'setup'>;
 
 /** Renders the editor over whatever `stubAddon` was last told to answer. */
 export function renderEditor(props: Partial<ComponentProps<typeof CardEditor>> = {}) {

@@ -16,6 +16,7 @@ from anki.notes import Note, NoteFieldsCheckResult, NoteId
 
 from .api_response import ApiResponse, AppBug, LearnerFacingError
 from .note_type import DECK, FIELD_NAMES, NOTE_TYPE, TAGS
+from .setup_check import find_fields_problem, find_problem
 
 # Card webviews load from the media folder, so a stored `.html` or `.svg` could run script there.
 STORABLE_FILENAME = re.compile(r"[^/\\]+\.(jpg|mp3)")
@@ -23,7 +24,6 @@ STORABLE_FILENAME = re.compile(r"[^/\\]+\.(jpg|mp3)")
 MAX_SAFE_INTEGER = 2**53 - 1
 
 WORD_NOT_SAVED = "Anki couldn't save your word."
-MANAGE_NOTE_TYPES = "Tools › Manage Note Types"
 
 
 class LoadedNote(TypedDict):
@@ -48,19 +48,12 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
             )
     _refuse_unknown_fields(fields)
 
+    problem = find_problem(collection)
+    if problem is not None:
+        raise LearnerFacingError(HTTPStatus.SERVICE_UNAVAILABLE, problem.message)
     note_type = collection.models.by_name(NOTE_TYPE)
-    if note_type is None:
-        raise LearnerFacingError(
-            HTTPStatus.SERVICE_UNAVAILABLE,
-            f"Anki has no note type named “{NOTE_TYPE}”. If you renamed that note type, rename it "
-            f"“{NOTE_TYPE}” again in “{MANAGE_NOTE_TYPES}”.",
-        )
     deck_id = collection.decks.id_for_name(DECK)
-    if deck_id is None:
-        raise LearnerFacingError(
-            HTTPStatus.SERVICE_UNAVAILABLE,
-            f"Anki has no deck named “{DECK}”. If you renamed that deck, rename it “{DECK}” again.",
-        )
+    assert note_type is not None and deck_id is not None
 
     note = collection.new_note(note_type)
     _set_fields(note, fields)
@@ -103,6 +96,9 @@ def save_note(collection: Collection, note_id_in_path: str, request: object) -> 
 
     note = _get_note(collection, note_id)
     # Before `mod`, since loading the note again wouldn't bring back a field it lacks.
+    problem = find_fields_problem(note.keys())
+    if problem is not None:
+        raise LearnerFacingError(HTTPStatus.SERVICE_UNAVAILABLE, problem.message)
     _set_fields(note, fields)
     # So an edit made in Anki, or synced in, since the page loaded the note is never overwritten.
     # Reviewing a card leaves `mod` alone.
@@ -162,16 +158,6 @@ def _parse_note_id(note_id_in_path: str) -> int:
 
 def _set_fields(note: Note, fields: dict[str, str]) -> None:
     """Fills in the note, which nothing has written to Anki yet."""
-    missing = [name for name in fields if name not in note]
-    # Skipping one would lose what the learner typed there.
-    if missing:
-        named = " or ".join(f"“{name}”" for name in missing)
-        raise LearnerFacingError(
-            HTTPStatus.SERVICE_UNAVAILABLE,
-            f"Anki's “{NOTE_TYPE}” note type has no field named {named}. If you renamed a field, "
-            "rename that field back in Anki. Choose "
-            f"“{MANAGE_NOTE_TYPES}”, select “{NOTE_TYPE}” and click “Fields”.",
-        )
     for name, text in fields.items():
         note[name] = text
 
