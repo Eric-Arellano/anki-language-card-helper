@@ -3,6 +3,7 @@ import { noteInfo } from '@anki-hebrew/anki/testing/real-notes.ts';
 import { screen } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { loadedNote } from '#tests/real-notes.ts';
+import { outlastTypingPause } from '#tests/typing-pause.ts';
 import {
   choosePartOfSpeech,
   choosePreposition,
@@ -71,7 +72,7 @@ describe('CardEditor', () => {
 
         await choosePreposition('car', 'אֶת');
         expect(screen.getByText(/also means/)).toBeTruthy();
-        await new Promise((resolve) => setTimeout(resolve, 400));
+        await outlastTypingPause();
         expect(ankiSearches(requests).filter((query) => query === otoSearch)).toHaveLength(1);
       });
     });

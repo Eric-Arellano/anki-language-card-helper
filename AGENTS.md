@@ -69,9 +69,15 @@ change. While iterating, run one package's tests matching a file name with
 `pnpm --filter @anki-hebrew/card test to-note`. `svelte-kit sync` is inlined into `check` and
 `test` on purpose: it has to run first, and pnpm runs `prepare` only on install. A change under
 `apps/addon/` also needs `just lint && just check && just test`, after a `pnpm build`, since the
-tests open the last build in Anki. A change to what the editor shows also needs
-`pnpm test:screenshots`; after one you meant, run `pnpm screenshots:update` and look at each image
-it rewrote. A change to the site also needs a look at `pnpm site`, at a phone's width too.
+tests open the last build in Anki. A change to the site also needs a look at `pnpm site`, at a
+phone's width too.
+
+A change to what the editor shows also needs the screenshot spec of each section it touches, such as
+`pnpm test:screenshots word`. The specs in `apps/editor/e2e/` are named for the sections. After a
+change you meant, run `pnpm screenshots:update word` instead, which compares too, and look at each
+image it rewrote. CI runs every spec on each PR, so run them all yourself only after changing what
+every section shares, such as `components/ui/` or the global styles. Once you push, check that CI's
+Screenshots job passes.
 
 A change that typechecks but has not been run is not verified. Report what you actually ran; if
 something is failing or you skipped a step, say so. A test that fails and then passes unchanged

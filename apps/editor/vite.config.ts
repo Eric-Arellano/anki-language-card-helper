@@ -40,6 +40,7 @@ export default defineConfig({
     // Component tests opt into jsdom with a `@vitest-environment jsdom` comment.
     environment: 'node',
     setupFiles: ['./tests/setup.ts'],
+    env: { VITE_TYPING_PAUSE_MS: '10' },
     // Undoes every `vi.stubGlobal` after each test, so one test's `fetch` mock can't leak.
     unstubGlobals: true,
     include: ['src/**/*.test.ts', 'tests/**/*.test.ts', 'evals/**/*.test.ts'],

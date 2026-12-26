@@ -148,7 +148,7 @@ The home page's part about Claude says what a set is, with a picture from `pnpm 
 ## Verification
 
 - `pnpm lint && pnpm check && pnpm test`, `just lint && just check && just test`, and
-  `pnpm test:screenshots`.
+  CI's Screenshots job.
 - In the sandbox, make a set, change an answer, prepare it, and finish one word. In
   `just sandbox-anki`, quit
   halfway through a set and confirm it is all there on reopening.

@@ -8,6 +8,7 @@ import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { RouteError } from '#lib/api/http.ts';
 import { loadedNote } from '#tests/real-notes.ts';
+import { outlastTypingPause } from '#tests/typing-pause.ts';
 import {
   addToDeck,
   choosePartOfSpeech,
@@ -352,8 +353,7 @@ describe('CardEditor', () => {
       expect(
         await screen.findByText(wholeText('Type the word in Hebrew letters, like כלב.')),
       ).toBeTruthy();
-      // Longer than the pause in typing that a lookup waits for.
-      await new Promise((resolve) => setTimeout(resolve, 400));
+      await outlastTypingPause();
       expect(lookedUpWords()).toEqual([]);
       expect(ankiSearches(requests)).toEqual([]);
     });

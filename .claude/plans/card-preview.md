@@ -62,6 +62,6 @@ from the fields. The review step names the cards a word makes, from `cardsMadeBy
 ## Verification
 
 - `pnpm lint && pnpm check && pnpm test`, `just lint && just check && just test`, and
-  `pnpm test:screenshots`.
+  CI's Screenshots job.
 - In the add-on, preview כלב with a pasted image and no recording. Its Listening card plays the
   computer voice, and Anki's media folder gains nothing until Add to deck.
