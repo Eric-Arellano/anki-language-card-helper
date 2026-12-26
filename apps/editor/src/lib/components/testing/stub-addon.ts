@@ -80,12 +80,12 @@ export type AddonReplies = {
   // The notes Anki holds, by id, joined by each one added; any other id answers 404.
   notes?: readonly LoadedNote[];
   // By default, a save writes its fields over the note and bumps its `mod`.
-  saveNote?: (held: LoadedNote, body: SaveBody) => Response;
+  saveNote?: (held: LoadedNote, body: SaveBody) => Response | Promise<Response>;
   // By default, Anki adds the note as sent.
-  addNote?: (body: AddBody) => Response;
+  addNote?: (body: AddBody) => Response | Promise<Response>;
   // Or the error the index's route answered with.
   lookup?: DictionaryLookup | AddonError;
-  storeMedia?: (body: { filename: string }) => Response;
+  storeMedia?: (body: { filename: string }) => Response | Promise<Response>;
   // Every Forvo download in Downloads, or why the folder can't be read. By default, there are none.
   forvoFilenames?: () => readonly string[] | { unreadable: string };
   // How Wiktionary reads a spelling, by default in no way it knows.
@@ -149,7 +149,7 @@ export function stubAddon({
       return answer instanceof Response ? answer : Response.json(answer);
     }
     if (input === '/api/anki/notes') {
-      const response = addNote(body);
+      const response = await addNote(body);
       if (response.ok) held.push(await response.clone().json());
       return response;
     }
@@ -296,7 +296,7 @@ export function throwClaudeDeclined(): never {
 
 /**
  * A reply the test sends once it has done what the human does while waiting, as `reply` for one of
- * the questions to Claude, and the signal the editor asked with.
+ * the questions to Claude or the writes to Anki, and the signal the editor asked Claude with.
  */
 export function heldReply<T>() {
   let send: (body: T) => void = () => {};

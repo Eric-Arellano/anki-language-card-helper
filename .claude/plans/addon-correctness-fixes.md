@@ -11,17 +11,9 @@ the profile. What broke is around them.
 
 ### What was established
 
-Each was reproduced on 2026-12-26, except where it says otherwise: in headless Anki 26.9.5 with a
-dummy key and throwaway collections, or in the page's own tests with a stubbed add-on.
+Each was reproduced on 2026-12-26, except where it says otherwise, in headless Anki 26.9.5 with a
+dummy key and throwaway collections.
 
-- **“Next word” throws away an unsaved edit without asking.** Add a word, fix a typo, click “Next
-  word”, and the fix is gone. The header's “Start a new word” does ask, but isn't offered for a word
-  just added.
-- **What is typed while a save is under way goes wrong, in two ways.** `SaveBar` reads the draft
-  again after each wait.
-  - Typed while a file is being stored, it is written to Anki without having been in the review.
-  - Typed while the note is being written, it counts as saved. Its kept draft is dropped, though
-    Anki never got it.
 - **A request made while Anki is syncing, checking or exporting freezes Anki.** Those hold the
   collection on another thread, and the page's request waits for them on the main one. One read
   blocked Anki for as long as the operation ran. During a collection export the collection is
@@ -42,35 +34,19 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
 
 ## Decisions
 
-- **Four small PRs, worst first.** They touch different code, so any one can land or be reverted
+- **Three small PRs, worst first.** They touch different code, so any one can land or be reverted
   alone.
-- **A save works from one copy of the draft, taken as it starts.** *Rejected: locking the page while
-  it saves, because that takes the cursor from a learner who has gone on typing.*
 - **While Anki is busy, requests wait in order.** Anki's own timers wait on the same
   `mw.progress.busy()`. Every request waits, not only those that need the collection, so an older
-  draft can't land after a newer one. *Rejected: refusing with “Anki is busy”, because the learner
+  draft can't land after a newer one. A save can wait safely, since the page writes only what was
+  reviewed and keeps a later edit as a change. *Rejected: refusing with “Anki is busy”, because the learner
   could only try again.*
 - **A crash closes the window, and opening it makes a new one.** *Rejected: opening it again at
   once, because a page that crashes as it loads would do so forever.*
 - **Details never hold an error's own text**, as `answer_or_error` already has it. That costs words
   like “disk full”, but the error's type and lines still say which call failed.
 
-## PR 1: Never lose or slip in an edit around a save
-
-- As a save starts, `CardEditor` hands `SaveBar` one frozen copy of the word, from `copyDraft`: its
-  attachments, its fields, and what to record as held once Anki answers. An edit made meanwhile
-  stays a change, so it is marked, kept as a draft and offered for the next save.
-- “Next word” asks first when there is an unsaved change, with `ConfirmReplace`, as the header does.
-- `stubAddon`'s `addNote`, `saveNote` and `storeMedia` may answer with a promise, so a test can type
-  before the answer comes. `heldReply` already does this for Claude.
-- Tests, for an add and for a save:
-  - text typed while a file is stored isn't sent, and stays a change;
-  - text typed while the note is written stays a change, and `keepWordInProgress` still has it;
-  - an image attached meanwhile is stored by the next save;
-  - “Next word” asks after an edit, keeps the edit on Cancel, and doesn't ask without one.
-- `pnpm screenshots:update save`, with a case for the question.
-
-## PR 2: Wait while Anki is busy
+## PR 1: Wait while Anki is busy
 
 - `EditorWebView` queues each message, and answers the queue in order while `aqt.mw.progress.busy()`
   is false. Otherwise it tries again through `aqt.mw.progress.single_shot`, with one timer at a
@@ -80,7 +56,7 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
   - of two drafts, the later one is kept;
   - an add still waiting when the window closes is never made.
 
-## PR 3: Open a new window after the page crashes
+## PR 2: Open a new window after the page crashes
 
 - `EditorWebView` hears `renderProcessTerminated`, and `EditorWindow` then closes itself as
   `closeWithCallback` does. The end of a page the add-on itself is closing is ignored.
@@ -88,7 +64,7 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
   the Tools menu, and finds the word. The harness's `evaluate` asks once and waits, so a page that
   can't answer hangs the test: check for the new window first.
 
-## PR 4: Fail without naming a path or shutting the learner out
+## PR 3: Fail without naming a path or shutting the learner out
 
 - `writes.py` loses `_failure_as_app_bug`, so `answer_or_error` words those failures like any other.
   The save bar already says what couldn't be done.
@@ -104,13 +80,10 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
 ## Verification
 
 - For each PR, `pnpm lint && pnpm check && pnpm test`, then `pnpm build` and
-  `just lint && just check && just test`. CI's Screenshots job for PR 1.
+  `just lint && just check && just test`.
 - Each new test fails without its fix. Check by undoing the fix once.
-- In `just sandbox-anki`:
-  1. Add a word with a recording and a picture, and type in Notes right after clicking “Add to
-     deck”. The text is still there as an unsaved change, and “Next word” asks about it.
-  2. Type a word, then choose Tools › Check Media at once. Anki's progress dialog moves, and the
-     deck check answers after it.
+- In `just sandbox-anki`, type a word, then choose Tools › Check Media at once. Anki's progress
+  dialog moves, and the deck check answers after it.
 
 ## For me to do
 
