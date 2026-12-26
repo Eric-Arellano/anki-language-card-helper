@@ -22,7 +22,7 @@ const DAG = 'pronunciation_he_דג.mp3';
 const DAG_AGAIN = 'pronunciation_he_דג (1).mp3';
 
 const SEFER = 'pronunciation_he_ספר.mp3';
-const CHECK_FOR_SEFER = wholeText('Check that the recording says סֵפֶר, not סַפָּר or סָפַר.');
+const LISTEN_FOR_SEFER = wholeText('Make sure your recording says סֵפֶר, not סַפָּר or סָפַר.');
 
 beforeEach(() => {
   URL.createObjectURL = vi.fn(() => 'blob:recording');
@@ -123,11 +123,7 @@ describe('CardEditor', () => {
         await renderConnectedEditor(oneForSefer);
         await fillInputs({ word: 'ספר', pointed: 'סֵפֶר', gloss: 'book' });
 
-        expect(
-          await audioWidget().findByText(
-            wholeText('Attach a recording that says סֵפֶר, not סַפָּר or סָפַר.'),
-          ),
-        ).toBeTruthy();
+        expect(await audioWidget().findByText(LISTEN_FOR_SEFER)).toBeTruthy();
         expect(audioWidget().getByRole('button', { name: `Attach ${SEFER}` })).toBeTruthy();
         expect(audioWidget().queryByLabelText('Recording')).toBeNull();
       });
@@ -139,7 +135,7 @@ describe('CardEditor', () => {
         expect(
           await audioWidget().findByText(
             wholeText(
-              'A recording could say סֵפֶר, סַפָּר, or סָפַר. Attach one that says the word you mean.',
+              'Your recording could say סֵפֶר, סַפָּר, or סָפַר. Make sure it says the word you mean.',
             ),
           ),
         ).toBeTruthy();
@@ -153,7 +149,7 @@ describe('CardEditor', () => {
         );
 
         expect(await attachedName()).toBe(SEFER);
-        expect(audioWidget().getByText(CHECK_FOR_SEFER)).toBeTruthy();
+        expect(audioWidget().getByText(LISTEN_FOR_SEFER)).toBeTruthy();
       });
 
       test('says it for a recording attached before the word was typed', async () => {
@@ -161,7 +157,7 @@ describe('CardEditor', () => {
         await dropFiles([new File(['mp3'], 'mine.mp3', { type: 'audio/mpeg' })]);
         await fillInputs({ word: 'ספר', pointed: 'סֵפֶר', gloss: 'book' });
 
-        expect(await audioWidget().findByText(CHECK_FOR_SEFER)).toBeTruthy();
+        expect(await audioWidget().findByText(LISTEN_FOR_SEFER)).toBeTruthy();
         expect(await attachedName()).toBe('mine.mp3');
       });
 

@@ -1,9 +1,8 @@
 <script lang="ts">
-import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
 import { hasHebrewLetters } from '@anki-hebrew/hebrew/letters.ts';
 import { on } from 'svelte/events';
 import { createSubscriber } from 'svelte/reactivity';
-import { hebrewVoice } from '#lib/hebrew-voice.ts';
+import { pickHebrewVoice } from '#lib/hebrew-voice.ts';
 
 let {
   pointed,
@@ -21,7 +20,7 @@ const followVoices = createSubscriber((update) =>
 );
 const voice = $derived.by(() => {
   followVoices();
-  return hebrewVoice(synthesis?.getVoices() ?? []);
+  return pickHebrewVoice(synthesis?.getVoices() ?? []);
 });
 let playback: 'idle' | 'speaking' | 'failed' = $state('idle');
 
@@ -44,12 +43,12 @@ function listen() {
 </script>
 
 {#if voice !== undefined}
-  {@const sayable = hasHebrewLetters(pointed)}
+  {@const hasWord = hasHebrewLetters(pointed)}
   <button
     type="button"
     class="inline-flex items-center gap-1.5 text-sm"
-    disabled={!sayable}
-    title={sayable ? undefined : `Type the ${INPUT_NAMES.wordPointed} first`}
+    disabled={!hasWord}
+    title={hasWord ? undefined : 'Type the word with niqqud first'}
     onclick={listen}
   >
     <!-- It pulses from the press, since a voice can take a second to load before it speaks. -->
@@ -69,7 +68,7 @@ function listen() {
   </button>
   {#if playback === 'failed'}
     <p role="alert" class="text-sm text-red-400">
-      The computer voice didn't play. Click “Listen” to try again.
+      Your computer's voice didn't play. Click “Listen” to try again.
     </p>
   {/if}
 {/if}

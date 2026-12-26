@@ -4,7 +4,6 @@ import { attachmentsChange } from '@anki-hebrew/card/changed-from.ts';
 import type { Recordings } from '@anki-hebrew/card/draft.ts';
 import { recordedFormNamedBy } from '@anki-hebrew/card/forvo-filename.ts';
 import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
-import type { ComponentProps } from 'svelte';
 import { boxForStrayRecording, isAudio, pastedFiles, recordedFormAt } from '#lib/media/attach.ts';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
 import AudioInput from './AudioInput.svelte';
@@ -42,23 +41,23 @@ const labels: Record<RecordedForm, string> = $derived({
   word: verbPast === undefined ? 'Audio' : 'Infinitive audio',
   verbPast: 'Past audio',
 });
+// Each card's template falls back to `{{tts}}` on `Word pointed`, which is a verb's infinitive alone,
+// while `Audio` is empty.
+const withoutRecording: Record<RecordedForm, { message: string; readAloud?: string }> = $derived({
+  word:
+    verbPast !== undefined && audio.verbPast !== undefined
+      ? { message: 'Anki will say only the past, not the infinitive.' }
+      : {
+          message: `Anki will read the ${verbPast === undefined ? 'word' : 'infinitive'} aloud.`,
+          readAloud: word.pointed,
+        },
+  verbPast: { message: "Without a recording, Anki won't say the past." },
+});
 const boxes: Partial<Record<RecordedForm, AudioInput>> = $state({});
 let refusal: string | undefined = $state.raw();
 
 function spellingOf(form: RecordedForm): Spelled {
   return form === 'word' ? word : (verbPast ?? { unpointed: '', pointed: '' });
-}
-
-// Each card's template falls back to `{{tts}}` on `Word pointed`, which is a verb's infinitive alone,
-// while `Audio` is empty.
-function whenBlank(form: RecordedForm): ComponentProps<typeof AudioInput>['whenBlank'] {
-  if (form === 'verbPast') return { message: "Without a recording, Anki doesn't say the past." };
-  if (verbPast === undefined) {
-    return { message: 'Anki reads the word aloud.', readAloud: word.pointed };
-  }
-  return audio.verbPast === undefined
-    ? { message: 'Anki reads the infinitive aloud.', readAloud: word.pointed }
-    : { message: "Anki plays only the past's recording, not the infinitive." };
 }
 
 function listed(recording: Attachment | undefined): Attachment[] {
@@ -134,7 +133,7 @@ function ondrop(event: DragEvent) {
       spelling={unpointed}
       {pointed}
       spellingInput={SPELLING_INPUTS[form]}
-      whenBlank={whenBlank(form)}
+      withoutRecording={withoutRecording[form]}
     />
   </ChangedFrom>
 {/each}

@@ -68,7 +68,7 @@ New learners get the speaking templates when their first word sets up Anki, in
   the past goes unspoken; that is rare enough to leave.
 - **A page speaks only with a voice on the device**, one with `localService` set, since a server
   synthesizes some browsers' voices, like Chrome's "Google" ones. With no such Hebrew voice, there
-  is no button. `hebrewVoice` in `apps/editor/src/lib/hebrew-voice.ts` picks the voice.
+  is no button. `pickHebrewVoice` in `apps/editor/src/lib/hebrew-voice.ts` picks the voice.
 - **A press while the voice speaks does nothing**, rather than start over, because of Chrome's
   `cancel()`. The icon pulses from the press, since a voice can take a second to load.
 - *Rejected: telling the learner that a plain Carmit has a better version, because Safari would say
@@ -82,12 +82,12 @@ New learners get the speaking templates when their first word sets up Anki, in
   as Anki would. `AnkiCard.astro` hides them until then. They are in the cards already, since Anki
   renders them.
 - A press plays, and nothing plays by itself.
-- The same voice as the editor's `ListenButton.svelte`, from the same `hebrewVoice`, since the site
+- The same voice as the editor's `ListenButton.svelte`, from the same `pickHebrewVoice`, since the site
   loads nothing from another host. With no such voice, the buttons stay hidden. Both apps then use
   the function, so it moves to a package.
 - `pnpm showcase` saves what each button says, `Word pointed`, with the cards in `try-cards.json`. A
   verb's is its infinitive alone, as on its cards.
-- **Open:** how a phone's browser writes the voice's language. `hebrewVoice` matches `he` and
+- **Open:** how a phone's browser writes the voice's language. `pickHebrewVoice` matches `he` and
   `he-IL`, all that a computer's browser was seen to list, but Android may write `he_IL` or `iw`.
 - **Open:** whether to add the Listening card to the ones a visitor tries, once it can be heard. A
   visitor with no Hebrew voice would have to not be offered it.

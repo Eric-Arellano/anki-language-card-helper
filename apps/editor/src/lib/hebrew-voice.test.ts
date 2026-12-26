@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { hebrewVoice } from './hebrew-voice.ts';
+import { pickHebrewVoice } from './hebrew-voice.ts';
 
 // As browsers list them.
 const SAMANTHA = { name: 'Samantha', lang: 'en-US', localService: true };
@@ -12,7 +12,7 @@ const HILA_ONLINE = {
   localService: false,
 };
 
-describe('hebrewVoice', () => {
+describe('pickHebrewVoice', () => {
   test.each([
     [
       'the voice the templates name, wherever it is listed',
@@ -24,6 +24,6 @@ describe('hebrewVoice', () => {
     ['no voice when only a server speaks Hebrew', [SAMANTHA, HILA_ONLINE], undefined],
     ['no voice before the browser has listed any', [], undefined],
   ])('picks %s', (_, voices, expected) => {
-    expect(hebrewVoice(voices)).toBe(expected);
+    expect(pickHebrewVoice(voices)).toBe(expected);
   });
 });

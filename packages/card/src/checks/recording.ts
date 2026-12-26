@@ -9,7 +9,7 @@ export type RecordingCaution = {
   others: string[];
 };
 
-/** What to listen for before attaching a recording, while the spelling has several `readings`. */
+/** What to listen for in a recording, while the spelling has several `readings`. */
 export function recordingCaution(
   readings: readonly string[],
   pointed: string,
