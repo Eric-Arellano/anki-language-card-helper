@@ -19,7 +19,6 @@ import {
   input,
   pickEntry,
   renderConnectedEditor,
-  skipImage,
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
@@ -43,7 +42,6 @@ describe('CardEditor', () => {
     for (const name of [/^dog \(the species/, '(derogatory) scoundrel, bitch']) {
       expect(screen.getByRole<HTMLInputElement>('checkbox', { name }).checked).toBe(false);
     }
-    await skipImage();
     expect(await addToDeck(requests)).toEqual({
       allowDuplicate: false,
       fields: {
@@ -216,7 +214,7 @@ describe('CardEditor', () => {
         .getAllByRole('option')
         .map((option) => option.textContent),
     ).toEqual(['לְ־']);
-    expect(screen.getByText(wholeText('Still needed: preposition, image'))).toBeTruthy();
+    expect(screen.getByText(wholeText('Still needed: preposition'))).toBeTruthy();
     // The deck check searches the lemma too, which old notes for verbs hold, and the root.
     await vi.waitFor(() =>
       expect(ankiSearches(requests)).toEqual(

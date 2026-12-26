@@ -159,7 +159,7 @@ test('card-writing-verb', async ({ page, sandbox }) => {
     .selectOption('לְ־');
   await page.getByLabel('Example 1 in Hebrew').fill('אני מחכה לאוטובוס.');
   await page.getByLabel('Example 1 in English').fill("I'm waiting for the bus.");
-  await addWithoutPicture(page);
+  await addToDeck(page);
   await captureCard(page, sandbox.url, 'card-writing-verb', {
     word: 'לחכות',
     cardType: 'Writing',
@@ -172,7 +172,7 @@ test('card-variant', async ({ page, sandbox }) => {
   await pickWiktionaryEntry(page, /^table/);
   await typeEnglishMeaning(page, 'table');
   await page.getByRole('button', { name: /^Use .+ as Variant 1$/ }).click();
-  await addWithoutPicture(page);
+  await addToDeck(page);
   await captureCard(page, sandbox.url, 'card-variant', { word: 'שולחן', cardType: 'Variant 1' });
 });
 
@@ -181,7 +181,7 @@ test('card-reading-homograph', async ({ page, sandbox }) => {
   await pickWiktionaryEntry(page, 'book');
   await typeEnglishMeaning(page, 'book');
   await page.getByLabel('Reading hint').fill('קראתי ספר');
-  await addWithoutPicture(page);
+  await addToDeck(page);
   await captureCard(page, sandbox.url, 'card-reading-homograph', {
     word: 'ספר',
     cardType: 'Reading',
@@ -192,7 +192,7 @@ test('card-writing-feminine', async ({ page, sandbox }) => {
   await typeWordIntoNewCard(page, 'עיר');
   await pickWiktionaryEntry(page, 'city');
   await typeEnglishMeaning(page, 'city');
-  await addWithoutPicture(page);
+  await addToDeck(page);
   await captureCard(page, sandbox.url, 'card-writing-feminine', {
     word: 'עיר',
     cardType: 'Writing',
@@ -200,8 +200,7 @@ test('card-writing-feminine', async ({ page, sandbox }) => {
   });
 });
 
-async function addWithoutPicture(page: Page) {
-  await sectionTitled(page, 'Media').getByText('No image for this word').click();
+async function addToDeck(page: Page) {
   await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
   await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
   await expect(saveBar(page).getByText('Added to the deck.')).toBeVisible();

@@ -11,7 +11,6 @@ import {
   pressCmdEnter,
   renderWithoutKey,
   saveBar,
-  skipImage,
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
@@ -34,7 +33,6 @@ describe('CardEditor', () => {
     test('names the cards adding it makes', async () => {
       await renderWithoutKey();
       await fillDag();
-      await skipImage();
       await pressCmdEnter();
       expect(screen.getByText(wholeText(CARDS_FOR_DAG))).toBeTruthy();
     });
@@ -42,7 +40,6 @@ describe('CardEditor', () => {
     test("names a variant's card once its prompt and answer are filled", async () => {
       await renderWithoutKey();
       await fillDag();
-      await skipImage();
       await fillVariant1('fish (plural)', 'דָּגִים');
       await pressCmdEnter();
       expect(
@@ -59,7 +56,6 @@ describe('CardEditor', () => {
       await typeInto(input('English meaning'), 'hound');
       const images = screen.getByRole('group', { name: 'Images' });
       await fireEvent.click(within(images).getByRole('button', { name: 'Remove image 1' }));
-      await skipImage();
       await typeInto(noteField('Notes'), 'Barks.');
       await pressCmdEnter();
       expect(changedFields()).toEqual([
@@ -93,7 +89,6 @@ describe('CardEditor', () => {
     test('leads with Next word until the word changes', async () => {
       const requests = await renderWithoutKey();
       await fillDag();
-      await skipImage();
       await pressCmdEnter();
       await pressCmdEnter();
       await screen.findByText('Added to the deck.');

@@ -1,6 +1,6 @@
 // What the save bar says about saving a word: why it can't yet, and the cards it makes.
 import type { CardType } from '@anki-hebrew/anki/card-types.ts';
-import type { NeededInput } from '@anki-hebrew/card/draft.ts';
+import type { RequiredInput } from '@anki-hebrew/card/inputs.ts';
 
 /** Why the word can't be saved yet. */
 export type SaveBlocker =
@@ -8,7 +8,7 @@ export type SaveBlocker =
   // The human hasn't touched the card, so whatever is starred is still blank.
   | { kind: 'untouched' }
   // Each input still blank, with the name the bar gives it.
-  | { kind: 'needed'; inputs: readonly { input: NeededInput; name: string }[] }
+  | { kind: 'needed'; inputs: readonly { input: RequiredInput; name: string }[] }
   | { kind: 'unchanged' };
 
 export const STILL_NEEDED = 'Still needed:';

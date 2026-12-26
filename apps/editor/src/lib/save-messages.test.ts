@@ -13,10 +13,10 @@ describe('blockerMessage', () => {
         kind: 'needed',
         inputs: [
           { input: 'word', name: 'Word' },
-          { input: 'images', name: 'image' },
+          { input: 'binyan', name: 'binyan' },
         ],
       },
-      'Still needed: Word, image',
+      'Still needed: Word, binyan',
     ],
     [{ kind: 'unchanged' }, 'No changes to save.'],
   ])('for %o says %s', (blocker, message) => {

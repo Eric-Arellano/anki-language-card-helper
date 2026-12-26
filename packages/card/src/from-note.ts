@@ -155,7 +155,6 @@ export function draftFromNote(ankiFields: Readonly<Record<string, string>>): Not
     media: {
       images: imagesIn('images'),
       // No field holds the choice, so it is made again on each save.
-      noImage: false,
       promptImages: {
         variant1Prompt: imagesIn('variant1Prompt'),
         variant2Prompt: imagesIn('variant2Prompt'),

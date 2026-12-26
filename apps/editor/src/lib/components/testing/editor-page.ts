@@ -80,11 +80,6 @@ export async function dropFiles(files: File[], target: Element = document.body) 
   await fireEvent.drop(target, { dataTransfer: { ...emptyTransfer, types: ['Files'], files } });
 }
 
-/** Says this word has no image, which a note needs unless it has one attached. */
-export async function skipImage() {
-  await fireEvent.click(screen.getByRole('checkbox', { name: 'No image for this word' }));
-}
-
 export function input(label: string) {
   return screen.getByLabelText(label) as HTMLInputElement;
 }

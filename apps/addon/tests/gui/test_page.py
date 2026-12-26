@@ -54,7 +54,6 @@ def test_a_word_is_added_then_saved_and_anki_hears_of_both(aqt: ModuleType, wind
     click(window, "Other")
     type_into(window, "Hebrew word, with niqqud", "דָּג")
     type_into(window, "English meaning", "fish")
-    click(window, "No image for this word")
     wait_until(lambda: kept_draft(aqt))
     click(window, "Add")
     click(window, "Add to deck")
