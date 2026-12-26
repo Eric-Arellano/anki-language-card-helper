@@ -1,7 +1,9 @@
+import { readFile } from 'node:fs/promises';
 import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebrew.json' with {
   type: 'json',
 };
 import { describe, expect, test } from 'vitest';
+import { CARD_TYPES } from './card-types.ts';
 import {
   ANKI_FIELDS,
   DECK,
@@ -13,6 +15,7 @@ import {
   TAGS,
   toAnkiFields,
 } from './note-type.ts';
+import { STYLING_FILE } from './note-type-snapshot.ts';
 
 const hints = {
   group: 'Hints and examples',
@@ -167,10 +170,28 @@ describe('ANKI_FIELDS', () => {
   });
 });
 
+// As Anki stores it, line endings included.
+function snapshotPart(file: string): Promise<string> {
+  return readFile(new URL(`./note-type/${file}`, import.meta.url), 'utf8');
+}
+
 describe("the add-on's copy of the note type", () => {
   // After a change you meant, `pnpm --filter @anki-hebrew/anki test note-type.test -u` rewrites it.
-  test('matches note-type.ts', async () => {
-    const noteType = { deck: DECK, noteType: NOTE_TYPE, tags: TAGS, fields: ANKI_FIELDS };
+  test('matches note-type.ts and the snapshot of its templates', async () => {
+    const noteType = {
+      deck: DECK,
+      noteType: NOTE_TYPE,
+      tags: TAGS,
+      fields: ANKI_FIELDS,
+      templates: await Promise.all(
+        CARD_TYPES.map(async (name) => ({
+          name,
+          qfmt: await snapshotPart(`${name}.front.html`),
+          afmt: await snapshotPart(`${name}.back.html`),
+        })),
+      ),
+      css: await snapshotPart(STYLING_FILE),
+    };
     await expect(`${JSON.stringify(noteType, null, 2)}\n`).toMatchFileSnapshot(
       '../../../apps/addon/src/hebrew_editor/note-type.json',
     );

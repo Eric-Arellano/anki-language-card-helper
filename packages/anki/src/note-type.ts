@@ -1,11 +1,10 @@
 // The one deck and note type this tool makes cards for.
 //
-// The fields are edited here. `note-type.test.ts` then writes the add-on's `note-type.json`, and
-// `just rebuild-starter-deck` writes everything but a new name into the starter deck. Renaming a
-// field also requires renaming it in Anki, in the starter deck and in `tests/fixtures/anki/`.
-// Editing a card template or the Styling in Anki requires running `pnpm snapshot-note-type`, which
-// records them in `note-type/`, and then `just rebuild-starter-deck`, which writes them into the
-// starter deck.
+// The fields are edited here, and the card templates and the Styling in Anki, where
+// `pnpm snapshot-note-type` then records them in `note-type/`. After either, `note-type.test.ts`
+// writes the add-on's `note-type.json`, and `just rebuild-starter-deck` writes everything but a new
+// field name into the starter deck. Renaming a field also requires renaming it in Anki, in the
+// starter deck and in `tests/fixtures/anki/`.
 
 // Writing and variant cards land in its `Hebrew::Writing` subdeck through Deck Override on those card types
 // in Anki, so they get their own FSRS preset; the tool only ever names this parent deck.
