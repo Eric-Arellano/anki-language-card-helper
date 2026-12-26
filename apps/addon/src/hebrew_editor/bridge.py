@@ -10,7 +10,8 @@ from concurrent.futures import Future
 from anki.collection import Collection, OpChanges
 
 from . import api
-from .api_response import ApiResponse, answer_or_refusal, unexpected_failure
+from .addon_files import AddonFiles
+from .api_response import ApiResponse, answer_or_refusal
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +23,7 @@ type RunInBackground = Callable[
 
 def answer_message(
     collection: Collection,
-    files: api.AddonFiles,
+    files: AddonFiles,
     message: str,
     *,
     run_in_background: RunInBackground,
@@ -46,29 +47,25 @@ def answer_message(
         logger.exception("Failed to read the page's message")
         return
 
-    def reply(answer: Callable[[], ApiResponse]) -> None:
-        # The page would wait for good if this raised.
-        try:
-            response = answer_or_refusal(answer)
-            if response.changes is not None:
-                on_change(response.changes)
-            script = _reply_script(request_id, response)
-        except Exception as error:
-            logger.exception("Failed to answer the page")
-            script = _reply_script(request_id, unexpected_failure(error))
-        run_script(script)
+    def reply(response: ApiResponse) -> None:
+        run_script(_reply_script(request_id, response))
+        # Once the page has its answer, because another add-on that fails here would otherwise turn
+        # a note that was added into an error, and the learner would add it again.
+        if response.changes is not None:
+            on_change(response.changes)
 
     match api.route(files, request):
         case api.OnMainThread(answer_from):
-            reply(lambda: answer_from(collection))
+            reply(answer_or_refusal(lambda: answer_from(collection)))
         case api.InBackground(answer):
-            run_in_background(answer, lambda done: reply(done.result))
+            run_in_background(lambda: answer_or_refusal(answer), lambda done: reply(done.result()))
 
 
 def _reply_script(request_id: str, response: ApiResponse) -> str:
     if isinstance(response.body, bytes):
-        payload = {"base64": base64.b64encode(response.body).decode("ascii")}
+        payload = f'"base64": "{base64.b64encode(response.content).decode("ascii")}"'
     else:
-        payload = {"body": response.body}
-    reply = {"status": response.status, "headers": dict(response.headers), **payload}
-    return f"receiveAnkiReply({json.dumps(request_id)}, {json.dumps(reply)})"
+        payload = f'"body": {response.content.decode()}'
+    headers = json.dumps(dict(response.headers))
+    reply = f'{{"status": {int(response.status)}, "headers": {headers}, {payload}}}'
+    return f"receiveAnkiReply({json.dumps(request_id)}, {reply})"

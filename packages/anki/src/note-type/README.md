@@ -5,10 +5,28 @@ by `pnpm snapshot-note-type` (`../note-type-snapshot.ts`). Edit them in Anki, th
 README is the one file the snapshot leaves alone, so it holds the decisions the templates can't
 carry as comments.
 
+For now they are newer than my Anki's, so don't snapshot:
+`.claude/plans/cards-for-another-learner.md` says how to change them until the two match.
+
 - **A card speaks `Word pointed` when `Audio` is empty**: the Reading and Production backs and the
   Listening front. A recording, when there is one, always wins. The niqqud tells the voice how to
   say the word. *Rejected: speaking `Answer pointed`, because a noun's also holds the agreeing
   טוב.*
+- **On a back, the pictures come after the answer and its forms**, so they never push the answer off
+  a phone's screen. The Production and variant backs therefore repeat their front's fields rather
+  than show `{{FrontSide}}`, which also drops the line that says what to do.
+- **A back falls back to `Word pointed` when `Answer pointed` is blank**, as in a word typed in Anki
+  rather than the card helper. Without that, the card would show no Hebrew answer.
+- **A noun keeps its טוב on every back**, so each review repeats the gender in a real phrase.
+  *Rejected: the word alone on the Reading and Listening backs, to match an English that says only
+  “table”.*
+- **Only a noun of both genders names its gender in words**, as “either masculine or feminine”. The
+  card shows and accepts only the masculine טוב for it, which would otherwise look like the whole
+  answer. *Rejected: “also feminine”, because most learners don't know a noun can be both.*
+  *Rejected: “masculine” or “feminine” on every noun, because its טוב and its color already say so.*
+- **Every Production front says what to type**, from the Styling's `.what-to-type`. *Rejected: an
+  example, like כלב טוב, because it gives away the answer on that word's own card. Rejected: naming
+  טוב or טובה, because a noun that is only plural takes neither.*
 - **The variant backs always speak their answer**, since a variant never has a recording.
 - **The play button sits inside the pointed answer's line** on every back, so it reads as that
   word's sound, and the Styling sizes it there. The Listening front wraps its button in

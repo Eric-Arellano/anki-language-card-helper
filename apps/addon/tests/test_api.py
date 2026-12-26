@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from hebrew_editor import anki_reads, api
+from hebrew_editor.addon_files import AddonFiles
 from hebrew_editor.api_response import ApiResponse
 from hebrew_editor_dev.paths import REPO_ROOT
 from hebrew_editor_dev.testing.contract import Ask, load_contract
@@ -28,7 +29,7 @@ def test_reads_keep_the_contract(ask: Ask, case: dict) -> None:
 @pytest.mark.parametrize("case", PAGE_FILES_CONTRACT["cases"], ids=lambda case: case["name"])
 def test_requests_for_files_keep_the_contract(
     ask: Ask,
-    files: api.AddonFiles,
+    files: AddonFiles,
     dictionary_index: Path,
     case: dict,
 ) -> None:
@@ -53,7 +54,7 @@ def test_requests_for_files_keep_the_contract(
     ],
 )
 def test_what_may_be_slow_is_answered_in_the_background(
-    files: api.AddonFiles, method: str, path: str
+    files: AddonFiles, method: str, path: str
 ) -> None:
     assert isinstance(api.route(files, api.ApiRequest(method, path, {}, b"")), api.InBackground)
 

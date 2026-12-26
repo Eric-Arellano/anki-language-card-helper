@@ -7,6 +7,7 @@ import pytest
 from anki.collection import Collection
 
 from hebrew_editor import anthropic_api, api
+from hebrew_editor.addon_files import AddonFiles
 from hebrew_editor.api_response import ApiResponse, answer_or_refusal
 from hebrew_editor_dev.paths import DICTIONARY_FIXTURE, REPO_ROOT
 from hebrew_editor_dev.sandbox.collection import starter_collection
@@ -22,19 +23,15 @@ def collection(tmp_path: Path) -> Iterator[Collection]:
 
 
 @pytest.fixture
-def files(tmp_path: Path) -> api.AddonFiles:
+def files(tmp_path: Path) -> AddonFiles:
     """Only `downloads` exists until a test puts the others there."""
     downloads = tmp_path / "Downloads"
     downloads.mkdir()
-    return api.AddonFiles(
-        user_files=tmp_path / "user_files",
-        dictionary_index=tmp_path / "hebrew.sqlite",
-        downloads=downloads,
-    )
+    return AddonFiles.in_folder(tmp_path, downloads=downloads)
 
 
 @pytest.fixture
-def ask(collection: Collection, files: api.AddonFiles) -> Ask:
+def ask(collection: Collection, files: AddonFiles) -> Ask:
     """Answers a method, path and body at once, whichever thread Anki would answer on."""
 
     def ask(method: str, path: str, body: bytes) -> ApiResponse:

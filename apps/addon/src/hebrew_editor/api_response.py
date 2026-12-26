@@ -1,10 +1,15 @@
+import json
+import logging
 import traceback
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from functools import cached_property
 from http import HTTPStatus
 from pathlib import Path
 
 from anki.collection import OpChanges
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -15,6 +20,12 @@ class ApiResponse:
     headers: Mapping[str, str] = field(default_factory=dict)
     # What the request changed in the collection, which Anki's own windows must hear of.
     changes: OpChanges | None = None
+
+    # Kept, because `answer_or_refusal` encodes the body before whoever sends it does.
+    @cached_property
+    def content(self) -> bytes:
+        """The body as it is sent."""
+        return self.body if isinstance(self.body, bytes) else json.dumps(self.body).encode()
 
 
 class ApiError(Exception):
@@ -37,13 +48,21 @@ class AppBug(Exception):
 
 
 def answer_or_refusal(answer: Callable[[], ApiResponse]) -> ApiResponse:
-    """What `answer` returns, or the response that tells the page why it refused."""
+    """What `answer` returns, or the response that tells the page why it refused or that it
+    failed."""
     try:
-        return answer()
+        response = answer()
+        # Encoded here, so a body that JSON can't hold is a failure the page hears of.
+        _ = response.content
+        return response
     except ApiError as error:
         return ApiResponse(error.status, {"message": error.message})
     except AppBug as bug:
         return ApiResponse(bug.status, {"details": bug.details})
+    # The page would wait for good if this raised.
+    except Exception as error:
+        logger.exception("Failed to answer the page")
+        return unexpected_failure(error)
 
 
 def unexpected_failure(error: Exception) -> ApiResponse:

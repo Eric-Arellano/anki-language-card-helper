@@ -1,6 +1,5 @@
 """The learner's Claude key, kept in a file of `user_files/`, which the add-on's updates leave
-alone. Only the learner's own account may read the file. On Windows, their user folder is what sees
-to that. The key never goes to the page.
+alone. Only the learner's own account may read the file. The key never goes to the page.
 
 *Rejected: the add-on's config, because Anki's Config dialog shows it in plain text to anyone at the
 screen.*
@@ -8,14 +7,13 @@ screen.*
 `security` anyway, and it is one more per-platform path.*
 """
 
-import os
 import re
-import tempfile
 from http import HTTPStatus
 from pathlib import Path
 from typing import Literal, TypedDict
 
 from .anthropic_api import AnthropicUnreachable, ask_anthropic
+from .replace_file import replace_file
 
 KEY_FILENAME = "claude-key"
 # What an HTTP header may hold. Python refuses to send anything else, with an error that quotes it.
@@ -68,13 +66,7 @@ def check_key(key: str) -> KeyCheck:
 
 def save_key(user_files: Path, key: str) -> None:
     """Save `key` in place of the last one."""
-    user_files.mkdir(parents=True, exist_ok=True)
-    # Made readable by this account alone, then swapped in, so the key is never in a file others may
-    # read, nor half in one.
-    descriptor, partial = tempfile.mkstemp(dir=user_files, prefix=KEY_FILENAME)
-    with os.fdopen(descriptor, "w", encoding="utf-8") as file:
-        file.write(key)
-    Path(partial).replace(user_files / KEY_FILENAME)
+    replace_file(user_files / KEY_FILENAME, key)
 
 
 def remove_key(user_files: Path) -> None:
