@@ -1,5 +1,6 @@
 import json
 import sys
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -20,11 +21,42 @@ from hebrew_editor_dev.testing.editor_window import (
     installed,
     kept_draft,
     open_from_tools_menu,
+    record_replies,
     run_what_threads_left_for_the_main_one,
     type_word,
     typed_word,
     wait_until,
 )
+
+ADD_DAG = bridge_message(
+    "add",
+    "POST",
+    "/api/anki/notes",
+    json.dumps({"fields": {"Word": "דג"}, "allowDuplicate": False}),
+)
+
+
+@pytest.fixture
+def quick_retry(aqt: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(installed("gui.window"), "BUSY_RETRY_MS", 10)
+
+
+@pytest.fixture
+def busy_anki(aqt: ModuleType, window: Any, quick_retry: None) -> Iterator[Callable[[], None]]:
+    """Makes Anki busy, as a sync does. The test calls this to end it."""
+    # Any request the page still has to make would mix with the test's own.
+    ask_over_the_bridge(window, "/api/draft")
+    aqt.mw.progress.start()
+    yield aqt.mw.progress.finish
+    # For a test that failed first. Anki ignores it otherwise.
+    aqt.mw.progress.clear()
+
+
+def wait_past_a_retry() -> None:
+    from PyQt6.QtTest import QTest
+
+    # PyQt's types miss that it is static.
+    QTest.qWait(2 * installed("gui.window").BUSY_RETRY_MS)  # ty: ignore[missing-argument]
 
 
 def test_closing_the_window_keeps_the_word_in_progress(aqt: ModuleType, window: Any) -> None:
@@ -73,9 +105,68 @@ def test_a_word_in_progress_outlives_its_profiles_window(aqt: ModuleType, window
 def test_a_closed_window_answers_its_page_no_more(aqt: ModuleType, window: Any) -> None:
     web = window.web
     aqt.dialogs.closeAll(lambda: None)
-    body = json.dumps({"fields": {"Word": "דג"}, "allowDuplicate": False})
 
-    web.onBridgeCmd(bridge_message("a", "POST", "/api/anki/notes", body))
+    web.onBridgeCmd(ADD_DAG)
+
+    assert aqt.mw.col.find_notes("Word:דג") == []
+
+
+def test_a_read_and_an_add_wait_until_anki_is_done(
+    aqt: ModuleType, window: Any, busy_anki: Callable[[], None]
+) -> None:
+    replied_to = record_replies(window)
+
+    window.web.onBridgeCmd(bridge_message("read", "GET", "/api/anki/setup"))
+    window.web.onBridgeCmd(ADD_DAG)
+    wait_past_a_retry()
+    assert replied_to() == []
+    assert aqt.mw.col.find_notes("Word:דג") == []
+
+    busy_anki()
+    wait_until(lambda: replied_to() == ["read", "add"])
+    [note_id] = aqt.mw.col.find_notes("Word:דג")
+    aqt.mw.col.remove_notes([note_id])
+
+
+def test_a_request_waits_for_anki_to_reopen_an_exported_collection(
+    aqt: ModuleType, window: Any, quick_retry: None
+) -> None:
+    replied_to = record_replies(window)
+
+    # As exporting the collection leaves it, for a moment after Anki's progress ends.
+    aqt.mw.col.close_for_full_sync()
+    try:
+        window.web.onBridgeCmd(bridge_message("read", "GET", "/api/anki/setup"))
+        wait_past_a_retry()
+        assert "read" not in replied_to()
+    finally:
+        aqt.mw.reopen(after_full_sync=True)
+
+    wait_until(lambda: "read" in replied_to())
+
+
+def test_the_later_of_two_drafts_that_waited_is_kept(
+    aqt: ModuleType, window: Any, busy_anki: Callable[[], None]
+) -> None:
+    replied_to = record_replies(window)
+
+    window.web.onBridgeCmd(bridge_message("older", "POST", "/api/draft", '"כלב"'))
+    window.web.onBridgeCmd(bridge_message("newer", "POST", "/api/draft", '"חתול"'))
+    assert replied_to() == []
+    busy_anki()
+
+    wait_until(lambda: replied_to() == ["older", "newer"])
+    assert kept_draft(aqt) == '"חתול"'
+
+
+def test_an_add_still_waiting_when_the_window_closes_is_never_made(
+    aqt: ModuleType, window: Any, busy_anki: Callable[[], None]
+) -> None:
+    window.web.onBridgeCmd(ADD_DAG)
+    aqt.dialogs.closeAll(lambda: None)
+
+    busy_anki()
+    wait_past_a_retry()
 
     assert aqt.mw.col.find_notes("Word:דג") == []
 
