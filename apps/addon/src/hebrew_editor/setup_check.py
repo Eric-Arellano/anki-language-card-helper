@@ -120,7 +120,7 @@ def find_fields_problem(live_names: Sequence[str]) -> SetupProblem | None:
         mismatches.append(f"not in note-type.ts: {', '.join(unexpected)}")
     sentences.append(
         "If you renamed a field, rename that field back in Anki. "
-        f"Choose “{MANAGE_NOTE_TYPES}”, select “{NOTE_TYPE}” and click “Fields”."
+        f"Choose “{MANAGE_NOTE_TYPES}”, select “{NOTE_TYPE}”, and click “Fields”."
     )
     return SetupProblem(
         " ".join(sentences),
@@ -163,8 +163,8 @@ def _has_our_fields(note_type: NotetypeDict) -> bool:
 
 WORD_NOT_FIRST = SetupProblem(
     f"Anki's “{NOTE_TYPE}” note type must have “{FIELD_NAMES[0]}” as its first field. Choose "
-    f"“{MANAGE_NOTE_TYPES}”, select “{NOTE_TYPE}” and click “Fields”. Then select "
-    f"“{FIELD_NAMES[0]}”, click “Reposition” and enter 1. Click “Save” to keep the new order."
+    f"“{MANAGE_NOTE_TYPES}”, select “{NOTE_TYPE}”, and click “Fields”. Then select "
+    f"“{FIELD_NAMES[0]}”, click “Reposition”, and enter 1. Click “Save” to keep the new order."
 )
 
 

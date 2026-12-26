@@ -256,6 +256,46 @@ def test_first_word_after_its_deck_was_deleted_makes_the_decks_again(
     assert sorted(presets) == ["Default", "Hebrew", "Hebrew Writing"]
 
 
+def test_a_later_word_makes_a_deleted_writing_deck_again(collection: Collection, ask: Ask) -> None:
+    add(ask)
+    collection.decks.remove([deck_id(collection, "Hebrew::Writing")])
+    before = everything_in(collection)
+
+    add(ask, DAG | {"Word": "כלב", "Word pointed": "כֶּלֶב"})
+
+    [note_id] = collection.find_notes("Word:כלב")
+    assert {
+        str(card.template()["name"]): collection.decks.name(card.did)
+        for card in collection.get_note(note_id).cards()
+    } == {
+        "Reading": "Hebrew",
+        "Listening": "Hebrew",
+        "Writing": "Hebrew::Writing",
+        "Variant 1": "Hebrew::Writing",
+    }
+    assert preset_of(collection, "Hebrew::Writing")["name"] == "Hebrew Writing"
+    collection.undo()
+    assert everything_in(collection) == before
+
+
+def test_a_later_word_keeps_the_deck_a_learner_chose_for_a_card_type(
+    collection: Collection, ask: Ask
+) -> None:
+    add(ask)
+    note_type = note_type_named(collection, "Hebrew")
+    for template in note_type["tmpls"]:
+        template["did"] = deck_id(collection, "Everything")
+    collection.models.update_dict(note_type)
+    collection.decks.remove([deck_id(collection, "Hebrew::Writing")])
+
+    add(ask, {"Word": "כלב", "Word pointed": "כֶּלֶב"})
+
+    [note_id] = collection.find_notes("Word:כלב")
+    cards = collection.get_note(note_id).cards()
+    assert {collection.decks.name(card.did) for card in cards} == {"Everything"}
+    assert collection.decks.id_for_name("Hebrew::Writing") is None
+
+
 def test_first_word_turns_on_fsrs_when_there_are_no_reviews(
     collection: Collection, ask: Ask
 ) -> None:
@@ -377,7 +417,7 @@ def test_setup_names_a_renamed_field_on_both_sides(collection: Collection, ask: 
     assert read_setup(ask)["problem"] == {
         "message": "Anki's “Hebrew” note type has no field named “Notes”. It also has a field "
         "named “Comments” that the card helper doesn't know. If you renamed a field, rename that "
-        "field back in Anki. Choose “Tools › Manage Note Types”, select “Hebrew” and click "
+        "field back in Anki. Choose “Tools › Manage Note Types”, select “Hebrew”, and click "
         "“Fields”. If you didn't rename a field, click “Get help”.",
         "details": "packages/anki/src/note-type.ts and the Hebrew note type disagree on fields "
         "(missing from Anki: Notes; not in note-type.ts: Comments)",
@@ -448,7 +488,7 @@ def test_an_add_is_refused_when_word_is_not_the_first_field(
 
 WORD_NOT_FIRST_MESSAGE = (
     "Anki's “Hebrew” note type must have “Word” as its first field. Choose “Tools › Manage Note "
-    "Types”, select “Hebrew” and click “Fields”. Then select “Word”, click “Reposition” and "
+    "Types”, select “Hebrew”, and click “Fields”. Then select “Word”, click “Reposition”, and "
     "enter 1. Click “Save” to keep the new order."
 )
 

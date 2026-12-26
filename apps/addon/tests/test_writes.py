@@ -150,7 +150,7 @@ SAVE_KELEV_WITH_NOTES = (
                 "Anki's “Hebrew” note type has no field named “Notes”. It also has a field named "
                 "“Comments” that the card helper doesn't know. If you renamed a field, rename that "
                 "field back in Anki. Choose “Tools › Manage Note Types”, select "
-                "“Hebrew” and click “Fields”.",
+                "“Hebrew”, and click “Fields”.",
             )
             for write in (ADD_DAG_WITH_NOTES, SAVE_KELEV_WITH_NOTES)
         ),

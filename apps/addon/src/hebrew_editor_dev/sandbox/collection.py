@@ -28,8 +28,8 @@ def starter_collection(folder: Path) -> Collection:
     fixture."""
     collection = empty_collection(folder)
     # Anki gives the imported decks new IDs, but the note type's deck overrides keep naming the old
-    # ones, so a card added afterwards lands in Default. A learner who imports the deck gets the
-    # same.
+    # ones, as they do for a learner who imports the deck. The add-on repairs them with the next
+    # add, but a card added any other way lands in Default.
     import_package(collection, STARTER_DECK)
     return collection
 
