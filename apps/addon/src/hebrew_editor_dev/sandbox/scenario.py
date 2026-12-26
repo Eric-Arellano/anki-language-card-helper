@@ -24,7 +24,8 @@ from hebrew_editor_dev.sandbox.collection import (
 # fields of the `Hebrew` note type, each `{"old": "new"}` under `decks`, `noteTypes` or `fields`.
 # Both do what a learner may in Anki, to real notes, so a state that needs a learner's own typing is
 # reached without a fixture no Anki returned. Its `missingFromAddon` lists what the add-on lacks,
-# from `ADDON_PARTS`. Its `description` says what state it reaches.
+# from `ADDON_PARTS`. Its `starterDeck` is `false` for an Anki that holds nothing of ours, which
+# leaves no notes to edit. Its `description` says what state it reaches.
 
 # What a scenario can leave out of the add-on. Most learners run it with no Claude key.
 ADDON_PARTS = ("claudeKey", "dictionaryIndex")
@@ -39,6 +40,7 @@ class Scenario:
     renames: Renames = field(default_factory=Renames)
     claude_replies: list[ClaudeReply] = field(default_factory=list)
     forvo_downloads: list[str] = field(default_factory=list)
+    has_starter_deck: bool = True
     has_claude_key: bool = True
     has_dictionary_index: bool = True
 
@@ -67,9 +69,13 @@ def parse_scenario(name: str, scenario: object) -> Scenario:
         "edit",
         "rename",
         "missingFromAddon",
+        "starterDeck",
     }
     if unknown_keys:
         raise ValueError(f"scenario {name} has unknown keys {sorted(unknown_keys)}")
+    has_starter_deck = scenario.get("starterDeck", True)
+    if not isinstance(has_starter_deck, bool):
+        raise ValueError(f"starterDeck is true or false, not {has_starter_deck!r}")
     missing = _missing_from_addon(scenario.get("missingFromAddon", []))
     return Scenario(
         note_fixtures=scenario.get("notes", []),
@@ -77,6 +83,7 @@ def parse_scenario(name: str, scenario: object) -> Scenario:
         renames=_renames(scenario.get("rename", {})),
         claude_replies=[read_reply(entry) for entry in scenario.get("claude", [])],
         forvo_downloads=[_forvo_download(filename) for filename in scenario.get("forvo", [])],
+        has_starter_deck=has_starter_deck,
         has_claude_key="claudeKey" not in missing,
         has_dictionary_index="dictionaryIndex" not in missing,
     )

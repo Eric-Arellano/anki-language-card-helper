@@ -118,7 +118,7 @@ def copy_pictures(collection: Collection) -> None:
                 raise ValueError(
                     f"{note['Word']} names {filename}, which tests/fixtures/media/ lacks"
                 )
-            # Copied rather than passed to `write_data`, as `starter_collection` explains.
+            # Copied rather than passed to `write_data`, as `empty_collection` explains.
             shutil.copyfile(fixture, media_folder / filename)
 
 

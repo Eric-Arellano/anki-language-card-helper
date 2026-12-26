@@ -9,6 +9,7 @@ from hebrew_editor_dev.dev_anki.data_folder import addon_path, make_data_folder
 from hebrew_editor_dev.dev_anki.dev_server import dev_server, load_editor_from
 from hebrew_editor_dev.install import install_addon, set_claude_key_from_env
 from hebrew_editor_dev.paths import DICTIONARY_INDEX, REPO_ROOT
+from hebrew_editor_dev.sandbox.collection import starter_collection
 
 DATA_FOLDER = REPO_ROOT / "apps" / "addon" / ".anki"
 
@@ -31,7 +32,7 @@ def run_anki(dev_server_url: str | None = None) -> None:
     import aqt
 
     if not DATA_FOLDER.exists():
-        make_data_folder(DATA_FOLDER)
+        starter_collection(make_data_folder(DATA_FOLDER)).close()
     addon = addon_path(DATA_FOLDER)
     install_addon(
         addon,

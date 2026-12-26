@@ -1,15 +1,14 @@
 from pathlib import Path
 
-from hebrew_editor_dev.sandbox.collection import starter_collection
-
 # AnkiWeb names an add-on's folder for its number. It can't be `hebrew_editor` here: this process
 # has already imported a package of that name, so Anki would take that one and never start the
 # add-on.
 ADDON_FOLDER = "1234567890"
 
 
-def make_data_folder(base: Path) -> None:
-    """A folder for `anki -b`, whose one profile holds the starter deck."""
+def make_data_folder(base: Path) -> Path:
+    """A folder for `anki -b`, with one profile. Returns the profile's folder, where Anki makes an
+    empty collection unless one is there."""
     # Imported here, because importing `aqt` settles which Anki a launch would join, and the caller
     # chooses that first.
     from aqt.profiles import ProfileManager
@@ -29,7 +28,7 @@ def make_data_folder(base: Path) -> None:
 
     profile_folder = base / profile
     profile_folder.mkdir(exist_ok=True)
-    starter_collection(profile_folder).close()
+    return profile_folder
 
 
 def addon_path(base: Path) -> Path:
