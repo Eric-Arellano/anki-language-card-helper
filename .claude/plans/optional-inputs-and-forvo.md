@@ -68,8 +68,8 @@ session (`learner-onboarding.md`). He makes a word without Claude, and might cho
 - `stillNeeded` in `packages/card/src/draft.ts` is then only `missingInputs`, so `noImage`, `NeededInput`
   and the image's star, checkbox and save bar link all go.
 - A word in progress saved by an older build needs no migration, since `api/draft.ts` already drops it.
-- `claude-prepares-word-sets.md` says that a word in a set may need “a picture or a choice”. It then only
-  needs a choice.
+- `claude-prepares-word-sets.md` says that a loaded draft “still needs a picture”, and that a word in a set
+  may need “a picture or a choice”. Both lose the picture.
 - Tests: a word with no picture can be added. The tests and screenshots that expect “Still needed: image”
   change.
 - `/refresh-showcase`, since `step-picture.png` shows the star and the checkbox.
