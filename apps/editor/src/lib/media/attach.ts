@@ -82,7 +82,7 @@ function showOnceRead(
   };
 }
 
-// A file Anki can't give leaves the element empty. The header already says when Anki is closed.
+// A file Anki can't give leaves the element empty.
 async function readShowableMedia(filename: string): Promise<Blob | undefined> {
   try {
     return await readStoredMedia(readOnlyAnki, filename);

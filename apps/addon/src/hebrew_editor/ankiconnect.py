@@ -1,8 +1,7 @@
-"""AnkiConnect's allowlisted actions, done on a collection the way AnkiConnect 6 does them.
+"""What the page may ask Anki for by name, answered as AnkiConnect 6 answers it, and the writes
+`writes.py` makes once it has checked them.
 
-Each takes the request's params as keywords, named as AnkiConnect names them. A refusal raises
-with AnkiConnect's own message, because the editor's server tells some refusals apart by their
-text.
+Each takes AnkiConnect's params as keywords, by AnkiConnect's names, and refuses in its words.
 """
 
 import base64
@@ -117,8 +116,7 @@ def retrieve_media_file(collection: Collection, filename: str) -> str | bool:
     return base64.b64encode(path.read_bytes()).decode("ascii")
 
 
-# The reads the page may ask for by name, `READ_ACTIONS` in `packages/anki/src/client.ts`, which a
-# test checks them against. Change both with the other copies of the allowlist, listed there.
+# The page's allowlist. A test checks it against the one in `packages/anki/src/client.ts`.
 READ_ACTIONS: Mapping[str, Callable[..., object]] = {
     "version": version,
     "deckNames": deck_names,
@@ -133,19 +131,13 @@ READ_ACTIONS: Mapping[str, Callable[..., object]] = {
 }
 
 
-def run_action(
-    collection: Collection,
-    actions: Mapping[str, Callable[..., object]],
-    action_name: str,
-    params: object,
-) -> object:
-    """Run the action of `actions` named `action_name`, or refuse params it doesn't take."""
+def read(collection: Collection, action_name: str, params: object) -> object:
+    """The answer of the read named `action_name`, or a refusal of params it doesn't take."""
     params = params or {}
     if not isinstance(params, dict):
         raise Refusal("params must be an object")
-    action_function = actions[action_name]
-    # Stricter than AnkiConnect, which ignores a param it doesn't know. That is what refuses
-    # `storeMediaFile`'s `url` and `path`.
+    action_function = READ_ACTIONS[action_name]
+    # Stricter than AnkiConnect, which ignores a param it doesn't know.
     try:
         bound = inspect.signature(action_function).bind(collection, **params)
     except TypeError as error:
@@ -153,13 +145,8 @@ def run_action(
     return action_function(*bound.args, **bound.kwargs)
 
 
-def add_note(collection: Collection, note: NewNote) -> int:
-    note_id, _ = add_note_with_changes(collection, note)
-    return note_id
-
-
-def add_note_with_changes(collection: Collection, note: NewNote) -> tuple[int, OpChanges]:
-    """`add_note`, which also answers what changed, for Anki's windows to redraw."""
+def add_note(collection: Collection, note: NewNote) -> tuple[int, OpChanges]:
+    """Answers the note's id, and what changed, for Anki's windows to redraw."""
     _refuse_media(note)
     note_type = _note_type(collection, note["modelName"])
     deck_id = collection.decks.id_for_name(note["deckName"])
@@ -189,12 +176,8 @@ def add_note_with_changes(collection: Collection, note: NewNote) -> tuple[int, O
             raise Refusal("cannot create note for unknown reason")
 
 
-def update_note_fields(collection: Collection, note: NoteUpdate) -> None:
-    update_note_fields_with_changes(collection, note)
-
-
-def update_note_fields_with_changes(collection: Collection, note: NoteUpdate) -> OpChanges:
-    """`update_note_fields`, which also answers what changed, for Anki's windows to redraw."""
+def update_note_fields(collection: Collection, note: NoteUpdate) -> OpChanges:
+    """Answers what changed, for Anki's windows to redraw."""
     _refuse_media(note)
     if "fields" not in note:
         raise Refusal('Must provide a "fields" or "tags" property.')

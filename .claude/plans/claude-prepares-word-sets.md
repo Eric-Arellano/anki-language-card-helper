@@ -27,8 +27,8 @@ editor does.
   | Where the app files it | All 13 countries came out as Other, which never quizzes gender. |
   | A word with two meanings | אחות is "sister" in one set and "nurse" in another. |
 
-- **The pass-through already carries such requests**, in the add-on and the Node server alike. It allows
-  any answer schema, but only one user message, no tools, and at most 16,000 tokens back.
+- **The pass-through already carries such requests.** It allows any answer schema, but only one user
+  message, no tools, and at most 16,000 tokens back.
 - **A note's fields are enough to open a word in the editor.** `draftFromNote` in
   `packages/card/src/from-note.ts` turns them back into a draft, which still needs a picture.
 
@@ -58,7 +58,7 @@ editor does.
      more words to look up, such as another spelling, or the noun in a variant's phrase.
   3. If it named any, Claude settles those too.
 
-  *Rejected: giving Claude a lookup tool, because it would loosen the pass-through in both servers, and
+  *Rejected: giving Claude a lookup tool, because it would loosen the pass-through, and
   what a click costs would have no limit.*
 
 ### Questions

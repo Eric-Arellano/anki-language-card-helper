@@ -1,6 +1,11 @@
 """The learner's Claude key, kept in a file of `user_files/`, which the add-on's updates leave
 alone. Only the learner's own account may read the file. On Windows, their user folder is what sees
 to that. The key never goes to the page.
+
+*Rejected: the add-on's config, because Anki's Config dialog shows it in plain text to anyone at the
+screen.*
+*Rejected: the macOS Keychain, because any process of the same user can read an item written through
+`security` anyway, and it is one more per-platform path.*
 """
 
 import os

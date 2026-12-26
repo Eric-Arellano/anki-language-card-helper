@@ -10,7 +10,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         prog="sandbox",
         description="A sandbox Anki on 127.0.0.1, which answers the editor's page as the add-on "
-        "does, and speaks AnkiConnect.",
+        "does.",
     )
     parser.add_argument("scenario", nargs="?", help="a scenario in tests/scenarios/, without .json")
     parser.add_argument("--port", type=int, default=0, help="the port, or 0 for a free one")

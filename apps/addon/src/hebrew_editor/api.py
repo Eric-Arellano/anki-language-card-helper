@@ -150,9 +150,7 @@ def _answer_anki_read(collection: Collection, request: object) -> ApiResponse:
         raise ApiError(HTTPStatus.FORBIDDEN, f"{action} is not a read this app may ask Anki for")
 
     try:
-        result = ankiconnect.run_action(
-            collection, ankiconnect.READ_ACTIONS, action, rest.get("params")
-        )
+        result = ankiconnect.read(collection, action, rest.get("params"))
     # AnkiConnect reports any failure in `error`, such as a search Anki can't parse.
     except Exception as error:
         return ApiResponse(HTTPStatus.OK, {"result": None, "error": str(error)})

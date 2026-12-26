@@ -77,7 +77,7 @@ New learners get the speaking templates when their first word sets up Anki, in
 - **Open:** where the pure function lives. `media/` is about attachments, so maybe a file of its
   own beside the top-level `apps/editor/src/lib/*.ts`.
 - **Open:** whether the variants' answers get a Listen button too.
-- The window the add-on opens the editor in lists the Mac's Hebrew voices too (`anki-addon.md`), so
+- The window the add-on opens the editor in lists the Mac's Hebrew voices too, so
   the button works there.
 
 ## PR 2: The site's cards speak

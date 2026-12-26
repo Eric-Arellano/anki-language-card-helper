@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { AnkiError, AnkiRefusal, UNREACHABLE_MESSAGE } from '@anki-hebrew/anki/client.ts';
+import { AnkiError, AnkiRefusal } from '@anki-hebrew/anki/client.ts';
 import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebrew.json' with {
   type: 'json',
 };
@@ -17,7 +17,7 @@ function stubFetchReplyingWith(body: unknown, status = 200) {
 }
 
 describe('readOnlyAnki', () => {
-  test('posts the action and params to the pass-through, and returns the result', async () => {
+  test('posts the action and params to the add-on, and returns the result', async () => {
     const fetch = stubFetchReplyingWith({ result: fieldNames, error: null });
     expect(await readOnlyAnki('modelFieldNames', { modelName: 'Hebrew' })).toEqual(fieldNames);
     expect(fetch).toHaveBeenCalledOnce();
@@ -39,15 +39,8 @@ describe('readOnlyAnki', () => {
     });
   });
 
-  describe("when the pass-through can't reach Anki", () => {
-    test('rejects with the reason the pass-through gave, as an Anki failure', async () => {
-      stubFetchReplyingWith({ message: UNREACHABLE_MESSAGE }, 502);
-      await expect(readOnlyAnki('version')).rejects.toThrow(new AnkiError(UNREACHABLE_MESSAGE));
-    });
-  });
-
-  describe('when the pass-through refuses the request', () => {
-    test("rejects with the route's refusal, not as an Anki failure", async () => {
+  describe('when the add-on refuses the request', () => {
+    test('rejects with its refusal, not as an Anki failure', async () => {
       stubFetchReplyingWith({ message: 'The body must be { action, params }' }, 400);
       const refusal = readOnlyAnki('version');
       await expect(refusal).rejects.toThrow(

@@ -13,7 +13,7 @@ code depends on them:
   `.what-to-type`;
 - Production grades `{{type:Answer}}` against what the app composes.
 
-The add-on (`anki-addon.md`) runs inside Anki and already adds and saves words, so it can do all of
+The add-on runs inside Anki and already adds and saves words, so it can do all of
 this itself. The starter deck then has no job left:
 - the site's home page lets a visitor try the cards without Anki;
 - its `Hebrew Production` preset is identical to Anki's default in every setting;
@@ -135,7 +135,7 @@ fields, and the draft survives the refusal.
 - `just sandbox-anki` starts on an empty collection, as a learner does.
 - `AGENTS.md`'s first hard rule says that in the add-on, Add to deck and Save changes also set Anki
   up, and names `set_up.py`.
-- Tests, in pytest alone, since the Node server never sets up:
+- Tests, in pytest:
   - an empty collection, one with a `Hebrew` deck of the learner's own, and each row of the table;
   - FSRS with no reviews, with reviews, and already chosen;
   - a second run changes nothing, and none of it changes `scm`;
@@ -166,8 +166,7 @@ fields, and the draft survives the refusal.
   them, and correct `/he/studying/`: a new word brings one card a day, and Production has a limit of
   its own.
 - The home page drops “Study sample cards”.
-- The README drops "Set up Anki" and "Setting up another learner's Mac". The Node server, until it
-  is retired, needs a collection that the add-on has set up.
+- The README drops "Set up Anki" and "Setting up another learner's Mac".
 - *Rejected: keeping `Hebrew.apkg` as a test fixture, because it would be a second copy of the
   templates to keep in step.*
 

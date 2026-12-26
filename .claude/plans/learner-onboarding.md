@@ -19,7 +19,7 @@ Each step on the way is a place to give up:
 5. studying: what to do each day, and typing Hebrew for Production;
 6. Claude, if they want it.
 
-`anki-addon.md` removes the terminal from step 3. Setting up the deck isn't a step, because the
+`release-the-addon.md` removes the terminal from step 3. Setting up the deck isn't a step, because the
 first word does it (`anki-setup-and-template-sync.md`). This plan covers what's left: help that
 carries a learner through each step without a call with me, and messages in the editor that this
 learner can act on. The rules every message follows are `AGENTS.md` § What the editor says.
@@ -35,7 +35,8 @@ I wrote every message in the editor for myself, while building it. They are accu
 were written for an engineer who knows AnkiConnect, note types and why a save was refused. Too
 much help is also its own way to overwhelm someone. What the editor says falls into four kinds:
 - **status**: whether Claude is on (`ClaudeStatus.svelte`);
-- **errors**: a request failing, or a save refused (`server/route-errors.ts`, `checkAnkiSetup`);
+- **errors**: a request failing, or a save refused (`api.py` and `writes.py` in the add-on,
+  `checkAnkiSetup`);
 - **guidance**: what goes in a field (`field-help.ts`, with the part-of-speech and preposition
   help);
 - **notices**: what Wiktionary filled in, what is already in the deck, what Claude found, and
@@ -151,8 +152,8 @@ errors and status are left, below.
   the learner pastes it to whoever pointed them at the app, by whatever they already use.
 - **My partner starts on the add-on**, from its first GitHub release, so their session tests what a
   classmate will do. The pages and the first run land before that release. *Rejected: an earlier
-  session on the Node server, because I would set up their laptop by hand, move them to the add-on
-  later, and never see anyone install it.*
+  session on `just install-addon`'s copy, because I would set up their laptop by hand and never see
+  anyone install it.*
 - **A page says what is true when it lands, and the PR that changes that rewrites it.** One passage
   names today's setup, the home page's "Try the cards in your own Anki". "Delete the starter deck" in
   `anki-setup-and-template-sync.md` takes the samples out of it, and Get started rewrites the rest.
@@ -194,17 +195,14 @@ errors and status are left, below.
   - `checkAnkiSetup`'s drift message sends the learner to whoever set up the app for them. A
     classmate has no such person, so decide what it says instead. "The first word sets up Anki" in
     `anki-setup-and-template-sync.md` settles its other messages.
-  - AnkiConnect's own failures ("AnkiConnect answered 500 to addNote", "unexpected reply") and
+  - A reply the page can't read ("AnkiConnect sent an unexpected reply") and
     `http.ts`'s "The server answered 500" are the app's bugs, so they get Copy details.
-  - The Node server's Downloads errors name a folder path and `FORVO_DOWNLOADS`, and its stale index
-    asks for `pnpm build-index`. The add-on's `forvo.py` has a learner's wording for the first, and
-    its index is never stale, so both go when the Node server does.
   - The route 400s ("word is required") only appear when the app has a bug, so they get Copy
     details too.
 
 ## PR 3: Get started
 
-- Needs the AnkiWeb listing from `anki-addon.md`, and "The first word sets up Anki" from
+- Needs the AnkiWeb listing from `release-the-addon.md`, and "The first word sets up Anki" from
   `anki-setup-and-template-sync.md`.
 - `/he/get-started/`: install Anki, install the add-on by its code, restart Anki, and click “Hebrew
   card helper” in the top bar, which takes it from there. The page says nothing of decks or
@@ -240,7 +238,7 @@ landed. Two parts are left, both before my partner's first session:
 
 My partner's first session is short and has one job: install the add-on and make one card, a word
 he chooses, without Claude. It comes with the add-on's first GitHub release ("The first
-GitHub release" in `anki-addon.md`) and once "The first card, in the editor" is in. So
+GitHub release" in `release-the-addon.md`) and once "The first card, in the editor" is in. So
 one sitting tests the install, the first card and the messages. I send him Anki's download page and
 the add-on's file, since Get started waits for AnkiWeb. I note which summaries he opens: one opened
 often isn't enough on its own. Afterwards I ask one question: what was confusing? He can stop

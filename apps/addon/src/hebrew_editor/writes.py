@@ -51,9 +51,7 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
         "options": {"allowDuplicate": allow_duplicate},
     }
     try:
-        note_id, changes = _ask_anki(
-            "addNote", lambda: ankiconnect.add_note_with_changes(collection, new_note)
-        )
+        note_id, changes = _ask_anki("addNote", lambda: ankiconnect.add_note(collection, new_note))
     except ankiconnect.DuplicateRefusal:
         raise ApiError(
             HTTPStatus.CONFLICT, "Your deck already has a word with this Hebrew."
@@ -86,9 +84,7 @@ def save_note(collection: Collection, note_id_in_path: str, request: object) -> 
 
     changes = _ask_anki(
         "updateNoteFields",
-        lambda: ankiconnect.update_note_fields_with_changes(
-            collection, {"id": note_id, "fields": fields}
-        ),
+        lambda: ankiconnect.update_note_fields(collection, {"id": note_id, "fields": fields}),
     )
     return _answer_with_note(collection, note_id, changes)
 

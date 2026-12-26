@@ -1,4 +1,8 @@
-"""The Anki window the editor runs in, and what the add-on puts in Anki's Tools menu and top bar."""
+"""The Anki window the editor runs in, and what the add-on puts in Anki's Tools menu and top bar.
+
+*Rejected: a browser tab served by the add-on, because it needs a port that any site can reach, and
+leaves the learner's browser untested.*
+"""
 
 import json
 from collections.abc import Callable

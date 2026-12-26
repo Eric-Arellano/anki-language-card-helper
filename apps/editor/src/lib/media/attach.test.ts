@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { closedAnkiMessage } from '@anki-hebrew/anki/testing/fake-anki.ts';
 import { describe, expect, test, vi } from 'vitest';
 import { fixtureMedia } from '#tests/fixture-media.ts';
 import { QUIET_TONE, QUIET_TONE_STEPS, stubAudioDecoding } from '#tests/stub-audio-decoding.ts';
@@ -159,9 +158,9 @@ describe('showingAttachment', () => {
       expect(image.hasAttribute('src')).toBe(false);
     });
 
-    test('shows nothing when Anki is closed', async () => {
+    test('shows nothing when Anki refuses the read', async () => {
       vi.stubGlobal('fetch', async () =>
-        Response.json({ message: closedAnkiMessage }, { status: 502 }),
+        Response.json({ result: null, error: 'collection is not available' }),
       );
       URL.createObjectURL = vi.fn(() => 'blob:stored');
       showingAttachment({ kind: 'stored', filename: 'a.jpg' })(document.createElement('img'));

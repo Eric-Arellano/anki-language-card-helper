@@ -14,10 +14,10 @@ first. The rules that keep the collection and the key safe have tests, which the
 
 | File under `apps/addon/` | Lines | What it mixes |
 | --- | --- | --- |
-| `tests/test_window.py` | 928 | starting Anki, driving the page, and tests of the window, the page, the key dialog and installing |
-| `tests/test_server.py` | 632 | tests of scenarios, the sandbox's state and its HTTP server |
-| `src/hebrew_editor/sandbox/server.py` | 376 | reading scenarios, the sandbox's state, AnkiConnect's protocol and HTTP |
-| `src/hebrew_editor/window.py` | 237 | the window, and what the add-on puts in Anki's menus and top bar |
+| `tests/test_window.py` | 947 | starting Anki, driving the page, and tests of the window, the page, the key dialog and installing |
+| `tests/test_server.py` | 627 | tests of scenarios, the sandbox's state and its HTTP server |
+| `src/hebrew_editor/sandbox/server.py` | 380 | reading scenarios, the sandbox's state and HTTP |
+| `src/hebrew_editor/window.py` | 241 | the window, and what the add-on puts in Anki's menus and top bar |
 
 ### Structure that has to be remembered
 
@@ -43,15 +43,12 @@ first. The rules that keep the collection and the key safe have tests, which the
 - `writes.py` tells the learner "AnkiConnect refused addNote: …", a word they don't know.
 - A write silently skips a field the note type lacks, which loses what the learner typed there. The
   page normally stops them sooner.
-- The refusal of a media file says "under 8 MiB", a limit only the Node server has.
+- The refusal of a media file says "under 8 MiB", a limit the add-on doesn't have.
 - `apps/editor/src/lib/api/forvo.ts` says Forvo's threads are shared with the dictionary and Anki.
   Since #344, each answer has a thread of its own.
 
 ## Decisions
 
-- **The rest of this pass starts after "Retire the Node server" in `anki-addon.md`.** Until then,
-  `writes.py` has to speak AnkiConnect's shapes for the sandbox, and the contract has to match two
-  servers.
 - **Two packages: `hebrew_editor` is exactly what ships, and `hebrew_editor_dev` is what only this
   checkout runs.** The folder then answers what ships, and `DEV_ONLY` goes.
 - **`hebrew_editor/gui/` is the only code that ships and imports `aqt`**, and a test checks it.
@@ -119,10 +116,11 @@ Moves only.
 
 ## PR 4: Write to the collection directly
 
-With the sandbox's AnkiConnect gone, only `writes.py` uses the write half of `ankiconnect.py`.
+Only `writes.py` uses the write half of `ankiconnect.py`, which still takes AnkiConnect's params and
+refuses in its words.
 
-- `writes.py` calls the `Collection` itself. `NewNote`, `NoteUpdate`, `DuplicateRefusal`, the
-  `_with_changes` functions, `_refuse_media` and `_ask_anki` go.
+- `writes.py` calls the `Collection` itself. `NewNote`, `NoteUpdate`, `DuplicateRefusal`,
+  `_refuse_media` and `_ask_anki` go.
 - `ankiconnect.py` holds only the page's reads, so it becomes `anki_reads.py`. Update the copies of the
   allowlist that name it: `AGENTS.md`, `anki-guard.sh` and `client.ts`.
 - `notes_info` answers only what the page reads: the ID, note type, `mod` and fields. That drops

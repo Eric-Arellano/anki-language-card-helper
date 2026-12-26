@@ -20,15 +20,15 @@ when you open a file it covers.
 This tool talks to my real Anki collection and is published openly. Each rule below guards one of
 those two facts.
 
-- **Call only the allowlisted AnkiConnect actions.** Code and `curl` may call `version`,
-  `deckNames`, `modelNames`, `modelFieldNames`, `modelFieldDescriptions`, `modelTemplates`,
-  `modelStyling`, `findNotes`, `notesInfo`, `retrieveMediaFile` and `storeMediaFile`. Only the
-  app's buttons call `addNote` and `updateNoteFields`, never `curl`. To review my scheduling,
-  `curl` alone may also call `getDeckConfig`, `findCards`, `cardsInfo` and `getReviewsOfCards`,
-  which only read. Nothing here deletes a note. The list has three more copies, changed with this
-  one: `.claude/hooks/anki-guard.sh` enforces it on `curl`, `packages/anki/src/client.ts` holds
-  the app's part, and `ankiconnect.py` and `sandbox/server.py` under
-  `apps/addon/src/hebrew_editor/` hold Python's.
+- **Call only the allowlisted AnkiConnect actions.** AnkiConnect reaches my own Anki from a
+  terminal. Code and `curl` may call `version`, `deckNames`, `modelNames`, `modelFieldNames`,
+  `modelFieldDescriptions`, `modelTemplates`, `modelStyling`, `findNotes`, `notesInfo` and
+  `retrieveMediaFile`. `curl` alone may also call `storeMediaFile` and, to review my scheduling,
+  `getDeckConfig`, `findCards`, `cardsInfo` and `getReviewsOfCards`, which only read. The list has
+  three more copies, changed with this one: `.claude/hooks/anki-guard.sh` enforces it on `curl`, and
+  `packages/anki/src/client.ts` and the add-on's `ankiconnect.py` hold the reads.
+- **Only the app's buttons add or edit a note, through the add-on.** `writes.py` in the add-on makes
+  every write, and checks it first. Nothing here deletes a note.
 - **Don't call `storeMediaFile`, click Add to deck or Save changes in a running app, or run
   `just install-addon`, against my real Anki without asking.** `storeMediaFile` writes into my media
   folder, Add to deck adds a note, Save changes edits one, and `just install-addon` replaces the
