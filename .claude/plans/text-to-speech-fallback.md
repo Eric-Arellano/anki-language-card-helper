@@ -57,6 +57,8 @@ New learners get the speaking templates when their first word sets up Anki, in
   one, always wins: the Reading and Writing backs, and the Listening front. The variant backs
   always speak their answer, which never has a recording. *Rejected: `Answer pointed`, because a
   noun's holds the agreeing טוב too.*
+- **A verb speaks its `Answer pointed`**, the infinitive and then the past, as its two recordings
+  play.
 - **Every word gets a Listening card.** Which words had one used to depend on whether Forvo had a
   recording, which is arbitrary, and the card costs little. *Rejected: Listening for recordings
   only, because the computer voice turned out good, thanks to the niqqud.*
@@ -85,8 +87,8 @@ New learners get the speaking templates when their first word sets up Anki, in
 - The same voice as the editor's `ListenButton.svelte`, from the same `pickHebrewVoice`, since the site
   loads nothing from another host. With no such voice, the buttons stay hidden. Both apps then use
   the function, so it moves to a package.
-- `pnpm showcase` saves what each button says, `Word pointed`, with the cards in `try-cards.json`. A
-  verb's is its infinitive alone, as on its cards.
+- `pnpm showcase` saves what each button says, `Word pointed`, or a verb's `Answer pointed`, with the
+  cards in `try-cards.json`.
 - **Open:** how a phone's browser writes the voice's language. `pickHebrewVoice` matches `he` and
   `he-IL`, all that a computer's browser was seen to list, but Android may write `he_IL` or `iw`.
 - **Open:** whether to add the Listening card to the ones a visitor tries, once it can be heard. A

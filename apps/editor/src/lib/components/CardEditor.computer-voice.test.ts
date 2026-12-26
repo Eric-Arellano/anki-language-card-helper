@@ -130,11 +130,16 @@ describe('CardEditor', () => {
   });
 
   describe('for a verb with an infinitive', () => {
-    test('offers to listen to the infinitive alone, since Anki never reads the past', async () => {
+    test('says the infinitive and then the past, once both have niqqud', async () => {
       await renderConnectedEditor();
-      await fillInputs({ word: 'ללכת', pointed: 'לָלֶכֶת', gloss: 'to go' });
+      await fillInputs({ word: 'ללכת', pointed: '', gloss: 'to go' });
       await fillVerb("pa'al", '', 'הלך');
-      expect(audioWidget('Infinitive audio').getByRole('button', { name: 'Listen' })).toBeTruthy();
+      await typeInto(input('Past for “he”, with niqqud'), 'הָלַךְ');
+      expect(listenButton()?.disabled).toBe(true);
+
+      await typeInto(input('Infinitive, with niqqud'), 'לָלֶכֶת');
+      await pressListen();
+      expect(synthesis.spoken.map(({ text }) => text)).toEqual(['לָלֶכֶת הָלַךְ']);
       expect(audioWidget('Past audio').queryByRole('button', { name: 'Listen' })).toBeNull();
     });
   });

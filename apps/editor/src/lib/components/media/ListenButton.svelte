@@ -7,7 +7,7 @@ import { pickHebrewVoice } from '#lib/hebrew-voice.ts';
 let {
   pointed,
 }: {
-  // What Anki will read aloud: `Word pointed`.
+  // What Anki will read aloud.
   pointed: string;
 } = $props();
 

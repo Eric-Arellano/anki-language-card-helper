@@ -4,11 +4,13 @@ import { attachmentsChange } from '@anki-hebrew/card/changed-from.ts';
 import type { Recordings } from '@anki-hebrew/card/draft.ts';
 import { recordedFormNamedBy } from '@anki-hebrew/card/forvo-filename.ts';
 import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
+import type { ComponentProps } from 'svelte';
 import { boxForStrayRecording, isAudio, pastedFiles, recordedFormAt } from '#lib/media/attach.ts';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
 import AudioInput from './AudioInput.svelte';
 
 type Spelled = { unpointed: string; pointed: string };
+type WithoutRecording = ComponentProps<typeof AudioInput>['withoutRecording'];
 
 let {
   audio = $bindable(),
@@ -41,23 +43,44 @@ const labels: Record<RecordedForm, string> = $derived({
   word: verbPast === undefined ? 'Audio' : 'Infinitive audio',
   verbPast: 'Past audio',
 });
-// Each card's template falls back to `{{tts}}` on `Word pointed`, which is a verb's infinitive alone,
-// while `Audio` is empty.
-const withoutRecording: Record<RecordedForm, { message: string; readAloud?: string }> = $derived({
-  word:
-    verbPast !== undefined && audio.verbPast !== undefined
-      ? { message: 'Anki will say only the past, not the infinitive.' }
-      : {
-          message: `Anki will read the ${verbPast === undefined ? 'word' : 'infinitive'} aloud.`,
-          readAloud: word.pointed,
-        },
-  verbPast: { message: "Without a recording, Anki won't say the past." },
+const withoutRecording: Record<RecordedForm, WithoutRecording> = $derived({
+  word: withoutWordRecording(),
+  verbPast: withoutPastRecording(),
 });
 const boxes: Partial<Record<RecordedForm, AudioInput>> = $state({});
 let refusal: string | undefined = $state.raw();
 
 function spellingOf(form: RecordedForm): Spelled {
   return form === 'word' ? word : (verbPast ?? { unpointed: '', pointed: '' });
+}
+
+// Each card's template falls back to `{{tts}}` while `Audio` is empty: on `Word pointed`, or on a
+// verb's `Answer pointed`, its infinitive and then its past.
+function withoutWordRecording(): WithoutRecording {
+  if (verbPast === undefined) {
+    return { message: 'Anki will read the word aloud.', readAloud: word.pointed };
+  }
+  if (audio.verbPast !== undefined) {
+    return { message: 'Anki will say only the past, not the infinitive.' };
+  }
+  if (verbPast.pointed.trim() === '') {
+    return { message: 'Anki will read the infinitive aloud.', readAloud: word.pointed };
+  }
+  return {
+    message: 'Anki will read the infinitive and the past aloud.',
+    // Blank until the infinitive is there to say first.
+    readAloud: word.pointed.trim() === '' ? '' : `${word.pointed} ${verbPast.pointed}`,
+  };
+}
+
+function withoutPastRecording(): WithoutRecording {
+  if (audio.word !== undefined) {
+    return { message: 'Anki will say only the infinitive, not the past.' };
+  }
+  // With niqqud, the infinitive's box says that Anki reads the past too.
+  return verbPast?.pointed.trim() === ''
+    ? { message: 'Type the past with niqqud, and Anki will read the past aloud too.' }
+    : {};
 }
 
 function listed(recording: Attachment | undefined): Attachment[] {

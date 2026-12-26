@@ -9,6 +9,9 @@ carry as comments.
   Listening front. A recording, when there is one, always wins. The niqqud tells the voice how to
   say the word. *Rejected: speaking `Answer pointed`, because a noun's also holds the agreeing
   טוב.*
+- **A verb speaks `Answer pointed` instead**, its infinitive and then its past, as its two
+  recordings play. `Binyan` tells a verb, since only a verb has one. The two run together, since no
+  field holds the past alone. With `Answer pointed` blank, a verb speaks `Word pointed` too.
 - **On a back, the pictures come after the answer and its forms**, so they never push the answer off
   a phone's screen. The Writing and variant backs therefore repeat their front's fields rather
   than show `{{FrontSide}}`, which also drops the line that says what to do.

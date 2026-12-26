@@ -84,6 +84,7 @@ test.describe('with a Hebrew voice on the computer', () => {
   test('verb-without-recordings', async ({ page }) => {
     await startLalechet(page);
     await page.getByLabel('Infinitive, with niqqud').fill('לָלֶכֶת');
+    await page.getByLabel('Past for “he”, with niqqud').fill('הָלַךְ');
     await expect(media(page).getByRole('button', { name: 'Listen' })).toBeEnabled();
     await expectScreenshots(media(page), 'verb-without-recordings');
   });

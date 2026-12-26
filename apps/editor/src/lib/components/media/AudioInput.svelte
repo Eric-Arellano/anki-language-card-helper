@@ -37,8 +37,8 @@ let {
   pointed: string;
   // How the Forvo link's tooltip names the input `spelling` comes from.
   spellingInput: string;
-  // What the box says while it is empty, and what Anki will then read aloud, if anything.
-  withoutRecording: { message: string; readAloud?: string };
+  // What the box says while it is empty, and what its “Listen” button says, if it has one.
+  withoutRecording: { message?: string; readAloud?: string };
 } = $props();
 
 const uid = $props.id();
@@ -195,7 +195,9 @@ function onchange(event: Event & { currentTarget: HTMLInputElement }) {
   <div class="flex flex-wrap items-center gap-2">
     <span>{label}</span>
     {#if audio === undefined}
-      <p class="hint">{withoutRecording.message}</p>
+      {#if withoutRecording.message !== undefined}
+        <p class="hint">{withoutRecording.message}</p>
+      {/if}
       {#if withoutRecording.readAloud !== undefined}
         <ListenButton pointed={withoutRecording.readAloud} />
       {/if}
