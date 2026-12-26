@@ -436,6 +436,30 @@ describe('draftFromNote', () => {
     });
   });
 
+  describe("for a verb's Audio naming one recording", () => {
+    const HASHED = `pronunciation_he_הלך-${'0a'.repeat(20)}.mp3`;
+
+    test.each([
+      ["the past's, as Forvo names it", 'pronunciation_he_הלך.mp3', 'verbPast'],
+      ["the past's, under the name Anki gave a second file", HASHED, 'verbPast'],
+      ["the infinitive's, as Forvo names it", 'pronunciation_he_ללכת.mp3', 'word'],
+      ["the infinitive's when its name says neither", 'a.mp3', 'word'],
+    ])('reads it as %s', (_, filename, form) => {
+      const note = {
+        ...blankNote,
+        Word: 'ללכת',
+        Answer: 'ללכת הלך',
+        'Part of speech': 'verb',
+        Audio: soundToAnkiField(filename),
+      };
+      expect(draftFromNote(note).media.audio).toEqual({
+        word: undefined,
+        verbPast: undefined,
+        [form]: stored(filename),
+      });
+    });
+  });
+
   describe('for Audio naming three recordings', () => {
     test('attaches none, even for a verb', () => {
       const audio = ['a.mp3', 'b.mp3', 'c.mp3'].map(soundToAnkiField).join('');

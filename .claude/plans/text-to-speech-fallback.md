@@ -7,9 +7,8 @@ reads a field aloud with the device's own voices through a `{{tts}}` tag in a ca
 the niqqud tells the voice exactly how to say the word. Learners will share the deck, so this has
 to work on whatever device each of them reviews on, not only on my Mac.
 
-My own templates already speak (below), and the editor's Audio hint and the site's page The cards
-say so. What's left is letting the learner hear the voice in the editor before deciding whether to
-attach a recording, and letting a visitor to the site hear the cards they try there.
+My own templates already speak (below), and the editor's Audio box has a Listen button that says the
+word as Anki will. What's left is letting a visitor to the site hear the cards they try there.
 
 New learners get the speaking templates when their first word sets up Anki, in
 `anki-setup-and-template-sync.md`.
@@ -44,7 +43,13 @@ New learners get the speaking templates when their first word sets up Anki, in
   `Apple_Carmit`, both `he-IL`. So AnkiMobile's fallback already picks the Enhanced voice, whether
   or not its name matches `voices=`. Its list ends each name with a stray `:Front`, a known bug.
 - **A browser on my Mac sees the same voices.** Chromium's `speechSynthesis.getVoices()` lists
-  `Carmit (Enhanced)` and `Carmit`, both `he-IL` and both `localService`.
+  `Carmit (Enhanced)` and `Carmit`, both `he-IL` and both `localService`. So does the add-on's
+  window.
+- **Safari hides Carmit (Enhanced) from pages**, even once downloaded, and lists the plain Carmit
+  twice. So a page there sounds worse than the cards will.
+- **A browser lists no voices at first**, and fires `voiceschanged` once it has them.
+- **Chrome often loses a word spoken right after `speechSynthesis.cancel()`**, and then stays silent.
+  Waiting for a timeout or the cancelled word's `error` didn't fix it. Queued words all played.
 
 ## Decisions
 
@@ -61,45 +66,37 @@ New learners get the speaking templates when their first word sets up Anki, in
   attaching a download takes no effort.
 - **A verb's two recordings stay as they are.** With the word's recording but not the past's,
   the past goes unspoken; that is rare enough to leave.
+- **A page speaks only with a voice on the device**, one with `localService` set, since a server
+  synthesizes some browsers' voices, like Chrome's "Google" ones. With no such Hebrew voice, there
+  is no button. `pickHebrewVoice` in `apps/editor/src/lib/hebrew-voice.ts` picks the voice.
+- **A press while the voice speaks does nothing**, rather than start over, because of Chrome's
+  `cancel()`. The icon pulses from the press, since a voice can take a second to load.
+- *Rejected: telling the learner that a plain Carmit has a better version, because Safari would say
+  so forever, and the site's `/voice/` page covers it.*
 - *Rejected: generating an MP3 with `say` in the app, because only a Mac has `say`, and learners
   may be on Windows.*
 
-## PR 1: Preview the computer voice in the editor
-
-- While the Audio box is empty and the word has niqqud, a Listen button beside the hint says
-  `Word pointed` with the browser's `speechSynthesis`, so the learner hears what Anki will say
-  before deciding whether to attach a recording.
-- Only a voice with `localService` set, for `he`. That keeps the no-third-party rule, since some
-  browsers' voices, like Chrome's "Google" ones, are synthesized on a server. With no such voice,
-  no button.
-- Prefer the voice named `Carmit (Enhanced)`, which the templates name, then the first local
-  Hebrew voice. The choice is a pure function, tested with plain voice objects.
-- **Open:** where the pure function lives. `media/` is about attachments, so maybe a file of its
-  own beside the top-level `apps/editor/src/lib/*.ts`.
-- **Open:** whether the variants' answers get a Listen button too.
-- The window the add-on opens the editor in lists the Mac's Hebrew voices too, so
-  the button works there.
-
-## PR 2: The site's cards speak
+## PR 1: The site's cards speak
 
 - On the home page's cards to try, the play buttons say the word, in the visitor's own Hebrew voice,
-  as Anki would. `TryCards.astro` hides them until then. They are in the cards already, since Anki
+  as Anki would. `AnkiCard.astro` hides them until then. They are in the cards already, since Anki
   renders them.
 - A press plays, and nothing plays by itself.
-- The same rule for the voice as PR 1, and the same pure function, since the site loads nothing from
-  another host. With no such voice, the buttons stay hidden. Both apps then use the function, so it
-  moves to a package.
+- The same voice as the editor's `ListenButton.svelte`, from the same `pickHebrewVoice`, since the site
+  loads nothing from another host. With no such voice, the buttons stay hidden. Both apps then use
+  the function, so it moves to a package.
 - `pnpm showcase` saves what each button says, `Word pointed`, with the cards in `try-cards.json`. A
-  verb's says its past too, as its template does.
+  verb's is its infinitive alone, as on its cards.
+- **Open:** how a phone's browser writes the voice's language. `pickHebrewVoice` matches `he` and
+  `he-IL`, all that a computer's browser was seen to list, but Android may write `he_IL` or `iw`.
 - **Open:** whether to add the Listening card to the ones a visitor tries, once it can be heard. A
   visitor with no Hebrew voice would have to not be offered it.
 
 ## Verification
 
-- `pnpm lint && pnpm check && pnpm test`, and a screenshot of the Listen button. The screenshot
-  stubs the browser's voice list, since the gate's Linux browser has no Hebrew voice.
-- The Listen button speaks in Chrome and Safari on my Mac, and is absent with no local Hebrew
-  voice. So do the site's cards, and in Safari on my iPhone.
+- `pnpm lint && pnpm check && pnpm test`.
+- The site's cards speak in Chrome and Safari on my Mac, and in Safari on my iPhone. Their buttons
+  are absent with no local Hebrew voice.
 
 ## Open
 

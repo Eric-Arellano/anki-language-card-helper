@@ -16,13 +16,12 @@ import {
   png,
   renderConnectedEditor,
   skipImage,
-  wholeText,
 } from './testing/editor-page.ts';
 import { mediaRequests } from './testing/stub-addon.ts';
 
 const FILENAME = 'pronunciation_he_דג.mp3';
 const mp3 = new File(['mp3 bytes'], FILENAME, { type: 'audio/mpeg' });
-const READ_ALOUD = 'Optional. Without a recording, Anki reads the pointed word aloud.';
+const READ_ALOUD = 'Anki will read the word aloud.';
 
 beforeEach(() => {
   stubImageDecoding();
@@ -124,7 +123,7 @@ describe('CardEditor', () => {
   });
 
   describe('without audio', () => {
-    test('says Anki reads the word aloud, until a recording is attached', async () => {
+    test('says Anki will read the word aloud, until a recording is attached', async () => {
       await renderConnectedEditor();
       expect(screen.getByText(READ_ALOUD)).toBeTruthy();
       await dropFiles([mp3]);
@@ -265,12 +264,30 @@ describe('CardEditor', () => {
       });
     });
 
-    test("needs the word's recording before the past's", async () => {
+    test('says what Anki will read aloud without recordings', async () => {
       await renderConnectedEditor();
+      await fillLalechet();
+      expect(
+        within(box('Infinitive audio')).getByText('Anki will read the infinitive aloud.'),
+      ).toBeTruthy();
+      expect(
+        within(box('Past audio')).getByText("Without a recording, Anki won't say the past."),
+      ).toBeTruthy();
+    });
+
+    test("adds the past's recording alone, and says the cards play nothing else", async () => {
+      const requests = await renderConnectedEditor();
       await fillLalechet();
       await skipImage();
       await dropFiles([HALACH], box('Past audio'));
-      expect(screen.getByText(wholeText('Still needed: audio'))).toBeTruthy();
+      expect(
+        within(box('Infinitive audio')).getByText(
+          'Anki will say only the past, not the infinitive.',
+        ),
+      ).toBeTruthy();
+      expect(await addToDeck(requests)).toMatchObject({
+        fields: { Audio: `[sound:${HALACH.name}]` },
+      });
     });
   });
 

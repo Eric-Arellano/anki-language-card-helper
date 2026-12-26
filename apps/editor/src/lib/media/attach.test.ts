@@ -12,7 +12,6 @@ import {
   pastedFiles,
   playingForvoDownload,
   recordedFormAt,
-  recordedFormNamedBy,
   showingAttachment,
   withAttached,
 } from './attach.ts';
@@ -232,38 +231,6 @@ describe('boxForStrayRecording', () => {
         ]),
       ).toBe(picked);
     });
-  });
-});
-
-describe('recordedFormNamedBy', () => {
-  const spellings = [
-    { form: 'word', spelling: 'ללכת' },
-    { form: 'verbPast', spelling: 'הלך' },
-  ] as const;
-
-  test.each([
-    ['pronunciation_he_ללכת.mp3', 'word'],
-    ['pronunciation_he_הלך.mp3', 'verbPast'],
-    ['pronunciation_he_הלך (1).mp3', 'verbPast'],
-    ['pronunciation_he_הָלַךְ.mp3', 'verbPast'],
-  ])('names the form %s spells', (filename, form) => {
-    expect(recordedFormNamedBy(filename, spellings)).toBe(form);
-  });
-
-  test.each([
-    ['another word', 'pronunciation_he_דג.mp3'],
-    ['a name Forvo did not give', 'recording.mp3'],
-  ])('names nothing for %s', (_, filename) => {
-    expect(recordedFormNamedBy(filename, spellings)).toBeUndefined();
-  });
-
-  test('names nothing when both forms share the spelling', () => {
-    expect(
-      recordedFormNamedBy('pronunciation_he_דג.mp3', [
-        { form: 'word', spelling: 'דג' },
-        { form: 'verbPast', spelling: 'דג' },
-      ]),
-    ).toBeUndefined();
   });
 });
 

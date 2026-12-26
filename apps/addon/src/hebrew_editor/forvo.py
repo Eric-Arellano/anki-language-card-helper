@@ -14,7 +14,7 @@ from typing import Literal, TypedDict
 
 from .api_response import LearnerFacingError
 
-# What `FORVO_FILENAME` in `apps/editor/src/lib/media/forvo-filename.ts` matches. The page reads the
+# What `FORVO_FILENAME` in `packages/card/src/forvo-filename.ts` matches. The page reads the
 # word in the name.
 FORVO_FILENAME = re.compile(r"pronunciation_he_.+\.mp3")
 

@@ -7,7 +7,6 @@ import { blankExample, type Example } from './examples.ts';
 import {
   type CardInputsDraft,
   emptyInputsDraft,
-  holdsVerbPast,
   inputName,
   missingInputs,
   type RequiredInput,
@@ -50,27 +49,20 @@ export function emptyCardDraft(): CardDraft {
   };
 }
 
-/** An input that can block handing a draft off: a required one, or the word's images or audio. */
-export type NeededInput = RequiredInput | 'images' | 'audio';
+/** An input that can block handing a draft off: a required one, or the word's images. */
+export type NeededInput = RequiredInput | 'images';
 
 /** The inputs that still block handing `draft` off, in the order the editor shows them. */
 export function stillNeeded({ inputs, media }: CardDraft): NeededInput[] {
   // Images are how the human learns, so skipping one is a choice they make, not a slip. It stays a
   // choice because a word like גם has nothing to picture, and a hard rule would force a junk image.
   const images = media.images.length === 0 && !media.noImage ? (['images'] as const) : [];
-  // `Audio`'s recordings are told apart by their order alone, so a past's alone would load again
-  // as the word's.
-  const audio =
-    holdsVerbPast(inputs) && media.audio.verbPast !== undefined && media.audio.word === undefined
-      ? (['audio'] as const)
-      : [];
-  return [...missingInputs(inputs), ...images, ...audio];
+  return [...missingInputs(inputs), ...images];
 }
 
 /** How the editor's messages name `input` of `inputs`. */
 export function neededName(input: NeededInput, inputs: CardInputsDraft): string {
   if (input === 'images') return 'image';
-  if (input === 'audio') return 'audio';
   return inputName(input, inputs);
 }
 

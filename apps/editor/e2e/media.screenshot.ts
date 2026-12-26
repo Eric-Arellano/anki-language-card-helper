@@ -24,17 +24,77 @@ test('no-image', async ({ page }) => {
   await expectScreenshots(media(page), 'no-image');
 });
 
-test('several-readings', async ({ page }) => {
-  // Without niqqud, ספר is read as a book, a barber, counting and a border.
-  await typeWordIntoNewCard(page, 'ספר');
-  await expect(media(page).getByText('Check which one a recording says')).toBeVisible();
-  await expectScreenshots(media(page), 'several-readings');
+// Without niqqud, ספר is read as a book, a barber, counting and a border.
+test.describe('with a recording of ספר in Downloads', () => {
+  test.use({ anki: { scenario: 'forvo-sefer' } });
+
+  test('homograph-recording-found-before-niqqud', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'ספר');
+    await expect(media(page).getByText('Make sure it says the word you mean')).toBeVisible();
+    await expectLoaded(media(page).locator('audio'));
+    await expectScreenshots(media(page), 'homograph-recording-found-before-niqqud');
+  });
+
+  test('homograph-recording-found', async ({ page }) => {
+    await startSefer(page);
+    await expect(media(page).getByText('Make sure your recording says')).toBeVisible();
+    await expectLoaded(media(page).locator('audio'));
+    await expectScreenshots(media(page), 'homograph-recording-found');
+  });
+
+  test('homograph-recording-attached', async ({ page }) => {
+    await startSefer(page);
+    await media(page)
+      .getByRole('button', { name: /^Attach / })
+      .click();
+    await expect(media(page).getByText('Make sure your recording says')).toBeVisible();
+    await expectLoaded(media(page).locator('audio'));
+    await expectScreenshots(media(page), 'homograph-recording-attached');
+  });
 });
 
-test('several-readings-one-picked', async ({ page }) => {
-  await startSefer(page);
-  await expect(media(page).getByText('Check that a recording says')).toBeVisible();
-  await expectScreenshots(media(page), 'several-readings-one-picked');
+test.describe('with a Hebrew voice on the computer', () => {
+  // The container's browser has none.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      speechSynthesis.getVoices = () => [
+        {
+          name: 'Carmit (Enhanced)',
+          lang: 'he-IL',
+          localService: true,
+          default: false,
+          voiceURI: 'Carmit (Enhanced)',
+        },
+      ];
+    });
+  });
+
+  test('listen-button-ready', async ({ page }) => {
+    await startSefer(page);
+    await expect(media(page).getByRole('button', { name: 'Listen' })).toBeEnabled();
+    await expectScreenshots(media(page), 'listen-button-ready');
+  });
+
+  test('listen-button-needs-niqqud', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'ספר');
+    await expect(media(page).getByRole('button', { name: 'Listen' })).toBeDisabled();
+    await expectScreenshots(media(page), 'listen-button-needs-niqqud');
+  });
+
+  test('verb-without-recordings', async ({ page }) => {
+    await startLalechet(page);
+    await page.getByLabel('Infinitive, with niqqud').fill('לָלֶכֶת');
+    await expect(media(page).getByRole('button', { name: 'Listen' })).toBeEnabled();
+    await expectScreenshots(media(page), 'verb-without-recordings');
+  });
+
+  test('past-recording-only', async ({ page }) => {
+    await startLalechet(page);
+    const past = media(page).getByRole('group', { name: 'Past audio' });
+    await past.locator('input[type=file]').setInputFiles(fixtureMediaPath('tone.mp3'));
+    await expectLoaded(past.locator('audio'));
+    await expectScreenshots(media(page), 'past-recording-only');
+  });
 });
 
 test('recording', async ({ page }) => {
@@ -86,9 +146,7 @@ test.describe('with recordings of ללכת and הלך in Downloads', () => {
   test.use({ anki: { scenario: 'forvo-lalechet' } });
 
   test('found-in-downloads', async ({ page }) => {
-    await typeWordIntoNewCard(page, 'ללכת');
-    await choosePartOfSpeech(page, 'Verb');
-    await page.getByLabel('Past for “he”, without niqqud').fill('הלך');
+    await startLalechet(page);
     await expect(media(page).getByText('from Downloads')).toHaveCount(2);
     for (const audio of await media(page).locator('audio').all()) await expectLoaded(audio);
     await expectScreenshots(media(page), 'found-in-downloads');
@@ -99,6 +157,12 @@ async function startSefer(page: Page) {
   await typeWordIntoNewCard(page, 'ספר');
   await pickWiktionaryEntry(page, 'book');
   await typeEnglishMeaning(page, 'book');
+}
+
+async function startLalechet(page: Page) {
+  await typeWordIntoNewCard(page, 'ללכת');
+  await choosePartOfSpeech(page, 'Verb');
+  await page.getByLabel('Past for “he”, without niqqud').fill('הלך');
 }
 
 // Its controls show the recording's length once they have read it.

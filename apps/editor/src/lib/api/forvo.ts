@@ -1,6 +1,7 @@
 // Our `/api/forvo/` endpoints: what each answers, and the browser's one way to call each.
+
+import { type ForvoDownload, forvoDownloadOf } from '@anki-hebrew/card/forvo-filename.ts';
 import { getBlob, getJson } from '#lib/api/http.ts';
-import { type ForvoDownload, forvoDownloadOf } from '#lib/media/forvo-filename.ts';
 
 type UnreadableDownloads = { kind: 'unreadable'; message: string };
 

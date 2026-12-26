@@ -2,15 +2,9 @@
 import type { Attachment, RecordedForm } from '@anki-hebrew/card/attachments.ts';
 import { attachmentsChange } from '@anki-hebrew/card/changed-from.ts';
 import type { Recordings } from '@anki-hebrew/card/draft.ts';
+import { recordedFormNamedBy } from '@anki-hebrew/card/forvo-filename.ts';
 import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
-import { inputId } from '#lib/input-ids.ts';
-import {
-  boxForStrayRecording,
-  isAudio,
-  pastedFiles,
-  recordedFormAt,
-  recordedFormNamedBy,
-} from '#lib/media/attach.ts';
+import { boxForStrayRecording, isAudio, pastedFiles, recordedFormAt } from '#lib/media/attach.ts';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
 import AudioInput from './AudioInput.svelte';
 
@@ -30,17 +24,11 @@ let {
   verbPast: Spelled | undefined;
 } = $props();
 
-const BOXES = {
-  word: {
-    spellingInput: INPUT_NAMES.word,
-    // Each card type's template falls back to `{{tts}}` on `Word pointed` while `Audio` is empty.
-    whenBlank: 'Optional. Without a recording, Anki reads the pointed word aloud.',
-  },
-  verbPast: {
-    spellingInput: INPUT_NAMES.unpointedPast,
-    whenBlank: "Optional. It plays after the infinitive's audio when you see the answer.",
-  },
-} as const satisfies Record<RecordedForm, object>;
+// The name of the input each form's spelling comes from.
+const SPELLING_INPUTS: Record<RecordedForm, string> = {
+  word: INPUT_NAMES.word,
+  verbPast: INPUT_NAMES.unpointedPast,
+};
 
 const shownForms: RecordedForm[] = $derived(
   verbPast === undefined ? ['word'] : ['word', 'verbPast'],
@@ -52,6 +40,18 @@ const spellings = $derived(
 const labels: Record<RecordedForm, string> = $derived({
   word: verbPast === undefined ? 'Audio' : 'Infinitive audio',
   verbPast: 'Past audio',
+});
+// Each card's template falls back to `{{tts}}` on `Word pointed`, which is a verb's infinitive alone,
+// while `Audio` is empty.
+const withoutRecording: Record<RecordedForm, { message: string; readAloud?: string }> = $derived({
+  word:
+    verbPast !== undefined && audio.verbPast !== undefined
+      ? { message: 'Anki will say only the past, not the infinitive.' }
+      : {
+          message: `Anki will read the ${verbPast === undefined ? 'word' : 'infinitive'} aloud.`,
+          readAloud: word.pointed,
+        },
+  verbPast: { message: "Without a recording, Anki won't say the past." },
 });
 const boxes: Partial<Record<RecordedForm, AudioInput>> = $state({});
 let refusal: string | undefined = $state.raw();
@@ -117,7 +117,6 @@ function ondrop(event: DragEvent) {
 <svelte:window {onpaste} {ondrop} />
 
 {#each shownForms as form (form)}
-  {@const { spellingInput, whenBlank } = BOXES[form]}
   {@const label = labels[form]}
   {@const { unpointed, pointed } = spellingOf(form)}
   <ChangedFrom
@@ -129,13 +128,12 @@ function ondrop(event: DragEvent) {
     <AudioInput
       bind:this={boxes[form]}
       bind:audio={audio[form]}
-      id={form === 'word' ? inputId('audio') : undefined}
       {form}
       {label}
       spelling={unpointed}
       {pointed}
-      {spellingInput}
-      {whenBlank}
+      spellingInput={SPELLING_INPUTS[form]}
+      withoutRecording={withoutRecording[form]}
     />
   </ChangedFrom>
 {/each}
