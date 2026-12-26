@@ -16,17 +16,17 @@ const run = promisify(execFile);
 const EDITOR = fileURLToPath(new URL('../..', import.meta.url));
 
 export default async function globalSetup(): Promise<() => Promise<void>> {
-  const [browser, build, index] = await Promise.all([
+  const [browser, build, dictionary] = await Promise.all([
     startBrowserContainer(),
     buildEditor(),
     buildFixtureIndex(),
   ]);
   process.env.SCREENSHOTS_BROWSER = browser;
-  process.env.SCREENSHOTS_EDITOR = build;
-  process.env.SCREENSHOTS_DICTIONARY = index.index;
+  process.env.SCREENSHOTS_EDITOR_BUILD = build;
+  process.env.SCREENSHOTS_DICTIONARY_INDEX = dictionary.index;
   return async () => {
     await rm(build, { recursive: true, force: true });
-    index.remove();
+    dictionary.remove();
   };
 }
 

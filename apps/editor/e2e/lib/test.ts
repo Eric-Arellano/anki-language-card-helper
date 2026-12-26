@@ -37,8 +37,8 @@ export const test = base.extend<{ anki: Anki }, { sandbox: SandboxAnki }>({
     // biome-ignore lint/correctness/noEmptyPattern: Playwright requires the destructuring.
     async ({}, use) => {
       const sandbox = await startSandboxAnki({
-        dictionaryIndex: fromSetup('SCREENSHOTS_DICTIONARY'),
-        editorBuild: fromSetup('SCREENSHOTS_EDITOR'),
+        dictionaryIndex: fromSetup('SCREENSHOTS_DICTIONARY_INDEX'),
+        editorBuild: fromSetup('SCREENSHOTS_EDITOR_BUILD'),
       });
       try {
         await use(sandbox);

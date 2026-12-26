@@ -114,21 +114,21 @@ test.describe('with notes from before the part of speech was a field', () => {
   });
 });
 
-test.describe('without the dictionary', () => {
-  test.use({ anki: { scenario: 'no-dictionary' } });
+test.describe('without the dictionary index', () => {
+  test.use({ anki: { scenario: 'no-dictionary-index' } });
 
-  test('no-dictionary', async ({ page }) => {
+  test('no-dictionary-index', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');
     await expect(wordSection(page).getByRole('alert')).toBeVisible();
-    await expectScreenshots(wordSection(page), 'no-dictionary');
+    await expectScreenshots(wordSection(page), 'no-dictionary-index');
   });
 
-  test('no-dictionary-details-without-clipboard', async ({ page }) => {
+  test('no-dictionary-index-details-without-clipboard', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');
     await refuseClipboard(page);
     await wordSection(page).getByRole('button', { name: 'Copy details' }).click();
     await expect(wordSection(page).getByText('has no dictionary index')).toBeVisible();
-    await expectScreenshots(wordSection(page), 'no-dictionary-details-without-clipboard');
+    await expectScreenshots(wordSection(page), 'no-dictionary-index-details-without-clipboard');
   });
 });
 

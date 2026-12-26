@@ -1,4 +1,4 @@
 {
   "description": "The starter deck, and an add-on whose dictionary index is missing.",
-  "without": ["dictionary"]
+  "missingFromAddon": ["dictionaryIndex"]
 }
