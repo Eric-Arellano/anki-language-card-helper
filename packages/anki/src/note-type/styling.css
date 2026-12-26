@@ -82,11 +82,9 @@ code#typeans { font-family: inherit; font-size: 1.1em; }
 
 .answer-unpointed { font-size: 1.2em; }
 
-/* In words too, since color alone doesn't say which is which. */
+/* Only a noun of both genders needs words, since the טוב beside it is always the masculine one. */
 .gender { font-size: .8em; }
-.gender[data-gender="m"]::after { content: "masculine"; }
-.gender[data-gender="f"]::after { content: "feminine"; }
-.gender[data-gender="mf"]::after { content: "masculine or feminine"; }
+.gender[data-gender="mf"]::after { content: "also feminine"; }
 
 [data-gender="m"]  { color: #2563eb; }
 [data-gender="f"]  { color: #db2777; }

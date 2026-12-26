@@ -12,19 +12,19 @@ the Hebrew aloud in your computer's or phone's own voice. If the voice sounds ro
 **Reading** shows the Hebrew without niqqud, as in a book or on a sign. You recall the English.
 
 ![A Reading card. The front shows כלב alone. The back adds "dog", then כֶּלֶב טוֹב
-with niqqud, "masculine" in blue, a play button that reads it aloud, its other forms, and a small
+with niqqud, in blue for masculine, a play button that reads it aloud, its other forms, and a small
 photo of a dog.](../../../assets/showcase/card-reading.png)
 
 **Production** shows the English. You type the Hebrew, and Anki marks any mistakes.
 
 ![A Production card for כלב. The front shows "dog", a photo, and "Type the noun and the
-matching form of טוב" over a text box. The back shows כלב טוב typed correctly, then כֶּלֶב טוֹב and
-"masculine" in blue beside a play button, its other forms, and the photo.](../../../assets/showcase/card-production-noun.png)
+matching form of טוב" over a text box. The back shows כלב טוב typed correctly, then כֶּלֶב טוֹב
+in blue beside a play button, its other forms, and the photo.](../../../assets/showcase/card-production-noun.png)
 
 **Listening** plays the Hebrew aloud and shows nothing else. You recall the English.
 
 ![A Listening card for כלב. The front is a play button alone. The back adds "dog",
-כֶּלֶב טוֹב in blue with and without niqqud, "masculine", its other forms, and a photo of a dog.](../../../assets/showcase/card-listening.png)
+כֶּלֶב טוֹב in blue with and without niqqud, its other forms, and a photo of a dog.](../../../assets/showcase/card-listening.png)
 
 **Variants** quiz you on up to two more forms of a word. Add a variant when a form is easy to get
 wrong. For example, שולחן (table) is masculine, but the plural שולחנות ends in ־ות, like most feminine
@@ -43,11 +43,12 @@ noun with the form of טוב (good) that matches: כלב טוב, but עיר טו
 without knowing the gender.
 
 ![A Production card for עיר. The front shows "city" and "Type the noun and the matching form of
-טוב". The back shows עיר טובה typed correctly, then עִיר טוֹבָה and "feminine" in pink, and the plural
+טוב". The back shows עיר טובה typed correctly, then עִיר טוֹבָה in pink, and the plural
 עָרִים.](../../../assets/showcase/card-production-feminine.png)
 
-The back of a Reading, Production, or Listening card names a noun's gender and colors the noun to
-match: blue for masculine, pink for feminine, and purple for a noun that can be either.
+The back of a Reading, Production, or Listening card colors a noun by its gender: blue for masculine,
+pink for feminine, and purple for a noun that can be either. When a noun can be either, type the
+masculine טוב. The back then says "also feminine", since טובה is correct Hebrew too.
 
 ## A verb's infinitive, past tense, and prepositions
 
@@ -73,7 +74,7 @@ fits only one meaning. The phrase hints at the meaning without translating the w
 קראתי ספר, "I read a \_\_\_".
 
 ![A Reading card for ספר. The front shows ספר with "Hint: קראתי ספר". The back adds "book",
-סֵפֶר טוֹב and "masculine" in blue, and its plural.](../../../assets/showcase/card-reading-homograph.png)
+סֵפֶר טוֹב in blue, and its plural.](../../../assets/showcase/card-reading-homograph.png)
 
 ## Words with the same English meaning
 
