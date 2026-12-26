@@ -19,10 +19,10 @@ Each step on the way is a place to give up:
 5. studying: what to do each day, and typing Hebrew for Production;
 6. Claude, if they want it.
 
-`release-the-addon.md` removes the terminal from step 3. Setting up the deck isn't a step, because the
-first word does it (`anki-setup-and-template-sync.md`). This plan covers what's left: help that
-carries a learner through each step without a call with me, and messages in the editor that this
-learner can act on. The rules every message follows are `AGENTS.md` § What the editor says.
+A GitHub Release removes the terminal from step 3: the learner downloads a file and opens it. Setting
+up the deck isn't a step, because the first word does it (`anki-setup-and-template-sync.md`). This
+plan covers what's left: help that carries a learner through each step without a call with me, and
+messages in the editor that this learner can act on. The rules every message follows are `AGENTS.md` § What the editor says.
 
 The first learner is my partner, who isn't using the app yet. Their first card may be their only
 one, so it has to go well before they see it. Their attention is the scarcest thing this plan
@@ -150,8 +150,8 @@ errors and status are left, below.
   are missing.
 - **Reporting a bug needs no account.** Copy details puts what went wrong on the clipboard, and
   the learner pastes it to whoever pointed them at the app, by whatever they already use.
-- **My partner starts on the add-on**, from its first GitHub release, so their session tests what a
-  classmate will do. The pages and the first run land before that release. *Rejected: an earlier
+- **My partner starts on the add-on**, from a GitHub Release, so their session tests what a
+  classmate will do. The pages and the first run land before that session. *Rejected: an earlier
   session on `just install-addon`'s copy, because I would set up their laptop by hand and never see
   anyone install it.*
 - **A page says what is true when it lands, and the PR that changes that rewrites it.** One passage
@@ -202,14 +202,17 @@ errors and status are left, below.
 
 ## PR 3: Get started
 
-- Needs the AnkiWeb listing from `release-the-addon.md`, and "The first word sets up Anki" from
-  `anki-setup-and-template-sync.md`.
-- `/he/get-started/`: install Anki, install the add-on by its code, restart Anki, and click “Hebrew
-  card helper” in the top bar, which takes it from there. The page says nothing of decks or
+- Needs the first GitHub Release, and "The first word sets up Anki" from
+  `anki-setup-and-template-sync.md`. It doesn't wait for AnkiWeb: `list-on-ankiweb.md` changes the
+  install step if it lands later.
+- `/he/get-started/`: install Anki, download the add-on's file and open it, restart Anki, and click
+  “Hebrew card helper” in the top bar, which takes it from there. The page says nothing of decks or
   settings. A link at the top of the home page leads to it.
+- The download link is `releases/latest/download/hebrew-card-helper.ankiaddon`, which always fetches
+  the newest release without showing the learner GitHub. The page says that a new version is the same
+  download again, which keeps their words and Claude key.
 - The home page's "Try the cards in your own Anki" stops saying that setting up takes a terminal, and leads
   to Get started. The card helper opens in an Anki window by then, and nothing else is installed.
-- The AnkiWeb listing is a short pitch and a link to the site, not a second copy of the steps.
 - `pnpm showcase` captures the editor's new screenshots.
 
 ## Verification
@@ -218,8 +221,8 @@ errors and status are left, below.
   its links. Each editor PR adds a screenshot of each state it adds, and each page's PR a look at
   `pnpm site` at a phone's width.
 - After each PR, someone who hasn't seen that part does it alone while I watch and say nothing.
-  Every place they stop becomes a fix before the next person. My partner, from the
-  add-on's first GitHub release; a classmate, on their own computer, for Get started and the Claude
+  Every place they stop becomes a fix before the next person. My partner, from
+  the add-on's GitHub Release; a classmate, on their own computer, for Get started and the Claude
   page.
 - Once, the whole path: a classmate goes from a link to the site to a first review on their phone.
 
@@ -237,10 +240,11 @@ landed. Two parts are left, both before my partner's first session:
 ## Watching someone use it
 
 My partner's first session is short and has one job: install the add-on and make one card, a word
-he chooses, without Claude. It comes with the add-on's first GitHub release ("The first
-GitHub release" in `release-the-addon.md`) and once "The first card, in the editor" is in. So
-one sitting tests the install, the first card and the messages. I send him Anki's download page and
-the add-on's file, since Get started waits for AnkiWeb. I note which summaries he opens: one opened
+he chooses, without Claude. It waits for "The first card, in the editor", and for "The first word
+sets up Anki" and "Later words keep Anki current" in `anki-setup-and-template-sync.md`, since
+importing my deck breaks his Deck Overrides until then. I give him the latest GitHub Release. So one
+sitting tests the install, the first card and the messages. I send him Anki's download page and
+the add-on's file, or Get started if it is up by then. I note which summaries he opens: one opened
 often isn't enough on its own. Afterwards I ask one question: what was confusing? He can stop
 whenever he likes.
 
@@ -249,7 +253,9 @@ as `/he/sharing/` says. It has to come before his first word (`anki-setup-and-te
 his session doesn't test the first-run prompt or setup from nothing, which a classmate's has to.
 
 If he comes back, the next session is a card with Claude, which is what I most hope he keeps.
-It shows whether the offer in the header and the cost notices make a key seem worth getting. A
+It shows whether the offer in the header and the cost notices make a key seem worth getting. I give
+him a key from a workspace of its own in my Claude Console, which keeps his spend separate, with its
+own limit, and lets me revoke his key without touching mine. A
 classmate's first session, after Get started, is the first card on their own computer.
 
 ## Sharing it
