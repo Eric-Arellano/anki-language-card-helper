@@ -372,6 +372,21 @@ def test_an_answer_that_comes_after_the_window_closes_is_dropped(
     assert raised == []
 
 
+def test_the_page_hears_that_a_background_answer_failed(
+    window: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(_downloads: Path) -> object:
+        raise OSError
+
+    monkeypatch.setattr(installed("forvo"), "list_downloads", fail)
+
+    assert ask_over_the_bridge(window, "/api/forvo/downloads") == {
+        "status": 500,
+        "headers": {},
+        "body": {"message": "Internal Error"},
+    }
+
+
 def background_threads() -> list[threading.Thread]:
     name = installed("background").THREAD_NAME
     return [thread for thread in threading.enumerate() if thread.name == name]

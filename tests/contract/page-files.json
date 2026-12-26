@@ -67,6 +67,30 @@
       }
     },
     {
+      "name": "refuses defective keys that aren't a list",
+      "request": {
+        "method": "POST",
+        "path": "/api/dictionary/entries",
+        "body": { "defectiveKeys": "כלב" }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": { "message": "The body must be { lookupKeys } or { defectiveKeys }" }
+      }
+    },
+    {
+      "name": "refuses a lookup key that isn't a string",
+      "request": {
+        "method": "POST",
+        "path": "/api/dictionary/entries",
+        "body": { "lookupKeys": [1] }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": { "message": "The body must be { lookupKeys } or { defectiveKeys }" }
+      }
+    },
+    {
       "name": "queries the dictionary only by POST",
       "request": { "method": "GET", "path": "/api/dictionary/entries" },
       "expectedAnswer": { "status": 404, "body": { "message": "Not found" } }

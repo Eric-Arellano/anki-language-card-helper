@@ -573,6 +573,34 @@
       }
     },
     {
+      "name": "refuses to store under a name that isn't text",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/media",
+        "body": { "filename": 5, "data": "ZGFn" }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": {
+          "message": "filename must be a .jpg or .mp3 file name, and data its bytes in base64, under 8 MiB"
+        }
+      }
+    },
+    {
+      "name": "refuses to store data that isn't text",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/media",
+        "body": { "filename": "dag.jpg", "data": 5 }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": {
+          "message": "filename must be a .jpg or .mp3 file name, and data its bytes in base64, under 8 MiB"
+        }
+      }
+    },
+    {
       "name": "refuses to store no data",
       "request": { "method": "POST", "path": "/api/anki/media", "body": { "filename": "a.jpg" } },
       "expectedAnswer": {

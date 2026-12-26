@@ -139,6 +139,16 @@
       "expectedAnswer": { "status": 400, "error": "pass_through_error" }
     },
     {
+      "name": "refuses a request for no tokens",
+      "request": { "body": { "max_tokens": 0 } },
+      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+    },
+    {
+      "name": "refuses a number of tokens that isn't whole",
+      "request": { "body": { "max_tokens": 1000.5 } },
+      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+    },
+    {
       "name": "refuses a fallback to a model the request names",
       "request": { "body": { "fallbacks": [{ "model": "claude-fable-5-2" }] } },
       "expectedAnswer": { "status": 400, "error": "pass_through_error" }
@@ -151,6 +161,58 @@
             "effort": "max",
             "format": { "type": "json_schema", "schema": { "type": "object" } }
           }
+        }
+      },
+      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+    },
+    {
+      "name": "refuses another output setting",
+      "request": {
+        "body": {
+          "output_config": {
+            "effort": "medium",
+            "format": { "type": "json_schema", "schema": { "type": "object" } },
+            "task_budget": { "type": "tokens", "total": 100000 }
+          }
+        }
+      },
+      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+    },
+    {
+      "name": "refuses another setting of the output's format",
+      "request": {
+        "body": {
+          "output_config": {
+            "effort": "medium",
+            "format": { "type": "json_schema", "schema": { "type": "object" }, "name": "gender" }
+          }
+        }
+      },
+      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+    },
+    {
+      "name": "refuses a schema that isn't an object",
+      "request": {
+        "body": {
+          "output_config": {
+            "effort": "medium",
+            "format": { "type": "json_schema", "schema": true }
+          }
+        }
+      },
+      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+    },
+    {
+      "name": "refuses a system prompt that isn't text alone",
+      "request": {
+        "body": {
+          "system": [
+            {
+              "type": "text",
+              "text": "Answer with the word’s gender.",
+              "cache_control": { "type": "ephemeral" }
+            }
+          ]
         }
       },
       "expectedAnswer": { "status": 400, "error": "pass_through_error" }
@@ -174,6 +236,17 @@
                 }
               ]
             }
+          ]
+        }
+      },
+      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+    },
+    {
+      "name": "refuses a message with another setting",
+      "request": {
+        "body": {
+          "messages": [
+            { "role": "user", "content": "ספר", "cache_control": { "type": "ephemeral" } }
           ]
         }
       },

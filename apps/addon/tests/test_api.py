@@ -94,8 +94,23 @@ def test_a_read_reports_params_its_action_does_not_take(
     )
 
 
+def test_a_read_reports_params_that_are_not_an_object(
+    ask: Callable[[str, str, bytes], ApiResponse],
+) -> None:
+    body = json.dumps({"action": "deckNames", "params": ["Hebrew"]}).encode()
+
+    assert ask("POST", "/api/anki/read", body) == ApiResponse(
+        HTTPStatus.OK, {"result": None, "error": "params must be an object"}
+    )
+
+
 def test_an_unknown_request_is_not_found(ask: Callable[[str, str, bytes], ApiResponse]) -> None:
-    for method, path in [("GET", "/api/unknown"), ("GET", "/api/anki/read")]:
+    for method, path in [
+        ("GET", "/api/unknown"),
+        ("POST", "/api/unknown"),
+        ("GET", "/api/anki/read"),
+        ("GET", "/api/anki/notes/1751686072898"),
+    ]:
         assert ask(method, path, b"") == ApiResponse(HTTPStatus.NOT_FOUND, {"message": "Not found"})
 
 
