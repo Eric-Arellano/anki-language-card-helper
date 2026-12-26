@@ -14,7 +14,7 @@ from anki.collection import Collection, OpChanges
 from anki.errors import NotFoundError
 from anki.notes import Note, NoteFieldsCheckResult, NoteId
 
-from .api_response import ApiError, ApiResponse, AppBug
+from .api_response import ApiResponse, AppBug, LearnerFacingError
 from .note_type import DECK, FIELD_NAMES, NOTE_TYPE, TAGS
 
 # Card webviews load from the media folder, so a stored `.html` or `.svg` could run script there.
@@ -50,14 +50,14 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
 
     note_type = collection.models.by_name(NOTE_TYPE)
     if note_type is None:
-        raise ApiError(
+        raise LearnerFacingError(
             HTTPStatus.SERVICE_UNAVAILABLE,
             f"Anki has no note type named “{NOTE_TYPE}”. If you renamed that note type, rename it "
             f"“{NOTE_TYPE}” again in “{MANAGE_NOTE_TYPES}”.",
         )
     deck_id = collection.decks.id_for_name(DECK)
     if deck_id is None:
-        raise ApiError(
+        raise LearnerFacingError(
             HTTPStatus.SERVICE_UNAVAILABLE,
             f"Anki has no deck named “{DECK}”. If you renamed that deck, rename it “{DECK}” again.",
         )
@@ -68,15 +68,17 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
     # Anki's own check: the first field, against notes of the same note type.
     match note.fields_check():
         case NoteFieldsCheckResult.EMPTY:
-            raise ApiError(HTTPStatus.BAD_REQUEST, "Fill in the word before you add it.")
+            raise LearnerFacingError(HTTPStatus.BAD_REQUEST, "Fill in the word before you add it.")
         case NoteFieldsCheckResult.DUPLICATE if not allow_duplicate:
-            raise ApiError(HTTPStatus.CONFLICT, "Your deck already has a word with this Hebrew.")
+            raise LearnerFacingError(
+                HTTPStatus.CONFLICT, "Your deck already has a word with this Hebrew."
+            )
         case NoteFieldsCheckResult.NORMAL | NoteFieldsCheckResult.DUPLICATE:
             pass
         case problem:
-            raise _anki_refused(WORD_NOT_SAVED, f"fields_check answered {problem}")
+            raise _failed_write(WORD_NOT_SAVED, f"fields_check answered {problem}")
 
-    with _explaining_refusal(WORD_NOT_SAVED):
+    with _failure_as_app_bug(WORD_NOT_SAVED):
         changes = collection.add_note(note, deck_id).changes
     return _answer_with_note(collection, note.id, changes)
 
@@ -105,9 +107,11 @@ def save_note(collection: Collection, note_id_in_path: str, request: object) -> 
     # So an edit made in Anki, or synced in, since the page loaded the note is never overwritten.
     # Reviewing a card leaves `mod` alone.
     if note.mod != mod:
-        raise ApiError(HTTPStatus.CONFLICT, "This word changed in Anki since you opened it here.")
+        raise LearnerFacingError(
+            HTTPStatus.CONFLICT, "This word changed in Anki since you opened it here."
+        )
 
-    with _explaining_refusal(WORD_NOT_SAVED):
+    with _failure_as_app_bug(WORD_NOT_SAVED):
         changes = collection.update_note(note)
     return _answer_with_note(collection, note.id, changes)
 
@@ -123,7 +127,7 @@ def store_media(collection: Collection, request: object) -> ApiResponse:
                 HTTPStatus.BAD_REQUEST,
                 "filename must be a .jpg or .mp3 file name, and data its bytes in base64",
             )
-    with _explaining_refusal(f"Anki couldn't store {filename}."):
+    with _failure_as_app_bug(f"Anki couldn't store {filename}."):
         # With the name taken by different bytes, Anki stores these under a new name.
         stored_filename = collection.media.write_data(filename, base64.b64decode(data))
     return ApiResponse(HTTPStatus.OK, {"filename": stored_filename})
@@ -162,7 +166,7 @@ def _set_fields(note: Note, fields: dict[str, str]) -> None:
     # Skipping one would lose what the learner typed there.
     if missing:
         named = " or ".join(f"“{name}”" for name in missing)
-        raise ApiError(
+        raise LearnerFacingError(
             HTTPStatus.SERVICE_UNAVAILABLE,
             f"Anki's “{NOTE_TYPE}” note type has no field named {named}. If you renamed a field, "
             "rename that field back in Anki. Choose "
@@ -173,16 +177,16 @@ def _set_fields(note: Note, fields: dict[str, str]) -> None:
 
 
 @contextmanager
-def _explaining_refusal(what_failed: str) -> Generator[None]:
+def _failure_as_app_bug(what_failed: str) -> Generator[None]:
     """Around one call that writes to Anki, and nothing of ours, whose own bugs it would hide."""
     try:
         yield
     # Of any kind, since another add-on's hook can fail the write too.
     except Exception as error:
-        raise _anki_refused(what_failed, f"{type(error).__name__}: {error}") from error
+        raise _failed_write(what_failed, f"{type(error).__name__}: {error}") from error
 
 
-def _anki_refused(what_failed: str, details: str) -> AppBug:
+def _failed_write(what_failed: str, details: str) -> AppBug:
     return AppBug(HTTPStatus.INTERNAL_SERVER_ERROR, f"{what_failed} {details}")
 
 
@@ -194,7 +198,7 @@ def _get_note(collection: Collection, note_id: int) -> Note:
     note_type = None if note is None else note.note_type()
     # The page can't read the fields of a note of another type.
     if note is None or note_type is None or note_type["name"] != NOTE_TYPE:
-        raise ApiError(
+        raise LearnerFacingError(
             HTTPStatus.NOT_FOUND,
             "Anki no longer has this word. If you deleted the word by mistake, undo that in Anki's "
             "Edit menu.",

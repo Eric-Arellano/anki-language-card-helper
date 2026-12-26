@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from hebrew_editor import forvo
-from hebrew_editor.api_response import ApiError
+from hebrew_editor.api_response import LearnerFacingError
 
 
 def test_read_download_answers_with_the_bytes_of_a_listed_file(tmp_path: Path) -> None:
@@ -54,7 +54,7 @@ def test_a_missing_folder_is_unreadable(tmp_path: Path) -> None:
     assert listing["kind"] == "unreadable"
     assert "can't find your Downloads folder" in listing["message"]
 
-    with pytest.raises(ApiError) as refused:
+    with pytest.raises(LearnerFacingError) as refused:
         forvo.read_download(missing, "pronunciation_he_דג.mp3")
     assert refused.value.status == HTTPStatus.SERVICE_UNAVAILABLE
     assert refused.value.message == listing["message"]

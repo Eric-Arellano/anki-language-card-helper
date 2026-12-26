@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { fetchFromAnki } from './bridge.ts';
-import { getBlob, getJson, postJsonForReply, RouteError } from './http.ts';
+import { AddonError, getBlob, getJson, postJsonForReply } from './http.ts';
 import { replyToPage, stubPycmd } from './testing/stub-pycmd.ts';
 
 describe('a request made inside Anki', () => {
@@ -24,7 +24,7 @@ describe('a request made inside Anki', () => {
   test('rejects with the status and message the add-on refused with', async () => {
     stubPycmd(() => ({ status: 404, headers: {}, body: { details: 'Not found' } }));
     await expect(getJson('/api/forvo/downloads')).rejects.toEqual(
-      new RouteError({ details: '/api/forvo/downloads answered 404: Not found' }, 404),
+      new AddonError({ details: '/api/forvo/downloads answered 404: Not found' }, 404),
     );
   });
 

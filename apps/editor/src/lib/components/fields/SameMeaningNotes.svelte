@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { SameMeaningNote } from '#lib/anki/same-meaning-notes.ts';
-import { describeError } from '#lib/api/http.ts';
+import { describeError } from '#lib/problem.ts';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
 
 let {

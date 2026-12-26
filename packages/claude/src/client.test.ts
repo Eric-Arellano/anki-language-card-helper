@@ -18,7 +18,7 @@ import {
   askForStructured as askWith,
   type ClaudeMessages,
   ClaudeOffError,
-  PASS_THROUGH_ERROR_TYPE,
+  LEARNER_FACING_ERROR_TYPE,
   type RequestSettings,
   type StructuredRequest,
 } from './client.ts';
@@ -131,7 +131,7 @@ describe('askForStructured', () => {
     test('rejects a pass-through’s own error in its words', async () => {
       const error = Anthropic.APIError.generate(
         502,
-        { type: 'error', error: { type: PASS_THROUGH_ERROR_TYPE, message: 'Are you online?' } },
+        { type: 'error', error: { type: LEARNER_FACING_ERROR_TYPE, message: 'Are you online?' } },
         undefined,
         new Headers(),
       );

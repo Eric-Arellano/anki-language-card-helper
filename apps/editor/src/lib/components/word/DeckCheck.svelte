@@ -6,7 +6,7 @@ import {
 } from '#lib/anki/existing-notes.ts';
 import { openNote } from '#lib/anki/notes.ts';
 import { type LoadedNote, readOnlyAnki } from '#lib/api/anki.ts';
-import { describeError, type Problem } from '#lib/api/http.ts';
+import { describeError, type Problem } from '#lib/problem.ts';
 import { afterTypingPauses } from '#lib/typing-pause.ts';
 import ConfirmReplace from '../ui/ConfirmReplace.svelte';
 import ErrorMessage from '../ui/ErrorMessage.svelte';

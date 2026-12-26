@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { APP_BUG_MESSAGE } from '#lib/api/http.ts';
+import { APP_BUG_MESSAGE } from '#lib/problem.ts';
 import { kelevNote } from '#tests/real-notes.ts';
 import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
 import {

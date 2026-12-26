@@ -18,7 +18,7 @@ import { askForMeanings, askForNoteCheck, askForSuggestions } from '#lib/ai/ask.
 import type { CheckRequest, NoteCheck } from '#lib/ai/check.ts';
 import type { LoadedNote } from '#lib/api/anki.ts';
 import { fetchReadings } from '#lib/api/dictionary.ts';
-import type { RouteError } from '#lib/api/http.ts';
+import type { AddonError } from '#lib/api/http.ts';
 
 // Each test says what a lookup answers, rather than which rows the index holds, since a test may
 // change a real entry to reach a case. `lookUp`'s own tests read the index.
@@ -91,7 +91,7 @@ export type AddonReplies = {
   // By default, Anki adds the note as sent.
   addNote?: (body: AddBody) => Response;
   // Or the error the index's route answered with.
-  lookup?: DictionaryLookup | RouteError;
+  lookup?: DictionaryLookup | AddonError;
   storeMedia?: (body: { filename: string }) => Response;
   // Every Forvo download in Downloads, or why the folder can't be read. By default, there are none.
   forvoFilenames?: () => readonly string[] | { unreadable: string };

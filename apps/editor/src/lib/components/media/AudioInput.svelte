@@ -4,7 +4,6 @@ import { recordingCaution } from '@anki-hebrew/card/checks/recording.ts';
 import { untrack } from 'svelte';
 import { fetchReadings } from '#lib/api/dictionary.ts';
 import { fetchForvoDownload, fetchForvoDownloads } from '#lib/api/forvo.ts';
-import { describeError, type Problem } from '#lib/api/http.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import {
   audioAttachment,
@@ -13,6 +12,7 @@ import {
   showingAttachment,
 } from '#lib/media/attach.ts';
 import type { ForvoDownload } from '#lib/media/forvo-filename.ts';
+import { describeError, type Problem } from '#lib/problem.ts';
 import { afterTypingPauses } from '#lib/typing-pause.ts';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';

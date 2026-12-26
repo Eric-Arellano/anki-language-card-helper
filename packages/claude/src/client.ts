@@ -21,7 +21,7 @@ export type ClaudeOff =
 
 // The error type of an answer the add-on's pass-through gives itself, rather than Anthropic. Its
 // message is already in words the editor can show.
-export const PASS_THROUGH_ERROR_TYPE = 'pass_through_error';
+export const LEARNER_FACING_ERROR_TYPE = 'learner_facing_error';
 
 // Everything but the prompt, such as the model and the effort.
 export type RequestSettings = Omit<
@@ -148,14 +148,14 @@ function whyClaudeIsOff(error: AnthropicError): ClaudeOff | undefined {
 }
 
 // Widened, since the SDK types only the types Anthropic answers with.
-function isFromPassThrough({ type }: { type: string | null }): boolean {
-  return type === PASS_THROUGH_ERROR_TYPE;
+function isLearnerFacing({ type }: { type: string | null }): boolean {
+  return type === LEARNER_FACING_ERROR_TYPE;
 }
 
 // `undefined` for an error only a bug of ours explains, such as a request Anthropic calls invalid.
 // Most specific first: the timeout and status classes all extend `APIError`.
 function sdkErrorMessage(error: AnthropicError): string | undefined {
-  if (error instanceof Anthropic.APIError && isFromPassThrough(error)) {
+  if (error instanceof Anthropic.APIError && isLearnerFacing(error)) {
     return error.apiMessage ?? error.message;
   }
   if (error instanceof Anthropic.APIConnectionTimeoutError)

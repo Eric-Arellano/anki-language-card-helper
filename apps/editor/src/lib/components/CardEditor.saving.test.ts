@@ -5,7 +5,7 @@ import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebre
 };
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
-import { APP_BUG_MESSAGE } from '#lib/api/http.ts';
+import { APP_BUG_MESSAGE } from '#lib/problem.ts';
 import { HELP_PAGE_URL } from '#lib/site.ts';
 import { kelevNote, loadedNote } from '#tests/real-notes.ts';
 import {

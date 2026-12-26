@@ -44,7 +44,7 @@ def forward_to_anthropic(key: str | None, headers: Mapping[str, str], body: obje
         return _refusal(
             HTTPStatus.BAD_REQUEST,
             "The page sent Claude a request the add-on doesn't allow.",
-            error_type="pass_through_bug",
+            error_type="app_bug",
         )
     try:
         reply = ask_anthropic(
@@ -95,10 +95,10 @@ def _is_the_apps_request(body: object) -> bool:
     return False
 
 
-# The default type is `PASS_THROUGH_ERROR_TYPE` in `packages/claude/src/client.ts`. The page shows
+# The default type is `LEARNER_FACING_ERROR_TYPE` in `packages/claude/src/client.ts`. The page shows
 # that type's message, and treats any other type as the app's bug.
 def _refusal(
-    status: HTTPStatus, message: str, *, error_type: str = "pass_through_error"
+    status: HTTPStatus, message: str, *, error_type: str = "learner_facing_error"
 ) -> ApiResponse:
     error = {"type": error_type, "message": message}
     return ApiResponse(status, {"type": "error", "error": error})

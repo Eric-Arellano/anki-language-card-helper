@@ -3,7 +3,7 @@
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
-import { RouteError } from '#lib/api/http.ts';
+import { AddonError } from '#lib/api/http.ts';
 import { CLAUDE_CALL_COST } from '#lib/claude-cost.ts';
 import {
   type ConnectedReplies,
@@ -180,14 +180,14 @@ describe('CardEditor', () => {
         );
         await renderWithSuggestions({
           suggest: () => {
-            throw new RouteError({ details }, 503);
+            throw new AddonError({ details }, 503);
           },
         });
         await fillSefer();
         await clickSuggest();
 
         await fireEvent.click(screen.getByRole('button', { name: 'Copy details' }));
-        expect(writeText).toHaveBeenCalledWith(`RouteError: ${details}`);
+        expect(writeText).toHaveBeenCalledWith(`AddonError: ${details}`);
         expect(await screen.findByRole('button', { name: 'Copied' })).toBeTruthy();
       });
 
@@ -202,14 +202,14 @@ describe('CardEditor', () => {
         );
         await renderWithSuggestions({
           suggest: () => {
-            throw new RouteError({ details }, 503);
+            throw new AddonError({ details }, 503);
           },
         });
         await fillSefer();
         await clickSuggest();
 
         await fireEvent.click(screen.getByRole('button', { name: 'Copy details' }));
-        expect(await screen.findByText(`RouteError: ${details}`)).toBeTruthy();
+        expect(await screen.findByText(`AddonError: ${details}`)).toBeTruthy();
       });
     });
 

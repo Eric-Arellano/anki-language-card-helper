@@ -172,10 +172,10 @@ missing deck or note type is left to "The first word sets up Anki" in
   - *Rejected: a page listing the card helper's features, because it repeated the home page and what
     the card helper shows on screen.*
 - **An error is either the learner's to act on or the app's bug, never a mix.** The add-on raises
-  `ApiError` with a message for the learner, or `AppBug` with details for a developer. The page says
-  one thing for every bug, through `describeError`, and `CopyDetails.svelte` adds the details and the
-  link to help. An error nobody worded counts as a bug, so a forgotten one never shows a learner its
-  jargon.
+  `LearnerFacingError` with a message for the learner, or `AppBug` with details for a developer. The
+  page says one thing for every bug, through `describeError`, and `CopyDetails.svelte` adds the
+  details and the link to help. An error nobody worded counts as a bug, so a forgotten one never
+  shows a learner its jargon.
 
 ## PR 1: The first card, in the editor
 

@@ -8,7 +8,7 @@ from anki.collection import Collection
 
 from hebrew_editor import anthropic_api, api
 from hebrew_editor.addon_files import AddonFiles
-from hebrew_editor.api_response import ApiResponse, answer_or_refusal
+from hebrew_editor.api_response import ApiResponse, answer_or_error
 from hebrew_editor_dev.paths import DICTIONARY_FIXTURE, REPO_ROOT
 from hebrew_editor_dev.sandbox.collection import starter_collection
 from hebrew_editor_dev.testing.contract import Ask
@@ -37,9 +37,9 @@ def ask(collection: Collection, files: AddonFiles) -> Ask:
     def ask(method: str, path: str, body: bytes) -> ApiResponse:
         match api.route(files, api.ApiRequest(method, path, {}, body)):
             case api.OnMainThread(answer_from):
-                return answer_or_refusal(lambda: answer_from(collection))
+                return answer_or_error(lambda: answer_from(collection))
             case api.InBackground(answer):
-                return answer_or_refusal(answer)
+                return answer_or_error(answer)
 
     return ask
 

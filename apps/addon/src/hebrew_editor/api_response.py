@@ -21,15 +21,15 @@ class ApiResponse:
     # What the request changed in the collection, which Anki's own windows must hear of.
     changes: OpChanges | None = None
 
-    # Kept, because `answer_or_refusal` encodes the body before whoever sends it does.
+    # Kept, because `answer_or_error` encodes the body before whoever sends it does.
     @cached_property
     def content(self) -> bytes:
         """The body as it is sent."""
         return self.body if isinstance(self.body, bytes) else json.dumps(self.body).encode()
 
 
-class ApiError(Exception):
-    """The request is refused, with a message the page shows, for the learner to act on."""
+class LearnerFacingError(Exception):
+    """The request failed for a reason the learner can act on. The page shows them `message`."""
 
     def __init__(self, status: HTTPStatus, message: str) -> None:
         super().__init__(message)
@@ -38,8 +38,8 @@ class ApiError(Exception):
 
 
 class AppBug(Exception):
-    """The request is refused for a reason no learner can act on, such as one the page should never
-    have sent. The page says the app has a bug, and offers `details` to copy."""
+    """The request failed for a reason no learner can act on, such as a request the page should
+    never have sent. The page says what to try, and offers `details` to copy into a report."""
 
     def __init__(self, status: HTTPStatus, details: str) -> None:
         super().__init__(details)
@@ -47,33 +47,30 @@ class AppBug(Exception):
         self.details = details
 
 
-def answer_or_refusal(answer: Callable[[], ApiResponse]) -> ApiResponse:
-    """What `answer` returns, or the response that tells the page why it refused or that it
-    failed."""
+def answer_or_error(answer: Callable[[], ApiResponse]) -> ApiResponse:
+    """What `answer` returns, or the response that tells the page why it failed. An error of any
+    other kind is a bug too."""
     try:
         response = answer()
         # Encoded here, so a body that JSON can't hold is a failure the page hears of.
         _ = response.content
         return response
-    except ApiError as error:
+    except LearnerFacingError as error:
         return ApiResponse(error.status, {"message": error.message})
     except AppBug as bug:
         return ApiResponse(bug.status, {"details": bug.details})
     # The page would wait for good if this raised.
     except Exception as error:
         logger.exception("Failed to answer the page")
-        return unexpected_failure(error)
+        # Not the error's own text, which could hold a path in the learner's home folder or their
+        # Claude key, and the learner sends these details to someone else.
+        details = f"{type(error).__name__} at {_where_raised(error)}"
+        return ApiResponse(HTTPStatus.INTERNAL_SERVER_ERROR, {"details": details})
 
 
-def unexpected_failure(error: Exception) -> ApiResponse:
-    """The response to a request whose answer raised what nothing expected."""
-    # Not the error's own text, which could hold a path in the learner's home folder or their Claude
-    # key, and the learner sends these details to someone else.
-    raised_through = ", ".join(
+def _where_raised(error: Exception) -> str:
+    """Each file and line the error passed through, without the folders."""
+    return ", ".join(
         f"{Path(frame.filename).name}:{frame.lineno}"
         for frame in traceback.extract_tb(error.__traceback__)
-    )
-    return ApiResponse(
-        HTTPStatus.INTERNAL_SERVER_ERROR,
-        {"details": f"{type(error).__name__} at {raised_through}"},
     )

@@ -20,7 +20,8 @@ import suggestSefer from '@anki-hebrew/tests/fixtures/claude/suggest-sefer.json'
   type: 'json',
 };
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
-import { APP_BUG_MESSAGE, RouteError } from '#lib/api/http.ts';
+import { AddonError } from '#lib/api/http.ts';
+import { APP_BUG_MESSAGE } from '#lib/problem.ts';
 import { afterFailure, askForMeanings, askForNoteCheck, askForSuggestions } from './ask.ts';
 
 const PAGE_ORIGIN = 'http://127.0.0.1:5173';
@@ -134,7 +135,7 @@ describe('askForSuggestions', () => {
           : claudeFetch(url),
       );
       await expect(askForSuggestions(sefer)).rejects.toThrow(
-        new RouteError({ details: '/api/dictionary/entries answered 503: No index.' }, 503),
+        new AddonError({ details: '/api/dictionary/entries answered 503: No index.' }, 503),
       );
       expect(claudeFetch).not.toHaveBeenCalled();
     });
@@ -193,11 +194,11 @@ describe('afterFailure', () => {
   });
 
   test('gives the details a route refused with', () => {
-    const refusal = new RouteError({ details: 'No index.' }, 503);
+    const refusal = new AddonError({ details: 'No index.' }, 503);
     expect(afterFailure(refusal).failed).toEqual({
       kind: 'failed',
       message: APP_BUG_MESSAGE,
-      details: 'RouteError: No index.',
+      details: 'AddonError: No index.',
     });
   });
 

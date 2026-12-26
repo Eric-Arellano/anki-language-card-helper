@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
-import type { SetupProblem as Problem } from '#lib/anki/setup.ts';
+import type { Problem } from '#lib/problem.ts';
 import ConfirmReplace from '../ui/ConfirmReplace.svelte';
 import ClaudeStatus from './ClaudeStatus.svelte';
 import SetupProblem from './SetupProblem.svelte';

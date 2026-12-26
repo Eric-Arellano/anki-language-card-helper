@@ -6,9 +6,10 @@ import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { onDestroy, untrack } from 'svelte';
 import { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
 import { addNote, type LoadedNote, saveNote } from '#lib/api/anki.ts';
-import { describeError, type Problem, RouteError } from '#lib/api/http.ts';
+import { AddonError } from '#lib/api/http.ts';
 import { focusOnMount } from '#lib/focus-on-mount.ts';
 import { storeAttachments } from '#lib/media/store-attachments.ts';
+import { describeError, type Problem } from '#lib/problem.ts';
 import { blockerMessage, type SaveBlocker, STILL_NEEDED } from '#lib/save-messages.ts';
 import { shortcutKeys } from '#lib/shortcut.ts';
 import ClaudeCost from '../ui/ClaudeCost.svelte';
@@ -160,7 +161,7 @@ function confirm() {
 }
 
 function isConflict(error: unknown): boolean {
-  return error instanceof RouteError && error.status === 409;
+  return error instanceof AddonError && error.status === 409;
 }
 
 // Attachments are stored here rather than on attach, so an abandoned draft leaves nothing in Anki.

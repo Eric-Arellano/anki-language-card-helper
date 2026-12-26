@@ -4,7 +4,7 @@
 // for its answer.*
 
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
-import type { Problem } from '#lib/api/http.ts';
+import type { Problem } from '#lib/problem.ts';
 import { afterFailure, askForNoteCheck } from './ask.ts';
 import type { CheckRequest, Finding } from './check.ts';
 

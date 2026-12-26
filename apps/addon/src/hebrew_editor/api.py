@@ -47,7 +47,7 @@ class InBackground:
 
 
 def route(files: AddonFiles, request: ApiRequest) -> OnMainThread | InBackground:
-    """How to answer a request. An answer raises `ApiError` or `AppBug` to refuse it."""
+    """How to answer a request. An answer raises `LearnerFacingError` or `AppBug` to refuse it."""
     url = urlsplit(request.path_and_query)
     body = request.body
     match request.method, url.path:

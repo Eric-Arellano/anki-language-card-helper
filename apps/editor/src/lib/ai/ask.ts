@@ -15,7 +15,7 @@ import {
 } from '@anki-hebrew/claude/client.ts';
 import { fetchFromAnki, isInsideAnki } from '#lib/api/bridge.ts';
 import { dictionaryIndex } from '#lib/api/dictionary.ts';
-import { describeError, type Problem } from '#lib/api/http.ts';
+import { describeError, type Problem } from '#lib/problem.ts';
 import { type CheckRequest, checkNote, fieldTexts, type NoteCheck } from './check.ts';
 import { lookUpHomographs } from './homographs.ts';
 import { suggestMeanings } from './meanings.ts';

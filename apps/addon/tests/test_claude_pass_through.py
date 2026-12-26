@@ -83,7 +83,7 @@ def test_refuses_a_request_that_names_no_api_version(anthropic: FakeAnthropic) -
 
 def test_our_own_errors_have_the_type_the_page_looks_for() -> None:
     client = (REPO_ROOT / "packages/claude/src/client.ts").read_text(encoding="utf-8")
-    match = re.search(r"PASS_THROUGH_ERROR_TYPE = '(\w+)'", client)
+    match = re.search(r"LEARNER_FACING_ERROR_TYPE = '(\w+)'", client)
     assert match is not None
 
     response = forward_to_anthropic(None, {}, None)

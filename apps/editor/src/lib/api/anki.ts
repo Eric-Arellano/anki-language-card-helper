@@ -14,15 +14,15 @@ export type LoadedNote = { noteId: number; mod: number; fields: Record<string, s
 
 /**
  * Writes `fields`, keyed by Anki field name, to the note as `held` loaded it, and answers with the
- * note as Anki now holds it. A `RouteError` with status 409 means it changed in Anki since.
+ * note as Anki now holds it. An `AddonError` with status 409 means it changed in Anki since.
  */
 export function saveNote(held: LoadedNote, fields: Record<string, string>): Promise<LoadedNote> {
   return postJsonForReply(`/api/anki/notes/${held.noteId}`, { fields, mod: held.mod });
 }
 
 /**
- * Adds a note with `fields`, keyed by Anki field name, and answers with it as Anki holds it. A
- * `RouteError` with status 409 means Anki holds a note with the same `Word`, which only
+ * Adds a note with `fields`, keyed by Anki field name, and answers with it as Anki holds it. An
+ * `AddonError` with status 409 means Anki holds a note with the same `Word`, which only
  * `allowDuplicate` lets through.
  */
 export function addNote(

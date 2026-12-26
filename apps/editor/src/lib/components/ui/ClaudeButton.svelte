@@ -1,5 +1,5 @@
 <script module lang="ts">
-import type { Problem } from '#lib/api/http.ts';
+import type { Problem } from '#lib/problem.ts';
 
 /** Where one request to Claude stands. */
 export type Asking =

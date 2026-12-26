@@ -2,8 +2,8 @@
 import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { untrack } from 'svelte';
-import { describeError } from '#lib/api/http.ts';
 import { buildLinkUrl, LINKS, wiktionaryPage } from '#lib/links.ts';
+import { describeError } from '#lib/problem.ts';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
 

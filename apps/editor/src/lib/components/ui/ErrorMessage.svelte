@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { Snippet } from 'svelte';
-import type { Problem } from '#lib/api/http.ts';
+import type { Problem } from '#lib/problem.ts';
 import CopyDetails from './CopyDetails.svelte';
 
 let {
