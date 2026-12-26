@@ -8,7 +8,7 @@ held up: most do one thing, the names are good, and the contract cases keep Pyth
 step. What needs work is the code around them.
 
 Read on 2026-12-26. Other PRs land before the rest of this pass, so check each claim against the code
-first. The rules that keep the collection and the key safe have tests, which the moves can lean on.
+first. The rules that keep the collection and the key safe have tests, which each PR can lean on.
 
 ### Files that hold several subjects
 
@@ -16,12 +16,6 @@ first. The rules that keep the collection and the key safe have tests, which the
 | --- | --- | --- |
 | `tests/test_server.py` | 628 | tests of scenarios, the sandbox's state and its HTTP server |
 | `src/hebrew_editor_dev/sandbox/server.py` | 378 | reading scenarios, the sandbox's state and HTTP |
-| `src/hebrew_editor/window.py` | 241 | the window, and what the add-on puts in Anki's menus and top bar |
-
-### Structure that has to be remembered
-
-Which of the add-on's modules import `aqt` is a rule in `.claude/rules/python.md` that nothing
-checks.
 
 ### What is repeated
 
@@ -48,11 +42,9 @@ checks.
 - **`hebrew_editor/gui/` is the only code that ships and imports `aqt`**, and a test checks it.
 - **What test files share goes in `hebrew_editor_dev/testing/`**, because pytest's `importlib` mode
   keeps a test from importing another test file or `conftest.py`. Fixtures stay in `conftest.py`.
-- **Moves come first, then changes to the code.** A PR that moves code changes no test beyond its
-  imports and the file it sits in.
-- **A file is split by subject, not by length.** `key_dialog.py` is 250 lines about one dialog, so it
-  stays whole.
-- **Only PRs 2 and 3 change behaviour**, each only as it says.
+- **A file is split by subject, not by length.** `gui/key_dialog.py` is 260 lines about one
+  dialog, so it stays whole.
+- **Only PRs 1 and 2 change behaviour**, each only as it says.
 - Considered, not done:
   - **Tidying `sandbox/starter_deck.py`.** "Delete the starter deck" in
     `anki-setup-and-template-sync.md` deletes it.
@@ -62,20 +54,7 @@ checks.
     source, and fails loudly.
   - **The add-on's TypeScript.** `bridge.ts`, `draft.ts` and `claude.ts` each do one thing.
 
-## PR 1: Put what imports `aqt` in `gui/`
-
-- `gui/` takes `window.py`, `key_dialog.py` and `background.py`. `gui/menus.py` takes what
-  `window.py` adds to Anki: the Tools menu items, the top bar link and “Paste”.
-- `test_addon_imports.py` fails when anything else that ships imports `aqt`. The rule in `python.md`
-  becomes one line.
-- In `key_dialog.py`, the pair of a text and its colors by theme gets a named type, in place of
-  `tuple[str, dict[str, str]]`.
-- The tests in `tests/gui/` and `testing/editor_window.py` name the add-on's modules as
-  `installed("window")`, so those names change with the move.
-- `load_editor_from` in `dev_anki/dev_server.py` replaces `editor_url` by module name, so it changes
-  with the move.
-
-## PR 2: Write to the collection directly
+## PR 1: Write to the collection directly
 
 Only `writes.py` uses the write half of `ankiconnect.py`, which still takes AnkiConnect's params and
 refuses in its words.
@@ -92,7 +71,7 @@ refuses in its words.
   - A field the note type lacks is refused, and nothing is written.
   - "under 8 MiB" goes.
 
-## PR 3: Answer the page one way
+## PR 2: Answer the page one way
 
 - `answer_or_refusal` in `api_response.py` also logs an unexpected failure and answers 500. `bridge.py`
   and the sandbox's server drop their own copies. The bridge answers the page before it tells Anki
@@ -101,11 +80,12 @@ refuses in its words.
   file if it fails. `write_draft` and `save_key` use it. A test makes the swap fail and finds no key
   left behind.
 - `AddonFiles` can be made from the add-on's folder, so the names `user_files`, `web` and
-  `hebrew.sqlite` are each written once. The window, the install and the sandbox use it.
+  `hebrew.sqlite` are each written once. `gui/window.py`, `gui/menus.py`, the install and the
+  sandbox use it.
 - Correct the comment in `forvo.ts`. Asking once at a time still matters, because each unanswered
   question from macOS holds a thread.
 
-## PR 4: Split the sandbox's server
+## PR 3: Split the sandbox's server
 
 - `sandbox/scenario.py`: `Scenario` holds everything a scenario sets, where today it leaves out the
   notes, edits and renames. `parse_scenario` checks the JSON without touching a collection, and
@@ -122,9 +102,8 @@ refuses in its words.
 
 - For each PR, run `pnpm build`, then `just lint && just check && just test`, and
   `pnpm lint && pnpm check && pnpm test`. CI runs the Python on Linux and Windows.
-- PR 1: the number of tests is the same before and after, apart from the new `aqt` one.
-- PRs 1 and 3: in `just sandbox-anki`, open the window from the menu and the top bar, add a word,
+- PR 2: in `just sandbox-anki`, open the window from the menu and the top bar, add a word,
   save a change to it, and open the key dialog. In `just sandbox-anki-dev`, the editor hot-reloads.
-- PRs 2, 3 and 4: CI's Screenshots job passes with no image rewritten.
-- PR 2: rename a field in `just sandbox-anki` while a word is open, then save. The editor says why it
+- Each PR: CI's Screenshots job passes with no image rewritten.
+- PR 1: rename a field in `just sandbox-anki` while a word is open, then save. The editor says why it
   can't, and the note is unchanged.

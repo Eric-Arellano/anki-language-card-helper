@@ -52,7 +52,7 @@ def aqt(
     app = aqt._run(["anki", "-b", str(base)], exec=False)
     assert app is not None
     wait_until(lambda: aqt.mw.state == "deckBrowser")
-    installed("window").downloads_folder = lambda: downloads
+    installed("gui.window").downloads_folder = lambda: downloads
     yield aqt
     from aqt.qt import sip
 

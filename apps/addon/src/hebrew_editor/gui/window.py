@@ -1,4 +1,4 @@
-"""The Anki window the editor runs in, and what the add-on puts in Anki's Tools menu and top bar.
+"""The Anki window the editor runs in.
 
 *Rejected: a browser tab served by the add-on, because it needs a port that any site can reach, and
 leaves the learner's browser untested.*
@@ -10,92 +10,35 @@ from pathlib import Path
 
 import aqt
 from anki.collection import OpChanges
-from aqt import gui_hooks
 from aqt.operations import on_op_finished
 from aqt.qt import (
-    QAction,
     QCloseEvent,
     QMainWindow,
-    QMenu,
     QStandardPaths,
     Qt,
     QTimer,
     QUrl,
     QWebEnginePage,
     QWebEngineSettings,
-    qconnect,
 )
-from aqt.toolbar import Toolbar
-from aqt.utils import restoreGeom, saveGeom, tr
+from aqt.utils import restoreGeom, saveGeom
 from aqt.webview import AnkiWebPage, AnkiWebView, AnkiWebViewKind
 
-from . import bridge
-from .api import AddonFiles
+from .. import bridge
+from ..api import AddonFiles
+from ..claude_key import claude_access
+from ..dictionary import INDEX_FILENAME
 from .background import run_in_background
-from .claude_key import claude_access
-from .dictionary import INDEX_FILENAME
-from .key_dialog import KEY_DIALOG_NAME, KEY_DIALOG_TITLE, KeyDialog
 
 TITLE = "Hebrew card helper"
 # What Anki files the window under: among its open windows, and for the size and place it saves.
 WINDOW_KEY = "hebrewCardHelper"
 DEFAULT_SIZE = (960, 900)
-WEB = Path(__file__).parent / "web"
+ADDON = Path(__file__).parents[1]
+WEB = ADDON / "web"
 # The one folder an update of the add-on keeps.
-USER_FILES = Path(__file__).parent / "user_files"
-DICTIONARY_INDEX = Path(__file__).parent / INDEX_FILENAME
-
-
-def add_to_anki() -> None:
-    addons = aqt.mw.addonManager
-    # The built editor. Anki serves it to any page that asks, so it must hold nothing private.
-    addons.setWebExports(__name__, r"web/.*")
-    # Anki then keeps to one window, and closes it before it closes the profile's collection.
-    aqt.dialogs.register_dialog(WINDOW_KEY, EditorWindow)
-    aqt.dialogs.register_dialog(
-        KEY_DIALOG_NAME, lambda: KeyDialog(USER_FILES, _tell_page_claude_access)
-    )
-    gui_hooks.webview_will_show_context_menu.append(_add_paste)
-
-    _add_to_tools_menu(TITLE, _open_window)
-    _add_to_tools_menu(KEY_DIALOG_TITLE, _open_key_dialog)
-    gui_hooks.top_toolbar_did_init_links.append(_add_top_bar_link)
-
-
-def _add_to_tools_menu(label: str, on_choose: Callable[[], None]) -> None:
-    action = QAction(label, aqt.mw)
-    # Qt also says whether the item is checked, which none is.
-    qconnect(action.triggered, lambda _checked: on_choose())
-    aqt.mw.form.menuTools.addAction(action)
-
-
-def _open_window() -> None:
-    aqt.dialogs.open(WINDOW_KEY)
-
-
-def _open_key_dialog() -> None:
-    aqt.dialogs.open(KEY_DIALOG_NAME)
-
-
-# The page asks for Claude's access only as it loads, and closing its window doesn't unload it.
-def _tell_page_claude_access() -> None:
-    window = aqt.dialogs.getInstance(WINDOW_KEY)
-    if window is not None:
-        window.web.tell_claude_access()
-
-
-# Anki calls this each time it draws the bar, with a new list.
-def _add_top_bar_link(links: list[str], toolbar: Toolbar) -> None:
-    links.append(toolbar.create_link(WINDOW_KEY, TITLE, _open_window))
-
-
-def _add_paste(webview: AnkiWebView, menu: QMenu) -> None:
-    # Anki calls this for each of its own pages too.
-    if not isinstance(webview, EditorWebView):
-        return
-    action = menu.addAction(tr.editing_paste())
-    assert action is not None
-    qconnect(action.triggered, webview.onPaste)
+USER_FILES = ADDON / "user_files"
+DICTIONARY_INDEX = ADDON / INDEX_FILENAME
 
 
 # `just sandbox-anki-dev` replaces this with its dev server's URL. Nothing a learner runs or sets

@@ -25,13 +25,13 @@ KEY = "sk-ant-the-learners-key"
 
 
 def open_key_dialog(aqt: ModuleType) -> Any:
-    choose_from_tools_menu(aqt, installed("key_dialog").KEY_DIALOG_TITLE)
+    choose_from_tools_menu(aqt, installed("gui.key_dialog").KEY_DIALOG_TITLE)
     return key_dialog_in(aqt)
 
 
 def key_dialog_in(aqt: ModuleType) -> Any:
     """The key dialog, or None when it is closed."""
-    return aqt.dialogs.getInstance(installed("key_dialog").KEY_DIALOG_NAME)
+    return aqt.dialogs.getInstance(installed("gui.key_dialog").KEY_DIALOG_NAME)
 
 
 @pytest.fixture
@@ -87,7 +87,7 @@ def test_a_refused_key_sends_the_learner_to_the_tools_menu(
     click(window, "Suggest with Claude")
 
     # The header is Svelte's, and the menu item Python's.
-    menu_item = installed("key_dialog").KEY_DIALOG_TITLE
+    menu_item = installed("gui.key_dialog").KEY_DIALOG_TITLE
     wait_until(lambda: says(window, f"choose “{menu_item}” in Anki's Tools menu"))
 
 
@@ -132,7 +132,7 @@ def test_a_key_removed_during_its_check_stays_removed(
 ) -> None:
     save_key(key_dialog, KEY)
     key_dialog.close()
-    release = hold_back("key_dialog", "check_key", "accepted")
+    release = hold_back("gui.key_dialog", "check_key", "accepted")
     reopened = open_key_dialog(aqt)
     reopened.remove_button.click()
     release()
@@ -179,7 +179,7 @@ def test_replacing_a_key_says_the_old_one_can_go(key_dialog: Any) -> None:
 
 
 def test_a_bar_moves_while_a_pasted_key_is_checked(key_dialog: Any, hold_back: HoldBack) -> None:
-    release = hold_back("key_dialog", "check_key", "unreachable")
+    release = hold_back("gui.key_dialog", "check_key", "unreachable")
     assert not key_dialog.checking_bar.isVisible()
 
     key_dialog.key_input.setText(KEY)
@@ -197,7 +197,7 @@ def test_a_bar_moves_while_a_pasted_key_is_checked(key_dialog: Any, hold_back: H
 def test_closing_the_key_dialog_during_the_check_keeps_no_key(
     aqt: ModuleType, key_dialog: Any, hold_back: HoldBack
 ) -> None:
-    release = hold_back("key_dialog", "check_key", "accepted")
+    release = hold_back("gui.key_dialog", "check_key", "accepted")
     key_dialog.key_input.setText(KEY)
     key_dialog.save_button.click()
     key_dialog.close()
@@ -211,7 +211,7 @@ def test_closing_the_key_dialog_during_the_check_keeps_no_key(
 
 def record_scripts(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """Every script the page is sent from here on, with any bytes in it as text."""
-    web_view = installed("window").EditorWebView
+    web_view = installed("gui.window").EditorWebView
     run_script = web_view._run_script
     scripts: list[str] = []
 

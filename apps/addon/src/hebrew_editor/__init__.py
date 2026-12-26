@@ -5,6 +5,6 @@ import sys
 # Anki sets `mw` before it loads add-ons, and nothing else does. So the sandbox and the tests can
 # import this package without starting Qt.
 if getattr(sys.modules.get("aqt"), "mw", None) is not None:
-    from . import window
+    from .gui import menus
 
-    window.add_to_anki()
+    menus.add_to_anki()

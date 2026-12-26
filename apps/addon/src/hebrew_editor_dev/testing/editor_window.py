@@ -39,17 +39,17 @@ def choose_from_tools_menu(aqt: ModuleType, label: str) -> None:
 
 
 def open_from_tools_menu(aqt: ModuleType) -> Any:
-    choose_from_tools_menu(aqt, installed("window").TITLE)
+    choose_from_tools_menu(aqt, installed("gui.window").TITLE)
     return editor_window(aqt)
 
 
 def editor_window(aqt: ModuleType) -> Any:
     """The editor's window, open or hidden, or None when there is none."""
-    return aqt.dialogs.getInstance(installed("window").WINDOW_KEY)
+    return aqt.dialogs.getInstance(installed("gui.window").WINDOW_KEY)
 
 
 def click_top_bar_link(aqt: ModuleType) -> None:
-    title = installed("window").TITLE
+    title = installed("gui.window").TITLE
     link = f"document.querySelector('.toolbar [aria-label=\"{title}\"]')"
     toolbar = aqt.mw.toolbar.web
     wait_until(lambda: evaluate_in(toolbar, f"{link} !== null"))
@@ -195,7 +195,7 @@ def kept_draft(aqt: ModuleType) -> str:
 
 
 def background_threads() -> list[threading.Thread]:
-    name = installed("background").THREAD_NAME
+    name = installed("gui.background").THREAD_NAME
     return [thread for thread in threading.enumerate() if thread.name == name]
 
 

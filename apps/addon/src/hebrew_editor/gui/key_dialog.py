@@ -3,6 +3,7 @@ than in the page, so nothing the page can call reads or writes it."""
 
 from collections.abc import Callable
 from concurrent.futures import Future
+from dataclasses import dataclass
 from pathlib import Path
 
 import aqt
@@ -20,8 +21,7 @@ from aqt.qt import (
 )
 from aqt.theme import theme_manager
 
-from .background import run_in_background
-from .claude_key import (
+from ..claude_key import (
     KeyCheck,
     KeyCheckFailure,
     check_key,
@@ -30,7 +30,8 @@ from .claude_key import (
     remove_key,
     save_key,
 )
-from .learner_site import CLAUDE_PAGE_URL
+from ..learner_site import CLAUDE_PAGE_URL
+from .background import run_in_background
 
 # Also the label of the Tools menu item that opens the dialog, which `ClaudeStatus.svelte` names. It
 # says whose Claude this is, since the menu holds Anki's own items and other add-ons'.
@@ -38,9 +39,20 @@ KEY_DIALOG_TITLE = "Set up Claude for Hebrew card helper"
 # What Anki files the dialog under among its open windows, so it keeps to one.
 KEY_DIALOG_NAME = "hebrewCardHelperClaudeKey"
 WIDTH = 460
-# By Anki's theme. Anki's own green is too pale to read on its light background.
-GREEN = {"light": "#15803d", "dark": "#4ade80"}
-RED = {"light": "#b91c1c", "dark": "#f87171"}
+
+
+@dataclass(frozen=True)
+class ThemedColor:
+    """A color for each of Anki's themes."""
+
+    light: str
+    dark: str
+
+
+DEFAULT_COLOR = ThemedColor(light=colors.FG["light"], dark=colors.FG["dark"])
+# Anki's own green is too pale to read on its light background.
+GREEN = ThemedColor(light="#15803d", dark="#4ade80")
+RED = ThemedColor(light="#b91c1c", dark="#f87171")
 
 SETUP_HELP = f"""
 <p>Claude is optional. Claude can suggest hints and check each word you add. You pay Anthropic, the
@@ -66,16 +78,26 @@ PASTED_KEY_FAILURES: dict[KeyCheckFailure, str] = {
         "Anthropic couldn't check the key you pasted. Wait a minute, then click “Save key” again."
     ),
 }
+
+
+@dataclass(frozen=True)
+class Status:
+    text: str
+    color: ThemedColor
+
+
 # Only a refusal says anything is wrong with the key.
-SAVED_KEY_STATUSES: dict[KeyCheck, tuple[str, dict[str, str]]] = {
-    "accepted": ("✓ Your key works.", GREEN),
-    "refused": ("Your key doesn't work anymore.", RED),
-    "unreachable": (
+SAVED_KEY_STATUSES: dict[KeyCheck, Status] = {
+    "accepted": Status("✓ Your key works.", GREEN),
+    "refused": Status("Your key doesn't work anymore.", RED),
+    "unreachable": Status(
         "Your key is saved, but Anthropic didn't answer when Anki checked the key. Make sure "
         "you're online.",
-        colors.FG,
+        DEFAULT_COLOR,
     ),
-    "unclear": ("Your key is saved, but Anthropic couldn't check the key just now.", colors.FG),
+    "unclear": Status(
+        "Your key is saved, but Anthropic couldn't check the key just now.", DEFAULT_COLOR
+    ),
 }
 
 
@@ -173,15 +195,15 @@ class KeyDialog(QDialog):
         def show_status(checked: Future[KeyCheck]) -> None:
             # The learner may have closed the dialog, or replaced or removed the key, meanwhile.
             if self._is_open and read_key(self._user_files) == key:
-                self._show_saved_key_status(*SAVED_KEY_STATUSES[checked.result()])
+                self._show_saved_key_status(SAVED_KEY_STATUSES[checked.result()])
 
         run_in_background(lambda: check_key(key), show_status)
 
-    def _show_saved_key_status(self, text: str, color: dict[str, str]) -> None:
-        _set_text(self.saved_key_status, text, color)
+    def _show_saved_key_status(self, status: Status) -> None:
+        _set_text(self.saved_key_status, status.text, status.color)
         self.adjustSize()
 
-    def _give_feedback(self, text: str, color: dict[str, str] = colors.FG) -> None:
+    def _give_feedback(self, text: str, color: ThemedColor = DEFAULT_COLOR) -> None:
         _set_text(self.feedback, text, color)
         self.feedback.show()
         self.adjustSize()
@@ -213,7 +235,7 @@ class KeyDialog(QDialog):
         self.key_input.clear()
         self._show_whether_key_is_saved()
         self.feedback.hide()
-        self._show_saved_key_status("✓ Your key worked, so Claude is on.", GREEN)
+        self._show_saved_key_status(Status("✓ Your key worked, so Claude is on.", GREEN))
         if replaces_another:
             self._give_feedback("You can now delete your old key in the Claude Console.")
         self._on_key_change()
@@ -240,6 +262,6 @@ def _wrapped_label(text: str = "") -> QLabel:
     return label
 
 
-def _set_text(label: QLabel, text: str, color: dict[str, str]) -> None:
+def _set_text(label: QLabel, text: str, color: ThemedColor) -> None:
     label.setText(text)
-    label.setStyleSheet(f"color: {theme_manager.var(color)}")
+    label.setStyleSheet(f"color: {color.dark if theme_manager.night_mode else color.light}")
