@@ -47,8 +47,9 @@ without knowing the gender.
 עָרִים.](../../../assets/showcase/card-production-feminine.png)
 
 The back of a Reading, Production, or Listening card colors a noun by its gender: blue for masculine,
-pink for feminine, and purple for a noun that can be either. When a noun can be either, type the
-masculine טוב. The back then says "also feminine", since טובה is correct Hebrew too.
+pink for feminine, and purple for the few nouns that can be either, like רוח (wind). For one of those,
+type the masculine טוב. The back then says "either masculine or feminine", since טובה is correct
+Hebrew too.
 
 ## A verb's infinitive, past tense, and prepositions
 

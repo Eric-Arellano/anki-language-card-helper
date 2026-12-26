@@ -20,8 +20,9 @@ For now they are newer than my Anki's, so don't snapshot:
 - **A noun keeps its טוב on every back**, so each review repeats the gender in a real phrase.
   *Rejected: the word alone on the Reading and Listening backs, to match an English that says only
   “table”.*
-- **Only a noun of both genders names its gender in words**, as “also feminine”. The card shows and
-  accepts only the masculine טוב for it, which would otherwise look like the whole answer.
+- **Only a noun of both genders names its gender in words**, as “either masculine or feminine”. The
+  card shows and accepts only the masculine טוב for it, which would otherwise look like the whole
+  answer. *Rejected: “also feminine”, because most learners don't know a noun can be both.*
   *Rejected: “masculine” or “feminine” on every noun, because its טוב and its color already say so.*
 - **Every Production front says what to type**, from the Styling's `.what-to-type`. *Rejected: an
   example, like כלב טוב, because it gives away the answer on that word's own card. Rejected: naming

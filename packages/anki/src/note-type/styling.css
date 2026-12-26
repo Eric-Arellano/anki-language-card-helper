@@ -84,7 +84,7 @@ code#typeans { font-family: inherit; font-size: 1.1em; }
 
 /* Only a noun of both genders needs words, since the טוב beside it is always the masculine one. */
 .gender { font-size: .8em; }
-.gender[data-gender="mf"]::after { content: "also feminine"; }
+.gender[data-gender="mf"]::after { content: "either masculine or feminine"; }
 
 [data-gender="m"]  { color: #2563eb; }
 [data-gender="f"]  { color: #db2777; }

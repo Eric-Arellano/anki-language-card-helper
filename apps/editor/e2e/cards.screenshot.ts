@@ -1,7 +1,14 @@
 // The cards Anki makes from the note type, rendered by Anki itself through the sandbox. A change to
 // the starter deck's templates or Styling changes these images. Mobile width, where a line wraps
 // and a picture shrinks, apart from one front: its picture's size is all that a wider card changes.
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import {
+  pickWiktionaryEntry,
+  saveBar,
+  sectionTitled,
+  typeEnglishMeaning,
+  typeWordIntoNewCard,
+} from './lib/editor.ts';
 import { expectScreenshots } from './lib/screenshots.ts';
 import { test } from './lib/test.ts';
 
@@ -56,6 +63,24 @@ test.describe('with אמא holding a recording', () => {
       await expectCard(page, sandbox.url, name, card);
     });
   }
+});
+
+// No recorded note is a noun of both genders, so the card helper adds רוח from Wiktionary first. The
+// feminine טובה is marked wrong, which is when the learner most needs the card to name both genders.
+test('ruach-production-back, a noun of both genders', async ({ page, sandbox }) => {
+  await typeWordIntoNewCard(page, 'רוח');
+  await pickWiktionaryEntry(page, /^Wind, a wind/);
+  await typeEnglishMeaning(page, 'wind');
+  const meanings = sectionTitled(page, 'Meanings');
+  for (const other of (await meanings.getByRole('checkbox').all()).slice(1)) await other.uncheck();
+  await sectionTitled(page, 'Media').getByText('No image for this word').click();
+  await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
+  await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
+  await expect(saveBar(page).getByText('Added to the deck.')).toBeVisible();
+
+  const card = { word: 'רוח', cardType: 'Production', typed: 'רוח טובה' };
+  await openCard(page, sandbox.url, card, 'back');
+  await expectScreenshots(page, 'ruach-production-back', ['mobile']);
 });
 
 async function expectCard(page: Page, sandboxUrl: string, name: string, card: Card) {
