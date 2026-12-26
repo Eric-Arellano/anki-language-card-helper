@@ -31,6 +31,9 @@ editor does.
   message, no tools, and at most 16,000 tokens back.
 - **A note's fields are enough to open a word in the editor.** `draftFromNote` in
   `packages/card/src/from-note.ts` turns them back into a draft, which still needs a picture.
+- **`noteToSave` in `packages/card/src/to-note.ts` gives those fields from a draft**, exactly as the
+  editor saves them. A draft with no picture is fine, but while a required input is missing, the
+  inputs fill no field, not even `Word`.
 
 ## Decisions
 
@@ -106,12 +109,7 @@ editor does.
    picture or a choice, or was added. “Open” shows it in the editor. Once it is added, “Next word” opens
    the next one.
 
-## PR 1: Compose a note's fields outside the editor
-
-A prefactor. `CardEditor.svelte` puts a note's fields together from its inputs, edits and examples.
-Move that into a pure function in `packages/card/`, so a prepared word holds what the editor would save.
-
-## PR 2: Claude settles a list of words
+## PR 1: Claude settles a list of words
 
 The prompt, the answer's schema, the guards on it and the rounds, with no UI yet.
 
@@ -122,17 +120,17 @@ The prompt, the answer's schema, the guards on it and the rounds, with no UI yet
   - a changed answer, and a typed change, which must leave the rest of the list alone.
 - The eval also measures what a round costs, for the buttons to show, and how many words fit in one.
 
-## PR 3: Make a set in the card helper
+## PR 2: Make a set in the card helper
 
 - The three screens above, in `+page.svelte` beside the editor, since a set outlives each word.
 - Opening a word while another is unfinished asks first, as “Start a new word” does.
 - A few words are prepared at once, and leaving the list doesn't stop them.
 - The site's privacy page says what a set sends. In `AGENTS.md`, the rule on reaching Claude says one
   click may make several calls.
-- Until PR 4, a set lasts as long as the window or tab.
+- Until PR 3, a set lasts as long as the window or tab.
 - Screenshot tests need recorded replies, which cost a few calls. Ask first.
 
-## PR 4: The add-on keeps the set
+## PR 3: The add-on keeps the set
 
 - A request that reads the set and one that keeps it, in the add-on's private folder and per
   profile, beside the word in progress.
@@ -141,7 +139,7 @@ The prompt, the answer's schema, the guards on it and the rounds, with no UI yet
   and here that would lose words the learner paid for.*
 - Preparation that Anki interrupted waits for a click, since it costs money.
 
-## PR 5: The site shows a set
+## PR 4: The site shows a set
 
 The home page's part about Claude says what a set is, with a picture from `pnpm showcase`.
 
@@ -157,6 +155,9 @@ The home page's part about Claude says what a set is, with a picture from `pnpm 
 
 ## Open
 
+- **Open:** what the set keeps for a word still missing a required input, such as one that needs a
+  choice or a verb whose prepositions failed. Its fields would lose the word, and any hints and
+  examples paid for would come back without it. Settle this before PR 3 fixes the set's format.
 - **Open:** whether to remember a learner's answers for their next set. Wait to see whether the same
   questions come back.
 - **Open:** whether a new learner should see the button before they have made a word by hand, since the

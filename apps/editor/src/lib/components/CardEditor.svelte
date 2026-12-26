@@ -1,7 +1,6 @@
 <script lang="ts">
 import {
   FIELD_NAMES,
-  FIELDS,
   type FieldKey,
   type PartOfSpeech,
   shownFieldGroups,
@@ -10,7 +9,6 @@ import { meaningsRequest } from '@anki-hebrew/card/ai/meanings.ts';
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
 import { suggestBlocker, suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
 import { examplesWithoutWord } from '@anki-hebrew/card/checks/examples.ts';
-import { composeFields } from '@anki-hebrew/card/compose.ts';
 import {
   type CardDraft,
   changedBeyondWord,
@@ -22,18 +20,10 @@ import {
   stillNeeded,
 } from '@anki-hebrew/card/draft.ts';
 import { type EntryPick, inputsForAnotherWord, pickEntry } from '@anki-hebrew/card/entry-pick.ts';
-import { examplesToAnkiFieldHtml } from '@anki-hebrew/card/examples.ts';
 import { draftFromNote, type NoteDraft } from '@anki-hebrew/card/from-note.ts';
-import {
-  completeInputs,
-  draftRoot,
-  holdsVerbPast,
-  INPUT_NAMES,
-  wordLabel,
-} from '@anki-hebrew/card/inputs.ts';
+import { draftRoot, holdsVerbPast, INPUT_NAMES, wordLabel } from '@anki-hebrew/card/inputs.ts';
 import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
-import { formsOver, wordUsage } from '@anki-hebrew/card/parts-of-speech/forms.ts';
-import { attachmentsToStore, noteFields } from '@anki-hebrew/card/to-note.ts';
+import { noteToSave } from '@anki-hebrew/card/to-note.ts';
 import { VARIANT_PROMPTS, variantFields, variantsUsed } from '@anki-hebrew/card/variants.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
@@ -112,10 +102,7 @@ let picked: EntryPick | undefined = $state.raw(untrack(() => restoredWord?.picke
 let ankiSetup: AnkiSetup = $state.raw({ fieldOrder: FIELD_NAMES });
 let suggested: Suggestions = $state.raw({});
 
-// Composition waits for every input, since each one shapes it. The fields shown depend only on
-// the part of speech, in the order Anki's note type holds them.
-const completed = $derived(completeInputs(draft.inputs));
-const composed = $derived(completed === undefined ? {} : composeFields(completed));
+// The fields shown depend only on the part of speech, in the order Anki's note type holds them.
 const shownGroups = $derived(
   draft.inputs.partOfSpeech === undefined
     ? []
@@ -130,25 +117,7 @@ const withVerbPast = $derived(holdsVerbPast(draft.inputs));
 // save under way still writes only what was reviewed.
 const wordToSave = $derived.by(() => {
   const copy = copyDraft(draft);
-  const parts = {
-    composed: {
-      ...composed,
-      forms: formsOver(heldNote?.fields[FIELDS.forms.name] ?? '', composed.forms ?? ''),
-      examples: examplesToAnkiFieldHtml(
-        copy.examples,
-        wordUsage(copy.inputs, copy.edits.forms ?? ''),
-      ),
-    },
-    edits: copy.edits,
-    shownFields,
-    withVerbPast,
-    media: copy.media,
-  };
-  return {
-    draft: copy,
-    attachments: attachmentsToStore(copy.media, { shownFields, withVerbPast }),
-    fieldsWith: (storedAs: ReadonlyMap<string, string>) => noteFields({ ...parts, storedAs }),
-  };
+  return { draft: copy, ...noteToSave(copy, heldNote?.fields) };
 });
 const draftBlocker = $derived.by((): SaveBlocker | undefined => {
   if (ankiSetup.problem !== undefined) return { kind: 'setupProblem' };

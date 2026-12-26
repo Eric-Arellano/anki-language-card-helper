@@ -8,11 +8,9 @@ import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebre
 import { describe, expect, test } from 'vitest';
 import { composeFields } from './compose.ts';
 import { emptyCardDraft, type MediaDraft, stillNeeded } from './draft.ts';
-import { examplesToAnkiFieldHtml } from './examples.ts';
 import { draftFromNote } from './from-note.ts';
-import { type CardInputs, type CardInputsDraft, completeInputs, holdsVerbPast } from './inputs.ts';
-import { formsOver, wordUsage } from './parts-of-speech/forms.ts';
-import { noteFields } from './to-note.ts';
+import { type CardInputs, type CardInputsDraft, completeInputs } from './inputs.ts';
+import { noteFields, noteToSave } from './to-note.ts';
 
 const blankNote = Object.fromEntries(fieldNames.map((name) => [name, '']));
 
@@ -24,30 +22,17 @@ function stored(filename: string) {
   return { kind: 'stored', filename } as const;
 }
 
-/**
- * Every field the editor would save for `held` once loaded, with `change` made to its inputs.
- * `Examples` and `Forms` are composed as `CardEditor` composes them, so a change there goes here.
- */
+/** Every field the editor would save for `held` once loaded, with `change` made to its inputs. */
 function saved(
   held: Record<string, string>,
   change: (inputs: CardInputsDraft) => CardInputsDraft = (inputs) => inputs,
 ): Record<string, string> {
-  const { inputs, edits, examples, media } = draftFromNote(held);
-  const changed = change(inputs);
-  const completed = completeInputs(changed);
-  if (completed === undefined) throw new Error('The loaded note is missing a required input');
-  const composed = composeFields(completed);
-  return noteFields({
-    composed: {
-      ...composed,
-      forms: formsOver(held.Forms ?? '', composed.forms ?? ''),
-      examples: examplesToAnkiFieldHtml(examples, wordUsage(changed, edits.forms ?? '')),
-    },
-    edits,
-    shownFields: shownFields(completed.partOfSpeech),
-    withVerbPast: holdsVerbPast(changed),
-    media,
-  });
+  const draft = draftFromNote(held);
+  const inputs = change(draft.inputs);
+  if (completeInputs(inputs) === undefined) {
+    throw new Error('The loaded note is missing a required input');
+  }
+  return noteToSave({ ...draft, inputs }, held).fieldsWith(new Map());
 }
 
 /** `inputs` saved as a new note, with `edits` in its textareas and `media`, already stored. */
