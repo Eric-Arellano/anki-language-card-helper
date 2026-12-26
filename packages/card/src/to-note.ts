@@ -1,13 +1,20 @@
 import { textareaToAnkiFieldHtml } from '@anki-hebrew/anki/html.ts';
 import { imagesToAnkiFieldHtml, soundToAnkiField } from '@anki-hebrew/anki/media.ts';
 import {
+  FIELD_NAMES,
+  FIELDS,
   type FieldKey,
   type FieldValues,
+  shownFieldGroups,
   toAnkiFields,
   type VariantPrompt,
 } from '@anki-hebrew/anki/note-type.ts';
 import type { Attachment, NewAttachment } from './attachments.ts';
-import type { MediaDraft, Recordings } from './draft.ts';
+import { composeFields } from './compose.ts';
+import type { CardDraft, MediaDraft, Recordings } from './draft.ts';
+import { examplesToAnkiFieldHtml } from './examples.ts';
+import { completeInputs, holdsVerbPast } from './inputs.ts';
+import { formsOver, wordUsage } from './parts-of-speech/forms.ts';
 import { VARIANT_PROMPTS } from './variants.ts';
 
 type AttachmentsByField = Partial<
@@ -96,4 +103,47 @@ export function noteFields({
     const text = edit === undefined ? composed[field] : textareaToAnkiFieldHtml(edit);
     return `${text ?? ''}${mediaHtml[field] ?? ''}`;
   });
+}
+
+export type NoteToSave = {
+  /** Each file the note will hold that Anki doesn't yet, once. */
+  attachments: readonly NewAttachment[];
+  /**
+   * Every field, keyed by Anki name. Fields need the names Anki stored the media under, which only
+   * exist once it has been stored, so this takes each name requested to the one Anki used.
+   */
+  fieldsWith: (storedAs: ReadonlyMap<string, string>) => Record<string, string>;
+};
+
+/**
+ * The note `draft` saves as, over the fields Anki holds for it, or over none for a new note. While
+ * a required input is missing, the inputs fill no field, not even `Word`.
+ */
+export function noteToSave(
+  { inputs, edits, examples, media }: CardDraft,
+  heldFields: Readonly<Record<string, string>> = {},
+): NoteToSave {
+  const completed = completeInputs(inputs);
+  const composed = completed === undefined ? {} : composeFields(completed);
+  const shown: MediaShown = {
+    shownFields:
+      inputs.partOfSpeech === undefined
+        ? []
+        : shownFieldGroups(FIELD_NAMES, inputs.partOfSpeech).flatMap(({ fields }) => fields),
+    withVerbPast: holdsVerbPast(inputs),
+  };
+  const parts = {
+    composed: {
+      ...composed,
+      forms: formsOver(heldFields[FIELDS.forms.name] ?? '', composed.forms ?? ''),
+      examples: examplesToAnkiFieldHtml(examples, wordUsage(inputs, edits.forms ?? '')),
+    },
+    edits,
+    media,
+    ...shown,
+  };
+  return {
+    attachments: attachmentsToStore(media, shown),
+    fieldsWith: (storedAs) => noteFields({ ...parts, storedAs }),
+  };
 }

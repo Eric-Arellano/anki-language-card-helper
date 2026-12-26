@@ -1,9 +1,11 @@
+import { realField, realNote } from '@anki-hebrew/anki/testing/real-notes.ts';
 import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebrew.json' with {
   type: 'json',
 };
 import { describe, expect, test } from 'vitest';
 import { emptyCardDraft, type MediaDraft } from './draft.ts';
-import { attachmentsToStore, noteFields } from './to-note.ts';
+import { draftFromNote } from './from-note.ts';
+import { attachmentsToStore, noteFields, noteToSave } from './to-note.ts';
 
 const blankFields = Object.fromEntries(fieldNames.map((name) => [name, '']));
 
@@ -240,5 +242,55 @@ describe('attachmentsToStore', () => {
         shownNotes,
       ),
     ).toEqual([first]);
+  });
+});
+
+describe('noteToSave', () => {
+  const held = realNote('כלב');
+  const loaded = draftFromNote(held);
+  const draft = { ...loaded, inputs: { ...loaded.inputs, partOfSpeech: 'noun' } } as const;
+  const image = { kind: 'new', filename: 'paste-a.jpg', blob: new Blob(['a']) } as const;
+
+  test('composes a new word that still has no picture', () => {
+    const { attachments, fieldsWith } = noteToSave({ ...draft, media: emptyCardDraft().media });
+    expect(attachments).toEqual([]);
+    expect(fieldsWith(new Map())).toEqual({
+      ...held,
+      Images: '',
+      Audio: '',
+      'Variant 1 prompt': 'female dog',
+      'Answer pointed': `${realField('כלב', 'Word pointed')} טוֹב`,
+      'Part of speech': 'noun',
+      Forms: 'feminine: כַּלְבָּה<br>masculine plural: כְּלָבִים<br>feminine plural: כְּלָבוֹת',
+    });
+  });
+
+  test('gives each new file to store, and fills its field with the name Anki used', () => {
+    const { attachments, fieldsWith } = noteToSave({
+      ...draft,
+      media: { ...emptyCardDraft().media, images: [image] },
+    });
+    expect(attachments).toEqual([image]);
+    expect(fieldsWith(new Map([['paste-a.jpg', 'paste-a-1.jpg']])).Images).toBe(
+      '<div><img src="paste-a-1.jpg"></div>',
+    );
+  });
+
+  test('bolds the word in each example', () => {
+    const examples = [{ hebrew: 'כלב גדול', english: 'a big dog' }];
+    expect(noteToSave({ ...draft, examples }).fieldsWith(new Map()).Examples).toBe(
+      '<bdi lang="he"><b>כלב</b> גדול</bdi><span class="sep"> — </span><span lang="en">a big dog</span>',
+    );
+  });
+
+  describe('while a required input is missing', () => {
+    test('fills no field from the inputs', () => {
+      const { inputs } = draft;
+      expect(
+        noteToSave({ ...emptyCardDraft(), inputs: { ...inputs, wordPointed: '' } }).fieldsWith(
+          new Map(),
+        ),
+      ).toEqual(blankFields);
+    });
   });
 });

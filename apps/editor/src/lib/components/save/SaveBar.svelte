@@ -1,8 +1,8 @@
 <script lang="ts">
 import { changedFields } from '@anki-hebrew/anki/changed-fields.ts';
 import { fieldLabelNamed, fromAnkiFields, type PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
-import type { NewAttachment } from '@anki-hebrew/card/attachments.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
+import type { NoteToSave } from '@anki-hebrew/card/to-note.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { onDestroy, untrack } from 'svelte';
 import { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
@@ -33,14 +33,7 @@ let {
 }: {
   // The word as it is now. An edit replaces it and never changes it, so a save reads it once, as it
   // starts.
-  word: {
-    draft: CardDraft;
-    // Each file the note will hold that Anki doesn't yet, once.
-    attachments: readonly NewAttachment[];
-    // Keyed by Anki field name. Fields need the names Anki stored the media under, which only exist
-    // once it has been stored, so this takes each name requested to the one Anki used.
-    fieldsWith: (storedAs: ReadonlyMap<string, string>) => Record<string, string>;
-  };
+  word: NoteToSave & { draft: CardDraft };
   // Whether moving on would lose something typed, so “Next word” asks first.
   replacesDraft: boolean;
   // Called when the human moves on. Nothing clears by itself after a save, because they may still
