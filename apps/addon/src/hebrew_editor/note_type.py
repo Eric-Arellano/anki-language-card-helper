@@ -25,5 +25,10 @@ TAGS: list[str] = _NOTE_TYPE["tags"]
 FIELDS: list[Field] = _NOTE_TYPE["fields"]
 FIELD_NAMES = [field["name"] for field in FIELDS]
 
-# The HTML Anki shows above “Study Now”.
-DECK_DESCRIPTION = f'<a href="{STUDYING_PAGE_URL}">How to study your deck</a>'
+# The HTML Anki shows above “Study Now”. Anki leaves links without an underline, so this one brings
+# its own, and an arrow like the card helper's outside links. `&#xFE0E;` keeps a phone from drawing
+# the arrow as an emoji.
+DECK_DESCRIPTION = (
+    f'<a href="{STUDYING_PAGE_URL}" style="text-decoration: underline">'
+    "How to study your deck&nbsp;↗&#xFE0E;</a>"
+)
