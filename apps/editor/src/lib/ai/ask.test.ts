@@ -115,7 +115,7 @@ describe('askForSuggestions', () => {
         { hebrew: 'ספר בישול', english: 'cookbook' },
         { hebrew: 'הספרים על המדף', english: 'the books are on the shelf' },
       ],
-      readingContext: 'קראתי ספר',
+      readingHint: 'קראתי ספר',
     });
     expect(promptsSent).toEqual([
       expect.stringContaining(

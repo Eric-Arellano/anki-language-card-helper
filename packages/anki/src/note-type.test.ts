@@ -16,7 +16,7 @@ import {
 
 const hints = {
   group: 'Hints and examples',
-  fields: ['productionContext', 'readingContext', 'examples'],
+  fields: ['writingHint', 'readingHint', 'examples'],
 };
 const notes = { group: 'Notes', fields: ['notes'] };
 const variantsAndNotes = [
@@ -29,7 +29,7 @@ const variantsAndNotes = [
 
 describe('fieldKeyNamed', () => {
   test('finds the key of a field by its Anki name', () => {
-    expect(fieldKeyNamed('Production context')).toBe('productionContext');
+    expect(fieldKeyNamed('Writing hint')).toBe('writingHint');
   });
 
   test('finds none for a field note-type.ts does not name', () => {
@@ -39,7 +39,7 @@ describe('fieldKeyNamed', () => {
 
 describe('fieldLabelNamed', () => {
   test("gives the editor's name for a field by its Anki name", () => {
-    expect(fieldLabelNamed('Production context')).toBe('Hint for remembering the Hebrew');
+    expect(fieldLabelNamed('Writing hint')).toBe('Writing hint');
   });
 
   test('keeps the Anki name of a field note-type.ts does not name', () => {
@@ -100,8 +100,8 @@ describe('shownFieldGroups', () => {
 
   describe('when Anki orders fields differently', () => {
     test('keeps its order within a group', () => {
-      expect(shownFieldGroups(['Notes', 'Reading context', 'Examples'], 'noun')).toEqual([
-        { group: 'Hints and examples', fields: ['readingContext', 'examples'] },
+      expect(shownFieldGroups(['Notes', 'Reading hint', 'Examples'], 'noun')).toEqual([
+        { group: 'Hints and examples', fields: ['readingHint', 'examples'] },
         { group: 'Notes', fields: ['notes'] },
       ]);
     });

@@ -52,7 +52,7 @@ let {
   // The word without niqqud, which the examples should use.
   word: string;
   examplesWithoutWord: number[];
-  // The deck's other words for this English, which the Production context tells apart.
+  // The deck's other words for this English, which the Writing hint tells apart.
   sameMeaningSearch: Promise<SameMeaningNote[] | undefined> | undefined;
   // What Claude last wrote into each field it suggested.
   suggested: Suggestions;
@@ -170,10 +170,10 @@ function lacksAnswer(prompt: VariantPrompt) {
             </p>
           {/if}
         {/if}
-        {#if field === 'productionContext'}
+        {#if field === 'writingHint'}
           <SameMeaningNotes
             search={sameMeaningSearch}
-            hintBlank={(edits.productionContext ?? '').trim() === ''}
+            hintBlank={(edits.writingHint ?? '').trim() === ''}
           />
         {/if}
       </div>

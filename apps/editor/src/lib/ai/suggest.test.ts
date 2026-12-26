@@ -56,30 +56,28 @@ describe('suggestPrompt', () => {
 
     test('gives the editor’s help for each field', () => {
       expect(request.system).toContain(guidanceText(FIELD_HELP.examples.noun));
-      expect(request.system).toContain(guidanceText(FIELD_HELP.productionContext.noun));
-      expect(request.system).toContain(guidanceText(FIELD_HELP.readingContext.noun));
+      expect(request.system).toContain(guidanceText(FIELD_HELP.writingHint.noun));
+      expect(request.system).toContain(guidanceText(FIELD_HELP.readingHint.noun));
     });
 
-    test('asks for a reading context', () => {
-      expect(request.schema.safeParse({ examples: [], productionContext: null }).success).toBe(
-        false,
-      );
+    test('asks for a reading hint', () => {
+      expect(request.schema.safeParse({ examples: [], writingHint: null }).success).toBe(false);
     });
   });
 
   describe('without homographs', () => {
     const request = suggestPrompt({ ...sefer, pointed: '' }, []);
 
-    test('neither lists any nor asks for a reading context', () => {
+    test('neither lists any nor asks for a reading hint', () => {
       expect(request.user).toBe(
         ['Word: ספר', 'Part of speech: noun', 'Meanings:', '- book', '- (archaic) a writing'].join(
           '\n',
         ),
       );
-      expect(request.system).not.toContain('Reading context');
-      expect(request.schema.parse({ examples: [], productionContext: null })).toEqual({
+      expect(request.system).not.toContain('Reading hint');
+      expect(request.schema.parse({ examples: [], writingHint: null })).toEqual({
         examples: [],
-        productionContext: null,
+        writingHint: null,
       });
     });
   });
@@ -87,7 +85,7 @@ describe('suggestPrompt', () => {
   test('gives the help for the part of speech', () => {
     const { system } = suggestPrompt(lishmor, []);
     expect(system).toContain(guidanceText(FIELD_HELP.examples.verb));
-    expect(system).toContain(guidanceText(FIELD_HELP.productionContext.verb));
+    expect(system).toContain(guidanceText(FIELD_HELP.writingHint.verb));
   });
 
   describe('for a verb', () => {
@@ -208,8 +206,8 @@ describe('suggestPrompt', () => {
 describe('toSuggestions', () => {
   const kept = {
     examples: [{ hebrew: 'קראתי ספר', english: 'I read a book' }],
-    productionContext: 'a thing you read',
-    readingContext: 'ספר טוב',
+    writingHint: 'a thing you read',
+    readingHint: 'ספר טוב',
   };
 
   test('keeps each example, trimmed', () => {
@@ -223,8 +221,8 @@ describe('toSuggestions', () => {
         { hebrew: 'קראתי ספר', english: 'I read a book' },
         { hebrew: 'ספר בישול', english: 'cookbook' },
       ],
-      productionContext: 'a thing you read',
-      readingContext: 'ספר טוב',
+      writingHint: 'a thing you read',
+      readingHint: 'ספר טוב',
     });
   });
 
@@ -245,8 +243,8 @@ describe('toSuggestions', () => {
   });
 
   test('leaves out what Claude answered null or nothing for', () => {
-    expect(toSuggestions({ examples: [], productionContext: null })).toEqual({});
-    expect(toSuggestions({ ...kept, productionContext: null, readingContext: null })).toEqual({
+    expect(toSuggestions({ examples: [], writingHint: null })).toEqual({});
+    expect(toSuggestions({ ...kept, writingHint: null, readingHint: null })).toEqual({
       examples: kept.examples,
     });
   });
@@ -268,25 +266,25 @@ describe('toSuggestions', () => {
     });
   });
 
-  describe('for the production context', () => {
+  describe('for the writing hint', () => {
     test.each([
       ['Hebrew, which gives the answer away', 'not ספרון'],
       ['markup', 'a <i>book</i>'],
       ['a line break', 'a thing\nyou read'],
       ['nothing but space', ' '],
-    ])('drops one with %s', (_, productionContext) => {
-      expect(toSuggestions({ ...kept, productionContext })).not.toHaveProperty('productionContext');
+    ])('drops one with %s', (_, writingHint) => {
+      expect(toSuggestions({ ...kept, writingHint })).not.toHaveProperty('writingHint');
     });
   });
 
-  describe('for the reading context', () => {
+  describe('for the reading hint', () => {
     test.each([
       ['English, which translates', 'ספר (book)'],
       ['niqqud', 'קָרָאתִי סֵפֶר'],
       ['no Hebrew', '...'],
       ['markup', 'קראתי <b>ספר</b>'],
-    ])('drops one with %s', (_, readingContext) => {
-      expect(toSuggestions({ ...kept, readingContext })).not.toHaveProperty('readingContext');
+    ])('drops one with %s', (_, readingHint) => {
+      expect(toSuggestions({ ...kept, readingHint })).not.toHaveProperty('readingHint');
     });
   });
 });
@@ -300,7 +298,7 @@ describe('suggest', () => {
         { hebrew: 'ספר בישול', english: 'cookbook' },
         { hebrew: 'הספרים על המדף', english: 'the books are on the shelf' },
       ],
-      readingContext: 'קראתי ספר',
+      readingHint: 'קראתי ספר',
     });
     const { system, user } = suggestPrompt(sefer, seferHomographs);
     expect(create).toHaveBeenCalledWith(

@@ -25,7 +25,7 @@ import {
 
 describe('CardEditor', () => {
   describe('a noun', () => {
-    test('sends its production answer, gender and forms', async () => {
+    test('sends its answer, gender and forms', async () => {
       const requests = await renderConnectedEditor();
       await fillInputs({ word: 'כלב', pointed: 'כֶּלֶב', gloss: 'dog' });
       await chooseNoun('Masculine');
@@ -154,7 +154,7 @@ describe('CardEditor', () => {
   });
 
   describe('a verb', () => {
-    test('sends its infinitive and past as its production answer, its meaning’s preposition, and its binyan, root and forms', async () => {
+    test('sends its infinitive and past as its answer, its meaning’s preposition, and its binyan, root and forms', async () => {
       const requests = await renderConnectedEditor();
       await fillInputs({ word: 'לדבר', pointed: 'לְדַבֵּר', gloss: 'to speak' });
       await fillVerb("pi'el", 'ד.ב.ר', 'דיבר');

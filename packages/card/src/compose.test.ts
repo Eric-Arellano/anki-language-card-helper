@@ -40,7 +40,7 @@ const NOUN_FIELDS = ['word', 'wordPointed', 'meanings', 'answer', 'gender', 'roo
 
 describe('composeFields', () => {
   describe('for a word that is neither a noun nor a verb', () => {
-    test('fills the word, its pointed form, its definition and its production answer', () => {
+    test('fills the word, its pointed form, its definition and its answer', () => {
       expect(composeFields(dagInputs)).toEqual({
         word: 'דג',
         partOfSpeech: 'other',

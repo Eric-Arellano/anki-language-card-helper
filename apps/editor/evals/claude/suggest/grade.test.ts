@@ -19,7 +19,7 @@ const sefer: SuggestCase = {
   homographs: SEFER_HOMOGRAPHS,
 };
 
-// Claude left the production context blank.
+// Claude left the writing hint blank.
 const answer = await suggest(sefer.request, sefer.homographs, fakeClaude(suggestSefer));
 
 describe('gradeSuggestions', () => {
@@ -31,26 +31,26 @@ describe('gradeSuggestions', () => {
         "  אני קורא ספר מעניין | I'm reading an interesting book",
         '  ספר בישול | cookbook',
         '  הספרים על המדף | the books are on the shelf',
-        '  Production context: (none)',
-        '  Reading context: קראתי ספר',
+        '  Writing hint: (none)',
+        '  Reading hint: קראתי ספר',
       ],
     });
   });
 
-  test('passes a blank production context where one should be', () => {
-    expect(gradeSuggestions({ ...sefer, productionContext: 'blank' }, answer).problems).toEqual([]);
+  test('passes a blank writing hint where one should be', () => {
+    expect(gradeSuggestions({ ...sefer, writingHint: 'blank' }, answer).problems).toEqual([]);
   });
 
-  test('names a production context that is missing', () => {
-    expect(gradeSuggestions({ ...sefer, productionContext: 'written' }, answer).problems).toEqual([
-      'MISSED ספר: production context',
+  test('names a writing hint that is missing', () => {
+    expect(gradeSuggestions({ ...sefer, writingHint: 'written' }, answer).problems).toEqual([
+      'MISSED ספר: writing hint',
     ]);
   });
 
-  test('names a production context that should be blank', () => {
-    const written = { ...answer, productionContext: 'something you read' };
-    expect(gradeSuggestions({ ...sefer, productionContext: 'blank' }, written).problems).toEqual([
-      'UNWANTED ספר: production context: something you read',
+  test('names a writing hint that should be blank', () => {
+    const written = { ...answer, writingHint: 'something you read' };
+    expect(gradeSuggestions({ ...sefer, writingHint: 'blank' }, written).problems).toEqual([
+      'UNWANTED ספר: writing hint: something you read',
     ]);
   });
 });

@@ -46,7 +46,7 @@ export function completeVerb({
 }
 
 // The infinitive, then the past, as `ללכת הלך`: neither predicts the other. Each meaning's
-// preposition is in `Meanings`, which the Production card blanks on the front.
+// preposition is in `Meanings`, which the Writing card blanks on the front.
 // *Rejected: the preposition here, because one slot can't hold a preposition per meaning, and
 // Anki grades the typed answer exactly.*
 function withPast(word: string, past: string): string {

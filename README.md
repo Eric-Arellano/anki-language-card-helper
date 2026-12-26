@@ -19,8 +19,8 @@ cards before you set up the editor. Set up Anki once:
    [`starter-deck/Hebrew.apkg`](starter-deck/Hebrew.apkg). Turn on "Import any deck presets",
    which is off by default, and click Import. The import brings:
    - the `Hebrew` note type;
-   - the `Hebrew` deck and its `Hebrew::Production` subdeck;
-   - the `Hebrew Production` preset, which schedules recall apart from recognition;
+   - the `Hebrew` deck and its `Hebrew::Writing` subdeck;
+   - the `Hebrew Writing` preset, which schedules recall apart from recognition;
    - three sample notes, which you can keep or delete.
 2. Turn on FSRS, Anki's newer scheduler. The import can't, because FSRS is a setting of the whole
    collection. Click the gear beside `Hebrew`, choose Options, turn on FSRS and click Save.
@@ -32,7 +32,7 @@ cards before you set up the editor. Set up Anki once:
    | Card type                        | Deck                 | Because it asks you to…        |
    | -------------------------------- | -------------------- | ------------------------------ |
    | Reading, Listening               | `Hebrew`             | recognize the Hebrew           |
-   | Production, Variant 1, Variant 2 | `Hebrew::Production` | recall the Hebrew from English |
+   | Writing, Variant 1, Variant 2    | `Hebrew::Writing`    | recall the Hebrew from English |
 
    Give every card type a deck. Pick `Hebrew` itself, never `Default`, which is an unrelated deck
    Anki makes in every collection. Then click Save.

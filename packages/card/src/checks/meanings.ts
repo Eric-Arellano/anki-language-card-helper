@@ -1,4 +1,4 @@
-// Whether two notes share an English meaning, which is when a Production card needs a hint to say
+// Whether two notes share an English meaning, which is when a Writing card needs a hint to say
 // which Hebrew word it wants.
 //
 // Meanings are compared sense by sense, and a sense as a whole: `to walk, go` lists two senses,

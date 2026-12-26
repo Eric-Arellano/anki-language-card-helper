@@ -176,7 +176,7 @@ export async function addToDeck(requests: AddonRequest[]) {
 }
 
 // What the review says adding `fillDag`'s word makes.
-export const CARDS_FOR_DAG = 'Adding דג will make three cards: Reading, Production, and Listening.';
+export const CARDS_FOR_DAG = 'Adding דג will make three cards: Reading, Writing, and Listening.';
 
 export async function fillDag() {
   await fillInputs({ word: 'דג', pointed: 'דָּג', gloss: 'fish' });

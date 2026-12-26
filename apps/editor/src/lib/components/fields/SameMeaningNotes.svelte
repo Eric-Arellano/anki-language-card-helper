@@ -35,10 +35,10 @@ function quoted(meanings: string[]): string {
               <li>
                 <bdi lang="he" class="font-hebrew text-base">{note.wordPointed || note.word}</bdi>
                 also means {quoted(note.sharedMeanings)},
-                {#if note.productionContext === ''}
+                {#if note.writingHint === ''}
                   and has no hint yet.
                 {:else}
-                  with the hint “{note.productionContext}”.
+                  with the hint “{note.writingHint}”.
                 {/if}
               </li>
             {/each}

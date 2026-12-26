@@ -1,7 +1,7 @@
 // What the editor says about each field: when to fill it and what to write.
 //
-// The help speaks of what the human sees when studying, never of Anki's card names: the Production
-// context shows beside the English, the Reading context under the Hebrew. Neither may give the
+// The help speaks of what the human sees when studying, never of Anki's card names: the Writing hint
+// shows beside the English, and the Reading hint under the Hebrew. Neither may give the
 // answer away. An example goes in “curly quotes”, which `quotedParts` finds.
 import {
   FIELDS,
@@ -56,7 +56,7 @@ export const GROUP_HELP: Partial<Record<FieldGroup, string>> = {
 
 // A hint that only says which sense of the English is meant belongs in the meaning, which every
 // card shows, and leaves this field for the rarer case of two Hebrew words.
-function productionContextHelp(example: string): Guidance {
+function writingHintHelp(example: string): Guidance {
   return {
     summary:
       'If more than one Hebrew word could mean the English, say which one you want without ' +
@@ -67,11 +67,11 @@ function productionContextHelp(example: string): Guidance {
   };
 }
 
-const TO_ASK_PRODUCTION_CONTEXT = productionContextHelp(
+const TO_ASK_WRITING_HINT = writingHintHelp(
   '“to ask” could be לשאול or לבקש, so for לשאול write “a question, not a favor”.',
 );
 
-function readingContextHelp(example: string): Guidance {
+function readingHintHelp(example: string): Guidance {
   return {
     summary:
       'If the Hebrew without niqqud could be read as more than one word, write a short Hebrew ' +
@@ -80,7 +80,7 @@ function readingContextHelp(example: string): Guidance {
   };
 }
 
-const BOOK_READING_CONTEXT = readingContextHelp(
+const BOOK_READING_HINT = readingHintHelp(
   'ספר could be “book”, “barber” or “he counted”, so for “book” write “קראתי ספר”.',
 );
 
@@ -105,39 +105,35 @@ function variantAnswerHelp(example: string): Guidance {
 // Variant 1's help sits right above Variant 2, so Variant 2 needs none. A variant's images need no
 // help here, since their own box offers the search and says to paste.
 export const FIELD_HELP = {
-  productionContext: {
-    noun: productionContextHelp(
+  writingHint: {
+    noun: writingHintHelp(
       '“time” could be זמן or פעם, so for פעם write “an occasion, not a duration”.',
     ),
-    verb: TO_ASK_PRODUCTION_CONTEXT,
-    adjective: productionContextHelp(
+    verb: TO_ASK_WRITING_HINT,
+    adjective: writingHintHelp(
       '“old” could be זקן or ישן, so for זקן write “a person, not a thing”.',
     ),
-    adverb: productionContextHelp(
+    adverb: writingHintHelp(
       '“more” could be יותר or עוד, so for יותר write “comparing, as in ‘more expensive’”.',
     ),
-    preposition: productionContextHelp(
-      "“at” could be ב or אצל, so for אצל write “at a person's home”.",
-    ),
-    phrase: productionContextHelp(
+    preposition: writingHintHelp("“at” could be ב or אצל, so for אצל write “at a person's home”."),
+    phrase: writingHintHelp(
       '“how are you?” could be “מה שלומך” or “מה נשמע”, so for “מה נשמע” write “casual”.',
     ),
-    other: TO_ASK_PRODUCTION_CONTEXT,
+    other: TO_ASK_WRITING_HINT,
   },
-  readingContext: {
-    noun: BOOK_READING_CONTEXT,
-    verb: readingContextHelp(
+  readingHint: {
+    noun: BOOK_READING_HINT,
+    verb: readingHintHelp(
       'לפנות could be “to turn” or “to clear”, so for “to turn” write “לפנות ימינה”.',
     ),
-    adjective: readingContextHelp(
-      'ישן could be “old” or “sleeping”, so for “old” write “בית ישן”.',
-    ),
-    adverb: BOOK_READING_CONTEXT,
-    preposition: readingContextHelp(
+    adjective: readingHintHelp('ישן could be “old” or “sleeping”, so for “old” write “בית ישן”.'),
+    adverb: BOOK_READING_HINT,
+    preposition: readingHintHelp(
       'עם could be “with” or “a people”, so for “with” write “באתי עם חבר”.',
     ),
-    phrase: BOOK_READING_CONTEXT,
-    other: BOOK_READING_CONTEXT,
+    phrase: BOOK_READING_HINT,
+    other: BOOK_READING_HINT,
   },
   forms: {
     preposition: {

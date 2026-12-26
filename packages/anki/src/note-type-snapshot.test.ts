@@ -20,17 +20,17 @@ describe('snapshotFiles', () => {
     expect(Object.keys(files).sort()).toEqual([
       'Listening.back.html',
       'Listening.front.html',
-      'Production.back.html',
-      'Production.front.html',
       'Reading.back.html',
       'Reading.front.html',
       'Variant 1.back.html',
       'Variant 1.front.html',
       'Variant 2.back.html',
       'Variant 2.front.html',
+      'Writing.back.html',
+      'Writing.front.html',
       'styling.css',
     ]);
-    expect(files['Production.front.html']).toBe(templates.Production.Front);
+    expect(files['Writing.front.html']).toBe(templates.Writing.Front);
     expect(files['Variant 2.back.html']).toBe(templates['Variant 2'].Back);
     expect(files['styling.css']).toBe(styling.css);
   });

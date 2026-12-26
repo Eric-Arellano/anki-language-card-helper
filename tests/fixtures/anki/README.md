@@ -1,5 +1,5 @@
 Replies from my own AnkiConnect, saved as it returned them (the `result` of each call), except for
-their pictures. Each picture is one from `tests/fixtures/media/`, under a name that describes it, and
+their pictures and for names that have since changed, like the Writing card's. Each picture is one from `tests/fixtures/media/`, under a name that describes it, and
 its alt text is that README's description of it. A pasted picture keeps the `paste-` name Anki gave
 it.
 

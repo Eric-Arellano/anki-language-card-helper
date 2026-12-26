@@ -1,7 +1,7 @@
 import type { FieldValues } from '@anki-hebrew/anki/note-type.ts';
 import type { Gender } from '@anki-hebrew/hebrew/gender.ts';
 import { type FormLine, type FormsByLabel, formsHtml } from './forms.ts';
-import { isPluralTov, pointedProductionTov, productionTov } from './tov.ts';
+import { answerTov, isPluralTov, pointedAnswerTov } from './tov.ts';
 
 // The forms are pointed, as the human copies them from a dictionary, and any may be blank. A noun
 // that is only ever plural, like מים, has no other forms. Of the rest, only a masculine noun
@@ -50,15 +50,15 @@ export function composeNounFields(
   noun: NounInputs,
 ): FieldValues {
   return {
-    answer: `${word} ${productionTov(noun)}`,
-    answerPointed: `${wordPointed} ${pointedProductionTov(noun)}`,
+    answer: `${word} ${answerTov(noun)}`,
+    answerPointed: `${wordPointed} ${pointedAnswerTov(noun)}`,
     gender: noun.gender,
     forms: formsHtml(formLines(noun)),
   };
 }
 
 /**
- * A noun's inputs from the fields `composeNounFields` wrote, where `tov` is what its production
+ * A noun's inputs from the fields `composeNounFields` wrote, where `tov` is what its
  * answer holds after the word.
  */
 export function nounDraftFrom({

@@ -31,7 +31,7 @@ export function blockerMessage(blocker: SaveBlocker): string {
 const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five'];
 const list = new Intl.ListFormat('en', { type: 'conjunction' });
 
-/** How many `cards` there are, and their names: "two cards: Reading and Production". */
+/** How many `cards` there are, and their names: "two cards: Reading and Writing". */
 export function cardsNamed(cards: readonly CardType[]): string {
   const count = `${NUMBERS[cards.length] ?? cards.length} ${cards.length === 1 ? 'card' : 'cards'}`;
   return `${count}: ${list.format(cards)}`;

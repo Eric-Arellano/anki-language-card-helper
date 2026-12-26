@@ -20,12 +20,12 @@ import { verbMeaningLines } from './verb-prepositions.ts';
 const exampleSchema = z.object({ hebrew: z.string(), english: z.string() });
 const answerSchema = z.object({
   examples: z.array(exampleSchema),
-  productionContext: z.string().nullable(),
+  writingHint: z.string().nullable(),
 });
 // Asked for only when there are homographs to tell apart, so Claude never invents one.
-const answerWithReadingSchema = answerSchema.extend({ readingContext: z.string().nullable() });
+const answerWithReadingSchema = answerSchema.extend({ readingHint: z.string().nullable() });
 
-type Answer = z.infer<typeof answerSchema> & { readingContext?: string | null };
+type Answer = z.infer<typeof answerSchema> & { readingHint?: string | null };
 
 // Only a backstop, enforced on the answer too: the prompt asks for a sentence per use, and a verb
 // can have a line per preposition. A row per example soon gets noisy.
@@ -74,7 +74,7 @@ const VERB_EXAMPLES =
 // The card shows the hint right under the meanings, so one that restates them is only noise, and
 // most words need none: the human found hints like “the everyday word for a friend, which also
 // means boyfriend” for חבר, which says nothing its meanings didn't.
-const PRODUCTION_CONTEXT =
+const WRITING_HINT =
   '- The card shows this right under the meanings, to someone recalling the Hebrew from them, ' +
   'so it only helps when they could reasonably answer with a different word. Most words need ' +
   'none: answer null unless another Hebrew word that a learner around ' +
@@ -123,10 +123,10 @@ export function suggestPrompt(
       (partOfSpeech === 'verb' ? VERB_EXAMPLES : '') +
       '- End every sentence with `.`, `?` or `!`, in Hebrew and in English. Put the Hebrew in ' +
       '`hebrew`, and a natural English translation in `english`, without parentheses.',
-    `Production context: ${guidanceText(FIELD_HELP.productionContext[partOfSpeech])}\n${PRODUCTION_CONTEXT}`,
+    `Writing hint: ${guidanceText(FIELD_HELP.writingHint[partOfSpeech])}\n${WRITING_HINT}`,
     ...(withReading
       ? [
-          `Reading context: ${guidanceText(FIELD_HELP.readingContext[partOfSpeech])}\n` +
+          `Reading hint: ${guidanceText(FIELD_HELP.readingHint[partOfSpeech])}\n` +
             'Write it in Hebrew, with no English, so it tells the word apart from the other ' +
             'words its spelling could be, which are listed with it. Answer null when you can’t.',
         ]
@@ -168,18 +168,16 @@ export function toSuggestions(answer: Answer): Suggestions {
     .filter(isValidExample)
     .slice(0, MAX_EXAMPLES)
     .map(({ hebrew, english }) => ({ hebrew: hebrew.trim(), english: english.trim() }));
-  const { productionContext, readingContext } = answer;
+  const { writingHint, readingHint } = answer;
   return {
     ...(examples.length === 0 ? {} : { examples }),
     // Hebrew in the hint would give the answer away.
-    ...(productionContext != null &&
-    isPlainLine(productionContext) &&
-    !hasHebrewLetters(productionContext)
-      ? { productionContext: productionContext.trim() }
+    ...(writingHint != null && isPlainLine(writingHint) && !hasHebrewLetters(writingHint)
+      ? { writingHint: writingHint.trim() }
       : {}),
     // English in the hint would translate the word.
-    ...(readingContext != null && isUnpointedHebrew(readingContext)
-      ? { readingContext: readingContext.trim() }
+    ...(readingHint != null && isUnpointedHebrew(readingHint)
+      ? { readingHint: readingHint.trim() }
       : {}),
   };
 }

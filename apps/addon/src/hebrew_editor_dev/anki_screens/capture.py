@@ -44,11 +44,11 @@ def window_titled(start: str) -> QWidget:
 def steps() -> list[Callable[[], None]]:
     assert mw.col
     hebrew = mw.col.decks.id_for_name("Hebrew")
-    production = mw.col.decks.id_for_name("Hebrew::Production")
-    assert hebrew and production
+    writing = mw.col.decks.id_for_name("Hebrew::Writing")
+    assert hebrew and writing
 
-    def review_production() -> None:
-        mw.col.decks.select(production)
+    def review_writing() -> None:
+        mw.col.decks.select(writing)
         mw.moveToState("review")
 
     def type_answer() -> None:
@@ -57,7 +57,7 @@ def steps() -> list[Callable[[], None]]:
         # word under it.
         word = mw.reviewer.card.note()["Word"]
         if word != "כלב":
-            raise ValueError(f"the first Production card is {word}, not כלב")
+            raise ValueError(f"the first Writing card is {word}, not כלב")
         mw.reviewer.web.eval("document.getElementById('typeans').value = 'כלב טוב';")
 
     # As a learner opens it, since this can't import the add-on.
@@ -78,11 +78,11 @@ def steps() -> list[Callable[[], None]]:
     return [
         lambda: mw.moveToState("deckBrowser"),
         lambda: save(mw, "studying/deck-list", QRect(140, 0, 540, 215)),
-        review_production,
+        review_writing,
         type_answer,
         # What pressing Enter in the box does: check the typed answer, and show the back.
         lambda: mw.reviewer._getTypedAnswer(),
-        lambda: save(mw, "studying/production-answer", QRect(185, 50, 450, 400)),
+        lambda: save(mw, "studying/writing-answer", QRect(185, 50, 450, 400)),
         lambda: save(mw, "studying/answer-buttons", QRect(197, 544, 420, 55)),
         open_key_dialog,
         save_key_dialog,

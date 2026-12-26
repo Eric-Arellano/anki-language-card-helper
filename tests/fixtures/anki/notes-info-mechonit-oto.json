@@ -20,11 +20,11 @@
         "value": "car (formal register)",
         "order": 3
       },
-      "Production context": {
+      "Writing hint": {
         "value": "",
         "order": 4
       },
-      "Reading context": {
+      "Reading hint": {
         "value": "",
         "order": 5
       },
@@ -106,11 +106,11 @@
         "value": "car (informal register)",
         "order": 3
       },
-      "Production context": {
+      "Writing hint": {
         "value": "",
         "order": 4
       },
-      "Reading context": {
+      "Reading hint": {
         "value": "",
         "order": 5
       },
