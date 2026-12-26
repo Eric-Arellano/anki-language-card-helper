@@ -21,7 +21,8 @@ type Word = {
   // Each by the label of the field it is read from.
   filledIn: { label: string; field: string }[];
   // What this card asks. Each word shows one card, so the line can say what there is to notice.
-  // *Rejected: a button for each direction, because picking a word then changed the direction too.*
+  // *Rejected: a button for each direction, because picking a word then changed the direction too. Rejected: a Listening
+  // card, because a visitor whose device has no Hebrew voice couldn't hear it.*
   asks: string;
   question: string;
   // With no wrong answer to pick, the one button is “Show answer”.

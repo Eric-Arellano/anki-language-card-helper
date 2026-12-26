@@ -60,6 +60,13 @@ def test_card_page_turns_a_recording_into_a_play_button(collection: Collection) 
     assert "[anki:play" not in page
 
 
+def test_card_page_names_what_the_computer_voice_says(collection: Collection) -> None:
+    page = card_page(collection, "ללכת", "Listening", "front")
+
+    assert 'draggable="false" data-says="לָלֶכֶת הָלַךְ">' in page
+    assert "[anki:play" not in page
+
+
 def test_card_page_points_pictures_at_the_media_route(collection: Collection) -> None:
     seed_notes(collection, "notes-info-ima.json")
 

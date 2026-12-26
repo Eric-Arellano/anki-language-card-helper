@@ -1,8 +1,8 @@
 <script lang="ts">
+import { pickHebrewVoice } from '@anki-hebrew/anki/hebrew-voice.ts';
 import { hasHebrewLetters } from '@anki-hebrew/hebrew/letters.ts';
 import { on } from 'svelte/events';
 import { createSubscriber } from 'svelte/reactivity';
-import { pickHebrewVoice } from '#lib/hebrew-voice.ts';
 
 let {
   pointed,

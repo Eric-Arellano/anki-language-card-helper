@@ -41,6 +41,19 @@ describe('facesOf', () => {
       { id: 'lashevet-right', typed: 'לשבת ישב' },
     ]);
   });
+
+  test('has each answer say the word, and a verb its past too', () => {
+    const said = faces.flatMap(({ id, card }) =>
+      Array.from(card.matchAll(/data-says="(.*?)"/g), ([, says]) => [id, says]),
+    );
+    expect(said).toEqual([
+      ['chatul-right', 'חָתוּל'],
+      ['chatul-wrong', 'חָתוּל'],
+      ['lashevet-right', 'לָשֶׁבֶת יָשַׁב'],
+      ['sefer-wrong', 'סֵפֶר'],
+      ['sefer-right', 'סֵפֶר'],
+    ]);
+  });
 });
 
 describe('filledInFor', () => {
