@@ -1,8 +1,10 @@
+import json
 from http import HTTPStatus
 
 import pytest
 from anki.collection import Collection
 
+from hebrew_editor.api_response import ApiResponse
 from hebrew_editor.note_type import FIELD_NAMES
 from hebrew_editor_dev.sandbox.collection import Renames, note_type_named, rename
 from hebrew_editor_dev.testing.contract import Ask
@@ -79,7 +81,47 @@ def test_setup_lists_each_field_the_app_does_not_know(
 
 def test_setup_follows_ankis_field_order(collection: Collection, ask: Ask) -> None:
     note_type = note_type_named(collection, "Hebrew")
-    note_type["flds"].reverse()
+    word, *others = note_type["flds"]
+    note_type["flds"] = [word, *reversed(others)]
     collection.models.update_dict(note_type)
 
-    assert read_setup(ask) == {"fieldOrder": FIELD_NAMES[::-1]}
+    assert read_setup(ask) == {"fieldOrder": [FIELD_NAMES[0], *reversed(FIELD_NAMES[1:])]}
+
+
+def test_setup_says_when_word_is_not_the_first_field(collection: Collection, ask: Ask) -> None:
+    move_word_to_second_field(collection)
+
+    assert read_setup(ask) == {
+        "fieldOrder": FIELD_NAMES,
+        "problem": {"message": WORD_NOT_FIRST_MESSAGE},
+    }
+
+
+def test_an_add_is_refused_when_word_is_not_the_first_field(
+    collection: Collection, ask: Ask
+) -> None:
+    move_word_to_second_field(collection)
+    notes = collection.find_notes("")
+    # With the first field filled in, Anki itself would take the note.
+    fields = {"Word": "דג", "Word pointed": "דָּג"}
+    body = json.dumps({"fields": fields, "allowDuplicate": False}).encode()
+
+    response = ask("POST", "/api/anki/notes", body)
+
+    assert response == ApiResponse(
+        HTTPStatus.SERVICE_UNAVAILABLE, {"message": WORD_NOT_FIRST_MESSAGE}
+    )
+    assert collection.find_notes("") == notes
+
+
+WORD_NOT_FIRST_MESSAGE = (
+    "Anki's “Hebrew” note type must have “Word” as its first field. Choose “Tools › Manage Note "
+    "Types”, select “Hebrew” and click “Fields”. Then select “Word”, click “Reposition” and "
+    "enter 1. Click “Save” to keep the new order."
+)
+
+
+def move_word_to_second_field(collection: Collection) -> None:
+    note_type = note_type_named(collection, "Hebrew")
+    collection.models.reposition_field(note_type, note_type["flds"][0], 1)
+    collection.models.update_dict(note_type)
