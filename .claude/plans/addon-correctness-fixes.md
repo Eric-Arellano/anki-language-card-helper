@@ -7,46 +7,28 @@ pass over its Python, and the TypeScript that talks to it, for correctness and s
 `anki-setup-and-template-sync.md` builds on both. The pass left Hebrew text alone.
 
 The writes themselves held up: their checks, the duplicate and stale-note refusals, and closing with
-the profile. What broke is around them.
+the profile. What's left to fix is three small things around them.
 
 ### What was established
 
 Each was reproduced on 2026-12-26, except where it says otherwise, in headless Anki 26.9.5 with a
 dummy key and throwaway collections.
 
-- **A crashed page stays blank until Anki restarts.** Opening the window again sees the same URL and
-  loads nothing. Loading the page again isn't enough: Qt's bridge doesn't come back, so `pycmd`
-  stays undefined. A new window had the word back in 0.3 seconds.
-- **Three smaller ones:**
-  - The details of a failed write include Anki's own error, which names the full path of the media
-    folder, home folder included. The learner sends those details to someone else, and
-    `api_response.py` says they never hold a path.
-  - A key file that isn't text makes `read_key` raise. From the code, neither the editor nor the
-    dialog that would replace the key can then open.
-  - With “Word” moved from the top of the note type's fields, an add is refused with “Fill in the
-    word before you add it.” Anki's duplicate check reads the first field too, so it would no longer
-    check the word. I read that in Anki's code, and didn't try it.
+- The details of a failed write include Anki's own error, which names the full path of the media
+  folder, home folder included. The learner sends those details to someone else, and
+  `api_response.py` says they never hold a path.
+- A key file that isn't text makes `read_key` raise. From the code, neither the editor nor the
+  dialog that would replace the key can then open.
+- With “Word” moved from the top of the note type's fields, an add is refused with “Fill in the
+  word before you add it.” Anki's duplicate check reads the first field too, so it would no longer
+  check the word. I read that in Anki's code, and didn't try it.
 
 ## Decisions
 
-- **Two small PRs, worst first.** They touch different code, so either can land or be reverted
-  alone.
-- **A crash closes the window, and opening it makes a new one.** *Rejected: opening it again at
-  once, because a page that crashes as it loads would do so forever.*
-- **Closing the window drops the requests still waiting for a busy Anki**, a draft among them, since
-  `stop_answering` empties the queue. A crash may do the same.
 - **Details never hold an error's own text**, as `answer_or_error` already has it. That costs words
   like “disk full”, but the error's type and lines still say which call failed.
 
-## PR 1: Open a new window after the page crashes
-
-- `EditorWebView` hears `renderProcessTerminated`, and `EditorWindow` then closes itself as
-  `closeWithCallback` does. The end of a page the add-on itself is closing is ignored.
-- A test keeps a word, kills the page's process by its `renderProcessPid()`, opens the window from
-  the Tools menu, and finds the word. The harness's `evaluate` asks once and waits, so a page that
-  can't answer hangs the test: check for the new window first.
-
-## PR 2: Fail without naming a path or shutting the learner out
+## PR 1: Fail without naming a path or shutting the learner out
 
 - `writes.py` loses `_failure_as_app_bug`, so `answer_or_error` words those failures like any other.
   The save bar already says what couldn't be done.
@@ -61,7 +43,7 @@ dummy key and throwaway collections.
 
 ## Verification
 
-- For each PR, `pnpm lint && pnpm check && pnpm test`, then `pnpm build` and
+- `pnpm lint && pnpm check && pnpm test`, then `pnpm build` and
   `just lint && just check && just test`.
 - Each new test fails without its fix. Check by undoing the fix once.
 
