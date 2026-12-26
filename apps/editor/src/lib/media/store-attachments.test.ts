@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, test, vi } from 'vitest';
+import { RouteError } from '#lib/api/http.ts';
 import { fixtureMedia } from '#tests/fixture-media.ts';
 import { QUIET_TONE, QUIET_TONE_STEPS, stubAudioDecoding } from '#tests/stub-audio-decoding.ts';
 import { withGain } from './mp3-gain.ts';
@@ -63,11 +64,21 @@ describe('storeAttachments', () => {
   describe('when Anki refuses a file', () => {
     test('rejects, saying nothing was saved, without trying the rest', async () => {
       const fetch = vi.fn(async () =>
-        Response.json({ message: 'collection is not available' }, { status: 502 }),
+        Response.json(
+          { message: "Anki couldn't store paste-1.jpg.", details: 'OSError: disk full' },
+          { status: 500 },
+        ),
       );
       vi.stubGlobal('fetch', fetch);
-      await expect(storeAttachments(attachments)).rejects.toThrow(
-        "Not saved, because Anki couldn't store the images or audio. collection is not available",
+      await expect(storeAttachments(attachments)).rejects.toEqual(
+        new RouteError(
+          {
+            message:
+              "Not saved, because Anki couldn't store the images or audio. Anki couldn't store paste-1.jpg.",
+            details: 'OSError: disk full',
+          },
+          500,
+        ),
       );
       expect(fetch).toHaveBeenCalledOnce();
     });

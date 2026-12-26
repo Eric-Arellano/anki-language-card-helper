@@ -51,6 +51,8 @@ select = [
     "RUF", # ruff-specific
     "PTH", # flake8-use-pathlib
 ]
+# Between a menu and its item, in what the editor says.
+allowed-confusables = ["›"]
 
 [tool.pytest.ini_options]
 minversion = "9"

@@ -8,11 +8,17 @@ from anki.collection import Collection, ImportAnkiPackageOptions, ImportAnkiPack
 from anki.errors import NotFoundError
 from anki.notes import NoteId
 
-from hebrew_editor.ankiconnect import NoteInfo
+from hebrew_editor.anki_reads import NoteInfo
 from hebrew_editor.note_type import DECK, NOTE_TYPE
 from hebrew_editor_dev.paths import ANKI_FIXTURES, MEDIA_FIXTURES, STARTER_DECK, TONE
 
 SOUND_TAG = re.compile(r"\[sound:([^\]]+)\]")
+
+
+class SavedNote(NoteInfo):
+    """A note as a `notesInfo` fixture holds it, with the tags the add-on's answer leaves out."""
+
+    tags: list[str]
 
 
 def starter_collection(folder: Path) -> Collection:
@@ -53,11 +59,11 @@ def seed_notes(collection: Collection, fixture: str) -> list[NoteId]:
     return [_seed_note(collection, fixture, saved) for saved in saved_notes(fixture)]
 
 
-def saved_notes(fixture: str) -> list[NoteInfo]:
+def saved_notes(fixture: str) -> list[SavedNote]:
     return json.loads((ANKI_FIXTURES / fixture).read_text(encoding="utf-8"))
 
 
-def _seed_note(collection: Collection, fixture: str, saved: NoteInfo) -> NoteId:
+def _seed_note(collection: Collection, fixture: str, saved: SavedNote) -> NoteId:
     note_type = collection.models.by_name(saved["modelName"])
     if note_type is None:
         raise ValueError(f"{fixture}: the collection has no note type {saved['modelName']}")
@@ -95,7 +101,7 @@ def _seed_note(collection: Collection, fixture: str, saved: NoteInfo) -> NoteId:
 
 @dataclass(frozen=True)
 class NoteEdit:
-    """What a learner typed into a note's fields in Anki, as `updateNoteFields` takes it."""
+    """What a learner typed into a note's fields in Anki."""
 
     id: NoteId
     fields: dict[str, str]

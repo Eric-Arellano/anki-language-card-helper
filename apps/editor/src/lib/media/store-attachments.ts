@@ -1,6 +1,6 @@
 import type { NewAttachment } from '@anki-hebrew/card/attachments.ts';
 import { storeMedia } from '#lib/api/anki.ts';
-import { errorMessage } from '#lib/api/http.ts';
+import { errorMessage, RouteError } from '#lib/api/http.ts';
 import { levelVolume } from '#lib/media/level-volume.ts';
 
 /**
@@ -19,9 +19,11 @@ export async function storeAttachments(
       stored.push([filename, await storeMedia(filename, ready)]);
     }
   } catch (error) {
-    throw new Error(
-      `Not saved, because Anki couldn't store the images or audio. ${errorMessage(error)}`,
-    );
+    const message = `Not saved, because Anki couldn't store the images or audio. ${errorMessage(error)}`;
+    // Still a `RouteError`, so its details reach Copy details.
+    throw error instanceof RouteError
+      ? new RouteError({ ...error.body, message }, error.status)
+      : new Error(message);
   }
   return new Map(stored);
 }

@@ -14,7 +14,7 @@ def test_the_addon_imports_its_own_modules_relatively() -> None:
         for where, package in _imports_by_name()
         if package in {PACKAGE.name, "hebrew_editor_dev"}
     ]
-    assert by_name == [], "ship only relative imports, as in `from . import ankiconnect`"
+    assert by_name == [], "ship only relative imports, as in `from . import anki_reads`"
 
 
 # Everything else then runs without Qt, as the sandbox does.
