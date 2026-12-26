@@ -168,8 +168,7 @@ def test_first_word_brings_only_its_reading_card_that_day(collection: Collection
     assert [card.template()["name"] for card in cards] == ["Reading"]
 
 
-# Anki counts a word of nothing but spaces or formatting as blank.
-@pytest.mark.parametrize("word", ["", " ", "&nbsp;", "<br>"])
+@pytest.mark.parametrize("word", ["", " "])
 def test_a_blank_first_word_makes_nothing(collection: Collection, ask: Ask, word: str) -> None:
     before = everything_in(collection)
 

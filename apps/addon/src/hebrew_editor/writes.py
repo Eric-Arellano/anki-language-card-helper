@@ -11,7 +11,6 @@ from typing import TypedDict, TypeGuard
 from anki.collection import Collection, OpChanges
 from anki.errors import NotFoundError
 from anki.notes import Note, NoteFieldsCheckResult, NoteId
-from anki.utils import strip_html_media
 
 from .api_response import ApiResponse, AppBug, LearnerFacingError
 from .note_type import DECK, FIELD_NAMES, NOTE_TYPE, TAGS
@@ -22,6 +21,8 @@ from .setup_check import find_fields_problem
 STORABLE_FILENAME = re.compile(r"[^/\\]+\.(jpg|mp3)")
 # Past this, JavaScript no longer holds every whole number, so the page can't name such a note.
 MAX_SAFE_INTEGER = 2**53 - 1
+
+NO_WORD = "Fill in the word before you add it."
 
 
 class LoadedNote(TypedDict):
@@ -46,10 +47,10 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
             )
     _refuse_unknown_fields(fields)
 
-    # Before `set_up`, so a refused word changes nothing in Anki. By the rule of Anki's own check
-    # below, which needs the note type.
-    if strip_html_media(fields.get(FIELD_NAMES[0], "")).strip() == "":
-        raise LearnerFacingError(HTTPStatus.BAD_REQUEST, "Fill in the word before you add it.")
+    # Before `set_up`, so refusing a blank word leaves Anki as it was. Anki's own check below needs
+    # the note type that `set_up` makes.
+    if fields.get(FIELD_NAMES[0], "").strip() == "":
+        raise LearnerFacingError(HTTPStatus.BAD_REQUEST, NO_WORD)
 
     undo_entry = set_up(collection)
     note_type = collection.models.by_name(NOTE_TYPE)
@@ -61,6 +62,9 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
     note.tags = list(TAGS)
     # Anki's own check: the first field, against notes of the same note type.
     match note.fields_check():
+        # Such as a word of nothing but formatting.
+        case NoteFieldsCheckResult.EMPTY:
+            raise LearnerFacingError(HTTPStatus.BAD_REQUEST, NO_WORD)
         case NoteFieldsCheckResult.DUPLICATE if not allow_duplicate:
             raise LearnerFacingError(
                 HTTPStatus.CONFLICT, "Your deck already has a word with this Hebrew."
