@@ -4,10 +4,10 @@ import { completeVerbMeanings, filledMeanings } from './filled.ts';
 
 describe('completeVerbMeanings', () => {
   describe('while a filled meaning’s preposition is unchosen', () => {
-    test('returns nothing', () => {
+    test('returns it without one', () => {
       expect(
         completeVerbMeanings([{ english: 'to keep', preposition: 'את' }, { english: 'to guard' }]),
-      ).toBeUndefined();
+      ).toStrictEqual([{ english: 'to keep', preposition: 'את' }, { english: 'to guard' }]);
     });
   });
 

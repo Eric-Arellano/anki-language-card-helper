@@ -123,6 +123,13 @@ describe('checkPrompt', () => {
       expect(system).toContain('ends in the preposition the verb takes in that meaning');
       expect(system).toContain(PREPOSITION_RULES);
     });
+
+    test('marks a meaning whose preposition is “Not sure”, and says to leave it alone', () => {
+      const unsure = { ...lalechet, fields: { ...lalechet.fields, meanings: 'to walk, go' } };
+      const { system, user } = checkPrompt(unsure, []);
+      expect(user).toContain('Meanings: 1. to walk, go [not chosen]');
+      expect(system).toContain('- A meaning whose preposition is [not chosen].');
+    });
   });
 
   describe('when the note is not a verb', () => {

@@ -153,14 +153,15 @@ function fieldBlock(key: FieldKey, text: string): string {
 // A verb's own lines in the prompt, so another part of speech reads only what applies to it.
 const VERB_STUDY =
   '- Each of a verb’s meanings ends in the preposition the verb takes in that meaning, in ' +
-  'brackets, or [none]. The card asking for the Hebrew blanks each preposition for the learner ' +
-  'to recall, and every other card shows it.\n';
+  'brackets, or [none], or [not chosen] where the learner hasn’t said which. The card asking for ' +
+  'the Hebrew blanks each preposition for the learner to recall, and every other card shows it. ' +
+  'No card shows [none] or [not chosen].\n';
 
 const VERB_PREPOSITIONS =
   'What counts as a meaning’s preposition, by the same rules the examples were written by:\n' +
   `${PREPOSITION_RULES}\n` +
   'A rewrite of a meaning gives its English, then its preposition in brackets, like “to look ' +
-  'after [על]”.';
+  'after [על]”, or its English alone where the preposition is [not chosen].';
 
 const VERB_FAULTS =
   '- A verb’s meaning paired with a preposition the verb doesn’t take in that sense.\n' +
@@ -172,6 +173,8 @@ const VERB_NON_FAULTS =
   '“אָמַר” for “לְהַגִּיד”.\n' +
   '- A preposition that fits where another would too. The learner chooses the one they want to ' +
   'practice.\n' +
+  '- A meaning whose preposition is [not chosen]. The learner may leave it so, so never report ' +
+  'that it is missing or say which it should be, nor report an example for showing it.\n' +
   '- An example with no את because its object is indefinite.\n' +
   '- A meaning with no example. The learner chooses the examples.\n';
 

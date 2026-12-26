@@ -12,7 +12,11 @@ let {
 </script>
 
 <div class="hint space-y-1">
-  <p><QuotedText text={VERB_MEANING_PREPOSITION_HELP.lead} /></p>
+  <!-- “Not sure” is only here, since Claude's prompt quotes the rest and must always choose. -->
+  <p>
+    <QuotedText text={VERB_MEANING_PREPOSITION_HELP.lead} />
+    <QuotedText text="If you don't know, leave “Not sure”." />
+  </p>
   {#if suggested.length > 0}
     <p>
       Wiktionary lists

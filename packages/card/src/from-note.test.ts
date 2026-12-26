@@ -343,16 +343,32 @@ describe('draftFromNote', () => {
   });
 
   describe('for a verb saved before its meanings took prepositions', () => {
+    const held = {
+      ...blankNote,
+      Word: 'לחכות',
+      'Word pointed': 'לְחַכּוֹת',
+      Meanings: '1. to wait<br>2. to wait for',
+      Answer: 'לחכות ל',
+      'Answer pointed': 'לְחַכּוֹת לְ־',
+      'Part of speech': 'verb',
+      Binyan: "pi'el",
+    };
+
     test('leaves each meaning’s unchosen, whatever the answer held', () => {
-      const { inputs, unoffered } = draftFromNote({
-        ...blankNote,
-        Word: 'לחכות',
-        Meanings: '1. to wait<br>2. to wait for',
-        Answer: 'לחכות ל',
-        'Part of speech': 'verb',
-      });
+      const { inputs, unoffered } = draftFromNote(held);
       expect(inputs.meanings).toStrictEqual([{ english: 'to wait' }, { english: 'to wait for' }]);
       expect(unoffered).toEqual({});
+    });
+
+    test('saves another edit with its meanings as they were', () => {
+      const withPast = saved(held, (inputs) => ({
+        ...inputs,
+        verb: { ...inputs.verb, past: 'חִכָּה', unpointedPast: 'חיכה' },
+      }));
+      expect(changedFields(held, withPast)).toEqual({
+        Answer: 'לחכות חיכה',
+        'Answer pointed': 'לְחַכּוֹת חִכָּה',
+      });
     });
   });
 

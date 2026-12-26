@@ -4,8 +4,8 @@
 
 I built the editor around how I learn. I use Claude on every word, attach a picture to nearly every
 word (111 of my 115), and take a recording from Forvo whenever there is one (110 of 115). A
-picture is optional now, but the editor still holds a verb back until each of its meanings has a
-preposition, and any word back until it has niqqud.
+picture and a verb's prepositions are optional now, but the editor still holds any word back until it
+has niqqud.
 
 Other learners may not use Claude, may not want pictures, or may want a card in a few seconds. They
 should be able to skip what they don't want, and the site should tell them what is worth the effort.
@@ -16,13 +16,7 @@ Which cards a word makes is its own plan, `choose-cards-per-word.md`.
 
 2026-12-26:
 
-- **The site already promises this.** The home page lists a preposition as context a card works
-  without, but the editor refuses a verb that lacks one.
-- **Without Claude, a verb's preposition is mostly a guess.** Of Wiktionary's 2,281 verbs, 104 name
-  one.
-- **Anki already tells None from unchosen.** None writes an empty `no-prep` marker into `Meanings`, and
-  an unchosen preposition writes nothing (`packages/card/src/meanings/html.ts`).
-- **The other required inputs cost nothing when Wiktionary has the word.** It lacks the niqqud for 127
+- **The required inputs cost nothing when Wiktionary has the word.** It lacks the niqqud for 127
   of 7,542 nouns and 7 of 2,281 verbs, the gender for 58 nouns, and the binyan for 9 verbs.
 - **A card without niqqud is broken today.** In a throwaway collection, a noun with no niqqud and no
   recording made only Reading and Writing cards. Their backs showed no Hebrew answer, beside a play
@@ -46,9 +40,6 @@ Which cards a word makes is its own plan, `choose-cards-per-word.md`.
 - **An unchosen preposition reads “Not sure”**, beside “None”. The card shows no “?” for that meaning,
   as it does for None, and never says “Not sure”. The learner can choose one later. *Rejected:
   requiring a choice, with “Not sure” among them, because it costs a click for each meaning.*
-- **“Suggest with Claude” still waits for every preposition**, since each example shows its meaning's
-  preposition, and “Improve with Claude” fills them all in one click. This only affects a learner who
-  has Claude.
 - **A word can go without niqqud**, for slang and loanwords that Wiktionary lacks. The word then has no
   Listening card unless it has a recording. *Rejected: having the computer voice read the word without
   niqqud, because it would guess the vowels.*
@@ -61,26 +52,7 @@ Which cards a word makes is its own plan, `choose-cards-per-word.md`.
 - *Rejected: a line in the save bar saying that a word is ready and the rest is optional, because the
   stars already say so.*
 
-“A verb's preposition is optional” should land before my partner's first session
-(`learner-onboarding.md`). He makes a word without Claude, and might choose a verb.
-
-## PR 1: A verb's preposition is optional
-
-- `completeVerbMeanings` stops requiring a preposition, and `preposition` leaves `RequiredInput`.
-- `PrepositionSelect.svelte` loses its star, and “Choose…” becomes “Not sure”.
-- `PrepositionHelp.svelte` says to leave “Not sure” if you don't know. The sentence goes there and not in
-  `VERB_MEANING_PREPOSITION_HELP`, which Claude's prompt quotes.
-- Two messages ask for a choice today: the one after “Improve with Claude” leaves a meaning without a
-  preposition, and `suggestRequestBlocker`'s. Both name “Improve with Claude” as the quick way.
-- Claude's check already reads such a meaning as `[not chosen]`, but its prompt says that every meaning has
-  a preposition or none. It should say what `[not chosen]` means, and never report one. Running
-  `pnpm eval check` costs a dollar or two, so ask first.
-- `/he/cards/` says that a learner who doesn't know the preposition can leave it on “Not sure”, and the
-  card doesn't ask for it.
-- Tests: “Not sure” and None each load back as they were saved, a verb with “Not sure” can be added, and
-  an old verb with no prepositions can be saved after another edit.
-
-## PR 2: Niqqud is optional
+## PR 1: Niqqud is optional
 
 - `wordPointed` is required only when a verb's past with niqqud is filled in, because `Answer pointed`
   holds the two together and the past would otherwise be lost.
@@ -97,7 +69,7 @@ Which cards a word makes is its own plan, `choose-cards-per-word.md`.
   gain a noun without niqqud. In `save.screenshot.ts`, “Still needed” names the word with niqqud, and
   so does the test that clicks a name there, so both need another input.
 
-## PR 3: The Audio box leads with Forvo
+## PR 2: The Audio box leads with Forvo
 
 - An empty box offers Forvo, “Choose file”, and paste or drop first. Under that, it says what Anki does
   without a recording, with the “Listen” button. For example: “Without a recording, Anki reads the word
@@ -106,7 +78,7 @@ Which cards a word makes is its own plan, `choose-cards-per-word.md`.
 - Nothing about attaching changes. A download still attaches itself, and several are still choices.
 - Tests: the wording for each state of a verb's two boxes, and the media screenshots at a phone's width.
 
-## PR 4: The site says how to get a recording, and what makes a word stick
+## PR 3: The site says how to get a recording, and what makes a word stick
 
 - `/he/recordings/`, before `/he/voice/` in the sidebar and added to `published-paths.ts`:
   - why a recording is worth it: real people, different voices, and the stress in the right place more

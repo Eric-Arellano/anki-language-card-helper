@@ -9,15 +9,11 @@ import type { GovernedPreposition } from '@anki-hebrew/hebrew/preposition.ts';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
 
 let {
-  id,
   label,
   value = $bindable(),
   held,
   suggested,
-  required,
 }: {
-  // On the first select that needs a choice, which the save bar can name, from `inputId`.
-  id?: string;
   label: string;
   // `undefined` until the human chooses, so nothing is chosen for them.
   value: PrepositionChoice | undefined;
@@ -25,7 +21,6 @@ let {
   held: Held<PrepositionChoice | ''>;
   // From the dictionary, marked but never chosen.
   suggested: readonly GovernedPreposition[];
-  required: boolean;
 } = $props();
 
 const others = $derived(
@@ -60,16 +55,14 @@ function setValue(chosen: PrepositionChoice | '') {
     {change}
     onrestore={() => (value = held === '' ? undefined : held)}
   >
-    <!-- "Choose…" at the body's size, since it asks rather than answers, and a preposition at the
-         Hebrew size. Both keep the height of the English input beside them. -->
+    <!-- "Not sure" at the body's size, since it isn't an answer, and a preposition at the Hebrew
+         size. Both keep the height of the English input beside them. -->
     <select
-      {id}
       class={['h-10.5 w-full', value === undefined ? 'text-base' : 'text-2xl']}
       aria-label={label}
-      {required}
       bind:value={() => value ?? '', setValue}
     >
-      <option value="">Choose…</option>
+      <option value="">Not sure</option>
       <!-- Wiktionary's suggestions are grouped, not tagged in their text, so a closed select still
          shows only the preposition. -->
       {#if suggested.length > 0}

@@ -73,7 +73,9 @@ describe('suggestRequestBlocker', () => {
     };
 
     test('asks for each meaning’s preposition first', () => {
-      expect(suggestRequestBlocker(lishmor)).toBe('Choose a preposition for each meaning first.');
+      expect(suggestRequestBlocker(lishmor)).toBe(
+        'Click “Improve with Claude” to fill in each preposition first, or choose them yourself.',
+      );
     });
 
     test('allows asking once every meaning has one', () => {

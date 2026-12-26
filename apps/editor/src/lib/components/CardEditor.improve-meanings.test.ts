@@ -185,7 +185,7 @@ describe('CardEditor', () => {
       });
       await typeVerb('לעזור', 'לַעֲזֹר', 'to help');
       await choosePreposition('to help', 'אֶת');
-      await choosePreposition('to help', 'Choose…');
+      await choosePreposition('to help', 'Not sure');
       expect(chosenPreposition('to help')).toBeUndefined();
       await clickImprove();
       expect(meaningsRequests()).toEqual([
@@ -384,8 +384,8 @@ describe('CardEditor', () => {
         await typeVerb('לשמור', 'לִשְׁמֹר', 'to keep, guard');
         await clickImprove();
         expect(status()).toBe(
-          'A meaning still has no preposition. ' +
-            'Choose one, or click “Improve with Claude” to ask again.',
+          'Claude left a meaning without a preposition. ' +
+            'Click “Improve with Claude” to ask again, or leave “Not sure”.',
         );
       });
     });

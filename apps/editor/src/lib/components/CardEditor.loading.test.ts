@@ -85,7 +85,7 @@ describe('CardEditor', () => {
         chosenPreposition('to go'),
         chosenPreposition('to wait'),
       ]).toEqual(['אֶת', 'None', undefined]);
-      expect(screen.getByText(wholeText('Still needed: preposition, binyan'))).toBeTruthy();
+      expect(screen.getByText(wholeText('Still needed: binyan'))).toBeTruthy();
     });
 
     test('marks a changed preposition with what the note held', async () => {

@@ -68,7 +68,6 @@ export type RequiredInput =
   | 'meanings'
   | 'partOfSpeech'
   | 'gender'
-  | 'preposition'
   | 'unpointedPast'
   | 'binyan'
   | 'root';
@@ -79,7 +78,6 @@ export const INPUT_NAMES: Readonly<Record<RequiredInput, string>> = {
   meanings: 'English meaning',
   partOfSpeech: 'part of speech',
   gender: 'gender',
-  preposition: 'preposition',
   wordPointed: 'Hebrew word with niqqud',
   unpointedPast: 'past for “he” without niqqud',
   binyan: 'binyan',
@@ -141,22 +139,14 @@ function missingVerbInputs({ binyan, unpointedPast }: VerbDraft): RequiredInput[
   ];
 }
 
-function missingPrepositions(meanings: readonly MeaningLine[]): RequiredInput[] {
-  return filledMeanings(meanings).some(({ preposition }) => preposition === undefined)
-    ? ['preposition']
-    : [];
-}
-
 /** The required inputs still blank in `draft`, in the order the editor shows them. */
 export function missingInputs(draft: CardInputsDraft): RequiredInput[] {
   return [
     ...ifBlank('word', draft.word),
     ...ifBlank('meanings', filledMeanings(draft.meanings)[0]?.english),
     ...ifBlank('partOfSpeech', draft.partOfSpeech),
-    // A noun's gender and a verb's prepositions sit before the pointed word, and a verb's past,
-    // binyan and any root after it.
+    // A noun's gender sits before the pointed word, and a verb's past, binyan and any root after it.
     ...(draft.partOfSpeech === 'noun' ? missingNounInputs(draft.noun) : []),
-    ...(draft.partOfSpeech === 'verb' ? missingPrepositions(draft.meanings) : []),
     ...ifBlank('wordPointed', draft.wordPointed),
     ...(draft.partOfSpeech === 'verb' ? missingVerbInputs(draft.verb) : []),
     ...ifMistypedRoot(draft),

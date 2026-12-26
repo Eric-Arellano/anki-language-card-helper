@@ -17,7 +17,6 @@ let {
   held,
   prepositions,
   englishId,
-  prepositionId,
   english = $bindable(),
   preposition = $bindable(),
   besideRemovable,
@@ -32,10 +31,9 @@ let {
   isOnlyLine: boolean;
   // The meaning Anki holds for this row, blank for a row Anki lacks.
   held: Held<Meaning>;
-  // Present for a verb, whose every meaning takes a preposition.
+  // Present for a verb, whose every meaning can take a preposition.
   prepositions: VerbPrepositions | undefined;
   englishId: string | undefined;
-  prepositionId: string | undefined;
   english: Meaning['english'];
   preposition: Meaning['preposition'];
   // Whether another row has a remove button, so one without keeps its controls in line.
@@ -84,11 +82,9 @@ async function move(by: -1 | 1) {
   </div>
   {#if prepositions !== undefined}
     <PrepositionSelect
-      id={prepositionId}
       label="Preposition for {english.trim() || label}"
       held={held && (held.preposition ?? '')}
       suggested={prepositions.suggested}
-      required={!blank}
       bind:value={preposition}
     />
   {/if}

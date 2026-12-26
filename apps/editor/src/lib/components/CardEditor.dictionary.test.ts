@@ -214,7 +214,7 @@ describe('CardEditor', () => {
         .getAllByRole('option')
         .map((option) => option.textContent),
     ).toEqual(['לְ־']);
-    expect(screen.getByText(wholeText('Still needed: preposition'))).toBeTruthy();
+    expect(screen.queryByText(/Still needed/)).toBeNull();
     // The deck check searches the lemma too, which old notes for verbs hold, and the root.
     await vi.waitFor(() =>
       expect(ankiSearches(requests)).toEqual(
