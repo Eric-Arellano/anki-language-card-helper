@@ -1,10 +1,11 @@
 # Hebrew Card Helper
 
-**New here? [The site](https://eric-arellano.github.io/anki-language-card-helper/he/) shows what
-this does, with pictures.** This README is for running and changing the code.
+**Learning Hebrew? Start from
+[the site](https://eric-arellano.github.io/anki-language-card-helper/he/).** This README is for
+building and changing the code.
 
-A Hebrew Anki deck, and a card helper that fills in its cards. You type a word, and the card
-helper looks it up offline, checks your deck for it, and adds it to Anki when you click.
+This repo holds a Hebrew Anki deck, and an Anki add-on that makes its cards. You type a word, and the
+add-on's editor looks it up offline, checks your deck for it, and adds it to Anki when you click.
 
 ![The editor with the noun חתול typed in and filled in from Wiktionary: its pointed spelling, root
 and meaning.](apps/docs/src/assets/showcase/hero.png)
@@ -67,14 +68,10 @@ Review and delete cards in Anki.
 
 ### Claude
 
-Claude is optional. It suggests examples and hints. It shortens Wiktionary's meanings, and for a verb
-it fills in their prepositions. It also checks a note before each add or save, and you can save past
-what it finds. The suggestions and the check need the dictionary index. Without an Anthropic API key,
-the editor hides Claude, and everything else works.
-
-To turn Claude on, buy credit in the [Claude Console](https://platform.claude.com/) and create a key
-there. Claude stops when the credit runs out, unless you turn on auto-reload. Put the key in a
-`.env` file at the top of this folder, which git ignores, and rerun `just install-addon`:
+Claude is optional. Without an Anthropic API key, the editor hides it, and everything else works.
+[The site](https://eric-arellano.github.io/anki-language-card-helper/he/claude/) says how to get a
+key. Put the key in a `.env` file at the top of this folder, which git ignores, and rerun
+`just install-addon`:
 
 ```sh
 ANTHROPIC_API_KEY=sk-ant-...
@@ -82,23 +79,6 @@ ANTHROPIC_API_KEY=sk-ant-...
 
 Or set the key in Anki: choose Tools → Set up Claude for Hebrew card helper. Installing again keeps
 that key, unless `.env` has one.
-
-### Setting up another learner's Mac
-
-For someone else to make cards for their own deck on their own Mac:
-
-1. Install Anki desktop, and set it up as in [Set up Anki](#set-up-anki). To start them from your
-   notes instead of the samples, have them import your deck as
-   [the site's sharing page](https://eric-arellano.github.io/anki-language-card-helper/he/sharing/)
-   says, then do steps 2 and 3 of “Set up Anki”.
-2. Clone this folder, and follow [Run the editor](#run-the-editor) there. To update, pull and run
-   `just install-addon` again.
-
-If they want Claude, give them a key from its own workspace in the Claude Console. It keeps their
-spend separate, with its own limit, and you can revoke it without touching yours.
-
-A change to the note type, such as a new field, reaches them with your next shared deck, and their
-editor needs the matching code. Update their add-on when you share the deck.
 
 ## Develop
 
@@ -174,12 +154,14 @@ it from your checkout, which builds the editor and the dictionary index first, r
 just package    # apps/addon/dist/hebrew-card-helper.ankiaddon
 ```
 
-To release what is on `main`, push a tag. CI builds the file and drafts a GitHub Release with it,
-which you then publish on GitHub:
+To release what is on `main`, push a tag, and CI builds the file and drafts a GitHub Release with it:
 
 ```sh
 git fetch origin && git tag v0.1.0 origin/main && git push origin v0.1.0
 ```
+
+Try the drafted file on a spare macOS user account, so it never touches your own deck. Then publish
+the draft on GitHub.
 
 Every release ships the dictionary that
 [`dictionary-source.json`](apps/addon/src/hebrew_editor/packaging/dictionary-source.json) names, and
@@ -240,13 +222,6 @@ site, run `pnpm site:check-external-links` too.
 `pnpm showcase` rewrites the pictures and cards in `apps/docs/src/assets/showcase/` from the
 sandbox, and `just anki-screens` the pictures of Anki's own windows, from Anki desktop on a scratch
 folder. Nothing compares them, so run them when they would mislead, as after an Anki update.
-
-## Privacy and security
-
-[The site's privacy page](https://eric-arellano.github.io/anki-language-card-helper/he/privacy/) says
-what the editor reads and what it sends to Anthropic. The editor reads your Downloads folder for Forvo
-pronunciations, which take a paid Forvo account to download. On macOS, the first look asks whether Anki
-may read Downloads.
 
 ## Licenses
 

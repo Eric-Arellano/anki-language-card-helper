@@ -454,6 +454,23 @@ $effect(() => keepWordInProgress(wordInProgress));
     {/each}
   {/if}
 
+  <!-- CC BY-SA asks for this wherever the entries are shown. Once here, not beside each entry. -->
+  <footer>
+    <p class="hint">
+      <a class="link" href="https://en.wiktionary.org/" target="_blank" rel="noreferrer"
+        >Wiktionary</a
+      >’s contributors wrote the dictionary. The card helper adapts the dictionary under the
+      <a
+        class="link"
+        href="https://creativecommons.org/licenses/by-sa/4.0/"
+        target="_blank"
+        rel="noreferrer"
+        >CC BY-SA 4.0</a
+      >
+      license.
+    </p>
+  </footer>
+
   <SaveBar
     {attachments}
     fieldsWith={ankiFields}

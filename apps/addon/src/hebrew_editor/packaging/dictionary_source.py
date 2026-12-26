@@ -1,4 +1,9 @@
-"""The dictionary a release ships, which `dictionary-source.json` names for CI too."""
+"""The dictionary a release ships, which `dictionary-source.json` names for CI too.
+
+Rejected: CI downloading it from kaikki.org, because a refresh is rare and I download the file to
+try it anyway. Rejected: uploading the built index instead, because each change to
+`INDEX_SCHEMA_VERSION` would need another upload before the next release.
+"""
 
 import hashlib
 import json

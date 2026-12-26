@@ -166,7 +166,7 @@ fields, and the draft survives the refusal.
   them, and correct `/he/studying/`: a new word brings one card a day, and Production has a limit of
   its own.
 - The home page drops “Study sample cards”.
-- The README drops "Set up Anki" and "Setting up another learner's Mac".
+- The README drops "Set up Anki".
 - *Rejected: keeping `Hebrew.apkg` as a test fixture, because it would be a second copy of the
   templates to keep in step.*
 

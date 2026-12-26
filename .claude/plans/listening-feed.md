@@ -87,7 +87,7 @@ reason is under Decisions.
 - **Audio never enters git.**
   - Audio is rendered into gitignored `data/listening/`.
   - It is uploaded as assets of one GitHub release, `episodes`, marked not-latest so add-on
-    releases (`release-the-addon.md`) stay latest. Audio can be rebuilt from the text.
+    releases stay latest. Audio can be rebuilt from the text.
   - *Rejected: audio committed for Pages, because it would sit in every clone's history,
     and a Pages site is capped at 1 GB.*
   - *Rejected: Cloudflare R2 to start, because it needs an account, keys and request signing,
