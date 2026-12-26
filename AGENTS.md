@@ -28,7 +28,10 @@ those two facts.
   three more copies, changed with this one: `.claude/hooks/anki-guard.sh` enforces it on `curl`, and
   `packages/anki/src/client.ts` and the add-on's `anki_reads.py` hold the reads.
 - **Only the app's buttons add or edit a note, through the add-on.** `writes.py` in the add-on makes
-  every write, and checks it first. Nothing here deletes a note.
+  every write to a note, and checks it first. Before a learner's first word, Add to deck also sets
+  Anki up through `set_up.py`, which makes the note type, the decks, and their presets, and turns on
+  FSRS. It never changes a deck, a preset, or a schedule that the learner already has. Nothing here
+  deletes a note.
 - **Don't call `storeMediaFile`, click Add to deck or Save changes in a running app, or run
   `just install-addon`, against my real Anki without asking.** `storeMediaFile` writes into my media
   folder, Add to deck adds a note, Save changes edits one, and `just install-addon` replaces the

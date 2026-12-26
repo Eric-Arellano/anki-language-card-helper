@@ -16,7 +16,8 @@ from anki.notes import Note, NoteFieldsCheckResult, NoteId
 
 from .api_response import ApiResponse, AppBug, LearnerFacingError
 from .note_type import DECK, FIELD_NAMES, NOTE_TYPE, TAGS
-from .setup_check import find_fields_problem, find_problem
+from .set_up import set_up
+from .setup_check import find_fields_problem
 
 # Card webviews load from the media folder, so a stored `.html` or `.svg` could run script there.
 STORABLE_FILENAME = re.compile(r"[^/\\]+\.(jpg|mp3)")
@@ -48,9 +49,7 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
             )
     _refuse_unknown_fields(fields)
 
-    problem = find_problem(collection)
-    if problem is not None:
-        raise LearnerFacingError(HTTPStatus.SERVICE_UNAVAILABLE, problem.message)
+    undo_entry = set_up(collection)
     note_type = collection.models.by_name(NOTE_TYPE)
     deck_id = collection.decks.id_for_name(DECK)
     assert note_type is not None and deck_id is not None
@@ -73,6 +72,10 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
 
     with _failure_as_app_bug(WORD_NOT_SAVED):
         changes = collection.add_note(note, deck_id).changes
+        if undo_entry is not None:
+            # One Undo takes back the word and everything made for it, and Anki's windows hear of
+            # the new deck too.
+            changes = collection.merge_undo_entries(undo_entry)
     return _answer_with_note(collection, note.id, changes)
 
 

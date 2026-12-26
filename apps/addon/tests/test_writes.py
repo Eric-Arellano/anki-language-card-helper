@@ -134,14 +134,14 @@ SAVE_KELEV_WITH_NOTES = (
             Renames(decks={"Hebrew": "Ivrit"}),
             ADD_DAG,
             "Anki has no deck named “Hebrew”. If you renamed that deck, rename it “Hebrew” again. "
-            "Otherwise, import the Hebrew starter deck into Anki.",
+            "Otherwise, click “Create Deck” in Anki, and name the new deck “Hebrew”.",
         ),
         (
             Renames(note_types={"Hebrew": "Ivrit"}),
             ADD_DAG,
-            "Anki has no note type named “Hebrew”. If you renamed that note type, rename it "
-            "“Hebrew” again in “Tools › Manage Note Types”. Otherwise, import the Hebrew starter "
-            "deck into Anki.",
+            "Anki's “Hebrew” note type is now named “Ivrit”. The card helper finds your words only "
+            "under the name “Hebrew”. Choose “Tools › Manage Note Types”, select “Ivrit”, and "
+            "click “Rename”.",
         ),
         *(
             (

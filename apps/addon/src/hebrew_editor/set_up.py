@@ -1,0 +1,157 @@
+"""Making what a learner's first word needs in Anki: the note type, its two decks with their
+options, and FSRS. Nothing here changes a note type, deck, or preset that is already there, apart
+from a Deck Override that names no deck.
+
+Every call here is one Undo can take back, and none changes the collection's schema, after which
+Anki would ask the learner for a full sync.
+"""
+
+from dataclasses import dataclass
+from http import HTTPStatus
+
+from anki.collection import Collection
+from anki.decks import DeckId, UpdateDeckConfigs
+
+from .api_response import LearnerFacingError
+from .note_type import CARD_TEMPLATES, DECK, DECK_DESCRIPTION, FIELDS, NOTE_TYPE, STYLING
+from .setup_check import find_problem, has_words
+
+# Where a card type asks the learner to recall the Hebrew, which is harder at every interval than
+# recognizing it, so the deck has a retention and a daily limit of its own.
+WRITING_DECK = f"{DECK}::Writing"
+RECOGNITION_CARD_TYPES = ("Reading", "Listening")
+
+
+@dataclass(frozen=True)
+class Preset:
+    """A deck's options, where they differ from Anki's defaults."""
+
+    name: str
+    desired_retention: float
+    new_cards_a_day: int
+
+
+def set_up(collection: Collection) -> int | None:
+    """Make what the first word needs. Returns the Undo entry that holds it, for the add to join, or
+    `None` once Anki has a word of ours."""
+    problem = find_problem(collection)
+    if problem is not None:
+        raise LearnerFacingError(HTTPStatus.SERVICE_UNAVAILABLE, problem.message)
+    if has_words(collection):
+        return None
+
+    # Under Anki's own name for adding a word, since that is what the learner did.
+    undo_entry = collection.add_custom_undo_entry(collection.tr.actions_add_note())
+    deck_id = _find_or_make_deck(
+        collection,
+        DECK,
+        Preset("Hebrew", desired_retention=0.9, new_cards_a_day=20),
+        description=DECK_DESCRIPTION,
+    )
+    # 85% makes the gaps between reviews nearly twice as long as 90% does.
+    writing_deck_id = _find_or_make_deck(
+        collection,
+        WRITING_DECK,
+        Preset("Hebrew Writing", desired_retention=0.85, new_cards_a_day=4),
+    )
+    _make_or_repair_note_type(
+        collection,
+        {
+            template["name"]: deck_id
+            if template["name"] in RECOGNITION_CARD_TYPES
+            else writing_deck_id
+            for template in CARD_TEMPLATES
+        },
+    )
+    _turn_on_fsrs(collection)
+    collection.merge_undo_entries(undo_entry)
+    return undo_entry
+
+
+def _find_or_make_deck(
+    collection: Collection, name: str, preset: Preset, description: str = ""
+) -> DeckId:
+    existing_id = collection.decks.id_for_name(name)
+    if existing_id is not None:
+        return existing_id
+    deck = collection.decks.new_deck()
+    deck.name = name
+    deck.normal.description = description
+    # Anki would fold the deck, and hide the subdeck in it from the learner.
+    deck.common.study_collapsed = False
+    deck_id = DeckId(collection.decks.add_deck(deck).id)
+    _give_preset(collection, deck_id, preset)
+    return deck_id
+
+
+def _give_preset(collection: Collection, deck_id: DeckId, preset: Preset) -> None:
+    options = collection.decks.get_deck_configs_for_update(deck_id)
+    config = next(
+        (entry.config for entry in options.all_config if entry.config.name == preset.name), None
+    )
+    if config is None:
+        config = options.defaults
+        # What has Anki add it.
+        config.id = 0
+        config.name = preset.name
+        config.config.desired_retention = preset.desired_retention
+        config.config.new_per_day = preset.new_cards_a_day
+        # So a new word brings one card on its first day, and the others on later days.
+        config.config.bury_new = True
+        config.config.bury_reviews = True
+    # What the Options window calls. `decks.add_config` would clear the learner's Undo history.
+    collection.decks.update_deck_configs(
+        UpdateDeckConfigs(
+            target_deck_id=deck_id,
+            configs=[config],
+            # The rest belongs to the whole collection, and goes back as it was.
+            card_state_customizer=options.card_state_customizer,
+            limits=options.current_deck.limits,
+            new_cards_ignore_review_limit=options.new_cards_ignore_review_limit,
+            apply_all_parent_limits=options.apply_all_parent_limits,
+            fsrs=options.fsrs,
+            fsrs_health_check=options.fsrs_health_check,
+        )
+    )
+
+
+def _make_or_repair_note_type(
+    collection: Collection, deck_id_by_card_type: dict[str, DeckId]
+) -> None:
+    models = collection.models
+    note_type = models.by_name(NOTE_TYPE)
+    if note_type is None:
+        note_type = models.new(NOTE_TYPE)
+        note_type["flds"] = [models.new_field(field["name"]) | field for field in FIELDS]
+        note_type["tmpls"] = [
+            models.new_template(template["name"])
+            | template
+            # Anki's list of cards shows the word for each one, rather than its whole front.
+            | {"bqfmt": "{{Word}}", "did": deck_id_by_card_type[template["name"]]}
+            for template in CARD_TEMPLATES
+        ]
+        note_type["css"] = STYLING
+        models.add_dict(note_type)
+        return
+
+    # Each names a deck by its ID, so deleting the deck leaves it naming nothing, and Anki would
+    # put the card in Default. A card type with no override, or another deck's, was set that way.
+    lost = [
+        template
+        for template in note_type["tmpls"]
+        if template["did"] is not None
+        and not collection.decks.have(DeckId(template["did"]))
+        and template["name"] in deck_id_by_card_type
+    ]
+    if lost:
+        for template in lost:
+            template["did"] = deck_id_by_card_type[template["name"]]
+        models.update_dict(note_type)
+
+
+def _turn_on_fsrs(collection: Collection) -> None:
+    """Turn on Anki's newer scheduler, unless the learner chose one or has a schedule to disturb."""
+    assert collection.db is not None
+    has_reviews = collection.db.scalar("select exists(select 1 from revlog)")
+    if collection.get_config("fsrs") is None and not has_reviews:
+        collection.set_config("fsrs", True, undoable=True)

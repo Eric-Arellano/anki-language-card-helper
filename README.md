@@ -130,9 +130,10 @@ pnpm build
 just sandbox-anki
 ```
 
-Then click “Hebrew card helper” in the top bar. This Anki starts from the starter deck and keeps what
-you do in `apps/addon/.anki/`. Delete that folder to start over. Your own Anki may stay open beside
-it. After a change to the editor or the Python, quit it and run both commands again.
+Then click “Hebrew card helper” in the top bar. This Anki starts empty, as a learner's does, so your
+first word sets it up. It keeps what you do in `apps/addon/.anki/`. Delete that folder to start over.
+Your own Anki may stay open beside it. After a change to the editor or the Python, quit it and run
+both commands again.
 
 Unlike under `pnpm sandbox`, Claude is real here. Each launch gives this Anki the key from `.env`, and
 Claude's clicks are billed. To try the add-on without a key, choose Tools → Set up Claude for Hebrew

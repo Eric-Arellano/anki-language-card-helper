@@ -1,4 +1,5 @@
-"""Whether Anki can take a word, which the page asks as it opens and an add checks again."""
+"""Whether Anki can take a word, which the page asks as it opens and an add checks again. Before the
+first word, a missing note type or deck is no problem, since `set_up.py` makes it."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -44,12 +45,33 @@ def read_setup(collection: Collection) -> AnkiSetup:
 
 
 def find_problem(collection: Collection) -> SetupProblem | None:
-    if collection.decks.id_for_name(DECK) is None:
-        return NO_DECK
     note_type = collection.models.by_name(NOTE_TYPE)
     if note_type is None:
-        return NO_NOTE_TYPE
-    return find_fields_problem(field_names(note_type))
+        renamed = next(filter(_has_our_fields, collection.models.all()), None)
+        if renamed is not None:
+            return _renamed_note_type(renamed["name"])
+    elif not _has_our_fields(note_type):
+        return THEIR_NOTE_TYPE
+    else:
+        problem = find_fields_problem(field_names(note_type))
+        if problem is not None:
+            return problem
+
+    deck_id = collection.decks.id_for_name(DECK)
+    if has_words(collection):
+        return RENAMED_DECK if deck_id is None else None
+    # With no words yet, whatever the deck holds is the learner's own. Ours would mix with their
+    # cards, and share their daily limits.
+    # *Rejected: adding to their deck, because it also gains a subdeck they didn't ask for.*
+    # *Rejected: a deck name of the learner's choice, because the site couldn't name the deck.*
+    if deck_id is not None and collection.decks.card_count(deck_id, include_subdecks=True) > 0:
+        return THEIR_DECK
+    return None
+
+
+def has_words(collection: Collection) -> bool:
+    note_type = collection.models.by_name(NOTE_TYPE)
+    return note_type is not None and collection.models.use_count(note_type) > 0
 
 
 def field_names(note_type: NotetypeDict) -> list[str]:
@@ -86,17 +108,36 @@ def find_fields_problem(live_names: Sequence[str]) -> SetupProblem | None:
     )
 
 
-OTHERWISE = f"Otherwise, import the {DECK} starter deck into Anki."
+THEIR_NOTE_TYPE = SetupProblem(
+    f"You already have a note type named “{NOTE_TYPE}” in Anki. The card helper makes its own note "
+    f"type with that name, so rename yours. Choose “{MANAGE_NOTE_TYPES}”, select “{NOTE_TYPE}”, "
+    "and click “Rename”. Your cards stay the same."
+)
 
-NO_DECK = SetupProblem(
+THEIR_DECK = SetupProblem(
+    f"You already have a deck named “{DECK}” in Anki. The card helper makes its own deck with that "
+    "name, so rename yours. Click the gear beside your deck, and choose “Rename”. Your cards and "
+    "your progress stay the same."
+)
+
+RENAMED_DECK = SetupProblem(
     f"Anki has no deck named “{DECK}”. If you renamed that deck, rename it “{DECK}” again. "
-    f"{OTHERWISE}"
+    f"Otherwise, click “Create Deck” in Anki, and name the new deck “{DECK}”."
 )
 
-NO_NOTE_TYPE = SetupProblem(
-    f"Anki has no note type named “{NOTE_TYPE}”. If you renamed that note type, rename it "
-    f"“{NOTE_TYPE}” again in “{MANAGE_NOTE_TYPES}”. {OTHERWISE}"
-)
+
+def _renamed_note_type(name: str) -> SetupProblem:
+    return SetupProblem(
+        f"Anki's “{NOTE_TYPE}” note type is now named “{name}”. The card helper finds your words "
+        f"only under the name “{NOTE_TYPE}”. Choose “{MANAGE_NOTE_TYPES}”, select “{name}”, and "
+        f"click “Rename”."
+    )
+
+
+def _has_our_fields(note_type: NotetypeDict) -> bool:
+    # Most of them, since the learner may have renamed one. No other note type comes close.
+    ours = set(FIELD_NAMES).intersection(field_names(note_type))
+    return len(ours) > len(FIELD_NAMES) / 2
 
 
 def _on_page(problem: SetupProblem) -> ProblemOnPage:
