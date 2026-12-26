@@ -123,7 +123,6 @@ async function addToDeck(page: Page, word: Word): Promise<Record<string, string>
     await page.getByLabel('Example 1 in English').fill(word.example.english);
   }
   if (word.picture) await attachImages(page, 'Images', word.picture);
-  else await sectionTitled(page, 'Media').getByText('No image for this word').click();
 
   await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
   await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();

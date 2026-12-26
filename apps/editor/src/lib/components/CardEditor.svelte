@@ -16,12 +16,17 @@ import {
   emptyCardDraft,
   hasChanged,
   isUntouched,
-  neededName,
-  stillNeeded,
 } from '@anki-hebrew/card/draft.ts';
 import { type EntryPick, inputsForAnotherWord, pickEntry } from '@anki-hebrew/card/entry-pick.ts';
 import { draftFromNote, type NoteDraft } from '@anki-hebrew/card/from-note.ts';
-import { draftRoot, holdsVerbPast, INPUT_NAMES, wordLabel } from '@anki-hebrew/card/inputs.ts';
+import {
+  draftRoot,
+  holdsVerbPast,
+  INPUT_NAMES,
+  inputName,
+  missingInputs,
+  wordLabel,
+} from '@anki-hebrew/card/inputs.ts';
 import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
 import { noteToSave } from '@anki-hebrew/card/to-note.ts';
 import { VARIANT_PROMPTS, variantFields, variantsUsed } from '@anki-hebrew/card/variants.ts';
@@ -122,9 +127,9 @@ const wordToSave = $derived.by(() => {
 const draftBlocker = $derived.by((): SaveBlocker | undefined => {
   if (ankiSetup.problem !== undefined) return { kind: 'setupProblem' };
   if (isUntouched(draft)) return { kind: 'untouched' };
-  const needed = stillNeeded(draft);
+  const needed = missingInputs(draft.inputs);
   if (needed.length > 0) {
-    const inputs = needed.map((input) => ({ input, name: neededName(input, draft.inputs) }));
+    const inputs = needed.map((input) => ({ input, name: inputName(input, draft.inputs) }));
     return { kind: 'needed', inputs };
   }
   return undefined;

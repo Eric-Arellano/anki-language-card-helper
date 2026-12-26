@@ -20,7 +20,6 @@ import {
   pressCmdEnter,
   renderConnectedEditor,
   renderEditor,
-  skipImage,
   typeExample,
   typeInto,
   wholeText,
@@ -67,7 +66,6 @@ describe('CardEditor', () => {
     test('sends every field, refusing a duplicate', async () => {
       const requests = await renderConnectedEditor();
       await fillDag();
-      await skipImage();
       await add();
       await screen.findByText('Added to the deck.');
       expect(addRequests(requests)).toEqual([
@@ -82,7 +80,6 @@ describe('CardEditor', () => {
     test('writes each example on its own line, its Hebrew in a <bdi> with the word bold, and its English in a <span>', async () => {
       const requests = await renderConnectedEditor();
       await fillDag();
-      await skipImage();
       await typeExample(1, { hebrew: 'איפה הדג?', english: 'Where is the fish?' });
       await fireEvent.click(screen.getByRole('button', { name: '+ Another example' }));
       await typeExample(2, { hebrew: 'דג & צ׳יפס.', english: '' });
@@ -104,7 +101,6 @@ describe('CardEditor', () => {
       await renderConnectedEditor({ notes: [kelev] }, kelev);
       const images = screen.getByRole('group', { name: 'Images' });
       await fireEvent.click(within(images).getByRole('button', { name: 'Remove image 1' }));
-      await skipImage();
 
       await fireEvent.click(saveButton());
       const changed = [...document.querySelectorAll('dt')].map((term) => term.parentElement);
@@ -116,7 +112,6 @@ describe('CardEditor', () => {
     test('takes Cmd+Enter twice', async () => {
       const requests = await renderConnectedEditor();
       await fillDag();
-      await skipImage();
       await pressCmdEnter();
       expect(addRequests(requests)).toEqual([]);
       await pressCmdEnter();
@@ -128,7 +123,6 @@ describe('CardEditor', () => {
       test('saves a change to the added note, rather than adding another', async () => {
         const requests = await renderConnectedEditor();
         await fillDag();
-        await skipImage();
         await add();
         await screen.findByText('Added to the deck.');
         expect(screen.queryByRole('button', { name: 'Check and add' })).toBeNull();
@@ -163,7 +157,6 @@ describe('CardEditor', () => {
           },
         });
         await fillDag();
-        await skipImage();
         await add();
         await screen.findByRole('button', { name: 'Add anyway' });
         expect(refused).toBe(true);
@@ -192,7 +185,6 @@ describe('CardEditor', () => {
           addNote: () => Response.json({ details: 'collection is not available' }, { status: 502 }),
         });
         await fillDag();
-        await skipImage();
         await add();
         expect((await screen.findByRole('alert')).textContent).toBe(
           `Anki couldn't add this word. ${APP_BUG_MESSAGE}`,
@@ -220,9 +212,7 @@ describe('CardEditor', () => {
         expect(addButton().disabled).toBe(true);
         expect(
           screen.getByText(
-            wholeText(
-              'Still needed: English meaning, part of speech, Hebrew word with niqqud, image',
-            ),
+            wholeText('Still needed: English meaning, part of speech, Hebrew word with niqqud'),
           ),
         ).toBeTruthy();
       });
@@ -234,7 +224,6 @@ describe('CardEditor', () => {
         renderEditor();
         await screen.findByText(/^Anki has no deck named/);
         await fillDag();
-        await skipImage();
 
         expect(addButton().disabled).toBe(true);
         expect(
@@ -375,7 +364,6 @@ describe('CardEditor', () => {
       open: async (replies: AddonReplies) => {
         const requests = await renderConnectedEditor(replies);
         await fillDag();
-        await skipImage();
         return requests;
       },
       writes: addRequests,

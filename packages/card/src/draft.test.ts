@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import type { Attachment } from './attachments.ts';
 import {
   type CardDraft,
   changedBeyondWord,
@@ -6,9 +7,6 @@ import {
   emptyCardDraft,
   hasChanged,
   isUntouched,
-  type MediaDraft,
-  neededName,
-  stillNeeded,
 } from './draft.ts';
 
 const image = { kind: 'new', filename: 'paste-a.jpg', blob: new Blob(['jpeg']) } as const;
@@ -19,7 +17,7 @@ const recording = {
 } as const;
 const found = { ...recording, foundInDownloads: true } as const;
 
-function dagDraft(media: Pick<MediaDraft, 'images' | 'noImage'>): CardDraft {
+function dagDraft(images: Attachment[]): CardDraft {
   const empty = emptyCardDraft();
   return {
     ...empty,
@@ -30,7 +28,7 @@ function dagDraft(media: Pick<MediaDraft, 'images' | 'noImage'>): CardDraft {
       meanings: [{ english: 'fish' }],
       partOfSpeech: 'other',
     },
-    media: { ...empty.media, ...media },
+    media: { ...empty.media, images },
   };
 }
 
@@ -42,50 +40,6 @@ describe('isUntouched', () => {
   test('fails once anything is typed', () => {
     const empty = emptyCardDraft();
     expect(isUntouched({ ...empty, inputs: { ...empty.inputs, word: 'ד' } })).toBe(false);
-  });
-
-  test('fails once the human says the word has no image', () => {
-    const empty = emptyCardDraft();
-    expect(isUntouched({ ...empty, media: { ...empty.media, noImage: true } })).toBe(false);
-  });
-});
-
-describe('stillNeeded', () => {
-  test('lists the images after the inputs still blank', () => {
-    expect(stillNeeded(emptyCardDraft())).toEqual([
-      'word',
-      'meanings',
-      'partOfSpeech',
-      'wordPointed',
-      'images',
-    ]);
-  });
-
-  test('needs only an image once every input is filled', () => {
-    expect(stillNeeded(dagDraft({ images: [], noImage: false }))).toEqual(['images']);
-  });
-
-  test.each([
-    ['an image is attached', { images: [image], noImage: false }],
-    ['the human says the word has none', { images: [], noImage: true }],
-  ])('needs nothing once %s', (_, media) => {
-    expect(stillNeeded(dagDraft(media))).toEqual([]);
-  });
-});
-
-describe('neededName', () => {
-  test.each([
-    ['images', 'image'],
-    ['meanings', 'English meaning'],
-  ] as const)('names %s as %s', (input, name) => {
-    expect(neededName(input, emptyCardDraft().inputs)).toBe(name);
-  });
-
-  test("names the word by the part of speech's form", () => {
-    const { inputs } = emptyCardDraft();
-    expect(neededName('wordPointed', { ...inputs, partOfSpeech: 'adjective' })).toBe(
-      'masculine singular with niqqud',
-    );
   });
 });
 
@@ -112,7 +66,6 @@ describe('changedBeyondWord', () => {
       ['to an input', (draft) => (draft.inputs.meanings = [{ english: 'fish' }])],
       ['to an input of another part of speech', (draft) => (draft.inputs.noun.gender = 'm')],
       ['to a textarea', (draft) => (draft.edits.notes = 'freshwater')],
-      ['to the image opt-out', (draft) => (draft.media.noImage = true)],
       ['attaching an image', (draft) => draft.media.images.push(image)],
       ['attaching a recording', (draft) => (draft.media.audio.word = recording)],
     ])('is true %s', (_, change) => {
@@ -124,14 +77,14 @@ describe('changedBeyondWord', () => {
 
   describe('with an attachment in both', () => {
     test('is false for the same file', () => {
-      const start = dagDraft({ images: [image], noImage: false });
-      expect(changedBeyondWord(start, dagDraft({ images: [image], noImage: false }))).toBe(false);
+      const start = dagDraft([image]);
+      expect(changedBeyondWord(start, dagDraft([image]))).toBe(false);
     });
 
     test('is true for another file under the same name', () => {
-      const start = dagDraft({ images: [image], noImage: false });
+      const start = dagDraft([image]);
       const other = { ...image, blob: new Blob(['jpeg']) };
-      expect(changedBeyondWord(start, dagDraft({ images: [other], noImage: false }))).toBe(true);
+      expect(changedBeyondWord(start, dagDraft([other]))).toBe(true);
     });
   });
 
@@ -172,15 +125,15 @@ describe('hasChanged', () => {
 
 describe('copyDraft', () => {
   test('stays as the draft was once the draft is edited', () => {
-    const draft = dagDraft({ images: [image], noImage: false });
+    const draft = dagDraft([image]);
     const copy = copyDraft(draft);
     draft.inputs.word = 'חתול';
     draft.media.images.pop();
-    expect(copy).toEqual(dagDraft({ images: [image], noImage: false }));
+    expect(copy).toEqual(dagDraft([image]));
   });
 
   test('is no change from the draft, attachments included', () => {
-    const draft = dagDraft({ images: [image], noImage: false });
+    const draft = dagDraft([image]);
     expect(changedBeyondWord(copyDraft(draft), draft)).toBe(false);
   });
 });

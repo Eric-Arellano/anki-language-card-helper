@@ -18,9 +18,7 @@ import {
   noteField,
   png,
   renderConnectedEditor,
-  skipImage,
   typeInto,
-  wholeText,
 } from './testing/editor-page.ts';
 import { addRequests, mediaRequests } from './testing/stub-addon.ts';
 
@@ -164,55 +162,10 @@ describe('CardEditor', () => {
   });
 
   describe('without an image', () => {
-    async function renderFilledEditor() {
+    test('adds, with Images blank', async () => {
       const requests = await renderConnectedEditor();
       await fillDag();
-      return requests;
-    }
-
-    test('blocks adding and says an image is still needed', async () => {
-      await renderFilledEditor();
-      expect(addButton().disabled).toBe(true);
-      expect(screen.getByText(wholeText('Still needed: image'))).toBeTruthy();
-    });
-
-    test('lists the image after the inputs still blank', async () => {
-      await renderConnectedEditor();
-      await typeInto(input('Hebrew word, without niqqud'), 'דג');
-      expect(
-        screen.getByText(
-          wholeText(
-            'Still needed: English meaning, part of speech, Hebrew word with niqqud, image',
-          ),
-        ),
-      ).toBeTruthy();
-    });
-
-    test('adds once the human says the word has none', async () => {
-      const requests = await renderFilledEditor();
-      await skipImage();
-      expect(screen.queryByText(/Still needed/)).toBeNull();
       expect(await addToDeck(requests)).toMatchObject({ fields: { Images: '' } });
-    });
-
-    test('adds once an image is attached, and drops the checkbox', async () => {
-      const requests = await renderFilledEditor();
-      await pasteImage();
-      await screen.findByRole('img');
-      expect(screen.queryByRole('checkbox', { name: 'No image for this word' })).toBeNull();
-      expect(addButton().disabled).toBe(false);
-      await addToDeck(requests);
-      expect(mediaRequests(requests)).toHaveLength(1);
-    });
-
-    describe('after removing the only image', () => {
-      test('is needed again', async () => {
-        await renderFilledEditor();
-        await pasteImage();
-        await screen.findByRole('img');
-        await fireEvent.click(screen.getByRole('button', { name: 'Remove image 1' }));
-        expect(screen.getByText(wholeText('Still needed: image'))).toBeTruthy();
-      });
     });
   });
 
@@ -227,7 +180,6 @@ describe('CardEditor', () => {
       expect(thumbnails()).toEqual([]);
       expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview');
 
-      await skipImage();
       expect(await addToDeck(requests)).toMatchObject({ fields: { Images: '' } });
       expect(mediaRequests(requests)).toEqual([]);
     });
@@ -370,7 +322,6 @@ describe('CardEditor', () => {
         storeMedia: () => Response.json({ filename: stored }),
       });
       await fillDag();
-      await skipImage();
       await addVariant();
       await typeInto(noteField('Variant 1: English prompt'), 'female fish');
       noteField('Variant 1: English prompt').focus();
@@ -388,7 +339,6 @@ describe('CardEditor', () => {
     describe('when adding after switching to a part of speech without variants', () => {
       test('neither stores the image nor sends it', async () => {
         const requests = await renderWithVariants();
-        await skipImage();
         noteField('Variant 1: English prompt').focus();
         await pasteImage();
         await imagesWidget(VARIANT_1_IMAGES).findByRole('img');

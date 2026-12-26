@@ -18,12 +18,6 @@ test('images', async ({ page }) => {
   await expectScreenshots(media(page), 'images');
 });
 
-test('no-image', async ({ page }) => {
-  await startSefer(page);
-  await media(page).getByText('No image for this word').click();
-  await expectScreenshots(media(page), 'no-image');
-});
-
 // Without niqqud, ספר is read as a book, a barber, counting and a border.
 test.describe('with a recording of ספר in Downloads', () => {
   test.use({ anki: { scenario: 'forvo-sefer' } });

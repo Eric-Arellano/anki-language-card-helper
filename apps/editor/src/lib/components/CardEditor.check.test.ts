@@ -20,7 +20,6 @@ import {
   pressCmdEnter,
   renderConnectedEditor,
   saveBar,
-  skipImage,
   typeExample,
   typeInto,
   wholeText,
@@ -55,7 +54,6 @@ async function renderWithClaude(replies: ConnectedReplies = {}, note?: LoadedNot
 // דג, ready to add.
 async function fillDagReady() {
   await fillDag();
-  await skipImage();
 }
 
 describe('CardEditor', () => {

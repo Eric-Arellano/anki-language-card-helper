@@ -16,7 +16,6 @@ import {
   noteField,
   png,
   renderConnectedEditor,
-  skipImage,
   typeInto,
 } from './testing/editor-page.ts';
 import { mediaRequests } from './testing/stub-addon.ts';
@@ -139,7 +138,6 @@ describe('CardEditor', () => {
     test('still adds, with Audio blank', async () => {
       const requests = await renderConnectedEditor();
       await fillDag();
-      await skipImage();
       expect(await addToDeck(requests)).toMatchObject({ fields: { Audio: '' } });
     });
   });
@@ -148,7 +146,6 @@ describe('CardEditor', () => {
     test('drops it from the note and frees the player', async () => {
       const requests = await renderConnectedEditor();
       await fillDag();
-      await skipImage();
       await dropFiles([mp3]);
       await fireEvent.click(screen.getByRole('button', { name: 'Remove audio' }));
       expect(player()).toBeNull();
@@ -165,7 +162,6 @@ describe('CardEditor', () => {
         storeMedia: () => Response.json({ filename: stored }),
       });
       await fillDag();
-      await skipImage();
       await dropFiles([mp3]);
 
       expect(await addToDeck(requests)).toMatchObject({ fields: { Audio: `[sound:${stored}]` } });
@@ -262,7 +258,6 @@ describe('CardEditor', () => {
     test("adds the word's recording and then the past's", async () => {
       const requests = await renderConnectedEditor();
       await fillLalechet();
-      await skipImage();
       await dropFiles([HALACH], box('Past audio'));
       await dropFiles([LALECHET], box('Infinitive audio'));
       expect(await addToDeck(requests)).toMatchObject({
@@ -295,7 +290,6 @@ describe('CardEditor', () => {
     test("adds the past's recording alone, and says the cards play nothing else", async () => {
       const requests = await renderConnectedEditor();
       await fillLalechet();
-      await skipImage();
       await dropFiles([HALACH], box('Past audio'));
       expect(boxSays('Infinitive audio', 'Anki will say only the past, not the infinitive.')).toBe(
         true,

@@ -7,9 +7,9 @@ import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebre
 };
 import { describe, expect, test } from 'vitest';
 import { composeFields } from './compose.ts';
-import { emptyCardDraft, type MediaDraft, stillNeeded } from './draft.ts';
+import { emptyCardDraft, type MediaDraft } from './draft.ts';
 import { draftFromNote } from './from-note.ts';
-import { type CardInputs, type CardInputsDraft, completeInputs } from './inputs.ts';
+import { type CardInputs, type CardInputsDraft, completeInputs, missingInputs } from './inputs.ts';
 import { noteFields, noteToSave } from './to-note.ts';
 
 const blankNote = Object.fromEntries(fieldNames.map((name) => [name, '']));
@@ -86,7 +86,6 @@ describe('draftFromNote', () => {
         examples: emptyCardDraft().examples,
         media: {
           images: [stored('dog-on-a-beach.jpg')],
-          noImage: false,
           promptImages: {
             variant1Prompt: [stored('white-puppy.jpg')],
             variant2Prompt: [],
@@ -143,7 +142,7 @@ describe('draftFromNote', () => {
 
     test('can’t be saved until they are filled', () => {
       expect(completeInputs(loaded.inputs)).toBeUndefined();
-      expect(stillNeeded(loaded)).toEqual(['meanings', 'partOfSpeech']);
+      expect(missingInputs(loaded.inputs)).toEqual(['meanings', 'partOfSpeech']);
     });
   });
 
@@ -197,7 +196,6 @@ describe('draftFromNote', () => {
     const prompt = { variant1Prompt: 'a <b>prompt</b>\nover lines', variant1Answer: 'דְּבָרִים' };
     const everyMedia: MediaDraft = {
       images: [stored('a.jpg'), stored('b.JPG')],
-      noImage: false,
       promptImages: { variant1Prompt: [stored('c.png')], variant2Prompt: [] },
       audio: {
         word: stored('pronunciation_he_דבר.mp3'),
