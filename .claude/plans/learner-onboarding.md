@@ -230,7 +230,7 @@ landed. Two parts are left, both before my partner's first session:
 My partner's first session is short and has one job: install the add-on and make one card, a word
 he chooses, without Claude. It waits for "The first card, in the editor", and for
 "Later words keep Anki current" in `anki-setup-and-template-sync.md`, since
-importing my deck breaks his Deck Overrides until then. I give him the latest GitHub Release. So one
+importing my deck breaks his Deck Overrides, which only an add repairs until then. I give him the latest GitHub Release. So one
 sitting tests the install, the first card and the messages. I send him Anki's download page and
 the add-on's file, or Get started if it is up by then. I note which summaries he opens: one opened
 often isn't enough on its own. Afterwards I ask one question: what was confusing? He can stop

@@ -42,8 +42,8 @@ Tried in throwaway collections on `anki` 26.9.5, 2026-12-24:
 - **`decks.add_config` clears the learner's Undo history**, so `set_up.py` writes a preset with
   `update_deck_configs`. Undo then takes back the word and everything made for it in one step.
 - **An import that carries a newer note type breaks the Deck Overrides.** They then name the
-  sender's decks, which don't exist here, and every card of a new word lands in Default. The
-  README's setup has this problem today, each time I change a template and share my deck again.
+  sender's decks, which don't exist here. The next add repairs them, but until a save does too, a card
+  that a save makes can land in Default.
 - **One `update_dict` repairs the overrides and updates the templates**, and
   `merge_undo_entries` folds it into the add's own Undo.
 - **Recall is harder than recognition at every interval.** Of my reviews a day or more apart,
@@ -63,8 +63,7 @@ Tried in throwaway collections on `anki` 26.9.5, 2026-12-24:
     prompt in `learner-onboarding.md` would have to tell them from the learner's own.*
 - **One function sets up and keeps current**, `set_up` in `set_up.py`, run before the write. Each part
   does nothing when there is nothing to do, so a click that fails halfway is finished by the next one.
-  Today only an add runs it, and it stops once Anki has a word of ours. A save needs it too, since it
-  can make a variant's card.
+  Today only an add runs it. A save needs it too, since it can make a variant's card.
 - **One check says whether Anki can take a word**, `find_problem` in `setup_check.py`. The page asks
   for it as it opens, through `/api/anki/setup`, and `set_up` runs it again before it writes.
   *Rejected: a check of the page's own, because the two would have to agree on every state of Anki.*
@@ -109,9 +108,8 @@ Tried in throwaway collections on `anki` 26.9.5, 2026-12-24:
 ## PR 1: Later words keep Anki current
 
 - `set_up.py` also updates each template and the Styling when they match an older version in
-  `versions.json`, and repairs the overrides on every add and save, where it now does so only before
-  the first word. `writes.save_note` calls it too, and its change joins the save's Undo, as it joins
-  the add's.
+  `versions.json`. `writes.save_note` calls it too, so a save also repairs the overrides, as an add
+  already does. Its change joins the save's Undo, as it joins the add's.
 - `note-type.json` also holds the versions.
 - The hash matches `hashPart` in `packages/anki/src/note-type-snapshot.ts`, line endings included. A
   test compares the two on the snapshot's own files. That file's comments name the editor as the
