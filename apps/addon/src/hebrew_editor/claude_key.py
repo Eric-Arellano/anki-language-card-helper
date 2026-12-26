@@ -1,5 +1,5 @@
-"""The learner's Claude key, kept in a file of `user_files/`, which the add-on's updates leave
-alone. Only the learner's own account may read the file. The key never goes to the page.
+"""The learner's Claude key, kept in a file that only the learner's own account may read. The key
+never goes to the page. Removing the add-on leaves the file behind.
 
 *Rejected: the add-on's config, because Anki's Config dialog shows it in plain text to anyone at the
 screen.*
@@ -38,9 +38,9 @@ def parse_key(text: str) -> str | None:
     return key if SENDABLE.fullmatch(key) else None
 
 
-def read_key(user_files: Path) -> str | None:
+def read_key(private_folder: Path) -> str | None:
     try:
-        return parse_key((user_files / KEY_FILENAME).read_text(encoding="utf-8"))
+        return parse_key((private_folder / KEY_FILENAME).read_text(encoding="utf-8"))
     except FileNotFoundError:
         return None
 
@@ -64,14 +64,14 @@ def check_key(key: str) -> KeyCheck:
     return "unclear"
 
 
-def save_key(user_files: Path, key: str) -> None:
+def save_key(private_folder: Path, key: str) -> None:
     """Save `key` in place of the last one."""
-    replace_file(user_files / KEY_FILENAME, key)
+    replace_file(private_folder / KEY_FILENAME, key)
 
 
-def remove_key(user_files: Path) -> None:
-    (user_files / KEY_FILENAME).unlink(missing_ok=True)
+def remove_key(private_folder: Path) -> None:
+    (private_folder / KEY_FILENAME).unlink(missing_ok=True)
 
 
-def claude_access(user_files: Path) -> ClaudeAccess:
-    return {"kind": "noKey" if read_key(user_files) is None else "ready"}
+def claude_access(private_folder: Path) -> ClaudeAccess:
+    return {"kind": "noKey" if read_key(private_folder) is None else "ready"}

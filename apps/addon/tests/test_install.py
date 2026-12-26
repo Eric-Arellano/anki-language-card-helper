@@ -2,23 +2,26 @@ from pathlib import Path
 
 import pytest
 
+from hebrew_editor.addon_files import private_folder_in
 from hebrew_editor.claude_key import read_key
 from hebrew_editor_dev.dev_anki import real_anki
+from hebrew_editor_dev.dev_anki.data_folder import addon_path
 from hebrew_editor_dev.install import install_addon, set_claude_key_from_env
 
 
 def test_the_key_from_env_survives_an_install_without_one(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    install_addon(tmp_path, with_build=False)
+    addon = addon_path(tmp_path)
+    install_addon(addon, with_build=False)
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-key")
     assert set_claude_key_from_env(tmp_path)
 
-    install_addon(tmp_path, with_build=False)
+    install_addon(addon, with_build=False)
     monkeypatch.setenv("ANTHROPIC_API_KEY", "")
     assert not set_claude_key_from_env(tmp_path)
 
-    assert read_key(tmp_path / "user_files") == "sk-ant-key"
+    assert read_key(private_folder_in(tmp_path)) == "sk-ant-key"
 
 
 def test_install_in_leaves_the_other_addons_alone(
@@ -45,15 +48,15 @@ def test_install_in_refuses_a_folder_no_anki_has_used(tmp_path: Path) -> None:
     assert not (tmp_path / "addons21").exists()
 
 
-def test_installing_the_addon_again_keeps_its_user_files(tmp_path: Path) -> None:
+def test_installing_the_addon_again_leaves_nothing_of_the_last(tmp_path: Path) -> None:
     addon = tmp_path / "addon"
     install_addon(addon, with_build=False)
+    # Where an older version kept the Claude key.
     (addon / "user_files").mkdir()
-    (addon / "user_files" / "draft.json").write_text("{}", encoding="utf-8")
     (addon / "gone.py").touch()
 
     install_addon(addon, with_build=False)
 
-    assert (addon / "user_files" / "draft.json").exists()
+    assert not (addon / "user_files").exists()
     assert not (addon / "gone.py").exists()
     assert (addon / "note-type.json").exists()

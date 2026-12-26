@@ -68,11 +68,11 @@ def test_sandbox_reset_keeps_the_sandbox_as_it_was_when_a_scenario_fails() -> No
 
 def test_sandbox_has_a_claude_key_unless_the_scenario_leaves_it_out() -> None:
     with Sandbox() as sandbox:
-        assert claude_access(sandbox.addon_files.user_files) == {"kind": "ready"}
+        assert claude_access(sandbox.addon_files.private_folder) == {"kind": "ready"}
 
         sandbox.reset("no-claude-key")
 
-        assert claude_access(sandbox.addon_files.user_files) == {"kind": "noKey"}
+        assert claude_access(sandbox.addon_files.private_folder) == {"kind": "noKey"}
 
 
 def test_sandbox_has_its_dictionary_index_unless_the_scenario_leaves_it_out(

@@ -134,8 +134,8 @@ The prompt, the answer's schema, the guards on it and the rounds, with no UI yet
 
 ## PR 4: The add-on keeps the set
 
-- A request that reads the set and one that keeps it, in `user_files/` and per profile, beside the word
-  in progress.
+- A request that reads the set and one that keeps it, in the add-on's private folder and per
+  profile, beside the word in progress.
 - Each prepared word is kept as its note's fields, and the set has a format number of its own.
   *Rejected: keeping drafts, as the word in progress does, because an update of the add-on drops them,
   and here that would lose words the learner paid for.*

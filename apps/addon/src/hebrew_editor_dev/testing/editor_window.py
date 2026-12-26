@@ -12,7 +12,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from hebrew_editor.addon_files import USER_FILES_FOLDER
+from hebrew_editor.addon_files import private_folder_in
 from hebrew_editor_dev.dev_anki.data_folder import ADDON_FOLDER
 
 TIMEOUT_SECONDS = 30
@@ -25,8 +25,8 @@ FIRST_FIELD = "document.querySelector('input')"
 type HoldBack = Callable[[str, str, object], Callable[[], None]]
 
 
-def user_files(aqt: ModuleType) -> Path:
-    return Path(aqt.mw.addonManager.addonsFolder(ADDON_FOLDER)) / USER_FILES_FOLDER
+def private_folder(aqt: ModuleType) -> Path:
+    return private_folder_in(Path(aqt.mw.pm.base))
 
 
 def installed(module: str) -> Any:
@@ -191,7 +191,7 @@ def drop(window: Any, file: Path) -> None:
 
 
 def kept_draft(aqt: ModuleType) -> str:
-    file = user_files(aqt) / "drafts" / f"{aqt.mw.pm.name}.json"
+    file = private_folder(aqt) / "drafts" / f"{aqt.mw.pm.name}.json"
     return file.read_text(encoding="utf-8") if file.exists() else ""
 
 

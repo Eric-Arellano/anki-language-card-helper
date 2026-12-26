@@ -40,7 +40,7 @@ def run_anki(dev_server_url: str | None = None) -> None:
         dictionary_index=DICTIONARY_INDEX if DICTIONARY_INDEX.exists() else None,
     )
     # On each launch, so a key changed in `.env` replaces the one an earlier launch left.
-    if set_claude_key_from_env(addon):
+    if set_claude_key_from_env(DATA_FOLDER):
         print("Claude is real here, unlike in `pnpm sandbox`: each click bills the key in `.env`.")
     if dev_server_url is not None:
         aqt.gui_hooks.main_window_did_init.append(lambda: load_editor_from(dev_server_url))

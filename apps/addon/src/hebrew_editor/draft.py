@@ -15,10 +15,10 @@ from .replace_file import replace_file
 logger = logging.getLogger(__name__)
 
 
-def draft_file(user_files: Path, collection: Collection) -> Path:
+def draft_file(private_folder: Path, collection: Collection) -> Path:
     """Where the draft of the collection's profile goes, since each profile is its own learner."""
     # Anki names a profile's folder for the profile, so the name is safe as a file's too.
-    return user_files / "drafts" / f"{Path(collection.path).parent.name}.json"
+    return private_folder / "drafts" / f"{Path(collection.path).parent.name}.json"
 
 
 def read_draft(file: Path) -> object:
