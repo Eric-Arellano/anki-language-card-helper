@@ -1,11 +1,9 @@
 import pytest
 
-from hebrew_editor.packaging.dictionary_source import require_source
-from hebrew_editor.sandbox.collection import REPO_ROOT
+from hebrew_editor_dev.packaging.dictionary_source import require_source
+from hebrew_editor_dev.paths import DICTIONARY_FIXTURE
 
 
 def test_require_source_refuses_another_dictionary() -> None:
-    another = REPO_ROOT / "tests" / "fixtures" / "kaikki" / "hebrew.jsonl"
-
     with pytest.raises(ValueError, match="isn't the dictionary"):
-        require_source(another)
+        require_source(DICTIONARY_FIXTURE)

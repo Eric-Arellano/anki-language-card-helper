@@ -9,9 +9,8 @@ import pytest
 
 from hebrew_editor import ankiconnect, api
 from hebrew_editor.api_response import ApiResponse
-from hebrew_editor.sandbox.collection import REPO_ROOT
+from hebrew_editor_dev.paths import CONTRACTS, REPO_ROOT
 
-CONTRACTS = REPO_ROOT / "tests" / "contract"
 PAGE_READS_CONTRACT = json.loads((CONTRACTS / "page-reads.json").read_text(encoding="utf-8"))
 PAGE_FILES_CONTRACT = json.loads((CONTRACTS / "page-files.json").read_text(encoding="utf-8"))
 

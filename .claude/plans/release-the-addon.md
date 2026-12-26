@@ -57,9 +57,10 @@ What's left is the first release, for my partner, and then a listing on AnkiWeb,
 - **Publish the add-on to AnkiWeb**, because that is how a classmate gets updates without me. A
   `.ankiaddon` on GitHub Releases is enough for my partner and a few testers, so the listing is
   its own PR, last.
-- **A release goes in the folder `hebrew_card_helper`**, `PACKAGE_NAME` in `packaging/addon_file.py`,
-  the one `just install-addon` uses too. So a release replaces my copy and keeps its `user_files/`.
-  AnkiWeb names the folder for the add-on's number instead, so its copy installs beside either one.
+- **A release goes in the folder `hebrew_card_helper`**, `PACKAGE_NAME` in
+  `hebrew_editor_dev/install.py`, the one `just install-addon` uses too. So a release replaces my
+  copy and keeps its `user_files/`. AnkiWeb names the folder for the add-on's number instead, so its
+  copy installs beside either one.
 - **Releases are tried on a fresh macOS user account**, never in my real Anki.
 - **My GitHub and AnkiWeb accounts can push code to learners' machines**, so both use 2FA.
 

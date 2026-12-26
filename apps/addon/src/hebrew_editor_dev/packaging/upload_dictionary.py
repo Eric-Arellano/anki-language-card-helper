@@ -8,7 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from hebrew_editor.packaging.dictionary_source import DICTIONARY, DUMP, require_source
+from hebrew_editor_dev.packaging.dictionary_source import DICTIONARY, DUMP, require_source
 
 NOTES = f"""\
 Hebrew entries of English Wiktionary (https://en.wiktionary.org/), by its contributors, under CC \

@@ -3,7 +3,7 @@ import signal
 from pathlib import Path
 
 from hebrew_editor import anthropic_api
-from hebrew_editor.sandbox.server import Sandbox, SandboxServer
+from hebrew_editor_dev.sandbox.server import Sandbox, SandboxServer
 
 
 def main() -> None:

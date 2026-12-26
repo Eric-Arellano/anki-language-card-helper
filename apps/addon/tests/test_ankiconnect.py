@@ -8,7 +8,7 @@ from anki.collection import Collection
 from anki.notes import NoteId
 
 from hebrew_editor import ankiconnect
-from hebrew_editor.sandbox.collection import saved_notes, seed_notes
+from hebrew_editor_dev.sandbox.collection import saved_notes, seed_notes
 
 # The query the editor sends for notes whose word contains בית.
 BAYIT_QUERY = '"note:Hebrew" "Word:*בית*"'

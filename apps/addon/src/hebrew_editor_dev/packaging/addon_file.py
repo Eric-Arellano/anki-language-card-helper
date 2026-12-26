@@ -4,14 +4,11 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from hebrew_editor.dev_anki.data_folder import copy_addon
 from hebrew_editor.learner_site import HOME_PAGE_URL
-from hebrew_editor.packaging import dictionary_source
-from hebrew_editor.sandbox.collection import REPO_ROOT
+from hebrew_editor_dev.install import PACKAGE_NAME, copy_addon
+from hebrew_editor_dev.packaging import dictionary_source
+from hebrew_editor_dev.paths import REPO_ROOT
 
-# The folder Anki installs the add-on in, and how it knows a newer file replaces an older one. So
-# renaming it would leave a learner with both, and the new one without their `user_files/`.
-PACKAGE_NAME = "hebrew_card_helper"
 # The oldest Anki the add-on has run in, as Anki's own `int_version` spells 26.9.5. An older one
 # installs the add-on but leaves it off, and tells the learner why. Bumping Anki in
 # `pyproject.toml` needn't raise this.

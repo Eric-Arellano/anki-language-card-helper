@@ -8,7 +8,8 @@ from collections.abc import Generator
 from contextlib import contextmanager
 from typing import Any
 
-from hebrew_editor.dev_anki.data_folder import ADDON_FOLDER, EDITOR
+from hebrew_editor_dev.dev_anki.data_folder import ADDON_FOLDER
+from hebrew_editor_dev.paths import EDITOR
 
 HOST = "127.0.0.1"
 VITE = EDITOR / "node_modules" / ".bin" / "vite"

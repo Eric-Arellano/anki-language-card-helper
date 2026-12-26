@@ -182,7 +182,7 @@ git fetch origin && git tag v0.1.0 origin/main && git push origin v0.1.0
 ```
 
 Every release ships the dictionary that
-[`dictionary-source.json`](apps/addon/src/hebrew_editor/packaging/dictionary-source.json) names, and
+[`dictionary-source.json`](apps/addon/src/hebrew_editor_dev/packaging/dictionary-source.json) names, and
 `just package` refuses any other. CI takes it from a GitHub Release of its own. To ship a newer one:
 
 1. Download it into `data/`, as in [Run the editor](#run-the-editor).

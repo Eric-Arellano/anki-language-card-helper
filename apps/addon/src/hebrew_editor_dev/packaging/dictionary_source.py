@@ -6,7 +6,7 @@ from datetime import date
 from pathlib import Path
 
 from hebrew_editor.dictionary import INDEX_FILENAME
-from hebrew_editor.sandbox.collection import REPO_ROOT
+from hebrew_editor_dev.paths import REPO_ROOT
 
 DICTIONARY = REPO_ROOT / "data" / "kaikki.org-dictionary-Hebrew.jsonl"
 

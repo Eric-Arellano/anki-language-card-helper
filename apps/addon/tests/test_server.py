@@ -18,10 +18,10 @@ from anki.notes import NoteId
 
 from hebrew_editor import anthropic_api
 from hebrew_editor.claude_key import claude_access
-from hebrew_editor.sandbox.claude import CLAUDE_FIXTURES, NOTHING_QUEUED
-from hebrew_editor.sandbox.collection import REPO_ROOT, TONE, picture_fixtures, seed_notes
-from hebrew_editor.sandbox.server import (
-    SCENARIOS,
+from hebrew_editor_dev.paths import CLAUDE_FIXTURES, CONTRACTS, SCENARIOS, TONE
+from hebrew_editor_dev.sandbox.claude import NOTHING_QUEUED
+from hebrew_editor_dev.sandbox.collection import picture_fixtures, seed_notes
+from hebrew_editor_dev.sandbox.server import (
     STARTER_DECK_ALONE,
     Sandbox,
     SandboxServer,
@@ -72,7 +72,7 @@ def test_load_scenario_refuses_a_claude_reply_of_another_shape(
     collection: Collection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, entry: object
 ) -> None:
     (tmp_path / "odd.json").write_text(json.dumps({"claude": [entry]}), encoding="utf-8")
-    monkeypatch.setattr("hebrew_editor.sandbox.server.SCENARIOS", tmp_path)
+    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
 
     with pytest.raises(ValueError, match="a Claude reply"):
         load_scenario(collection, "odd")
@@ -96,7 +96,7 @@ def test_load_scenario_refuses_a_scenario_of_another_shape(
     message: str,
 ) -> None:
     (tmp_path / "odd.json").write_text(json.dumps(scenario), encoding="utf-8")
-    monkeypatch.setattr("hebrew_editor.sandbox.server.SCENARIOS", tmp_path)
+    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
 
     with pytest.raises(ValueError, match=message):
         load_scenario(collection, "odd")
@@ -122,7 +122,7 @@ def test_load_scenario_edits_a_note_then_renames_its_field(
         ),
         encoding="utf-8",
     )
-    monkeypatch.setattr("hebrew_editor.sandbox.server.SCENARIOS", tmp_path)
+    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
 
     load_scenario(collection, "edited")
 
@@ -144,7 +144,7 @@ def test_load_scenario_refuses_an_edit_of_another_shape(
     collection: Collection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, edit: object
 ) -> None:
     (tmp_path / "odd.json").write_text(json.dumps({"edit": [edit]}), encoding="utf-8")
-    monkeypatch.setattr("hebrew_editor.sandbox.server.SCENARIOS", tmp_path)
+    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
 
     with pytest.raises(ValueError, match="an edit"):
         load_scenario(collection, "odd")
@@ -165,7 +165,7 @@ def test_load_scenario_refuses_to_edit_what_the_collection_lacks(
     message: str,
 ) -> None:
     (tmp_path / "odd.json").write_text(json.dumps({"edit": [edit]}), encoding="utf-8")
-    monkeypatch.setattr("hebrew_editor.sandbox.server.SCENARIOS", tmp_path)
+    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
 
     with pytest.raises(ValueError, match=message):
         load_scenario(collection, "odd")
@@ -184,7 +184,7 @@ def test_load_scenario_refuses_a_rename_of_another_shape(
     collection: Collection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, rename: object
 ) -> None:
     (tmp_path / "odd.json").write_text(json.dumps({"rename": rename}), encoding="utf-8")
-    monkeypatch.setattr("hebrew_editor.sandbox.server.SCENARIOS", tmp_path)
+    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
 
     with pytest.raises(ValueError, match="a rename"):
         load_scenario(collection, "odd")
@@ -206,7 +206,7 @@ def test_load_scenario_renames_after_seeding_the_notes(
         ),
         encoding="utf-8",
     )
-    monkeypatch.setattr("hebrew_editor.sandbox.server.SCENARIOS", tmp_path)
+    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
 
     load_scenario(collection, "renamed")
 
@@ -236,7 +236,7 @@ def test_load_scenario_refuses_to_rename_what_the_collection_lacks(
     message: str,
 ) -> None:
     (tmp_path / "odd.json").write_text(json.dumps({"rename": rename}), encoding="utf-8")
-    monkeypatch.setattr("hebrew_editor.sandbox.server.SCENARIOS", tmp_path)
+    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
 
     with pytest.raises(ValueError, match=message):
         load_scenario(collection, "odd")
@@ -247,7 +247,7 @@ def test_load_scenario_refuses_a_forvo_download_that_is_not_a_file_name(
     collection: Collection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, filename: object
 ) -> None:
     (tmp_path / "odd.json").write_text(json.dumps({"forvo": [filename]}), encoding="utf-8")
-    monkeypatch.setattr("hebrew_editor.sandbox.server.SCENARIOS", tmp_path)
+    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
 
     with pytest.raises(ValueError, match="a Forvo download is a file name"):
         load_scenario(collection, "odd")
@@ -258,7 +258,7 @@ def test_load_scenario_refuses_an_unknown_addon_part(
     collection: Collection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, missing: object
 ) -> None:
     (tmp_path / "odd.json").write_text(json.dumps({"missingFromAddon": missing}), encoding="utf-8")
-    monkeypatch.setattr("hebrew_editor.sandbox.server.SCENARIOS", tmp_path)
+    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
 
     with pytest.raises(ValueError, match="missingFromAddon lists parts from"):
         load_scenario(collection, "odd")
@@ -475,7 +475,7 @@ def test_server_sends_the_page_a_forvo_download(sandbox_url: str) -> None:
 
 def test_server_replays_claude_through_the_addons_pass_through(sandbox_url: str) -> None:
     post(sandbox_url + "/sandbox/reset", b'{"scenario": "claude-suggest-sefer"}')
-    contract = REPO_ROOT / "tests" / "contract" / "claude-pass-through.json"
+    contract = CONTRACTS / "claude-pass-through.json"
     asked = json.loads(contract.read_text(encoding="utf-8"))["request"]
     request = urllib.request.Request(
         sandbox_url + "/api/claude/v1/messages",
@@ -593,7 +593,7 @@ def test_server_serves_nothing_outside_the_media_folder(sandbox_url: str, name: 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows ends the process without a SIGTERM")
 def test_main_removes_the_collection_when_stopped(tmp_path: Path) -> None:
     process = subprocess.Popen(
-        [sys.executable, "-m", "hebrew_editor.sandbox"],
+        [sys.executable, "-m", "hebrew_editor_dev.sandbox"],
         env={**os.environ, "TMPDIR": str(tmp_path)},
         stdout=subprocess.PIPE,
         text=True,
@@ -616,7 +616,7 @@ def test_main_removes_the_collection_when_stopped(tmp_path: Path) -> None:
 
 def test_main_reports_a_missing_scenario_in_one_line() -> None:
     result = subprocess.run(
-        [sys.executable, "-m", "hebrew_editor.sandbox", "missing"],
+        [sys.executable, "-m", "hebrew_editor_dev.sandbox", "missing"],
         capture_output=True,
         text=True,
         timeout=30,

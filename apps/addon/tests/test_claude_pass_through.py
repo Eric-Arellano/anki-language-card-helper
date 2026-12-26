@@ -6,13 +6,10 @@ import pytest
 from hebrew_editor import anthropic_api
 from hebrew_editor.api_response import ApiResponse
 from hebrew_editor.claude_pass_through import forward_to_anthropic
-from hebrew_editor.sandbox.claude import CLAUDE_FIXTURES
-from hebrew_editor.sandbox.collection import REPO_ROOT
-from hebrew_editor.sandbox.fake_anthropic import FakeAnthropic
+from hebrew_editor_dev.paths import CLAUDE_FIXTURES, CONTRACTS, REPO_ROOT
+from hebrew_editor_dev.sandbox.fake_anthropic import FakeAnthropic
 
-CONTRACT = json.loads(
-    (REPO_ROOT / "tests" / "contract" / "claude-pass-through.json").read_text(encoding="utf-8")
-)
+CONTRACT = json.loads((CONTRACTS / "claude-pass-through.json").read_text(encoding="utf-8"))
 # What every HTTP request says of itself.
 TRANSPORT_HEADERS = {"accept-encoding", "connection", "content-length", "host", "user-agent"}
 
