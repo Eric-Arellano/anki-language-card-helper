@@ -1,5 +1,5 @@
-// The index, asked in a test as the page asks the add-on's `dictionary.py`, whose tests compare the
-// two's answers.
+// Stands in for the add-on's `dictionary.py` in tests that look words up. `test_dictionary.py` in the
+// add-on checks that both give the same answers.
 
 import { DatabaseSync } from 'node:sqlite';
 import type { IndexRow, KeyColumn, QueryEntries } from '../entries.ts';

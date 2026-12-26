@@ -19,7 +19,7 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { addRequests, ankiWithoutDeck, saveRequests, stubServer } from './testing/stub-server.ts';
+import { addRequests, ankiWithoutDeck, saveRequests, stubAddon } from './testing/stub-addon.ts';
 
 const kelev = kelevNote();
 
@@ -209,7 +209,7 @@ describe('CardEditor', () => {
 
     describe('while Anki has a problem', () => {
       test('is disabled and says why', async () => {
-        const requests = stubServer({ ankiForSetup: ankiWithoutDeck });
+        const requests = stubAddon({ ankiForSetup: ankiWithoutDeck });
         renderEditor();
         await screen.findByText(/^Anki has no deck named/);
         await fillDag();
@@ -300,7 +300,7 @@ describe('CardEditor', () => {
     describe('when the note changed in Anki since it loaded', () => {
       test('offers to load it again', async () => {
         const inAnki = { ...kelev, mod: kelev.mod + 1 };
-        stubServer({
+        stubAddon({
           notes: [inAnki],
           saveNote: () =>
             Response.json(

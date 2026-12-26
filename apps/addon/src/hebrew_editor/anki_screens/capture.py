@@ -18,6 +18,7 @@ LOG = Path(os.environ["CAPTURE_LOG"])
 WINDOW_SIZE = (820, 600)
 # Long enough for a webview to finish drawing on a busy Mac.
 STEP_MS = 3000
+KEY_DIALOG_TITLE = "Set up Claude for Hebrew card helper"
 
 
 def say(line: str) -> None:
@@ -32,11 +33,11 @@ def save(widget: QWidget, name: str, crop: QRect) -> None:
     say(f"wrote {path}")
 
 
-def options_window() -> QWidget:
+def window_titled(start: str) -> QWidget:
     return next(
         widget
         for widget in QApplication.topLevelWidgets()
-        if widget.isVisible() and widget.windowTitle().startswith("Options for")
+        if widget.isVisible() and widget.windowTitle().startswith(start)
     )
 
 
@@ -59,6 +60,17 @@ def steps() -> list[Callable[[], None]]:
             raise ValueError(f"the first Production card is {word}, not כלב")
         mw.reviewer.web.eval("document.getElementById('typeans').value = 'כלב טוב';")
 
+    # As a learner opens it, since this can't import the add-on.
+    def open_key_dialog() -> None:
+        next(
+            action for action in mw.form.menuTools.actions() if action.text() == KEY_DIALOG_TITLE
+        ).trigger()
+
+    def save_key_dialog() -> None:
+        dialog = window_titled(KEY_DIALOG_TITLE)
+        save(dialog, "claude/key-dialog", dialog.rect())
+        dialog.close()
+
     def quit_anki() -> None:
         say("done")
         mw.unloadProfileAndExit()
@@ -72,8 +84,12 @@ def steps() -> list[Callable[[], None]]:
         lambda: mw.reviewer._getTypedAnswer(),
         lambda: save(mw, "studying/production-answer", QRect(185, 50, 450, 400)),
         lambda: save(mw, "studying/answer-buttons", QRect(197, 544, 420, 55)),
+        open_key_dialog,
+        save_key_dialog,
         lambda: display_options_for_deck_id(hebrew),
-        lambda: save(options_window(), "studying/new-cards-per-day", QRect(35, 0, 730, 365)),
+        lambda: save(
+            window_titled("Options for"), "studying/new-cards-per-day", QRect(35, 0, 730, 365)
+        ),
         quit_anki,
     ]
 

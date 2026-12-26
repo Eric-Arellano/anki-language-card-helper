@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { ClaudeAccess, ClaudeOff } from '@anki-hebrew/claude/client.ts';
 import { CLAUDE_CALL_COST } from '#lib/claude-cost.ts';
+import { CLAUDE_PAGE_URL } from '#lib/site.ts';
 
 let {
   access,
@@ -23,8 +24,10 @@ function canBeFixedInConsole(off: ClaudeOff): boolean {
     <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-taupe-500"></span>
     <!-- An offer, not a fault. -->
     <span>
-      Claude is off. For hints and a check of each word, at {CLAUDE_CALL_COST} a click, choose “Set
-      up Claude for Hebrew card helper” in Anki's Tools menu.
+      Claude is off. Claude could suggest hints and check each word, for {CLAUDE_CALL_COST} a click.
+      <a class="link" href={CLAUDE_PAGE_URL} target="_blank" rel="noreferrer"
+        >See how to set up Claude</a
+      >.
     </span>
   </p>
 {:else if access.kind !== 'ready'}

@@ -18,7 +18,7 @@ import {
   typeExample,
   typeInto,
 } from './testing/editor-page.ts';
-import { foundInDictionary } from './testing/stub-server.ts';
+import { foundInDictionary } from './testing/stub-addon.ts';
 
 const kelevEntry = realEntry('כלב', 'noun');
 

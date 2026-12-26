@@ -19,6 +19,14 @@ def test_card_page_styles_the_card_as_the_reviewer_does(collection: Collection) 
     assert note_type["css"] in page
 
 
+def test_card_page_keeps_the_meaning_for_the_back(collection: Collection) -> None:
+    meanings = collection.get_note(KELEV_ID)["Meanings"]
+    assert meanings
+
+    assert meanings not in card_page(collection, "כלב", "Reading", "front")
+    assert meanings in card_page(collection, "כלב", "Reading", "back")
+
+
 def test_card_page_gives_the_front_a_box_to_type_into(collection: Collection) -> None:
     page = card_page(collection, "כלב", "Production", "front")
 

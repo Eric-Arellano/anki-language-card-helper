@@ -26,13 +26,13 @@ import {
   wholeText,
 } from './testing/editor-page.ts';
 import {
+  type AddonReplies,
   addRequests,
   checkRequests,
   heldReply,
-  type ServerReplies,
   saveRequests,
   throwClaudeDeclined,
-} from './testing/stub-server.ts';
+} from './testing/stub-addon.ts';
 
 const wrongGender: NoteCheck = {
   findings: [
@@ -211,7 +211,7 @@ describe('CardEditor', () => {
     const OUTDATED = 'You changed this word after Claude checked it.';
 
     // Claude finds the wrong gender, then answers the fix with `recheck`.
-    async function reviewThenFix(recheck: NonNullable<ServerReplies['check']> = () => wrongGender) {
+    async function reviewThenFix(recheck: NonNullable<AddonReplies['check']> = () => wrongGender) {
       let replies = 0;
       const requests = await renderWithClaude({
         check: (body, signal) => (++replies === 1 ? wrongGender : recheck(body, signal)),

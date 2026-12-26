@@ -15,7 +15,7 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { mediaRequests, type ServerReplies, spellingsRead } from './testing/stub-server.ts';
+import { type AddonReplies, mediaRequests, spellingsRead } from './testing/stub-addon.ts';
 
 const DAG = 'pronunciation_he_דג.mp3';
 const DAG_AGAIN = 'pronunciation_he_דג (1).mp3';
@@ -112,7 +112,7 @@ describe('CardEditor', () => {
 
     describe('when the word has several readings', () => {
       // Three of the fixture dictionary's readings of ספר: “book”, “barber” and “to count”.
-      const oneForSefer: ServerReplies = {
+      const oneForSefer: AddonReplies = {
         forvoFilenames: () => [SEFER],
         readings: () => ['סֵפֶר', 'סַפָּר', 'סָפַר'],
       };

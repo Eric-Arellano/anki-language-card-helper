@@ -15,7 +15,7 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { checkRequests, meaningsRequests, suggestRequests } from './testing/stub-server.ts';
+import { checkRequests, meaningsRequests, suggestRequests } from './testing/stub-addon.ts';
 
 function claudeRequests() {
   return [...suggestRequests(), ...meaningsRequests(), ...checkRequests()];
@@ -34,7 +34,7 @@ describe('CardEditor', () => {
           .getAllByText(/Claude is off/)
           .map((line) => line.textContent?.replace(/\s+/g, ' ').trim()),
       ).toEqual([
-        "Claude is off. For hints and a check of each word, at ~$0.02 a click, choose “Set up Claude for Hebrew card helper” in Anki's Tools menu.",
+        'Claude is off. Claude could suggest hints and check each word, for ~$0.02 a click. See how to set up Claude.',
       ]);
     });
 

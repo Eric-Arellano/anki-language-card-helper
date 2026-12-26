@@ -77,6 +77,35 @@ def test_load_scenario_refuses_a_claude_reply_of_another_shape(
         load_scenario(collection, "odd")
 
 
+@pytest.mark.parametrize(
+    ("scenario", "message"),
+    [
+        (["notes-info-bayit.json"], "scenario odd is not a JSON object"),
+        (
+            {"note": ["notes-info-bayit.json"], "notes": []},
+            r"scenario odd has unknown keys \['note'\]",
+        ),
+    ],
+)
+def test_load_scenario_refuses_a_scenario_of_another_shape(
+    collection: Collection,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    scenario: object,
+    message: str,
+) -> None:
+    (tmp_path / "odd.json").write_text(json.dumps(scenario), encoding="utf-8")
+    monkeypatch.setattr("hebrew_editor.sandbox.server.SCENARIOS", tmp_path)
+
+    with pytest.raises(ValueError, match=message):
+        load_scenario(collection, "odd")
+
+
+def test_load_scenario_refuses_a_path(collection: Collection) -> None:
+    with pytest.raises(ValueError, match="lowercase words and dashes"):
+        load_scenario(collection, "../scenarios/bayit")
+
+
 KELEV = 1751686072898
 
 
@@ -103,6 +132,7 @@ def test_load_scenario_edits_a_note_then_renames_its_field(
 @pytest.mark.parametrize(
     "edit",
     [
+        "Gender",
         {"fields": {"Gender": "f"}},
         {"id": str(KELEV), "fields": {"Gender": "f"}},
         {"id": KELEV, "fields": ["Gender", "f"]},
@@ -339,6 +369,14 @@ def test_server_resets_to_a_scenario(sandbox_url: str) -> None:
     )
 
     assert len(find_notes(sandbox_url, BAYIT_QUERY)) == 5
+
+
+def test_server_resets_to_the_starter_deck_alone(sandbox_url: str) -> None:
+    post(sandbox_url + "/sandbox/reset", b'{"scenario": "bayit"}')
+
+    assert post(sandbox_url + "/sandbox/reset", b'{"scenario": null}') == (200, {"scenario": None})
+
+    assert find_notes(sandbox_url, BAYIT_QUERY) == []
 
 
 def test_server_replays_claude_where_the_sdk_asks_and_forbids_a_retry(sandbox_url: str) -> None:

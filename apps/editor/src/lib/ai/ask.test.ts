@@ -1,8 +1,8 @@
-// Asks through the SDK, with only the add-on faked. The first test holds the request to the one in
-// `tests/contract/`, which is the only one the add-on's pass-through forwards.
+// Asks through the SDK, with only the add-on faked. Each question is held to the request in
+// `tests/contract/`, since the add-on's pass-through refuses any that asks for more.
 import { fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
 import { realNote } from '@anki-hebrew/anki/testing/real-notes.ts';
-import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
+import type { MeaningsRequest, SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
 import { AiError, ClaudeOffError } from '@anki-hebrew/claude/client.ts';
 import { buildFixtureIndex } from '@anki-hebrew/dictionary/testing/dictionary-index.ts';
 import { localIndex } from '@anki-hebrew/dictionary/testing/local-index.ts';
@@ -47,6 +47,15 @@ const kelevWithPlantedNotes = {
   fields: { ...fromAnkiFields(realNote('כלב')), notes: 'כלב is feminine in spoken Hebrew.' },
 } as const;
 
+const lishmor: MeaningsRequest = {
+  partOfSpeech: 'verb',
+  word: 'לשמור',
+  pointed: 'לִשְׁמֹר',
+  meanings: [{ english: 'to keep, guard' }],
+  dictionaryDefinitions: [],
+  dictionaryPrepositions: [],
+};
+
 /** The add-on, with `reply` as what Claude answers, and the requests and prompts Claude is sent. */
 function stubAddon(reply: unknown, status = 200) {
   const promptsSent: string[] = [];
@@ -69,27 +78,34 @@ function stubAddon(reply: unknown, status = 200) {
   return { promptsSent, requestsSent };
 }
 
-describe('askForSuggestions', () => {
-  test('sends the one request the pass-through forwards, but for its text and schema', async () => {
-    const { requestsSent } = stubAddon(suggestSefer);
-    await askForSuggestions(sefer);
+describe('each question to Claude', () => {
+  test.each<[string, unknown, () => Promise<unknown>]>([
+    ['suggestions', suggestSefer, () => askForSuggestions(sefer)],
+    ['meanings', meaningsLishmor, () => askForMeanings(lishmor)],
+    ['a check', checkKelevPlanted, () => askForNoteCheck(kelevWithPlantedNotes)],
+  ])('asks for %s with the request the pass-through forwards', async (_, reply, ask) => {
+    const { requestsSent } = stubAddon(reply);
+    await ask();
+    expect(requestsSent).toHaveLength(1);
     const [sent] = requestsSent;
     const { headers, body } = contract.request;
     for (const name of ['content-type', 'anthropic-version', 'anthropic-beta'] as const) {
       expect(sent?.headers.get(name)).toBe(headers[name]);
     }
-    const schema = expect.any(Object);
+    // Only the text and the schema differ from one question to the next.
     expect(sent?.body).toEqual({
       ...body,
       output_config: {
         ...body.output_config,
-        format: { ...body.output_config.format, schema },
+        format: { ...body.output_config.format, schema: expect.any(Object) },
       },
       system: expect.any(String),
       messages: [{ role: 'user', content: expect.any(String) }],
     });
   });
+});
 
+describe('askForSuggestions', () => {
   test('answers with Claude’s suggestions, asking with the homographs', async () => {
     const { promptsSent } = stubAddon(suggestSefer);
     expect(await askForSuggestions(sefer)).toEqual({
@@ -137,14 +153,7 @@ describe('askForSuggestions', () => {
 describe('askForMeanings', () => {
   test('answers with Claude’s meanings', async () => {
     const { promptsSent } = stubAddon(meaningsLishmor);
-    const { meanings } = await askForMeanings({
-      partOfSpeech: 'verb',
-      word: 'לשמור',
-      pointed: 'לִשְׁמֹר',
-      meanings: [{ english: 'to keep, guard' }],
-      dictionaryDefinitions: [],
-      dictionaryPrepositions: [],
-    });
+    const { meanings } = await askForMeanings(lishmor);
     expect(meanings.map(({ english, preposition }) => [english, preposition])).toEqual([
       ['to keep, guard', 'את'],
       ['to look after, protect, guard', 'על'],
