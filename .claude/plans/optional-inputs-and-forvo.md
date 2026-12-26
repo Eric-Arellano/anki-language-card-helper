@@ -3,8 +3,9 @@
 ## Context
 
 I built the editor around how I learn. I use Claude on every word, attach a picture to nearly every
-word (111 of my 115), and take a recording from Forvo whenever there is one (110 of 115). So the
-editor holds a word back until it has a picture and each of a verb's meanings has a preposition.
+word (111 of my 115), and take a recording from Forvo whenever there is one (110 of 115). A
+picture is optional now, but the editor still holds a verb back until each of its meanings has a
+preposition, and any word back until it has niqqud.
 
 Other learners may not use Claude, may not want pictures, or may want a card in a few seconds. They
 should be able to skip what they don't want, and the site should tell them what is worth the effort.
@@ -15,8 +16,8 @@ Which cards a word makes is its own plan, `choose-cards-per-word.md`.
 
 2026-12-26:
 
-- **The site already promises this.** The home page says “Choose a picture, if you like”, and lists a
-  preposition as context a card works without. The editor refuses both.
+- **The site already promises this.** The home page lists a preposition as context a card works
+  without, but the editor refuses a verb that lacks one.
 - **Without Claude, a verb's preposition is mostly a guess.** Of Wiktionary's 2,281 verbs, 104 name
   one.
 - **Anki already tells None from unchosen.** None writes an empty `no-prep` marker into `Meanings`, and
@@ -60,21 +61,10 @@ Which cards a word makes is its own plan, `choose-cards-per-word.md`.
 - *Rejected: a line in the save bar saying that a word is ready and the rest is optional, because the
   stars already say so.*
 
-“Images are optional” and “A verb's preposition is optional” should land before my partner's first
-session (`learner-onboarding.md`). He makes a word without Claude, and might choose a verb.
+“A verb's preposition is optional” should land before my partner's first session
+(`learner-onboarding.md`). He makes a word without Claude, and might choose a verb.
 
-## PR 1: Images are optional
-
-- `stillNeeded` in `packages/card/src/draft.ts` is then only `missingInputs`, so `noImage`, `NeededInput`
-  and the image's star, checkbox and save bar link all go.
-- A word in progress saved by an older build needs no migration, since `api/draft.ts` already drops it.
-- `claude-prepares-word-sets.md` says that a loaded draft “still needs a picture”, and that a word in a set
-  may need “a picture or a choice”. Both lose the picture.
-- Tests: a word with no picture can be added. The tests and screenshots that expect “Still needed: image”
-  change.
-- `/refresh-showcase`, since `step-picture.png` shows the star and the checkbox.
-
-## PR 2: A verb's preposition is optional
+## PR 1: A verb's preposition is optional
 
 - `completeVerbMeanings` stops requiring a preposition, and `preposition` leaves `RequiredInput`.
 - `PrepositionSelect.svelte` loses its star, and “Choose…” becomes “Not sure”.
@@ -90,7 +80,7 @@ session (`learner-onboarding.md`). He makes a word without Claude, and might cho
 - Tests: “Not sure” and None each load back as they were saved, a verb with “Not sure” can be added, and
   an old verb with no prepositions can be saved after another edit.
 
-## PR 3: Niqqud is optional
+## PR 2: Niqqud is optional
 
 - `wordPointed` is required only when a verb's past with niqqud is filled in, because `Answer pointed`
   holds the two together and the past would otherwise be lost.
@@ -104,9 +94,10 @@ session (`learner-onboarding.md`). He makes a word without Claude, and might cho
   - A variant's back names `Word` when `Word pointed` is blank.
 - `packages/anki/src/note-type/README.md` says why.
 - Tests: each part of speech composes and loads back without niqqud, and the sandbox's card screenshots
-  gain a noun without niqqud.
+  gain a noun without niqqud. In `save.screenshot.ts`, “Still needed” names the word with niqqud, and
+  so does the test that clicks a name there, so both need another input.
 
-## PR 4: The Audio box leads with Forvo
+## PR 3: The Audio box leads with Forvo
 
 - An empty box offers Forvo, “Choose file”, and paste or drop first. Under that, it says what Anki does
   without a recording, with the “Listen” button. For example: “Without a recording, Anki reads the word
@@ -115,7 +106,7 @@ session (`learner-onboarding.md`). He makes a word without Claude, and might cho
 - Nothing about attaching changes. A download still attaches itself, and several are still choices.
 - Tests: the wording for each state of a verb's two boxes, and the media screenshots at a phone's width.
 
-## PR 5: The site says how to get a recording, and what makes a word stick
+## PR 4: The site says how to get a recording, and what makes a word stick
 
 - `/he/recordings/`, before `/he/voice/` in the sidebar and added to `published-paths.ts`:
   - why a recording is worth it: real people, different voices, and the stress in the right place more

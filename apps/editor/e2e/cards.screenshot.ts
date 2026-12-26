@@ -73,7 +73,6 @@ test('ruach-writing-back, a noun of both genders', async ({ page, sandbox }) => 
   await typeEnglishMeaning(page, 'wind');
   const meanings = sectionTitled(page, 'Meanings');
   for (const other of (await meanings.getByRole('checkbox').all()).slice(1)) await other.uncheck();
-  await sectionTitled(page, 'Media').getByText('No image for this word').click();
   await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
   await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
   await expect(saveBar(page).getByText('Added to the deck.')).toBeVisible();

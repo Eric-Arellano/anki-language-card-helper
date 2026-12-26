@@ -19,27 +19,19 @@ import {
 import { shortcutKeys } from '#lib/shortcut.ts';
 
 let {
-  id,
   images = $bindable(),
   label,
   prompt,
-  required = false,
   links,
-  children,
 }: {
-  // The word's `Images`, which the save bar can name, from `inputId`.
-  id?: string;
   images: Attachment[];
   // Names the widget for screen readers, since every copy shows "Images".
   label: string;
   // The variant prompt these images follow, whose block, marked `data-image-field`, aims pastes and
   // drops here. Without one, these are the word's `Images`, which take whatever no block claims.
   prompt?: VariantPrompt;
-  required?: boolean;
   // Searches for an image to paste here.
   links?: Snippet;
-  // Shown after the hint.
-  children?: Snippet;
 } = $props();
 
 let refusal: string | undefined = $state.raw();
@@ -127,7 +119,6 @@ const pasteKeys = shortcutKeys('V', navigator.userAgent);
 <svelte:window {onpaste} onfocusin={followFocus} {onfocusout} {ondragover} {ondragleave} {ondrop} />
 
 <fieldset
-  {id}
   aria-label={label}
   class={[
     'space-y-2 rounded-lg border border-dashed p-3',
@@ -136,7 +127,7 @@ const pasteKeys = shortcutKeys('V', navigator.userAgent);
   {@attach followFocus}
 >
   <div class="flex flex-wrap items-center gap-2">
-    <span class={{ 'required-mark': required }}>Images</span>
+    <span>Images</span>
     <label class="text-sm has-focus-visible:ring-2">
       Choose files
       <input class="sr-only" type="file" accept="image/*" multiple {onchange}>
@@ -145,7 +136,6 @@ const pasteKeys = shortcutKeys('V', navigator.userAgent);
     {#if pasteLandsHere}
       <span class="hint"><kbd>{pasteKeys}</kbd> pastes here</span>
     {/if}
-    {@render children?.()}
   </div>
   {#if links !== undefined}
     <div class="flex flex-wrap items-center gap-x-4 gap-y-1">

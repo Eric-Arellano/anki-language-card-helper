@@ -18,7 +18,6 @@ import {
   input,
   noteField,
   renderConnectedEditor,
-  skipImage,
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
@@ -33,7 +32,6 @@ describe('CardEditor', () => {
       await typeInto(input('Feminine singular, with niqqud'), 'כַּלְבָּה');
       await typeInto(input('Feminine plural, with niqqud'), 'כְּלָבוֹת');
 
-      await skipImage();
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
         fields: {
@@ -70,7 +68,6 @@ describe('CardEditor', () => {
       await chooseNoun('Feminine');
       await typeInto(input('Root, like דבר or ד.ב.ר'), 'כתב');
 
-      await skipImage();
       expect(await addToDeck(requests)).toMatchObject({ fields: { Root: 'כ־ת־ב' } });
     });
 
@@ -84,7 +81,6 @@ describe('CardEditor', () => {
         expect(screen.queryByLabelText('Feminine singular, with niqqud')).toBeNull();
         await typeInto(input('Plural, with niqqud'), 'שָׁנִים');
 
-        await skipImage();
         expect(await addToDeck(requests)).toEqual({
           allowDuplicate: false,
           fields: {
@@ -111,7 +107,6 @@ describe('CardEditor', () => {
         await fireEvent.click(screen.getByRole('checkbox', { name: /Only plural/ }));
         expect(screen.queryByLabelText(/plural, with niqqud/i)).toBeNull();
 
-        await skipImage();
         expect(await addToDeck(requests)).toEqual({
           allowDuplicate: false,
           fields: {
@@ -134,7 +129,7 @@ describe('CardEditor', () => {
         await fillInputs({ word: 'כלב', pointed: 'כֶּלֶב', gloss: 'dog' });
         await choosePartOfSpeech('Noun');
         expect(screen.queryByLabelText(/plural, with niqqud/i)).toBeNull();
-        expect(screen.getByText(wholeText('Still needed: gender, image'))).toBeTruthy();
+        expect(screen.getByText(wholeText('Still needed: gender'))).toBeTruthy();
       });
     });
 
@@ -164,7 +159,6 @@ describe('CardEditor', () => {
       await typeInto(input('Future for “he”, with niqqud'), 'יְדַבֵּר');
       expect(screen.getByText(/Saved as/).textContent?.trim()).toBe('Saved as ד־ב־ר.');
 
-      await skipImage();
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
         fields: {
@@ -190,7 +184,7 @@ describe('CardEditor', () => {
       await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
       await typeInto(input('English meaning 3'), 'to speak');
       await fillVerb("pi'el", '', 'דיבר');
-      expect(screen.getByText(wholeText('Still needed: preposition, image'))).toBeTruthy();
+      expect(screen.getByText(wholeText('Still needed: preposition'))).toBeTruthy();
       for (const [meaning, preposition] of [
         ['to talk with', 'עִם'],
         ['to talk about', 'עַל'],
@@ -199,7 +193,6 @@ describe('CardEditor', () => {
         await choosePreposition(meaning, preposition);
       }
 
-      await skipImage();
       expect(await addToDeck(requests)).toMatchObject({
         fields: {
           Meanings:
@@ -234,7 +227,6 @@ describe('CardEditor', () => {
         'עִם',
       ]);
 
-      await skipImage();
       expect(await addToDeck(requests)).toMatchObject({
         fields: {
           Meanings:
@@ -251,7 +243,7 @@ describe('CardEditor', () => {
       expect(chosenPreposition('to see')).toBeUndefined();
       expect(
         screen.getByText(
-          wholeText('Still needed: preposition, past for “he” without niqqud, binyan, image'),
+          wholeText('Still needed: preposition, past for “he” without niqqud, binyan'),
         ),
       ).toBeTruthy();
     });
@@ -267,7 +259,6 @@ describe('CardEditor', () => {
           "The past without niqqud doesn't have the same letters as הִגִּיד.",
         );
 
-        await skipImage();
         expect(await addToDeck(requests)).toMatchObject({
           fields: { Answer: 'להגיד אמר' },
         });
@@ -284,7 +275,6 @@ describe('CardEditor', () => {
         expect(input('Past for “he”, without niqqud').value).toBe('דובר');
         expect(screen.queryByLabelText('Infinitive, with niqqud')).toBeNull();
 
-        await skipImage();
         expect(await addToDeck(requests)).toMatchObject({
           fields: { Word: 'דובר', Answer: 'דובר', 'Answer pointed': 'דֻּבַּר' },
         });
@@ -298,7 +288,6 @@ describe('CardEditor', () => {
         await fillVerb("pi'el", '', 'דיבר');
         await choosePreposition('to speak', 'עִם');
 
-        await skipImage();
         expect(await addToDeck(requests)).toMatchObject({ fields: { Root: '' } });
       });
     });
@@ -310,7 +299,7 @@ describe('CardEditor', () => {
         await fillVerb("pi'el", 'דִּבֵּר', 'דיבר');
         await choosePreposition('to speak', 'אֶת');
         expect(screen.getByText(/Type only the root's Hebrew letters/)).toBeTruthy();
-        expect(screen.getByText(wholeText('Still needed: root, image'))).toBeTruthy();
+        expect(screen.getByText(wholeText('Still needed: root'))).toBeTruthy();
       });
     });
   });
@@ -332,7 +321,6 @@ describe('CardEditor', () => {
       await typeInto(input('Masculine plural, with niqqud'), 'גְּדוֹלִים');
       await typeInto(input('Feminine plural, with niqqud'), 'גְּדוֹלוֹת');
 
-      await skipImage();
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
         fields: {
@@ -354,7 +342,6 @@ describe('CardEditor', () => {
       await choosePartOfSpeech('Adjective');
       await typeInto(input('Root, like דבר or ד.ב.ר'), 'גדל');
 
-      await skipImage();
       expect(await addToDeck(requests)).toMatchObject({ fields: { Root: 'ג־ד־ל' } });
     });
 
@@ -364,7 +351,7 @@ describe('CardEditor', () => {
         await fillInputs({ word: 'גדול', pointed: 'גָּדוֹל', gloss: 'big' });
         await choosePartOfSpeech('Adjective');
         await typeInto(input('Root, like דבר or ד.ב.ר'), 'gdl');
-        expect(screen.getByText(wholeText('Still needed: root, image'))).toBeTruthy();
+        expect(screen.getByText(wholeText('Still needed: root'))).toBeTruthy();
       });
     });
 
@@ -395,7 +382,6 @@ describe('CardEditor', () => {
       expect(screen.queryByLabelText(/^Root/)).toBeNull();
       expect(screen.queryByText('Unusual variants')).toBeNull();
 
-      await skipImage();
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
         fields: {
@@ -419,7 +405,6 @@ describe('CardEditor', () => {
         await typeInto(noteField('Variant 1: English prompt'), 'quick');
         await choosePartOfSpeech('Adverb');
 
-        await skipImage();
         expect(await addToDeck(requests)).toMatchObject({ fields: { 'Variant 1 prompt': '' } });
       });
     });
@@ -435,7 +420,6 @@ describe('CardEditor', () => {
       await typeInto(noteField('Variant 1: English prompt'), 'with me');
       await typeInto(noteField('Variant 1: Hebrew answer, with niqqud'), 'אִתִּי');
 
-      await skipImage();
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
         fields: {
@@ -458,7 +442,6 @@ describe('CardEditor', () => {
       await fillInputs({ word: 'חוץ מ־', pointed: 'חוּץ מִ־', gloss: 'except for' });
       await choosePartOfSpeech('Preposition');
 
-      await skipImage();
       expect(await addToDeck(requests)).toMatchObject({
         fields: { Word: 'חוץ מ־', Answer: 'חוץ מ', 'Part of speech': 'preposition' },
       });
@@ -475,7 +458,6 @@ describe('CardEditor', () => {
       await typeInto(noteField('Variant 1: English prompt'), 'welcome (to a woman)');
       await typeInto(noteField('Variant 1: Hebrew answer, with niqqud'), 'בְּרוּכָה הַבָּאָה');
 
-      await skipImage();
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
         fields: {

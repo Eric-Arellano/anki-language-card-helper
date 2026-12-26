@@ -16,7 +16,6 @@ import {
   noteField,
   renderConnectedEditor,
   renderEditor,
-  skipImage,
   typeExample,
   typeInto,
 } from './testing/editor-page.ts';
@@ -41,7 +40,6 @@ describe('CardEditor', () => {
         ['Pisces', 'https://www.google.com/search?udm=2&q=Pisces'],
         ['דג', `https://www.google.com/search?udm=2&q=${encodeURIComponent('דג')}`],
       ]);
-      await skipImage();
       expect(await addToDeck(requests)).toMatchObject({
         fields: { Meanings: '1. fish<br>2. Pisces' },
       });
@@ -134,7 +132,6 @@ describe('CardEditor', () => {
       await fillDag();
       await typeInto(noteField('Reading hint'), 'הדג גדול');
 
-      await skipImage();
       expect(await addToDeck(requests)).toMatchObject({
         fields: { 'Reading hint': 'הדג גדול' },
       });
@@ -145,7 +142,6 @@ describe('CardEditor', () => {
       await fillDag();
       await typeInto(noteField('Notes'), 'first\nsecond');
 
-      await skipImage();
       expect(await addToDeck(requests)).toMatchObject({
         fields: { Notes: 'first<br>second' },
       });
@@ -294,7 +290,6 @@ describe('CardEditor', () => {
         await chooseNoun('Masculine');
         await typeInto(input('Masculine plural, with niqqud'), 'דָּגִים');
 
-        await skipImage();
         expect(await addToDeck(requests)).toMatchObject({ fields: { Forms: 'plural: דָּגִים' } });
       });
 
@@ -305,7 +300,6 @@ describe('CardEditor', () => {
         await fillVerb("pa'al", 'דוג', 'דג');
         await choosePreposition('fish', 'None');
 
-        await skipImage();
         expect(await addToDeck(requests)).toMatchObject({ fields: { Forms: '' } });
       });
     });

@@ -14,9 +14,8 @@ import { test, USER_AGENTS } from './lib/test.ts';
 
 test('still-needed', async ({ page }) => {
   await typeWordIntoNewCard(page, 'ספר');
-  await pickWiktionaryEntry(page, 'book');
   await typeEnglishMeaning(page, 'book');
-  await expect(saveBar(page).getByText('Still needed: image')).toBeVisible();
+  await expect(saveBar(page).getByText('Still needed: part of speech')).toBeVisible();
   await expectScreenshots(saveBar(page), 'still-needed');
 });
 
@@ -139,7 +138,6 @@ test.describe('with Claude off', () => {
     await page
       .getByRole('textbox', { name: 'Variant 1: Hebrew answer, with niqqud' })
       .fill('גְּדוֹלָה');
-    await page.getByText('No image for this word').click();
     await saveBar(page).getByRole('button', { name: 'Save' }).click();
     await expect(
       saveBar(page).getByText('Saving will also make one card: Variant 1.'),
@@ -240,7 +238,6 @@ async function finishSefer(page: Page) {
   await expect(saveBar(page).getByText('Still needed')).toHaveCount(0);
 }
 
-// The starter deck's כלב, which has a picture, so nothing is still needed.
 async function openKelev(page: Page) {
   await openNoteFromDeck(page, 'כלב');
 }
@@ -258,13 +255,11 @@ test.describe('in a narrow window', () => {
 
   test('a name in Still needed moves to its input', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');
-    await pickWiktionaryEntry(page, 'book');
     await typeEnglishMeaning(page, 'book');
-    await saveBar(page).getByRole('link', { name: 'image' }).click();
-    await expect(
-      page.getByRole('group', { name: 'Images' }).locator('input[type=file]'),
-    ).toBeFocused();
-    await expectAboveSaveBar(page, page.getByRole('group', { name: 'Images' }));
+    const pointed = page.getByRole('textbox', { name: 'Hebrew word, with niqqud' });
+    await saveBar(page).getByRole('link', { name: 'Hebrew word with niqqud' }).click();
+    await expect(pointed).toBeFocused();
+    await expectAboveSaveBar(page, pointed);
   });
 
   test.describe('with Claude finding faults in כלב', () => {

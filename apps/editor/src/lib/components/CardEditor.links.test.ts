@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { fireEvent, screen, within } from '@testing-library/svelte';
+import { fireEvent, screen } from '@testing-library/svelte';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { NoteCheck } from '#lib/ai/check.ts';
 import { kelevNote } from '#tests/real-notes.ts';
@@ -21,10 +21,6 @@ beforeEach(() => {
 
 async function clickName(name: string) {
   await fireEvent.click(saveBar().getByRole('link', { name }));
-}
-
-function fileInputIn(group: string) {
-  return within(screen.getByRole('group', { name: group })).getByLabelText(/^Choose file/);
 }
 
 describe('CardEditor', () => {
@@ -77,13 +73,6 @@ describe('CardEditor', () => {
         expect(document.activeElement).toBe(
           screen.getByRole('combobox', { name: 'Preposition for to walk' }),
         );
-      });
-
-      test("moves to the images' file picker", async () => {
-        await renderConnectedEditor();
-        await typeInto(input('English meaning'), 'fish');
-        await clickName('image');
-        expect(document.activeElement).toBe(fileInputIn('Images'));
       });
     });
   });

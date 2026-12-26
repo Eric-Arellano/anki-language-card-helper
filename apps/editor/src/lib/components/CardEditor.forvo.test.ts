@@ -12,7 +12,6 @@ import {
   fillVerb,
   input,
   renderConnectedEditor,
-  skipImage,
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
@@ -41,7 +40,6 @@ describe('CardEditor', () => {
           forvoFilenames: () => [DAG],
         });
         await fillDag();
-        await skipImage();
         expect(await attachedName()).toBe(DAG);
         expect(audioWidget().getByText('from Downloads')).toBeTruthy();
 
@@ -180,7 +178,6 @@ describe('CardEditor', () => {
         await fillInputs({ word: 'ללכת', pointed: 'לָלֶכֶת', gloss: 'to go' });
         await fillVerb("pa'al", '', 'הלך');
         await choosePreposition('to go', 'None');
-        await skipImage();
         expect(await attachedName('Infinitive audio')).toBe(lalechet);
         const pastBox = within(screen.getByRole('group', { name: 'Past audio' }));
         expect((await pastBox.findByLabelText('Recording')).nextElementSibling?.textContent).toBe(
