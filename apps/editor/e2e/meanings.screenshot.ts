@@ -88,7 +88,7 @@ test('moved-in-a-note', async ({ page }) => {
 });
 
 test.describe('with Claude off', () => {
-  test.use({ claude: 'off' });
+  test.use({ anki: { scenario: 'no-claude-key' } });
 
   test('verb-without-claude', async ({ page }) => {
     await typeWordIntoNewCard(page, 'חיכה');

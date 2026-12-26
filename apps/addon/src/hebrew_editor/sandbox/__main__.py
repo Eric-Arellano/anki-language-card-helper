@@ -1,5 +1,4 @@
 import argparse
-import os
 import signal
 from pathlib import Path
 
@@ -11,33 +10,28 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         prog="sandbox",
         description="A sandbox Anki on 127.0.0.1, which answers the editor's page as the add-on "
-        "does, and speaks AnkiConnect. SANDBOX_CLAUDE=off leaves out its Claude key.",
+        "does, and speaks AnkiConnect.",
     )
     parser.add_argument("scenario", nargs="?", help="a scenario in tests/scenarios/, without .json")
     parser.add_argument("--port", type=int, default=0, help="the port, or 0 for a free one")
     parser.add_argument(
         "--dictionary-index", type=Path, help="the index the page's words are looked up in"
     )
+    parser.add_argument(
+        "--editor-build", type=Path, help="the built page's folder, to serve beside the answers"
+    )
     args = parser.parse_args()
-    # As most learners run the editor.
-    claude = os.environ.get("SANDBOX_CLAUDE") or "on"
-    if claude not in ("on", "off"):
-        parser.error(f"SANDBOX_CLAUDE must be on or off, not {claude}")
 
     # Whatever started the sandbox stops it with SIGTERM, whose default skips the cleanup below and
     # leaves the collection's folder behind.
     signal.signal(signal.SIGTERM, signal.default_int_handler)
     try:
-        sandbox = Sandbox(
-            args.scenario,
-            dictionary_index=args.dictionary_index,
-            has_claude_key=claude == "on",
-        )
+        sandbox = Sandbox(args.scenario, dictionary_index=args.dictionary_index)
     # A scenario that doesn't exist, or names a fixture that doesn't, is a mistake in the command
     # or the scenario, not in the sandbox, so it gets a line rather than a traceback.
     except (ValueError, OSError) as error:
         parser.error(str(error))
-    server = SandboxServer(sandbox, args.port)
+    server = SandboxServer(sandbox, args.port, editor_build=args.editor_build)
     # So the add-on's pass-through gets the scenario's replies, and never reaches Anthropic.
     anthropic_api.ORIGIN = server.url
     # The first line out is the URL and the second the Forvo folder, for whatever started the

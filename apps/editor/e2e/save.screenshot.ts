@@ -94,7 +94,7 @@ test('changed-in-anki', async ({ page, context }) => {
 });
 
 test.describe('with Claude off', () => {
-  test.use({ claude: 'off' });
+  test.use({ anki: { scenario: 'no-claude-key' } });
 
   test('ready-without-claude', async ({ page }) => {
     await finishSefer(page);

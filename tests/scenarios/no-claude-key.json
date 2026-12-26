@@ -1,0 +1,4 @@
+{
+  "description": "The starter deck, and an add-on with no Claude key, as most learners run it.",
+  "missingFromAddon": ["claudeKey"]
+}

@@ -114,31 +114,21 @@ test.describe('with notes from before the part of speech was a field', () => {
   });
 });
 
-test.describe('with the dictionary never indexed', () => {
-  test.use({ dictionary: 'not indexed' });
+test.describe('without the dictionary index', () => {
+  test.use({ anki: { scenario: 'no-dictionary-index' } });
 
-  test('dictionary-not-indexed', async ({ page }) => {
+  test('no-dictionary-index', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');
     await expect(wordSection(page).getByRole('alert')).toBeVisible();
-    await expectScreenshots(wordSection(page), 'dictionary-not-indexed');
+    await expectScreenshots(wordSection(page), 'no-dictionary-index');
   });
 
-  test('dictionary-not-indexed-details-without-clipboard', async ({ page }) => {
+  test('no-dictionary-index-details-without-clipboard', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');
     await refuseClipboard(page);
     await wordSection(page).getByRole('button', { name: 'Copy details' }).click();
-    await expect(wordSection(page).getByText('Run pnpm build-index.')).toBeVisible();
-    await expectScreenshots(wordSection(page), 'dictionary-not-indexed-details-without-clipboard');
-  });
-});
-
-test.describe('with the dictionary changed since it was indexed', () => {
-  test.use({ dictionary: 'changed since indexed' });
-
-  test('dictionary-changed-since-indexed', async ({ page }) => {
-    await typeWordIntoNewCard(page, 'ספר');
-    await expect(page.getByText("This app's copy of Wiktionary is out of date.")).toBeVisible();
-    await expectScreenshots(wordSection(page), 'dictionary-changed-since-indexed');
+    await expect(wordSection(page).getByText('has no dictionary index')).toBeVisible();
+    await expectScreenshots(wordSection(page), 'no-dictionary-index-details-without-clipboard');
   });
 });
 

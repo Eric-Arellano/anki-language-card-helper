@@ -181,7 +181,7 @@ reloads as you save a change to the editor, but a change to the Python needs a r
 
 In the sandbox, Claude replays replies recorded from real calls, which a scenario such as
 `claude-suggest-sefer` queues. Nothing bills your key, even with one in `.env`. To see the editor
-as it is without a key, run `SANDBOX_CLAUDE=off pnpm sandbox`. The sandbox's pictures are from
+as it is without a key, run `pnpm sandbox no-claude-key`. The sandbox's pictures are from
 Wikimedia Commons, and every recording is the same tone.
 
 ### The sandbox in Anki desktop

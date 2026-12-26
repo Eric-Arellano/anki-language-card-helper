@@ -13,16 +13,6 @@ import {
 import { expectScreenshots } from './lib/screenshots.ts';
 import { test } from './lib/test.ts';
 
-test.describe('with Anki closed', () => {
-  test.use({ anki: 'closed' });
-
-  test('anki-unreachable', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.getByRole('alert')).toBeVisible();
-    await expectScreenshots(editorHeader(page), 'anki-unreachable');
-  });
-});
-
 test.describe('with the Hebrew deck renamed in Anki', () => {
   test.use({ anki: { scenario: 'renamed-deck' } });
 
@@ -56,7 +46,7 @@ test.describe('with a field of the Hebrew note type renamed in Anki', () => {
 });
 
 test.describe('with Claude off', () => {
-  test.use({ claude: 'off' });
+  test.use({ anki: { scenario: 'no-claude-key' } });
 
   test('without-claude', async ({ page }) => {
     await openEditor(page);

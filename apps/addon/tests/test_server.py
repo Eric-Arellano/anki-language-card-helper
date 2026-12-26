@@ -22,6 +22,7 @@ from hebrew_editor.sandbox.collection import REPO_ROOT, TONE, picture_fixtures, 
 from hebrew_editor.sandbox.server import (
     ACTIONS,
     SCENARIOS,
+    STARTER_DECK_ALONE,
     Sandbox,
     SandboxServer,
     answer,
@@ -101,7 +102,7 @@ def test_load_scenario_loads_each_scenario_in_the_repo(
     loaded = load_scenario(collection, scenario)
 
     changed = collection_contents(collection) != before
-    assert changed or loaded.claude_replies or loaded.forvo_downloads
+    assert changed or loaded != STARTER_DECK_ALONE
 
 
 # What a scenario's notes, edits and renames change.
@@ -310,6 +311,17 @@ def test_load_scenario_refuses_a_forvo_download_that_is_not_a_file_name(
     monkeypatch.setattr("hebrew_editor.sandbox.server.SCENARIOS", tmp_path)
 
     with pytest.raises(ValueError, match="a Forvo download is a file name"):
+        load_scenario(collection, "odd")
+
+
+@pytest.mark.parametrize("missing", ["claudeKey", ["claude"], [["dictionaryIndex"]]])
+def test_load_scenario_refuses_an_unknown_addon_part(
+    collection: Collection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, missing: object
+) -> None:
+    (tmp_path / "odd.json").write_text(json.dumps({"missingFromAddon": missing}), encoding="utf-8")
+    monkeypatch.setattr("hebrew_editor.sandbox.server.SCENARIOS", tmp_path)
+
+    with pytest.raises(ValueError, match="missingFromAddon lists parts from"):
         load_scenario(collection, "odd")
 
 
@@ -540,14 +552,65 @@ def test_server_replays_claude_through_the_addons_pass_through(sandbox_url: str)
         assert response.read() == (CLAUDE_FIXTURES / "suggest-sefer.json").read_bytes()
 
 
-def test_a_sandbox_without_a_claude_key_has_none_after_a_reset() -> None:
-    sandbox = Sandbox(has_claude_key=False)
+def test_sandbox_has_a_claude_key_unless_the_scenario_leaves_it_out() -> None:
+    sandbox = Sandbox()
     try:
-        sandbox.reset("bayit")
+        assert claude_access(sandbox.addon_files.user_files) == {"kind": "ready"}
+
+        sandbox.reset("no-claude-key")
 
         assert claude_access(sandbox.addon_files.user_files) == {"kind": "noKey"}
     finally:
         sandbox.close()
+
+
+def test_sandbox_has_its_dictionary_index_unless_the_scenario_leaves_it_out(
+    dictionary_index: Path,
+) -> None:
+    sandbox = Sandbox("no-dictionary-index", dictionary_index=dictionary_index)
+    try:
+        assert not sandbox.addon_files.dictionary_index.exists()
+
+        sandbox.reset()
+
+        assert sandbox.addon_files.dictionary_index == dictionary_index
+    finally:
+        sandbox.close()
+
+
+@pytest.fixture
+def editor_build_url(tmp_path: Path) -> Iterator[str]:
+    """The sandbox serving a page of two files, beside a file that isn't the page's."""
+    build = tmp_path / "build"
+    (build / "_app").mkdir(parents=True)
+    (build / "index.html").write_text("<!doctype html>", encoding="utf-8")
+    (build / "_app" / "start.js").write_text("start()", encoding="utf-8")
+    (tmp_path / "secret.txt").write_text("secret", encoding="utf-8")
+    sandbox = Sandbox()
+    server = SandboxServer(sandbox, editor_build=build)
+    thread = threading.Thread(target=server.serve_forever)
+    thread.start()
+    yield server.url
+    server.shutdown()
+    thread.join()
+    server.server_close()
+    sandbox.close()
+
+
+def test_server_serves_the_built_page(editor_build_url: str) -> None:
+    status, content_type, page = get(editor_build_url + "/")
+
+    assert (status, content_type, page) == (200, "text/html", b"<!doctype html>")
+    assert get(editor_build_url + "/_app/start.js")[::2] == (200, b"start()")
+
+
+@pytest.mark.parametrize("path", ["/missing.js", "/_app", "/..%2Fsecret.txt", "/%2Fetc%2Fhosts"])
+def test_server_serves_nothing_outside_the_built_page(editor_build_url: str, path: str) -> None:
+    assert get(editor_build_url + path)[0] == 404
+
+
+def test_server_serves_no_page_without_a_build(sandbox_url: str) -> None:
+    assert get(sandbox_url + "/")[0] == 404
 
 
 def get(url: str) -> tuple[int, str, bytes]:

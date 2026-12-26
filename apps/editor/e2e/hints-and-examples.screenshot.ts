@@ -72,7 +72,7 @@ test('variant-images-without-an-answer', async ({ page }) => {
 });
 
 test.describe('with Claude off', () => {
-  test.use({ claude: 'off' });
+  test.use({ anki: { scenario: 'no-claude-key' } });
 
   test('without-claude', async ({ page }) => {
     await startSefer(page);

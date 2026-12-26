@@ -9,15 +9,17 @@ const ADDON = fileURLToPath(new URL('../../addon', import.meta.url));
 export type SandboxAnki = {
   process: ChildProcess;
   url: string;
-  // The folder the editor reads Forvo downloads from, which each reset refills.
+  // The folder Forvo downloads are read from, which each reset refills.
   forvoDownloads: string;
 };
 
 type SandboxOptions = {
   // The starter deck alone without one.
   scenario?: string;
-  // What the add-on's own answers look words up in. The Node server's look in its own.
-  dictionaryIndex?: string;
+  // What words are looked up in.
+  dictionaryIndex: string;
+  // The built editor, to serve beside the answers.
+  editorBuild?: string;
 };
 
 /** Starts the sandbox, and resolves once it serves. SIGTERM is what has it delete its collection and
@@ -25,13 +27,15 @@ type SandboxOptions = {
 export function startSandboxAnki({
   scenario,
   dictionaryIndex,
-}: SandboxOptions = {}): Promise<SandboxAnki> {
+  editorBuild,
+}: SandboxOptions): Promise<SandboxAnki> {
   const child = spawn(
     'uv',
     [
       ...['run', '--project', ADDON, 'sandbox'],
       ...(scenario ? [scenario] : []),
-      ...(dictionaryIndex ? ['--dictionary-index', dictionaryIndex] : []),
+      ...['--dictionary-index', dictionaryIndex],
+      ...(editorBuild ? ['--editor-build', editorBuild] : []),
     ],
     {
       // uv uses apps/addon/.venv whatever virtualenv the shell has active, and warns about the one it

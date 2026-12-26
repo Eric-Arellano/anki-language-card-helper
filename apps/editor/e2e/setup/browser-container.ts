@@ -1,7 +1,7 @@
 // The browser every screenshot is taken by: Playwright's own image, pinned, so a Mac and CI
 // rasterize alike. Only the browser runs in it. The specs, the editor and the sandbox stay on the
 // host, and the browser reaches them through the Playwright connection (`exposeNetwork` in
-// `../lib/test.ts`), which keeps the Host header 127.0.0.1, the only one the editor accepts.
+// `../lib/test.ts`).
 //
 // One container serves every run on the machine, from any worktree or session, and outlives them,
 // so a run pays its startup only once. It is named for the image, so a worktree on another
