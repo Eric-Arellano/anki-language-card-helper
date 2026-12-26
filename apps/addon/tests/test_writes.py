@@ -145,9 +145,9 @@ SAVE_KELEV_WITH_NOTES = (
             (
                 Renames(fields={"Notes": "Comments"}),
                 write,
-                "Anki didn't save your word, because the “Hebrew” note type has no field named "
-                "“Notes”. If you renamed a field, rename it back in Anki. Choose “Tools › Manage "
-                "Note Types”, select “Hebrew” and click “Fields”.",
+                "Anki's “Hebrew” note type has no field named “Notes”. If you renamed a field, "
+                "rename that field back in Anki. Choose “Tools › Manage Note Types”, select "
+                "“Hebrew” and click “Fields”.",
             )
             for write in (ADD_DAG_WITH_NOTES, SAVE_KELEV_WITH_NOTES)
         ),
@@ -199,11 +199,7 @@ def test_a_write_anki_fails_gives_its_error_as_details(
 
     assert response == ApiResponse(
         HTTPStatus.INTERNAL_SERVER_ERROR,
-        {
-            "message": f"{what_failed} Try again. If Anki refuses again, send the details to "
-            "whoever set up the app for you.",
-            "details": "OSError: disk full",
-        },
+        {"details": f"{what_failed} OSError: disk full"},
     )
 
 

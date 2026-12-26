@@ -9,7 +9,7 @@ from typing import cast
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from hebrew_editor import api
-from hebrew_editor.api_response import ApiResponse, answer_or_refusal
+from hebrew_editor.api_response import ApiResponse, answer_or_error
 from hebrew_editor_dev.sandbox.cards import MEDIA_PATH, card_page
 from hebrew_editor_dev.sandbox.sandbox import Sandbox
 
@@ -99,9 +99,9 @@ class _Handler(BaseHTTPRequestHandler):
         match api.route(files, request):
             case api.OnMainThread(answer_from):
                 with self._sandbox_lock:
-                    return answer_or_refusal(lambda: answer_from(self._sandbox.collection))
+                    return answer_or_error(lambda: answer_from(self._sandbox.collection))
             case api.InBackground(answer_apart):
-                return answer_or_refusal(answer_apart)
+                return answer_or_error(answer_apart)
 
     # `?word=<word>&card=<card type>&side=front|back`, and `typed=` for what the learner typed.
     def _card(self, query: dict[str, list[str]]) -> None:

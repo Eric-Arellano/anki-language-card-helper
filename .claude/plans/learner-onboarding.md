@@ -31,21 +31,19 @@ than finding them.
 
 ### What the editor says
 
-I wrote every message in the editor for myself, while building it. They are accurate, but many
-were written for an engineer who knows AnkiConnect, note types and why a save was refused. Too
-much help is also its own way to overwhelm someone. What the editor says falls into four kinds:
+Too much help is its own way to overwhelm someone. What the editor says falls into four kinds:
 - **status**: whether Claude is on (`ClaudeStatus.svelte`);
-- **errors**: a request failing, or a save refused (`api.py` and `writes.py` in the add-on,
-  `checkAnkiSetup`);
+- **errors**: a request failing, or a save refused (`describeError`, and `checkAnkiSetup`);
 - **guidance**: what goes in a field (`field-help.ts`, with the part-of-speech and preposition
   help);
 - **notices**: what Wiktionary filled in, what is already in the deck, what Claude found, and
   what a click costs.
 
 An audit of every message against the rules, and a walkthrough of a noun (כלב), a verb (לדבר) and
-a word Wiktionary lacks (קרינג'י), brought the guidance and notices in line. Most of what read
-badly was AI phrasing, not jargon: passives, stacked clauses and subject-less fragments. The
-errors and status are left, below.
+a word Wiktionary lacks (קרינג'י), brought them in line. Most of what read badly was AI phrasing,
+not jargon: passives, stacked clauses and subject-less fragments. What `checkAnkiSetup` says of a
+missing deck or note type is left to "The first word sets up Anki" in
+`anki-setup-and-template-sync.md`.
 
 ## Decisions
 
@@ -148,8 +146,11 @@ errors and status are left, below.
 - **Claude being off stays one quiet line in the header**, because most learners won't add a key
   and the editor hides what Claude would do, so that line is the one place they learn what they
   are missing.
-- **Reporting a bug needs no account.** Copy details puts what went wrong on the clipboard, and
-  the learner pastes it to whoever pointed them at the app, by whatever they already use.
+- **A bug's message leads to `/he/help/`, which says how to report it**: a GitHub issue, with what Copy
+  details put on the clipboard. A stranger who finds the add-on has nobody to ask, and the page can
+  gain a fix, or another way to report, without a release. *Rejected: a link from the message straight
+  to a filled-in issue, because it needs a GitHub account and is public, which a learner should read
+  first.*
 - **My partner starts on the add-on**, from a GitHub Release, so their session tests what a
   classmate will do. The pages and the first run land before that session. *Rejected: an earlier
   session on `just install-addon`'s copy, because I would set up their laptop by hand and never see
@@ -170,8 +171,11 @@ errors and status are left, below.
     point in one tap.*
   - *Rejected: a page listing the card helper's features, because it repeated the home page and what
     the card helper shows on screen.*
-- **Errors and status come after the add-on's part**, which changed which failures exist: no
-  AnkiConnect to install, no Anki closed while the editor is open, a refused key.
+- **An error is either the learner's to act on or the app's bug, never a mix.** The add-on raises
+  `LearnerFacingError` with a message for the learner, or `AppBug` with details for a developer. The
+  page says one thing for every bug, through `describeError`, and `CopyDetails.svelte` adds the
+  details and the link to help. An error nobody worded counts as a bug, so a forgotten one never
+  shows a learner its jargon.
 
 ## PR 1: The first card, in the editor
 
@@ -186,21 +190,7 @@ errors and status are left, below.
   - the prompt giving way once the learner types;
   - "How this works" bringing it back when the learner has notes of their own.
 
-## PR 2: Errors and status, after the add-on
-
-- Every error and status the editor can show, except the no-key Claude status, each saying what
-  happened and what to do, and Copy details on those that are the app's bug. Component tests
-  cover each state's message.
-- The audit's fixes:
-  - `checkAnkiSetup`'s drift message sends the learner to whoever set up the app for them. A
-    classmate has no such person, so decide what it says instead. "The first word sets up Anki" in
-    `anki-setup-and-template-sync.md` settles its other messages.
-  - A reply the page can't read ("AnkiConnect sent an unexpected reply") and
-    `http.ts`'s "The server answered 500" are the app's bugs, so they get Copy details.
-  - The route 400s ("word is required") only appear when the app has a bug, so they get Copy
-    details too.
-
-## PR 3: Get started
+## PR 2: Get started
 
 - Needs the first GitHub Release, and "The first word sets up Anki" from
   `anki-setup-and-template-sync.md`. It doesn't wait for AnkiWeb: `list-on-ankiweb.md` changes the
@@ -210,7 +200,8 @@ errors and status are left, below.
   settings. A link at the top of the home page leads to it.
 - The download link is `releases/latest/download/hebrew-card-helper.ankiaddon`, which always fetches
   the newest release without showing the learner GitHub. The page says that a new version is the same
-  download again, which keeps their words and Claude key.
+  download again, which keeps their words and Claude key. `/he/help/` gains a step to update, before
+  reporting a problem.
 - The home page's "Try the cards in your own Anki" stops saying that setting up takes a terminal, and leads
   to Get started. The card helper opens in an Anki window by then, and nothing else is installed.
 - `pnpm showcase` captures the editor's new screenshots.

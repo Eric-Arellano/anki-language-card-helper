@@ -59,16 +59,12 @@ def test_what_may_be_slow_is_answered_in_the_background(
     assert isinstance(api.route(files, api.ApiRequest(method, path, {}, b"")), api.InBackground)
 
 
-def test_a_refusal_gives_its_details(ask: Ask) -> None:
+def test_a_bug_gives_its_details_and_no_message(ask: Ask) -> None:
     response = ask("POST", "/api/dictionary/entries", b'{"lookupKeys": []}')
 
     assert response == ApiResponse(
         HTTPStatus.SERVICE_UNAVAILABLE,
-        {
-            "message": "This app can't look words up in Wiktionary yet. "
-            "Send the details to whoever set up the app for you.",
-            "details": "The add-on has no dictionary index.",
-        },
+        {"details": "The add-on has no dictionary index."},
     )
 
 
@@ -107,7 +103,7 @@ def test_an_unknown_request_is_not_found(ask: Ask) -> None:
         ("GET", "/api/anki/read"),
         ("GET", "/api/anki/notes/1751686072898"),
     ]:
-        assert ask(method, path, b"") == ApiResponse(HTTPStatus.NOT_FOUND, {"message": "Not found"})
+        assert ask(method, path, b"") == ApiResponse(HTTPStatus.NOT_FOUND, {"details": "Not found"})
 
 
 def test_read_actions_are_the_apps_read_allowlist() -> None:

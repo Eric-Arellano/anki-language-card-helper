@@ -1,13 +1,12 @@
 import type { AnkiReadClient } from '@anki-hebrew/anki/client.ts';
 import { DECK, FIELD_NAMES, NOTE_TYPE } from '@anki-hebrew/anki/note-type.ts';
-
-// What stops a save to this Anki, in the learner's words, and in a developer's for Copy details.
-export type SetupProblem = { message: string; details?: string };
+import type { Problem } from '#lib/problem.ts';
 
 export type AnkiSetup = {
   // The note type's fields in Anki's order, or in `FIELD_NAMES`' order when Anki has no note type.
   fieldOrder: readonly string[];
-  problem: SetupProblem | undefined;
+  // What stops a save to this Anki.
+  problem: Problem | undefined;
 };
 
 const MANAGE_NOTE_TYPES = 'Tools › Manage Note Types';
@@ -29,7 +28,7 @@ export async function checkAnkiSetup(anki: AnkiReadClient): Promise<AnkiSetup> {
 function findProblem(
   deckNames: readonly string[],
   liveFieldNames: readonly string[] | undefined,
-): SetupProblem | undefined {
+): Problem | undefined {
   if (!deckNames.includes(DECK)) {
     return {
       message: `Anki has no deck named “${DECK}”. If you renamed that deck, rename it “${DECK}” again. ${OTHERWISE}`,
@@ -52,14 +51,14 @@ function fieldsProblem({
 }: {
   missingFromAnki: readonly string[];
   unexpectedInAnki: readonly string[];
-}): SetupProblem | undefined {
+}): Problem | undefined {
   if (missingFromAnki.length === 0 && unexpectedInAnki.length === 0) return undefined;
   const noteType = `Anki's “${NOTE_TYPE}” note type`;
   const missing =
     missingFromAnki.length > 0 && `${noteType} has no ${fieldsNamed(missingFromAnki)}.`;
   const unexpected =
     unexpectedInAnki.length > 0 &&
-    `${missing ? 'It also' : noteType} has ${unexpectedInAnki.length === 1 ? 'a ' : ''}${fieldsNamed(unexpectedInAnki)} that this app doesn't know.`;
+    `${missing ? 'It also' : noteType} has ${unexpectedInAnki.length === 1 ? 'a ' : ''}${fieldsNamed(unexpectedInAnki)} that the card helper doesn't know.`;
   const mismatches = [
     missingFromAnki.length > 0 && `missing from Anki: ${missingFromAnki.join(', ')}`,
     unexpectedInAnki.length > 0 && `not in note-type.ts: ${unexpectedInAnki.join(', ')}`,
@@ -68,9 +67,9 @@ function fieldsProblem({
     message: [
       missing,
       unexpected,
-      'If you renamed a field, rename it back in Anki.',
+      'If you renamed a field, rename that field back in Anki.',
       `Choose “${MANAGE_NOTE_TYPES}”, select “${NOTE_TYPE}” and click “Fields”.`,
-      'Otherwise, send the details to whoever set up the app for you.',
+      "If you didn't rename a field, click “Get help”.",
     ]
       .filter(Boolean)
       .join(' '),

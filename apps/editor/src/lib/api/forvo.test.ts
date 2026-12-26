@@ -35,7 +35,7 @@ describe('fetchForvoDownloads', () => {
   });
 
   test('looks again after a look that failed', async () => {
-    vi.stubGlobal('fetch', async () => Response.json({ message: 'Oops' }, { status: 500 }));
+    vi.stubGlobal('fetch', async () => Response.json({ details: 'Oops' }, { status: 500 }));
     await expect(fetchForvoDownloads('דג')).rejects.toThrow('Oops');
     vi.stubGlobal('fetch', async () => Response.json({ kind: 'listed', filenames: [] }));
     expect(await fetchForvoDownloads('דג')).toEqual({ kind: 'found', downloads: [] });

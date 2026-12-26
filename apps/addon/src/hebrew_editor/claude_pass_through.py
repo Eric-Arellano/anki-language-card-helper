@@ -30,14 +30,22 @@ RESPONSE_HEADERS_FOR_PAGE = [
 def forward_to_anthropic(key: str | None, headers: Mapping[str, str], body: object) -> ApiResponse:
     """Anthropic's answer, or our own refusal in the shape of Anthropic's errors."""
     if key is None:
-        return _refusal(HTTPStatus.BAD_REQUEST, "No Claude key is set.")
+        return _refusal(
+            HTTPStatus.BAD_REQUEST,
+            "Claude has no key. Choose “Set up Claude for Hebrew card helper” in Anki's Tools "
+            "menu.",
+        )
     api_version = headers.get("anthropic-version")
     if (
         api_version is None
         or headers.get("anthropic-beta") != BETAS
         or not _is_the_apps_request(body)
     ):
-        return _refusal(HTTPStatus.BAD_REQUEST, "This app sent Claude a request it doesn't allow.")
+        return _refusal(
+            HTTPStatus.BAD_REQUEST,
+            "The page sent Claude a request the add-on doesn't allow.",
+            error_type="app_bug",
+        )
     try:
         reply = ask_anthropic(
             "/v1/messages",
@@ -51,7 +59,10 @@ def forward_to_anthropic(key: str | None, headers: Mapping[str, str], body: obje
             timeout_seconds=TIMEOUT_SECONDS,
         )
     except AnthropicUnreachable:
-        return _refusal(HTTPStatus.BAD_GATEWAY, "Can't reach api.anthropic.com. Are you online?")
+        return _refusal(
+            HTTPStatus.BAD_GATEWAY,
+            "The card helper can't reach Claude. Make sure you're online, then try again.",
+        )
     return ApiResponse(
         reply.status,
         reply.content,
@@ -84,7 +95,10 @@ def _is_the_apps_request(body: object) -> bool:
     return False
 
 
-def _refusal(status: HTTPStatus, message: str) -> ApiResponse:
-    # The type is `PASS_THROUGH_ERROR_TYPE` in `packages/claude/src/client.ts`.
-    error = {"type": "pass_through_error", "message": message}
+# The default type is `LEARNER_FACING_ERROR_TYPE` in `packages/claude/src/client.ts`. The page shows
+# that type's message, and treats any other type as the app's bug.
+def _refusal(
+    status: HTTPStatus, message: str, *, error_type: str = "learner_facing_error"
+) -> ApiResponse:
+    error = {"type": error_type, "message": message}
     return ApiResponse(status, {"type": "error", "error": error})

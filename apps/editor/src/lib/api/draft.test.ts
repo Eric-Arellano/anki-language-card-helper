@@ -84,7 +84,7 @@ describe('fetchWordInProgress', () => {
   });
 
   test('answers with none when the add-on fails', async () => {
-    stubPycmd(() => ({ status: 500, headers: {}, body: { message: 'Internal Error' } }));
+    stubPycmd(() => ({ status: 500, headers: {}, body: { details: 'OSError' } }));
     expect(await fetchWordInProgress()).toBeUndefined();
   });
 });

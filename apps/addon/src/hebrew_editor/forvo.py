@@ -12,7 +12,7 @@ from http import HTTPStatus
 from pathlib import Path
 from typing import Literal, TypedDict
 
-from .api_response import ApiError
+from .api_response import LearnerFacingError
 
 # What `FORVO_FILENAME` in `apps/editor/src/lib/media/forvo-filename.ts` matches. The page reads the
 # word in the name.
@@ -26,7 +26,6 @@ class ForvoFilenames(TypedDict):
 
 class UnreadableDownloads(TypedDict):
     kind: Literal["unreadable"]
-    # Shown after "Couldn't look in Downloads:".
     message: str
 
 
@@ -42,9 +41,13 @@ def read_download(downloads: Path, filename: str) -> bytes:
     try:
         filenames = _forvo_filenames(downloads)
     except (PermissionError, FileNotFoundError) as error:
-        raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, _why_unreadable(error)) from None
+        raise LearnerFacingError(HTTPStatus.SERVICE_UNAVAILABLE, _why_unreadable(error)) from None
     if filename not in filenames:
-        raise ApiError(HTTPStatus.NOT_FOUND, f"{filename} is not a Forvo download")
+        raise LearnerFacingError(
+            HTTPStatus.NOT_FOUND,
+            f"Your Downloads folder has no recording named {filename}. "
+            "Download the recording again.",
+        )
     return (downloads / filename).read_bytes()
 
 

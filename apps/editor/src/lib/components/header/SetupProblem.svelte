@@ -1,8 +1,8 @@
 <script lang="ts">
-import type { SetupProblem } from '#lib/anki/setup.ts';
+import type { Problem } from '#lib/problem.ts';
 import CopyDetails from '../ui/CopyDetails.svelte';
 
-let { problem, onrecheck }: { problem: SetupProblem; onrecheck: () => void } = $props();
+let { problem, onrecheck }: { problem: Problem; onrecheck: () => void } = $props();
 </script>
 
 <!-- The buttons wrap under the message in a narrow window, rather than squeezing it. -->

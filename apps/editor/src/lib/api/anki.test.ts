@@ -5,7 +5,7 @@ import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebre
   type: 'json',
 };
 import { describe, expect, test, vi } from 'vitest';
-import { RouteError } from '#lib/api/http.ts';
+import { AddonError } from '#lib/api/http.ts';
 import { readOnlyAnki } from './anki.ts';
 
 function stubFetchReplyingWith(body: unknown, status = 200) {
@@ -41,10 +41,13 @@ describe('readOnlyAnki', () => {
 
   describe('when the add-on refuses the request', () => {
     test('rejects with its refusal, not as an Anki failure', async () => {
-      stubFetchReplyingWith({ message: 'The body must be { action, params }' }, 400);
+      stubFetchReplyingWith({ details: 'The body must be { action, params }' }, 400);
       const refusal = readOnlyAnki('version');
       await expect(refusal).rejects.toThrow(
-        new RouteError({ message: 'The body must be { action, params }' }, 400),
+        new AddonError(
+          { details: '/api/anki/read answered 400: The body must be { action, params }' },
+          400,
+        ),
       );
       await expect(refusal).rejects.not.toBeInstanceOf(AnkiError);
     });

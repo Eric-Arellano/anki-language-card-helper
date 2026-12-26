@@ -152,7 +152,7 @@ export async function encodeImages(
     refusal:
       refused.length === 0
         ? undefined
-        : `Couldn't read ${refused.map((file) => file.name).join(', ')} as an image.`,
+        : `The card helper can't read ${refused.map((file) => file.name).join(', ')} as an image. Choose another image.`,
   };
 }
 

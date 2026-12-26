@@ -20,7 +20,8 @@ import suggestSefer from '@anki-hebrew/tests/fixtures/claude/suggest-sefer.json'
   type: 'json',
 };
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
-import { RouteError } from '#lib/api/http.ts';
+import { AddonError } from '#lib/api/http.ts';
+import { APP_BUG_MESSAGE } from '#lib/problem.ts';
 import { afterFailure, askForMeanings, askForNoteCheck, askForSuggestions } from './ask.ts';
 
 const PAGE_ORIGIN = 'http://127.0.0.1:5173';
@@ -130,11 +131,11 @@ describe('askForSuggestions', () => {
       vi.stubGlobal('location', { origin: PAGE_ORIGIN });
       vi.stubGlobal('fetch', async (url: string) =>
         url === '/api/dictionary/entries'
-          ? Response.json({ message: 'No index.', details: 'Run it.' }, { status: 503 })
+          ? Response.json({ details: 'No index.' }, { status: 503 })
           : claudeFetch(url),
       );
       await expect(askForSuggestions(sefer)).rejects.toThrow(
-        new RouteError({ message: 'No index.', details: 'Run it.' }, 503),
+        new AddonError({ details: '/api/dictionary/entries answered 503: No index.' }, 503),
       );
       expect(claudeFetch).not.toHaveBeenCalled();
     });
@@ -178,7 +179,7 @@ describe('askForNoteCheck', () => {
       const controller = new AbortController();
       const check = askForNoteCheck(kelevWithPlantedNotes, controller.signal);
       controller.abort();
-      await expect(check).rejects.toBeInstanceOf(AiError);
+      await expect(check).rejects.toThrow('Request was aborted.');
       expect(promptsSent).toEqual([]);
     });
   });
@@ -187,17 +188,17 @@ describe('askForNoteCheck', () => {
 describe('afterFailure', () => {
   test('gives the message, with access unchanged', () => {
     expect(afterFailure(new AiError('Claude declined to answer.'))).toEqual({
-      failed: { kind: 'failed', message: 'Claude declined to answer.', details: undefined },
+      failed: { kind: 'failed', message: 'Claude declined to answer.' },
       access: undefined,
     });
   });
 
   test('gives the details a route refused with', () => {
-    const refusal = new RouteError({ message: 'No index.', details: 'Run it.' }, 503);
+    const refusal = new AddonError({ details: 'No index.' }, 503);
     expect(afterFailure(refusal).failed).toEqual({
       kind: 'failed',
-      message: 'No index.',
-      details: 'Run it.',
+      message: APP_BUG_MESSAGE,
+      details: 'AddonError: No index.',
     });
   });
 

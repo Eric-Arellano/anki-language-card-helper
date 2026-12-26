@@ -121,37 +121,37 @@
     {
       "name": "says when Anthropic can't be reached",
       "anthropicReply": "unreachable",
-      "expectedAnswer": { "status": 502, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 502, "error": "learner_facing_error" }
     },
     {
       "name": "refuses without a key",
       "apiKey": null,
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "learner_facing_error" }
     },
     {
       "name": "refuses another model",
       "request": { "body": { "model": "claude-fable-5-2" } },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses more tokens than the app asks for",
       "request": { "body": { "max_tokens": 16001 } },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses a request for no tokens",
       "request": { "body": { "max_tokens": 0 } },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses a number of tokens that isn't whole",
       "request": { "body": { "max_tokens": 1000.5 } },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses a fallback to a model the request names",
       "request": { "body": { "fallbacks": [{ "model": "claude-fable-5-2" }] } },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses a higher effort",
@@ -163,7 +163,7 @@
           }
         }
       },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses another output setting",
@@ -176,7 +176,7 @@
           }
         }
       },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses another setting of the output's format",
@@ -188,7 +188,7 @@
           }
         }
       },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses a schema that isn't an object",
@@ -200,7 +200,7 @@
           }
         }
       },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses a system prompt that isn't text alone",
@@ -215,12 +215,12 @@
           ]
         }
       },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses a tool",
       "request": { "body": { "tools": [{ "type": "web_search_20250305", "name": "web_search" }] } },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses a message that isn't text alone",
@@ -239,7 +239,7 @@
           ]
         }
       },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses a message with another setting",
@@ -250,7 +250,7 @@
           ]
         }
       },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses more than one message",
@@ -259,7 +259,7 @@
           "messages": [{ "role": "user", "content": "ספר" }, { "role": "user", "content": "כלב" }]
         }
       },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses a beta the app doesn't use",
@@ -268,7 +268,7 @@
           "anthropic-beta": "server-side-fallback-2026-07-01,token-counting-2024-11-01"
         }
       },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     }
   ]
 }

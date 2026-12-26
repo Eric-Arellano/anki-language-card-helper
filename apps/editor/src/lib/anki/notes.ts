@@ -3,6 +3,7 @@ import { ankiFieldHtmlToText } from '@anki-hebrew/anki/html.ts';
 import { type Field, NOTE_TYPE } from '@anki-hebrew/anki/note-type.ts';
 import { searchByNoteIds, searchByNoteType } from '@anki-hebrew/anki/search.ts';
 import type { LoadedNote } from '#lib/api/anki.ts';
+import { LearnerFacingError } from '#lib/problem.ts';
 
 /** A field of `note` as Anki stores it, blank when the note lacks it. */
 export function fieldHtml(note: NoteInfo, field: Field): string {
@@ -15,7 +16,7 @@ export function fieldText(note: NoteInfo, field: Field): string {
 }
 
 export const MISSING_NOTE_MESSAGE =
-  'Anki no longer has the word you chose. Was it deleted in Anki?';
+  "Anki no longer has this word. If you deleted the word by mistake, undo that in Anki's Edit menu.";
 
 /** The note of our note type with `noteId`, or `undefined` when Anki has none. */
 export async function readNote(
@@ -42,6 +43,6 @@ export async function readNote(
 /** The note `readNote` finds, for the editor to open, or an error saying Anki has none. */
 export async function openNote(anki: AnkiReadClient, noteId: number): Promise<LoadedNote> {
   const note = await readNote(anki, noteId);
-  if (note === undefined) throw new Error(MISSING_NOTE_MESSAGE);
+  if (note === undefined) throw new LearnerFacingError(MISSING_NOTE_MESSAGE);
   return note;
 }

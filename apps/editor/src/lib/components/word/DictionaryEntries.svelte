@@ -2,9 +2,9 @@
 import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { untrack } from 'svelte';
-import { errorDetails, errorMessage } from '#lib/api/http.ts';
 import { buildLinkUrl, LINKS, wiktionaryPage } from '#lib/links.ts';
-import CopyDetails from '../ui/CopyDetails.svelte';
+import { describeError } from '#lib/problem.ts';
+import ErrorMessage from '../ui/ErrorMessage.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
 
 let {
@@ -141,14 +141,12 @@ function summary({ match, candidates }: DictionaryLookup): string {
         {@render candidateList(result.candidates)}
       {/if}
     {:catch error}
-      {@const details = errorDetails(error)}
-      <p class="flex flex-wrap items-center gap-2">
-        <span role="alert" class="text-red-400">{errorMessage(error)}</span>
-        {#if details !== undefined}
-          <CopyDetails {details} />
-        {/if}
+      <ErrorMessage
+        lead="The card helper couldn't look this word up in Wiktionary. You can still fill in the word yourself."
+        problem={describeError(error)}
+      >
         {@render wiktionaryLink(undefined)}
-      </p>
+      </ErrorMessage>
     {/await}
   {/if}
 </section>

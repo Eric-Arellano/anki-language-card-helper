@@ -36,3 +36,12 @@ test.describe('with Claude suggesting for סֵפֶר', () => {
     await expectScreenshots(page, 'finished-card');
   });
 });
+
+test('could-not-open', async ({ page }) => {
+  await page.route('**/api/claude/access', (route) =>
+    route.fulfill({ status: 500, json: { details: 'PermissionError at claude_key.py:57' } }),
+  );
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expectScreenshots(page, 'could-not-open');
+});

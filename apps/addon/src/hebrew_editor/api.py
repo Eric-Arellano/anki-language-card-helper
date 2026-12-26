@@ -15,7 +15,7 @@ from anki.collection import Collection
 
 from . import anki_reads, dictionary, forvo, writes
 from .addon_files import AddonFiles
-from .api_response import ApiError, ApiResponse
+from .api_response import ApiResponse, AppBug
 from .claude_key import claude_access, read_key
 from .claude_pass_through import forward_to_anthropic
 from .draft import draft_file, read_draft, write_draft
@@ -47,7 +47,7 @@ class InBackground:
 
 
 def route(files: AddonFiles, request: ApiRequest) -> OnMainThread | InBackground:
-    """How to answer a request. An answer raises `ApiError` to refuse it."""
+    """How to answer a request. An answer raises `LearnerFacingError` or `AppBug` to refuse it."""
     url = urlsplit(request.path_and_query)
     body = request.body
     match request.method, url.path:
@@ -89,7 +89,7 @@ def route(files: AddonFiles, request: ApiRequest) -> OnMainThread | InBackground
         return OnMainThread(
             lambda collection: writes.save_note(collection, note_path[1], _parse_json(body))
         )
-    return OnMainThread(lambda _: ApiResponse(HTTPStatus.NOT_FOUND, {"message": "Not found"}))
+    return OnMainThread(lambda _: ApiResponse(HTTPStatus.NOT_FOUND, {"details": "Not found"}))
 
 
 def _answer_draft(collection: Collection, user_files: Path) -> ApiResponse:
@@ -108,7 +108,7 @@ def _answer_dictionary_query(index: Path, query: object) -> ApiResponse:
 def _answer_forvo_file(downloads: Path, query: str) -> ApiResponse:
     filename = parse_qs(query).get("filename", [None])[0]
     if filename is None:
-        raise ApiError(HTTPStatus.BAD_REQUEST, "filename is required")
+        raise AppBug(HTTPStatus.BAD_REQUEST, "filename is required")
     content = forvo.read_download(downloads, filename)
     return ApiResponse(HTTPStatus.OK, content, headers={"content-type": "audio/mpeg"})
 
@@ -126,7 +126,7 @@ def _parse_draft(body: bytes) -> object:
     try:
         return json.loads(body)
     except ValueError:
-        raise ApiError(HTTPStatus.BAD_REQUEST, "The body must be JSON") from None
+        raise AppBug(HTTPStatus.BAD_REQUEST, "The body must be JSON") from None
 
 
 # The reply is AnkiConnect's envelope, as `anki_reads.py` explains, so a refusal is its `error`
@@ -136,9 +136,9 @@ def _answer_anki_read(collection: Collection, request: object) -> ApiResponse:
         case {"action": str(action), **rest} if rest.keys() <= {"params"}:
             pass
         case _:
-            raise ApiError(HTTPStatus.BAD_REQUEST, "The body must be { action, params }")
+            raise AppBug(HTTPStatus.BAD_REQUEST, "The body must be { action, params }")
     if action not in anki_reads.READ_ACTIONS:
-        raise ApiError(HTTPStatus.FORBIDDEN, f"{action} is not a read this app may ask Anki for")
+        raise AppBug(HTTPStatus.FORBIDDEN, f"{action} is not a read this app may ask Anki for")
 
     try:
         result = anki_reads.read(collection, action, rest.get("params"))

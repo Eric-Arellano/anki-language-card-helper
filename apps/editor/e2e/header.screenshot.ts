@@ -73,7 +73,7 @@ for (const { situation, scenario, status } of [
   {
     situation: 'Anthropic refusing the API key',
     scenario: 'claude-key-refused',
-    status: 'refused the key this app uses. Adding',
+    status: 'refused your Claude key. Adding',
   },
 ]) {
   test.describe(`with ${situation}`, () => {

@@ -21,7 +21,7 @@ export type ClaudeOff =
 
 // The error type of an answer the add-on's pass-through gives itself, rather than Anthropic. Its
 // message is already in words the editor can show.
-export const PASS_THROUGH_ERROR_TYPE = 'pass_through_error';
+export const LEARNER_FACING_ERROR_TYPE = 'learner_facing_error';
 
 // Everything but the prompt, such as the model and the effort.
 export type RequestSettings = Omit<
@@ -29,7 +29,7 @@ export type RequestSettings = Omit<
   'system' | 'messages'
 >;
 
-/** What went wrong asking Claude, in words the editor can show as they are. */
+/** What went wrong asking Claude, in words the editor can show as they are. Any other error is a bug. */
 export class AiError extends Error {
   override name = 'AiError';
 }
@@ -38,7 +38,7 @@ export class AiError extends Error {
 const CLAUDE_OFF_MESSAGES: Record<ClaudeOff['kind'], string> = {
   spendLimit: 'Claude reached the Anthropic account’s spend limit.',
   noCredit: 'The Anthropic account is out of credit.',
-  keyRefused: 'Anthropic refused the key this app uses for Claude.',
+  keyRefused: 'Anthropic refused your Claude key.',
 };
 
 /** Claude can't be asked any more, for the reason in `access`. */
@@ -101,14 +101,15 @@ export async function askForStructured<T>(
 
   // Checked before parsing, because a refused or truncated answer is not valid JSON.
   if (message.stop_reason === 'refusal') throw new AiError('Claude declined to answer.');
-  if (message.stop_reason === 'max_tokens') throw new AiError('Claude’s answer was cut off.');
+  if (message.stop_reason === 'max_tokens')
+    throw new AiError('Claude’s answer was cut off. Try again.');
 
   const text = message.content.find((block) => block.type === 'text')?.text;
-  if (text === undefined) throw new AiError('Claude sent no answer.');
+  if (text === undefined) throw new AiError('Claude sent no answer. Try again.');
   try {
     return format.parse(text);
   } catch {
-    throw new AiError('Claude sent an answer in the wrong shape.');
+    throw new AiError('The card helper couldn’t read Claude’s answer. Try again.');
   }
 }
 
@@ -119,7 +120,9 @@ async function withSdkErrorsAsAiErrors<T>(call: () => Promise<T>): Promise<T> {
     if (!(cause instanceof Anthropic.AnthropicError)) throw cause;
     const off = whyClaudeIsOff(cause);
     if (off !== undefined) throw new ClaudeOffError(off, { cause });
-    throw new AiError(sdkErrorMessage(cause), { cause });
+    const message = sdkErrorMessage(cause);
+    if (message === undefined) throw cause;
+    throw new AiError(message, { cause });
   }
 }
 
@@ -145,29 +148,27 @@ function whyClaudeIsOff(error: AnthropicError): ClaudeOff | undefined {
 }
 
 // Widened, since the SDK types only the types Anthropic answers with.
-function isFromPassThrough({ type }: { type: string | null }): boolean {
-  return type === PASS_THROUGH_ERROR_TYPE;
+function isLearnerFacing({ type }: { type: string | null }): boolean {
+  return type === LEARNER_FACING_ERROR_TYPE;
 }
 
+// `undefined` for an error only a bug of ours explains, such as a request Anthropic calls invalid.
 // Most specific first: the timeout and status classes all extend `APIError`.
-function sdkErrorMessage(error: AnthropicError): string {
-  if (error instanceof Anthropic.APIError && isFromPassThrough(error)) {
+function sdkErrorMessage(error: AnthropicError): string | undefined {
+  if (error instanceof Anthropic.APIError && isLearnerFacing(error)) {
     return error.apiMessage ?? error.message;
   }
   if (error instanceof Anthropic.APIConnectionTimeoutError)
-    return 'Claude took too long to answer.';
+    return 'Claude took too long to answer. Try again.';
   // The page reaches only the add-on, which answers for itself when it can't reach Anthropic.
   if (error instanceof Anthropic.APIConnectionError) {
     return 'Can’t reach the card helper. Wait a minute, then try again.';
   }
   if (error instanceof Anthropic.RateLimitError) {
-    return 'Claude is rate limited. Try again in a minute.';
+    return 'Claude got too many requests. Wait a minute, then try again.';
   }
   if (error instanceof Anthropic.InternalServerError) {
-    return 'Claude is overloaded or down. Try again shortly.';
+    return 'Claude is too busy to answer. Wait a few minutes, then try again.';
   }
-  if (error instanceof Anthropic.APIError) {
-    return `Anthropic answered ${error.status}: ${error.apiMessage ?? error.message}`;
-  }
-  return error.message;
+  return undefined;
 }

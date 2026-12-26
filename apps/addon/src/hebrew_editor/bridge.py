@@ -11,7 +11,7 @@ from anki.collection import Collection, OpChanges
 
 from . import api
 from .addon_files import AddonFiles
-from .api_response import ApiResponse, answer_or_refusal
+from .api_response import ApiResponse, answer_or_error
 
 logger = logging.getLogger(__name__)
 
@@ -56,9 +56,9 @@ def answer_message(
 
     match api.route(files, request):
         case api.OnMainThread(answer_from):
-            reply(answer_or_refusal(lambda: answer_from(collection)))
+            reply(answer_or_error(lambda: answer_from(collection)))
         case api.InBackground(answer):
-            run_in_background(lambda: answer_or_refusal(answer), lambda done: reply(done.result()))
+            run_in_background(lambda: answer_or_error(answer), lambda done: reply(done.result()))
 
 
 def _reply_script(request_id: str, response: ApiResponse) -> str:

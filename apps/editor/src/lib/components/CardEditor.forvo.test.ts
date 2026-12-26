@@ -230,7 +230,7 @@ describe('CardEditor', () => {
     describe('when the learner attaches a recording while the found one is read', () => {
       test.each([
         ['is read', new Response('mp3 bytes')],
-        ['fails', Response.json({ message: 'Oops' }, { status: 500 })],
+        ['fails', Response.json({ details: 'Oops' }, { status: 500 })],
       ])("keeps the learner's once the found one %s", async (_, response) => {
         const forvoFile = Promise.withResolvers<Response>();
         const requests = await renderConnectedEditor({
@@ -248,7 +248,7 @@ describe('CardEditor', () => {
         forvoFile.resolve(response);
         await new Promise((resolve) => setTimeout(resolve, 50));
         expect(await attachedName()).toBe('mine.mp3');
-        expect(audioWidget().queryByText(/Couldn't look in Downloads/)).toBeNull();
+        expect(audioWidget().queryByRole('alert')).toBeNull();
       });
     });
 
@@ -258,9 +258,21 @@ describe('CardEditor', () => {
           forvoFilenames: () => ({ unreadable: 'No access.' }),
         });
         await fillDag();
-        expect(
-          await audioWidget().findByText("Couldn't look in Downloads: No access."),
-        ).toBeTruthy();
+        expect(await audioWidget().findByText('No access.')).toBeTruthy();
+      });
+    });
+
+    describe('when the found recording is gone by the time it is read', () => {
+      test('says so', async () => {
+        const message = 'Download the recording again.';
+        await renderConnectedEditor({
+          forvoFilenames: () => [DAG],
+          forvoFile: () => Response.json({ message }, { status: 404 }),
+        });
+        await fillDag();
+        expect((await audioWidget().findByRole('alert')).textContent?.trim()).toBe(
+          `The card helper couldn't get a recording from your Downloads folder. ${message}`,
+        );
       });
     });
   });

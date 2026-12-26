@@ -6,13 +6,14 @@ import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { onDestroy, untrack } from 'svelte';
 import { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
 import { addNote, type LoadedNote, saveNote } from '#lib/api/anki.ts';
-import { errorDetails, errorMessage, RouteError } from '#lib/api/http.ts';
+import { AddonError } from '#lib/api/http.ts';
 import { focusOnMount } from '#lib/focus-on-mount.ts';
 import { storeAttachments } from '#lib/media/store-attachments.ts';
+import { describeError, type Problem } from '#lib/problem.ts';
 import { blockerMessage, type SaveBlocker, STILL_NEEDED } from '#lib/save-messages.ts';
 import { shortcutKeys } from '#lib/shortcut.ts';
 import ClaudeCost from '../ui/ClaudeCost.svelte';
-import CopyDetails from '../ui/CopyDetails.svelte';
+import ErrorMessage from '../ui/ErrorMessage.svelte';
 import InputLink from '../ui/InputLink.svelte';
 import ClaudeCheck from './ClaudeCheck.svelte';
 import SaveReview from './SaveReview.svelte';
@@ -61,13 +62,10 @@ type Saving =
   | { kind: 'saved' }
   | { kind: 'duplicate'; message: string }
   | { kind: 'stale'; message: string }
-  | { kind: 'failed'; message: string; details: string | undefined };
+  // `lead` says what couldn't be done.
+  | { kind: 'failed'; lead: string; problem: Problem };
 
 let saving: Saving = $state.raw({ kind: 'idle' });
-
-function failed(error: unknown): Saving {
-  return { kind: 'failed', message: errorMessage(error), details: errorDetails(error) };
-}
 
 const id = $props.id();
 const checkCostId = `${id}-check-cost`;
@@ -163,7 +161,7 @@ function confirm() {
 }
 
 function isConflict(error: unknown): boolean {
-  return error instanceof RouteError && error.status === 409;
+  return error instanceof AddonError && error.status === 409;
 }
 
 // Attachments are stored here rather than on attach, so an abandoned draft leaves nothing in Anki.
@@ -175,9 +173,10 @@ async function add(options: { allowDuplicate: boolean }) {
     onsaved?.(await addNote(fieldsWith(await storeAttachments(attachments)), options));
     saving = { kind: 'added' };
   } catch (error) {
+    const problem = describeError(error);
     saving = isConflict(error)
-      ? { kind: 'duplicate', message: errorMessage(error) }
-      : failed(error);
+      ? { kind: 'duplicate', message: problem.message }
+      : { kind: 'failed', lead: "Anki couldn't add this word.", problem };
   }
 }
 
@@ -190,7 +189,10 @@ async function save() {
     onsaved?.(await saveNote(note, changedFields(note.fields, fieldsWith(storedAs))));
     saving = { kind: 'saved' };
   } catch (error) {
-    saving = isConflict(error) ? { kind: 'stale', message: errorMessage(error) } : failed(error);
+    const problem = describeError(error);
+    saving = isConflict(error)
+      ? { kind: 'stale', message: problem.message }
+      : { kind: 'failed', lead: "Anki couldn't save your changes.", problem };
   }
 }
 
@@ -198,7 +200,11 @@ async function loadAgain() {
   try {
     await onloadagain?.();
   } catch (error) {
-    saving = failed(error);
+    saving = {
+      kind: 'failed',
+      lead: "The card helper couldn't load this word again.",
+      problem: describeError(error),
+    };
   }
 }
 
@@ -368,10 +374,7 @@ function focusUnlessOutdated(element: HTMLElement) {
       </p>
       <button type="button" onclick={loadAgain}>Load again</button>
     {:else if saving.kind === 'failed'}
-      <p role="alert" class="text-red-400">{saving.message}</p>
-      {#if saving.details !== undefined}
-        <CopyDetails details={saving.details} />
-      {/if}
+      <ErrorMessage lead={saving.lead} problem={saving.problem} />
     {:else if blocker?.kind === 'needed'}
       <p class="text-taupe-400">
         {STILL_NEEDED}

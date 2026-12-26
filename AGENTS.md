@@ -211,8 +211,9 @@ follows these rules, and so does every page of the site.
   the card helper, the name on its tab, since Anki has editors of its own. "Editor" is the code's
   name only.
 - **Say what happened, then what to do.** A message that leaves the learner stuck names the next
-  step. An error the learner can do nothing about is the app's bug. It says so, and offers Copy
-  details for them to paste to whoever pointed them at the app.
+  step. An error the learner can do nothing about is the app's bug. It says to try again and then
+  restart Anki, and offers Copy details and a link to the site's help page, which says how to report
+  the bug.
 - **Say each state once, where it applies**: app-wide state in the header, a field's state at the
   field.
 - **Stay quiet when things are fine.** A normal state takes little room or none. A message earns

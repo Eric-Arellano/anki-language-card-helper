@@ -105,7 +105,7 @@ describe('CardEditor', () => {
         await renderConnectedEditor();
         await dropFiles([new File(['ogg'], 'a.ogg', { type: 'audio/ogg' })]);
         expect(audioWidget().getByRole('alert').textContent).toBe(
-          "Couldn't attach a.ogg: only MP3 audio is stored.",
+          "The card helper only takes MP3 recordings, and a.ogg isn't an MP3.",
         );
         expect(player()).toBeNull();
       });

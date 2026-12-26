@@ -3,7 +3,7 @@
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
-import { RouteError } from '#lib/api/http.ts';
+import { AddonError } from '#lib/api/http.ts';
 import { CLAUDE_CALL_COST } from '#lib/claude-cost.ts';
 import {
   type ConnectedReplies,
@@ -171,8 +171,8 @@ describe('CardEditor', () => {
         expect(suggestButton().disabled).toBe(false);
       });
 
-      test('offers the details for whoever set up the app, when there are some', async () => {
-        const details = "There's no dictionary index yet. Run pnpm build-index.";
+      test('offers the details of a bug', async () => {
+        const details = 'The add-on has no dictionary index.';
         const writeText = vi.fn(async () => {});
         vi.stubGlobal(
           'navigator',
@@ -180,22 +180,19 @@ describe('CardEditor', () => {
         );
         await renderWithSuggestions({
           suggest: () => {
-            throw new RouteError(
-              { message: "This app can't look words up in Wiktionary yet.", details },
-              503,
-            );
+            throw new AddonError({ details }, 503);
           },
         });
         await fillSefer();
         await clickSuggest();
 
         await fireEvent.click(screen.getByRole('button', { name: 'Copy details' }));
-        expect(writeText).toHaveBeenCalledWith(details);
+        expect(writeText).toHaveBeenCalledWith(`AddonError: ${details}`);
         expect(await screen.findByRole('button', { name: 'Copied' })).toBeTruthy();
       });
 
       test('shows the details to copy by hand when the clipboard refuses', async () => {
-        const details = "There's no dictionary index yet. Run pnpm build-index.";
+        const details = 'The add-on has no dictionary index.';
         const writeText = vi.fn(async () => {
           throw new Error('Refused');
         });
@@ -205,17 +202,14 @@ describe('CardEditor', () => {
         );
         await renderWithSuggestions({
           suggest: () => {
-            throw new RouteError(
-              { message: "This app can't look words up in Wiktionary yet.", details },
-              503,
-            );
+            throw new AddonError({ details }, 503);
           },
         });
         await fillSefer();
         await clickSuggest();
 
         await fireEvent.click(screen.getByRole('button', { name: 'Copy details' }));
-        expect(await screen.findByText(details)).toBeTruthy();
+        expect(await screen.findByText(`AddonError: ${details}`)).toBeTruthy();
       });
     });
 
