@@ -1,6 +1,6 @@
 """Adding a note, saving one and storing its media, with the checks that keep the collection safe.
 The page can't skip them, and nothing here can delete a note. The cases in
-`tests/contract/page-writes.json` hold them to what the Node server answers.
+`tests/contract/page-writes.json` are their spec.
 """
 
 import base64
@@ -144,7 +144,7 @@ def _ask_anki[T](action_name: str, write: Callable[[], T]) -> T:
         return write()
     except ankiconnect.DuplicateRefusal:
         raise
-    # In the Node server's words, which are AnkiConnect's for any failure.
+    # In the words AnkiConnect would use for any failure.
     except Exception as error:
         raise ApiError(
             HTTPStatus.BAD_GATEWAY, f"AnkiConnect refused {action_name}: {error}"

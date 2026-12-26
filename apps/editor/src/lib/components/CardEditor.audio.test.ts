@@ -18,7 +18,7 @@ import {
   skipImage,
   wholeText,
 } from './testing/editor-page.ts';
-import { mediaRequests } from './testing/stub-server.ts';
+import { mediaRequests } from './testing/stub-addon.ts';
 
 const FILENAME = 'pronunciation_he_דג.mp3';
 const mp3 = new File(['mp3 bytes'], FILENAME, { type: 'audio/mpeg' });

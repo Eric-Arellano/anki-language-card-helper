@@ -1,10 +1,8 @@
-import { appendFileSync } from 'node:fs';
-import { DatabaseSync } from 'node:sqlite';
 import { toDefectiveKey } from '@anki-hebrew/hebrew/normalize.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import type { EntryQuery } from './entries.ts';
-import { DictionaryUnavailableError, localIndex } from './local-index.ts';
-import { buildFixtureIndex } from './testing/dictionary-index.ts';
+import type { EntryQuery } from '../entries.ts';
+import { buildFixtureIndex } from './dictionary-index.ts';
+import { localIndex } from './local-index.ts';
 
 let index: Awaited<ReturnType<typeof buildFixtureIndex>>;
 
@@ -39,7 +37,6 @@ describe('localIndex', () => {
       pointed: 'כַּלְבָּה',
     };
     expect(await localIndex(index)(kelevQuery())).toEqual({
-      staleIndex: false,
       rows: [kelevRow, kalbaRow],
     });
   });
@@ -67,42 +64,5 @@ describe('localIndex', () => {
 
   test('answers with no rows for a key nothing is filed under', async () => {
     expect((await localIndex(index)({ lookupKeys: ['זזזז'] })).rows).toEqual([]);
-  });
-
-  describe('without an index', () => {
-    test('says how to build one', async () => {
-      await expect(
-        localIndex({ ...index, index: `${index.index}.missing` })(kelevQuery()),
-      ).rejects.toThrow(
-        new DictionaryUnavailableError("There's no dictionary index yet. Run pnpm build-index."),
-      );
-    });
-  });
-
-  describe('with an index built by older code', () => {
-    test('says to rebuild it', async () => {
-      const older = await buildFixtureIndex();
-      const db = new DatabaseSync(older.index);
-      db.prepare("UPDATE meta SET value = '0' WHERE name = 'schema_version'").run();
-      db.close();
-      await expect(localIndex(older)(kelevQuery())).rejects.toThrow(DictionaryUnavailableError);
-      older.remove();
-    });
-  });
-
-  describe('once the dictionary file changes', () => {
-    test('marks the index stale', async () => {
-      const changed = await buildFixtureIndex();
-      appendFileSync(changed.source, '\n');
-      expect((await localIndex(changed)(kelevQuery())).staleIndex).toBe(true);
-      changed.remove();
-    });
-  });
-
-  describe('once the dictionary file is deleted', () => {
-    test('does not mark the index stale', async () => {
-      const deleted = { ...index, source: `${index.source}.missing` };
-      expect((await localIndex(deleted)(kelevQuery())).staleIndex).toBe(false);
-    });
   });
 });

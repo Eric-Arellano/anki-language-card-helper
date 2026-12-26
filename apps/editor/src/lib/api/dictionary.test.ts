@@ -1,6 +1,6 @@
 import { buildFixtureIndex } from '@anki-hebrew/dictionary/testing/dictionary-index.ts';
+import { localIndex } from '@anki-hebrew/dictionary/testing/local-index.ts';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
-import { queryEntries } from '#lib/server/dictionary-entries.ts';
 import { fetchReadings } from './dictionary.ts';
 
 let index: Awaited<ReturnType<typeof buildFixtureIndex>>;
@@ -13,8 +13,8 @@ afterAll(() => index.remove());
 
 describe('fetchReadings', () => {
   test('answers with each way the index reads the spelling', async () => {
-    vi.stubGlobal('fetch', (path: string, init: RequestInit) =>
-      queryEntries(index, new Request(`http://127.0.0.1${path}`, init)),
+    vi.stubGlobal('fetch', async (_path: string, init: RequestInit) =>
+      Response.json(await localIndex(index)(JSON.parse(String(init.body)))),
     );
     expect(await fetchReadings('ספר')).toEqual(['סֵפֶר', 'סַפָּר', 'סָפַר', 'סְפָר']);
   });

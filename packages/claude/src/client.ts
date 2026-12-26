@@ -19,7 +19,7 @@ export type ClaudeOff =
   // The key was mistyped, revoked or disabled.
   | { kind: 'keyRefused' };
 
-// The error type of an answer the editor's pass-through gives itself, rather than Anthropic. Its
+// The error type of an answer the add-on's pass-through gives itself, rather than Anthropic. Its
 // message is already in words the editor can show.
 export const PASS_THROUGH_ERROR_TYPE = 'pass_through_error';
 
@@ -64,10 +64,6 @@ export type StructuredRequest<T> = {
   user: string;
   schema: z.ZodType<T>;
 };
-
-export function claudeAccess(apiKey: string | undefined): ClaudeAccess {
-  return apiKey === undefined ? { kind: 'noKey' } : { kind: 'ready' };
-}
 
 /**
  * Claude, asked through the pass-through at `baseURL`, until `signal` aborts. Requests go by `fetch`,
@@ -160,7 +156,7 @@ function sdkErrorMessage(error: AnthropicError): string {
   }
   if (error instanceof Anthropic.APIConnectionTimeoutError)
     return 'Claude took too long to answer.';
-  // The page reaches only our own server, which answers for itself when it can't reach Anthropic.
+  // The page reaches only the add-on, which answers for itself when it can't reach Anthropic.
   if (error instanceof Anthropic.APIConnectionError) {
     return 'Can’t reach the card helper. Wait a minute, then try again.';
   }

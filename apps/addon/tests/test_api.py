@@ -17,9 +17,7 @@ PAGE_FILES_CONTRACT = json.loads((CONTRACTS / "page-files.json").read_text(encod
 
 
 @pytest.mark.parametrize("case", PAGE_READS_CONTRACT["cases"], ids=lambda case: case["name"])
-def test_reads_keep_the_contract_they_share_with_the_node_server(
-    ask: Callable[[str, str, bytes], ApiResponse], case: dict
-) -> None:
+def test_reads_keep_the_contract(ask: Callable[[str, str, bytes], ApiResponse], case: dict) -> None:
     request = case["request"]
     body = json.dumps(request["body"]).encode() if "body" in request else b""
 
@@ -29,7 +27,7 @@ def test_reads_keep_the_contract_they_share_with_the_node_server(
 
 
 @pytest.mark.parametrize("case", PAGE_FILES_CONTRACT["cases"], ids=lambda case: case["name"])
-def test_requests_for_files_keep_the_contract_they_share_with_the_node_server(
+def test_requests_for_files_keep_the_contract(
     ask: Callable[[str, str, bytes], ApiResponse],
     files: api.AddonFiles,
     dictionary_index: Path,

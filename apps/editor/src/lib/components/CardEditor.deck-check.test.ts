@@ -9,7 +9,7 @@ import {
   renderConnectedEditor,
   typeInto,
 } from './testing/editor-page.ts';
-import { ankiSearches } from './testing/stub-server.ts';
+import { ankiSearches } from './testing/stub-addon.ts';
 
 describe('CardEditor', () => {
   describe('when the word is in the deck', () => {

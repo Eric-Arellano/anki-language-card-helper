@@ -1,6 +1,6 @@
-import { localIndex } from '@anki-hebrew/dictionary/local-index.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
 import { buildFixtureIndex } from '@anki-hebrew/dictionary/testing/dictionary-index.ts';
+import { localIndex } from '@anki-hebrew/dictionary/testing/local-index.ts';
 import type { DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { homographsOf } from './homographs.ts';

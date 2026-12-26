@@ -2,7 +2,7 @@
 
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { render } from '@testing-library/svelte';
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { CLAUDE_PAGE_URL } from '#lib/site.ts';
 import ClaudeStatus from './ClaudeStatus.svelte';
 
@@ -25,8 +25,7 @@ describe('ClaudeStatus', () => {
     expect(container.querySelector('a')?.href).toBe(CLAUDE_PAGE_URL);
   });
 
-  test('says where a refused key is replaced inside Anki', () => {
-    vi.stubGlobal('qt', {});
+  test('says where a refused key is replaced', () => {
     expect(statusOf({ kind: 'keyRefused' })).toBe(
       "Claude is off because Anthropic refused the key this app uses. Adding and saving still work. To use another key, choose “Set up Claude for Hebrew card helper” in Anki's Tools menu.",
     );

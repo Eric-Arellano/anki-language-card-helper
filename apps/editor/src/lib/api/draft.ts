@@ -1,5 +1,5 @@
 // The word in progress, which the add-on keeps through a full sync, quitting Anki or a crash. Only the
-// add-on answers `/api/draft`: a browser tab keeps its word until it closes.
+// page inside Anki asks for it: under `pnpm sandbox`, a word lasts as long as its browser tab.
 
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import type { EntryPick } from '@anki-hebrew/card/entry-pick.ts';

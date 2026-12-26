@@ -40,7 +40,7 @@ def media_in(collection: Collection) -> dict[str, bytes]:
 
 
 @pytest.mark.parametrize("case", PAGE_WRITES_CONTRACT["cases"], ids=lambda case: case["name"])
-def test_writes_keep_the_contract_they_share_with_the_node_server(
+def test_writes_keep_the_contract(
     collection: Collection, ask: Callable[[str, str, bytes], ApiResponse], case: dict
 ) -> None:
     request, expected = case["request"], case["expectedAnswer"]

@@ -21,8 +21,7 @@ import { lookUpHomographs } from './homographs.ts';
 import { suggestMeanings } from './meanings.ts';
 import { suggest } from './suggest.ts';
 
-// Our pass-through, which holds the key: the add-on's `claude_pass_through.py` inside Anki, and
-// `server/claude-pass-through.ts` in a browser.
+// The add-on's pass-through, `claude_pass_through.py`, which holds the key.
 function claudeThroughPassThrough(signal?: AbortSignal): ClaudeMessages {
   return passThroughMessages(`${location.origin}/api/claude`, {
     signal,

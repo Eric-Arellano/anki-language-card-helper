@@ -1,6 +1,5 @@
 <script lang="ts">
 import type { ClaudeAccess, ClaudeOff } from '@anki-hebrew/claude/client.ts';
-import { isInsideAnki } from '#lib/api/bridge.ts';
 import { CLAUDE_CALL_COST } from '#lib/claude-cost.ts';
 import { CLAUDE_PAGE_URL } from '#lib/site.ts';
 
@@ -43,11 +42,7 @@ function canBeFixedInConsole(off: ClaudeOff): boolean {
     <p>
       {#if access.kind === 'keyRefused'}
         Claude is off because Anthropic refused the key this app uses. Adding and saving still work.
-        {#if isInsideAnki()}
-          To use another key, choose “Set up Claude for Hebrew card helper” in Anki's Tools menu.
-        {:else}
-          Ask whoever set up the app for you for a new key.
-        {/if}
+        To use another key, choose “Set up Claude for Hebrew card helper” in Anki's Tools menu.
       {:else if access.kind === 'noCredit'}
         Claude is off because the Anthropic account is out of credit. Adding and saving still work.
         <a href="https://platform.claude.com/settings/billing" target="_blank" rel="noreferrer"

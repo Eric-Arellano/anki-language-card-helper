@@ -1,6 +1,6 @@
-"""The add-on's answers to the page's requests under `/api/`, as `apps/editor/src/lib/server/api.ts`
-lists them, and to the ones for the draft, which only the add-on keeps. It knows nothing of how a
-request arrives. The cases in `tests/contract/` hold it to what the Node server answers.
+"""The contract between the page and the add-on: every request the page makes under `/api/`, and how
+each is answered. It knows nothing of how a request arrives. The cases in `tests/contract/` are its
+spec.
 """
 
 import json

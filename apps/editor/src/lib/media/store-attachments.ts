@@ -13,8 +13,7 @@ export async function storeAttachments(
 ): Promise<ReadonlyMap<string, string>> {
   const stored: [requested: string, used: string][] = [];
   try {
-    // One at a time, because each body can be megabytes and AnkiConnect handles one request at a
-    // time.
+    // One at a time, because each body can be megabytes and Anki stores them on its main thread.
     for (const { filename, blob } of attachments) {
       const ready = filename.endsWith('.mp3') ? await levelVolume(blob) : blob;
       stored.push([filename, await storeMedia(filename, ready)]);

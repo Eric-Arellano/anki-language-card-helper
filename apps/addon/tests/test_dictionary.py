@@ -24,9 +24,9 @@ def test_query_entries_answers_as_the_typescript_does(
         {"lookupKeys": []},
     ]
     script = """
-      import { localIndex } from './src/local-index.ts';
+      import { localIndex } from './src/testing/local-index.ts';
       const [index, queries] = process.argv.slice(1);
-      const ask = localIndex({ source: `${index}.missing`, index });
+      const ask = localIndex({ index });
       console.log(JSON.stringify(await Promise.all(JSON.parse(queries).map(ask))));
     """
     asked = run_in_dictionary_package(script, dictionary_index, json.dumps(queries))

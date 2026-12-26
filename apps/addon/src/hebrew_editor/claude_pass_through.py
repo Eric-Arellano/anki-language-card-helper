@@ -1,10 +1,10 @@
 """Forwards the page's requests to Anthropic with the key added, so the key never reaches the page.
 The rules here bound what the page, or a bug in it, can send and spend: only the request this app
-makes. They are `tests/contract/claude-pass-through.json`, which the Node server's pass-through
-keeps too.
+makes. They are `tests/contract/claude-pass-through.json`, whose request `ask.test.ts` in the editor
+holds the page to.
 
 It logs nothing, since a request holds a learner's words. Once the page has given up on an answer,
-Claude still finishes it, unlike the Node server's.
+Claude still finishes it.
 """
 
 from collections.abc import Mapping

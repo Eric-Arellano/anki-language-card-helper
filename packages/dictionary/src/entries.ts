@@ -1,6 +1,6 @@
 // The one question a lookup asks the index, and what it makes of the answer. The index answers
-// with its rows as SQLite holds them, so whatever holds the index answers the same way: the Node
-// server through `local-index.ts`, and the add-on with Python's `sqlite3`.
+// with its rows as SQLite holds them, so the add-on answers in Python, with `dictionary.py`, and
+// knows nothing of what they mean.
 
 import type { EntryFacts } from './source.ts';
 
@@ -25,11 +25,7 @@ export type IndexRow = {
   facts: string;
 };
 
-export type IndexReply = {
-  rows: IndexRow[];
-  // The dictionary file changed after the index was built from it.
-  staleIndex: boolean;
-};
+export type IndexReply = { rows: IndexRow[] };
 
 export type QueryEntries = (query: EntryQuery) => Promise<IndexReply>;
 

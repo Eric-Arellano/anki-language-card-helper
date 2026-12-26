@@ -20,7 +20,7 @@ import {
   typeExample,
   typeInto,
 } from './testing/editor-page.ts';
-import { ankiWithoutDeck, stubServer } from './testing/stub-server.ts';
+import { ankiWithoutDeck, stubAddon } from './testing/stub-addon.ts';
 
 function imageSearches() {
   return imagesWidget()
@@ -215,7 +215,7 @@ describe('CardEditor', () => {
   describe("when Anki's setup has a problem", () => {
     test('says it until Check again finds it fixed', async () => {
       const ankiForSetup = { ...ankiWithoutDeck };
-      stubServer({ ankiForSetup });
+      stubAddon({ ankiForSetup });
       renderEditor();
       expect((await screen.findByRole('alert')).textContent).toMatch(/^Anki has no deck named/);
 
@@ -225,7 +225,7 @@ describe('CardEditor', () => {
     });
 
     test('says so when the check itself fails', async () => {
-      stubServer({
+      stubAddon({
         ankiForSetup: {
           deckNames: () => {
             throw new Error('Anki failed');

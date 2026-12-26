@@ -1,11 +1,11 @@
-// Asks through the SDK and our own pass-through, with only Anthropic faked, so a change to what the
-// app sends that the pass-through would refuse fails here.
+// Asks through the SDK, with only the add-on faked. Each question is held to the request in
+// `tests/contract/`, since the add-on's pass-through refuses any that asks for more.
 import { fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
 import { realNote } from '@anki-hebrew/anki/testing/real-notes.ts';
-import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
+import type { MeaningsRequest, SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
 import { AiError, ClaudeOffError } from '@anki-hebrew/claude/client.ts';
-import { localIndex } from '@anki-hebrew/dictionary/local-index.ts';
 import { buildFixtureIndex } from '@anki-hebrew/dictionary/testing/dictionary-index.ts';
+import { localIndex } from '@anki-hebrew/dictionary/testing/local-index.ts';
 import contract from '@anki-hebrew/tests/contract/claude-pass-through.json' with { type: 'json' };
 import checkKelevPlanted from '@anki-hebrew/tests/fixtures/claude/check-kelev-planted.json' with {
   type: 'json',
@@ -21,7 +21,6 @@ import suggestSefer from '@anki-hebrew/tests/fixtures/claude/suggest-sefer.json'
 };
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { RouteError } from '#lib/api/http.ts';
-import { forwardToAnthropic } from '#lib/server/claude-pass-through.ts';
 import { afterFailure, askForMeanings, askForNoteCheck, askForSuggestions } from './ask.ts';
 
 const PAGE_ORIGIN = 'http://127.0.0.1:5173';
@@ -48,40 +47,67 @@ const kelevWithPlantedNotes = {
   fields: { ...fromAnkiFields(realNote('כלב')), notes: 'כלב is feminine in spoken Hebrew.' },
 } as const;
 
-/** Our server, with `reply` as what Anthropic answers, and the prompts and headers it is sent. */
-function stubServerAndAnthropic(reply: unknown, status = 200) {
+const lishmor: MeaningsRequest = {
+  partOfSpeech: 'verb',
+  word: 'לשמור',
+  pointed: 'לִשְׁמֹר',
+  meanings: [{ english: 'to keep, guard' }],
+  dictionaryDefinitions: [],
+  dictionaryPrepositions: [],
+};
+
+/** The add-on, with `reply` as what Claude answers, and the requests and prompts Claude is sent. */
+function stubAddon(reply: unknown, status = 200) {
   const promptsSent: string[] = [];
-  const headersSent: Record<string, string>[] = [];
+  const requestsSent: { headers: Headers; body: Record<string, unknown> }[] = [];
   vi.stubGlobal('location', { origin: PAGE_ORIGIN });
   vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
     if (url === '/api/dictionary/entries') {
       return Response.json(await localIndex(index)(JSON.parse(String(init.body))));
     }
     if (url === `${PAGE_ORIGIN}/api/claude/v1/messages`) {
-      return forwardToAnthropic(new Request(url, init), {
-        apiKey: contract.apiKey,
-        baseURL: undefined,
-      });
-    }
-    if (url === 'https://api.anthropic.com/v1/messages') {
-      promptsSent.push(JSON.parse(String(init.body)).messages[0].content);
-      headersSent.push(Object.fromEntries(new Headers(init.headers)));
+      // As a real `fetch` would, so an abandoned request is never sent.
+      init.signal?.throwIfAborted();
+      const body = JSON.parse(String(init.body));
+      promptsSent.push(body.messages[0].content);
+      requestsSent.push({ headers: new Headers(init.headers), body });
       return Response.json(reply, { status });
     }
     throw new Error(`the page asked for ${url}`);
   });
-  return { promptsSent, headersSent };
+  return { promptsSent, requestsSent };
 }
 
-describe('askForSuggestions', () => {
-  test('sends Anthropic only the headers the pass-through’s contract expects', async () => {
-    const { headersSent } = stubServerAndAnthropic(suggestSefer);
-    await askForSuggestions(sefer);
-    expect(headersSent).toEqual([contract.expectedForwarded.headers]);
+describe('each question to Claude', () => {
+  test.each<[string, unknown, () => Promise<unknown>]>([
+    ['suggestions', suggestSefer, () => askForSuggestions(sefer)],
+    ['meanings', meaningsLishmor, () => askForMeanings(lishmor)],
+    ['a check', checkKelevPlanted, () => askForNoteCheck(kelevWithPlantedNotes)],
+  ])('asks for %s with the request the pass-through forwards', async (_, reply, ask) => {
+    const { requestsSent } = stubAddon(reply);
+    await ask();
+    expect(requestsSent).toHaveLength(1);
+    const [sent] = requestsSent;
+    const { headers, body } = contract.request;
+    for (const name of ['content-type', 'anthropic-version', 'anthropic-beta'] as const) {
+      expect(sent?.headers.get(name)).toBe(headers[name]);
+    }
+    // Only the text and the schema differ from one question to the next.
+    expect(sent?.body).toEqual({
+      ...body,
+      output_config: {
+        ...body.output_config,
+        format: { ...body.output_config.format, schema: expect.any(Object) },
+      },
+      system: expect.any(String),
+      messages: [{ role: 'user', content: expect.any(String) }],
+    });
   });
+});
 
+describe('askForSuggestions', () => {
   test('answers with Claude’s suggestions, asking with the homographs', async () => {
-    const { promptsSent } = stubServerAndAnthropic(suggestSefer);
+    const { promptsSent } = stubAddon(suggestSefer);
     expect(await askForSuggestions(sefer)).toEqual({
       examples: [
         { hebrew: 'אני קורא ספר מעניין', english: "I'm reading an interesting book" },
@@ -116,7 +142,7 @@ describe('askForSuggestions', () => {
 
   describe('when the account reached its spend limit', () => {
     test('fails as a spend limit', async () => {
-      stubServerAndAnthropic(spendLimitReached, 400);
+      stubAddon(spendLimitReached, 400);
       await expect(askForSuggestions(sefer)).rejects.toEqual(
         new ClaudeOffError({ kind: 'spendLimit', limit: 'own' }),
       );
@@ -126,15 +152,8 @@ describe('askForSuggestions', () => {
 
 describe('askForMeanings', () => {
   test('answers with Claude’s meanings', async () => {
-    const { promptsSent } = stubServerAndAnthropic(meaningsLishmor);
-    const { meanings } = await askForMeanings({
-      partOfSpeech: 'verb',
-      word: 'לשמור',
-      pointed: 'לִשְׁמֹר',
-      meanings: [{ english: 'to keep, guard' }],
-      dictionaryDefinitions: [],
-      dictionaryPrepositions: [],
-    });
+    const { promptsSent } = stubAddon(meaningsLishmor);
+    const { meanings } = await askForMeanings(lishmor);
     expect(meanings.map(({ english, preposition }) => [english, preposition])).toEqual([
       ['to keep, guard', 'את'],
       ['to look after, protect, guard', 'על'],
@@ -146,7 +165,7 @@ describe('askForMeanings', () => {
 
 describe('askForNoteCheck', () => {
   test('answers with findings, sending none of the note’s media', async () => {
-    const { promptsSent } = stubServerAndAnthropic(checkKelevPlanted);
+    const { promptsSent } = stubAddon(checkKelevPlanted);
     const { findings } = await askForNoteCheck(kelevWithPlantedNotes);
     expect(findings.map(({ field }) => field)).toEqual(['notes']);
     expect(promptsSent).toEqual([expect.stringContaining('Variant 1 prompt: female dog\n')]);
@@ -155,7 +174,7 @@ describe('askForNoteCheck', () => {
 
   describe('when abandoned during the lookup', () => {
     test('never asks Claude', async () => {
-      const { promptsSent } = stubServerAndAnthropic(checkKelevPlanted);
+      const { promptsSent } = stubAddon(checkKelevPlanted);
       const controller = new AbortController();
       const check = askForNoteCheck(kelevWithPlantedNotes, controller.signal);
       controller.abort();

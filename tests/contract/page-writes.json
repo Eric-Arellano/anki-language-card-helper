@@ -1,5 +1,5 @@
 {
-  "description": "The page's writes, as a backend answers them for a collection holding the starter deck, whose note 1751686072898 is the one in `fixtures/anki/notes-info-kelev-chatul-dag.json`. `expectedWrite` is the one write that reaches Anki, as AnkiConnect takes it, and `ankiRefusal` is what Anki answers when it refuses that write. A case without `expectedWrite` changes nothing. An `expectedAnswer` with no `body` answers with the note's id, `mod` and fields, as Anki holds it after the write.",
+  "description": "The page's writes, as the add-on answers them for a collection holding the starter deck, whose note 1751686072898 is the one in `fixtures/anki/notes-info-kelev-chatul-dag.json`. `expectedWrite` is the one write that reaches Anki, as AnkiConnect takes it, and `ankiRefusal` is what Anki answers when it refuses that write. A case without `expectedWrite` changes nothing. An `expectedAnswer` with no `body` answers with the note's id, `mod` and fields, as Anki holds it after the write.",
   "cases": [
     {
       "name": "adds a note, and answers with it as Anki holds it",

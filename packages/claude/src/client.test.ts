@@ -18,7 +18,6 @@ import {
   askForStructured as askWith,
   type ClaudeMessages,
   ClaudeOffError,
-  claudeAccess,
   PASS_THROUGH_ERROR_TYPE,
   type RequestSettings,
   type StructuredRequest,
@@ -49,16 +48,6 @@ const settings: RequestSettings = {
 function askForStructured<T>(request: StructuredRequest<T>, messages: ClaudeMessages) {
   return askWith(request, messages, settings);
 }
-
-describe('claudeAccess', () => {
-  test('is ready with a key', () => {
-    expect(claudeAccess('sk-ant-key')).toEqual({ kind: 'ready' });
-  });
-
-  test('is off without a key', () => {
-    expect(claudeAccess(undefined)).toEqual({ kind: 'noKey' });
-  });
-});
 
 describe('askForStructured', () => {
   describe('when Claude answers', () => {

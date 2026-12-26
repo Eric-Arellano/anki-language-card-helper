@@ -1,5 +1,5 @@
-"""The Wiktionary index, answering the page's query as `packages/dictionary/src/local-index.ts`
-does. What to ask it, and what to make of its rows, is the page's business."""
+"""The Wiktionary index, answering the page's query. What to ask it, and what to make of its rows,
+is the page's business, in `packages/dictionary/`."""
 
 import json
 import sqlite3
@@ -18,7 +18,6 @@ SCHEMA_VERSION = "10"
 
 class IndexReply(TypedDict):
     rows: list[dict[str, object]]
-    staleIndex: bool
 
 
 def query_entries(index: Path, query: object) -> IndexReply:
@@ -55,8 +54,7 @@ def query_entries(index: Path, query: object) -> IndexReply:
             """,
             [json.dumps(keys)],
         )
-        # Never stale: the add-on ships the index without the dictionary it was built from.
-        return {"rows": [dict(row) for row in rows], "staleIndex": False}
+        return {"rows": [dict(row) for row in rows]}
 
 
 def _are_strings(keys: list[object]) -> bool:
