@@ -12,11 +12,11 @@ from hebrew_editor_dev.testing.editor_window import (
     click,
     evaluate,
     installed,
+    private_folder,
     run_what_threads_left_for_the_main_one,
     says,
     type_into,
     type_word,
-    user_files,
     wait_until,
 )
 from hebrew_editor_dev.testing.fake_anthropic import FakeAnthropic
@@ -98,7 +98,7 @@ def test_removing_the_key_turns_claude_off(aqt: ModuleType, window: Any, key_dia
     key_dialog.remove_button.click()
 
     wait_until(lambda: says(window, "Claude is off"))
-    assert not (user_files(aqt) / "claude-key").exists()
+    assert not (private_folder(aqt) / "claude-key").exists()
     assert key_dialog.setup_help.isVisible()
     assert not key_dialog.remove_button.isVisible()
 
@@ -165,7 +165,7 @@ def test_a_key_that_cannot_be_checked_leaves_the_last_one(
 
     assert message in key_dialog.feedback.text()
     assert key_dialog.key_input.text() == pasted
-    assert (user_files(aqt) / "claude-key").read_text(encoding="utf-8") == KEY
+    assert (private_folder(aqt) / "claude-key").read_text(encoding="utf-8") == KEY
 
 
 def test_replacing_a_key_says_the_old_one_can_go(key_dialog: Any) -> None:
@@ -206,7 +206,7 @@ def test_closing_the_key_dialog_during_the_check_keeps_no_key(
     release()
     run_what_threads_left_for_the_main_one(aqt)
 
-    assert not (user_files(aqt) / "claude-key").exists()
+    assert not (private_folder(aqt) / "claude-key").exists()
 
 
 def record_scripts(monkeypatch: pytest.MonkeyPatch) -> list[str]:

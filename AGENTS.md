@@ -62,8 +62,8 @@ those two facts.
   write until it reports nothing.
 - **No secrets, and no absolute home paths**, in code, config or fixtures. AnkiConnect is called
   without an API key, and the Anthropic key is only read from `ANTHROPIC_API_KEY`, or in the
-  add-on from its `user_files/claude-key`, which `just sandbox-anki` and `just install-addon` fill
-  from that variable.
+  add-on from its private folder in Anki's data folder, which `just sandbox-anki` and
+  `just install-addon` fill from that variable. Nothing private goes in the add-ons folder.
 
 ## Verifying a change
 

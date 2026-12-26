@@ -4,15 +4,19 @@ import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebre
   type: 'json',
 };
 import { fireEvent, screen, within } from '@testing-library/svelte';
-import { describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { APP_BUG_MESSAGE } from '#lib/problem.ts';
 import { HELP_PAGE_URL } from '#lib/site.ts';
 import { kelevNote, loadedNote } from '#tests/real-notes.ts';
+import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
 import {
   addButton,
   claudeAnswered,
+  dropFiles,
   fillDag,
   input,
+  noteField,
+  png,
   pressCmdEnter,
   renderConnectedEditor,
   renderEditor,
@@ -21,7 +25,16 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { addRequests, deckWasRenamed, saveRequests, stubAddon } from './testing/stub-addon.ts';
+import {
+  type AddonReplies,
+  type AddonRequest,
+  addRequests,
+  deckWasRenamed,
+  heldReply,
+  mediaRequests,
+  saveRequests,
+  stubAddon,
+} from './testing/stub-addon.ts';
 
 const kelev = kelevNote();
 
@@ -337,7 +350,7 @@ describe('CardEditor', () => {
         await renderConnectedEditor(
           {
             notes: [kelev],
-            saveNote: () => Response.json({ details: 'OSError: disk full' }, { status: 500 }),
+            saveNote: () => Response.json({ details: 'OSError at writes.py:97' }, { status: 500 }),
           },
           kelev,
         );
@@ -349,6 +362,131 @@ describe('CardEditor', () => {
           `Anki couldn't save your changes. ${APP_BUG_MESSAGE}`,
         );
         expect(screen.getByRole('button', { name: 'Copy details' })).toBeTruthy();
+      });
+    });
+  });
+
+  describe.each([
+    {
+      saving: 'an add',
+      confirmLabel: 'Add to deck',
+      done: 'Added to the deck.',
+      written: { noteId: 1, mod: 1, fields: {} },
+      open: async (replies: AddonReplies) => {
+        const requests = await renderConnectedEditor(replies);
+        await fillDag();
+        await skipImage();
+        return requests;
+      },
+      writes: addRequests,
+    },
+    {
+      saving: 'a save',
+      confirmLabel: 'Save changes',
+      done: 'Saved to Anki.',
+      written: { ...kelev, mod: kelev.mod + 1 },
+      open: async (replies: AddonReplies) => {
+        const requests = await renderConnectedEditor({ ...replies, notes: [kelev] }, kelev);
+        await changeMeaning('hound');
+        return requests;
+      },
+      writes: saveRequests,
+    },
+  ])('an edit made during $saving', ({ confirmLabel, done, written, open, writes }) => {
+    beforeEach(() => {
+      stubImageDecoding();
+      URL.createObjectURL = vi.fn(() => 'blob:preview');
+      URL.revokeObjectURL = vi.fn();
+    });
+
+    async function confirm(label: string) {
+      await pressCmdEnter();
+      await claudeAnswered();
+      await fireEvent.click(screen.getByRole('button', { name: label }));
+    }
+
+    async function attachImage() {
+      const shown = screen.queryAllByRole('img').length;
+      await dropFiles([png]);
+      await vi.waitFor(() => expect(screen.getAllByRole('img')).toHaveLength(shown + 1));
+    }
+
+    function fieldsSent(request: AddonRequest | undefined) {
+      return (request?.body as { fields: Record<string, string> } | undefined)?.fields ?? {};
+    }
+
+    function fileSent(requests: AddonRequest[]) {
+      return (mediaRequests(requests)[0]?.body as { filename: string } | undefined)?.filename;
+    }
+
+    test('while a file is stored is left out, and stays a change', async () => {
+      const { reply, send } = heldReply<Response>();
+      const requests = await open({ storeMedia: (body) => reply(body) });
+      await attachImage();
+      await confirm(confirmLabel);
+      await vi.waitFor(() => expect(mediaRequests(requests)).toHaveLength(1));
+
+      await typeInto(noteField('Notes'), 'freshwater');
+      // Under the name asked for, since another would itself be a change to save.
+      send(Response.json({ filename: fileSent(requests) }));
+      await screen.findByText(done);
+      expect(fieldsSent(writes(requests)[0]).Notes ?? '').toBe('');
+      expect(noteField('Notes').value).toBe('freshwater');
+      expect(saveButton().disabled).toBe(false);
+    });
+
+    describe('while the note is written', () => {
+      async function editWhileWriting(edit: () => Promise<void>) {
+        const { reply, send } = heldReply<Response>();
+        // Only the first write waits, so the next save goes through.
+        let writing = 0;
+        const requests = await open({
+          addNote: (body) => {
+            writing += 1;
+            return reply(body);
+          },
+          saveNote: (note, body) => {
+            writing += 1;
+            if (writing === 1) return reply(body);
+            return Response.json({ ...note, fields: { ...note.fields, ...body.fields } });
+          },
+        });
+        await confirm(confirmLabel);
+        await vi.waitFor(() => expect(writes(requests)).toHaveLength(1));
+        await edit();
+        const fields = fieldsSent(writes(requests)[0]);
+        send(Response.json({ ...written, fields: { ...written.fields, ...fields } }));
+        await screen.findByText(done);
+        return requests;
+      }
+
+      test('stays a change, which the next save writes alone', async () => {
+        const requests = await editWhileWriting(() => typeInto(noteField('Notes'), 'freshwater'));
+        await confirm('Save changes');
+        await screen.findByText('Saved to Anki.');
+        expect(saveRequests(requests).at(-1)?.body).toEqual({
+          fields: { Notes: 'freshwater' },
+          mod: written.mod,
+        });
+      });
+
+      test('keeps the cursor in its field', async () => {
+        await editWhileWriting(async () => {
+          noteField('Notes').focus();
+          await typeInto(noteField('Notes'), 'freshwater');
+        });
+        expect(document.activeElement).toBe(noteField('Notes'));
+      });
+
+      test('stores an image it attached with the next save', async () => {
+        const requests = await editWhileWriting(attachImage);
+        expect(mediaRequests(requests)).toEqual([]);
+        await confirm('Save changes');
+        await vi.waitFor(() => expect(mediaRequests(requests)).toHaveLength(1));
+        await screen.findByText('Saved to Anki.');
+        const fields = fieldsSent(saveRequests(requests).at(-1));
+        expect(Object.keys(fields)).toEqual(['Images']);
+        expect(fields.Images).toContain(fileSent(requests));
       });
     });
   });

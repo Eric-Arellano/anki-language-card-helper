@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 from anki.collection import Collection
 from anki.decks import DeckId
+from anki.sound import TTSTag
 
 from hebrew_editor.note_type import DECK, DECK_DESCRIPTION, FIELD_NAMES, FIELDS
 from hebrew_editor_dev.paths import MEDIA_FIXTURES, STARTER_DECK
@@ -120,6 +121,38 @@ def test_apply_fields_refuses_a_field_the_repo_does_not_name(collection: Collect
 
     with pytest.raises(ValueError, match="Comments"):
         apply_fields(collection)
+
+
+def spoken_by_word(collection: Collection) -> dict[str, list[list[str]]]:
+    """What each card but a variant reads aloud, front and back, as Anki renders it."""
+    spoken: dict[str, list[list[str]]] = {}
+    for card_id in collection.find_cards('"note:Hebrew" -"card:Variant 1"'):
+        card = collection.get_card(card_id)
+        output = card.render_output()
+        tags = [*output.question_av_tags, *output.answer_av_tags]
+        assert all(isinstance(tag, TTSTag) for tag in tags)
+        spoken.setdefault(card.note()["Word"], []).append(
+            [tag.field_text for tag in tags if isinstance(tag, TTSTag)]
+        )
+    return spoken
+
+
+def test_starter_deck_reads_each_word_aloud_and_a_verbs_past_too(collection: Collection) -> None:
+    assert spoken_by_word(collection) == {
+        "כלב": [["כֶּלֶב"]] * 3,
+        "גדול": [["גָּדוֹל"]] * 3,
+        "ללכת": [["לָלֶכֶת הָלַךְ"]] * 3,
+    }
+
+
+# As a verb typed in Anki rather than the card helper may be.
+def test_starter_deck_reads_a_verb_without_a_pointed_answer_aloud(collection: Collection) -> None:
+    [note_id] = collection.find_notes("Word:ללכת")
+    note = collection.get_note(note_id)
+    note["Answer pointed"] = ""
+    collection.update_note(note)
+
+    assert spoken_by_word(collection)["ללכת"] == [["לָלֶכֶת"]] * 3
 
 
 def test_rebuild_keeps_the_notes_and_their_ids(tmp_path: Path, collection: Collection) -> None:

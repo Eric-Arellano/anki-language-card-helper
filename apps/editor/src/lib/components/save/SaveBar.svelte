@@ -1,13 +1,13 @@
 <script lang="ts">
 import { changedFields } from '@anki-hebrew/anki/changed-fields.ts';
 import { fieldLabelNamed, fromAnkiFields, type PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
-import type { NewAttachment } from '@anki-hebrew/card/attachments.ts';
+import type { CardDraft } from '@anki-hebrew/card/draft.ts';
+import type { NoteToSave } from '@anki-hebrew/card/to-note.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { onDestroy, untrack } from 'svelte';
 import { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
 import { addNote, type LoadedNote, saveNote } from '#lib/api/anki.ts';
 import { AddonError } from '#lib/api/http.ts';
-import { focusOnMount } from '#lib/focus-on-mount.ts';
 import { storeAttachments } from '#lib/media/store-attachments.ts';
 import { describeError, type Problem } from '#lib/problem.ts';
 import { blockerMessage, type SaveBlocker, STILL_NEEDED } from '#lib/save-messages.ts';
@@ -15,12 +15,13 @@ import { shortcutKeys } from '#lib/shortcut.ts';
 import ClaudeCost from '../ui/ClaudeCost.svelte';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
 import InputLink from '../ui/InputLink.svelte';
+import StartNewWord from '../ui/StartNewWord.svelte';
 import ClaudeCheck from './ClaudeCheck.svelte';
 import SaveReview from './SaveReview.svelte';
 
 let {
-  attachments,
-  fieldsWith,
+  word,
+  replacesDraft,
   onnextcard,
   heldNote,
   makesDeck,
@@ -31,11 +32,11 @@ let {
   draftBlocker,
   partOfSpeech,
 }: {
-  // Each file the note will hold that Anki doesn't yet, once.
-  attachments: readonly NewAttachment[];
-  // Keyed by Anki field name. Fields need the names Anki stored the media under, which only exist
-  // once it has been stored, so this takes each name requested to the one Anki used.
-  fieldsWith: (storedAs: ReadonlyMap<string, string>) => Record<string, string>;
+  // The word as it is now. An edit replaces it and never changes it, so a save reads it once, as it
+  // starts.
+  word: NoteToSave & { draft: CardDraft };
+  // Whether moving on would lose something typed, so “Next word” asks first.
+  replacesDraft: boolean;
   // Called when the human moves on. Nothing clears by itself after a save, because they may still
   // fix something and save again.
   onnextcard?: () => void;
@@ -43,8 +44,9 @@ let {
   heldNote: LoadedNote | undefined;
   // Whether adding the word also makes the deck.
   makesDeck: boolean;
-  // The note as Anki holds it after it is added or saved, which the next save builds on.
-  onsaved?: (note: LoadedNote) => void;
+  // The note as Anki holds it after it is added or saved, which the next save builds on, and the
+  // draft it was saved from, which the learner may have edited since.
+  onsaved?: (note: LoadedNote, draft: CardDraft) => void;
   // Replaces the draft with the note as Anki now holds it.
   onloadagain?: () => Promise<void>;
   // Without Claude, the bar offers no check, so its buttons don't mention one.
@@ -77,11 +79,11 @@ const recheckCostId = `${id}-recheck-cost`;
 const recheckOnlyCostId = `${id}-recheck-only-cost`;
 
 // Before storing, a new file goes by the name requested, which is all the review shows of it.
-const unstored = $derived(new Map(attachments.map(({ filename }) => [filename, filename])));
+const unstored = $derived(new Map(word.attachments.map(({ filename }) => [filename, filename])));
 const changes = $derived(
-  heldNote === undefined ? {} : changedFields(heldNote.fields, fieldsWith(unstored)),
+  heldNote === undefined ? {} : changedFields(heldNote.fields, word.fieldsWith(unstored)),
 );
-const fields = $derived(fromAnkiFields(fieldsWith(unstored)));
+const fields = $derived(fromAnkiFields(word.fieldsWith(unstored)));
 const hasChanges = $derived(Object.keys(changes).length > 0);
 
 const blocker = $derived.by((): SaveBlocker | undefined => {
@@ -171,9 +173,11 @@ function isConflict(error: unknown): boolean {
 // Once added, `heldNote` is the new note, so the next save updates it rather than adding another.
 async function add(options: { allowDuplicate: boolean }) {
   if (heldNote !== undefined || blocker !== undefined) return;
+  const { draft, attachments, fieldsWith } = word;
   saving = { kind: 'sending' };
   try {
-    onsaved?.(await addNote(fieldsWith(await storeAttachments(attachments)), options));
+    const storedAs = await storeAttachments(attachments);
+    onsaved?.(await addNote(fieldsWith(storedAs), options), draft);
     saving = { kind: 'added' };
   } catch (error) {
     const problem = describeError(error);
@@ -186,10 +190,11 @@ async function add(options: { allowDuplicate: boolean }) {
 async function save() {
   if (heldNote === undefined || blocker !== undefined) return;
   const note = heldNote;
+  const { draft, attachments, fieldsWith } = word;
   saving = { kind: 'sending' };
   try {
     const storedAs = await storeAttachments(attachments);
-    onsaved?.(await saveNote(note, changedFields(note.fields, fieldsWith(storedAs))));
+    onsaved?.(await saveNote(note, changedFields(note.fields, fieldsWith(storedAs))), draft);
     saving = { kind: 'saved' };
   } catch (error) {
     const problem = describeError(error);
@@ -239,6 +244,11 @@ $effect(() => {
 // edit doesn't pull focus out of that field either.
 function focusUnlessOutdated(element: HTMLElement) {
   if (!untrack(() => reviewOutdated)) element.focus();
+}
+
+// Not after an edit made while Anki was saving, since the human is then typing in a field.
+function focusUnlessEdited(element: HTMLElement) {
+  if (!untrack(() => replacesDraft)) element.focus();
 }
 </script>
 
@@ -355,14 +365,13 @@ function focusUnlessOutdated(element: HTMLElement) {
     {:else if saving.kind === 'added' || saving.kind === 'saved'}
       <p>{saving.kind === 'added' ? 'Added to the deck.' : 'Saved to Anki.'}</p>
       <!-- Focused, so Enter is all the next word takes. -->
-      <button
-        type="button"
+      <StartNewWord
+        label="Next word"
         class={nextWordLeads ? 'button-primary' : undefined}
-        {@attach focusOnMount}
-        onclick={onnextcard}
-      >
-        Next word
-      </button>
+        {replacesDraft}
+        onmount={focusUnlessEdited}
+        onstart={onnextcard}
+      />
     {:else if saving.kind === 'duplicate'}
       <!-- Not focused, so adding a second note with the same Hebrew always takes a click. -->
       <p role="alert" class="text-red-400">

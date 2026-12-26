@@ -7,13 +7,10 @@ import { kelevNote } from '#tests/real-notes.ts';
 import {
   choosePartOfSpeech,
   choosePreposition,
-  fillInputs,
-  fillVerb,
   input,
   noteField,
   renderConnectedEditor,
   saveBar,
-  skipImage,
   typeInto,
 } from './testing/editor-page.ts';
 
@@ -87,19 +84,6 @@ describe('CardEditor', () => {
         await typeInto(input('English meaning'), 'fish');
         await clickName('image');
         expect(document.activeElement).toBe(fileInputIn('Images'));
-      });
-
-      test("moves to the word's recording, when only the past has one", async () => {
-        await renderConnectedEditor();
-        await fillInputs({ word: 'ללכת', pointed: 'לָלֶכֶת', gloss: 'to go' });
-        await fillVerb("pa'al", '', 'הלך');
-        await choosePreposition('to go', 'None');
-        await skipImage();
-        const halach = new File(['past'], 'pronunciation_he_הלך.mp3', { type: 'audio/mpeg' });
-        await fireEvent.change(fileInputIn('Past audio'), { target: { files: [halach] } });
-
-        await clickName('audio');
-        expect(document.activeElement).toBe(fileInputIn('Infinitive audio'));
       });
     });
   });

@@ -1,8 +1,10 @@
 import re
+from html import escape
 from typing import Literal
 
 from anki.cards import Card
 from anki.collection import Collection
+from anki.sound import AVTag, TTSTag
 
 from hebrew_editor.note_type import NOTE_TYPE
 
@@ -14,7 +16,7 @@ MEDIA_PATH = "/sandbox/media/"
 # Anki's renderer leaves these two for the reviewer to fill in, which is why a card is rendered
 # here rather than through `card.question()` alone.
 TYPE_ANSWER = re.compile(r"\[\[type:(.+?)\]\]")
-PLAY_REFERENCE = re.compile(r"\[anki:play:[qa]:\d+\]")
+PLAY_REFERENCE = re.compile(r"\[anki:play:([qa]):(\d+)\]")
 
 # The play button as Anki's reviewer writes it, without the click that would play the sound.
 PLAY_BUTTON = """<a class="replay-button soundLink" href=# draggable="false">
@@ -53,7 +55,10 @@ def card_page(
     text = _fill_type_answer(collection, card, text, side, typed)
     # As the reviewer does, so a file name with a space or Hebrew in it still loads.
     text = collection.media.escape_media_filenames(text)
-    text = PLAY_REFERENCE.sub(PLAY_BUTTON, text)
+    sounds = {"q": output.question_av_tags, "a": output.answer_av_tags}
+    text = PLAY_REFERENCE.sub(
+        lambda reference: _play_button(sounds[reference[1]][int(reference[2])]), text
+    )
     return f"""<!doctype html>
 <html>
 <head>
@@ -66,6 +71,14 @@ def card_page(
 </body>
 </html>
 """
+
+
+def _play_button(sound: AVTag) -> str:
+    """The play button, naming in `data-says` what the computer voice would read. The site's cards
+    speak from it (`apps/docs/src/components/card-speech.ts`)."""
+    if not isinstance(sound, TTSTag):
+        return PLAY_BUTTON
+    return PLAY_BUTTON.replace(">", f' data-says="{escape(sound.field_text)}">', 1)
 
 
 # By its word, since a scenario's note gets a new ID each time it is seeded.

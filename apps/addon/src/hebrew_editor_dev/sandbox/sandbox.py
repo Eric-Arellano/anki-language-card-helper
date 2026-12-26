@@ -7,7 +7,7 @@ from typing import Self
 
 from anki.collection import Collection
 
-from hebrew_editor.addon_files import AddonFiles
+from hebrew_editor.addon_files import AddonFiles, private_folder_in
 from hebrew_editor.claude_key import save_key
 from hebrew_editor_dev.paths import TONE
 from hebrew_editor_dev.sandbox.claude_replies import NOTHING_QUEUED, ClaudeReply
@@ -22,7 +22,8 @@ from hebrew_editor_dev.sandbox.scenario import (
 
 class Sandbox:
     """A collection in a folder of its own, Claude's replies to come, a Forvo folder, and the
-    add-on's `user_files/`, all of which a reset replaces. Leaving its `with` block deletes them."""
+    add-on's private folder, all of which a reset replaces. Leaving its `with` block deletes
+    them."""
 
     def __init__(
         self, scenario: str | None = None, *, dictionary_index: Path | None = None
@@ -44,7 +45,10 @@ class Sandbox:
 
     @property
     def addon_files(self) -> AddonFiles:
-        files = AddonFiles.in_folder(Path(self._folder.name), downloads=self.forvo_downloads)
+        folder = Path(self._folder.name)
+        files = AddonFiles.in_folder(
+            folder, private_folder=private_folder_in(folder), downloads=self.forvo_downloads
+        )
         if self._dictionary_index is None or not self._has_dictionary_index:
             # The folder holds no index, which the add-on reports as it would in Anki.
             return files
@@ -64,7 +68,7 @@ class Sandbox:
         self._has_dictionary_index = scenario.has_dictionary_index
         if scenario.has_claude_key:
             # Never a real one, so nothing done here can bill it.
-            save_key(self.addon_files.user_files, "sandbox-placeholder-key")
+            save_key(self.addon_files.private_folder, "sandbox-placeholder-key")
         self.claude_replies = deque(scenario.claude_replies)
         for path in self.forvo_downloads.iterdir():
             path.unlink()

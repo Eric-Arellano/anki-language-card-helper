@@ -80,9 +80,9 @@ These are mine to do, in any order:
 
 Whoever installed from a GitHub Release does this once:
 
-1. Add any word in progress to the deck, since deleting the old copy deletes its `user_files/`.
-2. Delete the old copy. Anki would otherwise load both.
-3. Install from AnkiWeb, and set the Claude key again.
+1. Delete the old copy. Anki would otherwise load both. The Claude key and any word in progress stay,
+   since they are outside the add-ons folder.
+2. Install from AnkiWeb.
 
 ## Open
 
@@ -93,5 +93,5 @@ Whoever installed from a GitHub Release does this once:
   - Downloads is asked of Qt (`QStandardPaths`), not assumed to be `~/Downloads`;
   - ⌘W, or Ctrl+W on Linux, closes the window through Anki's own shortcut, which Windows lacks, so
     Alt+F4 does there;
-  - `0600` on `user_files/claude-key` means nothing on Windows, where the user's own folder is
+  - `0600` on the Claude key's file means nothing on Windows, where the user's own folder is
     what keeps other accounts out.

@@ -140,8 +140,8 @@ SAVE_KELEV_WITH_NOTES = (
             Renames(note_types={"Hebrew": "Ivrit"}),
             ADD_DAG,
             "Anki's “Hebrew” note type is now named “Ivrit”. The card helper finds your words only "
-            "under the name “Hebrew”. Choose “Tools › Manage Note Types”, select “Ivrit”, and "
-            "click “Rename”.",
+            "under the name “Hebrew”. Choose “Tools › Manage Note Types”, select “Ivrit”, "
+            "click “Rename”, and enter “Hebrew”.",
         ),
         *(
             (
@@ -171,28 +171,25 @@ def test_a_write_names_what_was_renamed_in_anki_and_changes_nothing(
 
 
 @pytest.mark.parametrize(
-    ("write", "anki_function", "what_failed"),
+    ("write", "anki_function"),
     [
-        (ADD_DAG, "add_note", "Anki couldn't save your word."),
-        (SAVE_KELEV_WITH_NOTES, "update_note", "Anki couldn't save your word."),
-        (
-            ("/api/anki/media", {"filename": "dag.jpg", "data": "AA=="}),
-            "media.write_data",
-            "Anki couldn't store dag.jpg.",
-        ),
+        (ADD_DAG, "add_note"),
+        (SAVE_KELEV_WITH_NOTES, "update_note"),
+        (("/api/anki/media", {"filename": "dag.jpg", "data": "AA=="}), "media.write_data"),
     ],
     ids=["add", "save", "media"],
 )
-def test_a_write_anki_fails_gives_its_error_as_details(
+def test_a_write_anki_fails_says_where_without_naming_a_path(
     collection: Collection,
     ask: Ask,
     monkeypatch: pytest.MonkeyPatch,
     write: tuple[str, dict],
     anki_function: str,
-    what_failed: str,
 ) -> None:
+    media_folder = collection.media.dir()
+
     def fail(*_: object) -> None:
-        raise OSError("disk full")
+        raise OSError(f"Failed to write to {media_folder}")
 
     *owner, name = anki_function.split(".")
     monkeypatch.setattr(collection.media if owner else collection, name, fail)
@@ -200,10 +197,12 @@ def test_a_write_anki_fails_gives_its_error_as_details(
 
     response = ask("POST", path, json.dumps(body).encode())
 
-    assert response == ApiResponse(
-        HTTPStatus.INTERNAL_SERVER_ERROR,
-        {"details": f"{what_failed} OSError: disk full"},
-    )
+    assert response.status == HTTPStatus.INTERNAL_SERVER_ERROR
+    assert isinstance(response.body, dict)
+    details = response.body["details"]
+    assert details.startswith("OSError at ")
+    assert "writes.py:" in details
+    assert media_folder not in details
 
 
 def test_a_write_whose_body_is_not_json_is_refused(

@@ -168,6 +168,20 @@ def test_first_word_brings_only_its_reading_card_that_day(collection: Collection
     assert [card.template()["name"] for card in cards] == ["Reading"]
 
 
+# Anki counts a word of nothing but spaces or formatting as blank.
+@pytest.mark.parametrize("word", ["", " ", "&nbsp;", "<br>"])
+def test_a_blank_first_word_makes_nothing(collection: Collection, ask: Ask, word: str) -> None:
+    before = everything_in(collection)
+
+    response = add(ask, {"Word": word, "Meanings": "fish"})
+
+    assert response == ApiResponse(
+        HTTPStatus.BAD_REQUEST, {"message": "Fill in the word before you add it."}
+    )
+    assert everything_in(collection) == before
+    assert collection.undo_status().undo == ""
+
+
 def test_undo_after_the_first_word_leaves_anki_as_it_was(collection: Collection, ask: Ask) -> None:
     before = everything_in(collection)
     add(ask)
@@ -299,23 +313,33 @@ def test_a_deck_with_cards_of_the_learners_own_is_left_alone(
     assert add(ask).status == HTTPStatus.OK
 
 
+def test_an_empty_filtered_deck_is_left_alone(collection: Collection, ask: Ask) -> None:
+    collection.decks.new_filtered("Hebrew")
+
+    assert_refuses(collection, ask, THEIR_DECK)
+
+
 def test_a_note_type_of_the_learners_own_is_left_alone(collection: Collection, ask: Ask) -> None:
     rename(collection, Renames(note_types={"Basic": "Hebrew"}))
 
     assert_refuses(collection, ask, THEIR_NOTE_TYPE)
 
 
-def test_a_renamed_note_type_is_not_made_again(collection: Collection, ask: Ask) -> None:
+# Anki finds a note type without regard to case, so “hebrew” is a rename it hides.
+@pytest.mark.parametrize("new_name", ["Ivrit", "hebrew"])
+def test_a_renamed_note_type_is_not_made_again(
+    collection: Collection, ask: Ask, new_name: str
+) -> None:
     add(ask)
     # The learner's words are still in the deck, which mustn't pass for a deck of their own.
-    rename(collection, Renames(note_types={"Hebrew": "Ivrit"}))
+    rename(collection, Renames(note_types={"Hebrew": new_name}))
 
     assert_refuses(
         collection,
         ask,
-        "Anki's “Hebrew” note type is now named “Ivrit”. The card helper finds your words only "
-        "under the name “Hebrew”. Choose “Tools › Manage Note Types”, select “Ivrit”, and click "
-        "“Rename”.",
+        f"Anki's “Hebrew” note type is now named “{new_name}”. The card helper finds your words "
+        "only under the name “Hebrew”. Choose “Tools › Manage Note Types”, select "
+        f"“{new_name}”, click “Rename”, and enter “Hebrew”.",
     )
 
 
@@ -387,7 +411,50 @@ def test_setup_lists_each_field_the_app_does_not_know(
 def test_setup_follows_ankis_field_order(collection: Collection, ask: Ask) -> None:
     add(ask)
     note_type = note_type_named(collection, "Hebrew")
-    note_type["flds"].reverse()
+    word, *others = note_type["flds"]
+    note_type["flds"] = [word, *reversed(others)]
     collection.models.update_dict(note_type)
 
-    assert read_setup(ask) == {"fieldOrder": FIELD_NAMES[::-1], "makesDeck": False}
+    assert read_setup(ask) == {
+        "fieldOrder": [FIELD_NAMES[0], *reversed(FIELD_NAMES[1:])],
+        "makesDeck": False,
+    }
+
+
+def test_setup_says_when_word_is_not_the_first_field(collection: Collection, ask: Ask) -> None:
+    add(ask)
+    move_word_to_second_field(collection)
+
+    assert read_setup(ask) == {
+        "fieldOrder": FIELD_NAMES,
+        "makesDeck": False,
+        "problem": {"message": WORD_NOT_FIRST_MESSAGE},
+    }
+
+
+def test_an_add_is_refused_when_word_is_not_the_first_field(
+    collection: Collection, ask: Ask
+) -> None:
+    add(ask)
+    move_word_to_second_field(collection)
+    notes = collection.find_notes("")
+    # With the first field filled in, Anki itself would take the note.
+    response = add(ask, {"Word": "כלב", "Word pointed": "כֶּלֶב"})
+
+    assert response == ApiResponse(
+        HTTPStatus.SERVICE_UNAVAILABLE, {"message": WORD_NOT_FIRST_MESSAGE}
+    )
+    assert collection.find_notes("") == notes
+
+
+WORD_NOT_FIRST_MESSAGE = (
+    "Anki's “Hebrew” note type must have “Word” as its first field. Choose “Tools › Manage Note "
+    "Types”, select “Hebrew” and click “Fields”. Then select “Word”, click “Reposition” and "
+    "enter 1. Click “Save” to keep the new order."
+)
+
+
+def move_word_to_second_field(collection: Collection) -> None:
+    note_type = note_type_named(collection, "Hebrew")
+    collection.models.reposition_field(note_type, note_type["flds"][0], 1)
+    collection.models.update_dict(note_type)

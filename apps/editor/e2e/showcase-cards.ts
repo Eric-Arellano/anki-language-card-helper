@@ -46,12 +46,13 @@ type WordOnSite = {
 };
 
 const WORDS: Record<string, Word> = {
-  chatul: {
-    typed: 'חתול',
-    entry: 'cat',
-    meaning: 'cat',
-    picture: 'tabby-cat.jpg',
-    card: { type: 'Writing', right: 'חתול טוב', wrong: 'חתול טובה' },
+  // *Rejected: חתול, because Apple's Hebrew voices leave out the ח of חָתוּל.*
+  shulchan: {
+    typed: 'שולחן',
+    entry: /^table/,
+    meaning: 'table',
+    picture: 'wooden-table.jpg',
+    card: { type: 'Writing', right: 'שולחן טוב', wrong: 'שולחן טובה' },
   },
   lashevet: {
     typed: 'ישב',

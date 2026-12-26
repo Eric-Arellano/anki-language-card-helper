@@ -54,6 +54,17 @@ test('added', async ({ page }) => {
   await expectScreenshots(saveBar(page), 'added');
 });
 
+test('next-word-after-an-edit', async ({ page }) => {
+  await finishSefer(page);
+  await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
+  await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
+  await expect(saveBar(page).getByText('Added to the deck.')).toBeVisible();
+  await typeEnglishMeaning(page, 'book, volume');
+  await saveBar(page).getByRole('button', { name: 'Next word' }).click();
+  await expect(saveBar(page).getByRole('button', { name: 'Replace and start' })).toBeVisible();
+  await expectScreenshots(saveBar(page), 'next-word-after-an-edit');
+});
+
 test('duplicate', async ({ page }) => {
   // The starter deck holds כלב already.
   await typeWordIntoNewCard(page, 'כלב');

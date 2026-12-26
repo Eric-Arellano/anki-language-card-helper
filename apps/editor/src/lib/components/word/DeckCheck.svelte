@@ -44,7 +44,7 @@ const search = $derived(
         async () => withoutEditedNote(await findExistingNotes(readOnlyAnki, searchedWords, root)),
       ),
 );
-// Starts again whenever `replacesDraft` changes, as the header's question does.
+// Starts again whenever `replacesDraft` changes, as `StartNewWord`'s question does.
 let confirming = $derived.by((): ExistingNote | undefined => {
   void replacesDraft;
   return undefined;

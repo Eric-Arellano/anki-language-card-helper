@@ -6,7 +6,6 @@ import type { Attachment, NewAttachment, RecordedForm } from '@anki-hebrew/card/
 import { readStoredMedia } from '#lib/anki/media.ts';
 import { readOnlyAnki } from '#lib/api/anki.ts';
 import { fetchForvoBytes } from '#lib/api/forvo.ts';
-import { forvoDownloadOf } from '#lib/media/forvo-filename.ts';
 import { encodeImage } from '#lib/media/image.ts';
 import { levelVolume } from '#lib/media/level-volume.ts';
 
@@ -125,19 +124,6 @@ export function boxForStrayRecording(
   boxes: readonly { form: RecordedForm; filled: boolean }[],
 ): RecordedForm | undefined {
   const [only, ...others] = boxes.length === 1 ? boxes : boxes.filter(({ filled }) => !filled);
-  return only !== undefined && others.length === 0 ? only.form : undefined;
-}
-
-/**
- * The form a Forvo download is named for, as `filename` spells it: the one of `spellings` it
- * matches. `undefined` for any other name, or when two forms share the spelling.
- */
-export function recordedFormNamedBy(
-  filename: string,
-  spellings: readonly { form: RecordedForm; spelling: string }[],
-): RecordedForm | undefined {
-  const named = spellings.filter(({ spelling }) => forvoDownloadOf(filename, spelling));
-  const [only, ...others] = named;
   return only !== undefined && others.length === 0 ? only.form : undefined;
 }
 
