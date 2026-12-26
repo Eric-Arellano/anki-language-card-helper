@@ -428,10 +428,9 @@ def test_a_saved_key_turns_claude_on_and_never_reaches_the_page(
     window: Any, key_dialog: Any, anthropic: FakeAnthropic, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     scripts = record_scripts(monkeypatch)
-    assert key_dialog.setup_steps.isVisible()
+    assert key_dialog.setup_help.isVisible()
     assert not key_dialog.remove_button.isVisible()
-    # The header is Svelte's, and the menu item Python's.
-    assert says(window, f"choose “{KEY_MENU_ITEM}” in Anki's Tools menu")
+    assert says(window, "Claude is off")
 
     save_key(key_dialog, f" {KEY}\n")
 
@@ -450,6 +449,22 @@ def test_a_saved_key_turns_claude_on_and_never_reaches_the_page(
     assert all(KEY not in script for script in scripts)
 
 
+def test_a_refused_key_sends_the_learner_to_the_tools_menu(
+    window: Any, key_dialog: Any, anthropic: FakeAnthropic
+) -> None:
+    save_key(key_dialog, KEY)
+    wait_until(lambda: not says(window, "Claude is off"))
+    anthropic.status = 401
+    anthropic.headers = {"content-type": "application/json"}
+    anthropic.content = (CLAUDE_FIXTURES / "invalid-api-key.json").read_bytes()
+
+    fill_in_sefer(window)
+    click(window, "Suggest with Claude")
+
+    # The header is Svelte's, and the menu item Python's.
+    wait_until(lambda: says(window, f"choose “{KEY_MENU_ITEM}” in Anki's Tools menu"))
+
+
 def test_removing_the_key_turns_claude_off(aqt: ModuleType, window: Any, key_dialog: Any) -> None:
     save_key(key_dialog, KEY)
     wait_until(lambda: not says(window, "Claude is off"))
@@ -458,7 +473,7 @@ def test_removing_the_key_turns_claude_off(aqt: ModuleType, window: Any, key_dia
 
     wait_until(lambda: says(window, "Claude is off"))
     assert not (user_files(aqt) / "claude-key").exists()
-    assert key_dialog.setup_steps.isVisible()
+    assert key_dialog.setup_help.isVisible()
     assert not key_dialog.remove_button.isVisible()
 
 
@@ -481,7 +496,7 @@ def test_reopening_the_key_dialog_checks_the_saved_key_again(
     reopened = aqt.dialogs.getInstance("hebrewCardHelperClaudeKey")
 
     assert reopened.remove_button.isVisible()
-    assert not reopened.setup_steps.isVisible()
+    assert not reopened.setup_help.isVisible()
     assert not reopened.save_button.isEnabled()
     assert reopened.saved_key_status.text() == "Checking your key…"
     wait_until(lambda: reopened.saved_key_status.text() == message)
@@ -505,7 +520,7 @@ def test_a_key_removed_during_its_check_stays_removed(
     may_answer.set()
     run_what_threads_left_for_the_main_one(aqt)
 
-    assert reopened.setup_steps.isVisible()
+    assert reopened.setup_help.isVisible()
     assert reopened.saved_key_status.text() == "Checking your key…"
 
 
@@ -607,11 +622,15 @@ def record_scripts(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     return scripts
 
 
-def suggest_for_sefer(window: Any) -> None:
-    """Ask Claude about סֵפֶר, and wait for the examples of the recorded reply."""
+def fill_in_sefer(window: Any) -> None:
     type_word(window, "ספר")
     click(window, "Other")
     type_into(window, "English meaning", "book")
+
+
+def suggest_for_sefer(window: Any) -> None:
+    """Ask Claude about סֵפֶר, and wait for the examples of the recorded reply."""
+    fill_in_sefer(window)
     click(window, "Suggest with Claude")
     example = "[...document.querySelectorAll('input')].some(({ value }) => value === 'ספר בישול')"
     wait_until(lambda: evaluate(window, example))

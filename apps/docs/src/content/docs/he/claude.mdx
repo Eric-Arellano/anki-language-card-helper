@@ -1,0 +1,108 @@
+---
+title: Set up Claude
+description: What Claude does for your cards, what it costs, and how to turn it on.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Claude is an AI. When you add a word, Claude can write hints, example sentences, and prepositions for
+you. Claude can also check your Hebrew before the word goes into your deck.
+
+Claude is optional, and the card helper works without it. You can come back to this page whenever you
+like. To set up Claude, you need a payment card and the computer where you make your cards. You don't
+need to know how to code.
+
+## What Claude costs
+
+You pay Anthropic, the company that makes Claude. The card helper itself is free.
+
+- **Each click costs about two cents.** The buttons that ask Claude show the price, and nothing else
+  costs money. Most words take one or two clicks, and a verb can take three.
+- **You pay ahead, and there's no subscription.** You buy credit, and each click uses up a little.
+  For example, $5 pays for about 250 clicks, enough for 100 words or more.
+- **Anthropic sets a minimum purchase.** Buy the smallest amount to start. Anthropic doesn't give
+  refunds, and credit expires a year after you buy it.
+
+If you already pay for Claude, you probably still need to buy credit. Claude Pro doesn't include any.
+Some other plans, such as Max, do include credit each month, and
+[Anthropic explains how to claim it](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage).
+
+## Buy credit
+
+You buy credit on the Claude Console, a website of Anthropic's. The Console is made for programmers, so
+it shows a lot that you can ignore. You need only two of its pages. Anthropic changes the Console now
+and then, so a button may have a slightly different name.
+
+<Steps>
+
+1. Open the [Claude Console](https://platform.claude.com/), and sign up or sign in. If the Console asks
+   for an organization, you can type your own name.
+
+2. Open the Console's [Billing page](https://platform.claude.com/spending/billing).
+
+3. Click “Buy credits”, and follow the steps to pay.
+
+4. Leave auto-reload off. Auto-reload buys more credit for you whenever yours runs low. While
+   auto-reload is off, you can't spend more than you've bought.
+
+</Steps>
+
+## Create a key
+
+A key is a long password that lets the card helper ask Claude for help and use your credit.
+
+<Steps>
+
+1. Open the Console's [API keys page](https://platform.claude.com/keys/api-keys), and click “Create
+   key”. If the Console offers several ways to connect, click “Somewhere else”.
+
+2. Type any name for the key, such as “Hebrew cards”.
+
+3. Look over the other choices:
+
+   - **“Expires”**: choose “Never”. Otherwise, Claude turns off on the day the key expires, and you
+     need a new key.
+   - **“Linked account”**: choose your own name.
+   - **“Scope”**: choose a workspace. Any workspace works, but “Organization” doesn't.
+
+4. Create the key, and copy the whole key. Keep the page open until you finish the steps below,
+   because the Console shows the key only once.
+
+</Steps>
+
+Keep your key private, like any password. Anyone who has your key can spend your credit.
+
+## Add the key to Anki
+
+<Steps>
+
+1. In Anki, open the “Tools” menu. On a Mac, the menu is at the top of the screen. On Windows, the
+   menu is at the top of Anki's window.
+
+2. Choose “Set up Claude for Hebrew card helper”.
+
+3. Paste your key into the box, and click “Save key”.
+
+   ![The window “Set up Claude for Hebrew card helper”. Under a short explanation is a box that says
+   “Paste your key”, with the “Save key” button below it.](../../../assets/claude/key-dialog.png)
+
+4. Wait for “✓ Your key worked, so Claude is on.” Then click “Close”.
+
+</Steps>
+
+Now add a word in the card helper. Claude's buttons, such as “Suggest with Claude”, are there when you
+need them. You can change or delete anything Claude writes.
+
+Claude sees [only the text of the word you're working on](../privacy/#what-the-card-helper-sends).
+
+## If you need to change something
+
+- **Your credit ran out.** The card helper says so, and you can still add words. Buy more on the
+  [Billing page](https://platform.claude.com/spending/billing), and then click “Turn on Claude” in the
+  card helper.
+- **You lost your key.** The Console can't show a key again, but creating another key is free. Paste
+  the new key into Anki in place of the old one.
+- **Someone else saw your key.** Delete the key on the
+  [API keys page](https://platform.claude.com/keys/api-keys), and create a new one.
+- **You don't want Claude anymore.** Choose “Set up Claude for Hebrew card helper” in Anki's “Tools”
+  menu again, and click “Remove key”. Then delete the key on the API keys page.

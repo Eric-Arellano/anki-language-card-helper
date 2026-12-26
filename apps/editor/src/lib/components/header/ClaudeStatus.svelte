@@ -2,6 +2,7 @@
 import type { ClaudeAccess, ClaudeOff } from '@anki-hebrew/claude/client.ts';
 import { isInsideAnki } from '#lib/api/bridge.ts';
 import { CLAUDE_CALL_COST } from '#lib/claude-cost.ts';
+import { CLAUDE_PAGE_URL } from '#lib/site.ts';
 
 let {
   access,
@@ -22,15 +23,12 @@ function canBeFixedInConsole(off: ClaudeOff): boolean {
 {#if access.kind === 'noKey'}
   <p class="ml-auto flex items-center gap-2 text-sm text-taupe-400">
     <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-taupe-500"></span>
-    <!-- An offer, not a fault. Outside Anki, the README says how to set the key. -->
+    <!-- An offer, not a fault. -->
     <span>
-      {#if isInsideAnki()}
-        Claude is off. For hints and a check of each word, at {CLAUDE_CALL_COST} a click, choose
-        “Set up Claude for Hebrew card helper” in Anki's Tools menu.
-      {:else}
-        Claude is off. Claude could suggest hints and check each word, for {CLAUDE_CALL_COST} a
-        click.
-      {/if}
+      Claude is off. Claude could suggest hints and check each word, for {CLAUDE_CALL_COST} a click.
+      <a class="link" href={CLAUDE_PAGE_URL} target="_blank" rel="noreferrer"
+        >See how to set up Claude</a
+      >.
     </span>
   </p>
 {:else if access.kind !== 'ready'}

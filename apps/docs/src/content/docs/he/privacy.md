@@ -22,7 +22,7 @@ rather not, click “Don't Allow”. You can still add a recording with the “C
 
 ## What the card helper sends
 
-**Unless you set up Claude, an optional AI, the card helper sends nothing.** The card helper talks
+**Unless you [set up Claude](../claude/), an optional AI, the card helper sends nothing.** The card helper talks
 only to Anki,
 on your own computer. Links to Wiktionary, Pealim, Forvo, and image search open in your browser only
 when you click them.

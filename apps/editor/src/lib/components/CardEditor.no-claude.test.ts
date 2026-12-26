@@ -34,7 +34,7 @@ describe('CardEditor', () => {
           .getAllByText(/Claude is off/)
           .map((line) => line.textContent?.replace(/\s+/g, ' ').trim()),
       ).toEqual([
-        'Claude is off. Claude could suggest hints and check each word, for ~$0.02 a click.',
+        'Claude is off. Claude could suggest hints and check each word, for ~$0.02 a click. See how to set up Claude.',
       ]);
     });
 

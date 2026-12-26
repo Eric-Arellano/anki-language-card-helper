@@ -30,6 +30,7 @@ from .claude_key import (
     remove_key,
     save_key,
 )
+from .learner_site import CLAUDE_PAGE_URL
 
 # Also the label of the Tools menu item that opens the dialog, which `ClaudeStatus.svelte` names. It
 # says whose Claude this is, since the menu holds Anki's own items and other add-ons'.
@@ -41,21 +42,15 @@ WIDTH = 460
 GREEN = {"light": "#15803d", "dark": "#4ade80"}
 RED = {"light": "#b91c1c", "dark": "#f87171"}
 
-# The credit is also the most that anyone who gets hold of the key can spend.
-SETUP_STEPS = """
+SETUP_HELP = f"""
 <p>Claude is optional. Claude can suggest hints and check each word you add. You pay Anthropic, the
 company that makes Claude, a little for each click.</p>
-<ol>
-<li><a href="https://platform.claude.com/spending/billing">Buy credit</a> in the Claude Console.
-Leave auto-reload off, and Claude stops when your credit runs out.</li>
-<li><a href="https://platform.claude.com/settings/keys">Create a key</a>, and copy the key. A key is
-like a password, so keep it private.</li>
-<li>Paste the key below, then click “Save key”.</li>
-</ol>
+<p>To turn Claude on, you need a key, which is like a password.
+<a href="{CLAUDE_PAGE_URL}">See how to get a key</a>. Then paste the key below, and click
+“Save key”.</p>
 """
-REPLACE_KEY_STEPS = """
-To switch keys, <a href="https://platform.claude.com/settings/keys">create a new key</a>, then paste
-the new key below.
+REPLACE_KEY_HELP = f"""
+To switch keys, <a href="{CLAUDE_PAGE_URL}">create a new key</a>, then paste the new key below.
 """
 NOT_A_KEY_MESSAGE = "What you pasted isn't a key. Copy the whole key, then paste the key again."
 PASTED_KEY_FAILURES: dict[KeyCheckFailure, str] = {
@@ -98,9 +93,9 @@ class KeyDialog(QDialog):
         self.setWindowTitle(KEY_DIALOG_TITLE)
         self.setMinimumWidth(WIDTH)
 
-        self.setup_steps = _wrapped_label(SETUP_STEPS)
+        self.setup_help = _wrapped_label(SETUP_HELP)
         self.saved_key_status = _wrapped_label("Checking your key…")
-        self.replace_key_steps = _wrapped_label(REPLACE_KEY_STEPS)
+        self.replace_key_help = _wrapped_label(REPLACE_KEY_HELP)
         self.key_input = QLineEdit()
         self.key_input.setEchoMode(QLineEdit.EchoMode.Password)
         self.key_input.setPlaceholderText("Paste your key")
@@ -116,9 +111,9 @@ class KeyDialog(QDialog):
 
         layout = QVBoxLayout(self)
         for widget in (
-            self.setup_steps,
+            self.setup_help,
             self.saved_key_status,
-            self.replace_key_steps,
+            self.replace_key_help,
             self.key_input,
             self.feedback,
             self.checking_bar,
@@ -165,8 +160,8 @@ class KeyDialog(QDialog):
 
     def _show_whether_key_is_saved(self) -> None:
         is_saved = read_key(self._user_files) is not None
-        self.setup_steps.setVisible(not is_saved)
-        for widget in (self.saved_key_status, self.replace_key_steps, self.remove_button):
+        self.setup_help.setVisible(not is_saved)
+        for widget in (self.saved_key_status, self.replace_key_help, self.remove_button):
             widget.setVisible(is_saved)
 
     def _check_saved_key(self) -> None:

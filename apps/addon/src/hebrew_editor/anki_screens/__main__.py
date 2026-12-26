@@ -7,6 +7,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from hebrew_editor.dev_anki.data_folder import addon_path, install_addon
 from hebrew_editor.sandbox.collection import REPO_ROOT, STARTER_DECK
 
 ANKI = Path("/Applications/Anki.app/Contents/MacOS/Anki")
@@ -23,6 +24,8 @@ def main() -> None:
         addon = base / "addons21" / "capture"
         addon.mkdir(parents=True)
         shutil.copyfile(CAPTURE, addon / "__init__.py")
+        # With no key, so its key dialog opens on the setup help and asks Anthropic nothing.
+        install_addon(addon_path(base))
         log = Path(scratch) / "log.txt"
         log.touch()
         env = {
