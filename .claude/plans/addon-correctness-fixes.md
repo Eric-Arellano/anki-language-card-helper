@@ -14,11 +14,11 @@ the profile. What broke is around them.
 Each was reproduced on 2026-12-26, except where it says otherwise: in headless Anki 26.9.5 with a
 dummy key and throwaway collections, or in the page's own tests with a stubbed add-on.
 
-- **Any script on a card can read the Claude key and the word in progress.** `menus.py` exports
-  `web/.*`, and Anki matches that against the path before it resolves `..`. It then checks only that
-  the file is somewhere in the add-ons folder. From Anki's main window, where cards are reviewed,
-  `fetch('/_addons/<add-on>/web/..%2fuser_files/claude-key')` answered 200 with the key. A shared
-  deck's template can hold such a script, and can send what it reads anywhere.
+- **A script on a card can still read the Claude key and the word in progress through another
+  add-on.** Ours no longer serves them, since `WEB_EXPORTS` in `menus.py` matches no `..`. But Anki
+  checks only that a file is somewhere in the add-ons folder. With a second add-on that exports
+  `web/.*`, `fetch('/_addons/<other>/web/..%2f..%2f<add-on>%2fuser_files%2fclaude-key')` from
+  Anki's main window answered 200.
 - **“Next word” throws away an unsaved edit without asking.** Add a word, fix a typo, click “Next
   word”, and the fix is gone. The header's “Start a new word” does ask, but isn't offered for a word
   just added.
@@ -49,10 +49,12 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
 
 - **Five small PRs, worst first.** They touch different code, so any one can land or be reverted
   alone.
-- **The export names what a file in `web/` may be called, rather than what it may not.** Each folder
-  and file starts with a letter, digit, `_` or `-`, so `..` never matches. All 23 files of today's
-  build do. *Rejected: moving the key out of `user_files/`, because that is the one folder an update
-  keeps.*
+- **The key and the drafts live beside Anki's profiles**, in a `hebrew_card_helper` folder of Anki's
+  data folder. Anki's web server can't reach them there, whatever other add-ons export, and an
+  update leaves them alone. The cost is that removing the add-on leaves the key on disk, unless the
+  learner removes it in the key dialog first. *Rejected: a folder with a random name in
+  `user_files/`, because the key would be safe only while that name never leaks.* *Rejected: moving
+  only the key, because one folder is simpler than two.*
 - **A save works from one copy of the draft, taken as it starts.** *Rejected: locking the page while
   it saves, because that takes the cursor from a learner who has gone on typing.*
 - **While Anki is busy, requests wait in order.** Anki's own timers wait on the same
@@ -64,14 +66,20 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
 - **Details never hold an error's own text**, as `answer_or_error` already has it. That costs words
   like “disk full”, but the error's type and lines still say which call failed.
 
-## PR 1: Keep the Claude key out of Anki's web server
+## PR 1: Move the key and the drafts out of the add-ons folder
 
-- `menus.py` exports `web/(?:[\w-][\w.-]*/)*[\w-][\w.-]*`. Its comment says why: Anki matches the
-  pattern before it resolves `..`.
-- A test in `tests/gui/` saves a dummy key and a draft, then fetches both from `aqt.mw.web`, as a
-  card's script would. It tries `..%2f` and, for Windows, `..%5c`, and expects 404.
-- A test checks that every file of the build matches the pattern, so a new file name can't break the
-  editor for learners alone.
+- `AddonFiles` takes the private folder from its caller instead of finding `user_files/` in the
+  add-on's own. `gui/window.py` passes the one under `aqt.mw.pm.base`. The field, and the
+  `user_files` parameters it reaches, are renamed for what they now are.
+- `set_claude_key_from_env` takes Anki's data folder, for `just install-addon` and
+  `just sandbox-anki`.
+- `install_addon` no longer spares `user_files/`, so installing again deletes the old key and draft.
+  Nothing is carried over, since no learner has the add-on yet.
+- `tests/gui/test_web_exports.py` gives Anki a second add-on that exports `web/.*`, and checks that
+  no path through it reaches the key or a draft. The test must fail with the files in `user_files/`.
+- The comments and docs that name `user_files/` follow: `AGENTS.md`, `claude_key.py`, `menus.py`, and
+  the plans `list-on-ankiweb.md` and `claude-prepares-word-sets.md`.
+- The site's help says to remove the key in the key dialog before removing the add-on.
 
 ## PR 2: Never lose or slip in an edit around a save
 
@@ -132,11 +140,12 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
 
 ## For me to do
 
-- **Land PR 1 before the first GitHub Release**, so no learner ever has the open version. Only the
-  dictionary has been released so far.
-- **Run `just install-addon` once PR 1 lands**, since my own Anki has the same hole for as long as
-  it runs the old add-on. Nothing suggests anyone read my key. Replacing it in the Console is cheap
-  if I have reviewed decks from people I don't know.
+- **Land PR 1 before the first GitHub Release**, so no learner's key has to move. Only the dictionary
+  has been released so far.
+- **Run `just install-addon` once PR 1 lands**, since my own Anki serves the key itself until then.
+  Add any word in progress to the deck first, because the draft isn't carried over. Nothing suggests
+  anyone read my key. Replacing it in the Console is cheap if I have reviewed decks from people I
+  don't know.
 
 ## Looked at and left alone
 

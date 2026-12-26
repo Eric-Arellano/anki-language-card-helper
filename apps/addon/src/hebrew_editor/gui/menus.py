@@ -14,11 +14,15 @@ from ..addon_files import WEB_FOLDER
 from .key_dialog import KEY_DIALOG_NAME, KEY_DIALOG_TITLE, KeyDialog
 from .window import TITLE, WINDOW_KEY, EditorWebView, EditorWindow, addon_files
 
+# The built editor, which Anki serves to any page that asks, even a card's own script. No name may
+# start with a dot, because Anki matches this before it resolves `..`, so `web/../user_files/` would
+# otherwise serve the Claude key.
+WEB_EXPORTS = rf"{WEB_FOLDER}/(?:[\w-][\w.-]*/)*[\w-][\w.-]*"
+
 
 def add_to_anki() -> None:
     addons = aqt.mw.addonManager
-    # The built editor. Anki serves it to any page that asks, so it must hold nothing private.
-    addons.setWebExports(__name__, rf"{WEB_FOLDER}/.*")
+    addons.setWebExports(__name__, WEB_EXPORTS)
     # Anki then keeps to one window, and closes it before it closes the profile's collection.
     aqt.dialogs.register_dialog(WINDOW_KEY, EditorWindow)
     aqt.dialogs.register_dialog(
