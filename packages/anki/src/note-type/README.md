@@ -7,7 +7,8 @@ carry as comments.
 
 - **A card speaks `Word pointed` when `Audio` is empty**: the Reading and Writing backs and the
   Listening front. A recording, when there is one, always wins. The niqqud tells the voice how to
-  say the word. *Rejected: speaking `Answer pointed`, because a noun's also holds the agreeing
+  say the word. It can also mislead it: Carmit, plain or Enhanced, leaves out the ח of חָתוּל, which
+  it says without niqqud. That is rare enough that a recording is the way round it. *Rejected: speaking `Answer pointed`, because a noun's also holds the agreeing
   טוב.*
 - **A verb speaks `Answer pointed` instead**, its infinitive and then its past, as its two
   recordings play. `Binyan` tells a verb, since only a verb has one. The two run together, since no
@@ -41,4 +42,5 @@ carry as comments.
   writes them into `Meanings` and `Examples`, so renaming them would need every note rewritten.
 - **Every `tts` tag names `voices=Apple_Carmit_(Enhanced)`.** Anki takes the first voice listed
   that the device has, and otherwise its first Hebrew voice, so naming a voice another learner
-  lacks costs them nothing. Without the name, my Mac picks the plain Carmit.
+  lacks costs them nothing. Without the name, my Mac picks the plain Carmit. **Open:** no voice of
+  Windows or AnkiDroid is named, so check which one speaks once a learner reviews there.
