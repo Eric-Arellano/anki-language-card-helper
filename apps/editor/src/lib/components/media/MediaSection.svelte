@@ -3,10 +3,8 @@ import { attachmentsChange } from '@anki-hebrew/card/changed-from.ts';
 import type { MediaDraft } from '@anki-hebrew/card/draft.ts';
 import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
 import type { ComponentProps } from 'svelte';
-import { inputId } from '#lib/input-ids.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
-import Checkbox from '../ui/Checkbox.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
 import Section from '../ui/Section.svelte';
 import AudioInputs from './AudioInputs.svelte';
@@ -42,12 +40,7 @@ let {
         if (held !== undefined) media.images = [...held.images];
       }}
     >
-      <ImagesInput
-        id={inputId('images')}
-        label="Images"
-        required={media.images.length === 0 && !media.noImage}
-        bind:images={media.images}
-      >
+      <ImagesInput label="Images" bind:images={media.images}>
         <!-- A card usually has one image per meaning, so each meaning gets its own search. -->
         {#snippet links()}
           {#each meanings.length === 0 ? [''] : meanings as meaning, index (index)}
@@ -64,12 +57,6 @@ let {
             lang="he"
           />
         {/snippet}
-        <!-- The human's say that this word has no image worth finding. -->
-        {#if media.images.length === 0}
-          <span class="ml-auto text-sm text-taupe-400">
-            <Checkbox label="No image for this word" bind:checked={media.noImage} />
-          </span>
-        {/if}
       </ImagesInput>
     </ChangedFrom>
     <AudioInputs bind:audio={media.audio} held={held?.audio} {word} {verbPast} />

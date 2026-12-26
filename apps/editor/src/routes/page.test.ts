@@ -16,7 +16,6 @@ import {
   fillDag,
   input,
   noteField,
-  skipImage,
   typeInto,
 } from '#lib/components/testing/editor-page.ts';
 import {
@@ -84,7 +83,6 @@ describe('the page', () => {
       const requests = await renderPage();
       await fillDag();
       await typeInto(noteField('Notes'), 'freshwater');
-      await skipImage();
       await addToDeck(requests);
     }
 
@@ -108,16 +106,8 @@ describe('the page', () => {
         expect(input('English meaning').value).toBe('');
         expect(screen.queryByLabelText('Notes', { selector: 'textarea' })).toBeNull();
         expect(screen.queryByText('Added to the deck.')).toBeNull();
-        expect(document.activeElement).toBe(input('Hebrew word, without niqqud'));
-      });
-
-      test('asks for an image again, rather than keeping the last tick', async () => {
-        await addNote();
-        await fireEvent.click(screen.getByRole('button', { name: 'Next word' }));
-
-        const noImage = screen.getByRole('checkbox', { name: 'No image for this word' });
-        expect((noImage as HTMLInputElement).checked).toBe(false);
         expect(screen.getByText('Fill in the starred fields.')).toBeTruthy();
+        expect(document.activeElement).toBe(input('Hebrew word, without niqqud'));
       });
 
       test.each([
@@ -193,7 +183,6 @@ describe('the page', () => {
       test('takes back the question, since Anki holds the word', async () => {
         const requests = await renderPageFindingKelev();
         await fillDag();
-        await skipImage();
         await clickFoundNote();
         expect(screen.getByRole('button', { name: 'Replace and edit' })).toBeTruthy();
         await addToDeck(requests);
@@ -260,7 +249,6 @@ describe('the page', () => {
         },
       });
       await fillDag();
-      await skipImage();
       await addToDeck(requests);
       return requests;
     }
@@ -339,7 +327,6 @@ describe('the page', () => {
       const requests = await renderPage();
       expect(keptWord()).toBeUndefined();
       await fillDag();
-      await skipImage();
       expect(keptWord()?.draft.inputs).toMatchObject({ word: 'דג', wordPointed: 'דָּג' });
       await addToDeck(requests);
       expect(keptWord()).toBeUndefined();
@@ -348,7 +335,6 @@ describe('the page', () => {
     test('is kept with its note once it is changed after it is added', async () => {
       const requests = await renderPage();
       await fillDag();
-      await skipImage();
       await addToDeck(requests);
       await typeInto(noteField('Notes'), 'freshwater');
       expect(keptWord()).toMatchObject({
@@ -361,7 +347,6 @@ describe('the page', () => {
       const { reply, send } = heldReply<Response>();
       const requests = await renderPage({ addNote: (body) => reply(body) });
       await fillDag();
-      await skipImage();
       await fireEvent.click(screen.getByRole('button', { name: 'Check and add' }));
       await claudeAnswered();
       await fireEvent.click(screen.getByRole('button', { name: 'Add to deck' }));

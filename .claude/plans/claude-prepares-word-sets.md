@@ -30,10 +30,9 @@ editor does.
 - **The pass-through already carries such requests.** It allows any answer schema, but only one user
   message, no tools, and at most 16,000 tokens back.
 - **A note's fields are enough to open a word in the editor.** `draftFromNote` in
-  `packages/card/src/from-note.ts` turns them back into a draft, which still needs a picture.
+  `packages/card/src/from-note.ts` turns them back into a draft.
 - **`noteToSave` in `packages/card/src/to-note.ts` gives those fields from a draft**, exactly as the
-  editor saves them. A draft with no picture is fine, but while a required input is missing, the
-  inputs fill no field, not even `Word`.
+  editor saves them. But while a required input is missing, the inputs fill no field, not even `Word`.
 
 ## Decisions
 
@@ -106,8 +105,7 @@ editor does.
    word, its meanings, any variant, and why it is unticked if it is. Under it are the box for changes and
    the button that prepares the words.
 3. **The same list then tracks progress.** Each row says whether the word is being prepared, needs a
-   picture or a choice, or was added. “Open” shows it in the editor. Once it is added, “Next word” opens
-   the next one.
+   choice, or was added. “Open” shows it in the editor. Once it is added, “Next word” opens the next one.
 
 ## PR 1: Claude settles a list of words
 

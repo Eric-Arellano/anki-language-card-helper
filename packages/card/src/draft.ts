@@ -4,13 +4,7 @@
 import type { FieldValues, VariantPrompt } from '@anki-hebrew/anki/note-type.ts';
 import type { Attachment, RecordedForm } from './attachments.ts';
 import { blankExample, type Example } from './examples.ts';
-import {
-  type CardInputsDraft,
-  emptyInputsDraft,
-  inputName,
-  missingInputs,
-  type RequiredInput,
-} from './inputs.ts';
+import { type CardInputsDraft, emptyInputsDraft } from './inputs.ts';
 import { meaningsOnCard } from './meanings/line.ts';
 
 // A recording of each form the note quizzes: the word, and a verb's past, since neither form
@@ -19,7 +13,6 @@ export type Recordings = Record<RecordedForm, Attachment | undefined>;
 
 export type MediaDraft = {
   images: Attachment[];
-  noImage: boolean;
   // Kept while another part of speech hides the variants, as their text is.
   promptImages: Record<VariantPrompt, Attachment[]>;
   // The verb past's recording is kept while the note holds no past, as the past's inputs are.
@@ -42,28 +35,10 @@ export function emptyCardDraft(): CardDraft {
     examples: [blankExample()],
     media: {
       images: [],
-      noImage: false,
       promptImages: { variant1Prompt: [], variant2Prompt: [] },
       audio: { word: undefined, verbPast: undefined },
     },
   };
-}
-
-/** An input that can block handing a draft off: a required one, or the word's images. */
-export type NeededInput = RequiredInput | 'images';
-
-/** The inputs that still block handing `draft` off, in the order the editor shows them. */
-export function stillNeeded({ inputs, media }: CardDraft): NeededInput[] {
-  // Images are how the human learns, so skipping one is a choice they make, not a slip. It stays a
-  // choice because a word like גם has nothing to picture, and a hard rule would force a junk image.
-  const images = media.images.length === 0 && !media.noImage ? (['images'] as const) : [];
-  return [...missingInputs(inputs), ...images];
-}
-
-/** How the editor's messages name `input` of `inputs`. */
-export function neededName(input: NeededInput, inputs: CardInputsDraft): string {
-  if (input === 'images') return 'image';
-  return inputName(input, inputs);
 }
 
 // Plain objects and arrays by their contents, and anything else, like an attachment's blob, by

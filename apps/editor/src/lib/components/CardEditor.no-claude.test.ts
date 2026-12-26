@@ -11,7 +11,6 @@ import {
   input,
   pressCmdEnter,
   renderWithoutKey,
-  skipImage,
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
@@ -52,7 +51,6 @@ describe('CardEditor', () => {
     test('adds a note through the review, without asking Claude', async () => {
       await renderWithoutKey();
       await fillDag();
-      await skipImage();
       await pressCmdEnter();
       expect(screen.getByText(wholeText(CARDS_FOR_DAG))).toBeTruthy();
       expect(screen.queryByRole('region', { name: "Claude's check" })).toBeNull();
