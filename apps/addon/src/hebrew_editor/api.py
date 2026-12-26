@@ -14,23 +14,13 @@ from urllib.parse import parse_qs, urlsplit
 from anki.collection import Collection
 
 from . import anki_reads, dictionary, forvo, writes
+from .addon_files import AddonFiles
 from .api_response import ApiError, ApiResponse
 from .claude_key import claude_access, read_key
 from .claude_pass_through import forward_to_anthropic
 from .draft import draft_file, read_draft, write_draft
 
 NOTE_PATH = re.compile(r"/api/anki/notes/([^/]+)")
-
-
-@dataclass(frozen=True)
-class AddonFiles:
-    """Where the add-on finds what isn't in the collection."""
-
-    # The add-on's folder of that name, which its updates leave alone.
-    user_files: Path
-    dictionary_index: Path
-    # The learner's folder, which is never written to.
-    downloads: Path
 
 
 @dataclass(frozen=True)

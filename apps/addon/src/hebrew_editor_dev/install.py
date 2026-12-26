@@ -5,6 +5,7 @@ import shutil
 from pathlib import Path
 
 import hebrew_editor
+from hebrew_editor.addon_files import USER_FILES_FOLDER, WEB_FOLDER
 from hebrew_editor.claude_key import parse_key, save_key
 from hebrew_editor.dictionary import INDEX_FILENAME
 from hebrew_editor_dev.paths import EDITOR_BUILD
@@ -32,11 +33,11 @@ def copy_addon(folder: Path, *, with_build: bool, dictionary_index: Path | None)
     shutil.copytree(
         PACKAGE,
         folder,
-        ignore=shutil.ignore_patterns("__pycache__", "user_files"),
+        ignore=shutil.ignore_patterns("__pycache__", USER_FILES_FOLDER),
         dirs_exist_ok=True,
     )
     if with_build:
-        shutil.copytree(EDITOR_BUILD, folder / "web")
+        shutil.copytree(EDITOR_BUILD, folder / WEB_FOLDER)
     if dictionary_index is not None:
         shutil.copyfile(dictionary_index, folder / INDEX_FILENAME)
 
@@ -47,14 +48,14 @@ def set_claude_key_from_env(addon: Path) -> bool:
     key = parse_key(os.environ.get("ANTHROPIC_API_KEY", ""))
     if key is None:
         return False
-    save_key(addon / "user_files", key)
+    save_key(addon / USER_FILES_FOLDER, key)
     return True
 
 
 # Anki's own update keeps `user_files/` too.
 def _remove_last_install(addon: Path) -> None:
     for path in addon.iterdir():
-        if path.name == "user_files":
+        if path.name == USER_FILES_FOLDER:
             continue
         if path.is_dir():
             shutil.rmtree(path)

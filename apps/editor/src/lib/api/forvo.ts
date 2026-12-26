@@ -22,7 +22,7 @@ export async function fetchForvoDownloads(word: string): Promise<FoundForvoDownl
 let unansweredListing: Promise<ForvoFilenames> | undefined;
 
 // One at a time, because in the add-on each holds a thread for as long as macOS's question about
-// Downloads goes unanswered. The dictionary shares those threads, as does Anki's own work.
+// Downloads goes unanswered. Each word typed, and each return to the window, asks again.
 function listForvoFilenames(): Promise<ForvoFilenames> {
   unansweredListing ??= getJson<ForvoFilenames>('/api/forvo/downloads').finally(() => {
     unansweredListing = undefined;

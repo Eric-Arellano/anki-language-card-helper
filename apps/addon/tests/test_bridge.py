@@ -10,7 +10,7 @@ import pytest
 from anki.collection import Collection, OpChanges
 
 from hebrew_editor import bridge
-from hebrew_editor.api import AddonFiles
+from hebrew_editor.addon_files import AddonFiles
 from hebrew_editor.api_response import ApiResponse
 
 
@@ -20,12 +20,7 @@ class Page:
 
     def __init__(self, collection: Collection, folder: Path) -> None:
         self.collection = collection
-        self.files = AddonFiles(
-            # No message here reaches the add-on's own files.
-            user_files=Path("/nonexistent"),
-            dictionary_index=folder / "hebrew.sqlite",
-            downloads=folder,
-        )
+        self.files = AddonFiles.in_folder(folder, downloads=folder)
         self.replies: dict[str, dict] = {}
         self.changes: list[OpChanges] = []
         self.waiting: list[Callable[[], None]] = []
@@ -37,8 +32,11 @@ class Page:
             message,
             run_in_background=self._run_in_background,
             run_script=self._run_script,
-            on_change=self.changes.append,
+            on_change=self.hear_change,
         )
+
+    def hear_change(self, changes: OpChanges) -> None:
+        self.changes.append(changes)
 
     def ask(self, method: str, path: str, body: str = "") -> None:
         """Send a request whose id is its path."""
@@ -99,6 +97,24 @@ def test_answer_message_tells_what_adding_a_note_changed(page: Page) -> None:
     assert page.replies["/api/anki/notes"]["status"] == 200
     [changes] = page.changes
     assert changes.note
+
+
+def test_a_failure_to_tell_anki_leaves_the_page_its_answer(
+    page: Page, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(_changes: OpChanges) -> None:
+        raise RuntimeError("another add-on failed")
+
+    monkeypatch.setattr(page, "hear_change", fail)
+
+    with pytest.raises(RuntimeError, match="another add-on failed"):
+        page.ask(
+            "POST",
+            "/api/anki/notes",
+            json.dumps({"fields": {"Word": "דג"}, "allowDuplicate": False}),
+        )
+
+    assert page.replies["/api/anki/notes"]["status"] == 200
 
 
 def test_answer_message_looks_a_word_up_in_the_background(page: Page) -> None:

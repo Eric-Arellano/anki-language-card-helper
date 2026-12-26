@@ -1,8 +1,11 @@
+import logging
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from http import HTTPStatus
 
 from anki.collection import OpChanges
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -27,9 +30,14 @@ class ApiError(Exception):
 
 
 def answer_or_refusal(answer: Callable[[], ApiResponse]) -> ApiResponse:
-    """What `answer` returns, or the response that tells the page why it refused."""
+    """What `answer` returns, or the response that tells the page why it refused or that it
+    failed."""
     try:
         return answer()
     except ApiError as error:
         details = {} if error.details is None else {"details": error.details}
         return ApiResponse(error.status, {"message": error.message, **details})
+    # The page would wait for good if this raised.
+    except Exception:
+        logger.exception("Failed to answer the page")
+        return ApiResponse(HTTPStatus.INTERNAL_SERVER_ERROR, {"message": "Internal Error"})

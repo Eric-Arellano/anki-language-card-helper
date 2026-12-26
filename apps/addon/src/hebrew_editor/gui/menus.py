@@ -10,18 +10,19 @@ from aqt.toolbar import Toolbar
 from aqt.utils import tr
 from aqt.webview import AnkiWebView
 
+from ..addon_files import WEB_FOLDER
 from .key_dialog import KEY_DIALOG_NAME, KEY_DIALOG_TITLE, KeyDialog
-from .window import TITLE, USER_FILES, WINDOW_KEY, EditorWebView, EditorWindow
+from .window import TITLE, WINDOW_KEY, EditorWebView, EditorWindow, addon_files
 
 
 def add_to_anki() -> None:
     addons = aqt.mw.addonManager
     # The built editor. Anki serves it to any page that asks, so it must hold nothing private.
-    addons.setWebExports(__name__, r"web/.*")
+    addons.setWebExports(__name__, rf"{WEB_FOLDER}/.*")
     # Anki then keeps to one window, and closes it before it closes the profile's collection.
     aqt.dialogs.register_dialog(WINDOW_KEY, EditorWindow)
     aqt.dialogs.register_dialog(
-        KEY_DIALOG_NAME, lambda: KeyDialog(USER_FILES, _tell_page_claude_access)
+        KEY_DIALOG_NAME, lambda: KeyDialog(addon_files().user_files, _tell_page_claude_access)
     )
     gui_hooks.webview_will_show_context_menu.append(_add_paste)
 

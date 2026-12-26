@@ -12,6 +12,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+from hebrew_editor.addon_files import USER_FILES_FOLDER
 from hebrew_editor_dev.dev_anki.data_folder import ADDON_FOLDER
 
 TIMEOUT_SECONDS = 30
@@ -25,7 +26,7 @@ type HoldBack = Callable[[str, str, object], Callable[[], None]]
 
 
 def user_files(aqt: ModuleType) -> Path:
-    return Path(aqt.mw.addonManager.addonsFolder(ADDON_FOLDER)) / "user_files"
+    return Path(aqt.mw.addonManager.addonsFolder(ADDON_FOLDER)) / USER_FILES_FOLDER
 
 
 def installed(module: str) -> Any:
