@@ -3,8 +3,8 @@ than in the page, so nothing the page can call reads or writes it."""
 
 from collections.abc import Callable
 from concurrent.futures import Future
+from dataclasses import dataclass
 from pathlib import Path
-from typing import NamedTuple
 
 import aqt
 from aqt import colors
@@ -39,11 +39,20 @@ KEY_DIALOG_TITLE = "Set up Claude for Hebrew card helper"
 # What Anki files the dialog under among its open windows, so it keeps to one.
 KEY_DIALOG_NAME = "hebrewCardHelperClaudeKey"
 WIDTH = 460
-# A color for each of Anki's themes, as `aqt.colors` holds its own.
-type ThemedColor = dict[str, str]
+
+
+@dataclass(frozen=True)
+class ThemedColor:
+    """A color for each of Anki's themes."""
+
+    light: str
+    dark: str
+
+
+DEFAULT_COLOR = ThemedColor(light=colors.FG["light"], dark=colors.FG["dark"])
 # Anki's own green is too pale to read on its light background.
-GREEN: ThemedColor = {"light": "#15803d", "dark": "#4ade80"}
-RED: ThemedColor = {"light": "#b91c1c", "dark": "#f87171"}
+GREEN = ThemedColor(light="#15803d", dark="#4ade80")
+RED = ThemedColor(light="#b91c1c", dark="#f87171")
 
 SETUP_HELP = f"""
 <p>Claude is optional. Claude can suggest hints and check each word you add. You pay Anthropic, the
@@ -71,7 +80,8 @@ PASTED_KEY_FAILURES: dict[KeyCheckFailure, str] = {
 }
 
 
-class Status(NamedTuple):
+@dataclass(frozen=True)
+class Status:
     text: str
     color: ThemedColor
 
@@ -83,10 +93,10 @@ SAVED_KEY_STATUSES: dict[KeyCheck, Status] = {
     "unreachable": Status(
         "Your key is saved, but Anthropic didn't answer when Anki checked the key. Make sure "
         "you're online.",
-        colors.FG,
+        DEFAULT_COLOR,
     ),
     "unclear": Status(
-        "Your key is saved, but Anthropic couldn't check the key just now.", colors.FG
+        "Your key is saved, but Anthropic couldn't check the key just now.", DEFAULT_COLOR
     ),
 }
 
@@ -193,7 +203,7 @@ class KeyDialog(QDialog):
         _set_text(self.saved_key_status, status.text, status.color)
         self.adjustSize()
 
-    def _give_feedback(self, text: str, color: ThemedColor = colors.FG) -> None:
+    def _give_feedback(self, text: str, color: ThemedColor = DEFAULT_COLOR) -> None:
         _set_text(self.feedback, text, color)
         self.feedback.show()
         self.adjustSize()
@@ -254,4 +264,4 @@ def _wrapped_label(text: str = "") -> QLabel:
 
 def _set_text(label: QLabel, text: str, color: ThemedColor) -> None:
     label.setText(text)
-    label.setStyleSheet(f"color: {theme_manager.var(color)}")
+    label.setStyleSheet(f"color: {color.dark if theme_manager.night_mode else color.light}")
