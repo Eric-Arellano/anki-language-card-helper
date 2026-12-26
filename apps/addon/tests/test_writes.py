@@ -146,8 +146,8 @@ SAVE_KELEV_WITH_NOTES = (
                 Renames(fields={"Notes": "Comments"}),
                 write,
                 "Anki's “Hebrew” note type has no field named “Notes”. If you renamed a field, "
-                "rename that field back in Anki. Choose “Tools › Manage Note Types”, select “Hebrew” "
-                "and click “Fields”.",
+                "rename that field back in Anki. Choose “Tools › Manage Note Types”, select "
+                "“Hebrew” and click “Fields”.",
             )
             for write in (ADD_DAG_WITH_NOTES, SAVE_KELEV_WITH_NOTES)
         ),
