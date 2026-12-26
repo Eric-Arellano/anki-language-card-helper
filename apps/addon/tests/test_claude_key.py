@@ -6,7 +6,7 @@ import pytest
 
 from hebrew_editor import anthropic_api
 from hebrew_editor.claude_key import check_key, claude_access, read_key, remove_key, save_key
-from hebrew_editor_dev.sandbox.fake_anthropic import FakeAnthropic
+from hebrew_editor_dev.testing.fake_anthropic import FakeAnthropic
 
 
 def test_a_key_is_kept_until_it_is_replaced_or_removed(tmp_path: Path) -> None:

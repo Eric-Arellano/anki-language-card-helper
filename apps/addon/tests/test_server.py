@@ -18,7 +18,7 @@ from anki.notes import NoteId
 
 from hebrew_editor import anthropic_api
 from hebrew_editor.claude_key import claude_access
-from hebrew_editor_dev.paths import CLAUDE_FIXTURES, CONTRACTS, SCENARIOS, TONE
+from hebrew_editor_dev.paths import CLAUDE_FIXTURES, SCENARIOS, TONE
 from hebrew_editor_dev.sandbox.claude import NOTHING_QUEUED
 from hebrew_editor_dev.sandbox.collection import picture_fixtures, seed_notes
 from hebrew_editor_dev.sandbox.server import (
@@ -27,6 +27,7 @@ from hebrew_editor_dev.sandbox.server import (
     SandboxServer,
     load_scenario,
 )
+from hebrew_editor_dev.testing.contract import load_contract
 
 BAYIT_QUERY = '"note:Hebrew" "Word:*בית*"'
 LALECHET_DOWNLOADS = ["pronunciation_he_הלך.mp3", "pronunciation_he_ללכת.mp3"]
@@ -475,8 +476,7 @@ def test_server_sends_the_page_a_forvo_download(sandbox_url: str) -> None:
 
 def test_server_replays_claude_through_the_addons_pass_through(sandbox_url: str) -> None:
     post(sandbox_url + "/sandbox/reset", b'{"scenario": "claude-suggest-sefer"}')
-    contract = CONTRACTS / "claude-pass-through.json"
-    asked = json.loads(contract.read_text(encoding="utf-8"))["request"]
+    asked = load_contract("claude-pass-through")["request"]
     request = urllib.request.Request(
         sandbox_url + "/api/claude/v1/messages",
         data=json.dumps(asked["body"]).encode(),
