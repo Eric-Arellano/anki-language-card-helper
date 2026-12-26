@@ -14,11 +14,16 @@ from hebrew_editor_dev.paths import (
 )
 from hebrew_editor_dev.sandbox.collection import (
     SOUND_TAG,
+    NoteEdit,
+    Renames,
+    edit_notes,
     picture_fixtures,
+    rename,
     saved_notes,
     seed_notes,
 )
 
+KELEV_ID = NoteId(1751686072898)
 IMAGE_SOURCE = re.compile(r'src="([^"]+)"')
 
 
@@ -126,3 +131,32 @@ def test_seed_notes_refuses_a_field_the_note_type_lacks(collection: Collection) 
 
     with pytest.raises(ValueError, match=r"Hebrew has no field \['Notes'\]"):
         seed_notes(collection, "notes-info-bayit.json")
+
+
+@pytest.mark.parametrize(
+    ("edit", "message"),
+    [
+        (NoteEdit(NoteId(1), {"Gender": "f"}), "no note 1"),
+        (NoteEdit(KELEV_ID, {"Sex": "f"}), r"no field \['Sex'\]"),
+    ],
+)
+def test_edit_notes_refuses_what_the_collection_lacks(
+    collection: Collection, edit: NoteEdit, message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        edit_notes(collection, [edit])
+
+
+@pytest.mark.parametrize(
+    ("renames", "message"),
+    [
+        (Renames(decks={"Ivrit": "Hebrew class"}), "no deck Ivrit"),
+        (Renames(note_types={"Ivrit": "Hebrew vocabulary"}), "no note type Ivrit"),
+        (Renames(fields={"Comments": "Notes"}), "Hebrew has no field Comments"),
+    ],
+)
+def test_rename_refuses_what_the_collection_lacks(
+    collection: Collection, renames: Renames, message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        rename(collection, renames)

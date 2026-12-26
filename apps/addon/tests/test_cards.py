@@ -3,7 +3,7 @@ from anki.collection import Collection
 from anki.notes import NoteId
 
 from hebrew_editor_dev.sandbox.cards import PLAY_BUTTON, card_page
-from hebrew_editor_dev.sandbox.server import load_scenario
+from hebrew_editor_dev.sandbox.collection import seed_notes
 
 # The starter deck's כלב, whose Answer is כלב טוב.
 KELEV_ID = NoteId(1751686072898)
@@ -52,7 +52,7 @@ def test_card_page_drops_the_box_when_the_answer_is_empty(collection: Collection
 
 
 def test_card_page_turns_a_recording_into_a_play_button(collection: Collection) -> None:
-    load_scenario(collection, "two-examples")
+    seed_notes(collection, "notes-info-ima.json")
 
     page = card_page(collection, "אמא", "Listening", "front")
 
@@ -61,7 +61,7 @@ def test_card_page_turns_a_recording_into_a_play_button(collection: Collection) 
 
 
 def test_card_page_points_pictures_at_the_media_route(collection: Collection) -> None:
-    load_scenario(collection, "two-examples")
+    seed_notes(collection, "notes-info-ima.json")
 
     page = card_page(collection, "אמא", "Production", "front")
 
@@ -75,7 +75,7 @@ def test_card_page_refuses_a_card_anki_never_made(collection: Collection) -> Non
 
 
 def test_card_page_refuses_a_word_that_is_not_one_note(collection: Collection) -> None:
-    load_scenario(collection, "two-examples")
+    seed_notes(collection, "notes-info-ima.json")
     note = collection.get_note(KELEV_ID)
     note["Word"] = "אמא"
     collection.update_note(note)

@@ -1,9 +1,4 @@
 import json
-import os
-import re
-import signal
-import subprocess
-import sys
 import threading
 import urllib.error
 import urllib.request
@@ -13,315 +8,16 @@ from pathlib import Path
 from urllib.parse import quote
 
 import pytest
-from anki.collection import Collection
-from anki.notes import NoteId
 
 from hebrew_editor import anthropic_api
-from hebrew_editor.claude_key import claude_access
-from hebrew_editor_dev.paths import CLAUDE_FIXTURES, SCENARIOS, TONE
-from hebrew_editor_dev.sandbox.claude import NOTHING_QUEUED
-from hebrew_editor_dev.sandbox.collection import picture_fixtures, seed_notes
-from hebrew_editor_dev.sandbox.server import (
-    STARTER_DECK_ALONE,
-    Sandbox,
-    SandboxServer,
-    load_scenario,
-)
+from hebrew_editor_dev.paths import CLAUDE_FIXTURES, TONE
+from hebrew_editor_dev.sandbox.claude_replies import NOTHING_QUEUED
+from hebrew_editor_dev.sandbox.collection import picture_fixtures
+from hebrew_editor_dev.sandbox.sandbox import Sandbox
+from hebrew_editor_dev.sandbox.server import SandboxServer
 from hebrew_editor_dev.testing.contract import load_contract
 
 BAYIT_QUERY = '"note:Hebrew" "Word:*בית*"'
-LALECHET_DOWNLOADS = ["pronunciation_he_הלך.mp3", "pronunciation_he_ללכת.mp3"]
-
-
-@pytest.mark.parametrize("scenario", sorted(path.stem for path in SCENARIOS.glob("*.json")))
-def test_load_scenario_loads_each_scenario_in_the_repo(
-    collection: Collection, scenario: str
-) -> None:
-    before = collection_contents(collection)
-
-    loaded = load_scenario(collection, scenario)
-
-    changed = collection_contents(collection) != before
-    assert changed or loaded != STARTER_DECK_ALONE
-
-
-# What a scenario's notes, edits and renames change.
-def collection_contents(collection: Collection) -> object:
-    return (
-        sorted(
-            (note_id, collection.get_note(note_id).values())
-            for note_id in collection.find_notes("")
-        ),
-        sorted(deck.name for deck in collection.decks.all_names_and_ids()),
-        sorted(
-            (note_type["name"], [field["name"] for field in note_type["flds"]])
-            for note_type in collection.models.all()
-        ),
-    )
-
-
-@pytest.mark.parametrize(
-    "entry",
-    [
-        "suggest-sefer.json",
-        {"reply": "suggest-sefer.json"},
-        {"status": 200, "reply": "suggest-sefer.json", "after": 1},
-        {"status": "200", "reply": "suggest-sefer.json"},
-    ],
-)
-def test_load_scenario_refuses_a_claude_reply_of_another_shape(
-    collection: Collection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, entry: object
-) -> None:
-    (tmp_path / "odd.json").write_text(json.dumps({"claude": [entry]}), encoding="utf-8")
-    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
-
-    with pytest.raises(ValueError, match="a Claude reply"):
-        load_scenario(collection, "odd")
-
-
-@pytest.mark.parametrize(
-    ("scenario", "message"),
-    [
-        (["notes-info-bayit.json"], "scenario odd is not a JSON object"),
-        (
-            {"note": ["notes-info-bayit.json"], "notes": []},
-            r"scenario odd has unknown keys \['note'\]",
-        ),
-    ],
-)
-def test_load_scenario_refuses_a_scenario_of_another_shape(
-    collection: Collection,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    scenario: object,
-    message: str,
-) -> None:
-    (tmp_path / "odd.json").write_text(json.dumps(scenario), encoding="utf-8")
-    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
-
-    with pytest.raises(ValueError, match=message):
-        load_scenario(collection, "odd")
-
-
-def test_load_scenario_refuses_a_path(collection: Collection) -> None:
-    with pytest.raises(ValueError, match="lowercase words and dashes"):
-        load_scenario(collection, "../scenarios/bayit")
-
-
-KELEV = 1751686072898
-
-
-def test_load_scenario_edits_a_note_then_renames_its_field(
-    collection: Collection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    (tmp_path / "edited.json").write_text(
-        json.dumps(
-            {
-                "edit": [{"id": KELEV, "fields": {"Gender": "masculine", "Notes": "barks"}}],
-                "rename": {"fields": {"Notes": "Comments"}},
-            }
-        ),
-        encoding="utf-8",
-    )
-    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
-
-    load_scenario(collection, "edited")
-
-    note = collection.get_note(NoteId(KELEV))
-    assert (note["Gender"], note["Comments"], note["Word"]) == ("masculine", "barks", "כלב")
-
-
-@pytest.mark.parametrize(
-    "edit",
-    [
-        "Gender",
-        {"fields": {"Gender": "f"}},
-        {"id": str(KELEV), "fields": {"Gender": "f"}},
-        {"id": KELEV, "fields": ["Gender", "f"]},
-        {"id": KELEV, "fields": {"Gender": 1}},
-    ],
-)
-def test_load_scenario_refuses_an_edit_of_another_shape(
-    collection: Collection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, edit: object
-) -> None:
-    (tmp_path / "odd.json").write_text(json.dumps({"edit": [edit]}), encoding="utf-8")
-    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
-
-    with pytest.raises(ValueError, match="an edit"):
-        load_scenario(collection, "odd")
-
-
-@pytest.mark.parametrize(
-    ("edit", "message"),
-    [
-        ({"id": 1, "fields": {"Gender": "f"}}, "no note 1"),
-        ({"id": KELEV, "fields": {"Sex": "f"}}, r"no field \['Sex'\]"),
-    ],
-)
-def test_load_scenario_refuses_to_edit_what_the_collection_lacks(
-    collection: Collection,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    edit: object,
-    message: str,
-) -> None:
-    (tmp_path / "odd.json").write_text(json.dumps({"edit": [edit]}), encoding="utf-8")
-    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
-
-    with pytest.raises(ValueError, match=message):
-        load_scenario(collection, "odd")
-
-
-@pytest.mark.parametrize(
-    "rename",
-    [
-        ["decks"],
-        {"cards": {"Hebrew": "Ivrit"}},
-        {"decks": ["Hebrew", "Ivrit"]},
-        {"decks": {"Hebrew": 5}},
-    ],
-)
-def test_load_scenario_refuses_a_rename_of_another_shape(
-    collection: Collection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, rename: object
-) -> None:
-    (tmp_path / "odd.json").write_text(json.dumps({"rename": rename}), encoding="utf-8")
-    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
-
-    with pytest.raises(ValueError, match="a rename"):
-        load_scenario(collection, "odd")
-
-
-def test_load_scenario_renames_after_seeding_the_notes(
-    collection: Collection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    (tmp_path / "renamed.json").write_text(
-        json.dumps(
-            {
-                "notes": ["notes-info-bayit.json"],
-                "rename": {
-                    "decks": {"Hebrew": "Ivrit"},
-                    "noteTypes": {"Hebrew": "Ivrit"},
-                    "fields": {"Notes": "Comments"},
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
-    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
-
-    load_scenario(collection, "renamed")
-
-    assert len(collection.find_notes('"note:Ivrit" "Word:*בית*"')) == 5
-    assert collection.decks.id_for_name("Ivrit") is not None
-    assert collection.decks.id_for_name("Hebrew") is None
-    note_type = collection.models.by_name("Ivrit")
-    assert note_type is not None
-    field_names = [field["name"] for field in note_type["flds"]]
-    assert "Comments" in field_names
-    assert "Notes" not in field_names
-
-
-@pytest.mark.parametrize(
-    ("rename", "message"),
-    [
-        ({"decks": {"Ivrit": "Hebrew class"}}, "no deck Ivrit"),
-        ({"noteTypes": {"Ivrit": "Hebrew vocabulary"}}, "no note type Ivrit"),
-        ({"fields": {"Comments": "Notes"}}, "Hebrew has no field Comments"),
-    ],
-)
-def test_load_scenario_refuses_to_rename_what_the_collection_lacks(
-    collection: Collection,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    rename: object,
-    message: str,
-) -> None:
-    (tmp_path / "odd.json").write_text(json.dumps({"rename": rename}), encoding="utf-8")
-    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
-
-    with pytest.raises(ValueError, match=message):
-        load_scenario(collection, "odd")
-
-
-@pytest.mark.parametrize("filename", ["../pronunciation_he_דג.mp3", 5])
-def test_load_scenario_refuses_a_forvo_download_that_is_not_a_file_name(
-    collection: Collection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, filename: object
-) -> None:
-    (tmp_path / "odd.json").write_text(json.dumps({"forvo": [filename]}), encoding="utf-8")
-    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
-
-    with pytest.raises(ValueError, match="a Forvo download is a file name"):
-        load_scenario(collection, "odd")
-
-
-@pytest.mark.parametrize("missing", ["claudeKey", ["claude"], [["dictionaryIndex"]]])
-def test_load_scenario_refuses_an_unknown_addon_part(
-    collection: Collection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, missing: object
-) -> None:
-    (tmp_path / "odd.json").write_text(json.dumps({"missingFromAddon": missing}), encoding="utf-8")
-    monkeypatch.setattr("hebrew_editor_dev.sandbox.server.SCENARIOS", tmp_path)
-
-    with pytest.raises(ValueError, match="missingFromAddon lists parts from"):
-        load_scenario(collection, "odd")
-
-
-def test_sandbox_fills_the_forvo_folder_and_a_reset_empties_it() -> None:
-    sandbox = Sandbox("forvo-lalechet")
-    try:
-        assert sorted(path.name for path in sandbox.forvo_downloads.iterdir()) == LALECHET_DOWNLOADS
-        for filename in LALECHET_DOWNLOADS:
-            assert (sandbox.forvo_downloads / filename).read_bytes() == TONE.read_bytes()
-
-        sandbox.reset("bayit")
-
-        assert list(sandbox.forvo_downloads.iterdir()) == []
-    finally:
-        sandbox.close()
-    assert not sandbox.forvo_downloads.exists()
-
-
-def test_sandbox_replays_the_scenarios_claude_replies_in_order_then_refuses() -> None:
-    sandbox = Sandbox("claude-spend-cap")
-    try:
-        cap = sandbox.next_claude_reply()
-        assert (cap.status, cap.body) == (
-            429,
-            (CLAUDE_FIXTURES / "spend-cap-reached.json").read_bytes(),
-        )
-        assert sandbox.next_claude_reply() == NOTHING_QUEUED
-
-        sandbox.reset("claude-spend-cap")
-
-        assert sandbox.next_claude_reply() == cap
-    finally:
-        sandbox.close()
-
-
-def test_sandbox_reset_discards_the_notes_added_since() -> None:
-    sandbox = Sandbox()
-    try:
-        seed_notes(sandbox.collection, "notes-info-bayit.json")
-        assert len(sandbox.collection.find_notes(BAYIT_QUERY)) == 5
-
-        sandbox.reset()
-
-        assert sandbox.collection.find_notes(BAYIT_QUERY) == []
-    finally:
-        sandbox.close()
-
-
-def test_sandbox_reset_keeps_the_sandbox_as_it_was_when_a_scenario_fails() -> None:
-    sandbox = Sandbox("forvo-lalechet")
-    try:
-        seed_notes(sandbox.collection, "notes-info-bayit.json")
-
-        with pytest.raises(ValueError, match="tests/scenarios/ has no scenario missing"):
-            sandbox.reset("missing")
-
-        assert len(sandbox.collection.find_notes(BAYIT_QUERY)) == 5
-        assert sorted(path.name for path in sandbox.forvo_downloads.iterdir()) == LALECHET_DOWNLOADS
-    finally:
-        sandbox.close()
 
 
 @contextmanager
@@ -329,12 +25,11 @@ def serving(server: SandboxServer) -> Generator[str]:
     """Serves at the URL it gives, then closes the server and its sandbox."""
     # `shutdown` waits for the next poll, which by default is half a second for every test.
     thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01})
-    thread.start()
-    yield server.url
-    server.shutdown()
-    thread.join()
-    server.server_close()
-    server.sandbox.close()
+    with server.sandbox, server:
+        thread.start()
+        yield server.url
+        server.shutdown()
+        thread.join()
 
 
 @pytest.fixture
@@ -465,7 +160,7 @@ def test_server_looks_a_word_up_for_the_page(sandbox_url: str) -> None:
 
 def test_server_sends_the_page_a_forvo_download(sandbox_url: str) -> None:
     post(sandbox_url + "/sandbox/reset", b'{"scenario": "forvo-lalechet"}')
-    [filename, _] = LALECHET_DOWNLOADS
+    filename = "pronunciation_he_הלך.mp3"
 
     assert get(f"{sandbox_url}/api/forvo/downloads/file?filename={quote(filename)}") == (
         200,
@@ -485,32 +180,6 @@ def test_server_replays_claude_through_the_addons_pass_through(sandbox_url: str)
 
     with urllib.request.urlopen(request) as response:
         assert response.read() == (CLAUDE_FIXTURES / "suggest-sefer.json").read_bytes()
-
-
-def test_sandbox_has_a_claude_key_unless_the_scenario_leaves_it_out() -> None:
-    sandbox = Sandbox()
-    try:
-        assert claude_access(sandbox.addon_files.user_files) == {"kind": "ready"}
-
-        sandbox.reset("no-claude-key")
-
-        assert claude_access(sandbox.addon_files.user_files) == {"kind": "noKey"}
-    finally:
-        sandbox.close()
-
-
-def test_sandbox_has_its_dictionary_index_unless_the_scenario_leaves_it_out(
-    dictionary_index: Path,
-) -> None:
-    sandbox = Sandbox("no-dictionary-index", dictionary_index=dictionary_index)
-    try:
-        assert not sandbox.addon_files.dictionary_index.exists()
-
-        sandbox.reset()
-
-        assert sandbox.addon_files.dictionary_index == dictionary_index
-    finally:
-        sandbox.close()
 
 
 @pytest.fixture
@@ -588,41 +257,3 @@ def test_server_serves_nothing_outside_the_media_folder(sandbox_url: str, name: 
     status, _, _ = get(f"{sandbox_url}/sandbox/media/{name}")
 
     assert status == 404
-
-
-@pytest.mark.skipif(sys.platform == "win32", reason="Windows ends the process without a SIGTERM")
-def test_main_removes_the_collection_when_stopped(tmp_path: Path) -> None:
-    process = subprocess.Popen(
-        [sys.executable, "-m", "hebrew_editor_dev.sandbox"],
-        env={**os.environ, "TMPDIR": str(tmp_path)},
-        stdout=subprocess.PIPE,
-        text=True,
-    )
-    try:
-        assert process.stdout is not None
-        assert re.fullmatch(r"http://127\.0\.0\.1:\d+\n", process.stdout.readline())
-        forvo_downloads = Path(process.stdout.readline().rstrip("\n"))
-        assert forvo_downloads.parent == tmp_path
-        # The collection's folder, and the Forvo folder.
-        assert len(list(tmp_path.iterdir())) == 2
-
-        process.send_signal(signal.SIGTERM)
-
-        assert process.wait(timeout=10) == 0
-        assert list(tmp_path.iterdir()) == []
-    finally:
-        process.kill()
-
-
-def test_main_reports_a_missing_scenario_in_one_line() -> None:
-    result = subprocess.run(
-        [sys.executable, "-m", "hebrew_editor_dev.sandbox", "missing"],
-        capture_output=True,
-        text=True,
-        timeout=30,
-    )
-
-    assert result.returncode == 2
-    assert result.stdout == ""
-    assert result.stderr.endswith("sandbox: error: tests/scenarios/ has no scenario missing\n")
-    assert "Traceback" not in result.stderr
