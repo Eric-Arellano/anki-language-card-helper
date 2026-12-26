@@ -1,7 +1,6 @@
 // The cards Anki makes from the note type, rendered by Anki itself through the sandbox. A change to
-// the starter deck's templates or Styling changes these images. Mobile width only: the Styling has
-// no breakpoint, so a wider card is the same card with more room, and narrow is where a line wraps
-// and a picture shrinks.
+// the starter deck's templates or Styling changes these images. Mobile width, where a line wraps
+// and a picture shrinks, apart from one front: its picture's size is all that a wider card changes.
 import type { Page } from '@playwright/test';
 import { expectScreenshots } from './lib/screenshots.ts';
 import { test } from './lib/test.ts';
@@ -44,6 +43,11 @@ for (const [name, card] of Object.entries(STARTER_DECK)) {
   });
 }
 
+test('kelev-production-front on a computer', async ({ page, sandbox }) => {
+  await openCard(page, sandbox.url, { word: 'כלב', cardType: 'Production' }, 'front');
+  await expectScreenshots(page, 'kelev-production-front', ['desktop']);
+});
+
 test.describe('with אמא holding a recording', () => {
   test.use({ anki: { scenario: 'two-examples' } });
 
@@ -56,17 +60,21 @@ test.describe('with אמא holding a recording', () => {
 
 async function expectCard(page: Page, sandboxUrl: string, name: string, card: Card) {
   for (const side of ['front', 'back'] as const) {
-    const query = new URLSearchParams({
-      word: card.word,
-      card: card.cardType,
-      side,
-      typed: card.typed ?? '',
-    });
-    await page.goto(`${sandboxUrl}/sandbox/card?${query}`);
-    // Every picture drawn, since a shot taken before one loads catches a page of another height.
-    await page.waitForFunction(() =>
-      Array.from(document.images).every((image) => image.complete && image.naturalWidth > 0),
-    );
+    await openCard(page, sandboxUrl, card, side);
     await expectScreenshots(page, `${name}-${side}`, ['mobile']);
   }
+}
+
+async function openCard(page: Page, sandboxUrl: string, card: Card, side: 'front' | 'back') {
+  const query = new URLSearchParams({
+    word: card.word,
+    card: card.cardType,
+    side,
+    typed: card.typed ?? '',
+  });
+  await page.goto(`${sandboxUrl}/sandbox/card?${query}`);
+  // Every picture drawn, since a shot taken before one loads catches a page of another height.
+  await page.waitForFunction(() =>
+    Array.from(document.images).every((image) => image.complete && image.naturalWidth > 0),
+  );
 }

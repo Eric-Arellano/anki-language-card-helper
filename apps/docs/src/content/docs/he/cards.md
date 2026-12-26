@@ -11,25 +11,26 @@ the Hebrew aloud in your computer's or phone's own voice. If the voice sounds ro
 
 **Reading** shows the Hebrew without niqqud, as in a book or on a sign. You recall the English.
 
-![A Reading card. The front shows כלב alone. The back adds "dog", a photo of a dog, כֶּלֶב טוֹב
-with niqqud in blue for masculine beside a play button that reads it aloud, and its other forms.](../../../assets/showcase/card-reading.png)
+![A Reading card. The front shows כלב alone. The back adds "dog", then כֶּלֶב טוֹב
+with niqqud, "masculine" in blue, a play button that reads it aloud, its other forms, and a small
+photo of a dog.](../../../assets/showcase/card-reading.png)
 
 **Production** shows the English. You type the Hebrew, and Anki marks any mistakes.
 
-![A Production card for כלב. The front shows "dog", a photo and the prompt "type the noun + the
-form of טוב that agrees with it" over a text box. The back shows כלב טוב typed correctly, then
-כֶּלֶב טוֹב in blue beside a play button, and its other forms.](../../../assets/showcase/card-production-noun.png)
+![A Production card for כלב. The front shows "dog", a photo, and "Type the noun and the
+matching form of טוב" over a text box. The back shows כלב טוב typed correctly, then כֶּלֶב טוֹב and
+"masculine" in blue beside a play button, its other forms, and the photo.](../../../assets/showcase/card-production-noun.png)
 
 **Listening** plays the Hebrew aloud and shows nothing else. You recall the English.
 
-![A Listening card for כלב. The front is a play button alone. The back adds "dog", a photo of a dog,
-כֶּלֶב טוֹב in blue with and without niqqud, and its other forms.](../../../assets/showcase/card-listening.png)
+![A Listening card for כלב. The front is a play button alone. The back adds "dog",
+כֶּלֶב טוֹב in blue with and without niqqud, "masculine", its other forms, and a photo of a dog.](../../../assets/showcase/card-listening.png)
 
 **Variants** quiz you on up to two more forms of a word. Add a variant when a form is easy to get
 wrong. For example, שולחן (table) is masculine, but the plural שולחנות ends in ־ות, like most feminine
 plurals. So "good tables" is שולחנות טובים, not שולחנות טובות.
 
-![A variant card for שולחן. The front says "good tables". The back answers שֻׁלְחָנוֹת טוֹבִים, "a form of
+![A variant card for שולחן. The front says "good tables" and "Say it in Hebrew". The back answers שֻׁלְחָנוֹת טוֹבִים, "a form of
 שֻׁלְחָן".](../../../assets/showcase/card-variant.png)
 
 Next, see [how to study your deck](../studying/) each day, on your computer or your phone.
@@ -41,12 +42,12 @@ ending, and the plural עָרִים even looks masculine. So a noun's Production
 noun with the form of טוב (good) that matches: כלב טוב, but עיר טובה. You can't answer correctly
 without knowing the gender.
 
-![A Production card for עיר. The front shows "city" and the prompt "type the noun + the form of טוב
-that agrees with it". The back shows עיר טובה typed correctly, then עִיר טוֹבָה in pink and the
-plural עָרִים.](../../../assets/showcase/card-production-feminine.png)
+![A Production card for עיר. The front shows "city" and "Type the noun and the matching form of
+טוב". The back shows עיר טובה typed correctly, then עִיר טוֹבָה and "feminine" in pink, and the plural
+עָרִים.](../../../assets/showcase/card-production-feminine.png)
 
-The back of every card colors a noun by its gender: blue for masculine, pink for feminine, and
-purple for a noun that can be either.
+The back of a Reading, Production, or Listening card names a noun's gender and colors the noun to
+match: blue for masculine, pink for feminine, and purple for a noun that can be either.
 
 ## A verb's infinitive, past tense, and prepositions
 
@@ -59,8 +60,8 @@ English, but Hebrew uses לְ־, which usually means "to". The Production card h
 behind a "?", so you recall the preposition along with the verb. If you don't know which preposition a
 verb takes, [an AI called Claude](../#add-context-if-you-like-with-or-without-ai) can fill it in.
 
-![A Production card for לחכות. The front shows "to wait for" with a dashed "?" pill, the prompt "type
-the infinitive + its past for he", and a text box. The back fills the pill with לְ־, shows לחכות חיכה
+![A Production card for לחכות. The front shows "to wait for" with a dashed "?" pill, and "Type the
+infinitive and the past for “he”" over a text box. The back fills the pill with לְ־, shows לחכות חיכה
 typed correctly, then לְחַכּוֹת חִכָּה with niqqud, the present and future, pi'el and the root, and an
 example sentence, "I'm waiting for the bus."](../../../assets/showcase/card-production-verb.png)
 
@@ -71,8 +72,8 @@ book, a barber, or "he counted". For a word like ספר, you give the Reading ca
 fits only one meaning. The phrase hints at the meaning without translating the word: only a book fits
 קראתי ספר, "I read a \_\_\_".
 
-![A Reading card for ספר. The front shows ספר with "Context: קראתי ספר". The back adds "book",
-סֵפֶר טוֹב in blue and its plural.](../../../assets/showcase/card-reading-homograph.png)
+![A Reading card for ספר. The front shows ספר with "Hint: קראתי ספר". The back adds "book",
+סֵפֶר טוֹב and "masculine" in blue, and its plural.](../../../assets/showcase/card-reading-homograph.png)
 
 ## Words with the same English meaning
 
