@@ -18,7 +18,7 @@ from anki.collection import Collection
 from anki.notes import NoteId
 
 from hebrew_editor import api
-from hebrew_editor.api_response import ApiResponse, answer_or_refusal
+from hebrew_editor.api_response import ApiResponse, answer_or_refusal, unexpected_failure
 from hebrew_editor.claude_key import save_key
 from hebrew_editor.dictionary import INDEX_FILENAME
 from hebrew_editor_dev.paths import SCENARIOS, TONE
@@ -288,9 +288,9 @@ class _Handler(BaseHTTPRequestHandler):
             response = self._answer_from_addon(
                 api.ApiRequest(self.command, self.path, headers, body)
             )
-        except Exception:
+        except Exception as error:
             logger.exception("Failed to answer the page")
-            response = ApiResponse(HTTPStatus.INTERNAL_SERVER_ERROR, {"message": "Internal Error"})
+            response = unexpected_failure(error)
         if isinstance(response.body, bytes):
             content = response.body
         else:

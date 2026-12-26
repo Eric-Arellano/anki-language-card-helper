@@ -41,8 +41,8 @@ function canBeFixedInConsole(off: ClaudeOff): boolean {
     <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-amber-400"></span>
     <p>
       {#if access.kind === 'keyRefused'}
-        Claude is off because Anthropic refused the key this app uses. Adding and saving still work.
-        To use another key, choose “Set up Claude for Hebrew card helper” in Anki's Tools menu.
+        Claude is off because Anthropic refused your Claude key. Adding and saving still work. To
+        use another key, choose “Set up Claude for Hebrew card helper” in Anki's Tools menu.
       {:else if access.kind === 'noCredit'}
         Claude is off because the Anthropic account is out of credit. Adding and saving still work.
         <a href="https://platform.claude.com/settings/billing" target="_blank" rel="noreferrer"

@@ -6,12 +6,11 @@ import json
 import logging
 from collections.abc import Callable
 from concurrent.futures import Future
-from http import HTTPStatus
 
 from anki.collection import Collection, OpChanges
 
 from . import api
-from .api_response import ApiResponse, answer_or_refusal
+from .api_response import ApiResponse, answer_or_refusal, unexpected_failure
 
 logger = logging.getLogger(__name__)
 
@@ -54,10 +53,9 @@ def answer_message(
             if response.changes is not None:
                 on_change(response.changes)
             script = _reply_script(request_id, response)
-        except Exception:
+        except Exception as error:
             logger.exception("Failed to answer the page")
-            error = ApiResponse(HTTPStatus.INTERNAL_SERVER_ERROR, {"message": "Internal Error"})
-            script = _reply_script(request_id, error)
+            script = _reply_script(request_id, unexpected_failure(error))
         run_script(script)
 
     match api.route(files, request):

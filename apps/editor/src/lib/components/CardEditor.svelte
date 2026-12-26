@@ -45,7 +45,7 @@ import { type AnkiSetup, checkAnkiSetup } from '#lib/anki/setup.ts';
 import { type LoadedNote, readOnlyAnki } from '#lib/api/anki.ts';
 import { dictionaryIndex } from '#lib/api/dictionary.ts';
 import { keepWordInProgress, type WordInProgress } from '#lib/api/draft.ts';
-import { errorMessage } from '#lib/api/http.ts';
+import { describeError } from '#lib/api/http.ts';
 import { GROUP_HELP } from '#lib/field-help.ts';
 import { inputId } from '#lib/input-ids.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
@@ -265,7 +265,7 @@ async function checkSetup() {
   try {
     ankiSetup = await checkAnkiSetup(readOnlyAnki);
   } catch (error) {
-    ankiSetup = { fieldOrder: FIELD_NAMES, problem: { message: errorMessage(error) } };
+    ankiSetup = { fieldOrder: FIELD_NAMES, problem: describeError(error) };
   }
 }
 

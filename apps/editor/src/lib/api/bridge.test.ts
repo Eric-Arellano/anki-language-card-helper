@@ -22,9 +22,9 @@ describe('a request made inside Anki', () => {
   });
 
   test('rejects with the status and message the add-on refused with', async () => {
-    stubPycmd(() => ({ status: 404, headers: {}, body: { message: 'Not found' } }));
+    stubPycmd(() => ({ status: 404, headers: {}, body: { details: 'Not found' } }));
     await expect(getJson('/api/forvo/downloads')).rejects.toEqual(
-      new RouteError({ message: 'Not found' }, 404),
+      new RouteError({ details: '/api/forvo/downloads answered 404: Not found' }, 404),
     );
   });
 

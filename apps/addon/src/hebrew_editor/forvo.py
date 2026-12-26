@@ -26,7 +26,6 @@ class ForvoFilenames(TypedDict):
 
 class UnreadableDownloads(TypedDict):
     kind: Literal["unreadable"]
-    # Shown after "Couldn't look in Downloads:".
     message: str
 
 
@@ -44,7 +43,11 @@ def read_download(downloads: Path, filename: str) -> bytes:
     except (PermissionError, FileNotFoundError) as error:
         raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, _why_unreadable(error)) from None
     if filename not in filenames:
-        raise ApiError(HTTPStatus.NOT_FOUND, f"{filename} is not a Forvo download")
+        raise ApiError(
+            HTTPStatus.NOT_FOUND,
+            f"Your Downloads folder has no recording named {filename}. "
+            "Download the recording again.",
+        )
     return (downloads / filename).read_bytes()
 
 

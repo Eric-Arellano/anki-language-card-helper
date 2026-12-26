@@ -8,7 +8,7 @@ from http import HTTPStatus
 from pathlib import Path
 from typing import TypedDict
 
-from .api_response import ApiError
+from .api_response import AppBug
 
 # In the add-on's own folder.
 INDEX_FILENAME = "hebrew.sqlite"
@@ -28,7 +28,7 @@ def query_entries(index: Path, query: object) -> IndexReply:
         case {"defectiveKeys": list(keys), **rest} if not rest and _are_strings(keys):
             column = "defective_key"
         case _:
-            raise ApiError(
+            raise AppBug(
                 HTTPStatus.BAD_REQUEST, "The body must be { lookupKeys } or { defectiveKeys }"
             )
     if not index.is_file():
@@ -61,10 +61,6 @@ def _are_strings(keys: list[object]) -> bool:
     return all(isinstance(key, str) for key in keys)
 
 
-def _unavailable(details: str) -> ApiError:
-    return ApiError(
-        HTTPStatus.SERVICE_UNAVAILABLE,
-        "This app can't look words up in Wiktionary yet. "
-        "Send the details to whoever set up the app for you.",
-        details=details,
-    )
+# The add-on ships its index, so only a broken build lacks one.
+def _unavailable(details: str) -> AppBug:
+    return AppBug(HTTPStatus.SERVICE_UNAVAILABLE, details)

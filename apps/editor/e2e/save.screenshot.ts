@@ -162,6 +162,17 @@ test.describe('with Claude finding faults in כלב', () => {
   });
 });
 
+test('anki-refused', async ({ page }) => {
+  await page.route('**/api/anki/notes', (route) =>
+    route.fulfill({ status: 502, json: { details: 'AnkiConnect refused addNote' } }),
+  );
+  await finishSefer(page);
+  await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
+  await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
+  await expect(saveBar(page).getByRole('alert')).toBeVisible();
+  await expectScreenshots(saveBar(page), 'anki-refused');
+});
+
 test.describe('with Anthropic refusing the API key', () => {
   test.use({ anki: { scenario: 'claude-key-refused' } });
 

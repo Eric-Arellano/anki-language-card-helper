@@ -59,7 +59,7 @@ function fieldsProblem({
     missingFromAnki.length > 0 && `${noteType} has no ${fieldsNamed(missingFromAnki)}.`;
   const unexpected =
     unexpectedInAnki.length > 0 &&
-    `${missing ? 'It also' : noteType} has ${unexpectedInAnki.length === 1 ? 'a ' : ''}${fieldsNamed(unexpectedInAnki)} that this app doesn't know.`;
+    `${missing ? 'It also' : noteType} has ${unexpectedInAnki.length === 1 ? 'a ' : ''}${fieldsNamed(unexpectedInAnki)} that the card helper doesn't know.`;
   const mismatches = [
     missingFromAnki.length > 0 && `missing from Anki: ${missingFromAnki.join(', ')}`,
     unexpectedInAnki.length > 0 && `not in note-type.ts: ${unexpectedInAnki.join(', ')}`,
@@ -68,9 +68,9 @@ function fieldsProblem({
     message: [
       missing,
       unexpected,
-      'If you renamed a field, rename it back in Anki.',
+      'If you renamed a field, rename that field back in Anki.',
       `Choose “${MANAGE_NOTE_TYPES}”, select “${NOTE_TYPE}” and click “Fields”.`,
-      'Otherwise, send the details to whoever set up the app for you.',
+      'Otherwise, click “Copy details”, then send the details to whoever told you about the card helper.',
     ]
       .filter(Boolean)
       .join(' '),

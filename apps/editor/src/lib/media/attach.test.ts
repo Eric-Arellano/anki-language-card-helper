@@ -284,7 +284,9 @@ describe('encodeImages', () => {
       });
       const { encoded, refusal } = await encodeImages([pdf, png]);
       expect(encoded).toHaveLength(1);
-      expect(refusal).toBe("Couldn't read notes.pdf as an image.");
+      expect(refusal).toBe(
+        "The card helper can't read notes.pdf as an image. Choose another image.",
+      );
     });
   });
 });

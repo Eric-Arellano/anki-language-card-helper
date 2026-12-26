@@ -54,7 +54,7 @@ test('recording-refused', async ({ page }) => {
     .getByRole('group', { name: 'Audio' })
     .locator('input[type=file]')
     .setInputFiles({ name: 'sefer.wav', mimeType: 'audio/wav', buffer: Buffer.from('') });
-  await expect(media(page).getByText('only MP3 audio is stored')).toBeVisible();
+  await expect(media(page).getByText('only takes MP3 recordings')).toBeVisible();
   await expectScreenshots(media(page), 'recording-refused');
 });
 

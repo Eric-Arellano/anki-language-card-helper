@@ -435,7 +435,7 @@ def test_server_adds_a_note_for_the_page(sandbox_url: str) -> None:
 def test_server_tells_the_page_why_it_refused(sandbox_url: str) -> None:
     assert post(sandbox_url + "/api/anki/read", b'{"action": "deleteNotes"}') == (
         403,
-        {"message": "deleteNotes is not a read this app may ask Anki for"},
+        {"details": "deleteNotes is not a read this app may ask Anki for"},
     )
 
 
@@ -447,10 +447,11 @@ def test_server_tells_the_page_when_an_answer_fails(
 
     monkeypatch.setattr("hebrew_editor.dictionary.query_entries", fail)
 
-    assert post(sandbox_url + "/api/dictionary/entries", b"{}") == (
-        500,
-        {"message": "Internal Error"},
-    )
+    status, reply = post(sandbox_url + "/api/dictionary/entries", b"{}")
+
+    assert status == 500
+    assert isinstance(reply, dict)
+    assert reply["details"].startswith("OSError at ")
 
 
 def test_server_looks_a_word_up_for_the_page(sandbox_url: str) -> None:

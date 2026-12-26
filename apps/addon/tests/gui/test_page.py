@@ -35,11 +35,10 @@ def test_the_page_hears_that_a_background_answer_failed(
 
     monkeypatch.setattr(installed("forvo"), "list_downloads", fail)
 
-    assert ask_over_the_bridge(window, "/api/forvo/downloads") == {
-        "status": 500,
-        "headers": {},
-        "body": {"message": "Internal Error"},
-    }
+    reply = ask_over_the_bridge(window, "/api/forvo/downloads")
+
+    assert reply["status"] == 500
+    assert reply["body"]["details"].startswith("OSError at ")
 
 
 def test_a_word_is_added_then_saved_and_anki_hears_of_both(aqt: ModuleType, window: Any) -> None:

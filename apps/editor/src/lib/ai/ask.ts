@@ -15,7 +15,7 @@ import {
 } from '@anki-hebrew/claude/client.ts';
 import { fetchFromAnki, isInsideAnki } from '#lib/api/bridge.ts';
 import { dictionaryIndex } from '#lib/api/dictionary.ts';
-import { errorDetails, errorMessage } from '#lib/api/http.ts';
+import { describeError, type Problem } from '#lib/api/http.ts';
 import { type CheckRequest, checkNote, fieldTexts, type NoteCheck } from './check.ts';
 import { lookUpHomographs } from './homographs.ts';
 import { suggestMeanings } from './meanings.ts';
@@ -60,11 +60,11 @@ export async function askForNoteCheck(
 
 /** What to show once asking failed with `error`, and Claude's access, if the failure changed it. */
 export function afterFailure(error: unknown): {
-  failed: { kind: 'failed'; message: string; details: string | undefined };
+  failed: { kind: 'failed' } & Problem;
   access: ClaudeAccess | undefined;
 } {
   return {
-    failed: { kind: 'failed', message: errorMessage(error), details: errorDetails(error) },
+    failed: { kind: 'failed', ...describeError(error) },
     access: error instanceof ClaudeOffError ? error.access : undefined,
   };
 }

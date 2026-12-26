@@ -45,7 +45,7 @@
       },
       "expectedAnswer": {
         "status": 403,
-        "body": { "message": "addNote is not a read this app may ask Anki for" }
+        "body": { "details": "addNote is not a read this app may ask Anki for" }
       }
     },
     {
@@ -60,7 +60,7 @@
       },
       "expectedAnswer": {
         "status": 403,
-        "body": { "message": "updateNoteFields is not a read this app may ask Anki for" }
+        "body": { "details": "updateNoteFields is not a read this app may ask Anki for" }
       }
     },
     {
@@ -72,7 +72,7 @@
       },
       "expectedAnswer": {
         "status": 403,
-        "body": { "message": "storeMediaFile is not a read this app may ask Anki for" }
+        "body": { "details": "storeMediaFile is not a read this app may ask Anki for" }
       }
     },
     {
@@ -84,7 +84,7 @@
       },
       "expectedAnswer": {
         "status": 403,
-        "body": { "message": "deleteNotes is not a read this app may ask Anki for" }
+        "body": { "details": "deleteNotes is not a read this app may ask Anki for" }
       }
     },
     {
@@ -92,7 +92,7 @@
       "request": { "method": "POST", "path": "/api/anki/read", "body": { "params": {} } },
       "expectedAnswer": {
         "status": 400,
-        "body": { "message": "The body must be { action, params }" }
+        "body": { "details": "The body must be { action, params }" }
       }
     },
     {
@@ -100,7 +100,7 @@
       "request": { "method": "POST", "path": "/api/anki/read", "body": { "action": ["version"] } },
       "expectedAnswer": {
         "status": 400,
-        "body": { "message": "The body must be { action, params }" }
+        "body": { "details": "The body must be { action, params }" }
       }
     },
     {
@@ -112,7 +112,7 @@
       },
       "expectedAnswer": {
         "status": 400,
-        "body": { "message": "The body must be { action, params }" }
+        "body": { "details": "The body must be { action, params }" }
       }
     },
     {
@@ -124,7 +124,7 @@
       },
       "expectedAnswer": {
         "status": 400,
-        "body": { "message": "The body must be { action, params }" }
+        "body": { "details": "The body must be { action, params }" }
       }
     },
     {
@@ -135,12 +135,12 @@
     {
       "name": "answers no request the page never makes",
       "request": { "method": "GET", "path": "/api/nothing" },
-      "expectedAnswer": { "status": 404, "body": { "message": "Not found" } }
+      "expectedAnswer": { "status": 404, "body": { "details": "Not found" } }
     },
     {
       "name": "reads only by POST",
       "request": { "method": "GET", "path": "/api/anki/read" },
-      "expectedAnswer": { "status": 404, "body": { "message": "Not found" } }
+      "expectedAnswer": { "status": 404, "body": { "details": "Not found" } }
     }
   ]
 }

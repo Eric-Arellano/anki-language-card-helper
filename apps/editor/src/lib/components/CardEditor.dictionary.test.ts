@@ -6,7 +6,7 @@ import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebre
 };
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
-import { RouteError } from '#lib/api/http.ts';
+import { APP_BUG_MESSAGE, RouteError } from '#lib/api/http.ts';
 import { loadedNote } from '#tests/real-notes.ts';
 import { outlastTypingPause } from '#tests/typing-pause.ts';
 import {
@@ -423,11 +423,13 @@ describe('CardEditor', () => {
   });
 
   describe('without an index', () => {
-    test('says how to build one', async () => {
-      const message = "There's no dictionary index yet. Run pnpm build-index.";
-      await renderConnectedEditor({ lookup: new RouteError({ message }, 503) });
+    test('says so, and that the learner can go on without it', async () => {
+      await renderConnectedEditor({ lookup: new RouteError({ details: 'No index.' }, 503) });
       await typeInto(input('Hebrew word, without niqqud'), 'כלב');
-      expect((await screen.findByRole('alert')).textContent).toBe(message);
+      expect((await screen.findByRole('alert')).textContent).toBe(
+        `The card helper couldn't look this word up in Wiktionary. You can still fill in the word yourself. ${APP_BUG_MESSAGE}`,
+      );
+      expect(screen.getByRole('button', { name: 'Copy details' })).toBeTruthy();
     });
   });
 });

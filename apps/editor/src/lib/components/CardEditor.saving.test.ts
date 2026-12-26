@@ -5,6 +5,7 @@ import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebre
 };
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
+import { APP_BUG_MESSAGE } from '#lib/api/http.ts';
 import { kelevNote, loadedNote } from '#tests/real-notes.ts';
 import {
   addButton,
@@ -172,14 +173,17 @@ describe('CardEditor', () => {
     });
 
     describe('when Anki fails', () => {
-      test('says why, and stays a new note', async () => {
+      test('says so with the details, and stays a new note', async () => {
         await renderConnectedEditor({
-          addNote: () => Response.json({ message: 'collection is not available' }, { status: 502 }),
+          addNote: () => Response.json({ details: 'collection is not available' }, { status: 502 }),
         });
         await fillDag();
         await skipImage();
         await add();
-        expect((await screen.findByRole('alert')).textContent).toBe('collection is not available');
+        expect((await screen.findByRole('alert')).textContent).toBe(
+          `Anki couldn't add this word. ${APP_BUG_MESSAGE}`,
+        );
+        expect(screen.getByRole('button', { name: 'Copy details' })).toBeTruthy();
         expect(addButton().disabled).toBe(false);
       });
     });
@@ -325,13 +329,13 @@ describe('CardEditor', () => {
     });
 
     describe('when Anki refuses the write', () => {
-      test('shows its reason', async () => {
+      test('says so with the details', async () => {
         await renderConnectedEditor(
           {
             notes: [kelev],
             saveNote: () =>
               Response.json(
-                { message: 'AnkiConnect refused updateNoteFields: Close the affected editor' },
+                { details: 'AnkiConnect refused updateNoteFields: Close the affected editor' },
                 { status: 502 },
               ),
           },
@@ -342,8 +346,9 @@ describe('CardEditor', () => {
         await claudeAnswered();
         await pressCmdEnter();
         expect((await screen.findByRole('alert')).textContent).toBe(
-          'AnkiConnect refused updateNoteFields: Close the affected editor',
+          `Anki couldn't save your changes. ${APP_BUG_MESSAGE}`,
         );
+        expect(screen.getByRole('button', { name: 'Copy details' })).toBeTruthy();
       });
     });
   });

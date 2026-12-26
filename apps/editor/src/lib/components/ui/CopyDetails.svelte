@@ -2,7 +2,7 @@
 let {
   details,
 }: {
-  // What went wrong in a developer's words, for whoever set up the app.
+  // What went wrong in a developer's words, for the learner to send to whoever told them about the app.
   details: string;
 } = $props();
 

@@ -12,7 +12,7 @@ from typing import TypedDict, TypeGuard
 from anki.collection import Collection, OpChanges
 
 from . import ankiconnect
-from .api_response import ApiError, ApiResponse
+from .api_response import ApiError, ApiResponse, AppBug
 from .note_type import DECK, FIELD_NAMES, NOTE_TYPE, TAGS
 
 # Card webviews load from the media folder, so a stored `.html` or `.svg` could run script there.
@@ -36,7 +36,7 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
         ):
             pass
         case _:
-            raise ApiError(
+            raise AppBug(
                 HTTPStatus.BAD_REQUEST,
                 "The body must hold fields, mapping field names to text, and whether to allow a "
                 "duplicate",
@@ -68,14 +68,14 @@ def save_note(collection: Collection, note_id_in_path: str, request: object) -> 
         ):
             pass
         case _:
-            raise ApiError(
+            raise AppBug(
                 HTTPStatus.BAD_REQUEST,
                 "The body must hold fields, mapping field names to text, and the mod the note "
                 "loaded with",
             )
     _refuse_unknown_fields(fields)
     if not fields:
-        raise ApiError(HTTPStatus.BAD_REQUEST, "No fields to save")
+        raise AppBug(HTTPStatus.BAD_REQUEST, "No fields to save")
 
     # So an edit made in Anki, or synced in, since the page loaded the note is never overwritten.
     # Reviewing a card leaves `mod` alone.
@@ -96,7 +96,7 @@ def store_media(collection: Collection, request: object) -> ApiResponse:
         ):
             pass
         case _:
-            raise ApiError(
+            raise AppBug(
                 HTTPStatus.BAD_REQUEST,
                 "filename must be a .jpg or .mp3 file name, and data its bytes in base64, under "
                 "8 MiB",
@@ -116,7 +116,7 @@ def _is_text_by_name(fields: object) -> TypeGuard[dict[str, str]]:
 def _refuse_unknown_fields(fields: dict[str, str]) -> None:
     unknown = [name for name in fields if name not in FIELD_NAMES]
     if unknown:
-        raise ApiError(HTTPStatus.BAD_REQUEST, f"Unknown fields: {', '.join(unknown)}")
+        raise AppBug(HTTPStatus.BAD_REQUEST, f"Unknown fields: {', '.join(unknown)}")
 
 
 def _is_base64(data: str) -> bool:
@@ -132,7 +132,7 @@ def _parse_note_id(note_id_in_path: str) -> int:
         note_id = int(note_id_in_path)
         if note_id <= MAX_SAFE_INTEGER:
             return note_id
-    raise ApiError(HTTPStatus.BAD_REQUEST, "The note id must be a number")
+    raise AppBug(HTTPStatus.BAD_REQUEST, "The note id must be a number")
 
 
 def _ask_anki[T](action_name: str, write: Callable[[], T]) -> T:
@@ -142,7 +142,7 @@ def _ask_anki[T](action_name: str, write: Callable[[], T]) -> T:
         raise
     # In the words AnkiConnect would use for any failure.
     except Exception as error:
-        raise ApiError(
+        raise AppBug(
             HTTPStatus.BAD_GATEWAY, f"AnkiConnect refused {action_name}: {error}"
         ) from error
 
@@ -152,7 +152,9 @@ def _loaded_note(collection: Collection, note_id: int) -> LoadedNote:
     # The page can't read the fields of a note of another type.
     if note is None or note["modelName"] != NOTE_TYPE:
         raise ApiError(
-            HTTPStatus.NOT_FOUND, "Anki no longer has the word you chose. Was it deleted in Anki?"
+            HTTPStatus.NOT_FOUND,
+            "Anki no longer has this word. If you deleted the word by mistake, undo that in Anki's "
+            "Edit menu.",
         )
     return {
         "noteId": note["noteId"],

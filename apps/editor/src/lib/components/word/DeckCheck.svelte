@@ -6,9 +6,10 @@ import {
 } from '#lib/anki/existing-notes.ts';
 import { openNote } from '#lib/anki/notes.ts';
 import { type LoadedNote, readOnlyAnki } from '#lib/api/anki.ts';
-import { errorMessage } from '#lib/api/http.ts';
+import { describeError, type Problem } from '#lib/api/http.ts';
 import { afterTypingPauses } from '#lib/typing-pause.ts';
 import ConfirmReplace from '../ui/ConfirmReplace.svelte';
+import ErrorMessage from '../ui/ErrorMessage.svelte';
 import FieldLine from '../ui/FieldLine.svelte';
 
 let {
@@ -49,7 +50,7 @@ let confirming = $derived.by((): ExistingNote | undefined => {
   return undefined;
 });
 let opening = $state(false);
-let openFailure: string | undefined = $state();
+let openFailure: Problem | undefined = $state.raw();
 
 function withoutEditedNote(notes: ExistingNotes): ExistingNotes {
   function isOther(note: ExistingNote) {
@@ -82,7 +83,7 @@ async function open(note: ExistingNote) {
   try {
     onopen(await openNote(readOnlyAnki, note.noteId));
   } catch (error) {
-    openFailure = errorMessage(error);
+    openFailure = describeError(error);
   } finally {
     opening = false;
   }
@@ -167,12 +168,15 @@ async function open(note: ExistingNote) {
             </ConfirmReplace>
           {/if}
           {#if openFailure !== undefined}
-            <p role="alert" class="text-red-400">{openFailure}</p>
+            <ErrorMessage problem={openFailure} />
           {/if}
         </div>
       {/if}
     {:catch error}
-      <p role="alert" class="text-red-400">{errorMessage(error)}</p>
+      <ErrorMessage
+        lead="The card helper couldn't search your deck for this word."
+        problem={describeError(error)}
+      />
     {/await}
   {/if}
 </section>

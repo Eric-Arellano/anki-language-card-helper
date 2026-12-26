@@ -159,7 +159,7 @@ export function stubAddon({
     if (input.startsWith('/api/anki/notes/')) {
       const note = held.find(({ noteId }) => input === `/api/anki/notes/${noteId}`);
       if (note === undefined) {
-        return Response.json({ message: 'Anki has no Hebrew note' }, { status: 404 });
+        return Response.json({ details: 'Anki has no Hebrew note' }, { status: 404 });
       }
       return init?.method === 'POST' ? saveNote(note, body) : Response.json(note);
     }

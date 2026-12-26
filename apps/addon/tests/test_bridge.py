@@ -119,11 +119,12 @@ def test_answer_message_answers_500_when_a_background_task_fails(page: Page) -> 
     [run] = page.waiting
     run()
 
-    assert page.replies["/api/dictionary/entries"] == {
-        "status": 500,
-        "headers": {},
-        "body": {"message": "Internal Error"},
-    }
+    reply = page.replies["/api/dictionary/entries"]
+    assert reply["status"] == 500
+    details = reply["body"]["details"]
+    assert re.fullmatch(r"DatabaseError at .*\bdictionary\.py:\d+", details)
+    # The learner sends these on, so they hold no path of theirs.
+    assert "/" not in details
 
 
 def test_answer_message_sends_a_files_bytes_as_base64(page: Page) -> None:

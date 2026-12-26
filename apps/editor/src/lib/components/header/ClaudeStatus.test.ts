@@ -27,7 +27,7 @@ describe('ClaudeStatus', () => {
 
   test('says where a refused key is replaced', () => {
     expect(statusOf({ kind: 'keyRefused' })).toBe(
-      "Claude is off because Anthropic refused the key this app uses. Adding and saving still work. To use another key, choose “Set up Claude for Hebrew card helper” in Anki's Tools menu.",
+      "Claude is off because Anthropic refused your Claude key. Adding and saving still work. To use another key, choose “Set up Claude for Hebrew card helper” in Anki's Tools menu.",
     );
   });
 });

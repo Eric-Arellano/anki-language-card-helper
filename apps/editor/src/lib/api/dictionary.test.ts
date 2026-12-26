@@ -21,14 +21,14 @@ describe('fetchReadings', () => {
 
   describe('without the dictionary', () => {
     test('answers with none', async () => {
-      vi.stubGlobal('fetch', async () => Response.json({ message: 'No index' }, { status: 503 }));
+      vi.stubGlobal('fetch', async () => Response.json({ details: 'No index' }, { status: 503 }));
       expect(await fetchReadings('ספר')).toEqual([]);
     });
   });
 
   describe('when the lookup fails', () => {
     test('rejects, so a lone download is not taken for the only reading', async () => {
-      vi.stubGlobal('fetch', async () => Response.json({ message: 'Oops' }, { status: 500 }));
+      vi.stubGlobal('fetch', async () => Response.json({ details: 'Oops' }, { status: 500 }));
       await expect(fetchReadings('ספר')).rejects.toThrow('Oops');
     });
   });

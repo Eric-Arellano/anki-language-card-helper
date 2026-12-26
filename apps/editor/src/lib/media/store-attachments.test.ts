@@ -61,13 +61,13 @@ describe('storeAttachments', () => {
   });
 
   describe('when Anki refuses a file', () => {
-    test('rejects, saying nothing was saved, without trying the rest', async () => {
+    test('rejects without trying the rest', async () => {
       const fetch = vi.fn(async () =>
-        Response.json({ message: 'collection is not available' }, { status: 502 }),
+        Response.json({ details: 'collection is not available' }, { status: 502 }),
       );
       vi.stubGlobal('fetch', fetch);
       await expect(storeAttachments(attachments)).rejects.toThrow(
-        "Not saved, because Anki couldn't store the images or audio. collection is not available",
+        '/api/anki/media answered 502: collection is not available',
       );
       expect(fetch).toHaveBeenCalledOnce();
     });

@@ -66,16 +66,17 @@ refuses in its words.
 - `notes_info` answers only what the page reads: the ID, note type, `mod` and fields. That drops
   `PROFILE`, which says "User 1" whatever the profile is.
 - Fixes, in the contract cases too:
-  - A write Anki refuses says so in a learner's words, with Anki's own error under Copy details. If
-    "Errors and status, after the add-on" in `learner-onboarding.md` has landed, use its wording.
+  - A write Anki refuses still raises `AppBug`, whose details are Anki's own error, without
+    "AnkiConnect refused". The page already words it for the learner.
   - A field the note type lacks is refused, and nothing is written.
   - "under 8 MiB" goes.
 
 ## PR 2: Answer the page one way
 
-- `answer_or_refusal` in `api_response.py` also logs an unexpected failure and answers 500. `bridge.py`
-  and the sandbox's server drop their own copies. The bridge answers the page before it tells Anki
-  what changed, so a failure there can't turn a saved word into an error.
+- `answer_or_refusal` in `api_response.py` also logs an unexpected failure and answers with
+  `unexpected_failure`. `bridge.py` and the sandbox's server stop calling it themselves. The bridge
+  answers the page before it tells Anki what changed, so a failure there can't turn a saved word into
+  an error.
 - One function replaces a file whole, readable by the learner's account alone, and removes its partial
   file if it fails. `write_draft` and `save_key` use it. A test makes the swap fail and finds no key
   left behind.

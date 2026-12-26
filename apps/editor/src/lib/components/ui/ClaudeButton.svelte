@@ -1,10 +1,12 @@
 <script module lang="ts">
+import type { Problem } from '#lib/api/http.ts';
+
 /** Where one request to Claude stands. */
 export type Asking =
   | { kind: 'idle' }
   | { kind: 'asking' }
   | { kind: 'answered'; message: string }
-  | { kind: 'failed'; message: string; details: string | undefined };
+  | ({ kind: 'failed' } & Problem);
 </script>
 
 <script lang="ts">

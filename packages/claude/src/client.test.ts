@@ -80,14 +80,14 @@ describe('askForStructured', () => {
     test('rejects an answer that fails the schema', async () => {
       const messages = fakeClaude(claudeMessage('end_turn', [textBlock('{"gender":"n"}')]));
       await expect(askForStructured(request, messages)).rejects.toThrow(
-        new AiError('Claude sent an answer in the wrong shape.'),
+        new AiError('The card helper couldn’t read Claude’s answer. Try again.'),
       );
     });
 
     test('rejects an answer with no text', async () => {
       await expect(
         askForStructured(request, fakeClaude(claudeMessage('end_turn', []))),
-      ).rejects.toThrow(new AiError('Claude sent no answer.'));
+      ).rejects.toThrow(new AiError('Claude sent no answer. Try again.'));
     });
   });
 
@@ -102,17 +102,22 @@ describe('askForStructured', () => {
     test('rejects an answer cut off at max_tokens', async () => {
       const messages = fakeClaude(claudeMessage('max_tokens', [textBlock('{"gen')]));
       await expect(askForStructured(request, messages)).rejects.toThrow(
-        new AiError('Claude’s answer was cut off.'),
+        new AiError('Claude’s answer was cut off. Try again.'),
       );
     });
   });
 
   describe('when the API fails', () => {
     test.each([
-      [apiError(429, 'rate_limit_error'), 'Claude is rate limited. Try again in a minute.'],
-      [apiError(529, 'Overloaded'), 'Claude is overloaded or down. Try again shortly.'],
-      [apiError(400, 'prompt is too long'), 'Anthropic answered 400: prompt is too long'],
-      [new Anthropic.APIConnectionTimeoutError(), 'Claude took too long to answer.'],
+      [
+        apiError(429, 'rate_limit_error'),
+        'Claude got too many requests. Wait a minute, then try again.',
+      ],
+      [
+        apiError(529, 'Overloaded'),
+        'Claude is too busy to answer. Wait a few minutes, then try again.',
+      ],
+      [new Anthropic.APIConnectionTimeoutError(), 'Claude took too long to answer. Try again.'],
       [
         new Anthropic.APIConnectionError({ message: 'Connection error.' }),
         'Can’t reach the card helper. Wait a minute, then try again.',
@@ -151,6 +156,11 @@ describe('askForStructured', () => {
       const rejection = askForStructured(request, anthropicAnswering);
       await expect(rejection).rejects.toBeInstanceOf(ClaudeOffError);
       await expect(rejection).rejects.toHaveProperty('access', access);
+    });
+
+    test('lets through an error that only a bug explains', async () => {
+      const bug = apiError(400, 'prompt is too long');
+      await expect(askForStructured(request, failingClaude(bug))).rejects.toBe(bug);
     });
 
     test('lets an error from outside the SDK through', async () => {

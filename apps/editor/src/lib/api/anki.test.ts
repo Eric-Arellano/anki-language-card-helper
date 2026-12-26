@@ -41,10 +41,13 @@ describe('readOnlyAnki', () => {
 
   describe('when the add-on refuses the request', () => {
     test('rejects with its refusal, not as an Anki failure', async () => {
-      stubFetchReplyingWith({ message: 'The body must be { action, params }' }, 400);
+      stubFetchReplyingWith({ details: 'The body must be { action, params }' }, 400);
       const refusal = readOnlyAnki('version');
       await expect(refusal).rejects.toThrow(
-        new RouteError({ message: 'The body must be { action, params }' }, 400),
+        new RouteError(
+          { details: '/api/anki/read answered 400: The body must be { action, params }' },
+          400,
+        ),
       );
       await expect(refusal).rejects.not.toBeInstanceOf(AnkiError);
     });
