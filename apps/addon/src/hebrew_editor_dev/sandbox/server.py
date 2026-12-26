@@ -1,11 +1,10 @@
 import json
-import logging
 import mimetypes
 import re
 import shutil
 from collections import deque
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -18,9 +17,9 @@ from anki.collection import Collection
 from anki.notes import NoteId
 
 from hebrew_editor import api
+from hebrew_editor.addon_files import AddonFiles
 from hebrew_editor.api_response import ApiResponse, answer_or_refusal
 from hebrew_editor.claude_key import save_key
-from hebrew_editor.dictionary import INDEX_FILENAME
 from hebrew_editor_dev.paths import SCENARIOS, TONE
 from hebrew_editor_dev.sandbox.cards import MEDIA_PATH, card_page
 from hebrew_editor_dev.sandbox.claude import NOTHING_QUEUED, ClaudeReply, read_reply
@@ -32,8 +31,6 @@ from hebrew_editor_dev.sandbox.collection import (
     seed_notes,
     starter_collection,
 )
-
-logger = logging.getLogger(__name__)
 
 # A scenario is `tests/scenarios/<name>.json`. Its `notes` lists `notesInfo` fixtures in
 # `tests/fixtures/anki/`, whose notes join the starter deck's. Its `claude` lists the replies from
@@ -85,15 +82,12 @@ class Sandbox:
         self._apply(loaded)
 
     @property
-    def addon_files(self) -> api.AddonFiles:
-        folder = Path(self._folder.name)
-        dictionary_index = self._dictionary_index if self._has_dictionary_index else None
-        return api.AddonFiles(
-            user_files=folder / "user_files",
-            # Without an index, a path to none, which the add-on reports as it would in Anki.
-            dictionary_index=dictionary_index or folder / INDEX_FILENAME,
-            downloads=self.forvo_downloads,
-        )
+    def addon_files(self) -> AddonFiles:
+        files = AddonFiles.in_folder(Path(self._folder.name), downloads=self.forvo_downloads)
+        if self._dictionary_index is None or not self._has_dictionary_index:
+            # The folder holds no index, which the add-on reports as it would in Anki.
+            return files
+        return replace(files, dictionary_index=self._dictionary_index)
 
     def next_claude_reply(self) -> ClaudeReply:
         return self.claude_replies.popleft() if self.claude_replies else NOTHING_QUEUED
@@ -283,18 +277,8 @@ class _Handler(BaseHTTPRequestHandler):
     # What `bridge.py` does for the page in Anki, over HTTP.
     def _answer_page(self, body: bytes) -> None:
         headers = {name.lower(): value for name, value in self.headers.items()}
-        try:
-            response = self._answer_from_addon(
-                api.ApiRequest(self.command, self.path, headers, body)
-            )
-        except Exception:
-            logger.exception("Failed to answer the page")
-            response = ApiResponse(HTTPStatus.INTERNAL_SERVER_ERROR, {"message": "Internal Error"})
-        if isinstance(response.body, bytes):
-            content = response.body
-        else:
-            content = json.dumps(response.body).encode()
-        self._send(response.status, content, headers=response.headers)
+        response = self._answer_from_addon(api.ApiRequest(self.command, self.path, headers, body))
+        self._send(response.status, response.content, headers=response.headers)
 
     def _answer_from_addon(self, request: api.ApiRequest) -> ApiResponse:
         with self._sandbox_lock:

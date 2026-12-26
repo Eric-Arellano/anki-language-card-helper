@@ -15,20 +15,11 @@ first. The rules that keep the collection and the key safe have tests, which eac
 | File under `apps/addon/` | Lines | What it mixes |
 | --- | --- | --- |
 | `tests/test_server.py` | 628 | tests of scenarios, the sandbox's state and its HTTP server |
-| `src/hebrew_editor_dev/sandbox/server.py` | 377 | reading scenarios, the sandbox's state and HTTP |
+| `src/hebrew_editor_dev/sandbox/server.py` | 365 | reading scenarios, the sandbox's state and HTTP |
 
 ### What is repeated
 
-- Answering a request: `bridge.py` and the sandbox's server each pick the thread, log a failure,
-  answer 500 and encode the body.
-- Replacing a file whole: `write_draft` and `save_key`.
-- In the tests: 9 scenario files written and patched in, and 6 sandboxes closed by hand.
-
-### Bugs found on the way
-
-- If `save_key` fails partway, it leaves a stray file in `user_files/` that can hold the key.
-- `apps/editor/src/lib/api/forvo.ts` says Forvo's threads are shared with the dictionary and Anki.
-  Since #344, each answer has a thread of its own.
+In the tests, 10 scenario files are written and patched in, and 6 sandboxes closed by hand.
 
 ## Decisions
 
@@ -40,7 +31,9 @@ first. The rules that keep the collection and the key safe have tests, which eac
   keeps a test from importing another test file or `conftest.py`. Fixtures stay in `conftest.py`.
 - **A file is split by subject, not by length.** `gui/key_dialog.py` is 260 lines about one
   dialog, so it stays whole.
-- **Only PR 1 changes behaviour**, and only as it says.
+- **What the add-on's folder holds is named once.** `AddonFiles.in_folder` in `addon_files.py` makes
+  the paths, and the sandbox swaps in its own dictionary index.
+- **What's left changes no behaviour.**
 - Considered, not done:
   - **Tidying `sandbox/starter_deck.py`.** "Delete the starter deck" in
     `anki-setup-and-template-sync.md` deletes it.
@@ -50,21 +43,7 @@ first. The rules that keep the collection and the key safe have tests, which eac
     source, and fails loudly.
   - **The add-on's TypeScript.** `bridge.ts`, `draft.ts` and `claude.ts` each do one thing.
 
-## PR 1: Answer the page one way
-
-- `answer_or_refusal` in `api_response.py` also logs an unexpected failure and answers 500. `bridge.py`
-  and the sandbox's server drop their own copies. The bridge answers the page before it tells Anki
-  what changed, so a failure there can't turn a saved word into an error.
-- One function replaces a file whole, readable by the learner's account alone, and removes its partial
-  file if it fails. `write_draft` and `save_key` use it. A test makes the swap fail and finds no key
-  left behind.
-- `AddonFiles` can be made from the add-on's folder, so the names `user_files`, `web` and
-  `hebrew.sqlite` are each written once. `gui/window.py`, `gui/menus.py`, the install and the
-  sandbox use it.
-- Correct the comment in `forvo.ts`. Asking once at a time still matters, because each unanswered
-  question from macOS holds a thread.
-
-## PR 2: Split the sandbox's server
+## PR 1: Split the sandbox's server
 
 - `sandbox/scenario.py`: `Scenario` holds everything a scenario sets, where today it leaves out the
   notes, edits and renames. `parse_scenario` checks the JSON without touching a collection, and
@@ -79,8 +58,6 @@ first. The rules that keep the collection and the key safe have tests, which eac
 
 ## Verification
 
-- For each PR, run `pnpm build`, then `just lint && just check && just test`, and
+- Run `pnpm build`, then `just lint && just check && just test`, and
   `pnpm lint && pnpm check && pnpm test`. CI runs the Python on Linux and Windows.
-- PR 1: in `just sandbox-anki`, open the window from the menu and the top bar, add a word,
-  save a change to it, and open the key dialog. In `just sandbox-anki-dev`, the editor hot-reloads.
-- Each PR: CI's Screenshots job passes with no image rewritten.
+- CI's Screenshots job passes with no image rewritten.

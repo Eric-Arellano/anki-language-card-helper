@@ -16,7 +16,6 @@ from aqt.qt import (
     QMainWindow,
     QStandardPaths,
     Qt,
-    QTimer,
     QUrl,
     QWebEnginePage,
     QWebEngineSettings,
@@ -25,9 +24,8 @@ from aqt.utils import restoreGeom, saveGeom
 from aqt.webview import AnkiWebPage, AnkiWebView, AnkiWebViewKind
 
 from .. import bridge
-from ..api import AddonFiles
+from ..addon_files import WEB_FOLDER, AddonFiles
 from ..claude_key import claude_access
-from ..dictionary import INDEX_FILENAME
 from .background import run_in_background
 
 TITLE = "Hebrew card helper"
@@ -35,10 +33,6 @@ TITLE = "Hebrew card helper"
 WINDOW_KEY = "hebrewCardHelper"
 DEFAULT_SIZE = (960, 900)
 ADDON = Path(__file__).parents[1]
-WEB = ADDON / "web"
-# The one folder an update of the add-on keeps.
-USER_FILES = ADDON / "user_files"
-DICTIONARY_INDEX = ADDON / INDEX_FILENAME
 
 
 # `just sandbox-anki-dev` replaces this with its dev server's URL. Nothing a learner runs or sets
@@ -47,8 +41,8 @@ def editor_url() -> QUrl:
     package = aqt.mw.addonManager.addonFromModule(__name__)
     # Another URL for each build, because Anki lets the page stay cached for an hour, and a cached
     # one asks for scripts that a new build deleted.
-    build = (WEB / "index.html").stat().st_mtime_ns
-    return QUrl(f"{aqt.mw.serverURL()}_addons/{package}/web/index.html?build={build}")
+    build = (ADDON / WEB_FOLDER / "index.html").stat().st_mtime_ns
+    return QUrl(f"{aqt.mw.serverURL()}_addons/{package}/{WEB_FOLDER}/index.html?build={build}")
 
 
 # Asked of Qt, because a learner can move the folder, and Windows and Linux can name it in their
@@ -57,12 +51,14 @@ def downloads_folder() -> Path:
     return Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation))
 
 
+def addon_files() -> AddonFiles:
+    return AddonFiles.in_folder(ADDON, downloads=downloads_folder())
+
+
 def _tell_ankis_windows(changes: OpChanges) -> None:
     """Have Anki offer Undo and redraw what `changes` touched. An open Browser would otherwise save
     its old copy of the note over the new one."""
-    # Once the page has its answer, because another add-on that fails here would otherwise turn a
-    # note that was added into an error, and the learner would add it again.
-    QTimer.singleShot(0, lambda: on_op_finished(aqt.mw, changes, initiator=None))
+    on_op_finished(aqt.mw, changes, initiator=None)
 
 
 class EditorPage(AnkiWebPage):
@@ -102,11 +98,7 @@ class EditorWebView(AnkiWebView):
             return
         bridge.answer_message(
             aqt.mw.col,
-            AddonFiles(
-                user_files=USER_FILES,
-                dictionary_index=DICTIONARY_INDEX,
-                downloads=downloads_folder(),
-            ),
+            addon_files(),
             message,
             run_in_background=run_in_background,
             run_script=self._run_script,
@@ -116,7 +108,7 @@ class EditorWebView(AnkiWebView):
     def tell_claude_access(self) -> None:
         """Say whether there is a key now, to `watchClaudeAccess` in
         `apps/editor/src/lib/api/claude.ts`."""
-        detail = json.dumps({"detail": claude_access(USER_FILES)})
+        detail = json.dumps({"detail": claude_access(addon_files().user_files)})
         self._run_script(f"dispatchEvent(new CustomEvent('claudeaccess', {detail}))")
 
     def _run_script(self, script: str) -> None:

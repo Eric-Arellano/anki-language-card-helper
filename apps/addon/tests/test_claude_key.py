@@ -32,6 +32,22 @@ def test_only_the_learners_account_may_read_the_key(tmp_path: Path) -> None:
     assert stat.S_IMODE((tmp_path / "claude-key").stat().st_mode) == 0o600
 
 
+def test_a_failed_save_keeps_the_last_key_and_leaves_no_other_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    save_key(tmp_path, "sk-ant-first")
+
+    def fail(_partial: Path, _file: Path) -> None:
+        raise PermissionError
+
+    monkeypatch.setattr(Path, "replace", fail)
+    with pytest.raises(PermissionError):
+        save_key(tmp_path, "sk-ant-second")
+
+    assert read_key(tmp_path) == "sk-ant-first"
+    assert [file.name for file in tmp_path.iterdir()] == ["claude-key"]
+
+
 @pytest.mark.parametrize(
     ("text", "key"),
     [("sk-ant-key\n", "sk-ant-key"), ("", None), ("sk-ant\nkey", None), ("מפתח", None)],

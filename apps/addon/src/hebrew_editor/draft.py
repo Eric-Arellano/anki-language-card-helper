@@ -10,6 +10,8 @@ from pathlib import Path
 
 from anki.collection import Collection
 
+from .replace_file import replace_file
+
 logger = logging.getLogger(__name__)
 
 
@@ -36,8 +38,4 @@ def write_draft(file: Path, draft: object) -> None:
     if draft is None:
         file.unlink(missing_ok=True)
         return
-    file.parent.mkdir(parents=True, exist_ok=True)
-    # Written beside it and then swapped in, so a crash halfway leaves the last draft whole.
-    partial = file.with_suffix(".partial")
-    partial.write_text(json.dumps(draft, ensure_ascii=False), encoding="utf-8")
-    partial.replace(file)
+    replace_file(file, json.dumps(draft, ensure_ascii=False))
