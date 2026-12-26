@@ -154,6 +154,7 @@ grammar and Claude writes the prose, so the learner types neither.
   Writing is a choice per word, and the editor suggests leaving it off when Wiktionary labels
   each of the word's meanings literary, archaic or rare. Writing cards get their own subdeck and FSRS preset, as
   Hebrew's do. My old deck spent most of its Writing time on words like *piafar*.
+  `choose-cards-per-word.md` builds that choice for Hebrew first.
 - **A noun's Writing answer is its article, the noun and the agreeing form of *bueno*,** as
   Hebrew's takes טוב: *la liebre buena*, *el hacha buena*, *el día bueno*.
   *Rejected: the article alone, because el hacha passes without showing it is feminine.*
