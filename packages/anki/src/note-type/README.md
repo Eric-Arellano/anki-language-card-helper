@@ -24,6 +24,9 @@ carry as comments.
 - **Every Writing front says what to type**, from the Styling's `.what-to-type`. *Rejected: an
   example, like כלב טוב, because it gives away the answer on that word's own card. Rejected: naming
   טוב or טובה, because a noun that is only plural takes neither.*
+- **A Reading or Listening front doesn't say what to do**, because it always asks for the English.
+  *Rejected: “Recall the English”, because it helps once and then sits on every card. The site's page
+  on studying says it instead.*
 - **The variant backs always speak their answer**, since a variant never has a recording.
 - **The play button sits inside the pointed answer's line** on every back, so it reads as that
   word's sound, and the Styling sizes it there. The Listening front wraps its button in
