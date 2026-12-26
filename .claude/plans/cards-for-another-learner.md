@@ -28,7 +28,8 @@ Tried in throwaway collections, exporting the deck a second time after each chan
   deck's description, all arrive in his `Hebrew` note type. None asks for a full sync.
 - Adding or reordering a field, or reordering the card types, asks me for a full sync. It then
   reaches him as a second note type, `Hebrew+`, unless he turns on Anki's option to merge note
-types. 
+  types.
+
 So the field order has to be settled before his first import.
 
 ## Decisions
