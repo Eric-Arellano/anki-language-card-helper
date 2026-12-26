@@ -6,12 +6,13 @@ import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { onDestroy, untrack } from 'svelte';
 import { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
 import { addNote, type LoadedNote, saveNote } from '#lib/api/anki.ts';
-import { errorMessage, RouteError } from '#lib/api/http.ts';
+import { errorDetails, errorMessage, RouteError } from '#lib/api/http.ts';
 import { focusOnMount } from '#lib/focus-on-mount.ts';
 import { storeAttachments } from '#lib/media/store-attachments.ts';
 import { blockerMessage, type SaveBlocker, STILL_NEEDED } from '#lib/save-messages.ts';
 import { shortcutKeys } from '#lib/shortcut.ts';
 import ClaudeCost from '../ui/ClaudeCost.svelte';
+import CopyDetails from '../ui/CopyDetails.svelte';
 import InputLink from '../ui/InputLink.svelte';
 import ClaudeCheck from './ClaudeCheck.svelte';
 import SaveReview from './SaveReview.svelte';
@@ -60,9 +61,13 @@ type Saving =
   | { kind: 'saved' }
   | { kind: 'duplicate'; message: string }
   | { kind: 'stale'; message: string }
-  | { kind: 'failed'; message: string };
+  | { kind: 'failed'; message: string; details: string | undefined };
 
 let saving: Saving = $state.raw({ kind: 'idle' });
+
+function failed(error: unknown): Saving {
+  return { kind: 'failed', message: errorMessage(error), details: errorDetails(error) };
+}
 
 const id = $props.id();
 const checkCostId = `${id}-check-cost`;
@@ -170,8 +175,9 @@ async function add(options: { allowDuplicate: boolean }) {
     onsaved?.(await addNote(fieldsWith(await storeAttachments(attachments)), options));
     saving = { kind: 'added' };
   } catch (error) {
-    const message = errorMessage(error);
-    saving = isConflict(error) ? { kind: 'duplicate', message } : { kind: 'failed', message };
+    saving = isConflict(error)
+      ? { kind: 'duplicate', message: errorMessage(error) }
+      : failed(error);
   }
 }
 
@@ -184,8 +190,7 @@ async function save() {
     onsaved?.(await saveNote(note, changedFields(note.fields, fieldsWith(storedAs))));
     saving = { kind: 'saved' };
   } catch (error) {
-    const message = errorMessage(error);
-    saving = isConflict(error) ? { kind: 'stale', message } : { kind: 'failed', message };
+    saving = isConflict(error) ? { kind: 'stale', message: errorMessage(error) } : failed(error);
   }
 }
 
@@ -193,7 +198,7 @@ async function loadAgain() {
   try {
     await onloadagain?.();
   } catch (error) {
-    saving = { kind: 'failed', message: errorMessage(error) };
+    saving = failed(error);
   }
 }
 
@@ -364,6 +369,9 @@ function focusUnlessOutdated(element: HTMLElement) {
       <button type="button" onclick={loadAgain}>Load again</button>
     {:else if saving.kind === 'failed'}
       <p role="alert" class="text-red-400">{saving.message}</p>
+      {#if saving.details !== undefined}
+        <CopyDetails details={saving.details} />
+      {/if}
     {:else if blocker?.kind === 'needed'}
       <p class="text-taupe-400">
         {STILL_NEEDED}

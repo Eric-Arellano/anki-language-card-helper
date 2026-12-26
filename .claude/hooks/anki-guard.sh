@@ -3,7 +3,7 @@
 # collection. Enforces the allowlist in AGENTS.md: read-only actions pass through to the normal
 # permission flow, `storeMediaFile` prompts, and every other action is denied, `addNote` and
 # `updateNoteFields` included: only the app's buttons write notes, and they go through the add-on.
-# The app's reads are also listed in `packages/anki/src/client.ts` and in `ankiconnect.py` under
+# The app's reads are also listed in `packages/anki/src/client.ts` and in `anki_reads.py` under
 # `apps/addon/src/hebrew_editor/`: change all of them together.
 #
 # *Rejected: an `ask` rule on `Bash(curl *:8765*)`, because it prompted on every read-only query

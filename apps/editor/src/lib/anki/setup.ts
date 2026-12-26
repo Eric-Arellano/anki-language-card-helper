@@ -13,8 +13,8 @@ export type AnkiSetup = {
 const MANAGE_NOTE_TYPES = 'Tools › Manage Note Types';
 const OTHERWISE = `Otherwise, import the ${DECK} starter deck into Anki.`;
 
-/** Whether Anki's deck and note type are as a save needs them. A save skips a field that the note
- * type lacks without an error, so a renamed field would lose what the learner typed in it. */
+/** Whether Anki's deck and note type are as a save needs them. The add-on refuses a save they don't
+ * fit, but only once the learner has filled in the card. */
 export async function checkAnkiSetup(anki: AnkiReadClient): Promise<AnkiSetup> {
   const [deckNames, noteTypeNames] = await Promise.all([anki('deckNames'), anki('modelNames')]);
   const liveFieldNames = noteTypeNames.includes(NOTE_TYPE)

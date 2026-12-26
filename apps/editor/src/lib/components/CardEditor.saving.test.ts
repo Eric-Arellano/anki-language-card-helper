@@ -325,14 +325,14 @@ describe('CardEditor', () => {
     });
 
     describe('when Anki refuses the write', () => {
-      test('shows its reason', async () => {
+      test('says so, and offers the details', async () => {
         await renderConnectedEditor(
           {
             notes: [kelev],
             saveNote: () =>
               Response.json(
-                { message: 'AnkiConnect refused updateNoteFields: Close the affected editor' },
-                { status: 502 },
+                { message: "Anki couldn't save your word.", details: 'OSError: disk full' },
+                { status: 500 },
               ),
           },
           kelev,
@@ -342,8 +342,10 @@ describe('CardEditor', () => {
         await claudeAnswered();
         await pressCmdEnter();
         expect((await screen.findByRole('alert')).textContent).toBe(
-          'AnkiConnect refused updateNoteFields: Close the affected editor',
+          "Anki couldn't save your word.",
         );
+        const bar = screen.getByRole('region', { name: 'Save' });
+        expect(within(bar).getByRole('button', { name: 'Copy details' })).toBeTruthy();
       });
     });
   });

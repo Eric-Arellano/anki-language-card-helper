@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from anki.collection import Collection
 
-from . import ankiconnect, dictionary, forvo, writes
+from . import anki_reads, dictionary, forvo, writes
 from .api_response import ApiError, ApiResponse
 from .claude_key import claude_access, read_key
 from .claude_pass_through import forward_to_anthropic
@@ -139,19 +139,20 @@ def _parse_draft(body: bytes) -> object:
         raise ApiError(HTTPStatus.BAD_REQUEST, "The body must be JSON") from None
 
 
-# The reply is AnkiConnect's envelope, so a refusal is its `error` rather than an HTTP error.
+# The reply is AnkiConnect's envelope, as `anki_reads.py` explains, so a refusal is its `error`
+# rather than an HTTP error.
 def _answer_anki_read(collection: Collection, request: object) -> ApiResponse:
     match request:
         case {"action": str(action), **rest} if rest.keys() <= {"params"}:
             pass
         case _:
             raise ApiError(HTTPStatus.BAD_REQUEST, "The body must be { action, params }")
-    if action not in ankiconnect.READ_ACTIONS:
+    if action not in anki_reads.READ_ACTIONS:
         raise ApiError(HTTPStatus.FORBIDDEN, f"{action} is not a read this app may ask Anki for")
 
     try:
-        result = ankiconnect.read(collection, action, rest.get("params"))
-    # AnkiConnect reports any failure in `error`, such as a search Anki can't parse.
+        result = anki_reads.read(collection, action, rest.get("params"))
+    # Any failure goes in `error`, such as a search Anki can't parse.
     except Exception as error:
         return ApiResponse(HTTPStatus.OK, {"result": None, "error": str(error)})
     return ApiResponse(HTTPStatus.OK, {"result": result, "error": None})
