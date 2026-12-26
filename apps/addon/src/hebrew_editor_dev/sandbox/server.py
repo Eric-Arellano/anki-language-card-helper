@@ -278,11 +278,7 @@ class _Handler(BaseHTTPRequestHandler):
     def _answer_page(self, body: bytes) -> None:
         headers = {name.lower(): value for name, value in self.headers.items()}
         response = self._answer_from_addon(api.ApiRequest(self.command, self.path, headers, body))
-        if isinstance(response.body, bytes):
-            content = response.body
-        else:
-            content = json.dumps(response.body).encode()
-        self._send(response.status, content, headers=response.headers)
+        self._send(response.status, response.content, headers=response.headers)
 
     def _answer_from_addon(self, request: api.ApiRequest) -> ApiResponse:
         with self._sandbox_lock:

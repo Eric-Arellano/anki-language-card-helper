@@ -63,8 +63,9 @@ def answer_message(
 
 def _reply_script(request_id: str, response: ApiResponse) -> str:
     if isinstance(response.body, bytes):
-        payload = {"base64": base64.b64encode(response.body).decode("ascii")}
+        payload = f'"base64": "{base64.b64encode(response.content).decode("ascii")}"'
     else:
-        payload = {"body": response.body}
-    reply = {"status": response.status, "headers": dict(response.headers), **payload}
-    return f"receiveAnkiReply({json.dumps(request_id)}, {json.dumps(reply)})"
+        payload = f'"body": {response.content.decode()}'
+    headers = json.dumps(dict(response.headers))
+    reply = f'{{"status": {int(response.status)}, "headers": {headers}, {payload}}}'
+    return f"receiveAnkiReply({json.dumps(request_id)}, {reply})"

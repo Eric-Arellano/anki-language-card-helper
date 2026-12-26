@@ -142,6 +142,18 @@ def test_answer_message_answers_500_when_a_background_task_fails(page: Page) -> 
     }
 
 
+def test_answer_message_answers_500_when_json_cannot_hold_the_answer(
+    page: Page, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("hebrew_editor.dictionary.query_entries", lambda *_: {"rows": [b"\xff"]})
+
+    page.ask("POST", "/api/dictionary/entries", '{"lookupKeys": []}')
+    [run] = page.waiting
+    run()
+
+    assert page.replies["/api/dictionary/entries"]["status"] == 500
+
+
 def test_answer_message_sends_a_files_bytes_as_base64(page: Page) -> None:
     (page.files.downloads / "pronunciation_he_דג (1).mp3").write_bytes(b"\xff\xfb")
     path = f"/api/forvo/downloads/file?filename={quote('pronunciation_he_דג (1).mp3')}"
