@@ -10,15 +10,15 @@ export function errorDetails(error: unknown): string | undefined {
   return error instanceof RouteError ? error.body.details : undefined;
 }
 
-// The body SvelteKit's `error()` answers with, as `App.Error` types it, whose status is the reply's.
-export type ErrorBody = Omit<App.Error, 'status'>;
-
 const errorBodySchema = z.object({
   message: z.string(),
+  // For whoever set up the app, when only they can fix what `message` says.
   details: z.string().optional(),
-}) satisfies z.ZodType<ErrorBody>;
+});
 
-/** A route refused the request, with what SvelteKit answered and the status. */
+export type ErrorBody = z.infer<typeof errorBodySchema>;
+
+/** The add-on refused the request, with the body and status it answered. */
 export class RouteError extends Error {
   override name = 'RouteError';
   readonly status: number;

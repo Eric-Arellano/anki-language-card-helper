@@ -69,12 +69,11 @@ const notInDictionary: DictionaryLookup = {
   match: 'exact',
   candidates: [],
   titleHasEntry: false,
-  staleIndex: false,
 };
 
 /** Wiktionary's answer when `candidates` are the word's entries, as `ServerReplies` takes it. */
 export function foundInDictionary(...candidates: DictionaryCandidate[]): DictionaryLookup {
-  return { match: 'exact', candidates, titleHasEntry: true, staleIndex: false };
+  return { match: 'exact', candidates, titleHasEntry: true };
 }
 
 /** How the stub answers each route; a route left out answers as an Anki that is set up, with no notes. */

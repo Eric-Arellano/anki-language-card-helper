@@ -83,65 +83,22 @@ ANTHROPIC_API_KEY=sk-ant-...
 Or set the key in Anki: choose Tools → Set up Claude for Hebrew card helper. Installing again keeps
 that key, unless `.env` has one.
 
-### In a browser instead
-
-The editor also runs in a browser, until the add-on replaces that. It needs the
-[AnkiConnect](https://ankiweb.net/shared/info/2055492159) add-on, and Anki open while you use it:
-
-```sh
-pnpm install
-pnpm build-index    # again after each new dictionary
-pnpm build
-pnpm start          # http://127.0.0.1:3000
-```
-
-After you change `.env`, restart it. Both ways can share one Anki.
-
-### Keep it running (macOS)
-
-To have the browser version start at login and come back if it crashes, install it as a launchd agent.
-Clone this folder outside `~/Documents` and `~/Desktop`, which macOS guards and iCloud may sync.
-Then:
-
-```sh
-pnpm build
-pnpm launch-agent install
-```
-
-Bookmark `http://127.0.0.1:3000`. The log is `~/Library/Logs/local.anki-hebrew-card-creation.log`.
-
-The agent checks for new code daily at 4 AM, or on wake if the Mac was asleep. To update right
-away, run `pnpm run self-update`. It pulls, reinstalls, rebuilds, reindexes the dictionary when
-the indexing code changed, and restarts the app. If git or the build fails, or you have local
-edits, it stops and leaves the running app untouched, and tries again the next day.
-
-- After you rebuild or edit `.env`, run `pnpm launch-agent restart`.
-- After you upgrade Node or pnpm with something other than Homebrew, run `pnpm launch-agent
-  install` again.
-- If you installed the agent before it checked for updates, run `pnpm launch-agent install` again
-  once to turn the check on.
-- To stop it for good, run `pnpm launch-agent uninstall`.
-
 ### Setting up another learner's Mac
 
 For someone else to make cards for their own deck on their own Mac:
 
-1. Install Anki desktop and AnkiConnect, and add Anki to their Login Items, so it is open whenever
-   the app is.
-2. Set up their Anki as in [Set up Anki](#set-up-anki). To start them from your notes instead of
-   the samples, have them import your deck as
+1. Install Anki desktop, and set it up as in [Set up Anki](#set-up-anki). To start them from your
+   notes instead of the samples, have them import your deck as
    [the site's sharing page](https://eric-arellano.github.io/anki-language-card-helper/he/sharing/)
    says, then do steps 2 and 3.
-3. Install Node and pnpm with Homebrew. Clone this folder, download the dictionary and set up
-   `.env` as above, then follow [Keep it running](#keep-it-running-macos). Afterwards,
-   `pnpm run self-update` is all an update takes.
+2. Clone this folder, and follow [Run the editor](#run-the-editor) there. To update, pull and run
+   `just install-addon` again.
 
 If they want Claude, give them a key from its own workspace in the Claude Console. It keeps their
 spend separate, with its own limit, and you can revoke it without touching yours.
 
 A change to the note type, such as a new field, reaches them with your next shared deck, and their
-editor needs the matching code. Push the code before you share the deck, so their daily update
-has it.
+editor needs the matching code. Update their add-on when you share the deck.
 
 ## Develop
 
@@ -154,7 +111,7 @@ pnpm lint && pnpm check && pnpm test
 A change to the Python under `apps/addon/` also needs `just lint && just check && just test`,
 which take [uv](https://docs.astral.sh/uv/). The tests open the last `pnpm build` in Anki.
 
-These commands open the editor. Only the last two touch your own deck:
+These commands open the editor. Only the last touches your own deck:
 
 | Command                 | Opens the editor in                        | Deck      | Claude         |
 | ----------------------- | ------------------------------------------ | --------- | -------------- |
@@ -162,7 +119,6 @@ These commands open the editor. Only the last two touch your own deck:
 | `just sandbox-anki`     | a second Anki, from the last `pnpm build`  | throwaway | real, billed   |
 | `just sandbox-anki-dev` | that second Anki, reloading as you save    | throwaway | real, billed   |
 | `just install-addon`    | your own Anki, after a restart             | your own  | real, billed   |
-| `pnpm start`            | a browser, from the last `pnpm build`      | your own  | real, billed   |
 
 ### The sandbox
 
@@ -288,14 +244,9 @@ folder. Nothing compares them, so run them when they would mislead, as after an 
 ## Privacy and security
 
 [The site's privacy page](https://eric-arellano.github.io/anki-language-card-helper/he/privacy/) says
-what the editor reads and what it sends to Anthropic. Two more things matter to whoever runs it:
-
-- **`pnpm start`'s server listens only on `127.0.0.1`.** Don't expose it. Anything that can reach it can
-  change the notes in your collection, add new ones and add files to its media folder.
-- **The editor reads your Downloads folder** for Forvo pronunciations, which take a paid Forvo
-  account to download. On macOS, the first look asks whether Anki may read Downloads. Under
-  `pnpm start`, it asks about your terminal, or about `node` when the app runs at login. There,
-  `FORVO_DOWNLOADS` in `.env` names another folder to look in.
+what the editor reads and what it sends to Anthropic. The editor reads your Downloads folder for Forvo
+pronunciations, which take a paid Forvo account to download. On macOS, the first look asks whether Anki
+may read Downloads.
 
 ## Licenses
 

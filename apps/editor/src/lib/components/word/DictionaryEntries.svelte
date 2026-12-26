@@ -31,9 +31,6 @@ let {
   onunpick: () => void;
 } = $props();
 
-const STALE_INDEX_DETAILS =
-  'The dictionary file changed after it was indexed. Run pnpm build-index to look words up in the new one.';
-
 // Kept across a pick, so Undo and choose another shows the entries again.
 let open = $state(untrack(() => startsOpen));
 
@@ -107,16 +104,6 @@ function summary({ match, candidates }: DictionaryLookup): string {
       {#if result === undefined}
         {@render lookingUp()}
       {:else}
-        <!-- Quiet, since lookups still work, from the older copy. -->
-        {#if result.staleIndex}
-          <p class="hint mb-2 flex flex-wrap items-center gap-2">
-            <span>
-              This app's copy of Wiktionary is out of date. Send the details to whoever set up the
-              app for you.
-            </span>
-            <CopyDetails details={STALE_INDEX_DETAILS} />
-          </p>
-        {/if}
         {#if result.candidates.length === 0}
           <p class="flex flex-wrap items-center gap-2">
             <span class="hint">

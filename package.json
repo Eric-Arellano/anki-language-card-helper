@@ -12,13 +12,10 @@
   "scripts": {
     "sandbox": "pnpm --filter @anki-hebrew/editor run sandbox",
     "build": "pnpm --filter @anki-hebrew/editor run build",
-    "start": "pnpm --filter @anki-hebrew/editor run start",
     "build-index": "pnpm --filter @anki-hebrew/dictionary run build-index",
     "candidates:update": "pnpm --filter @anki-hebrew/dictionary run candidates:update",
     "snapshot-note-type": "pnpm --filter @anki-hebrew/anki run snapshot-note-type",
-    "launch-agent": "pnpm --filter @anki-hebrew/editor run launch-agent",
     "eval": "pnpm --filter @anki-hebrew/editor run eval",
-    "self-update": "pnpm --filter @anki-hebrew/editor run self-update",
     "check": "pnpm --recursive check",
     "lint": "biome ci --error-on-warnings .",
     "format": "biome check --write .",

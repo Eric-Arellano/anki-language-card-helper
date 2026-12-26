@@ -1,7 +1,7 @@
-import { localIndex } from '../local-index.ts';
 import { lookUp } from '../lookup.ts';
 import type { DictionaryCandidate } from '../types.ts';
 import { buildFixtureIndex } from './dictionary-index.ts';
+import { localIndex } from './local-index.ts';
 
 // The entries `real-entries.ts` can give a test, by title and pointed spelling. To add one, list it
 // here and run `pnpm candidates:update`.

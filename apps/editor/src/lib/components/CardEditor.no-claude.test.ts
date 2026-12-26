@@ -34,7 +34,7 @@ describe('CardEditor', () => {
           .getAllByText(/Claude is off/)
           .map((line) => line.textContent?.replace(/\s+/g, ' ').trim()),
       ).toEqual([
-        'Claude is off. Claude could suggest hints and check each word, for ~$0.02 a click.',
+        "Claude is off. For hints and a check of each word, at ~$0.02 a click, choose “Set up Claude for Hebrew card helper” in Anki's Tools menu.",
       ]);
     });
 

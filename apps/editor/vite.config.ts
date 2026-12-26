@@ -23,11 +23,11 @@ export default defineConfig({
         runes: ({ filename }) =>
           filename.split(/[/\\]/).includes('node_modules') ? undefined : true,
       },
-      // The page calls only this server, which holds the Claude key and reaches Anthropic for it. So a
-      // script that got into the page can't send the key's answers, or the learner's cards, by
-      // `fetch` to anywhere else.
+      // Only the add-on reaches Anthropic, and the page asks it over Anki's bridge. So a script that
+      // got into the page can't send Claude's answers, or the learner's cards, by `fetch` to anywhere
+      // else. `pnpm sandbox` and the screenshot tests answer the page from its own origin.
       csp: { directives: { 'connect-src': ['self'] } },
-      // `scripts/self-update.ts` builds into `build-next/` and swaps it in only once it succeeds.
+      // The screenshot tests build into a folder of their own.
       adapter: adapter({ pages: process.env.BUILD_DIR ?? 'build' }),
     }),
     // Resolves Svelte's browser build under Vitest and unmounts components after each test.

@@ -1,5 +1,5 @@
 {
-  "description": "What a Claude pass-through forwards, refuses and answers. Each case's `request` replaces parts of the shared one, by header and by key of the body. With an `anthropicReply`, whose `bodyFixture` is in tests/fixtures/claude/, the pass-through sends `expectedForwarded` with the request's body, follows no redirect, and answers with `expectedAnswer`. Without one, it sends nothing.",
+  "description": "What the add-on's Claude pass-through forwards, refuses and answers. Each case's `request` replaces parts of the shared one, by header and by key of the body. With an `anthropicReply`, whose `bodyFixture` is in tests/fixtures/claude/, the pass-through sends `expectedForwarded` with the request's body, follows no redirect, and answers with `expectedAnswer`. Without one, it sends nothing.",
   "apiKey": "sk-ant-the-learners-key",
   "request": {
     "headers": {

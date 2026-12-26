@@ -1,4 +1,4 @@
-// What a lookup answers, in the editor and on the server alike.
+// What a lookup answers, in the editor.
 
 import type { PlainPartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { Binyan } from '@anki-hebrew/hebrew/binyan.ts';
@@ -65,6 +65,4 @@ export type DictionaryLookup = {
   candidates: DictionaryCandidate[];
   // Whether Wiktionary has a Hebrew entry titled with the word as typed.
   titleHasEntry: boolean;
-  // The dictionary file changed after the index was built from it.
-  staleIndex: boolean;
 };

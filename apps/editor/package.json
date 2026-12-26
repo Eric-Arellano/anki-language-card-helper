@@ -11,10 +11,7 @@
   "scripts": {
     "sandbox": "node scripts/sandbox.ts",
     "build": "vite build",
-    "start": "node --env-file-if-exists=../../.env scripts/serve.ts",
-    "launch-agent": "node scripts/launch-agent.ts",
     "eval": "node --env-file=../../.env evals/claude/run.ts",
-    "self-update": "node scripts/self-update.ts",
     "prepare": "svelte-kit sync || echo ''",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "svelte-kit sync && vitest run",

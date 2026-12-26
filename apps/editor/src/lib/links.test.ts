@@ -31,7 +31,7 @@ describe('wiktionaryPage', () => {
     candidates: DictionaryCandidate[],
     { match = 'exact', titleHasEntry = false }: Partial<DictionaryLookup> = {},
   ): DictionaryLookup {
-    return { match, candidates, titleHasEntry, staleIndex: false };
+    return { match, candidates, titleHasEntry };
   }
 
   const none = { verbPast: undefined, picked: undefined, lookup: undefined };

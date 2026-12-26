@@ -357,7 +357,7 @@ def test_an_answer_that_comes_after_the_window_closes_is_dropped(
     def answer_slowly(_index: Path, _query: object) -> object:
         may_answer.wait(TIMEOUT_SECONDS)
         answered.set()
-        return {"rows": [], "staleIndex": False}
+        return {"rows": []}
 
     monkeypatch.setattr(installed("dictionary"), "query_entries", answer_slowly)
     web = window.web

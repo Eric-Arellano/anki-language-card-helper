@@ -37,12 +37,11 @@ those two facts.
   `just install-addon` itself, point `ANKI_BASE` at a scratch folder.
 - **The app never reaches a third-party site, except `api.anthropic.com`.** No module calls `fetch`
   on an outside host; the tool only builds links I click. The one exception is Claude, reached only
-  through a pass-through, `apps/editor/src/lib/server/claude-pass-through.ts` or the add-on's
-  `claude_pass_through.py`, and only when I click a button, Add to deck or Save changes. The
-  pass-through adds the key, which never reaches the page. The add-on's key dialog also asks
-  Anthropic whether a key works, when I click Save key or open the dialog with a key saved. No test
-  reaches the network, a real Anki or the real Anthropic API. The site loads nothing from another
-  host either: no analytics, font service or embed.
+  through the add-on's pass-through, `claude_pass_through.py`, and only when I click a button, Add
+  to deck or Save changes. The pass-through adds the key, which never reaches the page. The add-on's
+  key dialog also asks Anthropic whether a key works, when I click Save key or open the dialog with
+  a key saved. No test reaches the network, a real Anki or the real Anthropic API. The site loads
+  nothing from another host either: no analytics, font service or embed.
 - **Don't call Claude against the real API without asking**, whether by clicking in a running app
   or from a script such as `pnpm eval`. Every call costs money. Under `pnpm sandbox`, Claude replays
   recorded replies, so there a click needs no asking. Under `just sandbox-anki`, Claude is the real
@@ -108,7 +107,7 @@ differ from an agent's defaults:
 - **Early returns**, so the main logic is not nested. **Extract pure functions** from impure
   ones; they are what tests reach easily.
 - **Use `async`/`await`**, not promise chains.
-- **Anything the editor's `scripts/` imports stays clear of `$app/*`**, because Node runs those
+- **Anything the editor's `evals/` imports stays clear of `$app/*`**, because Node runs those
   files directly, without Vite. `#lib/….ts` is fine there: it is a subpath import in the editor's
   `package.json`, which Node resolves itself.
 - Don't bind a local that only renames something already named; inline the access instead. A
@@ -137,21 +136,20 @@ A directory under `apps/editor/src/lib/` says what its files may touch, so put a
 imports allow:
 
 - `media/` is what the browser does with an attachment, up to storing it.
-- `api/` is the browser's calls to our routes, and the types those routes answer with.
+- `api/` is the page's requests to the add-on, and the types the add-on answers with. `api.py` in the
+  add-on lists every one.
 - `anki/` is what the browser makes of Anki's reads, which it asks for by name through
-  `api/anki.ts`'s `readOnlyAnki`. The add-on will answer the same reads.
-- `ai/` is what the browser asks Claude and makes of the answers, through our pass-through.
-- `server/` is whatever reaches AnkiConnect, Anthropic or the disk. `api.ts` there answers every
-  request the page makes. Nothing the browser loads imports it, and SvelteKit serves none of it.
+  `api/anki.ts`'s `readOnlyAnki`.
+- `ai/` is what the browser asks Claude and makes of the answers, through the add-on's pass-through.
 - The top-level `src/lib/*.ts` files are pure editor copy and config with no narrower home, which
   the prompts in `ai/` may read too (`field-help.ts`).
 - A component wires these together. Logic worth a unit test moves out into one of them.
 - `components/` is grouped by the section of the editor a component renders, with `ui/` for
   widgets no section owns. A section of one component stays beside `CardEditor`.
 
-`apps/addon/` is the Python half: the Anki add-on, and the sandbox Anki. `apps/docs/` is
-the learner site, published to GitHub Pages for the classmate in § What the editor says.
-Developers read the README instead.
+`apps/addon/` is the Python half: the Anki add-on, which is whatever reaches Anki, Anthropic or the
+disk, and the sandbox Anki. `apps/docs/` is the learner site, published to GitHub Pages for the
+classmate in § What the editor says. Developers read the README instead.
 
 ### Comments and docs
 

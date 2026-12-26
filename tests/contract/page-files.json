@@ -1,5 +1,5 @@
 {
-  "description": "The page's requests that need files rather than Anki, as a backend answers them with the dictionary index of `tests/fixtures/kaikki/` and a Downloads folder holding each file `downloads` names.",
+  "description": "The page's requests that need files rather than Anki, as the add-on answers them with the dictionary index of `tests/fixtures/kaikki/` and a Downloads folder holding each file `downloads` names.",
   "downloads": [
     "pronunciation_he_דג.mp3",
     "pronunciation_he_דג (1).mp3",
@@ -16,7 +16,7 @@
         "path": "/api/dictionary/entries",
         "body": { "lookupKeys": ["זזזז"] }
       },
-      "expectedAnswer": { "status": 200, "body": { "rows": [], "staleIndex": false } }
+      "expectedAnswer": { "status": 200, "body": { "rows": [] } }
     },
     {
       "name": "refuses a query by anything but keys",

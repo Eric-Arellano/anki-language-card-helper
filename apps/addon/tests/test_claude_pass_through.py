@@ -18,7 +18,7 @@ TRANSPORT_HEADERS = {"accept-encoding", "connection", "content-length", "host", 
 
 
 @pytest.mark.parametrize("case", CONTRACT["cases"], ids=lambda case: case["name"])
-def test_forwards_by_the_contract_it_shares_with_the_node_server(
+def test_forwards_by_the_contract(
     anthropic: FakeAnthropic, monkeypatch: pytest.MonkeyPatch, case: dict
 ) -> None:
     replaced = case.get("request", {})

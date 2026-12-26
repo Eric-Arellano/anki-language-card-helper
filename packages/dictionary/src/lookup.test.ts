@@ -1,10 +1,10 @@
 import { DatabaseSync } from 'node:sqlite';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { EntryQuery } from './entries.ts';
-import { localIndex } from './local-index.ts';
 import { lookUp } from './lookup.ts';
 import type { DictionaryPaths } from './paths.ts';
 import { buildFixtureIndex } from './testing/dictionary-index.ts';
+import { localIndex } from './testing/local-index.ts';
 import type { DictionaryCandidate } from './types.ts';
 
 let index: Awaited<ReturnType<typeof buildFixtureIndex>>;
@@ -54,7 +54,6 @@ describe('lookUp', () => {
     expect(await look('כלב')).toEqual({
       match: 'exact',
       titleHasEntry: true,
-      staleIndex: false,
       candidates: [
         {
           id: expect.any(Number),
@@ -184,7 +183,6 @@ describe('lookUp', () => {
         match: 'possible',
         candidates: [],
         titleHasEntry: false,
-        staleIndex: false,
       });
     });
   });
@@ -195,7 +193,6 @@ describe('lookUp', () => {
         match: 'exact',
         candidates: [],
         titleHasEntry: false,
-        staleIndex: false,
       });
     });
   });
@@ -440,11 +437,6 @@ describe('lookUp', () => {
 
     test('asks nothing for a blank word', async () => {
       expect(await queriesFor(' ')).toEqual([]);
-    });
-
-    test('says the index is stale when the index says so', async () => {
-      const lookup = await lookUp('כלב', async () => ({ rows: [], staleIndex: true }));
-      expect(lookup.staleIndex).toBe(true);
     });
   });
 });

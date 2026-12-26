@@ -2,7 +2,7 @@
 
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { render } from '@testing-library/svelte';
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import ClaudeStatus from './ClaudeStatus.svelte';
 
 function statusOf(access: ClaudeAccess): string {
@@ -16,27 +16,18 @@ describe('ClaudeStatus', () => {
     expect(statusOf({ kind: 'ready' })).toBe('');
   });
 
-  test('names no menu in a browser, which has none', () => {
-    expect(statusOf({ kind: 'noKey' })).toBe(
-      'Claude is off. Claude could suggest hints and check each word, for ~$0.02 a click.',
-    );
-  });
-
-  describe('inside Anki', () => {
-    test.each<[string, ClaudeAccess, string]>([
-      [
-        'a key is set',
-        { kind: 'noKey' },
-        "Claude is off. For hints and a check of each word, at ~$0.02 a click, choose “Set up Claude for Hebrew card helper” in Anki's Tools menu.",
-      ],
-      [
-        'a refused key is replaced',
-        { kind: 'keyRefused' },
-        "Claude is off because Anthropic refused the key this app uses. Adding and saving still work. To use another key, choose “Set up Claude for Hebrew card helper” in Anki's Tools menu.",
-      ],
-    ])('says where %s', (_, access, status) => {
-      vi.stubGlobal('qt', {});
-      expect(statusOf(access)).toBe(status);
-    });
+  test.each<[string, ClaudeAccess, string]>([
+    [
+      'a key is set',
+      { kind: 'noKey' },
+      "Claude is off. For hints and a check of each word, at ~$0.02 a click, choose “Set up Claude for Hebrew card helper” in Anki's Tools menu.",
+    ],
+    [
+      'a refused key is replaced',
+      { kind: 'keyRefused' },
+      "Claude is off because Anthropic refused the key this app uses. Adding and saving still work. To use another key, choose “Set up Claude for Hebrew card helper” in Anki's Tools menu.",
+    ],
+  ])('says where %s', (_, access, status) => {
+    expect(statusOf(access)).toBe(status);
   });
 });
