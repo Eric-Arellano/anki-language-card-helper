@@ -11,6 +11,7 @@ from typing import TypedDict, TypeGuard
 from anki.collection import Collection, OpChanges
 from anki.errors import NotFoundError
 from anki.notes import Note, NoteFieldsCheckResult, NoteId
+from anki.utils import strip_html_media
 
 from .api_response import ApiResponse, AppBug, LearnerFacingError
 from .note_type import DECK, FIELD_NAMES, NOTE_TYPE, TAGS
@@ -45,6 +46,11 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
             )
     _refuse_unknown_fields(fields)
 
+    # Before `set_up`, so a refused word changes nothing in Anki. By the rule of Anki's own check
+    # below, which needs the note type.
+    if strip_html_media(fields.get(FIELD_NAMES[0], "")).strip() == "":
+        raise LearnerFacingError(HTTPStatus.BAD_REQUEST, "Fill in the word before you add it.")
+
     undo_entry = set_up(collection)
     note_type = collection.models.by_name(NOTE_TYPE)
     deck_id = collection.decks.id_for_name(DECK)
@@ -55,8 +61,6 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
     note.tags = list(TAGS)
     # Anki's own check: the first field, against notes of the same note type.
     match note.fields_check():
-        case NoteFieldsCheckResult.EMPTY:
-            raise LearnerFacingError(HTTPStatus.BAD_REQUEST, "Fill in the word before you add it.")
         case NoteFieldsCheckResult.DUPLICATE if not allow_duplicate:
             raise LearnerFacingError(
                 HTTPStatus.CONFLICT, "Your deck already has a word with this Hebrew."

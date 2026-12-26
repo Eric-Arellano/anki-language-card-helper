@@ -52,6 +52,9 @@ def find_problem(collection: Collection) -> SetupProblem | None:
             return _renamed_note_type(renamed["name"])
     elif not _has_our_fields(note_type):
         return THEIR_NOTE_TYPE
+    elif note_type["name"] != NOTE_TYPE:
+        # Anki finds “hebrew” too, but `writes.py` then wouldn't know the word it added.
+        return _renamed_note_type(note_type["name"])
     else:
         names = field_names(note_type)
         problem = find_fields_problem(names)
@@ -69,7 +72,11 @@ def find_problem(collection: Collection) -> SetupProblem | None:
     # cards, and share their daily limits.
     # *Rejected: adding to their deck, because it also gains a subdeck they didn't ask for.*
     # *Rejected: a deck name of the learner's choice, because the site couldn't name the deck.*
-    if deck_id is not None and collection.decks.card_count(deck_id, include_subdecks=True) > 0:
+    if deck_id is not None and (
+        collection.decks.card_count(deck_id, include_subdecks=True) > 0
+        # Which takes no new words and no subdeck, even while it is empty.
+        or collection.decks.is_filtered(deck_id)
+    ):
         return THEIR_DECK
     return None
 
@@ -134,8 +141,8 @@ RENAMED_DECK = SetupProblem(
 def _renamed_note_type(name: str) -> SetupProblem:
     return SetupProblem(
         f"Anki's “{NOTE_TYPE}” note type is now named “{name}”. The card helper finds your words "
-        f"only under the name “{NOTE_TYPE}”. Choose “{MANAGE_NOTE_TYPES}”, select “{name}”, and "
-        f"click “Rename”."
+        f"only under the name “{NOTE_TYPE}”. Choose “{MANAGE_NOTE_TYPES}”, select “{name}”, "
+        f"click “Rename”, and enter “{NOTE_TYPE}”."
     )
 
 

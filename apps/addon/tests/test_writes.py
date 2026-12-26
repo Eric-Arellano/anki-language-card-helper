@@ -140,8 +140,8 @@ SAVE_KELEV_WITH_NOTES = (
             Renames(note_types={"Hebrew": "Ivrit"}),
             ADD_DAG,
             "Anki's “Hebrew” note type is now named “Ivrit”. The card helper finds your words only "
-            "under the name “Hebrew”. Choose “Tools › Manage Note Types”, select “Ivrit”, and "
-            "click “Rename”.",
+            "under the name “Hebrew”. Choose “Tools › Manage Note Types”, select “Ivrit”, "
+            "click “Rename”, and enter “Hebrew”.",
         ),
         *(
             (

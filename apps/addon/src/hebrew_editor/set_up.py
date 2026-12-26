@@ -11,6 +11,7 @@ from http import HTTPStatus
 
 from anki.collection import Collection
 from anki.decks import DeckId, UpdateDeckConfigs
+from anki.models import NotetypeDict
 
 from .api_response import LearnerFacingError
 from .note_type import CARD_TEMPLATES, DECK, DECK_DESCRIPTION, FIELDS, NOTE_TYPE, STYLING
@@ -54,15 +55,15 @@ def set_up(collection: Collection) -> int | None:
         WRITING_DECK,
         Preset("Hebrew Writing", desired_retention=0.85, new_cards_a_day=4),
     )
-    _make_or_repair_note_type(
-        collection,
-        {
-            template["name"]: deck_id
-            if template["name"] in RECOGNITION_CARD_TYPES
-            else writing_deck_id
-            for template in CARD_TEMPLATES
-        },
-    )
+    deck_id_by_card_type = {
+        template["name"]: deck_id if template["name"] in RECOGNITION_CARD_TYPES else writing_deck_id
+        for template in CARD_TEMPLATES
+    }
+    note_type = collection.models.by_name(NOTE_TYPE)
+    if note_type is None:
+        _make_note_type(collection, deck_id_by_card_type)
+    else:
+        _repair_deck_overrides(collection, note_type, deck_id_by_card_type)
     _turn_on_fsrs(collection)
     collection.merge_undo_entries(undo_entry)
     return undo_entry
@@ -115,27 +116,27 @@ def _give_preset(collection: Collection, deck_id: DeckId, preset: Preset) -> Non
     )
 
 
-def _make_or_repair_note_type(
-    collection: Collection, deck_id_by_card_type: dict[str, DeckId]
-) -> None:
+def _make_note_type(collection: Collection, deck_id_by_card_type: dict[str, DeckId]) -> None:
     models = collection.models
-    note_type = models.by_name(NOTE_TYPE)
-    if note_type is None:
-        note_type = models.new(NOTE_TYPE)
-        note_type["flds"] = [models.new_field(field["name"]) | field for field in FIELDS]
-        note_type["tmpls"] = [
-            models.new_template(template["name"])
-            | template
-            # Anki's list of cards shows the word for each one, rather than its whole front.
-            | {"bqfmt": "{{Word}}", "did": deck_id_by_card_type[template["name"]]}
-            for template in CARD_TEMPLATES
-        ]
-        note_type["css"] = STYLING
-        models.add_dict(note_type)
-        return
+    note_type = models.new(NOTE_TYPE)
+    note_type["flds"] = [models.new_field(field["name"]) | field for field in FIELDS]
+    note_type["tmpls"] = [
+        models.new_template(template["name"])
+        | template
+        # Anki's list of cards shows the word for each one, rather than its whole front.
+        | {"bqfmt": "{{Word}}", "did": deck_id_by_card_type[template["name"]]}
+        for template in CARD_TEMPLATES
+    ]
+    note_type["css"] = STYLING
+    models.add_dict(note_type)
 
-    # Each names a deck by its ID, so deleting the deck leaves it naming nothing, and Anki would
-    # put the card in Default. A card type with no override, or another deck's, was set that way.
+
+def _repair_deck_overrides(
+    collection: Collection, note_type: NotetypeDict, deck_id_by_card_type: dict[str, DeckId]
+) -> None:
+    """Point each Deck Override that names no deck at ours. It names a deck by its ID, so deleting
+    the deck leaves it naming nothing, and Anki would put the card in Default. A card type with no
+    override, or another deck's, was set that way."""
     lost = [
         template
         for template in note_type["tmpls"]
@@ -143,10 +144,11 @@ def _make_or_repair_note_type(
         and not collection.decks.have(DeckId(template["did"]))
         and template["name"] in deck_id_by_card_type
     ]
-    if lost:
-        for template in lost:
-            template["did"] = deck_id_by_card_type[template["name"]]
-        models.update_dict(note_type)
+    if not lost:
+        return
+    for template in lost:
+        template["did"] = deck_id_by_card_type[template["name"]]
+    collection.models.update_dict(note_type)
 
 
 def _turn_on_fsrs(collection: Collection) -> None:
