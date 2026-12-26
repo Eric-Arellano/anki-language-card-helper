@@ -13,6 +13,8 @@ export const readOnlyAnki = createAnkiReadClient((action, params) =>
 export type AnkiSetup = {
   /** The note type's fields in Anki's order, or in `FIELD_NAMES`' order until Anki has them all. */
   fieldOrder: readonly string[];
+  /** Whether the next add also makes the deck. */
+  makesDeck: boolean;
   /** What stops a save to this Anki. The add-on refuses a word then, but only once the learner has
    * filled in the card. */
   problem?: Problem;

@@ -11,8 +11,7 @@ My own templates already speak (below), and the editor's Audio hint and the site
 say so. What's left is letting the learner hear the voice in the editor before deciding whether to
 attach a recording, and letting a visitor to the site hear the cards they try there.
 
-New learners get the speaking templates when their first word sets up Anki, in
-`anki-setup-and-template-sync.md`.
+New learners get the speaking templates when their first word sets up Anki.
 
 ### What was established
 

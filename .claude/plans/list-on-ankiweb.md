@@ -45,8 +45,7 @@ users look for add-ons.
 
 ## PR 1: List the add-on on AnkiWeb
 
-- Needs the steps under "Before the listing", and "The first word sets up Anki" from
-  `anki-setup-and-template-sync.md`, since whoever finds the listing has nobody to set up their deck.
+- Needs the steps under "Before the listing".
 - Upload the `.ankiaddon` from the latest GitHub Release as “Hebrew card helper”, the name in its
   manifest. The listing's text is a short pitch and a link to the site.
 - The README's "Releasing the add-on" gains the upload, and the add-on's code on AnkiWeb.

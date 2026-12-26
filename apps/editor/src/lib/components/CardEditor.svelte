@@ -109,7 +109,7 @@ let baseline: CardDraft = $state.raw(inAnki);
 const marked = $derived(heldNote === undefined ? undefined : baseline);
 // Until the human undoes the pick or types another word.
 let picked: EntryPick | undefined = $state.raw(untrack(() => restoredWord?.picked));
-let ankiSetup: AnkiSetup = $state.raw({ fieldOrder: FIELD_NAMES });
+let ankiSetup: AnkiSetup = $state.raw({ fieldOrder: FIELD_NAMES, makesDeck: false });
 let suggested: Suggestions = $state.raw({});
 
 // Composition waits for every input, since each one shapes it. The fields shown depend only on
@@ -266,7 +266,7 @@ async function checkSetup() {
   try {
     ankiSetup = await fetchAnkiSetup();
   } catch (error) {
-    ankiSetup = { fieldOrder: FIELD_NAMES, problem: describeError(error) };
+    ankiSetup = { fieldOrder: FIELD_NAMES, makesDeck: false, problem: describeError(error) };
   }
 }
 
@@ -477,6 +477,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     fieldsWith={ankiFields}
     {onnextcard}
     {heldNote}
+    makesDeck={ankiSetup.makesDeck}
     onsaved={saved}
     onloadagain={loadAgain}
     {claudeReady}

@@ -37,7 +37,7 @@ vi.mock('#lib/ai/ask.ts', async (importOriginal) => ({
 }));
 
 // An Anki that holds the deck and the note type, its fields as `note-type.ts` has them.
-export const ankiIsSetUp: AnkiSetup = { fieldOrder: FIELD_NAMES };
+export const ankiIsSetUp: AnkiSetup = { fieldOrder: FIELD_NAMES, makesDeck: false };
 
 export const deckWasRenamed: AnkiSetup = {
   ...ankiIsSetUp,
