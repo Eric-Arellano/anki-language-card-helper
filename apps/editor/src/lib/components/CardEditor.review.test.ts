@@ -58,7 +58,6 @@ describe('CardEditor', () => {
       stubAddon({ setup: () => ({ ...ankiIsSetUp, makesDeck }) });
       renderEditor({ claude: { kind: 'noKey' } });
       await fillDag();
-      await skipImage();
       await pressCmdEnter();
     }
 
