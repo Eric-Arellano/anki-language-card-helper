@@ -47,12 +47,14 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
 
 ## Decisions
 
-- **Four small PRs, worst first.** They touch different code, so any one can land or be reverted
+- **Five small PRs, worst first.** They touch different code, so any one can land or be reverted
   alone.
-- **Open:** whether to move the key and the drafts out of the add-ons folder, which is all that would
-  close the way in through another add-on. `user_files/` is the one folder in there that an update
-  keeps, so they would go beside Anki's profiles instead, and removing the add-on would leave them
-  behind.
+- **The key and the drafts live beside Anki's profiles**, in a `hebrew_card_helper` folder of Anki's
+  data folder. Anki's web server can't reach them there, whatever other add-ons export, and an
+  update leaves them alone. The cost is that removing the add-on leaves the key on disk, unless the
+  learner removes it in the key dialog first. *Rejected: a folder with a random name in
+  `user_files/`, because the key would be safe only while that name never leaks.* *Rejected: moving
+  only the key, because one folder is simpler than two.*
 - **A save works from one copy of the draft, taken as it starts.** *Rejected: locking the page while
   it saves, because that takes the cursor from a learner who has gone on typing.*
 - **While Anki is busy, requests wait in order.** Anki's own timers wait on the same
@@ -64,7 +66,22 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
 - **Details never hold an error's own text**, as `answer_or_error` already has it. That costs words
   like “disk full”, but the error's type and lines still say which call failed.
 
-## PR 1: Never lose or slip in an edit around a save
+## PR 1: Move the key and the drafts out of the add-ons folder
+
+- `AddonFiles` takes the private folder from its caller instead of finding `user_files/` in the
+  add-on's own. `gui/window.py` passes the one under `aqt.mw.pm.base`. The field, and the
+  `user_files` parameters it reaches, are renamed for what they now are.
+- `set_claude_key_from_env` takes Anki's data folder, for `just install-addon` and
+  `just sandbox-anki`.
+- `install_addon` no longer spares `user_files/`, so installing again deletes the old key and draft.
+  Nothing is carried over, since no learner has the add-on yet.
+- `tests/gui/test_web_exports.py` gives Anki a second add-on that exports `web/.*`, and checks that
+  no path through it reaches the key or a draft. The test must fail with the files in `user_files/`.
+- The comments and docs that name `user_files/` follow: `AGENTS.md`, `claude_key.py`, `menus.py`, and
+  the plans `list-on-ankiweb.md` and `claude-prepares-word-sets.md`.
+- The site's help says to remove the key in the key dialog before removing the add-on.
+
+## PR 2: Never lose or slip in an edit around a save
 
 - As a save starts, `CardEditor` hands `SaveBar` one frozen copy of the word, from `copyDraft`: its
   attachments, its fields, and what to record as held once Anki answers. An edit made meanwhile
@@ -79,7 +96,7 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
   - “Next word” asks after an edit, keeps the edit on Cancel, and doesn't ask without one.
 - `pnpm screenshots:update save`, with a case for the question.
 
-## PR 2: Wait while Anki is busy
+## PR 3: Wait while Anki is busy
 
 - `EditorWebView` queues each message, and answers the queue in order while `aqt.mw.progress.busy()`
   is false. Otherwise it tries again through `aqt.mw.progress.single_shot`, with one timer at a
@@ -89,7 +106,7 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
   - of two drafts, the later one is kept;
   - an add still waiting when the window closes is never made.
 
-## PR 3: Open a new window after the page crashes
+## PR 4: Open a new window after the page crashes
 
 - `EditorWebView` hears `renderProcessTerminated`, and `EditorWindow` then closes itself as
   `closeWithCallback` does. The end of a page the add-on itself is closing is ignored.
@@ -97,7 +114,7 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
   the Tools menu, and finds the word. The harness's `evaluate` asks once and waits, so a page that
   can't answer hangs the test: check for the new window first.
 
-## PR 4: Fail without naming a path or shutting the learner out
+## PR 5: Fail without naming a path or shutting the learner out
 
 - `writes.py` loses `_failure_as_app_bug`, so `answer_or_error` words those failures like any other.
   The save bar already says what couldn't be done.
@@ -113,7 +130,7 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
 ## Verification
 
 - For each PR, `pnpm lint && pnpm check && pnpm test`, then `pnpm build` and
-  `just lint && just check && just test`. CI's Screenshots job for PR 1.
+  `just lint && just check && just test`. CI's Screenshots job for PR 2.
 - Each new test fails without its fix. Check by undoing the fix once.
 - In `just sandbox-anki`:
   1. Add a word with a recording and a picture, and type in Notes right after clicking “Add to
@@ -123,11 +140,12 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
 
 ## For me to do
 
-- **Settle the open question above before the first GitHub Release**, so no learner's key has to
-  move. Only the dictionary has been released so far.
-- **Run `just install-addon`**, since my own Anki serves the key itself for as long as it runs an
-  add-on from before `WEB_EXPORTS`. Nothing suggests anyone read my key. Replacing it in the Console
-  is cheap if I have reviewed decks from people I don't know.
+- **Land PR 1 before the first GitHub Release**, so no learner's key has to move. Only the dictionary
+  has been released so far.
+- **Run `just install-addon` once PR 1 lands**, since my own Anki serves the key itself until then.
+  Add any word in progress to the deck first, because the draft isn't carried over. Nothing suggests
+  anyone read my key. Replacing it in the Console is cheap if I have reviewed decks from people I
+  don't know.
 
 ## Looked at and left alone
 
