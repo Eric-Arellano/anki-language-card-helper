@@ -2,6 +2,37 @@
   "description": "The page's reads, as the add-on answers them for a collection holding the starter deck, with no Claude key. A case answered with a 200 to `/api/anki/read` reaches Anki, and its `expectedAnswer.body` is what Anki itself replies. Any other case reaches no Anki.",
   "cases": [
     {
+      "name": "says the fields' order in Anki",
+      "request": { "method": "GET", "path": "/api/anki/setup" },
+      "expectedAnswer": {
+        "status": 200,
+        "body": {
+          "fieldOrder": [
+            "Word",
+            "Word pointed",
+            "Meanings",
+            "Writing hint",
+            "Reading hint",
+            "Images",
+            "Audio",
+            "Examples",
+            "Notes",
+            "Variant 1 prompt",
+            "Variant 1 answer",
+            "Variant 2 prompt",
+            "Variant 2 answer",
+            "Answer",
+            "Answer pointed",
+            "Part of speech",
+            "Gender",
+            "Forms",
+            "Binyan",
+            "Root"
+          ]
+        }
+      }
+    },
+    {
       "name": "answers a read that takes no params",
       "request": { "method": "POST", "path": "/api/anki/read", "body": { "action": "version" } },
       "expectedAnswer": { "status": 200, "body": { "result": 6, "error": null } }

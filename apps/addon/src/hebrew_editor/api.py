@@ -19,6 +19,7 @@ from .api_response import ApiResponse, AppBug
 from .claude_key import claude_access, read_key
 from .claude_pass_through import forward_to_anthropic
 from .draft import draft_file, read_draft, write_draft
+from .setup_check import read_setup
 
 NOTE_PATH = re.compile(r"/api/anki/notes/([^/]+)")
 
@@ -51,6 +52,10 @@ def route(files: AddonFiles, request: ApiRequest) -> OnMainThread | InBackground
     url = urlsplit(request.path_and_query)
     body = request.body
     match request.method, url.path:
+        case "GET", "/api/anki/setup":
+            return OnMainThread(
+                lambda collection: ApiResponse(HTTPStatus.OK, read_setup(collection))
+            )
         case "POST", "/api/anki/read":
             return OnMainThread(lambda collection: _answer_anki_read(collection, _parse_json(body)))
         case "POST", "/api/anki/notes":

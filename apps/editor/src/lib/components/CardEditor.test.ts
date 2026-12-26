@@ -20,7 +20,7 @@ import {
   typeExample,
   typeInto,
 } from './testing/editor-page.ts';
-import { ankiWithoutDeck, stubAddon } from './testing/stub-addon.ts';
+import { ankiIsSetUp, deckWasRenamed, stubAddon } from './testing/stub-addon.ts';
 
 function imageSearches() {
   return imagesWidget()
@@ -214,24 +214,18 @@ describe('CardEditor', () => {
 
   describe("when Anki's setup has a problem", () => {
     test('says it until Check again finds it fixed', async () => {
-      const ankiForSetup = { ...ankiWithoutDeck };
-      stubAddon({ ankiForSetup });
+      let setup = deckWasRenamed;
+      stubAddon({ setup: () => setup });
       renderEditor();
       expect((await screen.findByRole('alert')).textContent).toMatch(/^Anki has no deck named/);
 
-      ankiForSetup.deckNames = () => ['Default', 'Hebrew'];
+      setup = ankiIsSetUp;
       await fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
       await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
     });
 
     test('says so when the check itself fails', async () => {
-      stubAddon({
-        ankiForSetup: {
-          deckNames: () => {
-            throw new Error('Anki failed');
-          },
-        },
-      });
+      stubAddon({ setup: () => Response.json({ details: 'Anki failed' }, { status: 500 }) });
       renderEditor();
       expect((await screen.findByRole('alert')).textContent).not.toBe('');
       expect(screen.getByRole('button', { name: 'Check again' })).toBeTruthy();

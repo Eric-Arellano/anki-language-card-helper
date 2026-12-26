@@ -42,8 +42,7 @@ import { hasHebrewLetters, hasLatinLetters } from '@anki-hebrew/hebrew/letters.t
 import { onMount, tick, untrack } from 'svelte';
 import { openNote } from '#lib/anki/notes.ts';
 import { findSameMeaningNotes } from '#lib/anki/same-meaning-notes.ts';
-import { type AnkiSetup, checkAnkiSetup } from '#lib/anki/setup.ts';
-import { type LoadedNote, readOnlyAnki } from '#lib/api/anki.ts';
+import { type AnkiSetup, fetchAnkiSetup, type LoadedNote, readOnlyAnki } from '#lib/api/anki.ts';
 import { dictionaryIndex } from '#lib/api/dictionary.ts';
 import { keepWordInProgress, type WordInProgress } from '#lib/api/draft.ts';
 import { GROUP_HELP } from '#lib/field-help.ts';
@@ -110,7 +109,7 @@ let baseline: CardDraft = $state.raw(inAnki);
 const marked = $derived(heldNote === undefined ? undefined : baseline);
 // Until the human undoes the pick or types another word.
 let picked: EntryPick | undefined = $state.raw(untrack(() => restoredWord?.picked));
-let ankiSetup: AnkiSetup = $state.raw({ fieldOrder: FIELD_NAMES, problem: undefined });
+let ankiSetup: AnkiSetup = $state.raw({ fieldOrder: FIELD_NAMES });
 let suggested: Suggestions = $state.raw({});
 
 // Composition waits for every input, since each one shapes it. The fields shown depend only on
@@ -265,7 +264,7 @@ async function loadAgain() {
 
 async function checkSetup() {
   try {
-    ankiSetup = await checkAnkiSetup(readOnlyAnki);
+    ankiSetup = await fetchAnkiSetup();
   } catch (error) {
     ankiSetup = { fieldOrder: FIELD_NAMES, problem: describeError(error) };
   }

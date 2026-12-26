@@ -122,7 +122,7 @@ dummy key and throwaway collections, or in the page's own tests with a stubbed a
   and checks that the details don't.
 - `read_key` answers `None` for a file it can't read or decode, and logs it, as `read_draft` does.
   The editor opens with Claude off, and the dialog takes a new key.
-- `add_note` and `findProblem` in `setup.ts` refuse a note type whose first field isn't “Word”:
+- `find_problem` in `setup_check.py`, which the page and `add_note` both ask, refuses a note type whose first field isn't “Word”:
   “Anki's “Hebrew” note type must have “Word” as its first field. Choose “Tools › Manage Note
   Types”, select “Hebrew” and click “Fields”. Then select “Word”, click “Reposition” and type 1.”
   The other fields may stay in any order.
