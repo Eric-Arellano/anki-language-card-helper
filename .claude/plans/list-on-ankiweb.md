@@ -4,9 +4,10 @@
 
 The card helper is an Anki add-on, so that someone who isn't an engineer can install it on their own.
 Pushing a tag drafts a GitHub Release with the `.ankiaddon`, as the README's "Releasing the add-on"
-says. That is enough for my partner and a few testers. A classmate needs AnkiWeb: Anki installs an
-add-on from there by its code, and then offers its updates without me. Nothing updates a file from
-GitHub Releases, so each new version is a download to install by hand.
+says. That is enough for anyone to start, so nothing in `learner-onboarding.md` waits for this plan.
+What AnkiWeb adds is updates: Anki offers them for an add-on installed from there, while each new
+version from GitHub Releases is a file to download and open by hand. AnkiWeb is also where Anki's
+users look for add-ons.
 
 - **How AnkiWeb takes an add-on.** An author uploads the `.ankiaddon` at
   [ankiweb.net/shared/addons](https://ankiweb.net/shared/addons). An update deletes the add-on's
@@ -38,18 +39,19 @@ GitHub Releases, so each new version is a download to install by hand.
   by hand, since AnkiWeb allows nothing else. So AnkiWeb never has a build that CI didn't make.
 - **The AnkiWeb copy installs beside any other.** AnkiWeb names the folder for the add-on's number,
   where a GitHub Release and `just install-addon` both use `hebrew_card_helper`, `PACKAGE_NAME` in
-  `packaging/addon_file.py`. So whoever moves to the AnkiWeb copy deletes the old one.
+  `hebrew_editor_dev/install.py`. So whoever moves to the AnkiWeb copy deletes the old one.
 - **Releases are tried on a fresh macOS user account**, never in my real Anki.
 - **My GitHub and AnkiWeb accounts can push code to learners' machines**, so both use 2FA.
 
 ## PR 1: List the add-on on AnkiWeb
 
 - Needs the steps under "Before the listing", and "The first word sets up Anki" from
-  `anki-setup-and-template-sync.md`, since a classmate has nobody to set up their deck.
+  `anki-setup-and-template-sync.md`, since whoever finds the listing has nobody to set up their deck.
 - Upload the `.ankiaddon` from the latest GitHub Release as “Hebrew card helper”, the name in its
   manifest. The listing's text is a short pitch and a link to the site.
 - The README's "Releasing the add-on" gains the upload, and the add-on's code on AnkiWeb.
-- "Get started" in `learner-onboarding.md` comes after, and a classmate waits for it.
+- `/he/get-started/`, if it is up by then, installs the add-on by its AnkiWeb code instead of from
+  the file, and tells whoever has the file how to move, as below.
 
 ## Verification
 
@@ -77,7 +79,7 @@ These are mine to do, in any order:
 
 ## Moving to the AnkiWeb copy
 
-Whoever installed from a GitHub Release, such as my partner, does this once:
+Whoever installed from a GitHub Release does this once:
 
 1. Add any word in progress to the deck, since deleting the old copy deletes its `user_files/`.
 2. Delete the old copy. Anki would otherwise load both.

@@ -14,20 +14,15 @@ first. The rules that keep the collection and the key safe have tests, which the
 
 | File under `apps/addon/` | Lines | What it mixes |
 | --- | --- | --- |
-| `tests/test_window.py` | 947 | starting Anki, driving the page, and tests of the window, the page, the key dialog and installing |
-| `tests/test_server.py` | 627 | tests of scenarios, the sandbox's state and its HTTP server |
-| `src/hebrew_editor/sandbox/server.py` | 380 | reading scenarios, the sandbox's state and HTTP |
+| `tests/test_window.py` | 945 | starting Anki, driving the page, and tests of the window, the page, the key dialog and installing |
+| `tests/test_server.py` | 628 | tests of scenarios, the sandbox's state and its HTTP server |
+| `src/hebrew_editor_dev/sandbox/server.py` | 378 | reading scenarios, the sandbox's state and HTTP |
 | `src/hebrew_editor/window.py` | 241 | the window, and what the add-on puts in Anki's menus and top bar |
 
 ### Structure that has to be remembered
 
-- What ships and what only this checkout runs share one package. `DEV_ONLY` filters the second out,
-  in `copy_addon`, the import test and the test of the file a release ships. A new tool folder that
-  isn't added to it ships to learners.
-- "Only `window.py`, `key_dialog.py`, `background.py` and `dev_anki/` import `aqt`" is a rule in
-  `.claude/rules/python.md` that nothing checks.
-- `REPO_ROOT` and the fixtures' paths live in `sandbox/collection.py`, which every tool and most
-  tests import for them.
+Which of the add-on's modules import `aqt` is a rule in `.claude/rules/python.md` that nothing
+checks.
 
 ### What is repeated
 
@@ -50,13 +45,14 @@ first. The rules that keep the collection and the key safe have tests, which the
 ## Decisions
 
 - **Two packages: `hebrew_editor` is exactly what ships, and `hebrew_editor_dev` is what only this
-  checkout runs.** The folder then answers what ships, and `DEV_ONLY` goes.
+  checkout runs.** `test_addon_imports.py` fails when the first imports the second. Paths in the
+  checkout, such as fixtures, scenarios and contract cases, go in `hebrew_editor_dev/paths.py`.
 - **`hebrew_editor/gui/` is the only code that ships and imports `aqt`**, and a test checks it.
 - **Moves come first, then changes to the code.** A PR that moves code changes no test beyond its
   imports and the file it sits in.
 - **A file is split by subject, not by length.** `key_dialog.py` is 250 lines about one dialog, so it
   stays whole.
-- **Only PRs 4 and 5 change behaviour**, each only as it says.
+- **Only PRs 3 and 4 change behaviour**, each only as it says.
 - Considered, not done:
   - **Tidying `sandbox/starter_deck.py`.** "Delete the starter deck" in
     `anki-setup-and-template-sync.md` deletes it.
@@ -66,25 +62,7 @@ first. The rules that keep the collection and the key safe have tests, which the
     source, and fails loudly.
   - **The add-on's TypeScript.** `bridge.ts`, `draft.ts` and `claude.ts` each do one thing.
 
-## PR 1: Keep the add-on's folder to what ships
-
-Moves only.
-
-- `src/hebrew_editor_dev/` takes `sandbox/`, `dev_anki/`, `anki_screens/` and `packaging/`.
-  `pyproject.toml` lists both packages under `[tool.uv.build-backend]`'s `module-name`.
-- `hebrew_editor_dev/paths.py` holds `REPO_ROOT`, the fixtures, the scenarios, the contract cases, the
-  editor's build and the dictionary index.
-- `hebrew_editor_dev/install.py` takes `install_addon` and `copy_addon`, for `just sandbox-anki`,
-  `just install-addon` and `just package`. `dev_anki/data_folder.py` keeps making Anki's data folder.
-  `PACKAGE_NAME` moves from `packaging/addon_file.py` to `install.py`, since `real_anki.py` installs
-  under it too.
-- `DEV_ONLY` goes, and `test_addon_imports.py` covers the whole package. The test of the file a
-  release ships still finds no `hebrew_editor_dev` in it.
-- Update the paths in `AGENTS.md`, `.claude/rules/python.md`, the README, the `Justfile`,
-  `release.yml`, `apps/editor/scripts/sandbox-anki.ts` and the other plans. `git grep hebrew_editor`
-  finds them.
-
-## PR 2: Split the window tests
+## PR 1: Split the window tests
 
 - `hebrew_editor_dev/testing/`, named like the TypeScript packages' `testing/`, because pytest's
   `importlib` mode keeps tests from importing each other's helpers:
@@ -97,13 +75,13 @@ Moves only.
   - `gui/test_window.py`: opening, closing, profiles, shortcuts, and which URLs load;
   - `gui/test_page.py`: adding, drafts, lookups, Forvo, pasting and dropping;
   - `gui/test_key_dialog.py`.
-- The test of installing twice joins `test_data_folder.py`. The test that Anki installs the file a
+- The test of installing twice joins `test_install.py`. The test that Anki installs the file a
   release ships needs Anki running, so it becomes `gui/test_packaging.py`.
 - One fixture holds an answer back until the test releases it, in place of five copies. The windows'
   names come from the add-on's constants.
 - `conftest.py` names the type of `ask`, and has one function that loads a file of contract cases.
 
-## PR 3: Put what imports `aqt` in `gui/`
+## PR 2: Put what imports `aqt` in `gui/`
 
 - `gui/` takes `window.py`, `key_dialog.py` and `background.py`. `gui/menus.py` takes what
   `window.py` adds to Anki: the Tools menu items, the top bar link and “Paste”.
@@ -114,7 +92,7 @@ Moves only.
 - `load_editor_from` in `dev_anki/dev_server.py` replaces `editor_url` by module name, so it changes
   with the move.
 
-## PR 4: Write to the collection directly
+## PR 3: Write to the collection directly
 
 Only `writes.py` uses the write half of `ankiconnect.py`, which still takes AnkiConnect's params and
 refuses in its words.
@@ -131,7 +109,7 @@ refuses in its words.
   - A field the note type lacks is refused, and nothing is written.
   - "under 8 MiB" goes.
 
-## PR 5: Answer the page one way
+## PR 4: Answer the page one way
 
 - `answer_or_refusal` in `api_response.py` also logs an unexpected failure and answers 500. `bridge.py`
   and the sandbox's server drop their own copies. The bridge answers the page before it tells Anki
@@ -144,7 +122,7 @@ refuses in its words.
 - Correct the comment in `forvo.ts`. Asking once at a time still matters, because each unanswered
   question from macOS holds a thread.
 
-## PR 6: Split the sandbox's server
+## PR 5: Split the sandbox's server
 
 - `sandbox/scenario.py`: `Scenario` holds everything a scenario sets, where today it leaves out the
   notes, edits and renames. `parse_scenario` checks the JSON without touching a collection, and
@@ -161,10 +139,9 @@ refuses in its words.
 
 - For each PR, run `pnpm build`, then `just lint && just check && just test`, and
   `pnpm lint && pnpm check && pnpm test`. CI runs the Python on Linux and Windows.
-- PRs 1, 2 and 3: the number of tests is the same before and after, apart from the new `aqt` one.
-- PR 1: `just package` holds the same files before and after.
-- PRs 1, 3 and 5: in `just sandbox-anki`, open the window from the menu and the top bar, add a word,
+- PRs 1 and 2: the number of tests is the same before and after, apart from the new `aqt` one.
+- PRs 2 and 4: in `just sandbox-anki`, open the window from the menu and the top bar, add a word,
   save a change to it, and open the key dialog. In `just sandbox-anki-dev`, the editor hot-reloads.
-- PRs 1, 4, 5 and 6: CI's Screenshots job passes with no image rewritten.
-- PR 4: rename a field in `just sandbox-anki` while a word is open, then save. The editor says why it
+- PRs 3, 4 and 5: CI's Screenshots job passes with no image rewritten.
+- PR 3: rename a field in `just sandbox-anki` while a word is open, then save. The editor says why it
   can't, and the note is unchanged.

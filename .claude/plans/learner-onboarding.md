@@ -19,10 +19,10 @@ Each step on the way is a place to give up:
 5. studying: what to do each day, and typing Hebrew for Production;
 6. Claude, if they want it.
 
-A GitHub Release removes the terminal from step 3, and `list-on-ankiweb.md` the file. Setting up the deck isn't a step, because the
-first word does it (`anki-setup-and-template-sync.md`). This plan covers what's left: help that
-carries a learner through each step without a call with me, and messages in the editor that this
-learner can act on. The rules every message follows are `AGENTS.md` § What the editor says.
+A GitHub Release removes the terminal from step 3: the learner downloads a file and opens it. Setting
+up the deck isn't a step, because the first word does it (`anki-setup-and-template-sync.md`). This
+plan covers what's left: help that carries a learner through each step without a call with me, and
+messages in the editor that this learner can act on. The rules every message follows are `AGENTS.md` § What the editor says.
 
 The first learner is my partner, who isn't using the app yet. Their first card may be their only
 one, so it has to go well before they see it. Their attention is the scarcest thing this plan
@@ -115,7 +115,7 @@ errors and status are left, below.
   screen.** The editor's screenshots come from `pnpm showcase`, so they are recaptured with the
   others. Anki's own windows are outside the sandbox, so `just anki-screens` captures them from the
   desktop app on a scratch folder holding only a few samples, never from my collection. A new
-  picture of Anki is a step in `apps/addon/src/hebrew_editor/anki_screens/capture.py`. A phone's
+  picture of Anki is a step in `apps/addon/src/hebrew_editor_dev/anki_screens/capture.py`. A phone's
   screens are taken by hand, on an iPhone, and so are a Mac's System Settings.
 - **A learner in a Hebrew class can add a Hebrew keyboard on their own.** Studying says they need
   one, and the word box asks for Hebrew letters when it gets only English ones. *Rejected: a
@@ -202,14 +202,17 @@ errors and status are left, below.
 
 ## PR 3: Get started
 
-- Needs the AnkiWeb listing from `list-on-ankiweb.md`, and "The first word sets up Anki" from
-  `anki-setup-and-template-sync.md`.
-- `/he/get-started/`: install Anki, install the add-on by its code, restart Anki, and click “Hebrew
-  card helper” in the top bar, which takes it from there. The page says nothing of decks or
+- Needs the first GitHub Release, and "The first word sets up Anki" from
+  `anki-setup-and-template-sync.md`. It doesn't wait for AnkiWeb: `list-on-ankiweb.md` changes the
+  install step if it lands later.
+- `/he/get-started/`: install Anki, download the add-on's file and open it, restart Anki, and click
+  “Hebrew card helper” in the top bar, which takes it from there. The page says nothing of decks or
   settings. A link at the top of the home page leads to it.
+- The download link is `releases/latest/download/hebrew-card-helper.ankiaddon`, which always fetches
+  the newest release without showing the learner GitHub. The page says that a new version is the same
+  download again, which keeps their words and Claude key.
 - The home page's "Try the cards in your own Anki" stops saying that setting up takes a terminal, and leads
   to Get started. The card helper opens in an Anki window by then, and nothing else is installed.
-- The AnkiWeb listing is a short pitch and a link to the site, not a second copy of the steps.
 - `pnpm showcase` captures the editor's new screenshots.
 
 ## Verification
@@ -241,7 +244,7 @@ he chooses, without Claude. It waits for "The first card, in the editor", and fo
 sets up Anki" and "Later words keep Anki current" in `anki-setup-and-template-sync.md`, since
 importing my deck breaks his Deck Overrides until then. I give him the latest GitHub Release. So one
 sitting tests the install, the first card and the messages. I send him Anki's download page and
-the add-on's file, since Get started waits for AnkiWeb. I note which summaries he opens: one opened
+the add-on's file, or Get started if it is up by then. I note which summaries he opens: one opened
 often isn't enough on its own. Afterwards I ask one question: what was confusing? He can stop
 whenever he likes.
 

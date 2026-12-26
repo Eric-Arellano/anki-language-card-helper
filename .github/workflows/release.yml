@@ -24,7 +24,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          dump=$(jq --raw-output .dump apps/addon/src/hebrew_editor/packaging/dictionary-source.json)
+          dump=$(jq --raw-output .dump apps/addon/src/hebrew_editor_dev/packaging/dictionary-source.json)
           file=kaikki.org-dictionary-Hebrew.jsonl.gz
           gh release download "dictionary-$dump" --pattern "$file" --dir data
           gunzip "data/$file"

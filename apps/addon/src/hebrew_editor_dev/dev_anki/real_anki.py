@@ -8,12 +8,8 @@ another branch's, on my collection at its next start.*
 import sys
 from pathlib import Path
 
-from hebrew_editor.dev_anki.data_folder import (
-    DICTIONARY_INDEX,
-    install_addon,
-    set_claude_key_from_env,
-)
-from hebrew_editor.packaging.addon_file import PACKAGE_NAME
+from hebrew_editor_dev.install import PACKAGE_NAME, install_addon, set_claude_key_from_env
+from hebrew_editor_dev.paths import DICTIONARY_INDEX
 
 
 def main() -> None:

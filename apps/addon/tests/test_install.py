@@ -3,8 +3,8 @@ from pathlib import Path
 import pytest
 
 from hebrew_editor.claude_key import read_key
-from hebrew_editor.dev_anki import real_anki
-from hebrew_editor.dev_anki.data_folder import install_addon, set_claude_key_from_env
+from hebrew_editor_dev.dev_anki import real_anki
+from hebrew_editor_dev.install import install_addon, set_claude_key_from_env
 
 
 def test_the_key_from_env_survives_an_install_without_one(

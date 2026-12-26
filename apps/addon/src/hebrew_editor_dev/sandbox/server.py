@@ -21,11 +21,10 @@ from hebrew_editor import api
 from hebrew_editor.api_response import ApiResponse, answer_or_refusal
 from hebrew_editor.claude_key import save_key
 from hebrew_editor.dictionary import INDEX_FILENAME
-from hebrew_editor.sandbox.cards import MEDIA_PATH, card_page
-from hebrew_editor.sandbox.claude import NOTHING_QUEUED, ClaudeReply, read_reply
-from hebrew_editor.sandbox.collection import (
-    REPO_ROOT,
-    TONE,
+from hebrew_editor_dev.paths import SCENARIOS, TONE
+from hebrew_editor_dev.sandbox.cards import MEDIA_PATH, card_page
+from hebrew_editor_dev.sandbox.claude import NOTHING_QUEUED, ClaudeReply, read_reply
+from hebrew_editor_dev.sandbox.collection import (
     NoteEdit,
     Renames,
     edit_notes,
@@ -46,7 +45,6 @@ logger = logging.getLogger(__name__)
 # that needs a learner's own typing is reached without a fixture no Anki returned. Its
 # `missingFromAddon` lists what the add-on lacks, from `ADDON_PARTS`. Its `description` says what
 # state it reaches.
-SCENARIOS = REPO_ROOT / "tests" / "scenarios"
 
 # What a scenario can leave out of the add-on. Most learners run it with no Claude key.
 ADDON_PARTS = ("claudeKey", "dictionaryIndex")

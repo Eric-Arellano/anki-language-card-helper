@@ -6,12 +6,14 @@ import pytest
 from anki.collection import Collection
 from anki.notes import NoteId
 
-from hebrew_editor.sandbox.collection import (
+from hebrew_editor_dev.paths import (
     ANKI_FIXTURES,
     MEDIA_FIXTURES,
     REPO_ROOT,
-    SOUND_TAG,
     TONE,
+)
+from hebrew_editor_dev.sandbox.collection import (
+    SOUND_TAG,
     picture_fixtures,
     saved_notes,
     seed_notes,

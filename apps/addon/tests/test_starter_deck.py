@@ -3,8 +3,9 @@ from pathlib import Path
 from anki.collection import Collection
 from anki.decks import DeckId
 
-from hebrew_editor.sandbox.collection import MEDIA_FIXTURES, STARTER_DECK, import_package
-from hebrew_editor.sandbox.starter_deck import IMAGE_SOURCE, rebuild, snapshot_part
+from hebrew_editor_dev.paths import MEDIA_FIXTURES, STARTER_DECK
+from hebrew_editor_dev.sandbox.collection import import_package
+from hebrew_editor_dev.sandbox.starter_deck import IMAGE_SOURCE, rebuild, snapshot_part
 
 
 def imported(folder: Path, package: Path) -> Collection:

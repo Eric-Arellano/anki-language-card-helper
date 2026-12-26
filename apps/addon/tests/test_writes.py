@@ -10,11 +10,10 @@ from anki.notes import NoteId
 
 from hebrew_editor.api_response import ApiResponse
 from hebrew_editor.note_type import DECK, FIELD_NAMES, NOTE_TYPE
-from hebrew_editor.sandbox.collection import REPO_ROOT, NoteEdit, edit_notes, saved_notes
+from hebrew_editor_dev.paths import CONTRACTS
+from hebrew_editor_dev.sandbox.collection import NoteEdit, edit_notes, saved_notes
 
-PAGE_WRITES_CONTRACT = json.loads(
-    (REPO_ROOT / "tests" / "contract" / "page-writes.json").read_text(encoding="utf-8")
-)
+PAGE_WRITES_CONTRACT = json.loads((CONTRACTS / "page-writes.json").read_text(encoding="utf-8"))
 KELEV = saved_notes("notes-info-kelev-chatul-dag.json")[0]
 
 

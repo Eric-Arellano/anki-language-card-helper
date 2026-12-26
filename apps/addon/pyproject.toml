@@ -12,12 +12,12 @@ dependencies = [
 ]
 
 [project.scripts]
-sandbox = "hebrew_editor.sandbox.__main__:main"
-rebuild-starter-deck = "hebrew_editor.sandbox.starter_deck:main"
-install-addon = "hebrew_editor.dev_anki.real_anki:main"
-anki-screens = "hebrew_editor.anki_screens.__main__:main"
-package-addon = "hebrew_editor.packaging.__main__:main"
-upload-dictionary = "hebrew_editor.packaging.upload_dictionary:main"
+sandbox = "hebrew_editor_dev.sandbox.__main__:main"
+rebuild-starter-deck = "hebrew_editor_dev.sandbox.starter_deck:main"
+install-addon = "hebrew_editor_dev.dev_anki.real_anki:main"
+anki-screens = "hebrew_editor_dev.anki_screens.__main__:main"
+package-addon = "hebrew_editor_dev.packaging.__main__:main"
+upload-dictionary = "hebrew_editor_dev.packaging.upload_dictionary:main"
 
 [dependency-groups]
 dev = [
@@ -32,6 +32,9 @@ dev = [
 [build-system]
 requires = ["uv_build>=0.11.27,<0.12"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["hebrew_editor", "hebrew_editor_dev"]
 
 [tool.ruff]
 line-length = 100

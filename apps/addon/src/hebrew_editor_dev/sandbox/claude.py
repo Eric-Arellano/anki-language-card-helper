@@ -2,9 +2,7 @@ import json
 from dataclasses import dataclass
 from http import HTTPStatus
 
-from hebrew_editor.sandbox.collection import REPO_ROOT
-
-CLAUDE_FIXTURES = REPO_ROOT / "tests" / "fixtures" / "claude"
+from hebrew_editor_dev.paths import CLAUDE_FIXTURES
 
 
 @dataclass(frozen=True)
