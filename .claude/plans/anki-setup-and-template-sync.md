@@ -3,7 +3,7 @@
 ## Context
 
 Setting up Anki is overwhelming, and this deck needs more than most: a note type, a `Hebrew` deck
-with a `Hebrew::Production` subdeck, a Deck Override on each card type, presets, and FSRS. The
+with a `Hebrew::Writing` subdeck, a Deck Override on each card type, presets, and FSRS. The
 README does it by importing `starter-deck/Hebrew.apkg` and then working through Anki's settings by
 hand.
 
@@ -11,12 +11,12 @@ After setup, the copies drift. My templates and Styling reach nobody else on the
 code depends on them:
 - `note-type.ts` says that changing what an `Answer` holds means changing the Styling's
   `.what-to-type`;
-- Production grades `{{type:Answer}}` against what the app composes.
+- Writing grades `{{type:Answer}}` against what the app composes.
 
 The add-on runs inside Anki and already adds and saves words, so it can do all of
 this itself. The starter deck then has no job left:
 - the site's home page lets a visitor try the cards without Anki;
-- its `Hebrew Production` preset is identical to Anki's default in every setting;
+- its `Hebrew Writing` preset is identical to Anki's default in every setting;
 - its three samples are words the learner didn't choose, and would have to delete.
 
 My own deck isn't a substitute, and I won't publish it. Its pictures and recordings aren't mine to
@@ -32,7 +32,11 @@ Tried in throwaway collections on `anki` 26.9.5, 2026-12-24:
   A word added afterwards puts its cards in the right decks.
 - **None of it asks for a full sync.** The collection's schema time (`scm`) stays the same through
   creating the note type, changing a template, the Styling or an override, and turning FSRS on.
-  Adding or removing a field or card type on an existing note type does change it.
+  Adding, removing or reordering a field or card type on an existing note type does change it.
+  Renaming one doesn't.
+- **Resharing carries a rename to him too**, along with a new description, a collapsed field and the
+  deck's description. A field added or reordered after his first import reaches him as a second note
+  type, `Hebrew+`, unless he turns on Anki's option to merge note types.
 - **Resharing my deck works when his first import comes before his first word.** The import brings my
   note type, IDs included, so each later one merges. Tried with my real deck, 2026-12-24: he imported
   it, added a word, I added a word and changed the Styling, and he imported again. He had one note
@@ -51,8 +55,8 @@ Tried in throwaway collections on `anki` 26.9.5, 2026-12-24:
 - **FSRS is off in a new collection**, where the `fsrs` config key is unset. It is one switch for
   every deck.
 - **Recall is harder than recognition at every interval.** Of my reviews a day or more apart,
-  Production passed 69–79% of the time and Reading 89–100%. FSRS parameters fitted to my own
-  Production reviews barely beat Anki's defaults (log loss 0.512 against 0.520), so what a subdeck
+  Writing passed 69–79% of the time and Reading 89–100%. FSRS parameters fitted to my own
+  Writing reviews barely beat Anki's defaults (log loss 0.512 against 0.520), so what a subdeck
   is worth lies in its settings.
 
 ## Decisions
@@ -92,7 +96,7 @@ Tried in throwaway collections on `anki` 26.9.5, 2026-12-24:
   | Deck                 | Preset              | Retention | New cards a day | Bury siblings |
   | -------------------- | ------------------- | --------- | --------------- | ------------- |
   | `Hebrew`             | `Hebrew`            | 90%       | 20              | new, review   |
-  | `Hebrew::Production` | `Hebrew Production` | 85%       | 4               | new, review   |
+  | `Hebrew::Writing`    | `Hebrew Writing`    | 85%       | 4               | new, review   |
 
   With FSRS on, 85% makes the gaps between reviews about 1.9 times as long as 90% does. Burying
   siblings gives a new word one card on its first day, Reading, and the others on later days.
@@ -163,7 +167,7 @@ fields, and the draft survives the refusal.
 - Gone: `starter-deck/`, `just rebuild-starter-deck`, `sandbox/starter_deck.py` and
   `tests/test_starter_deck.py`.
 - `just anki-screens` runs on the same samples. Its pictures change with the presets, so retake
-  them, and correct `/he/studying/`: a new word brings one card a day, and Production has a limit of
+  them, and correct `/he/studying/`: a new word brings one card a day, and Writing has a limit of
   its own.
 - The home page drops “Study sample cards”.
 - The README drops "Set up Anki".

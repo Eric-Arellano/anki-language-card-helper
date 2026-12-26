@@ -106,11 +106,11 @@ describe('CardEditor', () => {
     test('explain when to fill a field, outside the field', async () => {
       await renderConnectedEditor();
       await choosePartOfSpeech('Other');
-      const readingContext = noteField('Hint for reading the Hebrew');
-      expect(readingContext.placeholder).toBe('');
+      const readingHint = noteField('Reading hint');
+      expect(readingHint.placeholder).toBe('');
       expect(
-        document.getElementById(readingContext.getAttribute('aria-describedby') ?? '')?.textContent,
-      ).toBe(FIELD_HELP.readingContext.other.summary);
+        document.getElementById(readingHint.getAttribute('aria-describedby') ?? '')?.textContent,
+      ).toBe(FIELD_HELP.readingHint.other.summary);
     });
 
     test('fold the examples under the summary', async () => {
@@ -132,11 +132,11 @@ describe('CardEditor', () => {
     test('send an edit under its name in Anki', async () => {
       const requests = await renderConnectedEditor();
       await fillDag();
-      await typeInto(noteField('Hint for reading the Hebrew'), 'הדג גדול');
+      await typeInto(noteField('Reading hint'), 'הדג גדול');
 
       await skipImage();
       expect(await addToDeck(requests)).toMatchObject({
-        fields: { 'Reading context': 'הדג גדול' },
+        fields: { 'Reading hint': 'הדג גדול' },
       });
     });
 

@@ -28,14 +28,14 @@ const seferSuggestions: Suggestions = {
     { hebrew: 'ספר בישול', english: 'cookbook' },
     { hebrew: 'הספרים על המדף', english: 'the books are on the shelf' },
   ],
-  readingContext: 'קראתי ספר',
+  readingHint: 'קראתי ספר',
 };
 
 const EXAMPLES = 'Examples';
 const newBook = { hebrew: 'ספר חדש.', english: 'A new book.' };
 const blankRow = [{ hebrew: '', english: '' }];
-const PRODUCTION_CONTEXT = 'Hint for remembering the Hebrew';
-const READING_CONTEXT = 'Hint for reading the Hebrew';
+const WRITING_HINT = 'Writing hint';
+const READING_HINT = 'Reading hint';
 
 function suggestButton() {
   return screen.getByRole('button', { name: 'Suggest with Claude' }) as HTMLButtonElement;
@@ -117,7 +117,7 @@ describe('CardEditor', () => {
       send(seferSuggestions);
       await answered();
       expect(exampleRows()).toEqual([newBook]);
-      expect(noteField(READING_CONTEXT).value).toBe('קראתי ספר');
+      expect(noteField(READING_HINT).value).toBe('קראתי ספר');
     });
 
     describe('the Suggested badge', () => {
@@ -126,12 +126,12 @@ describe('CardEditor', () => {
         await fillSefer();
         await clickSuggest();
         expect(isMarkedSuggested(EXAMPLES)).toBe(true);
-        expect(isMarkedSuggested(READING_CONTEXT)).toBe(true);
-        expect(isMarkedSuggested(PRODUCTION_CONTEXT)).toBe(false);
+        expect(isMarkedSuggested(READING_HINT)).toBe(true);
+        expect(isMarkedSuggested(WRITING_HINT)).toBe(false);
 
         await typeInto(input('Example 1 in English'), 'I’m reading a good book');
         expect(isMarkedSuggested(EXAMPLES)).toBe(false);
-        expect(isMarkedSuggested(READING_CONTEXT)).toBe(true);
+        expect(isMarkedSuggested(READING_HINT)).toBe(true);
       });
     });
 

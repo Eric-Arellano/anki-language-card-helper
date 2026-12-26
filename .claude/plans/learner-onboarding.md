@@ -16,7 +16,7 @@ Each step on the way is a place to give up:
 2. installing Anki, on the computer and on the phone;
 3. installing the add-on;
 4. making a first card;
-5. studying: what to do each day, and typing Hebrew for Production;
+5. studying: what to do each day, and typing Hebrew for Writing;
 6. Claude, if they want it.
 
 A GitHub Release removes the terminal from step 3: the learner downloads a file and opens it. Setting

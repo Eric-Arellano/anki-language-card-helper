@@ -28,14 +28,14 @@ def test_card_page_keeps_the_meaning_for_the_back(collection: Collection) -> Non
 
 
 def test_card_page_gives_the_front_a_box_to_type_into(collection: Collection) -> None:
-    page = card_page(collection, "כלב", "Production", "front")
+    page = card_page(collection, "כלב", "Writing", "front")
 
     assert "<input type=text id=typeans style=\"font-family: 'Arial'; font-size: 20px;\">" in page
     assert "[[type:" not in page
 
 
 def test_card_page_compares_what_was_typed_on_the_back(collection: Collection) -> None:
-    page = card_page(collection, "כלב", "Production", "back", typed="כלב טובה")
+    page = card_page(collection, "כלב", "Writing", "back", typed="כלב טובה")
 
     assert (
         "<code id=typeans><span class=typeGood>כלב טוב</span><span class=typeBad>ה</span><br>"
@@ -48,7 +48,7 @@ def test_card_page_drops_the_box_when_the_answer_is_empty(collection: Collection
     note["Answer"] = ""
     collection.update_note(note)
 
-    assert "id=typeans" not in card_page(collection, "כלב", "Production", "front")
+    assert "id=typeans" not in card_page(collection, "כלב", "Writing", "front")
 
 
 def test_card_page_turns_a_recording_into_a_play_button(collection: Collection) -> None:
@@ -63,7 +63,7 @@ def test_card_page_turns_a_recording_into_a_play_button(collection: Collection) 
 def test_card_page_points_pictures_at_the_media_route(collection: Collection) -> None:
     seed_notes(collection, "notes-info-ima.json")
 
-    page = card_page(collection, "אמא", "Production", "front")
+    page = card_page(collection, "אמא", "Writing", "front")
 
     assert '<base href="/sandbox/media/">' in page
     assert 'src="paste-73a276540e531d93cb30fa37ffb987806073d30a.jpg"' in page

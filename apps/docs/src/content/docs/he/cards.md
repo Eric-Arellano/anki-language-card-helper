@@ -15,11 +15,11 @@ the Hebrew aloud in your computer's or phone's own voice. If the voice sounds ro
 with niqqud, in blue for masculine, a play button that reads it aloud, its other forms, and a small
 photo of a dog.](../../../assets/showcase/card-reading.png)
 
-**Production** shows the English. You type the Hebrew, and Anki marks any mistakes.
+**Writing** shows the English. You type the Hebrew, and Anki marks any mistakes.
 
-![A Production card for כלב. The front shows "dog", a photo, and "Type the noun and the
+![A Writing card for כלב. The front shows "dog", a photo, and "Type the noun and the
 matching form of טוב" over a text box. The back shows כלב טוב typed correctly, then כֶּלֶב טוֹב
-in blue beside a play button, its other forms, and the photo.](../../../assets/showcase/card-production-noun.png)
+in blue beside a play button, its other forms, and the photo.](../../../assets/showcase/card-writing-noun.png)
 
 **Listening** plays the Hebrew aloud and shows nothing else. You recall the English.
 
@@ -38,15 +38,15 @@ Next, see [how to study your deck](../studying/) each day, on your computer or y
 ## A noun's gender
 
 A noun's ending doesn't always tell you the noun's gender. עִיר (city) is feminine without a feminine
-ending, and the plural עָרִים even looks masculine. So a noun's Production card asks you to type the
+ending, and the plural עָרִים even looks masculine. So a noun's Writing card asks you to type the
 noun with the form of טוב (good) that matches: כלב טוב, but עיר טובה. You can't answer correctly
 without knowing the gender.
 
-![A Production card for עיר. The front shows "city" and "Type the noun and the matching form of
+![A Writing card for עיר. The front shows "city" and "Type the noun and the matching form of
 טוב". The back shows עיר טובה typed correctly, then עִיר טוֹבָה in pink, and the plural
-עָרִים.](../../../assets/showcase/card-production-feminine.png)
+עָרִים.](../../../assets/showcase/card-writing-feminine.png)
 
-The back of a Reading, Production, or Listening card colors a noun by its gender: blue for masculine,
+The back of a Reading, Writing, or Listening card colors a noun by its gender: blue for masculine,
 pink for feminine, and purple for the few nouns that can be either, like רוח (wind). For one of those,
 type the masculine טוב. The back then says "either masculine or feminine", since טובה is correct
 Hebrew too.
@@ -54,35 +54,35 @@ Hebrew too.
 ## A verb's infinitive, past tense, and prepositions
 
 A verb's past tense doesn't always tell you the infinitive. "He waited" is חיכה, but "to wait" is
-לחכות, without the י. So a verb's Production card asks you to type both: לחכות חיכה. The card calls
+לחכות, without the י. So a verb's Writing card asks you to type both: לחכות חיכה. The card calls
 "to wait" the infinitive, and "he waited" the past for "he".
 
 The Hebrew preposition isn't always the one you'd expect from English either. You wait "for" a bus in
-English, but Hebrew uses לְ־, which usually means "to". The Production card hides the preposition
+English, but Hebrew uses לְ־, which usually means "to". The Writing card hides the preposition
 behind a "?", so you recall the preposition along with the verb. If you don't know which preposition a
 verb takes, [an AI called Claude](../#add-context-if-you-like-with-or-without-ai) can fill it in.
 
-![A Production card for לחכות. The front shows "to wait for" with a dashed "?" pill, and "Type the
+![A Writing card for לחכות. The front shows "to wait for" with a dashed "?" pill, and "Type the
 infinitive and the past for “he”" over a text box. The back fills the pill with לְ־, shows לחכות חיכה
 typed correctly, then לְחַכּוֹת חִכָּה with niqqud, the present and future, pi'el and the root, and an
-example sentence, "I'm waiting for the bus."](../../../assets/showcase/card-production-verb.png)
+example sentence, "I'm waiting for the bus."](../../../assets/showcase/card-writing-verb.png)
 
 ## Words with the same Hebrew spelling
 
 The Reading card leaves out niqqud, and one spelling can then be several words. ספר can be a
-book, a barber, or "he counted". For a word like ספר, you give the Reading card a short Hebrew phrase that
-fits only one meaning. The phrase hints at the meaning without translating the word: only a book fits
-קראתי ספר, "I read a \_\_\_".
+book, a barber, or "he counted". For a word like ספר, you write a “Reading hint”, a short Hebrew
+phrase that fits only one meaning. The phrase hints at the meaning without translating the word: only
+a book fits קראתי ספר, "I read a \_\_\_".
 
 ![A Reading card for ספר. The front shows ספר with "Hint: קראתי ספר". The back adds "book",
 סֵפֶר טוֹב in blue, and its plural.](../../../assets/showcase/card-reading-homograph.png)
 
 ## Words with the same English meaning
 
-מכונית and אוטו both mean "car", so a Production card that asks for "car" could take either answer. You
-give each card a hint that tells the two words apart without giving away the answer. When a new word
-means the same as a word in your deck, the card helper shows you the other word.
+מכונית and אוטו both mean "car", so a Writing card that asks for "car" could take either answer. You
+give each word a “Writing hint” that tells the two words apart without giving away the answer. When a
+new word means the same as a word in your deck, the card helper shows you the other word.
 
-![The card helper's hints section for רכב, a new word meaning "car". The recall hint reads "the
+![The card helper's hints section for רכב, a new word meaning "car". The “Writing hint” reads "the
 formal word", and below it: "Make sure your hint tells your word apart from:" מְכוֹנִית and אוֹטוֹ, which
 also mean "car" and have no hint yet.](../../../assets/showcase/editor-same-meaning-hint.png)

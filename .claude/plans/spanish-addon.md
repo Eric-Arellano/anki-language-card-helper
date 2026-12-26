@@ -12,7 +12,7 @@ they won't. They would use it if installing it were as easy as the Hebrew add-on
 Some of the app carries over to Spanish:
 - the editor itself: Wiktionary lookup, the deck check, media, Claude's examples and hints, and
   adding a card with one click;
-- gender, drilled through agreement in the Production answer (*el hacha buena*), since the
+- gender, drilled through agreement in the Writing answer (*el hacha buena*), since the
   article alone hides it on nouns like *el hacha* and *el agua*;
 - a meaning carrying the grammar that belongs to it: a verb's preposition (*pensar en*, *soñar
   con*), and in Spanish its *se* (*acordar*, *acordarse de*) and a noun's gender where it changes
@@ -30,19 +30,19 @@ plentiful, so the bar is higher.
 
 *Palabras nuevas* holds 1,344 words I added in 2022 and 2023, before this app and before AI,
 with meanings and examples copied from dictionaries. Nearly every word has a Reading card and
-a Production card. The deck had 26,049 reviews before I stopped in September 2023. I read it
+a Writing card. The deck had 26,049 reviews before I stopped in September 2023. I read it
 through AnkiConnect on 2026-12-17:
 
-- **Production is where the work is.** Production cards failed 8.2% of reviews and Reading
+- **Writing is where the work is.** Writing cards failed 8.2% of reviews and Reading
   cards 1.9%. Reading still took 20 of the 46 hours I spent reviewing.
 - **Gender was not what I forgot.** Nouns whose ending doesn't give their gender (*la sien*,
-  *el puercoespín*) failed Production 8.1% of the time. Nouns whose ending does give it failed
+  *el puercoespín*) failed Writing 8.1% of the time. Nouns whose ending does give it failed
   9.1%. The cards I failed most were literary words I never needed to say: *piafar*,
   *mullir*, *alborozar*, *vadear*. I graded myself, though, so a wrong article may have passed.
 - **I got gender wrong on the cards themselves.** I wrote *el liebre* and *el tea*, and both
   are feminine. One meaning reads *un serpiente*. *El hacha*, *el ancla*, *el alba* and *el
   asa* are feminine nouns, and their article makes them look masculine.
-- **Production prompts were ambiguous.** A Spanish dictionary definition fits several words, so
+- **Writing prompts were ambiguous.** A Spanish dictionary definition fits several words, so
   I typed a hint like "Empieza con 'r'" on 186 cards. Those cards still failed 9.1%. Long
   definitions of several senses failed most, at 10.6%, and an image alone least, at 6.0%.
 - **I typed the grammar by hand, in no fixed form.** I wrote an adjective's feminine five ways
@@ -136,11 +136,11 @@ through AnkiConnect on 2026-12-17:
 A draft for step 2 of "Before any code", from what my old deck shows. Wiktionary fills the
 grammar and Claude writes the prose, so the learner types neither.
 
-- **One word, one note, as in Hebrew.** Its meanings are short and numbered, and the Production
+- **One word, one note, as in Hebrew.** Its meanings are short and numbered, and the Writing
   card shows them all, as להגיד's does. A meaning carries the grammar that belongs to it, in a
-  pill the Production front hides: a verb's *se* and preposition (*acordar*: 1. to agree on;
+  pill the Writing front hides: a verb's *se* and preposition (*acordar*: 1. to agree on;
   2. to remember, *se* + *de*), and a noun's article where the gender changes the meaning
-  (*cometa*: 1. comet, *el*; 2. kite, *la*). Claude suggests a Production context that rules
+  (*cometa*: 1. comet, *el*; 2. kite, *la*). Claude suggests a Writing hint that rules
   out the near-synonym, like להגיד's "not telling a story". That does the job my "Empieza con…"
   hints didn't.
 - **A noun's word is the noun alone, as dictionaries give it**: *cometa*, *hacha*. Its gender is
@@ -150,20 +150,20 @@ grammar and Claude writes the prose, so the learner types neither.
   Salvador*, *La Paz*.
   *Rejected: the article in the word, as my old deck had it, because el cometa and la cometa
   then make two notes.*
-- **Production only for words the learner wants to say.** Every word gets a Reading card.
-  Production is a choice per word, and the editor suggests leaving it off when Wiktionary labels
-  each of the word's meanings literary, archaic or rare. Production cards get their own subdeck and FSRS preset, as
-  Hebrew's do. My old deck spent most of its Production time on words like *piafar*.
-- **A noun's Production answer is its article, the noun and the agreeing form of *bueno*,** as
+- **Writing only for words the learner wants to say.** Every word gets a Reading card.
+  Writing is a choice per word, and the editor suggests leaving it off when Wiktionary labels
+  each of the word's meanings literary, archaic or rare. Writing cards get their own subdeck and FSRS preset, as
+  Hebrew's do. My old deck spent most of its Writing time on words like *piafar*.
+- **A noun's Writing answer is its article, the noun and the agreeing form of *bueno*,** as
   Hebrew's takes טוב: *la liebre buena*, *el hacha buena*, *el día bueno*.
   *Rejected: the article alone, because el hacha passes without showing it is feminine.*
-- **The Production answer is typed, as in Hebrew, though the case is weaker.** Spanish sound
+- **The Writing answer is typed, as in Hebrew, though the case is weaker.** Spanish sound
   settles the spelling less than it seems. It doesn't settle *h*, *b* or *v*, *ll* or *y*, or
   *g* or *j*. In Latin American Spanish it doesn't settle *s*, *c* or *z* either (*cocer*,
   *coser*). Nor does it settle the accents, which change the word (*año*, *ano*; *papá*,
   *papa*). My old deck has *abastacer*, *padacer* and *amanacer*. Typing also grades gender
-  where self-grading forgives. It costs time: my typed Hebrew Production reviews take 12 s at
-  the median, and my self-graded Spanish ones took 4.4 s. Because Production is only for words
+  where self-grading forgives. It costs time: my typed Hebrew Writing reviews take 12 s at
+  the median, and my self-graded Spanish ones took 4.4 s. Because Writing is only for words
   the learner wants to say, the cost falls on words worth spelling right. Setting up should show
   how to type *á* and *ñ* on the learner's keyboard.
   *Rejected: `{{type:nc:…}}`, because it ignores accents.*
@@ -192,7 +192,7 @@ grammar and Claude writes the prose, so the learner types neither.
   class teaches once, and Wiktionary's page has it a click away.*
 - **The editor suggests those forms as Unusual variants**, along with a plural that breaks the
   rule, like *los regímenes*, so the learner can quiz the ones worth it.
-- **A regional meaning shows its region on both cards**: *la charola* (Mexico). On the Production
+- **A regional meaning shows its region on both cards**: *la charola* (Mexico). On the Writing
   card the region is part of the prompt, because "tray" is *bandeja* elsewhere.
 - **No Listening card.** Spanish spelling gives the sound, so hearing one word drills little.
   The backs speak the word and the example through `{{tts}}`. Hearing connected speech is

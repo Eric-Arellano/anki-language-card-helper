@@ -59,7 +59,7 @@ def test_starter_deck_holds_its_decks_with_their_presets(collection: Collection)
         deck.name: collection.decks.config_dict_for_deck_id(DeckId(deck.id))["name"]
         for deck in collection.decks.all_names_and_ids()
         if deck.name != "Default"
-    } == {"Hebrew": "Default", "Hebrew::Production": "Hebrew Production"}
+    } == {"Hebrew": "Default", "Hebrew::Writing": "Hebrew Writing"}
 
 
 # Imported alone, since the sandbox's collection holds every picture fixture whatever the deck
@@ -92,7 +92,7 @@ def test_starter_deck_gives_each_sample_a_listening_card_in_hebrew(
 ) -> None:
     assert card_types_by_deck(collection) == {
         "Hebrew": ["Listening"] * 3 + ["Reading"] * 3,
-        "Hebrew::Production": ["Production"] * 3 + ["Variant 1"],
+        "Hebrew::Writing": ["Variant 1"] + ["Writing"] * 3,
     }
 
 

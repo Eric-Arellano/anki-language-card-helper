@@ -29,9 +29,7 @@ test('example-help', async ({ page }) => {
 // An English hint reads left to right even when it starts with a Hebrew word.
 test('english-hint-starting-in-hebrew', async ({ page }) => {
   await startSefer(page);
-  await hints(page)
-    .getByLabel('Hint for remembering the Hebrew')
-    .fill('ספר you read, not a barber.');
+  await hints(page).getByLabel('Writing hint').fill('ספר you read, not a barber.');
   await expectScreenshots(hints(page), 'english-hint-starting-in-hebrew');
 });
 
@@ -46,7 +44,7 @@ test('example-without-the-word', async ({ page }) => {
 test('changes-to-a-note', async ({ page }) => {
   // The starter deck holds גדול, with a hint and examples.
   await openNoteFromDeck(page, 'גדול');
-  await hints(page).getByLabel('Hint for remembering the Hebrew').fill('big in size');
+  await hints(page).getByLabel('Writing hint').fill('big in size');
   await hints(page).getByRole('button', { name: 'Remove example 1' }).click();
   await expect(hints(page).getByText('Removed:').first()).toBeVisible();
   await expectScreenshots(hints(page), 'changes-to-a-note');
@@ -113,7 +111,7 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
 
   test('same-meaning-with-a-hint', async ({ page }) => {
     await startCar(page);
-    await hints(page).getByLabel('Hint for remembering the Hebrew').fill('the formal word');
+    await hints(page).getByLabel('Writing hint').fill('the formal word');
     await expect(
       hints(page).getByText('Make sure your hint tells your word apart from:'),
     ).toBeVisible();

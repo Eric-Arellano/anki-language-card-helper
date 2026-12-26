@@ -108,7 +108,7 @@ export async function attachImages(page: Page, label: string, ...filenames: stri
 export async function plantKelevFaults(page: Page): Promise<void> {
   await openNoteFromDeck(page, 'כלב');
   await choosePartOfSpeech(page, 'Noun');
-  await page.getByLabel('Hint for remembering the Hebrew').fill('a כלב, the animal that barks');
+  await page.getByLabel('Writing hint').fill('a כלב, the animal that barks');
   await page.getByLabel('Example 1 in Hebrew').fill('הכלב שלי גדולה ונחמדה.');
   await page.getByLabel('Example 1 in English').fill('My dog is big and nice.');
   await page.getByRole('textbox', { name: 'Notes', exact: true }).fill('כלב is feminine.');

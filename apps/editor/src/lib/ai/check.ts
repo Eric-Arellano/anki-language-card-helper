@@ -42,8 +42,8 @@ const SENT_FIELDS = [
   'binyan',
   'root',
   'forms',
-  'productionContext',
-  'readingContext',
+  'writingHint',
+  'readingHint',
   'variant1Prompt',
   'variant1Answer',
   'variant2Prompt',
@@ -59,8 +59,8 @@ const JUDGED_FIELDS = [
   'meanings',
   'gender',
   'binyan',
-  'productionContext',
-  'readingContext',
+  'writingHint',
+  'readingHint',
   'variant1Prompt',
   'variant1Answer',
   'variant2Prompt',
@@ -186,9 +186,9 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
       'right answer is no findings.',
 
     'How the note is studied:\n' +
-      '- One card shows the Hebrew without niqqud, with the Reading context under it, and asks ' +
+      '- One card shows the Hebrew without niqqud, with the Reading hint under it, and asks ' +
       'for its meaning.\n' +
-      '- Another shows the Meanings, with the Production context beside them, and asks for ' +
+      '- Another shows the Meanings, with the Writing hint beside them, and asks for ' +
       'the Hebrew.\n' +
       '- Each variant is a card of its own: its prompt is shown, in English, and its answer is ' +
       'the Hebrew to recall.\n' +
@@ -201,9 +201,9 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
       'The word, its niqqud, Gender, Binyan, Root and Forms come from Wiktionary. The learner ' +
       'chose each of the Meanings, whose wording may be their own, Wiktionary’s or Claude’s. ' +
       'The other fields have this help beside each. The learner wrote them, or had Claude suggest ' +
-      'the Examples, Production context or Reading context:\n' +
-      `- Production context: ${guidanceText(FIELD_HELP.productionContext[partOfSpeech])}\n` +
-      `- Reading context: ${guidanceText(FIELD_HELP.readingContext[partOfSpeech])}\n` +
+      'the Examples, Writing hint or Reading hint:\n' +
+      `- Writing hint: ${guidanceText(FIELD_HELP.writingHint[partOfSpeech])}\n` +
+      `- Reading hint: ${guidanceText(FIELD_HELP.readingHint[partOfSpeech])}\n` +
       `- Variants: ${GROUP_HELP['Unusual variants']}\n` +
       `- Examples: ${guidanceText(FIELD_HELP.examples[partOfSpeech])}\n` +
       `- Notes: ${guidanceText(FIELD_HELP.notes)}`,
@@ -213,23 +213,23 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
     'Look for these, and nothing else:\n' +
       '- A meaning in the Meanings that the word, as it is pointed, doesn’t have, such as ' +
       'one that belongs to another word with the same spelling.\n' +
-      '- Hebrew in the Examples, the Reading context or a variant’s answer that is wrong, or ' +
+      '- Hebrew in the Examples, the Reading hint or a variant’s answer that is wrong, or ' +
       'that a native speaker in today’s Israel wouldn’t say: a wrong word, a wrong agreement or ' +
       'preposition, or stilted phrasing.\n' +
       '- An example whose English doesn’t say what its Hebrew says.\n' +
       '- An example that uses the word in a sense the Meanings don’t give.\n' +
       (isVerb ? VERB_FAULTS : '') +
-      '- A hint that gives its answer away: a Production context that holds the Hebrew word or ' +
-      'one of its forms, or a Reading context that translates the word. A Reading context that ' +
+      '- A hint that gives its answer away: a Writing hint that holds the Hebrew word or ' +
+      'one of its forms, or a Reading hint that translates the word. A Reading hint that ' +
       'reads just as well as one of the other words the spelling could be, when those are ' +
       'listed, fails too.\n' +
-      '- A Production context that doesn’t tell the word apart from another Hebrew word, ' +
+      '- A Writing hint that doesn’t tell the word apart from another Hebrew word, ' +
       'because it only restates or rewords the Meanings, like “the everyday word for a dog” for ' +
       '“dog”, or only says which sense of the English is meant. ' +
       'Say in the problem where it belongs instead, with no rewrite: a sense of the English goes ' +
       'in brackets in its meaning, like “bank (for money)”, since every card shows the Meanings.\n' +
       '- A meaning whose English has another sense just as everyday, which Hebrew says with ' +
-      'another word, when nothing in its brackets or the Production context says which is meant. ' +
+      'another word, when nothing in its brackets or the Writing hint says which is meant. ' +
       'For בנק, “bank” alone could be a river bank, which is גדה, so its rewrite is “bank (for ' +
       'money)”. The rewrite is the meaning with the sense in brackets.\n' +
       '- A variant whose answer doesn’t answer its prompt.\n' +

@@ -30,8 +30,8 @@ describe('cardsNamed', () => {
   });
 
   test('counts and lists several', () => {
-    expect(cardsNamed(['Reading', 'Production', 'Listening'])).toBe(
-      'three cards: Reading, Production, and Listening',
+    expect(cardsNamed(['Reading', 'Writing', 'Listening'])).toBe(
+      'three cards: Reading, Writing, and Listening',
     );
   });
 });

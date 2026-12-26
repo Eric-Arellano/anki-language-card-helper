@@ -16,7 +16,7 @@ const seferSuggestions: Suggestions = {
     { hebrew: 'ספר בישול', english: 'cookbook' },
     { hebrew: 'הספרים על המדף', english: 'the books are on the shelf' },
   ],
-  readingContext: 'קראתי ספר',
+  readingHint: 'קראתי ספר',
 };
 
 const seferRequest: SuggestRequest = {
@@ -103,7 +103,7 @@ describe('suggestBlocker', () => {
         seferRequest,
         seferDraft({
           examples: [newBook],
-          edits: { productionContext: 'something you read', readingContext: 'קראתי ספר' },
+          edits: { writingHint: 'something you read', readingHint: 'קראתי ספר' },
         }),
       ),
     ).toBe('The examples and both hints are filled. Clear one to have it suggested again.');
@@ -112,21 +112,18 @@ describe('suggestBlocker', () => {
   test('allows asking while any of the three is blank', () => {
     expect(suggestBlocker(seferRequest, seferDraft())).toBeUndefined();
     expect(
+      suggestBlocker(seferRequest, seferDraft({ edits: { writingHint: 'a', readingHint: 'ב' } })),
+    ).toBeUndefined();
+    expect(
       suggestBlocker(
         seferRequest,
-        seferDraft({ edits: { productionContext: 'a', readingContext: 'ב' } }),
+        seferDraft({ examples: [newBook], edits: { writingHint: 'a' } }),
       ),
     ).toBeUndefined();
     expect(
       suggestBlocker(
         seferRequest,
-        seferDraft({ examples: [newBook], edits: { productionContext: 'a' } }),
-      ),
-    ).toBeUndefined();
-    expect(
-      suggestBlocker(
-        seferRequest,
-        seferDraft({ examples: [newBook], edits: { productionContext: 'a', readingContext: ' ' } }),
+        seferDraft({ examples: [newBook], edits: { writingHint: 'a', readingHint: ' ' } }),
       ),
     ).toBeUndefined();
   });
@@ -201,20 +198,20 @@ describe('filledBlanks', () => {
   });
 
   test('leaves a hint the human typed during the call', () => {
-    expect(filledBlanks(seferSuggestions, { readingContext: 'ספר טוב' }, [blankRow])).toEqual({
+    expect(filledBlanks(seferSuggestions, { readingHint: 'ספר טוב' }, [blankRow])).toEqual({
       examples: seferSuggestions.examples,
     });
   });
 
   test('fills a hint of only spaces', () => {
-    expect(filledBlanks(seferSuggestions, { readingContext: '  ' }, [newBook])).toEqual({
-      readingContext: 'קראתי ספר',
+    expect(filledBlanks(seferSuggestions, { readingHint: '  ' }, [newBook])).toEqual({
+      readingHint: 'קראתי ספר',
     });
   });
 
   test('leaves the examples once any row is typed', () => {
     expect(filledBlanks(seferSuggestions, {}, [blankRow, newBook])).toEqual({
-      readingContext: 'קראתי ספר',
+      readingHint: 'קראתי ספר',
     });
   });
 
@@ -245,18 +242,18 @@ describe('isUnreadSuggestion', () => {
   describe('a hint', () => {
     test('is unread while it is as Claude wrote it', () => {
       expect(
-        isUnreadSuggestion('readingContext', seferSuggestions, { readingContext: 'קראתי ספר' }, []),
+        isUnreadSuggestion('readingHint', seferSuggestions, { readingHint: 'קראתי ספר' }, []),
       ).toBe(true);
     });
 
     test('is read once edited', () => {
       expect(
-        isUnreadSuggestion('readingContext', seferSuggestions, { readingContext: 'קראתי' }, []),
+        isUnreadSuggestion('readingHint', seferSuggestions, { readingHint: 'קראתי' }, []),
       ).toBe(false);
     });
 
     test('is not a suggestion when Claude wrote none', () => {
-      expect(isUnreadSuggestion('productionContext', seferSuggestions, {}, [])).toBe(false);
+      expect(isUnreadSuggestion('writingHint', seferSuggestions, {}, [])).toBe(false);
     });
   });
 

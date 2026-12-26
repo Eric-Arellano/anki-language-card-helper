@@ -16,7 +16,7 @@ type Card = {
   // The note's Word, which names it in the sandbox.
   word: string;
   cardType: string;
-  // What the learner types into a Production card's box, which the back compares with Answer.
+  // What the learner types into a Writing card's box, which the back compares with Answer.
   typed?: string;
 };
 
@@ -24,14 +24,14 @@ type Card = {
 // recording, so their cards read the word aloud instead.
 const STARTER_DECK: Record<string, Card> = {
   'kelev-reading': { word: 'כלב', cardType: 'Reading' },
-  'kelev-production': { word: 'כלב', cardType: 'Production', typed: 'כלב טוב' },
+  'kelev-writing': { word: 'כלב', cardType: 'Writing', typed: 'כלב טוב' },
   'kelev-listening': { word: 'כלב', cardType: 'Listening' },
   'kelev-variant-1': { word: 'כלב', cardType: 'Variant 1' },
   'gadol-reading': { word: 'גדול', cardType: 'Reading' },
-  'gadol-production': { word: 'גדול', cardType: 'Production', typed: 'גדול' },
+  'gadol-writing': { word: 'גדול', cardType: 'Writing', typed: 'גדול' },
   'gadol-listening': { word: 'גדול', cardType: 'Listening' },
   'lalechet-reading': { word: 'ללכת', cardType: 'Reading' },
-  'lalechet-production': { word: 'ללכת', cardType: 'Production', typed: 'ללכת הלך' },
+  'lalechet-writing': { word: 'ללכת', cardType: 'Writing', typed: 'ללכת הלך' },
   'lalechet-listening': { word: 'ללכת', cardType: 'Listening' },
 };
 
@@ -39,7 +39,7 @@ const STARTER_DECK: Record<string, Card> = {
 const IMA: Record<string, Card> = {
   'ima-reading': { word: 'אמא', cardType: 'Reading' },
   // A slip in agreement, so the back shows what the comparison marks wrong and missing.
-  'ima-production': { word: 'אמא', cardType: 'Production', typed: 'אמא טוב' },
+  'ima-writing': { word: 'אמא', cardType: 'Writing', typed: 'אמא טוב' },
   'ima-listening': { word: 'אמא', cardType: 'Listening' },
   'ima-variant-1': { word: 'אמא', cardType: 'Variant 1' },
 };
@@ -50,9 +50,9 @@ for (const [name, card] of Object.entries(STARTER_DECK)) {
   });
 }
 
-test('kelev-production-front on a computer', async ({ page, sandbox }) => {
-  await openCard(page, sandbox.url, { word: 'כלב', cardType: 'Production' }, 'front');
-  await expectScreenshots(page, 'kelev-production-front', ['desktop']);
+test('kelev-writing-front on a computer', async ({ page, sandbox }) => {
+  await openCard(page, sandbox.url, { word: 'כלב', cardType: 'Writing' }, 'front');
+  await expectScreenshots(page, 'kelev-writing-front', ['desktop']);
 });
 
 test.describe('with אמא holding a recording', () => {
@@ -67,7 +67,7 @@ test.describe('with אמא holding a recording', () => {
 
 // No recorded note is a noun of both genders, so the card helper adds רוח from Wiktionary first. The
 // feminine טובה is marked wrong, which is when the learner most needs the card to name both genders.
-test('ruach-production-back, a noun of both genders', async ({ page, sandbox }) => {
+test('ruach-writing-back, a noun of both genders', async ({ page, sandbox }) => {
   await typeWordIntoNewCard(page, 'רוח');
   await pickWiktionaryEntry(page, /^Wind, a wind/);
   await typeEnglishMeaning(page, 'wind');
@@ -78,9 +78,9 @@ test('ruach-production-back, a noun of both genders', async ({ page, sandbox }) 
   await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
   await expect(saveBar(page).getByText('Added to the deck.')).toBeVisible();
 
-  const card = { word: 'רוח', cardType: 'Production', typed: 'רוח טובה' };
+  const card = { word: 'רוח', cardType: 'Writing', typed: 'רוח טובה' };
   await openCard(page, sandbox.url, card, 'back');
-  await expectScreenshots(page, 'ruach-production-back', ['mobile']);
+  await expectScreenshots(page, 'ruach-writing-back', ['mobile']);
 });
 
 async function expectCard(page: Page, sandboxUrl: string, name: string, card: Card) {

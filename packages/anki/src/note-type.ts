@@ -7,9 +7,9 @@
 // records them in `note-type/`, and then `just rebuild-starter-deck`, which writes them into the
 // starter deck.
 
-// Recall cards land in its `Hebrew::Production` subdeck through Deck Override on those card types
+// Writing and variant cards land in its `Hebrew::Writing` subdeck through Deck Override on those card types
 // in Anki, so they get their own FSRS preset; the tool only ever names this parent deck.
-// *Rejected: the Hebrew name עברית, because Anki shows `עברית::Production` reversed.*
+// *Rejected: the Hebrew name עברית, because Anki shows `עברית::Writing` reversed.*
 export const DECK = 'Hebrew';
 export const NOTE_TYPE = 'Hebrew';
 export const TAGS: readonly string[] = [];
@@ -68,7 +68,7 @@ export type Field = {
 //   tell what kind of word a note is without inferring it from `Gender` and `Binyan`.
 //   *Rejected: a `pos::` tag, because the app reads and drift-checks fields.*
 // - `Answer` is composed entirely, so the human can't drift from the form the
-//   Production card checks the typed answer against. That card's front says what to type, from
+//   Writing card checks the typed answer against. That card's front says what to type, from
 //   the note type's Styling (`.what-to-type`) by part of speech and binyan, so changing what an
 //   answer holds means changing the Styling too. `Answer pointed` is it with niqqud, which the
 //   backs show, and is composed entirely too.
@@ -100,18 +100,18 @@ export const FIELDS = {
     shownFor: [],
     description: 'In English, like “dog”',
   },
-  productionContext: {
-    name: 'Production context',
+  writingHint: {
+    name: 'Writing hint',
     shownFor: PARTS_OF_SPEECH,
     group: 'Hints and examples',
-    label: 'Hint for remembering the Hebrew',
+    label: 'Writing hint',
     description: 'Optional. Tells apart Hebrew words that share English',
   },
-  readingContext: {
-    name: 'Reading context',
+  readingHint: {
+    name: 'Reading hint',
     shownFor: PARTS_OF_SPEECH,
     group: 'Hints and examples',
-    label: 'Hint for reading the Hebrew',
+    label: 'Reading hint',
     description: 'Optional. A Hebrew phrase, if the spelling is unclear',
     rtl: true,
   },
@@ -176,7 +176,7 @@ export const FIELDS = {
     name: 'Answer',
     label: 'Answer to type, without niqqud',
     shownFor: [],
-    description: 'What you type on the Production card, like כלב טוב',
+    description: 'What you type on the Writing card, like כלב טוב',
     rtl: true,
     collapsed: true,
   },
@@ -274,7 +274,7 @@ export function fieldLabelNamed(name: string): string {
 // word, as a note on כלב might. The rest hold Hebrew, or an example's Hebrew and its English.
 export const ENGLISH_FIELDS: ReadonlySet<FieldKey> = new Set([
   'meanings',
-  'productionContext',
+  'writingHint',
   'partOfSpeech',
   'gender',
   'binyan',

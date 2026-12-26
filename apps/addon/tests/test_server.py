@@ -221,7 +221,7 @@ def get(url: str) -> tuple[int, str, bytes]:
 
 def test_server_shows_a_card(sandbox_url: str) -> None:
     status, content_type, page = get(
-        sandbox_url + f"/sandbox/card?word={quote('כלב')}&card=Production&side=back&typed=x"
+        sandbox_url + f"/sandbox/card?word={quote('כלב')}&card=Writing&side=back&typed=x"
     )
 
     assert (status, content_type) == (200, "text/html; charset=utf-8")

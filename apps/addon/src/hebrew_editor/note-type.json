@@ -22,13 +22,13 @@
       "collapsed": false
     },
     {
-      "name": "Production context",
+      "name": "Writing hint",
       "description": "Optional. Tells apart Hebrew words that share English",
       "rtl": false,
       "collapsed": false
     },
     {
-      "name": "Reading context",
+      "name": "Reading hint",
       "description": "Optional. A Hebrew phrase, if the spelling is unclear",
       "rtl": true,
       "collapsed": false
@@ -83,7 +83,7 @@
     },
     {
       "name": "Answer",
-      "description": "What you type on the Production card, like כלב טוב",
+      "description": "What you type on the Writing card, like כלב טוב",
       "rtl": true,
       "collapsed": true
     },

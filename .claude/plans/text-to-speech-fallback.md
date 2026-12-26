@@ -37,7 +37,7 @@ New learners get the speaking templates when their first word sets up Anki, in
   | Card type  | Reviews | Again on review | Median time |
   | ---------- | ------- | --------------- | ----------- |
   | Reading    | 901     | 7.0%            | 9 s         |
-  | Production | 917     | 27.4%           | 11 s        |
+  | Writing    | 917     | 27.4%           | 11 s        |
   | Listening  | 422     | 6.1%            | 5 s         |
 
 - **My iPhone lists the Enhanced Carmit first**, as `Apple_carmit_(Enhanced)`, then
@@ -49,7 +49,7 @@ New learners get the speaking templates when their first word sets up Anki, in
 ## Decisions
 
 - **Every card type speaks `Word pointed` when `Audio` is empty**, so a recording, when there is
-  one, always wins: the Reading and Production backs, and the Listening front. The variant backs
+  one, always wins: the Reading and Writing backs, and the Listening front. The variant backs
   always speak their answer, which never has a recording. *Rejected: `Answer pointed`, because a
   noun's holds the agreeing טוב too.*
 - **Every word gets a Listening card.** Which words had one used to depend on whether Forvo had a

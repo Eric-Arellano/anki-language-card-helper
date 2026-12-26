@@ -4,13 +4,13 @@ import type { Homograph } from '#lib/ai/homographs.ts';
 import { SEFER_HOMOGRAPHS } from '../homographs.ts';
 
 /**
- * A word to suggest for. Only its production context is graded, where `productionContext` says
+ * A word to suggest for. Only its writing hint is graded, where `writingHint` says
  * whether a right answer writes one; the rest is printed to read.
  */
 export type SuggestCase = {
   request: SuggestRequest;
   homographs: Homograph[];
-  productionContext?: 'blank' | 'written';
+  writingHint?: 'blank' | 'written';
 };
 
 // A verb's meanings are given with their prepositions, and any other word's as its English alone.
@@ -31,10 +31,10 @@ function word(
   };
 }
 
-// What a right production context is, for a case where it is clear: blank when no other common
+// What a right writing hint is, for a case where it is clear: blank when no other common
 // Hebrew word is a natural answer for the meanings, or when the meanings already tell them apart.
-function expecting(productionContext: 'blank' | 'written', suggestCase: SuggestCase): SuggestCase {
-  return { ...suggestCase, productionContext };
+function expecting(writingHint: 'blank' | 'written', suggestCase: SuggestCase): SuggestCase {
+  return { ...suggestCase, writingHint };
 }
 
 export const SUGGEST_CASES: SuggestCase[] = [

@@ -105,7 +105,7 @@ test.describe('with Claude off', () => {
   test('review-changes-each-kind', async ({ page }) => {
     await openNoteFromDeck(page, 'גדול');
     await typeEnglishMeaning(page, 'big');
-    await page.getByLabel('Hint for remembering the Hebrew').fill('');
+    await page.getByLabel('Writing hint').fill('');
     await page
       .getByRole('textbox', { name: 'Notes', exact: true })
       .fill('Comes after the noun it describes.');
@@ -249,8 +249,8 @@ test.describe('in a narrow window', () => {
       await plantKelevFaults(page);
       await saveBar(page).getByRole('button', { name: 'Check and save' }).click();
       await expect(saveBar(page).getByText('Claude found these.')).toBeVisible();
-      const hint = page.getByRole('textbox', { name: 'Hint for remembering the Hebrew' });
-      await saveBar(page).getByRole('link', { name: 'Hint for remembering the Hebrew' }).click();
+      const hint = page.getByRole('textbox', { name: 'Writing hint' });
+      await saveBar(page).getByRole('link', { name: 'Writing hint' }).click();
       await expect(hint).toBeFocused();
       await expectAboveSaveBar(page, hint);
     });

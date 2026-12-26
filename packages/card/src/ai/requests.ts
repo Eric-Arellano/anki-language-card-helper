@@ -9,11 +9,11 @@ import type { LabeledForm } from '../parts-of-speech/forms.ts';
 
 // The fields the dictionary can't fill, which Claude suggests, are the examples and these hints.
 export const SUGGESTED_HINTS = [
-  'productionContext',
-  'readingContext',
+  'writingHint',
+  'readingHint',
 ] as const satisfies readonly FieldKey[];
 
-// `pointed` may be blank, and then no Reading context is suggested, since nothing tells the note's
+// `pointed` may be blank, and then no Reading hint is suggested, since nothing tells the note's
 // own entry from its homographs. Only a verb's meanings carry a preposition, and every one of them
 // does.
 export type SuggestRequest = {

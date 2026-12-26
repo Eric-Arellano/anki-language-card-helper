@@ -6,7 +6,7 @@
   "content": [
     {
       "type": "text",
-      "text": "{\"examples\":[{\"hebrew\":\"אני קורא ספר מעניין\",\"english\":\"I'm reading an interesting book\"},{\"hebrew\":\"ספר בישול\",\"english\":\"cookbook\"},{\"hebrew\":\"הספרים על המדף\",\"english\":\"the books are on the shelf\"}],\"productionContext\":null,\"readingContext\":\"קראתי ספר\"}"
+      "text": "{\"examples\":[{\"hebrew\":\"אני קורא ספר מעניין\",\"english\":\"I'm reading an interesting book\"},{\"hebrew\":\"ספר בישול\",\"english\":\"cookbook\"},{\"hebrew\":\"הספרים על המדף\",\"english\":\"the books are on the shelf\"}],\"writingHint\":null,\"readingHint\":\"קראתי ספר\"}"
     }
   ],
   "container": null,

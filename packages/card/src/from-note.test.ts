@@ -89,8 +89,8 @@ describe('draftFromNote', () => {
           adjective: { feminine: 'כַּלְבָּה', masculinePlural: 'כְּלָבִים', femininePlural: 'כְּלָבוֹת' },
         },
         edits: {
-          productionContext: '',
-          readingContext: '',
+          writingHint: '',
+          readingHint: '',
           forms: 'f: כַּלְבָּה\nm.pl: כְּלָבִים\nf.pl: כְּלָבוֹת',
           variant1Prompt: 'female dog',
           variant1Answer: 'כַּלְבָּה',
@@ -360,7 +360,7 @@ describe('draftFromNote', () => {
   });
 
   describe('for a verb saved before its meanings took prepositions', () => {
-    test('leaves each meaning’s unchosen, whatever the production answer held', () => {
+    test('leaves each meaning’s unchosen, whatever the answer held', () => {
       const { inputs, unoffered } = draftFromNote({
         ...blankNote,
         Word: 'לחכות',
@@ -373,7 +373,7 @@ describe('draftFromNote', () => {
     });
   });
 
-  describe('for a noun’s production answer', () => {
+  describe('for a noun’s answer', () => {
     test.each([
       ['מים טובים', true],
       ['מים טובות', true],

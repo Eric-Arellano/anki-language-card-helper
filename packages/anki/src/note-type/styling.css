@@ -15,7 +15,7 @@
 
 .word-to-read { font-size: 2.4em; }
 
-.reading-hint, .production-hint { font-size: .8em; opacity: .7; margin: .4em 0; }
+.reading-hint, .writing-hint { font-size: .8em; opacity: .7; margin: .4em 0; }
 
 /* A list of meanings reads down a left edge, in a block that stays centred. */
 .meanings, .variant-prompt { font-size: 1.1em; margin: .2em auto .5em; }
@@ -41,7 +41,7 @@
 .pictures div { display: contents; }
 .pictures br { display: none; }
 
-/* What to do on a front. A Production card's answer depends on the part of speech and binyan. */
+/* What to do on a front. A Writing card's answer depends on the part of speech and binyan. */
 .what-to-type, .what-to-say { font-size: .8em; opacity: .7; margin: .6em 0 .3em; }
 .what-to-type::after { content: "Type the word"; }
 .what-to-type:is([data-part-of-speech="adjective"], [data-part-of-speech="adverb"],
@@ -56,7 +56,7 @@
 input#typeans { border: 1px solid #888; }
 code#typeans { font-family: inherit; font-size: 1.1em; }
 
-/* Prepositions in the meanings: a "?" on the Production front. */
+/* Prepositions in the meanings: a "?" on the Writing front. */
 
 .prep {
   display: inline-block;
@@ -103,7 +103,7 @@ code#typeans { font-family: inherit; font-size: 1.1em; }
 
 /* Each line takes its direction from its first letter, so a Hebrew sentence keeps its punctuation
    on the correct side. */
-.examples, .examples div, .notes, .notes div, .reading-hint, .production-hint { unicode-bidi: plaintext; }
+.examples, .examples div, .notes, .notes div, .reading-hint, .writing-hint { unicode-bidi: plaintext; }
 
 .examples, .notes {
   margin-top: .9em;

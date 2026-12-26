@@ -40,7 +40,7 @@ from the fields. The review step names the cards a word makes, from `cardsMadeBy
 - **A card renders in a frame where scripts don't run**, since fields hold the learner's own HTML.
   The page wires up the play buttons itself. A button plays the recording, or the computer voice
   the way "Preview the computer voice in the editor" (`text-to-speech-fallback.md`) does.
-- **A Production card's back shows the answer typed correctly**, since there's nothing typed yet
+- **A Writing card's back shows the answer typed correctly**, since there's nothing typed yet
   to compare.
 
 ## PR 1: Anki renders a word's cards without adding it

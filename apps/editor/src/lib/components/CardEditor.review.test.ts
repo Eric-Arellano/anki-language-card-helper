@@ -47,9 +47,7 @@ describe('CardEditor', () => {
       await pressCmdEnter();
       expect(
         screen.getByText(
-          wholeText(
-            'Adding דג will make four cards: Reading, Production, Listening, and Variant 1.',
-          ),
+          wholeText('Adding דג will make four cards: Reading, Writing, Listening, and Variant 1.'),
         ),
       ).toBeTruthy();
     });
