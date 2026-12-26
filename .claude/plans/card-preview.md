@@ -28,7 +28,7 @@ from the fields. The review step names the cards a word makes, from `cardsMadeBy
   (`SaveBar.svelte`). The page swaps each new attachment's name in the rendered card for the file
   it holds.
 - **Open:** previewing the first word. Anki can't make even an unsaved note without the note type,
-  which that word's add creates (`anki-setup-and-template-sync.md`), and a preview writes nothing.
+  which that word's add creates (`set_up.py` in the add-on), and a preview writes nothing.
   Showing no preview until the second word is the simplest answer, but the first is when a newcomer
   most needs to picture a card.
 - **The cards previewed are the ones the review step names**, from `cardsMadeBy`, so the list

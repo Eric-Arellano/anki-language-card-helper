@@ -24,6 +24,7 @@ let {
   replacesDraft,
   onnextcard,
   heldNote,
+  makesDeck,
   onsaved,
   onloadagain,
   claudeReady,
@@ -41,6 +42,8 @@ let {
   onnextcard?: () => void;
   // The note being edited, as Anki last answered with it, or `undefined` for a new note.
   heldNote: LoadedNote | undefined;
+  // Whether adding the word also makes the deck.
+  makesDeck: boolean;
   // The note as Anki holds it after it is added or saved, which the next save builds on, and the
   // draft it was saved from, which the learner may have edited since.
   onsaved?: (note: LoadedNote, draft: CardDraft) => void;
@@ -265,7 +268,7 @@ function focusUnlessEdited(element: HTMLElement) {
   class="sticky bottom-0 flex flex-wrap items-center gap-2 rounded-t-xl border border-b-0 border-taupe-700 border-t-2 border-t-sky-500 bg-taupe-900 p-4 shadow-[0_-8px_24px_-6px_rgb(0_0_0/0.2)]"
 >
   {#if saving.kind === 'reviewing'}
-    <SaveReview {heldNote} {fields} {changes} outdated={reviewOutdated} />
+    <SaveReview {heldNote} {makesDeck} {fields} {changes} outdated={reviewOutdated} />
     {#if saving.withClaude && check.checking !== undefined}
       <ClaudeCheck checking={check.checking} outdated={check.outdated} />
     {/if}

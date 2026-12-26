@@ -20,7 +20,7 @@ Each step on the way is a place to give up:
 6. Claude, if they want it.
 
 A GitHub Release removes the terminal from step 3: the learner downloads a file and opens it. Setting
-up the deck isn't a step, because the first word does it (`anki-setup-and-template-sync.md`). This
+up the deck isn't a step, because the first word does it (`set_up.py` in the add-on). This
 plan covers what's left: help that carries a learner through each step without a call with me, and
 messages in the editor that this learner can act on. The rules every message follows are `AGENTS.md` § What the editor says.
 
@@ -33,7 +33,8 @@ than finding them.
 
 Too much help is its own way to overwhelm someone. What the editor says falls into four kinds:
 - **status**: whether Claude is on (`ClaudeStatus.svelte`);
-- **errors**: a request failing, or a save refused (`describeError`, and `checkAnkiSetup`);
+- **errors**: a request failing, or a save refused (`describeError`, and the add-on's
+  `setup_check.py`);
 - **guidance**: what goes in a field (`field-help.ts`, with the part-of-speech and preposition
   help);
 - **notices**: what Wiktionary filled in, what is already in the deck, what Claude found, and
@@ -41,9 +42,7 @@ Too much help is its own way to overwhelm someone. What the editor says falls in
 
 An audit of every message against the rules, and a walkthrough of a noun (כלב), a verb (לדבר) and
 a word Wiktionary lacks (קרינג'י), brought them in line. Most of what read badly was AI phrasing,
-not jargon: passives, stacked clauses and subject-less fragments. What `checkAnkiSetup` says of a
-missing deck or note type is left to "The first word sets up Anki" in
-`anki-setup-and-template-sync.md`.
+not jargon: passives, stacked clauses and subject-less fragments.
 
 ## Decisions
 
@@ -179,12 +178,11 @@ missing deck or note type is left to "The first word sets up Anki" in
 
 ## PR 1: The first card, in the editor
 
-- Needs "The first word sets up Anki" in `anki-setup-and-template-sync.md`, whose setup check
-  already says whether Anki holds a word of ours.
+- `read_setup` in the add-on's `setup_check.py` also tells the page whether Anki holds a word of ours,
+  which `has_words` there knows.
 - The first-run prompt, the message after the first add and the "How this works" link, as under
   Decisions.
-- A sandbox scenario with an empty collection, for the screenshots, since the sandbox otherwise
-  starts with samples.
+- Screenshots from the sandbox scenario `nothing-set-up`, whose collection is empty.
 - Component tests for:
   - no note type, the note type with no words, and a word of the learner's own;
   - the prompt giving way once the learner types;
@@ -192,8 +190,7 @@ missing deck or note type is left to "The first word sets up Anki" in
 
 ## PR 2: Get started
 
-- Needs the first GitHub Release, and "The first word sets up Anki" from
-  `anki-setup-and-template-sync.md`. It doesn't wait for AnkiWeb: `list-on-ankiweb.md` changes the
+- Needs the first GitHub Release. It doesn't wait for AnkiWeb: `list-on-ankiweb.md` changes the
   install step if it lands later.
 - `/he/get-started/`: install Anki, download the add-on's file and open it, restart Anki, and click
   “Hebrew card helper” in the top bar, which takes it from there. The page says nothing of decks or
@@ -231,9 +228,9 @@ landed. Two parts are left, both before my partner's first session:
 ## Watching someone use it
 
 My partner's first session is short and has one job: install the add-on and make one card, a word
-he chooses, without Claude. It waits for "The first card, in the editor", and for "The first word
-sets up Anki" and "Later words keep Anki current" in `anki-setup-and-template-sync.md`, since
-importing my deck breaks his Deck Overrides until then. I give him the latest GitHub Release. So one
+he chooses, without Claude. It waits for "The first card, in the editor", and for
+"Later words keep Anki current" in `anki-setup-and-template-sync.md`, since
+importing my deck breaks his Deck Overrides, which only an add repairs until then. I give him the latest GitHub Release. So one
 sitting tests the install, the first card and the messages. I send him Anki's download page and
 the add-on's file, or Get started if it is up by then. I note which summaries he opens: one opened
 often isn't enough on its own. Afterwards I ask one question: what was confusing? He can stop

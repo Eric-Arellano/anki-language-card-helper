@@ -2,7 +2,7 @@
   "description": "The page's reads, as the add-on answers them for a collection holding the starter deck, with no Claude key. A case answered with a 200 to `/api/anki/read` reaches Anki, and its `expectedAnswer.body` is what Anki itself replies. Any other case reaches no Anki.",
   "cases": [
     {
-      "name": "says the fields' order in Anki",
+      "name": "says the fields' order in Anki, and that the next word makes no deck",
       "request": { "method": "GET", "path": "/api/anki/setup" },
       "expectedAnswer": {
         "status": 200,
@@ -28,7 +28,8 @@
             "Forms",
             "Binyan",
             "Root"
-          ]
+          ],
+          "makesDeck": false
         }
       }
     },

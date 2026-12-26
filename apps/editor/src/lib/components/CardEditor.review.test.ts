@@ -9,12 +9,13 @@ import {
   input,
   noteField,
   pressCmdEnter,
+  renderEditor,
   renderWithoutKey,
   saveBar,
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { addRequests } from './testing/stub-addon.ts';
+import { addRequests, ankiIsSetUp, stubAddon } from './testing/stub-addon.ts';
 
 async function fillVariant1(prompt: string, answer: string) {
   await addVariant();
@@ -47,6 +48,28 @@ describe('CardEditor', () => {
           wholeText('Adding דג will make four cards: Reading, Writing, Listening, and Variant 1.'),
         ),
       ).toBeTruthy();
+    });
+  });
+
+  describe('reviewing the first word', () => {
+    const DECK_IS_MADE = 'This is your first word, so Anki will also make a deck named “Hebrew”.';
+
+    async function reviewDag(makesDeck: boolean) {
+      stubAddon({ setup: () => ({ ...ankiIsSetUp, makesDeck }) });
+      renderEditor({ claude: { kind: 'noKey' } });
+      await fillDag();
+      await pressCmdEnter();
+    }
+
+    test('says that Anki will also make the deck', async () => {
+      await reviewDag(true);
+      expect(screen.getByText(DECK_IS_MADE)).toBeTruthy();
+    });
+
+    test('says nothing of a deck Anki already has', async () => {
+      await reviewDag(false);
+      expect(screen.getByText(wholeText(CARDS_FOR_DAG))).toBeTruthy();
+      expect(screen.queryByText(DECK_IS_MADE)).toBeNull();
     });
   });
 

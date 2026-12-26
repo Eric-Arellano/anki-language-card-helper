@@ -240,7 +240,7 @@ def test_first_word_after_its_deck_was_deleted_makes_the_decks_again(
     add(ask)
     # Which deletes the words in it, and leaves the note type naming decks that are gone.
     collection.decks.remove([deck_id(collection, "Hebrew")])
-    assert "problem" not in read_setup(ask)
+    assert read_setup(ask)["makesDeck"]
 
     response = add(ask)
 
@@ -348,7 +348,7 @@ def test_a_deck_with_cards_of_the_learners_own_is_left_alone(
     assert_refuses(collection, ask, THEIR_DECK)
 
     rename(collection, Renames(decks={cards_in.split("::")[0]: "My Hebrew class"}))
-    assert read_setup(ask) == {"fieldOrder": FIELD_NAMES}
+    assert read_setup(ask) == {"fieldOrder": FIELD_NAMES, "makesDeck": True}
     assert add(ask).status == HTTPStatus.OK
 
 
@@ -402,6 +402,7 @@ def assert_refuses(collection: Collection, ask: Ask, message: str) -> None:
 
     assert read_setup(ask) == {
         "fieldOrder": FIELD_NAMES,
+        "makesDeck": False,
         "problem": {"message": message},
     }
     fields = {"Word": "כלב"}
@@ -453,7 +454,10 @@ def test_setup_follows_ankis_field_order(collection: Collection, ask: Ask) -> No
     note_type["flds"] = [word, *reversed(others)]
     collection.models.update_dict(note_type)
 
-    assert read_setup(ask) == {"fieldOrder": [FIELD_NAMES[0], *reversed(FIELD_NAMES[1:])]}
+    assert read_setup(ask) == {
+        "fieldOrder": [FIELD_NAMES[0], *reversed(FIELD_NAMES[1:])],
+        "makesDeck": False,
+    }
 
 
 def test_setup_says_when_word_is_not_the_first_field(collection: Collection, ask: Ask) -> None:
@@ -462,6 +466,7 @@ def test_setup_says_when_word_is_not_the_first_field(collection: Collection, ask
 
     assert read_setup(ask) == {
         "fieldOrder": FIELD_NAMES,
+        "makesDeck": False,
         "problem": {"message": WORD_NOT_FIRST_MESSAGE},
     }
 

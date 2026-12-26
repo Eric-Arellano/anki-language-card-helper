@@ -2,6 +2,7 @@
 import { cardsAddedBy } from '@anki-hebrew/anki/card-types.ts';
 import { ankiFieldAsLines } from '@anki-hebrew/anki/media.ts';
 import {
+  DECK,
   type FieldValues,
   fieldKeyNamed,
   fieldLabelNamed,
@@ -13,12 +14,15 @@ import FieldLine from '../ui/FieldLine.svelte';
 
 let {
   heldNote,
+  makesDeck,
   fields,
   changes,
   outdated,
 }: {
   // The note being edited, or `undefined` for a new one.
   heldNote: LoadedNote | undefined;
+  // Whether adding the word also makes the deck.
+  makesDeck: boolean;
   // The note as the save will leave it.
   fields: FieldValues;
   // What the save writes over `heldNote`, keyed by Anki field name.
@@ -64,6 +68,11 @@ const newCards = $derived(cardsAddedBy(fromAnkiFields(heldNote?.fields ?? {}), f
     <p class="basis-full">
       Adding <bdi lang="he">{fields.word}</bdi> will make {cardsNamed(newCards)}.
     </p>
+    {#if makesDeck}
+      <p class="basis-full">
+        This is your first word, so Anki will also make a deck named “{DECK}”.
+      </p>
+    {/if}
   {/if}
 {:else}
   <p class="basis-full">Saving will change these fields in Anki:</p>

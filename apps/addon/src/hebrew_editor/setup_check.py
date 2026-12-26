@@ -33,15 +33,24 @@ class AnkiSetup(TypedDict):
     """`AnkiSetup` in `apps/editor/src/lib/api/anki.ts`."""
 
     fieldOrder: list[str]
+    # Whether the next add makes the deck, which the page says before the learner clicks.
+    makesDeck: bool
     problem: NotRequired[ProblemOnPage]
 
 
 def read_setup(collection: Collection) -> AnkiSetup:
     problem = find_problem(collection)
     if problem is not None:
-        return {"fieldOrder": FIELD_NAMES, "problem": _on_page(problem)}
+        return {
+            "fieldOrder": FIELD_NAMES,
+            "makesDeck": False,
+            "problem": _on_page(problem),
+        }
     note_type = collection.models.by_name(NOTE_TYPE)
-    return {"fieldOrder": FIELD_NAMES if note_type is None else field_names(note_type)}
+    return {
+        "fieldOrder": FIELD_NAMES if note_type is None else field_names(note_type),
+        "makesDeck": collection.decks.id_for_name(DECK) is None,
+    }
 
 
 def find_problem(collection: Collection) -> SetupProblem | None:
