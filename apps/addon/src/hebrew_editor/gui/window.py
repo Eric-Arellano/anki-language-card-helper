@@ -24,7 +24,7 @@ from aqt.utils import restoreGeom, saveGeom
 from aqt.webview import AnkiWebPage, AnkiWebView, AnkiWebViewKind
 
 from .. import bridge
-from ..addon_files import WEB_FOLDER, AddonFiles
+from ..addon_files import WEB_FOLDER, AddonFiles, private_folder_in
 from ..claude_key import claude_access
 from .background import run_in_background
 
@@ -52,7 +52,11 @@ def downloads_folder() -> Path:
 
 
 def addon_files() -> AddonFiles:
-    return AddonFiles.in_folder(ADDON, downloads=downloads_folder())
+    return AddonFiles.in_folder(
+        ADDON,
+        private_folder=private_folder_in(Path(aqt.mw.pm.base)),
+        downloads=downloads_folder(),
+    )
 
 
 def _tell_ankis_windows(changes: OpChanges) -> None:
@@ -108,7 +112,7 @@ class EditorWebView(AnkiWebView):
     def tell_claude_access(self) -> None:
         """Say whether there is a key now, to `watchClaudeAccess` in
         `apps/editor/src/lib/api/claude.ts`."""
-        detail = json.dumps({"detail": claude_access(addon_files().user_files)})
+        detail = json.dumps({"detail": claude_access(addon_files().private_folder)})
         self._run_script(f"dispatchEvent(new CustomEvent('claudeaccess', {detail}))")
 
     def _run_script(self, script: str) -> None:

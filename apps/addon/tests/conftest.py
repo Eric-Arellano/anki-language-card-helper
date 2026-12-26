@@ -27,7 +27,7 @@ def files(tmp_path: Path) -> AddonFiles:
     """Only `downloads` exists until a test puts the others there."""
     downloads = tmp_path / "Downloads"
     downloads.mkdir()
-    return AddonFiles.in_folder(tmp_path, downloads=downloads)
+    return AddonFiles.in_folder(tmp_path, private_folder=tmp_path / "private", downloads=downloads)
 
 
 @pytest.fixture

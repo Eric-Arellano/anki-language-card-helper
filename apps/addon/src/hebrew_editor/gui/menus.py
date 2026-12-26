@@ -15,8 +15,8 @@ from .key_dialog import KEY_DIALOG_NAME, KEY_DIALOG_TITLE, KeyDialog
 from .window import TITLE, WINDOW_KEY, EditorWebView, EditorWindow, addon_files
 
 # The built editor, which Anki serves to any page that asks, even a card's own script. No name may
-# start with a dot, because Anki matches this before it resolves `..`, so `web/../user_files/` would
-# otherwise serve the Claude key.
+# start with a dot, because Anki matches this before it resolves `..`, so `web/..`
+# would otherwise reach every add-on's files.
 WEB_EXPORTS = rf"{WEB_FOLDER}/(?:[\w-][\w.-]*/)*[\w-][\w.-]*"
 
 
@@ -26,7 +26,7 @@ def add_to_anki() -> None:
     # Anki then keeps to one window, and closes it before it closes the profile's collection.
     aqt.dialogs.register_dialog(WINDOW_KEY, EditorWindow)
     aqt.dialogs.register_dialog(
-        KEY_DIALOG_NAME, lambda: KeyDialog(addon_files().user_files, _tell_page_claude_access)
+        KEY_DIALOG_NAME, lambda: KeyDialog(addon_files().private_folder, _tell_page_claude_access)
     )
     gui_hooks.webview_will_show_context_menu.append(_add_paste)
 

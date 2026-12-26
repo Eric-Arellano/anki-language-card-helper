@@ -60,18 +60,20 @@ def route(files: AddonFiles, request: ApiRequest) -> OnMainThread | InBackground
                 lambda collection: writes.store_media(collection, _parse_json(body))
             )
         case "GET", "/api/draft":
-            return OnMainThread(lambda collection: _answer_draft(collection, files.user_files))
+            return OnMainThread(lambda collection: _answer_draft(collection, files.private_folder))
         case "POST", "/api/draft":
-            return OnMainThread(lambda collection: _keep_draft(collection, files.user_files, body))
+            return OnMainThread(
+                lambda collection: _keep_draft(collection, files.private_folder, body)
+            )
         case "GET", "/api/claude/access":
             return OnMainThread(
-                lambda _: ApiResponse(HTTPStatus.OK, claude_access(files.user_files))
+                lambda _: ApiResponse(HTTPStatus.OK, claude_access(files.private_folder))
             )
         case "POST", "/api/claude/v1/messages":
             # The key is read each time, so a new one counts from the next click.
             return InBackground(
                 lambda: forward_to_anthropic(
-                    read_key(files.user_files), request.headers, _parse_json(body)
+                    read_key(files.private_folder), request.headers, _parse_json(body)
                 )
             )
         case "POST", "/api/dictionary/entries":
@@ -92,12 +94,12 @@ def route(files: AddonFiles, request: ApiRequest) -> OnMainThread | InBackground
     return OnMainThread(lambda _: ApiResponse(HTTPStatus.NOT_FOUND, {"details": "Not found"}))
 
 
-def _answer_draft(collection: Collection, user_files: Path) -> ApiResponse:
-    return ApiResponse(HTTPStatus.OK, read_draft(draft_file(user_files, collection)))
+def _answer_draft(collection: Collection, private_folder: Path) -> ApiResponse:
+    return ApiResponse(HTTPStatus.OK, read_draft(draft_file(private_folder, collection)))
 
 
-def _keep_draft(collection: Collection, user_files: Path, body: bytes) -> ApiResponse:
-    write_draft(draft_file(user_files, collection), _parse_draft(body))
+def _keep_draft(collection: Collection, private_folder: Path, body: bytes) -> ApiResponse:
+    write_draft(draft_file(private_folder, collection), _parse_draft(body))
     return ApiResponse(HTTPStatus.OK, None)
 
 

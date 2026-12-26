@@ -19,7 +19,7 @@ from hebrew_editor_dev.testing.editor_window import (
     has_rendered,
     installed,
     open_from_tools_menu,
-    user_files,
+    private_folder,
     wait_until,
 )
 
@@ -65,7 +65,7 @@ def aqt(
 def window(aqt: ModuleType) -> Iterator[Any]:
     """The editor's window, once its page has read the collection, with no word in progress."""
     # The last test may have left one.
-    shutil.rmtree(user_files(aqt), ignore_errors=True)
+    shutil.rmtree(private_folder(aqt), ignore_errors=True)
     window = open_from_tools_menu(aqt)
     wait_until(lambda: has_rendered(window))
     yield window
