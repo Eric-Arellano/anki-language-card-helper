@@ -10,7 +10,8 @@ from hebrew_editor import anthropic_api, api
 from hebrew_editor.api_response import ApiResponse, answer_or_refusal
 from hebrew_editor_dev.paths import DICTIONARY_FIXTURE, REPO_ROOT
 from hebrew_editor_dev.sandbox.collection import starter_collection
-from hebrew_editor_dev.sandbox.fake_anthropic import FakeAnthropic, fake_anthropic
+from hebrew_editor_dev.testing.contract import Ask
+from hebrew_editor_dev.testing.fake_anthropic import FakeAnthropic, fake_anthropic
 
 
 @pytest.fixture
@@ -33,7 +34,7 @@ def files(tmp_path: Path) -> api.AddonFiles:
 
 
 @pytest.fixture
-def ask(collection: Collection, files: api.AddonFiles) -> Callable[[str, str, bytes], ApiResponse]:
+def ask(collection: Collection, files: api.AddonFiles) -> Ask:
     """Answers a method, path and body at once, whichever thread Anki would answer on."""
 
     def ask(method: str, path: str, body: bytes) -> ApiResponse:

@@ -1,6 +1,5 @@
 import base64
 import json
-from collections.abc import Callable
 from http import HTTPStatus
 from pathlib import Path
 
@@ -10,10 +9,10 @@ from anki.notes import NoteId
 
 from hebrew_editor.api_response import ApiResponse
 from hebrew_editor.note_type import DECK, FIELD_NAMES, NOTE_TYPE
-from hebrew_editor_dev.paths import CONTRACTS
 from hebrew_editor_dev.sandbox.collection import NoteEdit, edit_notes, saved_notes
+from hebrew_editor_dev.testing.contract import Ask, load_contract
 
-PAGE_WRITES_CONTRACT = json.loads((CONTRACTS / "page-writes.json").read_text(encoding="utf-8"))
+PAGE_WRITES_CONTRACT = load_contract("page-writes")
 KELEV = saved_notes("notes-info-kelev-chatul-dag.json")[0]
 
 
@@ -39,9 +38,7 @@ def media_in(collection: Collection) -> dict[str, bytes]:
 
 
 @pytest.mark.parametrize("case", PAGE_WRITES_CONTRACT["cases"], ids=lambda case: case["name"])
-def test_writes_keep_the_contract(
-    collection: Collection, ask: Callable[[str, str, bytes], ApiResponse], case: dict
-) -> None:
+def test_writes_keep_the_contract(collection: Collection, ask: Ask, case: dict) -> None:
     request, expected = case["request"], case["expectedAnswer"]
     notes, media = notes_in(collection), media_in(collection)
 
@@ -79,9 +76,7 @@ def assert_answers_with_note(
     assert response.changes is not None and response.changes.note
 
 
-def test_add_note_puts_its_cards_in_the_deck(
-    collection: Collection, ask: Callable[[str, str, bytes], ApiResponse]
-) -> None:
+def test_add_note_puts_its_cards_in_the_deck(collection: Collection, ask: Ask) -> None:
     note_type = collection.models.by_name(NOTE_TYPE)
     assert note_type is not None
     # The import left each deck override naming a deck this collection lacks, which Anki reads as
@@ -99,9 +94,7 @@ def test_add_note_puts_its_cards_in_the_deck(
     assert {collection.decks.name(card.did) for card in cards} == {DECK}
 
 
-def test_save_note_refuses_a_note_of_another_type(
-    collection: Collection, ask: Callable[[str, str, bytes], ApiResponse]
-) -> None:
+def test_save_note_refuses_a_note_of_another_type(collection: Collection, ask: Ask) -> None:
     basic = collection.models.by_name("Basic")
     assert basic is not None
     note = collection.new_note(basic)
@@ -117,7 +110,7 @@ def test_save_note_refuses_a_note_of_another_type(
 
 
 def test_a_write_whose_body_is_not_json_is_refused(
-    ask: Callable[[str, str, bytes], ApiResponse],
+    ask: Ask,
 ) -> None:
     for path in ("/api/anki/notes", f"/api/anki/notes/{KELEV['noteId']}", "/api/anki/media"):
         response = ask("POST", path, b"Word=\xff")

@@ -43,3 +43,17 @@ def test_install_in_refuses_a_folder_no_anki_has_used(tmp_path: Path) -> None:
         real_anki.install_in(tmp_path)
 
     assert not (tmp_path / "addons21").exists()
+
+
+def test_installing_the_addon_again_keeps_its_user_files(tmp_path: Path) -> None:
+    addon = tmp_path / "addon"
+    install_addon(addon, with_build=False)
+    (addon / "user_files").mkdir()
+    (addon / "user_files" / "draft.json").write_text("{}", encoding="utf-8")
+    (addon / "gone.py").touch()
+
+    install_addon(addon, with_build=False)
+
+    assert (addon / "user_files" / "draft.json").exists()
+    assert not (addon / "gone.py").exists()
+    assert (addon / "note-type.json").exists()

@@ -1,7 +1,6 @@
 import json
 import re
 import shutil
-from collections.abc import Callable
 from http import HTTPStatus
 from pathlib import Path
 
@@ -9,14 +8,15 @@ import pytest
 
 from hebrew_editor import ankiconnect, api
 from hebrew_editor.api_response import ApiResponse
-from hebrew_editor_dev.paths import CONTRACTS, REPO_ROOT
+from hebrew_editor_dev.paths import REPO_ROOT
+from hebrew_editor_dev.testing.contract import Ask, load_contract
 
-PAGE_READS_CONTRACT = json.loads((CONTRACTS / "page-reads.json").read_text(encoding="utf-8"))
-PAGE_FILES_CONTRACT = json.loads((CONTRACTS / "page-files.json").read_text(encoding="utf-8"))
+PAGE_READS_CONTRACT = load_contract("page-reads")
+PAGE_FILES_CONTRACT = load_contract("page-files")
 
 
 @pytest.mark.parametrize("case", PAGE_READS_CONTRACT["cases"], ids=lambda case: case["name"])
-def test_reads_keep_the_contract(ask: Callable[[str, str, bytes], ApiResponse], case: dict) -> None:
+def test_reads_keep_the_contract(ask: Ask, case: dict) -> None:
     request = case["request"]
     body = json.dumps(request["body"]).encode() if "body" in request else b""
 
@@ -27,7 +27,7 @@ def test_reads_keep_the_contract(ask: Callable[[str, str, bytes], ApiResponse], 
 
 @pytest.mark.parametrize("case", PAGE_FILES_CONTRACT["cases"], ids=lambda case: case["name"])
 def test_requests_for_files_keep_the_contract(
-    ask: Callable[[str, str, bytes], ApiResponse],
+    ask: Ask,
     files: api.AddonFiles,
     dictionary_index: Path,
     case: dict,
@@ -58,7 +58,7 @@ def test_what_may_be_slow_is_answered_in_the_background(
     assert isinstance(api.route(files, api.ApiRequest(method, path, {}, b"")), api.InBackground)
 
 
-def test_a_refusal_gives_its_details(ask: Callable[[str, str, bytes], ApiResponse]) -> None:
+def test_a_refusal_gives_its_details(ask: Ask) -> None:
     response = ask("POST", "/api/dictionary/entries", b'{"lookupKeys": []}')
 
     assert response == ApiResponse(
@@ -72,16 +72,14 @@ def test_a_refusal_gives_its_details(ask: Callable[[str, str, bytes], ApiRespons
 
 
 @pytest.mark.parametrize("body", [b"", b"{", b'["version"]', b"\xff"])
-def test_a_read_whose_body_is_not_a_json_object_is_refused(
-    ask: Callable[[str, str, bytes], ApiResponse], body: bytes
-) -> None:
+def test_a_read_whose_body_is_not_a_json_object_is_refused(ask: Ask, body: bytes) -> None:
     response = ask("POST", "/api/anki/read", body)
 
     assert response.status == HTTPStatus.BAD_REQUEST
 
 
 def test_a_read_reports_params_its_action_does_not_take(
-    ask: Callable[[str, str, bytes], ApiResponse],
+    ask: Ask,
 ) -> None:
     body = json.dumps({"action": "version", "params": {"query": ""}}).encode()
 
@@ -92,7 +90,7 @@ def test_a_read_reports_params_its_action_does_not_take(
 
 
 def test_a_read_reports_params_that_are_not_an_object(
-    ask: Callable[[str, str, bytes], ApiResponse],
+    ask: Ask,
 ) -> None:
     body = json.dumps({"action": "deckNames", "params": ["Hebrew"]}).encode()
 
@@ -101,7 +99,7 @@ def test_a_read_reports_params_that_are_not_an_object(
     )
 
 
-def test_an_unknown_request_is_not_found(ask: Callable[[str, str, bytes], ApiResponse]) -> None:
+def test_an_unknown_request_is_not_found(ask: Ask) -> None:
     for method, path in [
         ("GET", "/api/unknown"),
         ("POST", "/api/unknown"),
@@ -120,7 +118,7 @@ def test_read_actions_are_the_apps_read_allowlist() -> None:
 
 
 def test_the_draft_is_kept_until_the_page_sends_null(
-    ask: Callable[[str, str, bytes], ApiResponse],
+    ask: Ask,
 ) -> None:
     draft = {"word": "כֶּלֶב"}
 
@@ -132,7 +130,7 @@ def test_the_draft_is_kept_until_the_page_sends_null(
 
 
 def test_the_last_draft_is_kept_when_the_next_is_not_json(
-    ask: Callable[[str, str, bytes], ApiResponse],
+    ask: Ask,
 ) -> None:
     ask("POST", "/api/draft", b'"kelev"')
 
