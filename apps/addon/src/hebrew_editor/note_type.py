@@ -2,6 +2,19 @@
 
 import json
 from pathlib import Path
+from typing import TypedDict
+
+from .learner_site import STUDYING_PAGE_URL
+
+
+class Field(TypedDict):
+    """A field as Anki's own editor shows it. Each key is Anki's own name for the setting."""
+
+    name: str
+    description: str
+    rtl: bool
+    collapsed: bool
+
 
 # `note-type.test.ts` writes the JSON from `note-type.ts`, and fails once the two differ.
 _NOTE_TYPE = json.loads((Path(__file__).parent / "note-type.json").read_text(encoding="utf-8"))
@@ -9,4 +22,8 @@ _NOTE_TYPE = json.loads((Path(__file__).parent / "note-type.json").read_text(enc
 DECK: str = _NOTE_TYPE["deck"]
 NOTE_TYPE: str = _NOTE_TYPE["noteType"]
 TAGS: list[str] = _NOTE_TYPE["tags"]
-FIELD_NAMES: list[str] = _NOTE_TYPE["fieldNames"]
+FIELDS: list[Field] = _NOTE_TYPE["fields"]
+FIELD_NAMES = [field["name"] for field in FIELDS]
+
+# The HTML Anki shows above “Study Now”.
+DECK_DESCRIPTION = f'<a href="{STUDYING_PAGE_URL}">How to study your deck</a>'

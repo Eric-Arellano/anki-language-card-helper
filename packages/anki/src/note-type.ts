@@ -1,7 +1,8 @@
 // The one deck and note type this tool makes cards for.
 //
-// Renaming a field in Anki requires updating this file, `tests/fixtures/anki/`,
-// `starter-deck/Hebrew.apkg` and the add-on's `note-type.json`, which `note-type.test.ts` writes.
+// The fields are edited here. `note-type.test.ts` then writes the add-on's `note-type.json`, and
+// `just rebuild-starter-deck` writes everything but a new name into the starter deck. Renaming a
+// field also requires renaming it in Anki, in the starter deck and in `tests/fixtures/anki/`.
 // Editing a card template or the Styling in Anki requires running `pnpm snapshot-note-type`, which
 // records them in `note-type/`, and then `just rebuild-starter-deck`, which writes them into the
 // starter deck.
@@ -44,10 +45,19 @@ export type FieldGroup = (typeof FIELD_GROUPS)[number];
 // `label` is the editor's name for the field, wherever it names one, because Anki's names are
 // terse. `shownFor` is the parts of speech for which the editor shows the field as a textarea. A shown
 // field needs a group to appear in.
-export type Field = { name: string; label: string } & (
-  | { shownFor: readonly [] }
-  | { shownFor: readonly PartOfSpeech[]; group: FieldGroup }
-);
+//
+// The rest is how Anki's own editor shows the field. `description` is its placeholder, on one line
+// that cuts off what doesn't fit. Anki puts it in a quoted CSS string, so a straight double quote
+// would blank it. One that doesn't start with “Optional.” is for a field the card helper requires or
+// fills in.
+// *Rejected: “optional” in the field's name, because the templates and the code use the name.*
+export type Field = {
+  name: string;
+  label: string;
+  description: string;
+  rtl?: boolean;
+  collapsed?: boolean;
+} & ({ shownFor: readonly [] } | { shownFor: readonly PartOfSpeech[]; group: FieldGroup });
 
 // A field shown for no part of speech is sent to Anki as composition fills it, which is blank
 // unless it comes from an input:
@@ -66,32 +76,132 @@ export type Field = { name: string; label: string } & (
 //   are written entirely by their inputs. Wiktionary gives a root for about half of nouns and
 //   adjectives: the rest are loanwords, but also native words like כלב and ספר, so a blank `Root`
 //   says nothing about the word.
+//
+// In Anki's order: what a person edits comes first, and what the card helper fills in goes last,
+// collapsed.
 export const FIELDS = {
-  word: { name: 'Word', label: 'Word, without niqqud', shownFor: [] },
-  wordPointed: { name: 'Word pointed', label: 'Word, with niqqud', shownFor: [] },
-  answer: { name: 'Answer', label: 'Answer to type, without niqqud', shownFor: [] },
-  answerPointed: {
-    name: 'Answer pointed',
-    label: 'Answer to type, with niqqud',
+  word: {
+    name: 'Word',
+    label: 'Word, without niqqud',
     shownFor: [],
+    description: 'Without niqqud. For a verb, the infinitive.',
+    rtl: true,
   },
-  meanings: { name: 'Meanings', label: 'Meanings', shownFor: [] },
+  wordPointed: {
+    name: 'Word pointed',
+    label: 'Word, with niqqud',
+    shownFor: [],
+    description: 'The same word with niqqud, like כֶּלֶב',
+    rtl: true,
+  },
+  meanings: {
+    name: 'Meanings',
+    label: 'Meanings',
+    shownFor: [],
+    description: 'In English, like “dog”',
+  },
   productionContext: {
     name: 'Production context',
     shownFor: PARTS_OF_SPEECH,
     group: 'Hints and examples',
     label: 'Hint for remembering the Hebrew',
+    description: 'Optional. Tells apart Hebrew words that share English',
   },
   readingContext: {
     name: 'Reading context',
     shownFor: PARTS_OF_SPEECH,
     group: 'Hints and examples',
     label: 'Hint for reading the Hebrew',
+    description: 'Optional. A Hebrew phrase, if the spelling is unclear',
+    rtl: true,
   },
-  images: { name: 'Images', label: 'Images', shownFor: [] },
-  audio: { name: 'Audio', label: 'Audio', shownFor: [] },
-  partOfSpeech: { name: 'Part of speech', label: 'Part of speech', shownFor: [] },
-  gender: { name: 'Gender', label: 'Gender', shownFor: [] },
+  images: {
+    name: 'Images',
+    label: 'Images',
+    shownFor: [],
+    description: 'Optional. Paste a picture of the word.',
+  },
+  audio: {
+    name: 'Audio',
+    label: 'Audio',
+    shownFor: [],
+    description: 'Optional. If blank, Anki reads the word aloud.',
+  },
+  examples: {
+    name: 'Examples',
+    shownFor: PARTS_OF_SPEECH,
+    group: 'Hints and examples',
+    label: 'Examples',
+    description: 'Optional. A Hebrew sentence, then its English.',
+    rtl: true,
+  },
+  notes: {
+    name: 'Notes',
+    shownFor: PARTS_OF_SPEECH,
+    group: 'Notes',
+    label: 'Notes',
+    description: 'Optional. Shows only with the answer.',
+  },
+  variant1Prompt: {
+    name: 'Variant 1 prompt',
+    shownFor: PARTS_OF_SPEECH_WITH_VARIANTS,
+    group: 'Unusual variants',
+    label: 'Variant 1: English prompt',
+    description: 'Optional. An unusual form, like “good tables”',
+  },
+  variant1Answer: {
+    name: 'Variant 1 answer',
+    shownFor: PARTS_OF_SPEECH_WITH_VARIANTS,
+    group: 'Unusual variants',
+    label: 'Variant 1: Hebrew answer, with niqqud',
+    description: 'Optional. That form with niqqud. Blank means no card.',
+    rtl: true,
+  },
+  variant2Prompt: {
+    name: 'Variant 2 prompt',
+    shownFor: PARTS_OF_SPEECH_WITH_VARIANTS,
+    group: 'Unusual variants',
+    label: 'Variant 2: English prompt',
+    description: 'Optional. A second unusual form, in English',
+  },
+  variant2Answer: {
+    name: 'Variant 2 answer',
+    shownFor: PARTS_OF_SPEECH_WITH_VARIANTS,
+    group: 'Unusual variants',
+    label: 'Variant 2: Hebrew answer, with niqqud',
+    description: 'Optional. That form with niqqud. Blank means no card.',
+    rtl: true,
+  },
+  answer: {
+    name: 'Answer',
+    label: 'Answer to type, without niqqud',
+    shownFor: [],
+    description: 'What you type on the Production card, like כלב טוב',
+    rtl: true,
+    collapsed: true,
+  },
+  answerPointed: {
+    name: 'Answer pointed',
+    label: 'Answer to type, with niqqud',
+    shownFor: [],
+    description: 'The answer with niqqud, like כֶּלֶב טוֹב',
+    rtl: true,
+    collapsed: true,
+  },
+  partOfSpeech: {
+    name: 'Part of speech',
+    label: 'Part of speech',
+    shownFor: [],
+    description: 'Like noun, verb, or adjective',
+    collapsed: true,
+  },
+  gender: {
+    name: 'Gender',
+    label: 'Gender',
+    shownFor: [],
+    description: 'For a noun: m, f, or mf',
+    collapsed: true,
+  },
   forms: {
     name: 'Forms',
     // A preposition's are typed by hand, only where the human wants them.
@@ -100,44 +210,22 @@ export const FIELDS = {
     shownFor: ['preposition', 'other'],
     group: 'Grammar',
     label: 'Other forms',
+    description: 'One per line, like “plural: כְּלָבִים”',
+    collapsed: true,
   },
-  binyan: { name: 'Binyan', label: 'Binyan', shownFor: [] },
-  root: { name: 'Root', label: 'Root', shownFor: [] },
-  variant1Prompt: {
-    name: 'Variant 1 prompt',
-    shownFor: PARTS_OF_SPEECH_WITH_VARIANTS,
-    group: 'Unusual variants',
-    label: 'Variant 1: English prompt',
+  binyan: {
+    name: 'Binyan',
+    label: 'Binyan',
+    shownFor: [],
+    description: "For a verb, like pa'al or hitpa'el",
+    collapsed: true,
   },
-  variant1Answer: {
-    name: 'Variant 1 answer',
-    shownFor: PARTS_OF_SPEECH_WITH_VARIANTS,
-    group: 'Unusual variants',
-    label: 'Variant 1: Hebrew answer, with niqqud',
-  },
-  variant2Prompt: {
-    name: 'Variant 2 prompt',
-    shownFor: PARTS_OF_SPEECH_WITH_VARIANTS,
-    group: 'Unusual variants',
-    label: 'Variant 2: English prompt',
-  },
-  variant2Answer: {
-    name: 'Variant 2 answer',
-    shownFor: PARTS_OF_SPEECH_WITH_VARIANTS,
-    group: 'Unusual variants',
-    label: 'Variant 2: Hebrew answer, with niqqud',
-  },
-  examples: {
-    name: 'Examples',
-    shownFor: PARTS_OF_SPEECH,
-    group: 'Hints and examples',
-    label: 'Examples',
-  },
-  notes: {
-    name: 'Notes',
-    shownFor: PARTS_OF_SPEECH,
-    group: 'Notes',
-    label: 'Notes',
+  root: {
+    name: 'Root',
+    label: 'Root',
+    shownFor: [],
+    description: 'Optional. Like ה־ל־ך',
+    collapsed: true,
   },
 } as const satisfies Record<string, Field>;
 
@@ -162,6 +250,12 @@ export type FieldValues = Partial<Record<FieldKey, string>>;
 const FIELD_KEYS = Object.keys(FIELDS) as FieldKey[];
 
 export const FIELD_NAMES: readonly string[] = FIELD_KEYS.map((key) => FIELDS[key].name);
+
+/** Each field as Anki's own editor shows it, in order. */
+export const ANKI_FIELDS = FIELD_KEYS.map((key) => {
+  const { name, description, rtl = false, collapsed = false }: Field = FIELDS[key];
+  return { name, description, rtl, collapsed };
+});
 
 const KEY_BY_NAME = new Map<string, FieldKey>(FIELD_KEYS.map((key) => [FIELDS[key].name, key]));
 

@@ -1,6 +1,7 @@
 """`just rebuild-starter-deck`: rewrites `starter-deck/Hebrew.apkg` with the card templates and
-Styling of `pnpm snapshot-note-type`, so the deck learners import matches the snapshot. The notes,
-fields and presets stay as the deck holds them."""
+Styling of `pnpm snapshot-note-type`, and the fields and the deck's description of
+`hebrew_editor/note_type.py`, so the deck learners import matches the repo. The notes and presets
+stay as the deck holds them."""
 
 import argparse
 import re
@@ -9,9 +10,10 @@ import tempfile
 from pathlib import Path
 
 from anki.collection import Collection, DeckIdLimit, ExportAnkiPackageOptions
+from anki.decks import DeckId
 from anki.models import NotetypeDict
 
-from hebrew_editor.note_type import DECK, NOTE_TYPE
+from hebrew_editor.note_type import DECK, DECK_DESCRIPTION, FIELD_NAMES, FIELDS, NOTE_TYPE
 from hebrew_editor_dev.paths import MEDIA_FIXTURES, REPO_ROOT, STARTER_DECK
 from hebrew_editor_dev.sandbox.collection import import_package
 
@@ -46,6 +48,28 @@ def apply_snapshot(collection: Collection) -> None:
     collection.models.update_dict(note_type)
 
 
+def apply_fields(collection: Collection) -> None:
+    """Give the note type's fields the repo's order, directions, descriptions and collapsing."""
+    note_type = _note_type(collection)
+    by_name = {field["name"]: field for field in note_type["flds"]}
+    # Anki would drop a field left out of the list, along with what every note holds in it.
+    if by_name.keys() != set(FIELD_NAMES):
+        raise ValueError(
+            f"{NOTE_TYPE}'s fields {sorted(by_name)} aren't note-type.ts's {sorted(FIELD_NAMES)}. "
+            "Add, remove or rename the field in Anki by hand."
+        )
+    # Anki moves each note's values along, since a field keeps its old `ord` until it's saved.
+    note_type["flds"] = [by_name[field["name"]] | field for field in FIELDS]
+    collection.models.update_dict(note_type)
+
+
+def describe_deck(collection: Collection, deck_id: DeckId) -> None:
+    deck = collection.decks.get(deck_id)
+    assert deck is not None
+    deck["desc"] = DECK_DESCRIPTION
+    collection.decks.update_dict(deck)
+
+
 def rebuild(package: Path, out: Path) -> None:
     with tempfile.TemporaryDirectory() as folder:
         collection = Collection(str(Path(folder) / "collection.anki2"))
@@ -54,7 +78,9 @@ def rebuild(package: Path, out: Path) -> None:
             deck_id = collection.decks.id_for_name(DECK)
             if deck_id is None:
                 raise ValueError(f"{package.name} has no deck {DECK}")
+            apply_fields(collection)
             apply_snapshot(collection)
+            describe_deck(collection, deck_id)
             copy_pictures(collection)
             # A card the new templates made goes where its Deck Override sends it, but the import
             # left each override naming a deck of the exporting collection, so Anki falls back to
@@ -106,7 +132,7 @@ def _note_type(collection: Collection) -> NotetypeDict:
 def main() -> None:
     argparse.ArgumentParser(prog="rebuild-starter-deck", description=__doc__).parse_args()
     rebuild(STARTER_DECK, STARTER_DECK)
-    print(f"Rebuilt {STARTER_DECK.relative_to(REPO_ROOT)} from the snapshot.")
+    print(f"Rebuilt {STARTER_DECK.relative_to(REPO_ROOT)} from the repo.")
 
 
 if __name__ == "__main__":

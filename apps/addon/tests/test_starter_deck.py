@@ -1,11 +1,18 @@
 from pathlib import Path
 
+import pytest
 from anki.collection import Collection
 from anki.decks import DeckId
 
+from hebrew_editor.note_type import DECK, DECK_DESCRIPTION, FIELD_NAMES, FIELDS
 from hebrew_editor_dev.paths import MEDIA_FIXTURES, STARTER_DECK
-from hebrew_editor_dev.sandbox.collection import import_package
-from hebrew_editor_dev.sandbox.starter_deck import IMAGE_SOURCE, rebuild, snapshot_part
+from hebrew_editor_dev.sandbox.collection import Renames, import_package, rename
+from hebrew_editor_dev.sandbox.starter_deck import (
+    IMAGE_SOURCE,
+    apply_fields,
+    rebuild,
+    snapshot_part,
+)
 
 
 def imported(folder: Path, package: Path) -> Collection:
@@ -31,6 +38,20 @@ def test_starter_deck_holds_the_snapshots_templates_and_styling(collection: Coll
         assert template["qfmt"] == snapshot_part(f"{template['name']}.front.html")
         assert template["afmt"] == snapshot_part(f"{template['name']}.back.html")
     assert note_type["css"] == snapshot_part("styling.css")
+
+
+def test_starter_deck_shows_the_fields_as_the_repo_records_them(collection: Collection) -> None:
+    note_type = collection.models.by_name("Hebrew")
+    assert note_type is not None
+
+    # A failure here means `just rebuild-starter-deck` didn't follow a change to `note-type.ts`.
+    assert [{key: field[key] for key in FIELDS[0]} for field in note_type["flds"]] == FIELDS
+
+
+def test_starter_deck_links_to_the_page_on_studying(collection: Collection) -> None:
+    deck = collection.decks.by_name(DECK)
+    assert deck is not None
+    assert deck["desc"] == DECK_DESCRIPTION
 
 
 def test_starter_deck_holds_its_decks_with_their_presets(collection: Collection) -> None:
@@ -73,6 +94,32 @@ def test_starter_deck_gives_each_sample_a_listening_card_in_hebrew(
         "Hebrew": ["Listening"] * 3 + ["Reading"] * 3,
         "Hebrew::Production": ["Production"] * 3 + ["Variant 1"],
     }
+
+
+def test_apply_fields_moves_each_value_with_its_field(collection: Collection) -> None:
+    note_type = collection.models.by_name("Hebrew")
+    assert note_type is not None
+    values = {
+        note_id: dict(collection.get_note(note_id).items()) for note_id in collection.find_notes("")
+    }
+    note_type["flds"].reverse()
+    collection.models.update_dict(note_type)
+
+    apply_fields(collection)
+
+    reordered = collection.models.by_name("Hebrew")
+    assert reordered is not None
+    assert [field["name"] for field in reordered["flds"]] == FIELD_NAMES
+    assert values == {
+        note_id: dict(collection.get_note(note_id).items()) for note_id in collection.find_notes("")
+    }
+
+
+def test_apply_fields_refuses_a_field_the_repo_does_not_name(collection: Collection) -> None:
+    rename(collection, Renames(fields={"Notes": "Comments"}))
+
+    with pytest.raises(ValueError, match="Comments"):
+        apply_fields(collection)
 
 
 def test_rebuild_keeps_the_notes_and_their_ids(tmp_path: Path, collection: Collection) -> None:

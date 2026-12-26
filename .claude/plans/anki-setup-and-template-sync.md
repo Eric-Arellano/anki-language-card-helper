@@ -78,8 +78,9 @@ Tried in throwaway collections on `anki` 26.9.5, 2026-12-24:
   that theirs is behind. *Rejected: a diff and a choice for them, until such a learner exists.*
 - **Anki is where I edit templates; the repo is where they're recorded.** `pnpm snapshot-note-type`
   still copies them from my Anki.
-- **The add-on reads the whole note type from its generated `note-type.json`**, which grows to hold
-  the templates, the Styling, their versions, and each field's direction and description.
+- **The add-on reads the whole note type from its generated `note-type.json`**, which holds
+  each field as Anki's editor shows it, and grows to hold the templates, the Styling and their
+  versions.
   `note-type.test.ts` writes it and fails when it is stale, so a template changed without it can't
   land. That takes over from `tests/test_starter_deck.py`.
 - **The app does nothing special for sharing.** Setup gives each learner a note type of their own. My
@@ -122,10 +123,9 @@ fields, and the draft survives the refusal.
 
 ## PR 1: The first word sets up Anki
 
-- Each field's direction and description, read once from the starter deck into `packages/anki/`, and
-  the larger `note-type.json`.
-- `set_up.py`, taking a `Collection`: the note type, the decks with their presets and overrides, and
-  FSRS. `writes.add_note` calls it, and passes on what it changed, so Anki's deck list shows the new
+- The larger `note-type.json`.
+- `set_up.py`, taking a `Collection`: the note type, the decks with their presets, overrides and
+  `DECK_DESCRIPTION`, and FSRS. `writes.add_note` calls it, and passes on what it changed, so Anki's deck list shows the new
   deck at once.
 - The page stops treating a missing note type as a problem, as the table above has it.
   `checkAnkiSetup` no longer mentions a starter deck.
