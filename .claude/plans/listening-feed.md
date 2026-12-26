@@ -87,9 +87,9 @@ reason is under Decisions.
 - **Audio never enters git.**
   - Audio is rendered into gitignored `data/listening/`.
   - It is uploaded as assets of one GitHub release, `episodes`, marked not-latest so add-on
-    releases from `anki-addon.md` stay latest. Audio can be rebuilt from the text.
-  - *Rejected: audio committed for Pages, because it would sit in every clone's history and in my
-    partner's daily self-update, and a Pages site is capped at 1 GB.*
+    releases (`release-the-addon.md`) stay latest. Audio can be rebuilt from the text.
+  - *Rejected: audio committed for Pages, because it would sit in every clone's history,
+    and a Pages site is capped at 1 GB.*
   - *Rejected: Cloudflare R2 to start, because it needs an account, keys and request signing,
     and gains only getting an episode onto the phone before its PR merges.* It is the fallback if
     podcast apps won't play a release asset.
@@ -140,7 +140,7 @@ reason is under Decisions.
   - known words: `"note:Hebrew" -is:new`;
   - this fortnight's words, the source of the 3–5 target words: `introduced:14`.
 
-  It reads through AnkiConnect, which my own Anki keeps beside the add-on (`anki-addon.md`). The
+  It reads through AnkiConnect, which my own Anki keeps beside the add-on. The
   last snapshot is cached in `data/listening/`, so a run with Anki closed uses it and says so.
   *Rejected: committing `vocab.json`, because nothing runs where Anki isn't, and it would churn
   every PR.*

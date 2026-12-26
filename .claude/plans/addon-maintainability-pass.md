@@ -15,8 +15,8 @@ before this pass, so check each claim against the code first.
 | File under `apps/addon/` | Lines | What it mixes |
 | --- | --- | --- |
 | `tests/test_window.py` | 891 | starting Anki, driving the page, and tests of the window, the page, the key dialog and installing |
-| `tests/test_server.py` | 596 | tests of scenarios, the sandbox's state and its HTTP server |
-| `src/hebrew_editor/sandbox/server.py` | 376 | reading scenarios, the sandbox's state, AnkiConnect's protocol and HTTP |
+| `tests/test_server.py` | 589 | tests of scenarios, the sandbox's state and its HTTP server |
+| `src/hebrew_editor/sandbox/server.py` | 379 | reading scenarios, the sandbox's state and HTTP |
 | `src/hebrew_editor/window.py` | 237 | the window, and what the add-on puts in Anki's menus and top bar |
 
 ### Structure that has to be remembered
@@ -43,14 +43,12 @@ before this pass, so check each claim against the code first.
 - `writes.py` tells the learner "AnkiConnect refused addNote: …", a word they don't know.
 - A write silently skips a field the note type lacks, which loses what the learner typed there. The
   page normally stops them sooner.
-- The refusal of a media file says "under 8 MiB", a limit only the Node server has.
+- The refusal of a media file says "under 8 MiB", a limit the add-on doesn't have.
 - `apps/editor/src/lib/api/forvo.ts` says Forvo's threads are shared with the dictionary and Anki.
   Since #344, each answer has a thread of its own.
 
 ## Decisions
 
-- **This pass starts after "Retire the Node server" in `anki-addon.md`.** Until then, `writes.py` has
-  to speak AnkiConnect's shapes for the sandbox, and the contract has to match two servers.
 - **Two packages: `hebrew_editor` is exactly what ships, and `hebrew_editor_dev` is what only this
   checkout runs.** The folder then answers what ships, and `DEV_ONLY` goes.
 - **`hebrew_editor/gui/` is the only code that ships and imports `aqt`**, and a test checks it.
@@ -74,7 +72,7 @@ before this pass, so check each claim against the code first.
   sort in `hebrew_editor` in turn, and run the tests that don't need Anki's window. Add a test for
   each break that passes and matters.
 - Gaps already found by reading:
-  - `run_action` refuses params that aren't an object.
+  - `ankiconnect.read` refuses params that aren't an object.
   - A scenario with an unknown key, or that isn't an object, is refused.
   - An answer that raises on a real background thread reaches the page as a 500. `test_bridge.py`
     replaces `run_in_background` with its own copy, so only that copy is tested.
@@ -126,10 +124,11 @@ Moves only.
 
 ## PR 5: Write to the collection directly
 
-With the sandbox's AnkiConnect gone, only `writes.py` uses the write half of `ankiconnect.py`.
+Only `writes.py` uses the write half of `ankiconnect.py`, which still takes AnkiConnect's params and
+refuses in its words.
 
-- `writes.py` calls the `Collection` itself. `NewNote`, `NoteUpdate`, `DuplicateRefusal`, the
-  `_with_changes` functions, `_refuse_media` and `_ask_anki` go.
+- `writes.py` calls the `Collection` itself. `NewNote`, `NoteUpdate`, `DuplicateRefusal`,
+  `_refuse_media` and `_ask_anki` go.
 - `ankiconnect.py` holds only the page's reads, so it becomes `anki_reads.py`. Update the copies of the
   allowlist that name it: `AGENTS.md`, `anki-guard.sh` and `client.ts`.
 - `notes_info` answers only what the page reads: the ID, note type, `mod` and fields. That drops

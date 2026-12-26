@@ -1,5 +1,9 @@
 """The last step of `just install-addon`, which first builds the editor and the index. This copies
-them into my real Anki, with the add-on."""
+them into my real Anki, with the add-on.
+
+*Rejected: a symlink to the checkout, because my Anki would then run half-finished Python, or
+another branch's, on my collection at its next start.*
+"""
 
 import sys
 from pathlib import Path

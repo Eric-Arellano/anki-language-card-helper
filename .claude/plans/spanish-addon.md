@@ -1,7 +1,7 @@
 # A Spanish add-on, from the same codebase as Hebrew
 
 > **Draft idea, not a commitment.** This captures one conversation, scoped lightly on purpose.
-> Nothing here starts until `anki-addon.md`, `anki-setup-and-template-sync.md` and
+> Nothing here starts until `release-the-addon.md`, `anki-setup-and-template-sync.md` and
 > `learner-onboarding.md` have landed, and the PRs below are a rough cut to redo then.
 
 ## Context

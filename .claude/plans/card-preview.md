@@ -23,7 +23,7 @@ from the fields. The review step names the cards a word makes, from `cardsMadeBy
 - **One renderer serves the preview and the card screenshots.** `sandbox/cards.py`'s rendering
   moves out of `sandbox/` into the add-on, taking a `Collection` and a note, per
   `.claude/rules/python.md`. The card screenshots then test what the preview shows.
-- **The preview writes nothing.** It joins the add-on's contract in `anki-addon.md` as one more
+- **The preview writes nothing.** It joins the add-on's contract, `api.py`, as one more
   read. It stores no attachment either, since a draft's media reaches Anki only when it is added
   (`SaveBar.svelte`). The page swaps each new attachment's name in the rendered card for the file
   it holds.
@@ -45,7 +45,6 @@ from the fields. The review step names the cards a word makes, from `cardsMadeBy
 
 ## PR 1: Anki renders a word's cards without adding it
 
-- Needs "The add-on opens the editor" from `anki-addon.md`.
 - The renderer moves out of `sandbox/`. A request takes the fields as an add does, and answers
   with each named card's front and back and the note type's Styling. The add-on serves it over
   the bridge, and the sandbox over HTTP.

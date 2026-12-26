@@ -4,7 +4,7 @@ import mimetypes
 import re
 import shutil
 from collections import deque
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -17,7 +17,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from anki.collection import Collection
 from anki.notes import NoteId
 
-from hebrew_editor import ankiconnect, api
+from hebrew_editor import api
 from hebrew_editor.api_response import ApiResponse, answer_or_refusal
 from hebrew_editor.claude_key import save_key
 from hebrew_editor.dictionary import INDEX_FILENAME
@@ -50,36 +50,6 @@ SCENARIOS = REPO_ROOT / "tests" / "scenarios"
 
 # What a scenario can leave out of the add-on. Most learners run it with no Claude key.
 ADDON_PARTS = ("claudeKey", "dictionaryIndex")
-
-# The allowlist: the reads, which the add-on shares, and the writes only the sandbox answers over
-# this protocol. It is also spelled out in AGENTS.md, typed in `packages/anki/src/client.ts` and
-# enforced on Bash by `.claude/hooks/anki-guard.sh`: change all four together. An action missing
-# here is refused, as the guard would refuse it.
-ACTIONS: Mapping[str, Callable[..., object]] = {
-    **ankiconnect.READ_ACTIONS,
-    "addNote": ankiconnect.add_note,
-    "updateNoteFields": ankiconnect.update_note_fields,
-    "storeMediaFile": ankiconnect.store_media_file,
-}
-
-
-def answer(collection: Collection, body: bytes) -> dict[str, object]:
-    """AnkiConnect's reply to a request, which reports any failure in `error`."""
-    try:
-        return {"result": _run_request(collection, json.loads(body)), "error": None}
-    except Exception as error:
-        return {"result": None, "error": str(error)}
-
-
-def _run_request(collection: Collection, request: object) -> object:
-    if not isinstance(request, dict):
-        raise ankiconnect.Refusal("the request must be a JSON object")
-    if request.get("version") != 6:
-        raise ankiconnect.Refusal("the sandbox speaks only version 6 of AnkiConnect")
-    action = request.get("action")
-    if not isinstance(action, str) or action not in ACTIONS:
-        raise ankiconnect.Refusal(f"{action} is not on the allowlist in AGENTS.md")
-    return ankiconnect.run_action(collection, ACTIONS, action, request.get("params"))
 
 
 @dataclass(frozen=True)
@@ -241,10 +211,10 @@ def _forvo_download(filename: object) -> str:
 
 
 class SandboxServer(ThreadingHTTPServer):
-    """The add-on's answers to the page under `/api/`, AnkiConnect's protocol at `/`, Claude's
-    replies at `/v1/messages`, a reset to a scenario at `/sandbox/reset`, and a card as the reviewer
-    shows it at `/sandbox/card`. Every other path is a file of `editor_build`, the built page, where
-    there is one: `pnpm sandbox` serves the page from `vite dev` instead."""
+    """The add-on's answers to the page under `/api/`, Claude's replies at `/v1/messages`, a reset
+    to a scenario at `/sandbox/reset`, and a card as the reviewer shows it at `/sandbox/card`. Every
+    other path is a file of `editor_build`, the built page, where there is one: `pnpm sandbox`
+    serves the page from `vite dev` instead."""
 
     def __init__(
         self, sandbox: Sandbox, port: int = 0, *, editor_build: Path | None = None
@@ -289,9 +259,6 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _answer_post(self, path: str, body: bytes) -> None:
         match path:
-            case "/":
-                # AnkiConnect answers a refusal with a 200 too.
-                self._reply(HTTPStatus.OK, answer(self._sandbox.collection, body))
             # The request is not read: the reply is the next one queued, whatever was asked.
             case "/v1/messages":
                 reply = self._sandbox.next_claude_reply()

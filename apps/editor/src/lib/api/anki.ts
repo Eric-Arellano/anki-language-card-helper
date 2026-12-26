@@ -1,22 +1,13 @@
 // Our `/api/anki/` endpoints: what each answers, and the browser's one way to call each.
 
-import { AnkiError, createAnkiReadClient } from '@anki-hebrew/anki/client.ts';
+import { createAnkiReadClient } from '@anki-hebrew/anki/client.ts';
 import { toBase64 } from '#lib/api/base64.ts';
-import { postJsonForReply, RouteError } from '#lib/api/http.ts';
+import { postJsonForReply } from '#lib/api/http.ts';
 
-/** Anki's read actions, by name, through our pass-through. */
-export const readOnlyAnki = createAnkiReadClient(async (action, params) => {
-  try {
-    return await postJsonForReply('/api/anki/read', { action, params });
-  } catch (cause) {
-    // A 502 is the route saying why it couldn't reach Anki, which the learner reads as Anki
-    // failing. Any other refusal is this app's bug, and stays a `RouteError`.
-    if (cause instanceof RouteError && cause.status === 502) {
-      throw new AnkiError(cause.message, { cause });
-    }
-    throw cause;
-  }
-});
+/** Anki's read actions, by name, answered by the add-on. */
+export const readOnlyAnki = createAnkiReadClient((action, params) =>
+  postJsonForReply('/api/anki/read', { action, params }),
+);
 
 /** A note as Anki holds it, with its fields keyed by Anki name. */
 export type LoadedNote = { noteId: number; mod: number; fields: Record<string, string> };

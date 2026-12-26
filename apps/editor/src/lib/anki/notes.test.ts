@@ -1,4 +1,4 @@
-import { closedAnki, closedAnkiMessage, fakeAnki } from '@anki-hebrew/anki/testing/fake-anki.ts';
+import { fakeAnki } from '@anki-hebrew/anki/testing/fake-anki.ts';
 import { noteInfo, realNote } from '@anki-hebrew/anki/testing/real-notes.ts';
 import { describe, expect, test } from 'vitest';
 import { MISSING_NOTE_MESSAGE, openNote, readNote } from './notes.ts';
@@ -36,12 +36,6 @@ describe('openNote', () => {
     test('says so', async () => {
       const { anki } = fakeAnki({ findNotes: () => [] });
       await expect(openNote(anki, kelev.noteId)).rejects.toThrow(MISSING_NOTE_MESSAGE);
-    });
-  });
-
-  describe('when Anki is closed', () => {
-    test('says why', async () => {
-      await expect(openNote(closedAnki, kelev.noteId)).rejects.toThrow(closedAnkiMessage);
     });
   });
 });

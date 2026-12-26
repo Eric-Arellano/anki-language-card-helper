@@ -20,77 +20,15 @@ from hebrew_editor.claude_key import claude_access
 from hebrew_editor.sandbox.claude import CLAUDE_FIXTURES, NOTHING_QUEUED
 from hebrew_editor.sandbox.collection import REPO_ROOT, TONE, picture_fixtures, seed_notes
 from hebrew_editor.sandbox.server import (
-    ACTIONS,
     SCENARIOS,
     STARTER_DECK_ALONE,
     Sandbox,
     SandboxServer,
-    answer,
     load_scenario,
 )
 
 BAYIT_QUERY = '"note:Hebrew" "Word:*בית*"'
 LALECHET_DOWNLOADS = ["pronunciation_he_הלך.mp3", "pronunciation_he_ללכת.mp3"]
-
-
-def ankiconnect_request(action: str, **params: object) -> bytes:
-    return json.dumps({"action": action, "version": 6, "params": params}).encode()
-
-
-def test_actions_are_the_apps_allowlist() -> None:
-    client = (REPO_ROOT / "packages/anki/src/client.ts").read_text(encoding="utf-8")
-    match = re.search(r"const resultSchemaByAllowedAction = \{\n(.*?)\n\};", client, re.S)
-    assert match is not None
-
-    assert set(ACTIONS) == set(re.findall(r"^  (\w+):", match.group(1), re.M))
-
-
-def test_answer_performs_an_allowlisted_action(collection: Collection) -> None:
-    assert answer(collection, ankiconnect_request("version")) == {"result": 6, "error": None}
-
-
-def test_answer_reports_a_refusal_as_ankiconnect_does(collection: Collection) -> None:
-    assert answer(collection, ankiconnect_request("modelFieldNames", modelName="Hebrew 2")) == {
-        "result": None,
-        "error": "model was not found: Hebrew 2",
-    }
-
-
-def test_answer_refuses_an_action_off_the_allowlist(collection: Collection) -> None:
-    note_ids = list(collection.find_notes(""))
-
-    assert answer(collection, ankiconnect_request("deleteNotes", notes=note_ids)) == {
-        "result": None,
-        "error": "deleteNotes is not on the allowlist in AGENTS.md",
-    }
-    assert list(collection.find_notes("")) == note_ids
-
-
-@pytest.mark.parametrize("source", ["url", "path"])
-def test_answer_refuses_store_media_file_from_a_url_or_path_even_beside_data(
-    collection: Collection, source: str
-) -> None:
-    request = ankiconnect_request(
-        "storeMediaFile",
-        filename="dag.jpg",
-        data="ZGFn",
-        deleteExisting=False,
-        **{source: "dag.jpg"},
-    )
-
-    assert answer(collection, request) == {
-        "result": None,
-        "error": f"storeMediaFile: got an unexpected keyword argument '{source}'",
-    }
-
-
-def test_answer_refuses_another_version_of_ankiconnect(collection: Collection) -> None:
-    request = json.dumps({"action": "version", "version": 5}).encode()
-
-    assert answer(collection, request) == {
-        "result": None,
-        "error": "the sandbox speaks only version 6 of AnkiConnect",
-    }
 
 
 @pytest.mark.parametrize("scenario", sorted(path.stem for path in SCENARIOS.glob("*.json")))
@@ -327,21 +265,15 @@ def test_sandbox_replays_the_scenarios_claude_replies_in_order_then_refuses() ->
         sandbox.close()
 
 
-def test_sandbox_reset_discards_a_note_added_since() -> None:
+def test_sandbox_reset_discards_the_notes_added_since() -> None:
     sandbox = Sandbox()
     try:
-        answer(
-            sandbox.collection,
-            ankiconnect_request(
-                "addNote",
-                note={"deckName": "Hebrew", "modelName": "Hebrew", "fields": {"Word": "דג"}},
-            ),
-        )
-        assert len(sandbox.collection.find_notes('"Word:דג"')) == 1
+        seed_notes(sandbox.collection, "notes-info-bayit.json")
+        assert len(sandbox.collection.find_notes(BAYIT_QUERY)) == 5
 
         sandbox.reset()
 
-        assert sandbox.collection.find_notes('"Word:דג"') == []
+        assert sandbox.collection.find_notes(BAYIT_QUERY) == []
     finally:
         sandbox.close()
 
@@ -389,23 +321,24 @@ def post_with_headers(url: str, body: bytes) -> tuple[int, dict[str, str], objec
         return error.code, dict(error.headers), json.load(error)
 
 
-def test_server_answers_ankiconnect(sandbox_url: str) -> None:
-    assert post(sandbox_url + "/", ankiconnect_request("findNotes", query=BAYIT_QUERY)) == (
-        200,
-        {"result": [], "error": None},
-    )
+def find_notes(sandbox_url: str, query: str) -> list[int]:
+    request = {"action": "findNotes", "params": {"query": query}}
+    status, reply = post(sandbox_url + "/api/anki/read", json.dumps(request).encode())
+    assert status == 200
+    assert isinstance(reply, dict)
+    assert reply["error"] is None
+    return reply["result"]
 
 
 def test_server_resets_to_a_scenario(sandbox_url: str) -> None:
+    assert find_notes(sandbox_url, BAYIT_QUERY) == []
+
     assert post(sandbox_url + "/sandbox/reset", b'{"scenario": "bayit"}') == (
         200,
         {"scenario": "bayit"},
     )
 
-    status, reply = post(sandbox_url + "/", ankiconnect_request("findNotes", query=BAYIT_QUERY))
-    assert status == 200
-    assert isinstance(reply, dict)
-    assert len(reply["result"]) == 5
+    assert len(find_notes(sandbox_url, BAYIT_QUERY)) == 5
 
 
 def test_server_replays_claude_where_the_sdk_asks_and_forbids_a_retry(sandbox_url: str) -> None:
@@ -449,10 +382,7 @@ def test_server_adds_a_note_for_the_page(sandbox_url: str) -> None:
 
     assert status == 200
     assert isinstance(note, dict)
-    assert post(sandbox_url + "/", ankiconnect_request("findNotes", query="Word:דג")) == (
-        200,
-        {"result": [note["noteId"]], "error": None},
-    )
+    assert find_notes(sandbox_url, "Word:דג") == [note["noteId"]]
 
 
 def test_server_tells_the_page_why_it_refused(sandbox_url: str) -> None:

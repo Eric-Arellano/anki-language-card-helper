@@ -99,10 +99,10 @@ def test_an_unknown_request_is_not_found(ask: Callable[[str, str, bytes], ApiRes
 
 def test_read_actions_are_the_apps_read_allowlist() -> None:
     client = (REPO_ROOT / "packages/anki/src/client.ts").read_text(encoding="utf-8")
-    match = re.search(r"const READ_ACTIONS = \[\n(.*?)\n\]", client, re.S)
+    match = re.search(r"const resultSchemaByReadAction = \{\n(.*?)\n\};", client, re.S)
     assert match is not None
 
-    assert set(ankiconnect.READ_ACTIONS) == set(re.findall(r"'(\w+)'", match.group(1)))
+    assert set(ankiconnect.READ_ACTIONS) == set(re.findall(r"^  (\w+):", match.group(1), re.M))
 
 
 def test_the_draft_is_kept_until_the_page_sends_null(

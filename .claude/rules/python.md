@@ -5,9 +5,9 @@ paths:
 
 # Python
 
-`apps/addon/` is the Python half of the tool: the Anki add-on (`.claude/plans/anki-addon.md`), the
-sandbox Anki (`hebrew_editor/sandbox/`), and what puts the add-on in Anki desktop, a second one or
-my real one (`hebrew_editor/dev_anki/`). `AGENTS.md` applies here too, apart from what is specific to
+`apps/addon/` is the Python half of the tool: the Anki add-on, the sandbox Anki
+(`hebrew_editor/sandbox/`), and what puts the add-on in Anki desktop, a second one or my real one
+(`hebrew_editor/dev_anki/`). `AGENTS.md` applies here too, apart from what is specific to
 TypeScript and Svelte.
 
 - **Run the tools through the root `Justfile`**, which `just` lists, from anywhere in the repo:

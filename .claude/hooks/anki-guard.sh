@@ -2,9 +2,9 @@
 # Guards Bash commands that reach AnkiConnect (port 8765), which talks to the human's real
 # collection. Enforces the allowlist in AGENTS.md: read-only actions pass through to the normal
 # permission flow, `storeMediaFile` prompts, and every other action is denied, `addNote` and
-# `updateNoteFields` included: only the app's buttons send them. The app's own copy of its part of
-# the list is `packages/anki/src/client.ts`, and Python's is in `ankiconnect.py` and
-# `sandbox/server.py` under `apps/addon/src/hebrew_editor/`: change all four together.
+# `updateNoteFields` included: only the app's buttons write notes, and they go through the add-on.
+# The app's reads are also listed in `packages/anki/src/client.ts` and in `ankiconnect.py` under
+# `apps/addon/src/hebrew_editor/`: change all of them together.
 #
 # *Rejected: an `ask` rule on `Bash(curl *:8765*)`, because it prompted on every read-only query
 # and never covered a request sent any way other than curl.*
@@ -12,9 +12,8 @@
 # It reads only literal `"action": "…"` pairs, so it catches mistakes, not deliberate disguise. A
 # curl or wget naming no action (a body from `-d @file`, say) prompts rather than passes.
 #
-# The sandbox Anki (`pnpm sandbox`) listens on a port of its own, so this hook leaves it alone on
-# purpose: it holds a throwaway collection, and its server refuses an action off the allowlist
-# itself.
+# The sandbox Anki (`pnpm sandbox`) listens on a port of its own and doesn't speak AnkiConnect, so
+# this hook leaves it alone.
 
 set -uo pipefail
 

@@ -94,12 +94,19 @@ def test_retrieve_media_file_answers_false_for_a_missing_file(collection: Collec
     assert ankiconnect.retrieve_media_file(collection, "missing.txt") is False
 
 
+def test_read_refuses_a_param_the_read_lacks(collection: Collection) -> None:
+    with pytest.raises(
+        ankiconnect.Refusal, match=r"^findNotes: got an unexpected keyword argument 'limit'$"
+    ):
+        ankiconnect.read(collection, "findNotes", {"limit": 5})
+
+
 def a_new_note(**fields: str) -> ankiconnect.NewNote:
     return {"deckName": "Hebrew", "modelName": "Hebrew", "fields": fields}
 
 
 def test_add_note_adds_a_note(collection: Collection) -> None:
-    note_id = ankiconnect.add_note(
+    note_id, _ = ankiconnect.add_note(
         collection, {**a_new_note(Word="דג", Meanings="fish"), "tags": ["animals food"]}
     )
 
@@ -108,7 +115,7 @@ def test_add_note_adds_a_note(collection: Collection) -> None:
 
 
 def test_add_note_skips_a_field_the_note_type_lacks(collection: Collection) -> None:
-    note_id = ankiconnect.add_note(collection, a_new_note(Word="דג", Hebrew="דג"))
+    note_id, _ = ankiconnect.add_note(collection, a_new_note(Word="דג", Hebrew="דג"))
 
     assert collection.get_note(NoteId(note_id))["Word"] == "דג"
 
