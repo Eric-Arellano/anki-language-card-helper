@@ -1,4 +1,6 @@
 import json
+import os
+import signal
 import sys
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -59,6 +61,16 @@ def wait_past_a_retry() -> None:
     QTest.qWait(2 * installed("gui.window").BUSY_RETRY_MS)  # ty: ignore[missing-argument]
 
 
+def crash_page(window: Any) -> None:
+    os.kill(window.web.page().renderProcessPid(), signal.SIGTERM)
+
+
+def open_messages(aqt: ModuleType) -> list[Any]:
+    from aqt.qt import QMessageBox
+
+    return [box for box in aqt.mw.findChildren(QMessageBox) if box.isVisible()]
+
+
 def test_closing_the_window_keeps_the_word_in_progress(aqt: ModuleType, window: Any) -> None:
     type_word(window, "כלב")
 
@@ -100,6 +112,32 @@ def test_a_word_in_progress_outlives_its_profiles_window(aqt: ModuleType, window
     assert reopened is not window
     wait_until(lambda: has_rendered(reopened))
     assert typed_word(reopened) == "כֶּלֶב"
+
+
+def test_a_window_whose_page_crashes_closes_and_opens_anew_with_its_word(
+    aqt: ModuleType, window: Any
+) -> None:
+    type_word(window, "כלב")
+    wait_until(lambda: "כלב" in kept_draft(aqt))
+
+    crash_page(window)
+    wait_until(lambda: editor_window(aqt) is None)
+    [message] = open_messages(aqt)
+    assert message.text() == installed("gui.window").CRASH_MESSAGE
+    message.accept()
+
+    reopened = open_from_tools_menu(aqt)
+    wait_until(lambda: has_rendered(reopened))
+    assert typed_word(reopened) == "כלב"
+
+
+def test_a_hidden_window_whose_page_crashes_says_nothing(aqt: ModuleType, window: Any) -> None:
+    window.close()
+
+    crash_page(window)
+    wait_until(lambda: editor_window(aqt) is None)
+
+    assert open_messages(aqt) == []
 
 
 def test_a_closed_window_answers_its_page_no_more(aqt: ModuleType, window: Any) -> None:

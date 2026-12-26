@@ -23,7 +23,7 @@ from aqt.qt import (
     QWebEngineSettings,
     qconnect,
 )
-from aqt.utils import restoreGeom, saveGeom
+from aqt.utils import restoreGeom, saveGeom, show_warning
 from aqt.webview import AnkiWebPage, AnkiWebView, AnkiWebViewKind
 
 from .. import bridge
@@ -38,6 +38,10 @@ DEFAULT_SIZE = (960, 900)
 ADDON = Path(__file__).parents[1]
 # How often Anki's own timers check whether it is still busy.
 BUSY_RETRY_MS = 100
+CRASH_MESSAGE = (
+    "The card helper stopped working, so its window closed. To carry on where you left off, choose "
+    f"“Tools › {TITLE}”."
+)
 
 
 # `just sandbox-anki-dev` replaces this with its dev server's URL. Nothing a learner runs or sets
@@ -92,11 +96,13 @@ class EditorPage(AnkiWebPage):
 
 
 class EditorWebView(AnkiWebView):
-    def __init__(self, parent: QMainWindow) -> None:
+    def __init__(self, parent: QMainWindow, *, on_crash: Callable[[], None]) -> None:
         super().__init__(parent)
+        self._on_crash = on_crash
         page = EditorPage(self._onBridgeCmd, AnkiWebViewKind.DEFAULT, self)
         self._page = page
         self.setPage(page)
+        qconnect(page.renderProcessTerminated, self._on_process_end)
         # The editor is dark in either of Anki's themes, so opening it shouldn't flash white.
         page.setBackgroundColor(Qt.GlobalColor.black)
         # Without this, Copy details waits forever for a permission that Anki never grants.
@@ -110,6 +116,11 @@ class EditorWebView(AnkiWebView):
         qconnect(self._busy_retry.timeout, self._answer_unless_busy)
         # Only this view's page reaches this. Anki's hook for bridge messages hears every page.
         self.set_bridge_command(self._take_message, context=self)
+
+    def _on_process_end(self, *_: object) -> None:
+        # Closing the window ends the process too.
+        if self._is_answering:
+            self._on_crash()
 
     def _take_message(self, message: str) -> None:
         # The page may run a moment after its window closes, and what it asks then would reach a
@@ -181,7 +192,7 @@ class EditorWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle(TITLE)
-        self.web = EditorWebView(self)
+        self.web = EditorWebView(self, on_crash=self._close_after_crash)
         self.setCentralWidget(self.web)
         restoreGeom(self, WINDOW_KEY, default_size=DEFAULT_SIZE)
         self.web.load_editor()
@@ -195,6 +206,16 @@ class EditorWindow(QMainWindow):
         self.show()
         self.activateWindow()
         self.raise_()
+
+    # A page loaded again after its process ends never gets Qt's bridge back, so only a new window
+    # works. *Rejected: opening one here, because a page that crashes as it loads would do so
+    # forever.*
+    def _close_after_crash(self) -> None:
+        was_visible = self.isVisible()
+        self.closeWithCallback(lambda: None)
+        # A learner who had closed the window has nothing to be told: opening it just works.
+        if was_visible:
+            show_warning(CRASH_MESSAGE, parent=aqt.mw, title=TITLE)
 
     # Accepts the event, since refusing it would stop macOS from quitting Anki or logging out.
     def closeEvent(self, a0: QCloseEvent | None) -> None:
