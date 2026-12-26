@@ -4,3 +4,4 @@ in `apps/editor/src/lib/site.ts`."""
 
 HOME_PAGE_URL = "https://eric-arellano.github.io/anki-language-card-helper/he/"
 CLAUDE_PAGE_URL = f"{HOME_PAGE_URL}claude/"
+STUDYING_PAGE_URL = f"{HOME_PAGE_URL}studying/"

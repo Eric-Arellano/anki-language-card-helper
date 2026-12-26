@@ -93,8 +93,8 @@ describe('CardEditor', () => {
         .map((term) => term.textContent);
       expect(terms).toEqual([
         'Word, with niqqud',
-        'Answer to type, with niqqud',
         'Hint for remembering the Hebrew',
+        'Answer to type, with niqqud',
       ]);
     });
 

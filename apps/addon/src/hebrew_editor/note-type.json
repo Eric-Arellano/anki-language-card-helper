@@ -2,26 +2,126 @@
   "deck": "Hebrew",
   "noteType": "Hebrew",
   "tags": [],
-  "fieldNames": [
-    "Word",
-    "Word pointed",
-    "Answer",
-    "Answer pointed",
-    "Meanings",
-    "Production context",
-    "Reading context",
-    "Images",
-    "Audio",
-    "Part of speech",
-    "Gender",
-    "Forms",
-    "Binyan",
-    "Root",
-    "Variant 1 prompt",
-    "Variant 1 answer",
-    "Variant 2 prompt",
-    "Variant 2 answer",
-    "Examples",
-    "Notes"
+  "fields": [
+    {
+      "name": "Word",
+      "description": "Without niqqud. For a verb, the infinitive.",
+      "rtl": true,
+      "collapsed": false
+    },
+    {
+      "name": "Word pointed",
+      "description": "The same word with niqqud, like כֶּלֶב",
+      "rtl": true,
+      "collapsed": false
+    },
+    {
+      "name": "Meanings",
+      "description": "In English, like “dog”",
+      "rtl": false,
+      "collapsed": false
+    },
+    {
+      "name": "Production context",
+      "description": "Optional. Tells apart Hebrew words that share English",
+      "rtl": false,
+      "collapsed": false
+    },
+    {
+      "name": "Reading context",
+      "description": "Optional. A Hebrew phrase, if the spelling is unclear",
+      "rtl": true,
+      "collapsed": false
+    },
+    {
+      "name": "Images",
+      "description": "Optional. Paste a picture of the word.",
+      "rtl": false,
+      "collapsed": false
+    },
+    {
+      "name": "Audio",
+      "description": "Optional. If blank, Anki reads the word aloud.",
+      "rtl": false,
+      "collapsed": false
+    },
+    {
+      "name": "Examples",
+      "description": "Optional. A Hebrew sentence, then its English.",
+      "rtl": true,
+      "collapsed": false
+    },
+    {
+      "name": "Notes",
+      "description": "Optional. Shows only with the answer.",
+      "rtl": false,
+      "collapsed": false
+    },
+    {
+      "name": "Variant 1 prompt",
+      "description": "Optional. An unusual form, like “good tables”",
+      "rtl": false,
+      "collapsed": false
+    },
+    {
+      "name": "Variant 1 answer",
+      "description": "Optional. That form with niqqud. Blank means no card.",
+      "rtl": true,
+      "collapsed": false
+    },
+    {
+      "name": "Variant 2 prompt",
+      "description": "Optional. A second unusual form, in English",
+      "rtl": false,
+      "collapsed": false
+    },
+    {
+      "name": "Variant 2 answer",
+      "description": "Optional. That form with niqqud. Blank means no card.",
+      "rtl": true,
+      "collapsed": false
+    },
+    {
+      "name": "Answer",
+      "description": "What you type on the Production card, like כלב טוב",
+      "rtl": true,
+      "collapsed": true
+    },
+    {
+      "name": "Answer pointed",
+      "description": "The answer with niqqud, like כֶּלֶב טוֹב",
+      "rtl": true,
+      "collapsed": true
+    },
+    {
+      "name": "Part of speech",
+      "description": "Like noun, verb, or adjective",
+      "rtl": false,
+      "collapsed": true
+    },
+    {
+      "name": "Gender",
+      "description": "For a noun: m, f, or mf",
+      "rtl": false,
+      "collapsed": true
+    },
+    {
+      "name": "Forms",
+      "description": "One per line, like “plural: כְּלָבִים”",
+      "rtl": false,
+      "collapsed": true
+    },
+    {
+      "name": "Binyan",
+      "description": "For a verb, like pa'al or hitpa'el",
+      "rtl": false,
+      "collapsed": true
+    },
+    {
+      "name": "Root",
+      "description": "Optional. Like ה־ל־ך",
+      "rtl": false,
+      "collapsed": true
+    }
   ]
 }
