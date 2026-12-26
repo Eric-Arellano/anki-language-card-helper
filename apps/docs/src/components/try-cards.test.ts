@@ -24,7 +24,7 @@ describe('facesOf', () => {
         .map((face) => [face.id, face.buttons.map((button) => button.label)]),
     );
     expect(labels).toEqual({
-      'chatul-front': ['חתול טוב', 'חתול טובה'],
+      'shulchan-front': ['שולחן טוב', 'שולחן טובה'],
       'lashevet-front': ['Show answer'],
       'sefer-front': ['barber', 'book'],
     });
@@ -36,8 +36,8 @@ describe('facesOf', () => {
       .map((face) => ({ id: face.id, typed: typedAnswer(face.card) }))
       .filter((face) => face.typed !== undefined);
     expect(typed).toEqual([
-      { id: 'chatul-right', typed: 'חתול טוב' },
-      { id: 'chatul-wrong', typed: 'חתול טובה' },
+      { id: 'shulchan-right', typed: 'שולחן טוב' },
+      { id: 'shulchan-wrong', typed: 'שולחן טובה' },
       { id: 'lashevet-right', typed: 'לשבת ישב' },
     ]);
   });
@@ -47,8 +47,8 @@ describe('facesOf', () => {
       Array.from(card.matchAll(/data-says="(.*?)"/g), ([, says]) => [id, says]),
     );
     expect(said).toEqual([
-      ['chatul-right', 'חָתוּל'],
-      ['chatul-wrong', 'חָתוּל'],
+      ['shulchan-right', 'שֻׁלְחָן'],
+      ['shulchan-wrong', 'שֻׁלְחָן'],
       ['lashevet-right', 'לָשֶׁבֶת יָשַׁב'],
       ['sefer-wrong', 'סֵפֶר'],
       ['sefer-right', 'סֵפֶר'],
@@ -58,7 +58,7 @@ describe('facesOf', () => {
 
 describe('filledInFor', () => {
   test('finds every field the page names', () => {
-    expect(WORDS.map((word) => filledInFor(word).length)).toEqual([5, 6, 3]);
+    expect(WORDS.map((word) => filledInFor(word).length)).toEqual([4, 6, 3]);
   });
 });
 

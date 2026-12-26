@@ -7,7 +7,8 @@ carry as comments.
 
 - **A card speaks `Word pointed` when `Audio` is empty**: the Reading and Writing backs and the
   Listening front. A recording, when there is one, always wins. The niqqud tells the voice how to
-  say the word. *Rejected: speaking `Answer pointed`, because a noun's also holds the agreeing
+  say the word. It can also mislead it: Carmit, plain or Enhanced, leaves out the ח of חָתוּל, which
+  it says without niqqud. That is rare enough that a recording is the way round it. *Rejected: speaking `Answer pointed`, because a noun's also holds the agreeing
   טוב.*
 - **A verb speaks `Answer pointed` instead**, its infinitive and then its past, as its two
   recordings play. `Binyan` tells a verb, since only a verb has one. The two run together, since no

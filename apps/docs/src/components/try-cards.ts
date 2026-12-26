@@ -34,24 +34,23 @@ type Word = {
 // read without niqqud.
 export const WORDS: readonly Word[] = [
   {
-    id: 'chatul',
-    hebrew: 'חתול',
+    id: 'shulchan',
+    hebrew: 'שולחן',
     filledIn: [
       { label: 'With niqqud', field: 'Hebrew word, with niqqud' },
       { label: 'Gender', field: 'Gender' },
       { label: 'Plural', field: 'Masculine plural, with niqqud' },
-      { label: 'Female cat', field: 'Feminine singular, with niqqud' },
       { label: 'Root', field: 'Root, like דבר or ד.ב.ר' },
     ],
     asks: 'This card asks for the Hebrew. You need to know the word’s gender to answer.',
-    question: 'How do you say “a good cat”?',
+    question: 'How do you say “a good table”?',
     right: {
-      text: 'חתול טוב',
-      reply: 'Yes. חתול is masculine, and Anki shows masculine words in blue.',
+      text: 'שולחן טוב',
+      reply: 'Yes. שולחן is masculine, and Anki shows masculine words in blue.',
     },
     wrong: {
-      text: 'חתול טובה',
-      reply: 'Not quite. חתול is masculine, so “a good cat” is חתול טוב.',
+      text: 'שולחן טובה',
+      reply: 'Not quite. שולחן is masculine, so “a good table” is שולחן טוב.',
     },
   },
   {
