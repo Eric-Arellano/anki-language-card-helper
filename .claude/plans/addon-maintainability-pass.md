@@ -15,7 +15,7 @@ first. The rules that keep the collection and the key safe have tests, which eac
 | File under `apps/addon/` | Lines | What it mixes |
 | --- | --- | --- |
 | `tests/test_server.py` | 628 | tests of scenarios, the sandbox's state and its HTTP server |
-| `src/hebrew_editor_dev/sandbox/server.py` | 378 | reading scenarios, the sandbox's state and HTTP |
+| `src/hebrew_editor_dev/sandbox/server.py` | 377 | reading scenarios, the sandbox's state and HTTP |
 
 ### What is repeated
 
@@ -27,10 +27,6 @@ first. The rules that keep the collection and the key safe have tests, which eac
 ### Bugs found on the way
 
 - If `save_key` fails partway, it leaves a stray file in `user_files/` that can hold the key.
-- `writes.py` tells the learner "AnkiConnect refused addNote: …", a word they don't know.
-- A write silently skips a field the note type lacks, which loses what the learner typed there. The
-  page normally stops them sooner.
-- The refusal of a media file says "under 8 MiB", a limit the add-on doesn't have.
 - `apps/editor/src/lib/api/forvo.ts` says Forvo's threads are shared with the dictionary and Anki.
   Since #344, each answer has a thread of its own.
 
@@ -44,7 +40,7 @@ first. The rules that keep the collection and the key safe have tests, which eac
   keeps a test from importing another test file or `conftest.py`. Fixtures stay in `conftest.py`.
 - **A file is split by subject, not by length.** `gui/key_dialog.py` is 260 lines about one
   dialog, so it stays whole.
-- **Only PRs 1 and 2 change behaviour**, each only as it says.
+- **Only PR 1 changes behaviour**, and only as it says.
 - Considered, not done:
   - **Tidying `sandbox/starter_deck.py`.** "Delete the starter deck" in
     `anki-setup-and-template-sync.md` deletes it.
@@ -54,24 +50,7 @@ first. The rules that keep the collection and the key safe have tests, which eac
     source, and fails loudly.
   - **The add-on's TypeScript.** `bridge.ts`, `draft.ts` and `claude.ts` each do one thing.
 
-## PR 1: Write to the collection directly
-
-Only `writes.py` uses the write half of `ankiconnect.py`, which still takes AnkiConnect's params and
-refuses in its words.
-
-- `writes.py` calls the `Collection` itself. `NewNote`, `NoteUpdate`, `DuplicateRefusal`,
-  `_refuse_media` and `_ask_anki` go.
-- `ankiconnect.py` holds only the page's reads, so it becomes `anki_reads.py`. Update the copies of the
-  allowlist that name it: `AGENTS.md`, `anki-guard.sh` and `client.ts`.
-- `notes_info` answers only what the page reads: the ID, note type, `mod` and fields. That drops
-  `PROFILE`, which says "User 1" whatever the profile is.
-- Fixes, in the contract cases too:
-  - A write Anki refuses still raises `AppBug`, whose details are Anki's own error, without
-    "AnkiConnect refused". The page already words it for the learner.
-  - A field the note type lacks is refused, and nothing is written.
-  - "under 8 MiB" goes.
-
-## PR 2: Answer the page one way
+## PR 1: Answer the page one way
 
 - `answer_or_refusal` in `api_response.py` also logs an unexpected failure and answers with
   `unexpected_failure`. `bridge.py` and the sandbox's server stop calling it themselves. The bridge
@@ -86,7 +65,7 @@ refuses in its words.
 - Correct the comment in `forvo.ts`. Asking once at a time still matters, because each unanswered
   question from macOS holds a thread.
 
-## PR 3: Split the sandbox's server
+## PR 2: Split the sandbox's server
 
 - `sandbox/scenario.py`: `Scenario` holds everything a scenario sets, where today it leaves out the
   notes, edits and renames. `parse_scenario` checks the JSON without touching a collection, and
@@ -103,8 +82,6 @@ refuses in its words.
 
 - For each PR, run `pnpm build`, then `just lint && just check && just test`, and
   `pnpm lint && pnpm check && pnpm test`. CI runs the Python on Linux and Windows.
-- PR 2: in `just sandbox-anki`, open the window from the menu and the top bar, add a word,
+- PR 1: in `just sandbox-anki`, open the window from the menu and the top bar, add a word,
   save a change to it, and open the key dialog. In `just sandbox-anki-dev`, the editor hot-reloads.
 - Each PR: CI's Screenshots job passes with no image rewritten.
-- PR 1: rename a field in `just sandbox-anki` while a word is open, then save. The editor says why it
-  can't, and the note is unchanged.

@@ -26,7 +26,7 @@ those two facts.
   `retrieveMediaFile`. `curl` alone may also call `storeMediaFile` and, to review my scheduling,
   `getDeckConfig`, `findCards`, `cardsInfo` and `getReviewsOfCards`, which only read. The list has
   three more copies, changed with this one: `.claude/hooks/anki-guard.sh` enforces it on `curl`, and
-  `packages/anki/src/client.ts` and the add-on's `ankiconnect.py` hold the reads.
+  `packages/anki/src/client.ts` and the add-on's `anki_reads.py` hold the reads.
 - **Only the app's buttons add or edit a note, through the add-on.** `writes.py` in the add-on makes
   every write, and checks it first. Nothing here deletes a note.
 - **Don't call `storeMediaFile`, click Add to deck or Save changes in a running app, or run

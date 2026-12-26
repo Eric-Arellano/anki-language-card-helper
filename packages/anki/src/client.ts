@@ -14,7 +14,7 @@ export type NoteInfo = z.infer<typeof noteInfoSchema>;
 // for a script in my terminal. An action missing from this object can't be typed or sent. Writes
 // stay out, since each is a request of its own to the add-on, whose checks a page can't skip. The
 // list is also spelled out in AGENTS.md, enforced on Bash by `.claude/hooks/anki-guard.sh`, and
-// answered by the add-on's `ankiconnect.py`, which a test checks against this one: change all four
+// answered by the add-on's `anki_reads.py`, which a test checks against this one: change all four
 // together.
 // *Rejected: AGENTS.md pointing here instead, because the hook has to stay independent of app
 // code, and a rule you have to open another file to read gets skipped.*

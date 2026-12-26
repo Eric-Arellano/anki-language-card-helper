@@ -9,7 +9,13 @@ from anki.notes import NoteId
 
 from hebrew_editor.api_response import ApiResponse
 from hebrew_editor.note_type import DECK, FIELD_NAMES, NOTE_TYPE
-from hebrew_editor_dev.sandbox.collection import NoteEdit, edit_notes, saved_notes
+from hebrew_editor_dev.sandbox.collection import (
+    NoteEdit,
+    Renames,
+    edit_notes,
+    rename,
+    saved_notes,
+)
 from hebrew_editor_dev.testing.contract import Ask, load_contract
 
 PAGE_WRITES_CONTRACT = load_contract("page-writes")
@@ -47,23 +53,24 @@ def test_writes_keep_the_contract(collection: Collection, ask: Ask, case: dict) 
     assert response.status == expected["status"]
     if "body" in expected:
         assert response.body == expected["body"]
-    write = None if "ankiRefusal" in case else case.get("expectedWrite")
-    match write:
+    match case.get("expectedWrite"):
         case None:
             assert response.changes is None
-        case {"action": "addNote", "params": {"note": note}}:
+        case {"kind": "noteAdded", "noteType": note_type_name, "fields": fields, "tags": tags}:
             [note_id] = notes_in(collection).keys() - notes.keys()
-            notes[note_id] = dict.fromkeys(FIELD_NAMES, "") | note["fields"]
+            notes[note_id] = dict.fromkeys(FIELD_NAMES, "") | fields
             added = collection.get_note(note_id)
-            assert added.tags == note["tags"]
+            assert added.tags == tags
             note_type = added.note_type()
-            assert note_type is not None and note_type["name"] == note["modelName"]
+            assert note_type is not None and note_type["name"] == note_type_name
             assert_answers_with_note(collection, response, note_id)
-        case {"action": "updateNoteFields", "params": {"note": note}}:
-            notes[NoteId(note["id"])] |= note["fields"]
-            assert_answers_with_note(collection, response, NoteId(note["id"]))
-        case {"action": "storeMediaFile", "params": {"data": data}}:
+        case {"kind": "fieldsSaved", "noteId": note_id, "fields": fields}:
+            notes[NoteId(note_id)] |= fields
+            assert_answers_with_note(collection, response, NoteId(note_id))
+        case {"kind": "mediaStored", "data": data}:
             media[expected["body"]["filename"]] = base64.b64decode(data)
+        case write:
+            pytest.fail(f"no such kind of write: {write}")
     assert notes_in(collection) == notes
     assert media_in(collection) == media
 
@@ -107,6 +114,93 @@ def test_save_note_refuses_a_note_of_another_type(collection: Collection, ask: A
     response = ask("POST", f"/api/anki/notes/{note.id}", body)
 
     assert response.status == HTTPStatus.NOT_FOUND
+
+
+ADD_DAG = ("/api/anki/notes", {"fields": {"Word": "דג"}, "allowDuplicate": False})
+ADD_DAG_WITH_NOTES = (
+    "/api/anki/notes",
+    {"fields": {"Word": "דג", "Notes": "swims"}, "allowDuplicate": False},
+)
+SAVE_KELEV_WITH_NOTES = (
+    f"/api/anki/notes/{KELEV['noteId']}",
+    {"fields": {"Meanings": "hound", "Notes": "barks"}, "mod": KELEV["mod"]},
+)
+
+
+@pytest.mark.parametrize(
+    ("renames", "write", "message"),
+    [
+        (
+            Renames(decks={"Hebrew": "Ivrit"}),
+            ADD_DAG,
+            "Anki has no deck named “Hebrew”. If you renamed that deck, rename it “Hebrew” again.",
+        ),
+        (
+            Renames(note_types={"Hebrew": "Ivrit"}),
+            ADD_DAG,
+            "Anki has no note type named “Hebrew”. If you renamed that note type, rename it "
+            "“Hebrew” again in “Tools › Manage Note Types”.",
+        ),
+        *(
+            (
+                Renames(fields={"Notes": "Comments"}),
+                write,
+                "Anki's “Hebrew” note type has no field named “Notes”. If you renamed a field, "
+                "rename that field back in Anki. Choose “Tools › Manage Note Types”, select “Hebrew” "
+                "and click “Fields”.",
+            )
+            for write in (ADD_DAG_WITH_NOTES, SAVE_KELEV_WITH_NOTES)
+        ),
+    ],
+    ids=["add-without-deck", "add-without-note-type", "add-without-field", "save-without-field"],
+)
+def test_a_write_names_what_was_renamed_in_anki_and_changes_nothing(
+    collection: Collection, ask: Ask, renames: Renames, write: tuple[str, dict], message: str
+) -> None:
+    rename(collection, renames)
+    notes = notes_in(collection)
+    path, body = write
+
+    response = ask("POST", path, json.dumps(body).encode())
+
+    assert response == ApiResponse(HTTPStatus.SERVICE_UNAVAILABLE, {"message": message})
+    assert notes_in(collection) == notes
+
+
+@pytest.mark.parametrize(
+    ("write", "anki_function", "what_failed"),
+    [
+        (ADD_DAG, "add_note", "Anki couldn't save your word."),
+        (SAVE_KELEV_WITH_NOTES, "update_note", "Anki couldn't save your word."),
+        (
+            ("/api/anki/media", {"filename": "dag.jpg", "data": "AA=="}),
+            "media.write_data",
+            "Anki couldn't store dag.jpg.",
+        ),
+    ],
+    ids=["add", "save", "media"],
+)
+def test_a_write_anki_fails_gives_its_error_as_details(
+    collection: Collection,
+    ask: Ask,
+    monkeypatch: pytest.MonkeyPatch,
+    write: tuple[str, dict],
+    anki_function: str,
+    what_failed: str,
+) -> None:
+    def fail(*_: object) -> None:
+        raise OSError("disk full")
+
+    *owner, name = anki_function.split(".")
+    monkeypatch.setattr(collection.media if owner else collection, name, fail)
+    path, body = write
+
+    response = ask("POST", path, json.dumps(body).encode())
+
+    assert response == ApiResponse(
+        HTTPStatus.INTERNAL_SERVER_ERROR,
+        {"details": f"{what_failed} OSError: disk full"},
+    )
 
 
 def test_a_write_whose_body_is_not_json_is_refused(

@@ -333,11 +333,7 @@ describe('CardEditor', () => {
         await renderConnectedEditor(
           {
             notes: [kelev],
-            saveNote: () =>
-              Response.json(
-                { details: 'AnkiConnect refused updateNoteFields: Close the affected editor' },
-                { status: 502 },
-              ),
+            saveNote: () => Response.json({ details: 'OSError: disk full' }, { status: 500 }),
           },
           kelev,
         );

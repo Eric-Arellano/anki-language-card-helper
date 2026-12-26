@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from hebrew_editor import ankiconnect, api
+from hebrew_editor import anki_reads, api
 from hebrew_editor.api_response import ApiResponse
 from hebrew_editor_dev.paths import REPO_ROOT
 from hebrew_editor_dev.testing.contract import Ask, load_contract
@@ -110,7 +110,7 @@ def test_read_actions_are_the_apps_read_allowlist() -> None:
     match = re.search(r"const resultSchemaByReadAction = \{\n(.*?)\n\};", client, re.S)
     assert match is not None
 
-    assert set(ankiconnect.READ_ACTIONS) == set(re.findall(r"^  (\w+):", match.group(1), re.M))
+    assert set(anki_reads.READ_ACTIONS) == set(re.findall(r"^  (\w+):", match.group(1), re.M))
 
 
 def test_the_draft_is_kept_until_the_page_sends_null(

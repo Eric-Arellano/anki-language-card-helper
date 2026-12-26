@@ -39,12 +39,11 @@ logger = logging.getLogger(__name__)
 # `tests/fixtures/anki/`, whose notes join the starter deck's. Its `claude` lists the replies from
 # `tests/fixtures/claude/` that Claude's requests get, in order. Its `forvo` names the recordings
 # the Forvo folder holds, each the tone in `tests/fixtures/media/`. Its `edit` types into notes'
-# fields, each `{"id": ..., "fields": {...}}` as `updateNoteFields` takes it, and its `rename`
-# renames decks, note types and the fields of the `Hebrew` note type, each `{"old": "new"}` under
-# `decks`, `noteTypes` or `fields`. Both do what a learner may in Anki, to real notes, so a state
-# that needs a learner's own typing is reached without a fixture no Anki returned. Its
-# `missingFromAddon` lists what the add-on lacks, from `ADDON_PARTS`. Its `description` says what
-# state it reaches.
+# fields, each `{"id": ..., "fields": {...}}`, and its `rename` renames decks, note types and the
+# fields of the `Hebrew` note type, each `{"old": "new"}` under `decks`, `noteTypes` or `fields`.
+# Both do what a learner may in Anki, to real notes, so a state that needs a learner's own typing is
+# reached without a fixture no Anki returned. Its `missingFromAddon` lists what the add-on lacks,
+# from `ADDON_PARTS`. Its `description` says what state it reaches.
 
 # What a scenario can leave out of the add-on. Most learners run it with no Claude key.
 ADDON_PARTS = ("claudeKey", "dictionaryIndex")
