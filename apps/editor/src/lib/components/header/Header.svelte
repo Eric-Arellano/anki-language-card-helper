@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import type { Problem } from '#lib/problem.ts';
-import ConfirmReplace from '../ui/ConfirmReplace.svelte';
+import StartNewWord from '../ui/StartNewWord.svelte';
 import ClaudeStatus from './ClaudeStatus.svelte';
 import SetupProblem from './SetupProblem.svelte';
 
@@ -35,17 +35,6 @@ let {
 
 const titled = $derived(word.trim() !== '');
 const label = $derived(editing ? 'Editing' : 'New word');
-// Starts again whenever `replacesDraft` changes. A save leaves nothing to ask about, and typing after
-// it must not bring the question back.
-let confirming = $derived.by((): boolean => {
-  void replacesDraft;
-  return false;
-});
-
-function askToStartOver() {
-  if (replacesDraft) confirming = true;
-  else onnextcard?.();
-}
 </script>
 
 <!-- Once there is a word, it is the page's headline, and what the page does steps back above it. -->
@@ -67,19 +56,7 @@ function askToStartOver() {
       {/if}
     </hgroup>
     {#if canStartOver}
-      {#if confirming}
-        <ConfirmReplace
-          confirmLabel="Replace and start"
-          onconfirm={onnextcard}
-          oncancel={() => (confirming = false)}
-        >
-          {#snippet action()}
-            Starting a new word
-          {/snippet}
-        </ConfirmReplace>
-      {:else}
-        <button type="button" onclick={askToStartOver}>Start a new word</button>
-      {/if}
+      <StartNewWord label="Start a new word" {replacesDraft} onstart={onnextcard} />
     {/if}
   </div>
   <ClaudeStatus access={claude} onturnon={onclaudeon} />
