@@ -70,6 +70,19 @@ def test_refuses_a_body_that_was_not_json(anthropic: FakeAnthropic) -> None:
     assert anthropic.requests == []
 
 
+def test_refuses_a_request_that_names_no_api_version(anthropic: FakeAnthropic) -> None:
+    headers = {
+        name: value
+        for name, value in CONTRACT["request"]["headers"].items()
+        if name != "anthropic-version"
+    }
+
+    response = forward_to_anthropic(CONTRACT["apiKey"], headers, CONTRACT["request"]["body"])
+
+    assert response.status == 400
+    assert anthropic.requests == []
+
+
 def test_our_own_errors_have_the_type_the_page_looks_for() -> None:
     client = (REPO_ROOT / "packages/claude/src/client.ts").read_text(encoding="utf-8")
     match = re.search(r"PASS_THROUGH_ERROR_TYPE = '(\w+)'", client)

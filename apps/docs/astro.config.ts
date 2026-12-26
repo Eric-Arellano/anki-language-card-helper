@@ -40,6 +40,7 @@ export default defineConfig({
         { label: 'The cards', link: '/he/cards/' },
         { label: 'Study your deck', link: '/he/studying/' },
         { label: 'Get a better Hebrew voice', link: '/he/voice/' },
+        { label: 'Set up Claude', link: '/he/claude/' },
         { label: 'Share your deck', link: '/he/sharing/' },
         { label: 'Your privacy', link: '/he/privacy/' },
       ],

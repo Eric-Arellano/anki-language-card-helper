@@ -85,8 +85,10 @@ errors and status are left, below.
 - **Each step is written once**, and other pages link to it rather than restating it. That is what
   stops pages from drifting, so several files are fine.
 - **Released code links to a page, never to an anchor inside one**, since a renamed heading would
-  break the link in every installed add-on. A published page's URL never goes away: each new page
-  adds its path to `apps/docs/scripts/published-paths.ts`, and one that moves leaves a redirect.
+  break the link in every installed add-on. The editor's links are in `apps/editor/src/lib/site.ts`
+  and the add-on's in `learner_site.py`, so a URL change is one file in each. A published page's
+  URL never goes away: each new page adds its path to `apps/docs/scripts/published-paths.ts`, and
+  one that moves leaves a redirect.
 - **Help that released code links to is ours**, not Apple's, Microsoft's or Anthropic's. Their
   help pages move without notice, and a fix to one of ours reaches every learner at once, while a
   fix to the add-on waits for a release. So the Claude status and key dialog link to `/he/claude/`,
@@ -139,13 +141,12 @@ errors and status are left, below.
   editor (first card) → the message after the first add → Studying → the phone. Claude
   branches off it: the key dialog and the no-key Claude status both link to `/he/claude/`. The voice
   branches off it too, from The cards and from Studying.
-- **The Claude page** steps through making a Console account, buying a little credit,
-  leaving auto-reload off, creating a key and pasting it into Tools › Set up Claude for Hebrew card helper.
-  It says what a click costs (`CLAUDE_CALL_COST`) in terms a learner can budget with, and that the
-  editor works without Claude.
+- **The Claude page has no pictures of the Console.** Its pages change without notice, and a stale
+  picture misleads more than words do. A learner who wants Claude but stops at the Console is what
+  `claude-by-copy-paste.md` waits for.
 - **Claude being off stays one quiet line in the header**, because most learners won't add a key
   and the editor hides what Claude would do, so that line is the one place they learn what they
-  are missing. The Claude page PR makes it link to `/he/claude/`.
+  are missing.
 - **Reporting a bug needs no account.** Copy details puts what went wrong on the clipboard, and
   the learner pastes it to whoever pointed them at the app, by whatever they already use.
 - **My partner starts on the add-on**, from its first GitHub release, so their session tests what a
@@ -171,19 +172,7 @@ errors and status are left, below.
 - **Errors and status come after the add-on's part**, which changed which failures exist: no
   AnkiConnect to install, no Anki closed while the editor is open, a refused key.
 
-## PR 1: The Claude page
-
-- `/he/claude/`, with the steps under Decisions.
-- The key dialog, `apps/addon/src/hebrew_editor/key_dialog.py`, links to it, in place of its own
-  links to the Console.
-- The no-key Claude status links to it, through `apps/editor/src/lib/site.ts`, which this PR
-  creates. Code links to the site from one such module per app, so a URL change is one file. The home page's
-  Claude section links to it too.
-- **Open:** whether to screenshot the Console. Its pages change without notice, so words and links
-  may age better.
-- A learner who wants Claude but stops at the Console is what `claude-by-copy-paste.md` waits for.
-
-## PR 2: The first card, in the editor
+## PR 1: The first card, in the editor
 
 - Needs "The first word sets up Anki" in `anki-setup-and-template-sync.md`, whose setup check
   already says whether Anki holds a word of ours.
@@ -196,7 +185,7 @@ errors and status are left, below.
   - the prompt giving way once the learner types;
   - "How this works" bringing it back when the learner has notes of their own.
 
-## PR 3: Errors and status, after the add-on
+## PR 2: Errors and status, after the add-on
 
 - Every error and status the editor can show, except the no-key Claude status, each saying what
   happened and what to do, and Copy details on those that are the app's bug. Component tests
@@ -213,7 +202,7 @@ errors and status are left, below.
   - The route 400s ("word is required") only appear when the app has a bug, so they get Copy
     details too.
 
-## PR 4: Get started
+## PR 3: Get started
 
 - Needs the AnkiWeb listing from `anki-addon.md`, and "The first word sets up Anki" from
   `anki-setup-and-template-sync.md`.
@@ -274,6 +263,10 @@ deck, because its pictures and recordings aren't mine to publish, and its words 
 needed.*
 
 ## Open
+
+- **Open:** `/he/claude/`'s Console steps come from Anthropic's help pages, not from signing up. In
+  the classmate's session, check what signing up asks for, the smallest purchase, and the choices
+  when creating a key.
 
 - **Open:** Studying's phone steps have no screenshots: installing the app, signing in to AnkiWeb
   and the first sync's choice to download. They are taken by hand on an iPhone.

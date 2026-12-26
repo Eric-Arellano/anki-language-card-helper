@@ -162,13 +162,13 @@ the add-on has to handle:
   - replaces the key with a pasted one, or clears it;
   - checks a pasted key before saving it, with `GET /v1/models`, which costs nothing, so a typo
     shows in the dialog rather than on the first Claude click;
-  - links to the Console's billing and keys, and says to leave auto-reload off, so the credit
-    bought is the real cap on a leaked key. A spend limit is optional, and one more step to
-    explain. "The Claude page" in `learner-onboarding.md` replaces those links with its own.
+  - links to the site's `/he/claude/`, which says to leave auto-reload off, so the credit bought is
+    the real cap on a leaked key. A spend limit is optional, and one more step to explain.
 
-  With no key, or a refused one, `ClaudeStatus.svelte` says where that menu item is. The key never
-  travels to or from the page, so nothing the page calls writes it either. The page only hears
-  whether there is a key, when it loads and again when the dialog changes it.
+  With no key, `ClaudeStatus.svelte` links to that page too. With a refused one, it says where the
+  menu item is. The key never travels to or from the page, so nothing the page calls writes it
+  either. The page only hears whether there is a key, when it loads and again when the dialog
+  changes it.
 - **The add-on keeps the key in `user_files/claude-key`, mode `0600`.** `user_files/` survives
   updates, so the key is set once. The pass-through reads the file on each request, so a
   replacement takes effect on the next click without restarting Anki. Any process running as the

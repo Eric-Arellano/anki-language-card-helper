@@ -5,6 +5,7 @@ import zipfile
 from pathlib import Path
 
 from hebrew_editor.dev_anki.data_folder import copy_addon
+from hebrew_editor.learner_site import HOME_PAGE_URL
 from hebrew_editor.packaging import dictionary_source
 from hebrew_editor.sandbox.collection import REPO_ROOT
 
@@ -24,7 +25,7 @@ def write_addon_file(file: Path, *, version: str, dictionary_index: Path) -> Non
         "name": "Hebrew card helper",
         "human_version": version,
         "min_point_version": OLDEST_ANKI,
-        "homepage": "https://eric-arellano.github.io/anki-language-card-helper/he/",
+        "homepage": HOME_PAGE_URL,
     }
     with tempfile.TemporaryDirectory() as temporary:
         folder = Path(temporary) / PACKAGE_NAME

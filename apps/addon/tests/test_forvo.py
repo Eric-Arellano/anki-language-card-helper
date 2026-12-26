@@ -52,6 +52,7 @@ def test_a_missing_folder_is_unreadable(tmp_path: Path) -> None:
 
     listing = forvo.list_downloads(missing)
     assert listing["kind"] == "unreadable"
+    assert "can't find your Downloads folder" in listing["message"]
 
     with pytest.raises(ApiError) as refused:
         forvo.read_download(missing, "pronunciation_he_דג.mp3")
