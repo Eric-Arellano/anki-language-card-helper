@@ -26,11 +26,17 @@ class SavedNote(NoteInfo):
 def starter_collection(folder: Path) -> Collection:
     """A new collection in `folder`, holding what the starter deck brings and every picture
     fixture."""
+    collection = empty_collection(folder)
     # Anki gives the imported decks new IDs, but the note type's deck overrides keep naming the old
     # ones, so a card added afterwards lands in Default. A learner who imports the deck gets the
     # same.
-    collection = Collection(str(folder / "collection.anki2"))
     import_package(collection, STARTER_DECK)
+    return collection
+
+
+def empty_collection(folder: Path) -> Collection:
+    """A new collection in `folder`, as a learner's Anki starts, and every picture fixture."""
+    collection = Collection(str(folder / "collection.anki2"))
     # All of them, whatever the scenario seeds: a file no note names changes nothing on screen.
     # Copied rather than passed to `write_data`, which lowercases the name. A note names
     # `synagogue.JPG`, as a Mac's case-insensitive folder keeps a name, and on Linux the lowercased
@@ -99,7 +105,7 @@ def _seed_note(collection: Collection, fixture: str, saved: SavedNote) -> NoteId
     for name in field_names:
         note[name] = saved["fields"][name]["value"] if name in saved["fields"] else ""
     note.tags = saved["tags"]
-    # Copied for the same reason `starter_collection` copies the pictures.
+    # Copied for the same reason `empty_collection` copies the pictures.
     for filename in SOUND_TAG.findall(" ".join(note.values())):
         shutil.copyfile(TONE, Path(collection.media.dir()) / filename)
 

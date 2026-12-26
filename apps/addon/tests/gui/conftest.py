@@ -13,6 +13,7 @@ import pytest
 
 from hebrew_editor_dev.dev_anki.data_folder import addon_path, make_data_folder
 from hebrew_editor_dev.install import install_addon
+from hebrew_editor_dev.sandbox.collection import starter_collection
 from hebrew_editor_dev.testing.editor_window import (
     TIMEOUT_SECONDS,
     HoldBack,
@@ -46,7 +47,7 @@ def aqt(
     import aqt
 
     base = tmp_path_factory.mktemp("anki") / "base"
-    make_data_folder(base)
+    starter_collection(make_data_folder(base)).close()
     install_addon(addon_path(base), dictionary_index=dictionary_index)
     # Held here, since Qt stops when Python drops the app.
     app = aqt._run(["anki", "-b", str(base)], exec=False)
