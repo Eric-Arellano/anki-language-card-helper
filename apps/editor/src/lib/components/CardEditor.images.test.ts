@@ -21,7 +21,7 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { addRequests, mediaRequests } from './testing/stub-server.ts';
+import { addRequests, mediaRequests } from './testing/stub-addon.ts';
 
 // `printf 'jpeg bytes' | shasum`, since the stub's every image encodes to those bytes.
 const FILENAME = 'paste-2ee409c930850cda2ff3a3f17c6e40a3ffa2dd60.jpg';

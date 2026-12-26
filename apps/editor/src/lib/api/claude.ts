@@ -1,4 +1,4 @@
-// Whether Claude can be asked, as our backend says. Claude's own requests go through `ai/ask.ts`.
+// Whether Claude can be asked, as the add-on says. Claude's own requests go through `ai/ask.ts`.
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { getJson } from '#lib/api/http.ts';
 

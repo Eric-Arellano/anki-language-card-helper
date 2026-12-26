@@ -1,5 +1,5 @@
 {
-  "description": "The page's reads, as a backend answers them for a collection holding the starter deck, with no Claude key. A case answered with a 200 to `/api/anki/read` reaches Anki, and its `expectedAnswer.body` is what Anki itself replies. Any other case reaches no Anki.",
+  "description": "The page's reads, as the add-on answers them for a collection holding the starter deck, with no Claude key. A case answered with a 200 to `/api/anki/read` reaches Anki, and its `expectedAnswer.body` is what Anki itself replies. Any other case reaches no Anki.",
   "cases": [
     {
       "name": "answers a read that takes no params",

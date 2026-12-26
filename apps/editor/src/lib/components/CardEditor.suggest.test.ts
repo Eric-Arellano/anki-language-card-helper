@@ -19,7 +19,7 @@ import {
   typeExample,
   typeInto,
 } from './testing/editor-page.ts';
-import { heldReply, suggestRequests, throwClaudeDeclined } from './testing/stub-server.ts';
+import { heldReply, suggestRequests, throwClaudeDeclined } from './testing/stub-addon.ts';
 
 // As Claude's suggestions come back for סֵפֶר, from the captured reply in `tests/fixtures/claude/`.
 const seferSuggestions: Suggestions = {

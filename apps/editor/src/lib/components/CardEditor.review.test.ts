@@ -15,7 +15,7 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { addRequests } from './testing/stub-server.ts';
+import { addRequests } from './testing/stub-addon.ts';
 
 async function fillVariant1(prompt: string, answer: string) {
   await addVariant();

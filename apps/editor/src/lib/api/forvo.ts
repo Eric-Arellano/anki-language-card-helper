@@ -5,7 +5,7 @@ import { type ForvoDownload, forvoDownloadOf } from '#lib/media/forvo-filename.t
 type UnreadableDownloads = { kind: 'unreadable'; message: string };
 
 /** The name of every Forvo download in Downloads, whatever its word, in name order. */
-export type ForvoFilenames = { kind: 'listed'; filenames: string[] } | UnreadableDownloads;
+type ForvoFilenames = { kind: 'listed'; filenames: string[] } | UnreadableDownloads;
 
 type FoundForvoDownloads = { kind: 'found'; downloads: ForvoDownload[] } | UnreadableDownloads;
 

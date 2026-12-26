@@ -90,7 +90,7 @@ For someone else to make cards for their own deck on their own Mac:
 1. Install Anki desktop, and set it up as in [Set up Anki](#set-up-anki). To start them from your
    notes instead of the samples, have them import your deck as
    [the site's sharing page](https://eric-arellano.github.io/anki-language-card-helper/he/sharing/)
-   says, then do steps 2 and 3.
+   says, then do steps 2 and 3 of “Set up Anki”.
 2. Clone this folder, and follow [Run the editor](#run-the-editor) there. To update, pull and run
    `just install-addon` again.
 

@@ -18,7 +18,7 @@ import {
   skipImage,
   typeInto,
 } from '#lib/components/testing/editor-page.ts';
-import { type ServerReplies, stubServer } from '#lib/components/testing/stub-server.ts';
+import { type AddonReplies, stubAddon } from '#lib/components/testing/stub-addon.ts';
 import { loadedNote } from '#tests/real-notes.ts';
 import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
 import Page from './+page.svelte';
@@ -34,8 +34,8 @@ function keptWord(): WordInProgress | undefined {
   return vi.mocked(keepWordInProgress).mock.lastCall?.[0];
 }
 
-async function renderPage(replies: ServerReplies = {}, restoredWord?: WordInProgress) {
-  const requests = stubServer(replies);
+async function renderPage(replies: AddonReplies = {}, restoredWord?: WordInProgress) {
+  const requests = stubAddon(replies);
   render(Page, { data: { claude: { kind: 'ready' }, restoredWord }, params: {} });
   return requests;
 }
@@ -43,7 +43,7 @@ async function renderPage(replies: ServerReplies = {}, restoredWord?: WordInProg
 const kelev = loadedNote('כלב');
 
 // The deck check finds כלב, and Anki holds it.
-async function renderPageFindingKelev(replies: ServerReplies = {}) {
+async function renderPageFindingKelev(replies: AddonReplies = {}) {
   const requests = await renderPage({
     ...replies,
     foundByWord: [noteInfo('כלב')],

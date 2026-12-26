@@ -30,8 +30,8 @@ vi.mock('#lib/api/dictionary.ts', async (importOriginal) => ({
   fetchReadings: vi.fn(),
 }));
 
-// Each test says what Claude's answer comes to, or throws. `ask.ts`'s own tests ask through the
-// pass-through.
+// Each test says what Claude's answer comes to, or throws. `ask.ts`'s own tests check
+// what the add-on is sent.
 vi.mock('#lib/ai/ask.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#lib/ai/ask.ts')>()),
   askForSuggestions: vi.fn(),
@@ -51,7 +51,7 @@ export const ankiWithoutDeck: FakeActionHandlers = {
   deckNames: () => ['Default'],
 };
 
-export type ServerRequest = { method: string; path: string; body: unknown };
+export type AddonRequest = { method: string; path: string; body: unknown };
 
 type SaveBody = { fields: Record<string, string>; mod: number };
 type AddBody = { fields: Record<string, string>; allowDuplicate: boolean };
@@ -71,13 +71,13 @@ const notInDictionary: DictionaryLookup = {
   titleHasEntry: false,
 };
 
-/** Wiktionary's answer when `candidates` are the word's entries, as `ServerReplies` takes it. */
+/** Wiktionary's answer when `candidates` are the word's entries, as `AddonReplies` takes it. */
 export function foundInDictionary(...candidates: DictionaryCandidate[]): DictionaryLookup {
   return { match: 'exact', candidates, titleHasEntry: true };
 }
 
 /** How the stub answers each route; a route left out answers as an Anki that is set up, with no notes. */
-export type ServerReplies = {
+export type AddonReplies = {
   // What Anki answers to the setup check's reads. The notes' reads answer from the options below.
   ankiForSetup?: FakeActionHandlers;
   // The notes Anki's search for the word, the root or the English finds. Each defaults to none.
@@ -104,8 +104,8 @@ export type ServerReplies = {
   check?: (request: CheckRequest, signal?: AbortSignal) => NoteCheck | Promise<NoteCheck>;
 };
 
-/** Our server, answering the editor's API calls, and recording every request. */
-export function stubServer({
+/** The add-on, answering the editor's requests, and recording every one. */
+export function stubAddon({
   ankiForSetup = ankiWithDeckAndNoteType,
   foundByWord = [],
   foundByRoot = [],
@@ -121,8 +121,8 @@ export function stubServer({
   suggest = () => ({}),
   improveMeanings = () => ({ meanings: [] }),
   check = () => ({ findings: [] }),
-}: ServerReplies = {}) {
-  const requests: ServerRequest[] = [];
+}: AddonReplies = {}) {
+  const requests: AddonRequest[] = [];
   const held = [...notes];
   vi.mocked(lookUp)
     .mockReset()
@@ -265,7 +265,7 @@ export function spellingsRead(): string[] {
 }
 
 /** The params of each read of `action` the editor asked Anki for, in order. */
-export function ankiReads(requests: ServerRequest[], action: ReadAction): unknown[] {
+export function ankiReads(requests: AddonRequest[], action: ReadAction): unknown[] {
   return requests
     .filter((request) => request.path === '/api/anki/read')
     .map((request) => request.body as { action: string; params: unknown })
@@ -274,25 +274,25 @@ export function ankiReads(requests: ServerRequest[], action: ReadAction): unknow
 }
 
 /** The searches the editor asked Anki for, in order. */
-export function ankiSearches(requests: ServerRequest[]): string[] {
+export function ankiSearches(requests: AddonRequest[]): string[] {
   return ankiReads(requests, 'findNotes').map((params) => (params as { query: string }).query);
 }
 
-export function mediaRequests(requests: ServerRequest[]) {
+export function mediaRequests(requests: AddonRequest[]) {
   return requests.filter((request) => request.path === '/api/anki/media');
 }
 
-export function saveRequests(requests: ServerRequest[]) {
+export function saveRequests(requests: AddonRequest[]) {
   return requests.filter(
     (request) => request.method === 'POST' && request.path.startsWith('/api/anki/notes/'),
   );
 }
 
-export function addRequests(requests: ServerRequest[]) {
+export function addRequests(requests: AddonRequest[]) {
   return requests.filter((request) => request.path === '/api/anki/notes');
 }
 
-/** Claude declining, as `ServerReplies`' answers from Claude may. */
+/** Claude declining, as `AddonReplies`' answers from Claude may. */
 export function throwClaudeDeclined(): never {
   throw new AiError('Claude declined to answer.');
 }
