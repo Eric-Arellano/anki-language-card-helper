@@ -10,14 +10,14 @@ import { meaningsFromHtml } from '@anki-hebrew/card/meanings/html.ts';
 import { toComparisonKey } from '@anki-hebrew/hebrew/normalize.ts';
 import { fieldHtml, fieldText } from '#lib/anki/notes.ts';
 
-// Another word whose English is this one's, so the Production card needs a hint to say which word
+// Another word whose English is this one's, so the Writing card needs a hint to say which word
 // it wants. `sharedMeanings` are as this word writes them.
 export type SameMeaningNote = {
   noteId: number;
   word: string;
   wordPointed: string;
   sharedMeanings: string[];
-  productionContext: string;
+  writingHint: string;
 };
 
 /** The notes that share a sense with `meanings`, other than the notes for any of `words`. */
@@ -48,7 +48,7 @@ export async function findSameMeaningNotes(
         meanings,
         meaningsFromHtml(fieldHtml(note, FIELDS.meanings)).map(({ english }) => english),
       ),
-      productionContext: fieldText(note, FIELDS.productionContext),
+      writingHint: fieldText(note, FIELDS.writingHint),
     }))
     .filter((note) => note.sharedMeanings.length > 0);
 }

@@ -88,7 +88,7 @@ test('moved-in-a-note', async ({ page }) => {
 });
 
 test.describe('with Claude off', () => {
-  test.use({ claude: 'off' });
+  test.use({ anki: { scenario: 'no-claude-key' } });
 
   test('verb-without-claude', async ({ page }) => {
     await typeWordIntoNewCard(page, 'חיכה');
@@ -165,8 +165,9 @@ test.describe('with Claude improving the meanings of ישב', () => {
   });
 });
 
-test.describe('with Anthropic refusing the API key', () => {
-  test.use({ anki: { scenario: 'claude-key-refused' } });
+// A refused key would turn Claude off, and hide the button.
+test.describe('with Claude answering another question', () => {
+  test.use({ anki: { scenario: 'claude-suggest-sefer' } });
 
   test('claude-meanings-failed', async ({ page }) => {
     await typeLishmor(page);

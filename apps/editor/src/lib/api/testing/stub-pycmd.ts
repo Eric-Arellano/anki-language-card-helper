@@ -1,7 +1,13 @@
 import { vi } from 'vitest';
 import type { AnkiGlobals, BridgeReply } from '../bridge.ts';
 
-type Message = { id: string; method: string; path: string; body: string };
+type Message = {
+  id: string;
+  method: string;
+  path: string;
+  headers: Record<string, string>;
+  body: string;
+};
 
 /** Hands the page an answer, as the add-on does. */
 export function replyToPage(id: string, reply: BridgeReply): void {

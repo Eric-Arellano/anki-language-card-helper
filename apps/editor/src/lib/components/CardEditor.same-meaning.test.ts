@@ -3,6 +3,7 @@ import { noteInfo } from '@anki-hebrew/anki/testing/real-notes.ts';
 import { screen } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { loadedNote } from '#tests/real-notes.ts';
+import { outlastTypingPause } from '#tests/typing-pause.ts';
 import {
   choosePartOfSpeech,
   choosePreposition,
@@ -11,10 +12,10 @@ import {
   renderConnectedEditor,
   typeInto,
 } from './testing/editor-page.ts';
-import { ankiSearches } from './testing/stub-server.ts';
+import { ankiSearches } from './testing/stub-addon.ts';
 
 describe('CardEditor', () => {
-  describe('for the production context', () => {
+  describe('for the writing hint', () => {
     const mechonit = noteInfo('מכונית');
     const otoSearch = String.raw`"note:Hebrew" "Meanings:re:\bcar\b"`;
 
@@ -33,7 +34,7 @@ describe('CardEditor', () => {
       expect(screen.getByText(/so say which one you want/).closest('.text-amber-400')).toBeTruthy();
       expect(ankiSearches(requests)).toContain(otoSearch);
 
-      await typeInto(noteField('Hint for remembering the Hebrew'), 'slang');
+      await typeInto(noteField('Writing hint'), 'slang');
       expect(screen.getByText('Make sure your hint tells your word apart from:')).toBeTruthy();
       expect(screen.queryByText(/so say which one you want/)).toBeNull();
     });
@@ -43,7 +44,7 @@ describe('CardEditor', () => {
         foundByMeaning: [
           {
             ...mechonit,
-            fields: { ...mechonit.fields, 'Production context': { value: 'formal', order: 4 } },
+            fields: { ...mechonit.fields, 'Writing hint': { value: 'formal', order: 4 } },
           },
         ],
       });
@@ -71,7 +72,7 @@ describe('CardEditor', () => {
 
         await choosePreposition('car', 'אֶת');
         expect(screen.getByText(/also means/)).toBeTruthy();
-        await new Promise((resolve) => setTimeout(resolve, 400));
+        await outlastTypingPause();
         expect(ankiSearches(requests).filter((query) => query === otoSearch)).toHaveLength(1);
       });
     });

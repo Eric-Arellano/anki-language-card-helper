@@ -1,7 +1,7 @@
 // A note's fields as the editor holds them: composition run backwards, with each reader beside the
-// writer it undoes. Every value loads as the note holds it, right or wrong. Nothing here recognizes
-// an old format, and what no input can hold, like a `Forms` line with a label none has, is left
-// for the review before a save to show.
+// writer it undoes. Every value loads as the note holds it, right or wrong. The one old
+// format recognized is the abbreviated labels in `Forms`. What no input can hold, like a `Forms`
+// line with a label none has, is left for the review before a save to show.
 
 import { ankiFieldHtmlToText, ankiFieldHtmlToTextarea } from '@anki-hebrew/anki/html.ts';
 import { soundsInAnkiField, splitImages } from '@anki-hebrew/anki/media.ts';
@@ -72,28 +72,28 @@ function stored(filename: string): StoredAttachment {
 // Anki names a file after its hash too when the media folder holds another under its name.
 const ANKI_HASH = /-[0-9a-f]{40}(?=\.mp3$)/;
 
+type Spellings = { word: string; verbPast: string | undefined };
+
+function isNamedForPast(filename: string, { word, verbPast }: Spellings): boolean {
+  if (verbPast === undefined) return false;
+  const form = recordedFormNamedBy(filename.replace(ANKI_HASH, ''), [
+    { form: 'word', spelling: word },
+    { form: 'verbPast', spelling: verbPast },
+  ]);
+  return form === 'verbPast';
+}
+
 // `Audio` holds the word's recording, then a verb's past's. A verb may have the past's alone, which
 // only a Forvo download's name tells apart, and otherwise loads as the word's. A field naming more
 // than the note has forms for fills none, since which is which would be a guess.
-function recordingsFrom(
-  sounds: readonly string[],
-  { word, verbPast }: { word: string; verbPast: string | undefined },
-): Recordings {
+function recordingsFrom(sounds: readonly string[], spellings: Spellings): Recordings {
   const [first, second, ...others] = sounds;
-  if (others.length > 0 || (second !== undefined && verbPast === undefined)) {
-    return { word: undefined, verbPast: undefined };
+  const tooMany = others.length > 0 || (second !== undefined && spellings.verbPast === undefined);
+  if (first === undefined || tooMany) return { word: undefined, verbPast: undefined };
+  if (second === undefined && isNamedForPast(first, spellings)) {
+    return { word: undefined, verbPast: stored(first) };
   }
-  if (first !== undefined && second === undefined && verbPast !== undefined) {
-    const form = recordedFormNamedBy(first.replace(ANKI_HASH, ''), [
-      { form: 'word', spelling: word },
-      { form: 'verbPast', spelling: verbPast },
-    ]);
-    if (form === 'verbPast') return { word: undefined, verbPast: stored(first) };
-  }
-  return {
-    word: first === undefined ? undefined : stored(first),
-    verbPast: second === undefined ? undefined : stored(second),
-  };
+  return { word: stored(first), verbPast: second === undefined ? undefined : stored(second) };
 }
 
 const TEXTAREA_FIELDS = (Object.keys(FIELDS) as FieldKey[]).filter((key) => {

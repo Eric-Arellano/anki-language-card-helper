@@ -31,8 +31,8 @@ type Word = {
   picture?: string;
   readingHint?: string;
   example?: { hebrew: string; english: string };
-  // The one card the site shows. A Production card is typed: `wrong` is an answer to show marked.
-  card: { type: 'Production'; right: string; wrong?: string } | { type: 'Reading' };
+  // The one card the site shows. A Writing card is typed: `wrong` is an answer to show marked.
+  card: { type: 'Writing'; right: string; wrong?: string } | { type: 'Reading' };
 };
 
 type WordOnSite = {
@@ -51,14 +51,14 @@ const WORDS: Record<string, Word> = {
     entry: 'cat',
     meaning: 'cat',
     picture: 'tabby-cat.jpg',
-    card: { type: 'Production', right: 'חתול טוב', wrong: 'חתול טובה' },
+    card: { type: 'Writing', right: 'חתול טוב', wrong: 'חתול טובה' },
   },
   lashevet: {
     typed: 'ישב',
     entry: /^to sit/,
     meaning: 'to sit',
     word: 'לשבת',
-    card: { type: 'Production', right: 'לשבת ישב' },
+    card: { type: 'Writing', right: 'לשבת ישב' },
   },
   sefer: {
     typed: 'ספר',
@@ -73,7 +73,7 @@ const WORDS: Record<string, Word> = {
     typed: 'עיר',
     entry: 'city',
     meaning: 'city',
-    card: { type: 'Production', right: 'עיר טובה' },
+    card: { type: 'Writing', right: 'עיר טובה' },
   },
 };
 
@@ -87,7 +87,7 @@ test('try-cards', async ({ page, sandbox }) => {
       card: word.card.type,
       picture: `try-${id}.jpg`,
     };
-    const { right, wrong } = word.card.type === 'Production' ? word.card : {};
+    const { right, wrong } = word.card.type === 'Writing' ? word.card : {};
     const front = await readCard(page, sandbox.url, { ...query, side: 'front' });
     // The same on every card.
     styling = front.styling;
@@ -115,7 +115,7 @@ async function addToDeck(page: Page, word: Word): Promise<Record<string, string>
   if (await preposition.isVisible()) await preposition.selectOption('None');
 
   if (word.readingHint) {
-    await page.getByLabel('Hint for reading the Hebrew').fill(word.readingHint);
+    await page.getByLabel('Reading hint').fill(word.readingHint);
   }
   if (word.example) {
     await page.getByLabel('Example 1 in Hebrew').fill(word.example.hebrew);

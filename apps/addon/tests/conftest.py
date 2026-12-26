@@ -6,9 +6,13 @@ from pathlib import Path
 import pytest
 from anki.collection import Collection
 
-from hebrew_editor import api
-from hebrew_editor.api_response import ApiResponse, answer_or_refusal
-from hebrew_editor.sandbox.collection import REPO_ROOT, starter_collection
+from hebrew_editor import anthropic_api, api
+from hebrew_editor.addon_files import AddonFiles
+from hebrew_editor.api_response import ApiResponse, answer_or_error
+from hebrew_editor_dev.paths import DICTIONARY_FIXTURE, REPO_ROOT
+from hebrew_editor_dev.sandbox.collection import starter_collection
+from hebrew_editor_dev.testing.contract import Ask
+from hebrew_editor_dev.testing.fake_anthropic import FakeAnthropic, fake_anthropic
 
 
 @pytest.fixture
@@ -19,29 +23,32 @@ def collection(tmp_path: Path) -> Iterator[Collection]:
 
 
 @pytest.fixture
-def files(tmp_path: Path) -> api.AddonFiles:
+def files(tmp_path: Path) -> AddonFiles:
     """Only `downloads` exists until a test puts the others there."""
     downloads = tmp_path / "Downloads"
     downloads.mkdir()
-    return api.AddonFiles(
-        user_files=tmp_path / "user_files",
-        dictionary_index=tmp_path / "hebrew.sqlite",
-        downloads=downloads,
-    )
+    return AddonFiles.in_folder(tmp_path, private_folder=tmp_path / "private", downloads=downloads)
 
 
 @pytest.fixture
-def ask(collection: Collection, files: api.AddonFiles) -> Callable[[str, str, bytes], ApiResponse]:
+def ask(collection: Collection, files: AddonFiles) -> Ask:
     """Answers a method, path and body at once, whichever thread Anki would answer on."""
 
     def ask(method: str, path: str, body: bytes) -> ApiResponse:
-        match api.route(files, method, path, body):
+        match api.route(files, api.ApiRequest(method, path, {}, body)):
             case api.OnMainThread(answer_from):
-                return answer_or_refusal(lambda: answer_from(collection))
+                return answer_or_error(lambda: answer_from(collection))
             case api.InBackground(answer):
-                return answer_or_refusal(answer)
+                return answer_or_error(answer)
 
     return ask
+
+
+@pytest.fixture
+def anthropic(monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeAnthropic]:
+    with fake_anthropic() as fake:
+        monkeypatch.setattr(anthropic_api, "ORIGIN", fake.origin)
+        yield fake
 
 
 @pytest.fixture(scope="session")
@@ -68,12 +75,11 @@ def dictionary_index(
     tmp_path_factory: pytest.TempPathFactory, run_in_dictionary_package: Callable[..., str]
 ) -> Path:
     """The index of the fixture dictionary, which only the TypeScript can build."""
-    dictionary = REPO_ROOT / "tests" / "fixtures" / "kaikki" / "hebrew.jsonl"
     index = tmp_path_factory.mktemp("dictionary") / "hebrew.sqlite"
     script = """
       import { buildIndex } from './src/build.ts';
       const [source, index] = process.argv.slice(1);
       await buildIndex({ source, index });
     """
-    run_in_dictionary_package(script, dictionary, index)
+    run_in_dictionary_package(script, DICTIONARY_FIXTURE, index)
     return index

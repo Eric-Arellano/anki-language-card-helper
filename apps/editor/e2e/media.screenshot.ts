@@ -30,14 +30,14 @@ test.describe('with a recording of ספר in Downloads', () => {
 
   test('homograph-recording-found-before-niqqud', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');
-    await expect(media(page).getByText('Attach one that says the word you mean')).toBeVisible();
+    await expect(media(page).getByText('Make sure it says the word you mean')).toBeVisible();
     await expectLoaded(media(page).locator('audio'));
     await expectScreenshots(media(page), 'homograph-recording-found-before-niqqud');
   });
 
   test('homograph-recording-found', async ({ page }) => {
     await startSefer(page);
-    await expect(media(page).getByText('Attach a recording that says')).toBeVisible();
+    await expect(media(page).getByText('Make sure your recording says')).toBeVisible();
     await expectLoaded(media(page).locator('audio'));
     await expectScreenshots(media(page), 'homograph-recording-found');
   });
@@ -47,7 +47,7 @@ test.describe('with a recording of ספר in Downloads', () => {
     await media(page)
       .getByRole('button', { name: /^Attach / })
       .click();
-    await expect(media(page).getByText('Check that the recording says')).toBeVisible();
+    await expect(media(page).getByText('Make sure your recording says')).toBeVisible();
     await expectLoaded(media(page).locator('audio'));
     await expectScreenshots(media(page), 'homograph-recording-attached');
   });
@@ -115,7 +115,7 @@ test('recording-refused', async ({ page }) => {
     .getByRole('group', { name: 'Audio' })
     .locator('input[type=file]')
     .setInputFiles({ name: 'sefer.wav', mimeType: 'audio/wav', buffer: Buffer.from('') });
-  await expect(media(page).getByText('only MP3 audio is stored')).toBeVisible();
+  await expect(media(page).getByText('only takes MP3 recordings')).toBeVisible();
   await expectScreenshots(media(page), 'recording-refused');
 });
 

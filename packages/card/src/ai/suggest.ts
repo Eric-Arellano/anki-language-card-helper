@@ -88,8 +88,8 @@ export function isUnreadSuggestion(
         suggested.examples !== undefined &&
         JSON.stringify(suggested.examples) === JSON.stringify(examples)
       );
-    case 'productionContext':
-    case 'readingContext':
+    case 'writingHint':
+    case 'readingHint':
       return suggested[field] !== undefined && suggested[field] === edits[field];
     default:
       return false;

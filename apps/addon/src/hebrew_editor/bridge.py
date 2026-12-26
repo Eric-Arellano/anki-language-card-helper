@@ -6,12 +6,12 @@ import json
 import logging
 from collections.abc import Callable
 from concurrent.futures import Future
-from http import HTTPStatus
 
 from anki.collection import Collection, OpChanges
 
 from . import api
-from .api_response import ApiResponse, FileBody, answer_or_refusal
+from .addon_files import AddonFiles
+from .api_response import ApiResponse, answer_or_error
 
 logger = logging.getLogger(__name__)
 
@@ -23,50 +23,49 @@ type RunInBackground = Callable[
 
 def answer_message(
     collection: Collection,
-    files: api.AddonFiles,
+    files: AddonFiles,
     message: str,
     *,
     run_in_background: RunInBackground,
     run_script: Callable[[str], None],
     on_change: Callable[[OpChanges], None],
 ) -> None:
-    """Answer `message`, the JSON of a request's id, method, path and body, by having the page run a
-    script. That happens before this returns, unless the answer runs in the background. `on_change`
-    hears what the request changed in the collection, if anything."""
+    """Answer `message`, the JSON of a request and its id, by having the page run a script. That
+    happens before this returns, unless the answer runs in the background. `on_change` hears what
+    the request changed in the collection, if anything."""
     try:
-        request = json.loads(message)
-        request_id, method, path = request["id"], request["method"], request["path"]
-        body = request["body"].encode()
+        fields = json.loads(message)
+        request_id = fields["id"]
+        request = api.ApiRequest(
+            method=fields["method"],
+            path_and_query=fields["path"],
+            headers=fields["headers"],
+            body=fields["body"].encode(),
+        )
     # Without an id, no request is waiting for an answer.
     except Exception:
         logger.exception("Failed to read the page's message")
         return
 
-    def reply(answer: Callable[[], ApiResponse]) -> None:
-        # The page would wait for good if this raised.
-        try:
-            response = answer_or_refusal(answer)
-            if response.changes is not None:
-                on_change(response.changes)
-            script = _reply_script(request_id, response)
-        except Exception:
-            logger.exception("Failed to answer the page")
-            error = ApiResponse(HTTPStatus.INTERNAL_SERVER_ERROR, {"message": "Internal Error"})
-            script = _reply_script(request_id, error)
-        run_script(script)
+    def reply(response: ApiResponse) -> None:
+        run_script(_reply_script(request_id, response))
+        # Once the page has its answer, because another add-on that fails here would otherwise turn
+        # a note that was added into an error, and the learner would add it again.
+        if response.changes is not None:
+            on_change(response.changes)
 
-    match api.route(files, method, path, body):
+    match api.route(files, request):
         case api.OnMainThread(answer_from):
-            reply(lambda: answer_from(collection))
+            reply(answer_or_error(lambda: answer_from(collection)))
         case api.InBackground(answer):
-            run_in_background(answer, lambda done: reply(done.result))
+            run_in_background(lambda: answer_or_error(answer), lambda done: reply(done.result()))
 
 
 def _reply_script(request_id: str, response: ApiResponse) -> str:
-    if isinstance(response.body, FileBody):
-        content = base64.b64encode(response.body.content).decode("ascii")
-        payload = {"base64": content, "type": response.body.content_type}
+    if isinstance(response.body, bytes):
+        payload = f'"base64": "{base64.b64encode(response.content).decode("ascii")}"'
     else:
-        payload = {"body": response.body}
-    reply = {"status": response.status, **payload}
-    return f"receiveAnkiReply({json.dumps(request_id)}, {json.dumps(reply)})"
+        payload = f'"body": {response.content.decode()}'
+    headers = json.dumps(dict(response.headers))
+    reply = f'{{"status": {int(response.status)}, "headers": {headers}, {payload}}}'
+    return f"receiveAnkiReply({json.dumps(request_id)}, {reply})"

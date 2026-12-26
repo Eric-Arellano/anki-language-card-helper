@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
-import { AiError } from '@anki-hebrew/claude/client.ts';
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
+import { AddonError } from '#lib/api/http.ts';
 import { CLAUDE_CALL_COST } from '#lib/claude-cost.ts';
 import {
   type ConnectedReplies,
@@ -19,7 +19,7 @@ import {
   typeExample,
   typeInto,
 } from './testing/editor-page.ts';
-import { heldReply, suggestRequests, throwClaudeDeclined } from './testing/stub-server.ts';
+import { heldReply, suggestRequests, throwClaudeDeclined } from './testing/stub-addon.ts';
 
 // As Claude's suggestions come back for סֵפֶר, from the captured reply in `tests/fixtures/claude/`.
 const seferSuggestions: Suggestions = {
@@ -28,14 +28,14 @@ const seferSuggestions: Suggestions = {
     { hebrew: 'ספר בישול', english: 'cookbook' },
     { hebrew: 'הספרים על המדף', english: 'the books are on the shelf' },
   ],
-  readingContext: 'קראתי ספר',
+  readingHint: 'קראתי ספר',
 };
 
 const EXAMPLES = 'Examples';
 const newBook = { hebrew: 'ספר חדש.', english: 'A new book.' };
 const blankRow = [{ hebrew: '', english: '' }];
-const PRODUCTION_CONTEXT = 'Hint for remembering the Hebrew';
-const READING_CONTEXT = 'Hint for reading the Hebrew';
+const WRITING_HINT = 'Writing hint';
+const READING_HINT = 'Reading hint';
 
 function suggestButton() {
   return screen.getByRole('button', { name: 'Suggest with Claude' }) as HTMLButtonElement;
@@ -117,7 +117,7 @@ describe('CardEditor', () => {
       send(seferSuggestions);
       await answered();
       expect(exampleRows()).toEqual([newBook]);
-      expect(noteField(READING_CONTEXT).value).toBe('קראתי ספר');
+      expect(noteField(READING_HINT).value).toBe('קראתי ספר');
     });
 
     describe('the Suggested badge', () => {
@@ -126,12 +126,12 @@ describe('CardEditor', () => {
         await fillSefer();
         await clickSuggest();
         expect(isMarkedSuggested(EXAMPLES)).toBe(true);
-        expect(isMarkedSuggested(READING_CONTEXT)).toBe(true);
-        expect(isMarkedSuggested(PRODUCTION_CONTEXT)).toBe(false);
+        expect(isMarkedSuggested(READING_HINT)).toBe(true);
+        expect(isMarkedSuggested(WRITING_HINT)).toBe(false);
 
         await typeInto(input('Example 1 in English'), 'I’m reading a good book');
         expect(isMarkedSuggested(EXAMPLES)).toBe(false);
-        expect(isMarkedSuggested(READING_CONTEXT)).toBe(true);
+        expect(isMarkedSuggested(READING_HINT)).toBe(true);
       });
     });
 
@@ -171,8 +171,8 @@ describe('CardEditor', () => {
         expect(suggestButton().disabled).toBe(false);
       });
 
-      test('offers the details for whoever set up the app, when there are some', async () => {
-        const details = 'Anthropic refused ANTHROPIC_API_KEY: 401 invalid x-api-key';
+      test('offers the details of a bug', async () => {
+        const details = 'The add-on has no dictionary index.';
         const writeText = vi.fn(async () => {});
         vi.stubGlobal(
           'navigator',
@@ -180,19 +180,19 @@ describe('CardEditor', () => {
         );
         await renderWithSuggestions({
           suggest: () => {
-            throw new AiError('Anthropic refused the key.', { details });
+            throw new AddonError({ details }, 503);
           },
         });
         await fillSefer();
         await clickSuggest();
 
         await fireEvent.click(screen.getByRole('button', { name: 'Copy details' }));
-        expect(writeText).toHaveBeenCalledWith(details);
+        expect(writeText).toHaveBeenCalledWith(`AddonError: ${details}`);
         expect(await screen.findByRole('button', { name: 'Copied' })).toBeTruthy();
       });
 
       test('shows the details to copy by hand when the clipboard refuses', async () => {
-        const details = 'Anthropic refused ANTHROPIC_API_KEY: 401 invalid x-api-key';
+        const details = 'The add-on has no dictionary index.';
         const writeText = vi.fn(async () => {
           throw new Error('Refused');
         });
@@ -202,14 +202,14 @@ describe('CardEditor', () => {
         );
         await renderWithSuggestions({
           suggest: () => {
-            throw new AiError('Anthropic refused the key.', { details });
+            throw new AddonError({ details }, 503);
           },
         });
         await fillSefer();
         await clickSuggest();
 
         await fireEvent.click(screen.getByRole('button', { name: 'Copy details' }));
-        expect(await screen.findByText(details)).toBeTruthy();
+        expect(await screen.findByText(`AddonError: ${details}`)).toBeTruthy();
       });
     });
 

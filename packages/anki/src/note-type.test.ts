@@ -1,8 +1,11 @@
+import { readFile } from 'node:fs/promises';
 import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebrew.json' with {
   type: 'json',
 };
 import { describe, expect, test } from 'vitest';
+import { CARD_TYPES } from './card-types.ts';
 import {
+  ANKI_FIELDS,
   DECK,
   FIELD_NAMES,
   fieldKeyNamed,
@@ -12,10 +15,11 @@ import {
   TAGS,
   toAnkiFields,
 } from './note-type.ts';
+import { STYLING_FILE } from './note-type-snapshot.ts';
 
 const hints = {
   group: 'Hints and examples',
-  fields: ['productionContext', 'readingContext', 'examples'],
+  fields: ['writingHint', 'readingHint', 'examples'],
 };
 const notes = { group: 'Notes', fields: ['notes'] };
 const variantsAndNotes = [
@@ -28,7 +32,7 @@ const variantsAndNotes = [
 
 describe('fieldKeyNamed', () => {
   test('finds the key of a field by its Anki name', () => {
-    expect(fieldKeyNamed('Production context')).toBe('productionContext');
+    expect(fieldKeyNamed('Writing hint')).toBe('writingHint');
   });
 
   test('finds none for a field note-type.ts does not name', () => {
@@ -38,7 +42,7 @@ describe('fieldKeyNamed', () => {
 
 describe('fieldLabelNamed', () => {
   test("gives the editor's name for a field by its Anki name", () => {
-    expect(fieldLabelNamed('Production context')).toBe('Hint for remembering the Hebrew');
+    expect(fieldLabelNamed('Writing hint')).toBe('Writing hint');
   });
 
   test('keeps the Anki name of a field note-type.ts does not name', () => {
@@ -99,8 +103,8 @@ describe('shownFieldGroups', () => {
 
   describe('when Anki orders fields differently', () => {
     test('keeps its order within a group', () => {
-      expect(shownFieldGroups(['Notes', 'Reading context', 'Examples'], 'noun')).toEqual([
-        { group: 'Hints and examples', fields: ['readingContext', 'examples'] },
+      expect(shownFieldGroups(['Notes', 'Reading hint', 'Examples'], 'noun')).toEqual([
+        { group: 'Hints and examples', fields: ['readingHint', 'examples'] },
         { group: 'Notes', fields: ['notes'] },
       ]);
     });
@@ -131,10 +135,63 @@ describe('FIELD_NAMES', () => {
   });
 });
 
+describe('ANKI_FIELDS', () => {
+  test('describes each field in few enough characters for one line', () => {
+    const tooLong = ANKI_FIELDS.filter(({ description }) => description.length > 55);
+    expect(tooLong).toEqual([]);
+  });
+
+  test("describes no field with what would end or escape Anki's CSS string", () => {
+    expect(ANKI_FIELDS.filter(({ description }) => /["\\\n]/.test(description))).toEqual([]);
+  });
+
+  test('calls every field optional but those the card helper requires or fills in', () => {
+    const notOptional = ANKI_FIELDS.filter(
+      ({ description }) => !description.startsWith('Optional. '),
+    );
+    expect(notOptional.map(({ name }) => name)).toEqual([
+      'Word',
+      'Word pointed',
+      'Meanings',
+      'Answer',
+      'Answer pointed',
+      'Part of speech',
+      'Gender',
+      'Forms',
+      'Binyan',
+    ]);
+  });
+
+  test('collapses only the last fields', () => {
+    const firstCollapsed = ANKI_FIELDS.findIndex(({ collapsed }) => collapsed);
+    expect(ANKI_FIELDS.map(({ collapsed }) => collapsed)).toEqual(
+      ANKI_FIELDS.map((_, index) => index >= firstCollapsed),
+    );
+  });
+});
+
+// As Anki stores it, line endings included.
+function snapshotPart(file: string): Promise<string> {
+  return readFile(new URL(`./note-type/${file}`, import.meta.url), 'utf8');
+}
+
 describe("the add-on's copy of the note type", () => {
   // After a change you meant, `pnpm --filter @anki-hebrew/anki test note-type.test -u` rewrites it.
-  test('matches note-type.ts', async () => {
-    const noteType = { deck: DECK, noteType: NOTE_TYPE, tags: TAGS, fieldNames: FIELD_NAMES };
+  test('matches note-type.ts and the snapshot of its templates', async () => {
+    const noteType = {
+      deck: DECK,
+      noteType: NOTE_TYPE,
+      tags: TAGS,
+      fields: ANKI_FIELDS,
+      templates: await Promise.all(
+        CARD_TYPES.map(async (name) => ({
+          name,
+          qfmt: await snapshotPart(`${name}.front.html`),
+          afmt: await snapshotPart(`${name}.back.html`),
+        })),
+      ),
+      css: await snapshotPart(STYLING_FILE),
+    };
     await expect(`${JSON.stringify(noteType, null, 2)}\n`).toMatchFileSnapshot(
       '../../../apps/addon/src/hebrew_editor/note-type.json',
     );

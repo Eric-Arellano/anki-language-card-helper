@@ -1,11 +1,11 @@
-"""The add-on's answers to the page's requests under `/api/`, as `apps/editor/src/lib/server/api.ts`
-lists them, and to the ones for the draft, which only the add-on keeps. It knows nothing of how a
-request arrives. The cases in `tests/contract/` hold it to what the Node server answers.
+"""The contract between the page and the add-on: every request the page makes under `/api/`, and how
+each is answered. It knows nothing of how a request arrives. The cases in `tests/contract/` are its
+spec.
 """
 
 import json
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from http import HTTPStatus
 from pathlib import Path
@@ -13,22 +13,24 @@ from urllib.parse import parse_qs, urlsplit
 
 from anki.collection import Collection
 
-from . import ankiconnect, dictionary, forvo, writes
-from .api_response import ApiError, ApiResponse, FileBody
+from . import anki_reads, dictionary, forvo, writes
+from .addon_files import AddonFiles
+from .api_response import ApiResponse, AppBug
+from .claude_key import claude_access, read_key
+from .claude_pass_through import forward_to_anthropic
 from .draft import draft_file, read_draft, write_draft
+from .setup_check import read_setup
 
 NOTE_PATH = re.compile(r"/api/anki/notes/([^/]+)")
 
 
 @dataclass(frozen=True)
-class AddonFiles:
-    """Where the add-on finds what isn't in the collection."""
-
-    # The add-on's folder of that name, which its updates leave alone.
-    user_files: Path
-    dictionary_index: Path
-    # The learner's folder, which is never written to.
-    downloads: Path
+class ApiRequest:
+    method: str
+    path_and_query: str
+    # By lowercase name.
+    headers: Mapping[str, str]
+    body: bytes
 
 
 @dataclass(frozen=True)
@@ -45,12 +47,15 @@ class InBackground:
     answer: Callable[[], ApiResponse]
 
 
-def route(
-    files: AddonFiles, method: str, path_and_query: str, body: bytes
-) -> OnMainThread | InBackground:
-    """How to answer a request. An answer raises `ApiError` to refuse it."""
-    url = urlsplit(path_and_query)
-    match method, url.path:
+def route(files: AddonFiles, request: ApiRequest) -> OnMainThread | InBackground:
+    """How to answer a request. An answer raises `LearnerFacingError` or `AppBug` to refuse it."""
+    url = urlsplit(request.path_and_query)
+    body = request.body
+    match request.method, url.path:
+        case "GET", "/api/anki/setup":
+            return OnMainThread(
+                lambda collection: ApiResponse(HTTPStatus.OK, read_setup(collection))
+            )
         case "POST", "/api/anki/read":
             return OnMainThread(lambda collection: _answer_anki_read(collection, _parse_json(body)))
         case "POST", "/api/anki/notes":
@@ -60,12 +65,22 @@ def route(
                 lambda collection: writes.store_media(collection, _parse_json(body))
             )
         case "GET", "/api/draft":
-            return OnMainThread(lambda collection: _answer_draft(collection, files.user_files))
+            return OnMainThread(lambda collection: _answer_draft(collection, files.private_folder))
         case "POST", "/api/draft":
-            return OnMainThread(lambda collection: _keep_draft(collection, files.user_files, body))
-        # No key can be set yet.
+            return OnMainThread(
+                lambda collection: _keep_draft(collection, files.private_folder, body)
+            )
         case "GET", "/api/claude/access":
-            return OnMainThread(lambda _: ApiResponse(HTTPStatus.OK, {"kind": "noKey"}))
+            return OnMainThread(
+                lambda _: ApiResponse(HTTPStatus.OK, claude_access(files.private_folder))
+            )
+        case "POST", "/api/claude/v1/messages":
+            # The key is read each time, so a new one counts from the next click.
+            return InBackground(
+                lambda: forward_to_anthropic(
+                    read_key(files.private_folder), request.headers, _parse_json(body)
+                )
+            )
         case "POST", "/api/dictionary/entries":
             return InBackground(
                 lambda: _answer_dictionary_query(files.dictionary_index, _parse_json(body))
@@ -77,19 +92,19 @@ def route(
         case "GET", "/api/forvo/downloads/file":
             return InBackground(lambda: _answer_forvo_file(files.downloads, url.query))
     note_path = NOTE_PATH.fullmatch(url.path)
-    if method == "POST" and note_path is not None:
+    if request.method == "POST" and note_path is not None:
         return OnMainThread(
             lambda collection: writes.save_note(collection, note_path[1], _parse_json(body))
         )
-    return OnMainThread(lambda _: ApiResponse(HTTPStatus.NOT_FOUND, {"message": "Not found"}))
+    return OnMainThread(lambda _: ApiResponse(HTTPStatus.NOT_FOUND, {"details": "Not found"}))
 
 
-def _answer_draft(collection: Collection, user_files: Path) -> ApiResponse:
-    return ApiResponse(HTTPStatus.OK, read_draft(draft_file(user_files, collection)))
+def _answer_draft(collection: Collection, private_folder: Path) -> ApiResponse:
+    return ApiResponse(HTTPStatus.OK, read_draft(draft_file(private_folder, collection)))
 
 
-def _keep_draft(collection: Collection, user_files: Path, body: bytes) -> ApiResponse:
-    write_draft(draft_file(user_files, collection), _parse_draft(body))
+def _keep_draft(collection: Collection, private_folder: Path, body: bytes) -> ApiResponse:
+    write_draft(draft_file(private_folder, collection), _parse_draft(body))
     return ApiResponse(HTTPStatus.OK, None)
 
 
@@ -100,9 +115,9 @@ def _answer_dictionary_query(index: Path, query: object) -> ApiResponse:
 def _answer_forvo_file(downloads: Path, query: str) -> ApiResponse:
     filename = parse_qs(query).get("filename", [None])[0]
     if filename is None:
-        raise ApiError(HTTPStatus.BAD_REQUEST, "filename is required")
+        raise AppBug(HTTPStatus.BAD_REQUEST, "filename is required")
     content = forvo.read_download(downloads, filename)
-    return ApiResponse(HTTPStatus.OK, FileBody(content, "audio/mpeg"))
+    return ApiResponse(HTTPStatus.OK, content, headers={"content-type": "audio/mpeg"})
 
 
 # Text that isn't JSON is `None`, which every write and read refuses as the wrong shape.
@@ -118,24 +133,23 @@ def _parse_draft(body: bytes) -> object:
     try:
         return json.loads(body)
     except ValueError:
-        raise ApiError(HTTPStatus.BAD_REQUEST, "The body must be JSON") from None
+        raise AppBug(HTTPStatus.BAD_REQUEST, "The body must be JSON") from None
 
 
-# The reply is AnkiConnect's envelope, so a refusal is its `error` rather than an HTTP error.
+# The reply is AnkiConnect's envelope, as `anki_reads.py` explains, so a refusal is its `error`
+# rather than an HTTP error.
 def _answer_anki_read(collection: Collection, request: object) -> ApiResponse:
     match request:
         case {"action": str(action), **rest} if rest.keys() <= {"params"}:
             pass
         case _:
-            raise ApiError(HTTPStatus.BAD_REQUEST, "The body must be { action, params }")
-    if action not in ankiconnect.READ_ACTIONS:
-        raise ApiError(HTTPStatus.FORBIDDEN, f"{action} is not a read this app may ask Anki for")
+            raise AppBug(HTTPStatus.BAD_REQUEST, "The body must be { action, params }")
+    if action not in anki_reads.READ_ACTIONS:
+        raise AppBug(HTTPStatus.FORBIDDEN, f"{action} is not a read this app may ask Anki for")
 
     try:
-        result = ankiconnect.run_action(
-            collection, ankiconnect.READ_ACTIONS, action, rest.get("params")
-        )
-    # AnkiConnect reports any failure in `error`, such as a search Anki can't parse.
+        result = anki_reads.read(collection, action, rest.get("params"))
+    # Any failure goes in `error`, such as a search Anki can't parse.
     except Exception as error:
         return ApiResponse(HTTPStatus.OK, {"result": None, "error": str(error)})
     return ApiResponse(HTTPStatus.OK, {"result": result, "error": None})

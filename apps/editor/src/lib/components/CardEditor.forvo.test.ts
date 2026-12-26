@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { outlastTypingPause } from '#tests/typing-pause.ts';
 import {
   addToDeck,
   audioWidget,
@@ -15,13 +16,13 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { mediaRequests, type ServerReplies, spellingsRead } from './testing/stub-server.ts';
+import { type AddonReplies, mediaRequests, spellingsRead } from './testing/stub-addon.ts';
 
 const DAG = 'pronunciation_he_דג.mp3';
 const DAG_AGAIN = 'pronunciation_he_דג (1).mp3';
 
 const SEFER = 'pronunciation_he_ספר.mp3';
-const CHECK_FOR_SEFER = wholeText('Check that the recording says סֵפֶר, not סַפָּר or סָפַר.');
+const LISTEN_FOR_SEFER = wholeText('Make sure your recording says סֵפֶר, not סַפָּר or סָפַר.');
 
 beforeEach(() => {
   URL.createObjectURL = vi.fn(() => 'blob:recording');
@@ -106,14 +107,14 @@ describe('CardEditor', () => {
         await fillDag();
         await audioWidget().findByRole('list', { name: 'Found in Downloads' });
         await fireEvent.focus(window);
-        await new Promise((resolve) => setTimeout(resolve, 400));
+        await outlastTypingPause();
         expect(spellingsRead()).toEqual(['דג']);
       });
     });
 
     describe('when the word has several readings', () => {
       // Three of the fixture dictionary's readings of ספר: “book”, “barber” and “to count”.
-      const oneForSefer: ServerReplies = {
+      const oneForSefer: AddonReplies = {
         forvoFilenames: () => [SEFER],
         readings: () => ['סֵפֶר', 'סַפָּר', 'סָפַר'],
       };
@@ -122,11 +123,7 @@ describe('CardEditor', () => {
         await renderConnectedEditor(oneForSefer);
         await fillInputs({ word: 'ספר', pointed: 'סֵפֶר', gloss: 'book' });
 
-        expect(
-          await audioWidget().findByText(
-            wholeText('Attach a recording that says סֵפֶר, not סַפָּר or סָפַר.'),
-          ),
-        ).toBeTruthy();
+        expect(await audioWidget().findByText(LISTEN_FOR_SEFER)).toBeTruthy();
         expect(audioWidget().getByRole('button', { name: `Attach ${SEFER}` })).toBeTruthy();
         expect(audioWidget().queryByLabelText('Recording')).toBeNull();
       });
@@ -138,7 +135,7 @@ describe('CardEditor', () => {
         expect(
           await audioWidget().findByText(
             wholeText(
-              'A recording could say סֵפֶר, סַפָּר, or סָפַר. Attach one that says the word you mean.',
+              'Your recording could say סֵפֶר, סַפָּר, or סָפַר. Make sure it says the word you mean.',
             ),
           ),
         ).toBeTruthy();
@@ -152,7 +149,7 @@ describe('CardEditor', () => {
         );
 
         expect(await attachedName()).toBe(SEFER);
-        expect(audioWidget().getByText(CHECK_FOR_SEFER)).toBeTruthy();
+        expect(audioWidget().getByText(LISTEN_FOR_SEFER)).toBeTruthy();
       });
 
       test('says it for a recording attached before the word was typed', async () => {
@@ -160,7 +157,7 @@ describe('CardEditor', () => {
         await dropFiles([new File(['mp3'], 'mine.mp3', { type: 'audio/mpeg' })]);
         await fillInputs({ word: 'ספר', pointed: 'סֵפֶר', gloss: 'book' });
 
-        expect(await audioWidget().findByText(CHECK_FOR_SEFER)).toBeTruthy();
+        expect(await audioWidget().findByText(LISTEN_FOR_SEFER)).toBeTruthy();
         expect(await attachedName()).toBe('mine.mp3');
       });
 
@@ -201,7 +198,7 @@ describe('CardEditor', () => {
         let downloaded: string[] = [];
         await renderConnectedEditor({ forvoFilenames: () => downloaded });
         await fillDag();
-        await new Promise((resolve) => setTimeout(resolve, 400));
+        await outlastTypingPause();
         expect(audioWidget().queryByLabelText('Recording')).toBeNull();
 
         downloaded = [DAG];
@@ -245,7 +242,7 @@ describe('CardEditor', () => {
     describe('when the learner attaches a recording while the found one is read', () => {
       test.each([
         ['is read', new Response('mp3 bytes')],
-        ['fails', Response.json({ message: 'Oops' }, { status: 500 })],
+        ['fails', Response.json({ details: 'Oops' }, { status: 500 })],
       ])("keeps the learner's once the found one %s", async (_, response) => {
         const forvoFile = Promise.withResolvers<Response>();
         const requests = await renderConnectedEditor({
@@ -263,7 +260,7 @@ describe('CardEditor', () => {
         forvoFile.resolve(response);
         await new Promise((resolve) => setTimeout(resolve, 50));
         expect(await attachedName()).toBe('mine.mp3');
-        expect(audioWidget().queryByText(/Couldn't look in Downloads/)).toBeNull();
+        expect(audioWidget().queryByRole('alert')).toBeNull();
       });
     });
 
@@ -273,9 +270,21 @@ describe('CardEditor', () => {
           forvoFilenames: () => ({ unreadable: 'No access.' }),
         });
         await fillDag();
-        expect(
-          await audioWidget().findByText("Couldn't look in Downloads: No access."),
-        ).toBeTruthy();
+        expect(await audioWidget().findByText('No access.')).toBeTruthy();
+      });
+    });
+
+    describe('when the found recording is gone by the time it is read', () => {
+      test('says so', async () => {
+        const message = 'Download the recording again.';
+        await renderConnectedEditor({
+          forvoFilenames: () => [DAG],
+          forvoFile: () => Response.json({ message }, { status: 404 }),
+        });
+        await fillDag();
+        expect((await audioWidget().findByRole('alert')).textContent?.trim()).toBe(
+          `The card helper couldn't get a recording from your Downloads folder. ${message}`,
+        );
       });
     });
   });

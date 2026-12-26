@@ -1,10 +1,10 @@
 // Builds the SQLite index that lookups read, from the dictionary file the human downloaded. The
 // file is large, so each line is written to the index as it is read, and none is kept.
-import { createReadStream, renameSync, rmSync } from 'node:fs';
+import { createReadStream, existsSync, renameSync, rmSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { DatabaseSync } from 'node:sqlite';
 import { toDefectiveKey, toLookupKey } from '@anki-hebrew/hebrew/normalize.ts';
-import { type DictionaryPaths, sourceStamp } from './paths.ts';
+import type { DictionaryPaths } from './paths.ts';
 import { readEntry, type SourceEntry } from './source.ts';
 
 // Bump it whenever the index's tables or what goes in them changes, so an index built by older
@@ -37,8 +37,7 @@ const SCHEMA = `
 export type BuildSummary = { entries: number; unreadableLines: number };
 
 export async function buildIndex({ source, index }: DictionaryPaths): Promise<BuildSummary> {
-  const stamp = sourceStamp(source);
-  if (stamp === undefined) throw new Error(`No dictionary at ${source}`);
+  if (!existsSync(source)) throw new Error(`No dictionary at ${source}`);
 
   // Written beside the index and renamed over it, so a lookup never reads a half-built one.
   const partial = `${index}.partial`;
@@ -49,9 +48,9 @@ export async function buildIndex({ source, index }: DictionaryPaths): Promise<Bu
     db.exec(SCHEMA);
     db.exec('BEGIN');
     summary = await writeEntries(db, source);
-    const insertMeta = db.prepare('INSERT INTO meta (name, value) VALUES (?, ?)');
-    insertMeta.run('schema_version', INDEX_SCHEMA_VERSION);
-    insertMeta.run('source_stamp', stamp);
+    db.prepare("INSERT INTO meta (name, value) VALUES ('schema_version', ?)").run(
+      INDEX_SCHEMA_VERSION,
+    );
     db.exec('COMMIT');
   } finally {
     db.close();

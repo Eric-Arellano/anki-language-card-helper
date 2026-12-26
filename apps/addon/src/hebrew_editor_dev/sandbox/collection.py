@@ -1,0 +1,167 @@
+import json
+import re
+import shutil
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from anki.collection import Collection, ImportAnkiPackageOptions, ImportAnkiPackageRequest
+from anki.decks import DeckId
+from anki.errors import NotFoundError
+from anki.models import NotetypeDict
+from anki.notes import NoteId
+
+from hebrew_editor.anki_reads import NoteInfo
+from hebrew_editor.note_type import DECK, NOTE_TYPE
+from hebrew_editor_dev.paths import ANKI_FIXTURES, MEDIA_FIXTURES, STARTER_DECK, TONE
+
+SOUND_TAG = re.compile(r"\[sound:([^\]]+)\]")
+
+
+class SavedNote(NoteInfo):
+    """A note as a `notesInfo` fixture holds it, with the tags the add-on's answer leaves out."""
+
+    tags: list[str]
+
+
+def starter_collection(folder: Path) -> Collection:
+    """A new collection in `folder`, holding what the starter deck brings and every picture
+    fixture."""
+    collection = empty_collection(folder)
+    # Anki gives the imported decks new IDs, but the note type's deck overrides keep naming the old
+    # ones, so a card added afterwards lands in Default. A learner who imports the deck gets the
+    # same.
+    import_package(collection, STARTER_DECK)
+    return collection
+
+
+def empty_collection(folder: Path) -> Collection:
+    """A new collection in `folder`, as a learner's Anki starts, and every picture fixture."""
+    collection = Collection(str(folder / "collection.anki2"))
+    # All of them, whatever the scenario seeds: a file no note names changes nothing on screen.
+    # Copied rather than passed to `write_data`, which lowercases the name. A note names
+    # `synagogue.JPG`, as a Mac's case-insensitive folder keeps a name, and on Linux the lowercased
+    # file would leave that note's image broken.
+    media_folder = Path(collection.media.dir())
+    for path in picture_fixtures():
+        shutil.copyfile(path, media_folder / path.name)
+    return collection
+
+
+def import_package(collection: Collection, package: Path) -> None:
+    collection.import_anki_package(
+        ImportAnkiPackageRequest(
+            package_path=str(package),
+            # With their presets, as when a learner imports the deck.
+            options=ImportAnkiPackageOptions(with_deck_configs=True),
+        )
+    )
+
+
+def note_type_named(collection: Collection, name: str) -> NotetypeDict:
+    note_type = collection.models.by_name(name)
+    if note_type is None:
+        raise ValueError(f"the collection has no note type {name}")
+    return note_type
+
+
+def deck_named(collection: Collection, name: str) -> DeckId:
+    deck_id = collection.decks.id_for_name(name)
+    if deck_id is None:
+        raise ValueError(f"the collection has no deck {name}")
+    return deck_id
+
+
+def picture_fixtures() -> list[Path]:
+    not_pictures = {MEDIA_FIXTURES / "README.md", TONE}
+    return sorted(path for path in MEDIA_FIXTURES.iterdir() if path not in not_pictures)
+
+
+def seed_notes(collection: Collection, fixture: str) -> list[NoteId]:
+    """Put the notes of a `notesInfo` fixture in `tests/fixtures/anki/` into the collection."""
+    return [_seed_note(collection, fixture, saved) for saved in saved_notes(fixture)]
+
+
+def saved_notes(fixture: str) -> list[SavedNote]:
+    return json.loads((ANKI_FIXTURES / fixture).read_text(encoding="utf-8"))
+
+
+def _seed_note(collection: Collection, fixture: str, saved: SavedNote) -> NoteId:
+    note_type = note_type_named(collection, saved["modelName"])
+
+    # The starter deck's notes are mine, exported with their IDs, so a fixture of one is the same
+    # note as my Anki holds it. It replaces the starter deck's copy, since my Anki never holds two.
+    try:
+        note = collection.get_note(NoteId(saved["noteId"]))
+    except NotFoundError:
+        note = collection.new_note(note_type)
+    if note.mid != note_type["id"]:
+        raise ValueError(f"{fixture}: note {saved['noteId']} has another note type here")
+
+    field_names = note.keys()
+    unknown_fields = saved["fields"].keys() - set(field_names)
+    if unknown_fields:
+        raise ValueError(f"{fixture}: {saved['modelName']} has no field {sorted(unknown_fields)}")
+    # A field the fixture predates stays blank.
+    for name in field_names:
+        note[name] = saved["fields"][name]["value"] if name in saved["fields"] else ""
+    note.tags = saved["tags"]
+    # Copied for the same reason `empty_collection` copies the pictures.
+    for filename in SOUND_TAG.findall(" ".join(note.values())):
+        shutil.copyfile(TONE, Path(collection.media.dir()) / filename)
+
+    if note.id:
+        collection.update_note(note)
+        return note.id
+    collection.add_note(note, deck_named(collection, DECK))
+    return note.id
+
+
+@dataclass(frozen=True)
+class NoteEdit:
+    """What a learner typed into a note's fields in Anki."""
+
+    id: NoteId
+    fields: dict[str, str]
+
+
+def edit_notes(collection: Collection, edits: list[NoteEdit]) -> None:
+    """Write each edit's fields into its note, as a learner may in Anki's own editor."""
+    for edit in edits:
+        try:
+            note = collection.get_note(edit.id)
+        except NotFoundError:
+            raise ValueError(f"the collection has no note {edit.id}") from None
+        unknown_fields = edit.fields.keys() - set(note.keys())
+        if unknown_fields:
+            raise ValueError(f"note {edit.id} has no field {sorted(unknown_fields)}")
+        for name, value in edit.fields.items():
+            note[name] = value
+        collection.update_note(note)
+
+
+@dataclass(frozen=True)
+class Renames:
+    """Each old name to its new one: of decks, of note types, and of the fields of `NOTE_TYPE`."""
+
+    decks: dict[str, str] = field(default_factory=dict)
+    note_types: dict[str, str] = field(default_factory=dict)
+    fields: dict[str, str] = field(default_factory=dict)
+
+
+def rename(collection: Collection, renames: Renames) -> None:
+    """Rename what a learner may rename in Anki, which the editor then can't find."""
+    # Fields first, while the note type still has the name they are looked up by.
+    if renames.fields:
+        note_type = note_type_named(collection, NOTE_TYPE)
+        by_name = collection.models.field_map(note_type)
+        for old, new in renames.fields.items():
+            if old not in by_name:
+                raise ValueError(f"{NOTE_TYPE} has no field {old}")
+            collection.models.rename_field(note_type, by_name[old][1], new)
+        collection.models.update_dict(note_type)
+    for old, new in renames.note_types.items():
+        note_type = note_type_named(collection, old)
+        note_type["name"] = new
+        collection.models.update_dict(note_type)
+    for old, new in renames.decks.items():
+        collection.decks.rename(deck_named(collection, old), new)

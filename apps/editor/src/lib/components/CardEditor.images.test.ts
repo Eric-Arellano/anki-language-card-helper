@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { APP_BUG_MESSAGE } from '#lib/problem.ts';
 import { kelevNote } from '#tests/real-notes.ts';
 import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
 import {
@@ -21,7 +22,7 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { addRequests, mediaRequests } from './testing/stub-server.ts';
+import { addRequests, mediaRequests } from './testing/stub-addon.ts';
 
 // `printf 'jpeg bytes' | shasum`, since the stub's every image encodes to those bytes.
 const FILENAME = 'paste-2ee409c930850cda2ff3a3f17c6e40a3ffa2dd60.jpg';
@@ -155,7 +156,7 @@ describe('CardEditor', () => {
         const pdf = new File(['pdf'], 'notes.pdf', { type: 'application/pdf' });
         await dropFiles([pdf, png]);
         expect((await screen.findByRole('alert')).textContent).toBe(
-          "Couldn't read notes.pdf as an image.",
+          "The card helper can't read notes.pdf as an image. Choose another image.",
         );
         expect(thumbnails()).toHaveLength(1);
       });
@@ -281,7 +282,7 @@ describe('CardEditor', () => {
       test('says so and never adds the note', async () => {
         const requests = await renderConnectedEditor({
           storeMedia: () =>
-            Response.json({ message: 'collection is not available' }, { status: 502 }),
+            Response.json({ details: 'collection is not available' }, { status: 502 }),
         });
         await fillDag();
         await pasteImage();
@@ -292,7 +293,7 @@ describe('CardEditor', () => {
         await fireEvent.click(screen.getByRole('button', { name: 'Add to deck' }));
         await waitFor(() =>
           expect(screen.getByRole('alert').textContent).toBe(
-            "Not saved, because Anki couldn't store the images or audio. collection is not available",
+            `Anki couldn't add this word. ${APP_BUG_MESSAGE}`,
           ),
         );
         expect(addRequests(requests)).toEqual([]);

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { pluralVariantAnswers, productionTov } from './tov.ts';
+import { answerTov, pluralVariantAnswers } from './tov.ts';
 
 describe('pluralVariantAnswers', () => {
   test.each([
@@ -11,14 +11,14 @@ describe('pluralVariantAnswers', () => {
   });
 });
 
-describe('productionTov', () => {
+describe('answerTov', () => {
   describe('for a noun with a singular', () => {
     test.each([
       ['m', 'טוב'],
       ['f', 'טובה'],
       ['mf', 'טוב'],
     ] as const)('answers %s with %s', (gender, tov) => {
-      expect(productionTov({ gender, pluralOnly: false })).toBe(tov);
+      expect(answerTov({ gender, pluralOnly: false })).toBe(tov);
     });
   });
 
@@ -28,7 +28,7 @@ describe('productionTov', () => {
       ['f', 'טובות'],
       ['mf', 'טובים'],
     ] as const)('answers %s with %s', (gender, tov) => {
-      expect(productionTov({ gender, pluralOnly: true })).toBe(tov);
+      expect(answerTov({ gender, pluralOnly: true })).toBe(tov);
     });
   });
 });

@@ -12,7 +12,7 @@ import {
 } from './testing/editor-page.ts';
 
 const CARMIT = { name: 'Carmit', lang: 'he-IL', localService: true } as SpeechSynthesisVoice;
-const DIDNT_PLAY = "The computer voice didn't play. Click “Listen” to try again.";
+const DIDNT_PLAY = "Your computer's voice didn't play. Click “Listen” to try again.";
 
 class FakeUtterance {
   readonly text: string;
@@ -66,7 +66,7 @@ describe('CardEditor', () => {
       await renderConnectedEditor();
       await typeInto(input('Hebrew word, without niqqud'), 'דג');
       expect(listenButton()?.disabled).toBe(true);
-      expect(listenButton()?.title).toBe('Type the Hebrew word with niqqud first');
+      expect(listenButton()?.title).toBe('Type the word with niqqud first');
 
       await typeInto(input('Hebrew word, with niqqud'), ' דָּג ');
       expect(listenButton()?.title).toBe('');

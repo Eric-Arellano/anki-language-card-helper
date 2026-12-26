@@ -101,8 +101,8 @@ describe('checkPrompt', () => {
   test('judges against the editor’s help for the part of speech', () => {
     const { system } = checkPrompt({ ...kelev, partOfSpeech: 'verb' }, []);
     expect(system).toContain(guidanceText(FIELD_HELP.examples.verb));
-    expect(system).toContain(guidanceText(FIELD_HELP.productionContext.verb));
-    expect(system).toContain(guidanceText(FIELD_HELP.readingContext.verb));
+    expect(system).toContain(guidanceText(FIELD_HELP.writingHint.verb));
+    expect(system).toContain(guidanceText(FIELD_HELP.readingHint.verb));
     expect(system).toContain(GROUP_HELP['Unusual variants']);
   });
 
@@ -153,7 +153,7 @@ describe('checkPrompt', () => {
     const { system } = checkPrompt(kelev, []);
     expect(system).toContain('its niqqud, Gender, Binyan, Root and Forms come from Wiktionary');
     expect(system).toContain('wording may be their own, Wiktionary’s or Claude’s');
-    expect(system).toContain('or had Claude suggest the Examples, Production context or Reading');
+    expect(system).toContain('or had Claude suggest the Examples, Writing hint or Reading');
     expect(system).toContain('A meaning in the Meanings that the word, as it is pointed');
     expect(system).toContain('A meaning that is right, however it is worded');
   });
@@ -235,7 +235,7 @@ describe('toNoteCheck', () => {
     test('drops it', () => {
       expect(
         toNoteCheck(
-          answer([{ field: 'Reading context', problem: 'Add a hint.', rewrite: 'כלב נובח' }]),
+          answer([{ field: 'Reading hint', problem: 'Add a hint.', rewrite: 'כלב נובח' }]),
           kelev,
         ),
       ).toEqual({ findings: [] });
@@ -277,7 +277,7 @@ describe('checkNote', () => {
       ...kelev,
       fields: {
         ...kelev.fields,
-        productionContext: 'the animal that barks, called כלב',
+        writingHint: 'the animal that barks, called כלב',
         examples:
           '<bdi lang="he">ה<b>כלב</b> שלי גדולה ונחמדה.</bdi><span class="sep"> — </span>' +
           '<span lang="en">My dog is big and nice.</span><br>' +
@@ -290,7 +290,7 @@ describe('checkNote', () => {
     expect(await checkNote(planted, [], { create })).toEqual({
       findings: [
         {
-          field: 'productionContext',
+          field: 'writingHint',
           problem: 'The hint contains the answer word כלב itself, giving it away.',
           rewrite: 'the animal that barks',
         },
@@ -317,7 +317,7 @@ describe('checkNote', () => {
           problem: 'It answers “dog”, not “female dog”.',
           rewrite: null,
         },
-        { field: 'Reading context', problem: 'Blank.', rewrite: null },
+        { field: 'Reading hint', problem: 'Blank.', rewrite: null },
       ]),
     );
     const { create } = fakeClaude(claudeMessage('end_turn', [textBlock(text)]));

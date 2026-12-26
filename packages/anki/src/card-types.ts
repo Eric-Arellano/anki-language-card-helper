@@ -4,7 +4,7 @@
 import type { FieldKey, FieldValues } from './note-type.ts';
 
 // In Anki's order, under Anki's names.
-export const CARD_TYPES = ['Reading', 'Production', 'Listening', 'Variant 1', 'Variant 2'] as const;
+export const CARD_TYPES = ['Reading', 'Writing', 'Listening', 'Variant 1', 'Variant 2'] as const;
 
 export type CardType = (typeof CARD_TYPES)[number];
 
@@ -16,10 +16,10 @@ function isFilled(fields: FieldValues, key: FieldKey): boolean {
 }
 
 const SHOWS_A_FIELD: Record<CardType, (filled: (key: FieldKey) => boolean) => boolean> = {
-  Reading: (filled) => filled('word') || filled('readingContext'),
+  Reading: (filled) => filled('word') || filled('readingHint'),
   // `Part of speech` and `Binyan` count, though the front shows them only as attributes.
-  Production: (filled) =>
-    (['meanings', 'productionContext', 'images', 'partOfSpeech', 'binyan', 'answer'] as const).some(
+  Writing: (filled) =>
+    (['meanings', 'writingHint', 'images', 'partOfSpeech', 'binyan', 'answer'] as const).some(
       filled,
     ),
   // The computer voice reads one of the last two when there's no recording. Anki counts the

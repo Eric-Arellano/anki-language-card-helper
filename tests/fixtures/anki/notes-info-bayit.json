@@ -20,11 +20,11 @@
         "value": "house",
         "order": 3
       },
-      "Production context": {
+      "Writing hint": {
         "value": "",
         "order": 4
       },
-      "Reading context": {
+      "Reading hint": {
         "value": "",
         "order": 5
       },
@@ -106,11 +106,11 @@
         "value": "",
         "order": 3
       },
-      "Production context": {
+      "Writing hint": {
         "value": "",
         "order": 4
       },
-      "Reading context": {
+      "Reading hint": {
         "value": "",
         "order": 5
       },
@@ -192,11 +192,11 @@
         "value": "school",
         "order": 3
       },
-      "Production context": {
+      "Writing hint": {
         "value": "",
         "order": 4
       },
-      "Reading context": {
+      "Reading hint": {
         "value": "",
         "order": 5
       },
@@ -278,11 +278,11 @@
         "value": "",
         "order": 3
       },
-      "Production context": {
+      "Writing hint": {
         "value": "",
         "order": 4
       },
-      "Reading context": {
+      "Reading hint": {
         "value": "",
         "order": 5
       },
@@ -364,11 +364,11 @@
         "value": "",
         "order": 3
       },
-      "Production context": {
+      "Writing hint": {
         "value": "",
         "order": 4
       },
-      "Reading context": {
+      "Reading hint": {
         "value": "",
         "order": 5
       },

@@ -25,7 +25,7 @@ import {
 
 describe('CardEditor', () => {
   describe('a noun', () => {
-    test('sends its production answer, gender and forms', async () => {
+    test('sends its answer, gender and forms', async () => {
       const requests = await renderConnectedEditor();
       await fillInputs({ word: 'כלב', pointed: 'כֶּלֶב', gloss: 'dog' });
       await chooseNoun('Masculine');
@@ -45,7 +45,7 @@ describe('CardEditor', () => {
           'Answer pointed': 'כֶּלֶב טוֹב',
           'Part of speech': 'noun',
           Gender: 'm',
-          Forms: 'f: כַּלְבָּה<br>m.pl: כְּלָבִים<br>f.pl: כְּלָבוֹת',
+          Forms: 'feminine: כַּלְבָּה<br>masculine plural: כְּלָבִים<br>feminine plural: כְּלָבוֹת',
         },
       });
     });
@@ -96,7 +96,7 @@ describe('CardEditor', () => {
             'Answer pointed': 'שָׁנָה טוֹבָה',
             'Part of speech': 'noun',
             Gender: 'f',
-            Forms: 'pl: שָׁנִים',
+            Forms: 'plural: שָׁנִים',
           },
         });
       });
@@ -154,7 +154,7 @@ describe('CardEditor', () => {
   });
 
   describe('a verb', () => {
-    test('sends its infinitive and past as its production answer, its meaning’s preposition, and its binyan, root and forms', async () => {
+    test('sends its infinitive and past as its answer, its meaning’s preposition, and its binyan, root and forms', async () => {
       const requests = await renderConnectedEditor();
       await fillInputs({ word: 'לדבר', pointed: 'לְדַבֵּר', gloss: 'to speak' });
       await fillVerb("pi'el", 'ד.ב.ר', 'דיבר');
@@ -177,7 +177,7 @@ describe('CardEditor', () => {
           'Part of speech': 'verb',
           Binyan: "pi'el",
           Root: 'ד־ב־ר',
-          Forms: 'pres: מְדַבֵּר<br>fut: יְדַבֵּר',
+          Forms: 'present: מְדַבֵּר<br>future: יְדַבֵּר',
         },
       });
     });
@@ -343,7 +343,7 @@ describe('CardEditor', () => {
           Answer: 'גדול',
           'Answer pointed': 'גָּדוֹל',
           'Part of speech': 'adjective',
-          Forms: 'f: גְּדוֹלָה<br>m.pl: גְּדוֹלִים<br>f.pl: גְּדוֹלוֹת',
+          Forms: 'feminine: גְּדוֹלָה<br>masculine plural: גְּדוֹלִים<br>feminine plural: גְּדוֹלוֹת',
         },
       });
     });

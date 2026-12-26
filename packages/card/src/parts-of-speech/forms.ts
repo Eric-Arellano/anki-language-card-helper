@@ -1,3 +1,4 @@
+import { changedFields } from '@anki-hebrew/anki/changed-fields.ts';
 import {
   ankiFieldHtmlToText,
   splitAtLineBreaks,
@@ -7,7 +8,26 @@ import { formatRoot } from '@anki-hebrew/hebrew/root.ts';
 import type { WordUsage } from '@anki-hebrew/hebrew/usage.ts';
 import type { CardInputsDraft } from '../inputs.ts';
 
-export type FormLine = [label: string, form: string];
+// Each label a part of speech's inputs write in `Forms`, with the abbreviation that words saved
+// before the labels were spelled out still hold.
+const ABBREVIATIONS = {
+  plural: 'pl',
+  feminine: 'f',
+  'masculine plural': 'm.pl',
+  'feminine plural': 'f.pl',
+  present: 'pres',
+  future: 'fut',
+} as const;
+
+export type FormLabel = keyof typeof ABBREVIATIONS;
+export type FormLine = [label: FormLabel, form: string];
+export type FormsByLabel = ReadonlyMap<FormLabel, string>;
+
+const FORM_LABELS = Object.keys(ABBREVIATIONS) as FormLabel[];
+
+function toFormLabel(text: string): FormLabel | undefined {
+  return FORM_LABELS.find((label) => label === text || ABBREVIATIONS[label] === text);
+}
 
 /** The `Forms` field: one `label: form` line each. A blank form is left out, not labelled. */
 export function formsHtml(lines: readonly FormLine[]): string {
@@ -19,19 +39,32 @@ export function formsHtml(lines: readonly FormLine[]): string {
 }
 
 /**
- * Each form in a `Forms` field by its label, as `formsHtml` wrote them. A line with no label is
- * left out, and of a label on two lines, the first.
+ * Each form in a `Forms` field by its label, as `formsHtml` wrote them. A line with any other label
+ * or none is left out, and of a label on two lines, the first.
  */
-export function formsByLabel(html: string): ReadonlyMap<string, string> {
+export function formsByLabel(html: string): FormsByLabel {
   const lines = splitAtLineBreaks(html).flatMap((line): FormLine[] => {
     // Unlike `formsFieldLines`, only labels like those `formsHtml` writes count, since what this
     // finds refills a part of speech's inputs, and a hand-typed line must not land in one.
-    const match = ankiFieldHtmlToText(line).match(/^([a-z.]+):\s*(.*)$/s);
-    return match?.[1] === undefined || match[2] === undefined ? [] : [[match[1], match[2]]];
+    const { label, form } = labeledLine(ankiFieldHtmlToText(line));
+    const known = toFormLabel(label);
+    return known === undefined ? [] : [[known, form.trim()]];
   });
   return new Map(
     lines.filter(([label], index) => lines.findIndex(([other]) => other === label) === index),
   );
+}
+
+/**
+ * The `Forms` to save over `held`: `held` itself where `forms` only spells out its labels, so
+ * opening a word saved with the abbreviations is no change.
+ */
+export function formsOver(held: string, forms: string): string {
+  const spelledOut = splitAtLineBreaks(held)
+    .map((line) => line.replace(/^[^:]*/, (label) => toFormLabel(label) ?? label))
+    .join('<br>');
+  const changes = changedFields({ Forms: spelledOut }, { Forms: forms });
+  return Object.keys(changes).length === 0 ? held : forms;
 }
 
 export type LabeledForm = { label: string; form: string };
@@ -40,15 +73,17 @@ function labeled(forms: Record<string, string>): LabeledForm[] {
   return Object.entries(forms).map(([label, form]) => ({ label, form }));
 }
 
+function labeledLine(line: string): LabeledForm {
+  const colon = line.indexOf(':');
+  return colon === -1
+    ? { label: '', form: line }
+    : { label: line.slice(0, colon).trim(), form: line.slice(colon + 1) };
+}
+
 // A preposition's and other's are typed into `Forms` by hand, one `label: form` line each. Unlike
 // `formsByLabel`, a line keeps any label or none, since every form typed is one the word takes.
 function formsFieldLines(formsField: string): LabeledForm[] {
-  return formsField.split('\n').map((line) => {
-    const colon = line.indexOf(':');
-    return colon === -1
-      ? { label: '', form: line }
-      : { label: line.slice(0, colon).trim(), form: line.slice(colon + 1) };
-  });
+  return formsField.split('\n').map(labeledLine);
 }
 
 function allLabeledForms(inputs: CardInputsDraft, formsField: string): LabeledForm[] {

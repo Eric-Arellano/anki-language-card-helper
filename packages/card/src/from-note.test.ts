@@ -11,7 +11,7 @@ import { emptyCardDraft, type MediaDraft, stillNeeded } from './draft.ts';
 import { examplesToAnkiFieldHtml } from './examples.ts';
 import { draftFromNote } from './from-note.ts';
 import { type CardInputs, type CardInputsDraft, completeInputs, holdsVerbPast } from './inputs.ts';
-import { wordUsage } from './parts-of-speech/forms.ts';
+import { formsOver, wordUsage } from './parts-of-speech/forms.ts';
 import { noteFields } from './to-note.ts';
 
 const blankNote = Object.fromEntries(fieldNames.map((name) => [name, '']));
@@ -26,7 +26,7 @@ function stored(filename: string) {
 
 /**
  * Every field the editor would save for `held` once loaded, with `change` made to its inputs.
- * `Examples` is composed as `CardEditor`'s `ankiFields` composes it, so a change there goes here.
+ * `Examples` and `Forms` are composed as `CardEditor` composes them, so a change there goes here.
  */
 function saved(
   held: Record<string, string>,
@@ -36,9 +36,11 @@ function saved(
   const changed = change(inputs);
   const completed = completeInputs(changed);
   if (completed === undefined) throw new Error('The loaded note is missing a required input');
+  const composed = composeFields(completed);
   return noteFields({
     composed: {
-      ...composeFields(completed),
+      ...composed,
+      forms: formsOver(held.Forms ?? '', composed.forms ?? ''),
       examples: examplesToAnkiFieldHtml(examples, wordUsage(changed, edits.forms ?? '')),
     },
     edits,
@@ -87,8 +89,8 @@ describe('draftFromNote', () => {
           adjective: { feminine: 'כַּלְבָּה', masculinePlural: 'כְּלָבִים', femininePlural: 'כְּלָבוֹת' },
         },
         edits: {
-          productionContext: '',
-          readingContext: '',
+          writingHint: '',
+          readingHint: '',
           forms: 'f: כַּלְבָּה\nm.pl: כְּלָבִים\nf.pl: כְּלָבוֹת',
           variant1Prompt: 'female dog',
           variant1Answer: 'כַּלְבָּה',
@@ -335,7 +337,7 @@ describe('draftFromNote', () => {
       expect(changedFields(held, withPast)).toEqual({
         Answer: 'ללכת הלך',
         'Answer pointed': 'לָלֶכֶת הָלַךְ',
-        Forms: 'pres: הוֹלֵךְ<br>fut: יֵלֵךְ',
+        Forms: 'present: הוֹלֵךְ<br>future: יֵלֵךְ',
       });
     });
   });
@@ -358,7 +360,7 @@ describe('draftFromNote', () => {
   });
 
   describe('for a verb saved before its meanings took prepositions', () => {
-    test('leaves each meaning’s unchosen, whatever the production answer held', () => {
+    test('leaves each meaning’s unchosen, whatever the answer held', () => {
       const { inputs, unoffered } = draftFromNote({
         ...blankNote,
         Word: 'לחכות',
@@ -371,7 +373,7 @@ describe('draftFromNote', () => {
     });
   });
 
-  describe('for a noun’s production answer', () => {
+  describe('for a noun’s answer', () => {
     test.each([
       ['מים טובים', true],
       ['מים טובות', true],

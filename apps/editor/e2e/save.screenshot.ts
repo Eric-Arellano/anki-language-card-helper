@@ -94,7 +94,7 @@ test('changed-in-anki', async ({ page, context }) => {
 });
 
 test.describe('with Claude off', () => {
-  test.use({ claude: 'off' });
+  test.use({ anki: { scenario: 'no-claude-key' } });
 
   test('ready-without-claude', async ({ page }) => {
     await finishSefer(page);
@@ -105,7 +105,7 @@ test.describe('with Claude off', () => {
   test('review-changes-each-kind', async ({ page }) => {
     await openNoteFromDeck(page, 'גדול');
     await typeEnglishMeaning(page, 'big');
-    await page.getByLabel('Hint for remembering the Hebrew').fill('');
+    await page.getByLabel('Writing hint').fill('');
     await page
       .getByRole('textbox', { name: 'Notes', exact: true })
       .fill('Comes after the noun it describes.');
@@ -160,6 +160,17 @@ test.describe('with Claude finding faults in כלב', () => {
     ).toBeVisible();
     await expectScreenshots(saveBar(page), 'claude-check-outdated');
   });
+});
+
+test('anki-refused', async ({ page }) => {
+  await page.route('**/api/anki/notes', (route) =>
+    route.fulfill({ status: 502, json: { details: 'AnkiConnect refused addNote' } }),
+  );
+  await finishSefer(page);
+  await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
+  await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
+  await expect(saveBar(page).getByRole('alert')).toBeVisible();
+  await expectScreenshots(saveBar(page), 'anki-refused');
 });
 
 test.describe('with Anthropic refusing the API key', () => {
@@ -238,8 +249,8 @@ test.describe('in a narrow window', () => {
       await plantKelevFaults(page);
       await saveBar(page).getByRole('button', { name: 'Check and save' }).click();
       await expect(saveBar(page).getByText('Claude found these.')).toBeVisible();
-      const hint = page.getByRole('textbox', { name: 'Hint for remembering the Hebrew' });
-      await saveBar(page).getByRole('link', { name: 'Hint for remembering the Hebrew' }).click();
+      const hint = page.getByRole('textbox', { name: 'Writing hint' });
+      await saveBar(page).getByRole('link', { name: 'Writing hint' }).click();
       await expect(hint).toBeFocused();
       await expectAboveSaveBar(page, hint);
     });

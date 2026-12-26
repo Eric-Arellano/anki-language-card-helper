@@ -46,9 +46,6 @@ jobs:
       # The tests open the built editor in Anki.
       - uses: ./.github/actions/setup-node
       - run: pnpm build
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
-        with:
-          just-version: 1.55.1
       - run: just lint
       - run: just check
       - run: just test

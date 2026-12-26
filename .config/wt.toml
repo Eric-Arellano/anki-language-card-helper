@@ -1,5 +1,5 @@
-# The dictionary in data/ is downloaded once, into the main worktree, and never committed, so each
-# new worktree copies it. Only what .worktreeinclude lists is copied: node_modules/ comes from
-# `pnpm install`, not from another worktree.
+# The dictionary in data/ and the Claude key in .env are set up once, in the main worktree, and
+# never committed, so each new worktree copies them. Only what .worktreeinclude lists is copied:
+# node_modules/ comes from `pnpm install`, not from another worktree.
 [post-start]
-data = "wt step copy-ignored --require-include"
+copy-ignored = "wt step copy-ignored --require-include"

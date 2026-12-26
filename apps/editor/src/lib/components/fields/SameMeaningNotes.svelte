@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { SameMeaningNote } from '#lib/anki/same-meaning-notes.ts';
-import { errorMessage } from '#lib/api/http.ts';
+import { describeError } from '#lib/problem.ts';
+import ErrorMessage from '../ui/ErrorMessage.svelte';
 
 let {
   search,
@@ -34,10 +35,10 @@ function quoted(meanings: string[]): string {
               <li>
                 <bdi lang="he" class="font-hebrew text-base">{note.wordPointed || note.word}</bdi>
                 also means {quoted(note.sharedMeanings)},
-                {#if note.productionContext === ''}
+                {#if note.writingHint === ''}
                   and has no hint yet.
                 {:else}
-                  with the hint “{note.productionContext}”.
+                  with the hint “{note.writingHint}”.
                 {/if}
               </li>
             {/each}
@@ -45,7 +46,10 @@ function quoted(meanings: string[]): string {
         </div>
       {/if}
     {:catch error}
-      <p class="hint">Couldn't search your deck for this English: {errorMessage(error)}</p>
+      <ErrorMessage
+        lead="The card helper couldn't search your deck for this English meaning."
+        problem={describeError(error)}
+      />
     {/await}
   {/if}
 </div>

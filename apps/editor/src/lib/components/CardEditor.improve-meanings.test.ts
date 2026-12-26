@@ -23,7 +23,7 @@ import {
   heldReply,
   meaningsRequests,
   throwClaudeDeclined,
-} from './testing/stub-server.ts';
+} from './testing/stub-addon.ts';
 
 const amarEntry = realEntry('אמר', 'verb');
 const yashavEntry = realEntry('ישב', 'verb');

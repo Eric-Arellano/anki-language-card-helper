@@ -1,0 +1,163 @@
+# Claude prepares a set of words to finish
+
+## Context
+
+Making cards one word at a time is slow when what a learner wants is a set: "animals", "family", "the
+colors". In the card helper, they should type that, look over a list of words from Claude, and have
+each one filled in but for its picture. They finish each word in the editor and add it, as today.
+
+It is for any learner with Claude turned on. Without Claude, nothing about it shows.
+
+### What was established
+
+I looked up about 125 beginner words, from eleven sets such as animals, jobs and clothes, as the
+editor does.
+
+- **Most ambiguity needs no one's decision.** Only 33 words had one entry and nothing to choose, and
+  77 had several entries. But the English usually settles which: a "dog" isn't the name Caleb, though
+  both are כלב. The app's conventions settle more: "shoes" becomes נעל, with its plural among the forms.
+- **What's left is of many kinds**, and no list of them will be complete:
+
+  | What isn't settled | For example |
+  | --- | --- |
+  | What belongs in the set | Does "family" include in-laws? |
+  | Which of several everyday words | "Chicken" is עוף or תרנגול. |
+  | One word or two | מוֹרֶה and מוֹרָה, a man and a woman who teach, are spelled the same. 34 of the words had an entry with a feminine. |
+  | Which form is the word | Numbers have a masculine and a feminine, and counting uses the feminine. |
+  | Where the app files it | All 13 countries came out as Other, which never quizzes gender. |
+  | A word with two meanings | אחות is "sister" in one set and "nurse" in another. |
+
+- **The pass-through already carries such requests.** It allows any answer schema, but only one user
+  message, no tools, and at most 16,000 tokens back.
+- **A note's fields are enough to open a word in the editor.** `draftFromNote` in
+  `packages/card/src/from-note.ts` turns them back into a draft, which still needs a picture.
+
+## Decisions
+
+### Who does what
+
+- **Claude only answers questions, and the app does the work.** Claude returns words and choices in a
+  fixed shape. The app looks words up, fills them in and shows the list. Only a click on “Add to deck”
+  adds a word. *Rejected: a Claude Code skill or any other agent, because it could reach the rest of
+  the computer, only I could use it, and it does nothing here that the app can't.*
+- **Niqqud never comes from Claude.** Claude picks a Wiktionary entry or form by its number, and the app
+  copies the pointed text. A variant that is a phrase is several such picks.
+- **The deck isn't sent to Claude.** The app itself unticks a word already in the deck. If the deck has
+  the word with another meaning, its row says so and opens that word instead.
+
+### Rounds, not a conversation
+
+- **Each call holds everything Claude needs, in one message**: the request, the list so far with
+  Wiktionary's numbered entries, what the learner left out, and their answers. So the pass-through's
+  rules don't change, and a set can go on after a restart, since there is no transcript to keep.
+  *Rejected: sending the conversation back each time, because it grows with each turn and says less
+  clearly what the list now is.*
+- **One click runs up to three calls**, with lookups in between:
+  1. Claude lists the words.
+  2. Given their entries, Claude settles each word: its entry, its meanings and any variant. It may name
+     more words to look up, such as another spelling, or the noun in a variant's phrase.
+  3. If it named any, Claude settles those too.
+
+  *Rejected: giving Claude a lookup tool, because it would loosen the pass-through, and
+  what a click costs would have no limit.*
+
+### Questions
+
+- **Claude asks when the answer changes the cards and Wiktionary doesn't settle it**, and only about
+  what is in the list or a pattern across it. The prompt gives that test, with a few varied examples
+  rather than a rule for each kind of word. A rule goes in only once an eval shows Claude getting that
+  pattern wrong.
+- **Every question has the same shape, so one component shows them all**: the question, the words it is
+  about, two to four choices, one of them recommended, and “Something else” to type an answer. It knows
+  nothing of gender or countries, so a kind of question I haven't thought of needs no new code.
+- **The list already follows the recommended answers.** A learner who agrees goes straight on. Changing
+  an answer offers “Update the list”, which is another round. *Rejected: asking before showing a list,
+  because a beginner can judge "עוף or תרנגול?" better beside the words.*
+- **A box under the list takes any other change**, such as "add cousins". It is a round too, so there is
+  no separate chat.
+- **Doubt about one word's entry is left to the editor.** The word stays in the list, marked as needing a
+  choice, and opens with Wiktionary's entries to pick from, as any typed word does.
+
+### Preparing and finishing
+
+- **Preparing is a second click, on the words still ticked, and shows its cost first.** For each word the
+  app fills in the entry, then asks for a verb's prepositions, and for hints and examples, with the
+  prompts the editor's buttons use. A word that fails says so and can be tried again.
+- **Claude's check stays where it is, in “Check and add”.** By then the word has everything the learner
+  changed. *Rejected: checking while preparing, because the word would be checked and paid for twice.*
+- **Words are added one at a time, from the editor.** *Rejected for now: a button that adds them all,
+  because mistakes are easier to miss.*
+- **The learner picks every picture.** *Rejected: searching Google Images for them, because its
+  robots.txt disallows it; Image Playground, because macOS 27 no longer lets a program ask for an image;
+  and emoji or Wikipedia's lead photo, because I'd rather choose.* Forvo stays by hand too, since it
+  refuses automated requests, and the editor already finds a recording once it is downloaded.
+- **One set at a time**, so there is nothing to name or manage.
+- *Rejected: a page to browse every word, because Anki's Browse does that, and typing a word already
+  opens it. The set's own list shows what it added.*
+
+## What the learner sees
+
+1. **The “New word” screen** has a “Make a set of words” button. While a set is unfinished, it shows the
+   set's name, how many words are left, and “Continue” instead.
+2. **The list** has Claude's questions at the top, then a row for each word: a tick box, the pointed
+   word, its meanings, any variant, and why it is unticked if it is. Under it are the box for changes and
+   the button that prepares the words.
+3. **The same list then tracks progress.** Each row says whether the word is being prepared, needs a
+   picture or a choice, or was added. “Open” shows it in the editor. Once it is added, “Next word” opens
+   the next one.
+
+## PR 1: Compose a note's fields outside the editor
+
+A prefactor. `CardEditor.svelte` puts a note's fields together from its inputs, edits and examples.
+Move that into a pure function in `packages/card/`, so a prepared word holds what the editor would save.
+
+## PR 2: Claude settles a list of words
+
+The prompt, the answer's schema, the guards on it and the rounds, with no UI yet.
+
+- The guards drop a pick that names no entry, any niqqud Claude wrote, and a word listed twice.
+- `pnpm eval sets` has cases of three kinds, since asking too much is as bad as asking too little:
+  - sets with something to ask, one for each row of the table above;
+  - plain sets, such as food, colors and everyday verbs, where any question is a mistake;
+  - a changed answer, and a typed change, which must leave the rest of the list alone.
+- The eval also measures what a round costs, for the buttons to show, and how many words fit in one.
+
+## PR 3: Make a set in the card helper
+
+- The three screens above, in `+page.svelte` beside the editor, since a set outlives each word.
+- Opening a word while another is unfinished asks first, as “Start a new word” does.
+- A few words are prepared at once, and leaving the list doesn't stop them.
+- The site's privacy page says what a set sends. In `AGENTS.md`, the rule on reaching Claude says one
+  click may make several calls.
+- Until PR 4, a set lasts as long as the window or tab.
+- Screenshot tests need recorded replies, which cost a few calls. Ask first.
+
+## PR 4: The add-on keeps the set
+
+- A request that reads the set and one that keeps it, in the add-on's private folder and per
+  profile, beside the word in progress.
+- Each prepared word is kept as its note's fields, and the set has a format number of its own.
+  *Rejected: keeping drafts, as the word in progress does, because an update of the add-on drops them,
+  and here that would lose words the learner paid for.*
+- Preparation that Anki interrupted waits for a click, since it costs money.
+
+## PR 5: The site shows a set
+
+The home page's part about Claude says what a set is, with a picture from `pnpm showcase`.
+
+## Verification
+
+- `pnpm lint && pnpm check && pnpm test`, `just lint && just check && just test`, and
+  CI's Screenshots job.
+- In the sandbox, make a set, change an answer, prepare it, and finish one word. In
+  `just sandbox-anki`, quit
+  halfway through a set and confirm it is all there on reopening.
+- With my key, asking first, make a set of each kind in the table and two plain ones. Confirm that the
+  questions are ones I'd want, and that a plain set has none.
+
+## Open
+
+- **Open:** whether to remember a learner's answers for their next set. Wait to see whether the same
+  questions come back.
+- **Open:** whether a new learner should see the button before they have made a word by hand, since the
+  first card is when `learner-onboarding.md` most fears overwhelming them.

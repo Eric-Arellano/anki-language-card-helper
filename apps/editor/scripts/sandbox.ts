@@ -1,6 +1,6 @@
-// `pnpm sandbox [scenario]`: the editor against a throwaway Anki, with the fixture dictionary and
-// the sandbox's own Forvo folder, so it can add and save notes without touching the human's
-// collection.
+// `pnpm sandbox [scenario]`: the editor, hot-reloading in a browser, against a throwaway Anki that
+// answers the page with the add-on's own code. It has the fixture dictionary and its own Forvo
+// folder, so it can add and save notes without touching the human's collection.
 // Each run picks its own ports, so every worktree can run one. Stopping it, or either half
 // exiting, stops the other and deletes everything it made, the sandbox's collection included.
 import { spawn } from 'node:child_process';
@@ -10,16 +10,16 @@ import { type SandboxAnki, startSandboxAnki } from './sandbox-anki.ts';
 
 const scenario = process.argv[2];
 
+const index = await buildFixtureIndex();
 let sandboxAnki: SandboxAnki;
 try {
-  sandboxAnki = await startSandboxAnki(scenario);
+  sandboxAnki = await startSandboxAnki({ scenario, dictionaryIndex: index.index });
 } catch (error) {
+  index.remove();
   console.error((error as Error).message);
   process.exit(1);
 }
 const { process: sandbox, url: sandboxUrl, forvoDownloads } = sandboxAnki;
-
-const index = await buildFixtureIndex();
 
 const scenarios = readdirSync('../../tests/scenarios')
   .filter((name) => name.endsWith('.json'))
@@ -41,12 +41,7 @@ Sandbox Anki at ${sandboxUrl}, holding ${scenario ? `scenario ${scenario}` : 'th
 `);
 
 const editor = spawn('vite', ['dev'], {
-  env: {
-    ...process.env,
-    SANDBOX_URL: sandboxUrl,
-    DICTIONARY_DIR: index.directory,
-    FORVO_DOWNLOADS: forvoDownloads,
-  },
+  env: { ...process.env, SANDBOX_URL: sandboxUrl },
   stdio: 'inherit',
 });
 

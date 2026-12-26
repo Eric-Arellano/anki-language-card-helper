@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 
-import { closedAnkiMessage } from '@anki-hebrew/anki/testing/fake-anki.ts';
 import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebrew.json' with {
   type: 'json',
 };
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
+import { APP_BUG_MESSAGE } from '#lib/problem.ts';
+import { HELP_PAGE_URL } from '#lib/site.ts';
 import { kelevNote, loadedNote } from '#tests/real-notes.ts';
 import {
   addButton,
@@ -20,7 +21,7 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { addRequests, saveRequests, stubServer } from './testing/stub-server.ts';
+import { addRequests, deckWasRenamed, saveRequests, stubAddon } from './testing/stub-addon.ts';
 
 const kelev = kelevNote();
 
@@ -173,14 +174,20 @@ describe('CardEditor', () => {
     });
 
     describe('when Anki fails', () => {
-      test('says why, and stays a new note', async () => {
+      test('says so with the details, and stays a new note', async () => {
         await renderConnectedEditor({
-          addNote: () => Response.json({ message: 'collection is not available' }, { status: 502 }),
+          addNote: () => Response.json({ details: 'collection is not available' }, { status: 502 }),
         });
         await fillDag();
         await skipImage();
         await add();
-        expect((await screen.findByRole('alert')).textContent).toBe('collection is not available');
+        expect((await screen.findByRole('alert')).textContent).toBe(
+          `Anki couldn't add this word. ${APP_BUG_MESSAGE}`,
+        );
+        expect(screen.getByRole('button', { name: 'Copy details' })).toBeTruthy();
+        expect(screen.getByRole('link', { name: 'Get help' }).getAttribute('href')).toBe(
+          HELP_PAGE_URL,
+        );
         expect(addButton().disabled).toBe(false);
       });
     });
@@ -210,9 +217,9 @@ describe('CardEditor', () => {
 
     describe('while Anki has a problem', () => {
       test('is disabled and says why', async () => {
-        const requests = stubServer({ ankiForReads: 'closed' });
+        const requests = stubAddon({ setup: () => deckWasRenamed });
         renderEditor();
-        await screen.findByText(closedAnkiMessage);
+        await screen.findByText(/^Anki has no deck named/);
         await fillDag();
         await skipImage();
 
@@ -301,7 +308,7 @@ describe('CardEditor', () => {
     describe('when the note changed in Anki since it loaded', () => {
       test('offers to load it again', async () => {
         const inAnki = { ...kelev, mod: kelev.mod + 1 };
-        stubServer({
+        stubAddon({
           notes: [inAnki],
           saveNote: () =>
             Response.json(
@@ -311,7 +318,6 @@ describe('CardEditor', () => {
         });
         const onopennote = vi.fn();
         renderEditor({ note: kelev, onopennote });
-        await screen.findByText('Connected to Anki');
         await changeMeaning('hound');
         await pressCmdEnter();
         await claudeAnswered();
@@ -327,15 +333,11 @@ describe('CardEditor', () => {
     });
 
     describe('when Anki refuses the write', () => {
-      test('shows its reason', async () => {
+      test('says so with the details', async () => {
         await renderConnectedEditor(
           {
             notes: [kelev],
-            saveNote: () =>
-              Response.json(
-                { message: 'AnkiConnect refused updateNoteFields: Close the affected editor' },
-                { status: 502 },
-              ),
+            saveNote: () => Response.json({ details: 'OSError: disk full' }, { status: 500 }),
           },
           kelev,
         );
@@ -344,8 +346,9 @@ describe('CardEditor', () => {
         await claudeAnswered();
         await pressCmdEnter();
         expect((await screen.findByRole('alert')).textContent).toBe(
-          'AnkiConnect refused updateNoteFields: Close the affected editor',
+          `Anki couldn't save your changes. ${APP_BUG_MESSAGE}`,
         );
+        expect(screen.getByRole('button', { name: 'Copy details' })).toBeTruthy();
       });
     });
   });

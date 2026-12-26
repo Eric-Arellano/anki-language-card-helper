@@ -20,28 +20,32 @@ when you open a file it covers.
 This tool talks to my real Anki collection and is published openly. Each rule below guards one of
 those two facts.
 
-- **Call only the allowlisted AnkiConnect actions.** Code and `curl` may call `version`,
-  `deckNames`, `modelNames`, `modelFieldNames`, `modelFieldDescriptions`, `modelTemplates`,
-  `modelStyling`, `findNotes`, `notesInfo`, `retrieveMediaFile` and `storeMediaFile`. Only the
-  app's buttons call `addNote` and `updateNoteFields`, never `curl`. To review my scheduling,
-  `curl` alone may also call `getDeckConfig`, `findCards`, `cardsInfo` and `getReviewsOfCards`,
-  which only read. Nothing here deletes a note. The list has three more copies, changed with this
-  one: `.claude/hooks/anki-guard.sh` enforces it on `curl`, `packages/anki/src/client.ts` holds
-  the app's part, and `ankiconnect.py` and `sandbox/server.py` under
-  `apps/addon/src/hebrew_editor/` hold Python's.
-- **Don't call `storeMediaFile`, or click Add to deck or Save changes in a running app, against my
-  real Anki without asking.** `storeMediaFile` writes into my media folder, Add to deck adds a note,
-  and Save changes edits one. The sandbox Anki that `pnpm sandbox` starts holds nothing of
-  mine, so there any of them needs no asking.
+- **Call only the allowlisted AnkiConnect actions.** AnkiConnect reaches my own Anki from a
+  terminal. Code and `curl` may call `version`, `deckNames`, `modelNames`, `modelFieldNames`,
+  `modelFieldDescriptions`, `modelTemplates`, `modelStyling`, `findNotes`, `notesInfo` and
+  `retrieveMediaFile`. `curl` alone may also call `storeMediaFile` and, to review my scheduling,
+  `getDeckConfig`, `findCards`, `cardsInfo` and `getReviewsOfCards`, which only read. The list has
+  three more copies, changed with this one: `.claude/hooks/anki-guard.sh` enforces it on `curl`, and
+  `packages/anki/src/client.ts` and the add-on's `anki_reads.py` hold the reads.
+- **Only the app's buttons add or edit a note, through the add-on.** `writes.py` in the add-on makes
+  every write, and checks it first. Nothing here deletes a note.
+- **Don't call `storeMediaFile`, click Add to deck or Save changes in a running app, or run
+  `just install-addon`, against my real Anki without asking.** `storeMediaFile` writes into my media
+  folder, Add to deck adds a note, Save changes edits one, and `just install-addon` replaces the
+  add-on my Anki runs. The sandbox holds nothing of mine, whether `pnpm sandbox` opens it in a
+  browser or `just sandbox-anki` in Anki desktop, so there any of them needs no asking. To try
+  `just install-addon` itself, point `ANKI_BASE` at a scratch folder.
 - **The app never reaches a third-party site, except `api.anthropic.com`.** No module calls `fetch`
   on an outside host; the tool only builds links I click. The one exception is Claude, reached only
-  through the editor's pass-through, `apps/editor/src/lib/server/claude-pass-through.ts`, and only
-  when I click a button, Add to deck or Save changes. The pass-through adds the key, which never
-  reaches the page. No test reaches the network, a real Anki or the real Anthropic API. The site
-  loads nothing from another host either: no analytics, font service or embed.
+  through the add-on's pass-through, `claude_pass_through.py`, and only when I click a button, Add
+  to deck or Save changes. The pass-through adds the key, which never reaches the page. The add-on's
+  key dialog also asks Anthropic whether a key works, when I click Save key or open the dialog with
+  a key saved. No test reaches the network, a real Anki or the real Anthropic API. The site loads
+  nothing from another host either: no analytics, font service or embed.
 - **Don't call Claude against the real API without asking**, whether by clicking in a running app
-  or from a script such as `pnpm eval`. Every call costs money. The sandbox's Claude replays
-  recorded replies, so there a click needs no asking.
+  or from a script such as `pnpm eval`. Every call costs money. Under `pnpm sandbox`, Claude replays
+  recorded replies, so there a click needs no asking. Under `just sandbox-anki`, Claude is the real
+  one.
 - **Never download the dictionary, and never load it whole.** I put the kaikki.org JSONL in
   `data/`. It is large, so stream it with `grep`, `head` or `readline`.
 - **Follow the Hebrew text rules.** Build keys through `packages/hebrew/`, never by ad hoc string
@@ -54,7 +58,9 @@ those two facts.
   Svelte MCP server rather than recalling it, and run `svelte-autofixer` on each Svelte file you
   write until it reports nothing.
 - **No secrets, and no absolute home paths**, in code, config or fixtures. AnkiConnect is called
-  without an API key, and the Anthropic key is only read from `ANTHROPIC_API_KEY`.
+  without an API key, and the Anthropic key is only read from `ANTHROPIC_API_KEY`, or in the
+  add-on from its private folder in Anki's data folder, which `just sandbox-anki` and
+  `just install-addon` fill from that variable. Nothing private goes in the add-ons folder.
 
 ## Verifying a change
 
@@ -63,9 +69,15 @@ change. While iterating, run one package's tests matching a file name with
 `pnpm --filter @anki-hebrew/card test to-note`. `svelte-kit sync` is inlined into `check` and
 `test` on purpose: it has to run first, and pnpm runs `prepare` only on install. A change under
 `apps/addon/` also needs `just lint && just check && just test`, after a `pnpm build`, since the
-tests open the last build in Anki. A change to what the editor shows also needs
-`pnpm test:screenshots`; after one you meant, run `pnpm screenshots:update` and look at each image
-it rewrote. A change to the site also needs a look at `pnpm site`, at a phone's width too.
+tests open the last build in Anki. A change to the site also needs a look at `pnpm site`, at a
+phone's width too.
+
+A change to what the editor shows also needs the screenshot spec of each section it touches, such as
+`pnpm test:screenshots word`. The specs in `apps/editor/e2e/` are named for the sections. After a
+change you meant, run `pnpm screenshots:update word` instead, which compares too, and look at each
+image it rewrote. CI runs every spec on each PR, so run them all yourself only after changing what
+every section shares, such as `components/ui/` or the global styles. Once you push, check that CI's
+Screenshots job passes.
 
 A change that typechecks but has not been run is not verified. Report what you actually ran; if
 something is failing or you skipped a step, say so. A test that fails and then passes unchanged
@@ -101,7 +113,7 @@ differ from an agent's defaults:
 - **Early returns**, so the main logic is not nested. **Extract pure functions** from impure
   ones; they are what tests reach easily.
 - **Use `async`/`await`**, not promise chains.
-- **Anything the editor's `scripts/` imports stays clear of `$app/*`**, because Node runs those
+- **Anything the editor's `evals/` imports stays clear of `$app/*`**, because Node runs those
   files directly, without Vite. `#lib/….ts` is fine there: it is a subpath import in the editor's
   `package.json`, which Node resolves itself.
 - Don't bind a local that only renames something already named; inline the access instead. A
@@ -130,21 +142,22 @@ A directory under `apps/editor/src/lib/` says what its files may touch, so put a
 imports allow:
 
 - `media/` is what the browser does with an attachment, up to storing it.
-- `api/` is the browser's calls to our routes, and the types those routes answer with.
+- `api/` is the page's requests to the add-on, and the types the add-on answers with. `api.py` in the
+  add-on lists every one.
 - `anki/` is what the browser makes of Anki's reads, which it asks for by name through
-  `api/anki.ts`'s `readOnlyAnki`. The add-on will answer the same reads.
-- `ai/` is what the browser asks Claude and makes of the answers, through our pass-through.
-- `server/` is whatever reaches AnkiConnect, Anthropic or the disk. `api.ts` there answers every
-  request the page makes. Nothing the browser loads imports it, and SvelteKit serves none of it.
+  `api/anki.ts`'s `readOnlyAnki`.
+- `ai/` is what the browser asks Claude and makes of the answers, through the add-on's pass-through.
 - The top-level `src/lib/*.ts` files are pure editor copy and config with no narrower home, which
   the prompts in `ai/` may read too (`field-help.ts`).
 - A component wires these together. Logic worth a unit test moves out into one of them.
 - `components/` is grouped by the section of the editor a component renders, with `ui/` for
   widgets no section owns. A section of one component stays beside `CardEditor`.
 
-`apps/addon/` is the Python half: the Anki add-on, and the sandbox Anki. `apps/docs/` is
-the learner site, published to GitHub Pages for the classmate in § What the editor says.
-Developers read the README instead.
+`apps/addon/` is the Python half: the Anki add-on, which is whatever reaches Anki, Anthropic or the
+disk, and the tools around it, such as the sandbox Anki. `src/hebrew_editor/` holds exactly what
+ships, and `src/hebrew_editor_dev/` what only this checkout runs. `apps/docs/` is the learner site,
+published to GitHub Pages for the classmate in § What the editor says. Developers read the README
+instead.
 
 ### Comments and docs
 
@@ -198,8 +211,9 @@ follows these rules, and so does every page of the site.
   the card helper, the name on its tab, since Anki has editors of its own. "Editor" is the code's
   name only.
 - **Say what happened, then what to do.** A message that leaves the learner stuck names the next
-  step. An error the learner can do nothing about is the app's bug. It says so, and offers Copy
-  details for them to paste to whoever pointed them at the app.
+  step. An error the learner can do nothing about is the app's bug. It says to try again and then
+  restart Anki, and offers Copy details and a link to the site's help page, which says how to report
+  the bug.
 - **Say each state once, where it applies**: app-wide state in the header, a field's state at the
   field.
 - **Stay quiet when things are fine.** A normal state takes little room or none. A message earns

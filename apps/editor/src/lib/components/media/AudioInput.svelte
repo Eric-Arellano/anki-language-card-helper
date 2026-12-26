@@ -5,7 +5,6 @@ import type { ForvoDownload } from '@anki-hebrew/card/forvo-filename.ts';
 import { untrack } from 'svelte';
 import { fetchReadings } from '#lib/api/dictionary.ts';
 import { fetchForvoDownload, fetchForvoDownloads } from '#lib/api/forvo.ts';
-import { errorMessage } from '#lib/api/http.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import {
   audioAttachment,
@@ -13,7 +12,9 @@ import {
   playingForvoDownload,
   showingAttachment,
 } from '#lib/media/attach.ts';
+import { describeError, type Problem } from '#lib/problem.ts';
 import { afterTypingPauses } from '#lib/typing-pause.ts';
+import ErrorMessage from '../ui/ErrorMessage.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
 import ListenButton from './ListenButton.svelte';
 import RecordingCaution from './RecordingCaution.svelte';
@@ -25,7 +26,7 @@ let {
   spelling,
   pointed,
   spellingInput,
-  whenBlank,
+  withoutRecording,
 }: {
   audio: Attachment | undefined;
   form: RecordedForm;
@@ -36,21 +37,24 @@ let {
   pointed: string;
   // How the Forvo link's tooltip names the input `spelling` comes from.
   spellingInput: string;
-  // What a blank box means for the cards, and what Anki then reads aloud, if anything.
-  whenBlank: { message: string; readAloud?: string };
+  // What the box says while it is empty, and what its “Listen” button says, if it has one.
+  withoutRecording: { message?: string; readAloud?: string };
 } = $props();
 
 const uid = $props.id();
+
+type Readings = { spelling: string; pointed: string[] };
 
 let refusal: string | undefined = $state.raw();
 // What Downloads holds for the spelling, while the box is empty: several downloads to choose
 // from, or why the folder couldn't be read.
 let pickup:
   | { kind: 'choices'; downloads: ForvoDownload[] }
-  | { kind: 'problem'; message: string }
+  | { kind: 'unreadable'; message: string }
+  | { kind: 'failed'; problem: Problem }
   | undefined = $state.raw();
 // Each way the spelling is read aloud: a recording may say any of them.
-let readings: { spelling: string; pointed: string[] } | undefined = $state.raw();
+let readings: Readings | undefined = $state.raw();
 // The spelling the attached audio was found in Downloads for. It is that spelling's recording, so
 // another spelling drops it.
 let foundFor: string | undefined;
@@ -58,16 +62,16 @@ let foundFor: string | undefined;
 // attaching themselves again.
 let declinedFor: string | undefined;
 
-const wanted = $derived(spelling.trim());
+const currentSpelling = $derived(spelling.trim());
 const caution = $derived(
-  readings?.spelling === wanted ? recordingCaution(readings.pointed, pointed) : undefined,
+  readings?.spelling === currentSpelling ? recordingCaution(readings.pointed, pointed) : undefined,
 );
 
-// The human downloads from Forvo in another tab, so this looks when the spelling changes and
-// whenever the tab regains focus. One download attaches itself, and several are choices, per Never
-// guess. So is one download for a spelling with several readings.
-async function lookInDownloads() {
-  const lookingFor = wanted;
+// Finds the spelling's readings and, while the box is empty, its recordings in Downloads. The human
+// downloads from Forvo in another tab, so this runs when the spelling changes and whenever the tab
+// regains focus.
+async function lookUpSpelling() {
+  const lookingFor = currentSpelling;
   // A stored recording was checked when it was attached.
   if (audio?.kind === 'stored' || lookingFor === '') {
     pickup = undefined;
@@ -76,38 +80,47 @@ async function lookInDownloads() {
   try {
     const found = await afterTypingPauses(
       lookingFor,
-      () => wanted,
+      () => currentSpelling,
       () =>
         Promise.all([
           audio === undefined ? fetchForvoDownloads(lookingFor) : undefined,
           readingsOf(lookingFor),
         ]),
     );
-    if (found === undefined || lookingFor !== wanted) return;
+    if (found === undefined || lookingFor !== currentSpelling) return;
     const [listing, pointedReadings] = found;
     readings = { spelling: lookingFor, pointed: pointedReadings };
     if (listing === undefined || audio !== undefined) return;
     if (listing.kind === 'unreadable') {
-      pickup = { kind: 'problem', message: listing.message };
+      pickup = listing;
       return;
     }
-    const [only, ...others] = listing.downloads;
-    if (only === undefined) {
-      pickup = undefined;
-    } else if (others.length === 0 && pointedReadings.length < 2 && declinedFor !== lookingFor) {
-      await attachDownload(only, lookingFor);
-    } else {
-      pickup = { kind: 'choices', downloads: listing.downloads };
-    }
+    await attachOrOffer(listing.downloads, readings);
   } catch (error) {
-    if (stillLacks(lookingFor)) pickup = { kind: 'problem', message: errorMessage(error) };
+    if (stillLacks(lookingFor)) pickup = { kind: 'failed', problem: describeError(error) };
+  }
+}
+
+// One download attaches itself, and several are choices, per Never guess. So is one download for a
+// spelling with several readings.
+async function attachOrOffer(
+  downloads: ForvoDownload[],
+  { spelling: lookedFor, pointed: pointedReadings }: Readings,
+) {
+  const [only, ...others] = downloads;
+  if (only === undefined) {
+    pickup = undefined;
+  } else if (others.length === 0 && pointedReadings.length < 2 && declinedFor !== lookedFor) {
+    await attachDownload(only, lookedFor);
+  } else {
+    pickup = { kind: 'choices', downloads };
   }
 }
 
 // Asked of each answer, since a slow one can come after the learner typed another spelling or
 // attached a recording of their own.
 function stillLacks(lookedFor: string): boolean {
-  return audio === undefined && lookedFor === wanted;
+  return audio === undefined && lookedFor === currentSpelling;
 }
 
 // Looking again on each focus only needs the folder, since a spelling's readings don't change.
@@ -125,18 +138,18 @@ async function attachDownload(download: ForvoDownload, forSpelling: string) {
     pickup = undefined;
     refusal = undefined;
   } catch (error) {
-    if (stillLacks(forSpelling)) pickup = { kind: 'problem', message: errorMessage(error) };
+    if (stillLacks(forSpelling)) pickup = { kind: 'failed', problem: describeError(error) };
   }
 }
 
 $effect(() => {
-  const current = wanted;
+  const current = currentSpelling;
   untrack(() => {
     if (foundFor !== undefined && foundFor !== current) {
       audio = undefined;
       foundFor = undefined;
     }
-    lookInDownloads();
+    lookUpSpelling();
   });
 });
 
@@ -144,7 +157,7 @@ function remove() {
   if (foundFor !== undefined) declinedFor = foundFor;
   audio = undefined;
   foundFor = undefined;
-  lookInDownloads();
+  lookUpSpelling();
 }
 
 /** Takes nothing unless `files` holds audio, and then at most one MP3. */
@@ -155,7 +168,7 @@ export function attach(files: readonly File[]): boolean {
   if (others.length > 0) {
     refusal = 'Attach one recording at a time.';
   } else if (attachment === undefined) {
-    refusal = `Couldn't attach ${recording.name}: only MP3 audio is stored.`;
+    refusal = `The card helper only takes MP3 recordings, and ${recording.name} isn't an MP3.`;
   } else {
     refusal = undefined;
     audio = attachment;
@@ -172,7 +185,7 @@ function onchange(event: Event & { currentTarget: HTMLInputElement }) {
 }
 </script>
 
-<svelte:window onfocus={lookInDownloads} />
+<svelte:window onfocus={lookUpSpelling} />
 
 <fieldset
   aria-label={label}
@@ -182,9 +195,11 @@ function onchange(event: Event & { currentTarget: HTMLInputElement }) {
   <div class="flex flex-wrap items-center gap-2">
     <span>{label}</span>
     {#if audio === undefined}
-      <p class="hint">{whenBlank.message}</p>
-      {#if whenBlank.readAloud !== undefined}
-        <ListenButton pointed={whenBlank.readAloud} />
+      {#if withoutRecording.message !== undefined}
+        <p class="hint">{withoutRecording.message}</p>
+      {/if}
+      {#if withoutRecording.readAloud !== undefined}
+        <ListenButton pointed={withoutRecording.readAloud} />
       {/if}
     {:else}
       <!-- biome-ignore lint/a11y/useMediaCaption: A pronunciation is one word, named beside it. -->
@@ -210,17 +225,17 @@ function onchange(event: Event & { currentTarget: HTMLInputElement }) {
     {/if}
   </div>
   {#if caution !== undefined && audio?.kind === 'new'}
-    <RecordingCaution {caution} attached />
+    <RecordingCaution {caution} />
   {/if}
 
   <div class="flex flex-wrap items-center gap-2">
     <span class="hint">
       {#if audio !== undefined}
-        Replace the recording
-      {:else if whenBlank.readAloud !== undefined}
-        Or attach a recording
+        Replace with a recording from
+      {:else if withoutRecording.readAloud !== undefined}
+        Or attach a recording from
       {:else}
-        Attach a recording
+        Attach a recording from
       {/if}
     </span>
     <ExternalLink
@@ -238,7 +253,7 @@ function onchange(event: Event & { currentTarget: HTMLInputElement }) {
   {#if pickup?.kind === 'choices'}
     <p id="{uid}-found" class="hint">Found in Downloads</p>
     {#if caution !== undefined}
-      <RecordingCaution {caution} attached={false} />
+      <RecordingCaution {caution} />
     {/if}
     <ul aria-labelledby="{uid}-found" class="space-y-1">
       {#each pickup.downloads as download (download.filename)}
@@ -258,15 +273,20 @@ function onchange(event: Event & { currentTarget: HTMLInputElement }) {
             type="button"
             class="text-sm"
             aria-label={`Attach ${download.filename}`}
-            onclick={() => attachDownload(download, wanted)}
+            onclick={() => attachDownload(download, currentSpelling)}
           >
             Attach
           </button>
         </li>
       {/each}
     </ul>
-  {:else if pickup?.kind === 'problem'}
-    <p class="hint">Couldn't look in Downloads: {pickup.message}</p>
+  {:else if pickup?.kind === 'unreadable'}
+    <p class="hint">{pickup.message}</p>
+  {:else if pickup?.kind === 'failed'}
+    <ErrorMessage
+      lead="The card helper couldn't get a recording from your Downloads folder."
+      problem={pickup.problem}
+    />
   {/if}
 
   {#if refusal !== undefined}

@@ -1,4 +1,4 @@
-// The sandbox Anki (`apps/addon/src/hebrew_editor/sandbox/`), started for `pnpm sandbox` and for
+// The sandbox Anki (`apps/addon/src/hebrew_editor_dev/sandbox/`), started for `pnpm sandbox` and for
 // each worker of the screenshot tests. It picks its own port, so any number can run at once.
 import { type ChildProcess, spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
@@ -9,16 +9,34 @@ const ADDON = fileURLToPath(new URL('../../addon', import.meta.url));
 export type SandboxAnki = {
   process: ChildProcess;
   url: string;
-  // The folder the editor reads Forvo downloads from, which each reset refills.
+  // The folder Forvo downloads are read from, which each reset refills.
   forvoDownloads: string;
 };
 
-/** Starts the sandbox, holding `scenario` or the starter deck alone, and resolves once it serves.
- * SIGTERM is what has it delete its collection and its Forvo folder. */
-export function startSandboxAnki(scenario?: string): Promise<SandboxAnki> {
+type SandboxOptions = {
+  // The starter deck alone without one.
+  scenario?: string;
+  // What words are looked up in.
+  dictionaryIndex: string;
+  // The built editor, to serve beside the answers.
+  editorBuild?: string;
+};
+
+/** Starts the sandbox, and resolves once it serves. SIGTERM is what has it delete its collection and
+ * its Forvo folder. */
+export function startSandboxAnki({
+  scenario,
+  dictionaryIndex,
+  editorBuild,
+}: SandboxOptions): Promise<SandboxAnki> {
   const child = spawn(
     'uv',
-    ['run', '--project', ADDON, 'sandbox', ...(scenario ? [scenario] : [])],
+    [
+      ...['run', '--project', ADDON, 'sandbox'],
+      ...(scenario ? [scenario] : []),
+      ...['--dictionary-index', dictionaryIndex],
+      ...(editorBuild ? ['--editor-build', editorBuild] : []),
+    ],
     {
       // uv uses apps/addon/.venv whatever virtualenv the shell has active, and warns about the one it
       // ignores. The sandbox's own errors pass straight through.

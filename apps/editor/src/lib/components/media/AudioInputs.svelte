@@ -10,6 +10,7 @@ import ChangedFrom from '../ui/ChangedFrom.svelte';
 import AudioInput from './AudioInput.svelte';
 
 type Spelled = { unpointed: string; pointed: string };
+type WithoutRecording = ComponentProps<typeof AudioInput>['withoutRecording'];
 
 let {
   audio = $bindable(),
@@ -42,6 +43,10 @@ const labels: Record<RecordedForm, string> = $derived({
   word: verbPast === undefined ? 'Audio' : 'Infinitive audio',
   verbPast: 'Past audio',
 });
+const withoutRecording: Record<RecordedForm, WithoutRecording> = $derived({
+  word: withoutWordRecording(),
+  verbPast: withoutPastRecording(),
+});
 const boxes: Partial<Record<RecordedForm, AudioInput>> = $state({});
 let refusal: string | undefined = $state.raw();
 
@@ -51,28 +56,31 @@ function spellingOf(form: RecordedForm): Spelled {
 
 // Each card's template falls back to `{{tts}}` while `Audio` is empty: on `Word pointed`, or on a
 // verb's `Answer pointed`, its infinitive and then its past.
-function whenBlank(form: RecordedForm): ComponentProps<typeof AudioInput>['whenBlank'] {
+function withoutWordRecording(): WithoutRecording {
   if (verbPast === undefined) {
-    return { message: 'Anki reads the word aloud.', readAloud: word.pointed };
-  }
-  const pastPointed = verbPast.pointed.trim() !== '';
-  if (form === 'verbPast') {
-    if (audio.word !== undefined) {
-      return { message: "Anki plays only the infinitive's recording, not the past." };
-    }
-    return pastPointed
-      ? { message: 'Anki reads the past after the infinitive.' }
-      : { message: 'Type the past with niqqud, and Anki reads the past aloud too.' };
+    return { message: 'Anki will read the word aloud.', readAloud: word.pointed };
   }
   if (audio.verbPast !== undefined) {
-    return { message: "Anki plays only the past's recording, not the infinitive." };
+    return { message: 'Anki will say only the past, not the infinitive.' };
   }
-  if (!pastPointed) return { message: 'Anki reads the infinitive aloud.', readAloud: word.pointed };
+  if (verbPast.pointed.trim() === '') {
+    return { message: 'Anki will read the infinitive aloud.', readAloud: word.pointed };
+  }
   return {
-    message: 'Anki reads the infinitive and the past aloud.',
+    message: 'Anki will read the infinitive and the past aloud.',
     // Blank until the infinitive is there to say first.
     readAloud: word.pointed.trim() === '' ? '' : `${word.pointed} ${verbPast.pointed}`,
   };
+}
+
+function withoutPastRecording(): WithoutRecording {
+  if (audio.word !== undefined) {
+    return { message: 'Anki will say only the infinitive, not the past.' };
+  }
+  // With niqqud, the infinitive's box says that Anki reads the past too.
+  return verbPast?.pointed.trim() === ''
+    ? { message: 'Type the past with niqqud, and Anki will read the past aloud too.' }
+    : {};
 }
 
 function listed(recording: Attachment | undefined): Attachment[] {
@@ -148,7 +156,7 @@ function ondrop(event: DragEvent) {
       spelling={unpointed}
       {pointed}
       spellingInput={SPELLING_INPUTS[form]}
-      whenBlank={whenBlank(form)}
+      withoutRecording={withoutRecording[form]}
     />
   </ChangedFrom>
 {/each}

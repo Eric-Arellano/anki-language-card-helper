@@ -4,13 +4,14 @@
 // for its answer.*
 
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
+import type { Problem } from '#lib/problem.ts';
 import { afterFailure, askForNoteCheck } from './ask.ts';
 import type { CheckRequest, Finding } from './check.ts';
 
 export type Checking =
   | { kind: 'checking' }
   | { kind: 'checked'; findings: Finding[] }
-  | { kind: 'failed'; message: string; details: string | undefined };
+  | ({ kind: 'failed' } & Problem);
 
 /** The check of whatever `note` returns when asked, or of nothing while it returns `undefined`. */
 export function createNoteCheck({

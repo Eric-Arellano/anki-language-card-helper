@@ -1,5 +1,5 @@
-"""The Wiktionary index, answering the page's query as `packages/dictionary/src/local-index.ts`
-does. What to ask it, and what to make of its rows, is the page's business."""
+"""The Wiktionary index, answering the page's query. What to ask it, and what to make of its rows,
+is the page's business, in `packages/dictionary/`."""
 
 import json
 import sqlite3
@@ -8,7 +8,7 @@ from http import HTTPStatus
 from pathlib import Path
 from typing import TypedDict
 
-from .api_response import ApiError
+from .api_response import AppBug
 
 # In the add-on's own folder.
 INDEX_FILENAME = "hebrew.sqlite"
@@ -18,7 +18,6 @@ SCHEMA_VERSION = "10"
 
 class IndexReply(TypedDict):
     rows: list[dict[str, object]]
-    staleIndex: bool
 
 
 def query_entries(index: Path, query: object) -> IndexReply:
@@ -29,7 +28,7 @@ def query_entries(index: Path, query: object) -> IndexReply:
         case {"defectiveKeys": list(keys), **rest} if not rest and _are_strings(keys):
             column = "defective_key"
         case _:
-            raise ApiError(
+            raise AppBug(
                 HTTPStatus.BAD_REQUEST, "The body must be { lookupKeys } or { defectiveKeys }"
             )
     if not index.is_file():
@@ -55,18 +54,13 @@ def query_entries(index: Path, query: object) -> IndexReply:
             """,
             [json.dumps(keys)],
         )
-        # Never stale: the add-on ships the index without the dictionary it was built from.
-        return {"rows": [dict(row) for row in rows], "staleIndex": False}
+        return {"rows": [dict(row) for row in rows]}
 
 
 def _are_strings(keys: list[object]) -> bool:
     return all(isinstance(key, str) for key in keys)
 
 
-def _unavailable(details: str) -> ApiError:
-    return ApiError(
-        HTTPStatus.SERVICE_UNAVAILABLE,
-        "This app can't look words up in Wiktionary yet. "
-        "Send the details to whoever set up the app for you.",
-        details=details,
-    )
+# The add-on ships its index, so only a broken build lacks one.
+def _unavailable(details: str) -> AppBug:
+    return AppBug(HTTPStatus.SERVICE_UNAVAILABLE, details)

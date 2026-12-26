@@ -49,7 +49,7 @@ export function emptyCardDraft(): CardDraft {
   };
 }
 
-/** An input that can block handing a draft off: a required one, or the word's images or audio. */
+/** An input that can block handing a draft off: a required one, or the word's images. */
 export type NeededInput = RequiredInput | 'images';
 
 /** The inputs that still block handing `draft` off, in the order the editor shows them. */

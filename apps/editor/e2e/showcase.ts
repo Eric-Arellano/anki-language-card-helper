@@ -84,7 +84,7 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
     await choosePartOfSpeech(page, 'Noun');
     await typeEnglishMeaning(page, 'car');
     const hints = sectionTitled(page, 'Hints and examples');
-    await hints.getByLabel('Hint for remembering the Hebrew').fill('the formal word');
+    await hints.getByLabel('Writing hint').fill('the formal word');
     await expect(hints.getByText('Make sure your hint tells your word apart from:')).toBeVisible();
     await captureSection(hints, 'editor-same-meaning-hint');
   });
@@ -136,10 +136,10 @@ test('card-reading', async ({ page, sandbox }) => {
   await captureCard(page, sandbox.url, 'card-reading', { word: 'כלב', cardType: 'Reading' });
 });
 
-test('card-production-noun', async ({ page, sandbox }) => {
-  await captureCard(page, sandbox.url, 'card-production-noun', {
+test('card-writing-noun', async ({ page, sandbox }) => {
+  await captureCard(page, sandbox.url, 'card-writing-noun', {
     word: 'כלב',
-    cardType: 'Production',
+    cardType: 'Writing',
     typed: 'כלב טוב',
   });
 });
@@ -150,7 +150,7 @@ test('card-listening', async ({ page, sandbox }) => {
 
 // The starter deck holds none of the words below, so each is added in the editor first, as a learner
 // would.
-test('card-production-verb', async ({ page, sandbox }) => {
+test('card-writing-verb', async ({ page, sandbox }) => {
   await typeWordIntoNewCard(page, 'חיכה');
   await pickWiktionaryEntry(page, /^to wait/);
   await typeEnglishMeaning(page, 'to wait for');
@@ -160,9 +160,9 @@ test('card-production-verb', async ({ page, sandbox }) => {
   await page.getByLabel('Example 1 in Hebrew').fill('אני מחכה לאוטובוס.');
   await page.getByLabel('Example 1 in English').fill("I'm waiting for the bus.");
   await addWithoutPicture(page);
-  await captureCard(page, sandbox.url, 'card-production-verb', {
+  await captureCard(page, sandbox.url, 'card-writing-verb', {
     word: 'לחכות',
-    cardType: 'Production',
+    cardType: 'Writing',
     typed: 'לחכות חיכה',
   });
 });
@@ -180,7 +180,7 @@ test('card-reading-homograph', async ({ page, sandbox }) => {
   await typeWordIntoNewCard(page, 'ספר');
   await pickWiktionaryEntry(page, 'book');
   await typeEnglishMeaning(page, 'book');
-  await page.getByLabel('Hint for reading the Hebrew').fill('קראתי ספר');
+  await page.getByLabel('Reading hint').fill('קראתי ספר');
   await addWithoutPicture(page);
   await captureCard(page, sandbox.url, 'card-reading-homograph', {
     word: 'ספר',
@@ -188,14 +188,14 @@ test('card-reading-homograph', async ({ page, sandbox }) => {
   });
 });
 
-test('card-production-feminine', async ({ page, sandbox }) => {
+test('card-writing-feminine', async ({ page, sandbox }) => {
   await typeWordIntoNewCard(page, 'עיר');
   await pickWiktionaryEntry(page, 'city');
   await typeEnglishMeaning(page, 'city');
   await addWithoutPicture(page);
-  await captureCard(page, sandbox.url, 'card-production-feminine', {
+  await captureCard(page, sandbox.url, 'card-writing-feminine', {
     word: 'עיר',
-    cardType: 'Production',
+    cardType: 'Writing',
     typed: 'עיר טובה',
   });
 });
@@ -236,7 +236,7 @@ type Card = {
   // The note's Word, which names it in the sandbox.
   word: string;
   cardType: string;
-  // What the learner types into a Production card's box, which the back compares with Answer.
+  // What the learner types into a Writing card's box, which the back compares with Answer.
   typed?: string;
 };
 

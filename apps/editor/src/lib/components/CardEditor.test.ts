@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
-import { closedAnkiMessage } from '@anki-hebrew/anki/testing/fake-anki.ts';
-import { fireEvent, screen, within } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
 import { FIELD_HELP } from '#lib/field-help.ts';
 import {
@@ -21,7 +20,7 @@ import {
   typeExample,
   typeInto,
 } from './testing/editor-page.ts';
-import { stubServer } from './testing/stub-server.ts';
+import { ankiIsSetUp, deckWasRenamed, stubAddon } from './testing/stub-addon.ts';
 
 function imageSearches() {
   return imagesWidget()
@@ -107,11 +106,11 @@ describe('CardEditor', () => {
     test('explain when to fill a field, outside the field', async () => {
       await renderConnectedEditor();
       await choosePartOfSpeech('Other');
-      const readingContext = noteField('Hint for reading the Hebrew');
-      expect(readingContext.placeholder).toBe('');
+      const readingHint = noteField('Reading hint');
+      expect(readingHint.placeholder).toBe('');
       expect(
-        document.getElementById(readingContext.getAttribute('aria-describedby') ?? '')?.textContent,
-      ).toBe(FIELD_HELP.readingContext.other.summary);
+        document.getElementById(readingHint.getAttribute('aria-describedby') ?? '')?.textContent,
+      ).toBe(FIELD_HELP.readingHint.other.summary);
     });
 
     test('fold the examples under the summary', async () => {
@@ -133,11 +132,11 @@ describe('CardEditor', () => {
     test('send an edit under its name in Anki', async () => {
       const requests = await renderConnectedEditor();
       await fillDag();
-      await typeInto(noteField('Hint for reading the Hebrew'), 'הדג גדול');
+      await typeInto(noteField('Reading hint'), 'הדג גדול');
 
       await skipImage();
       expect(await addToDeck(requests)).toMatchObject({
-        fields: { 'Reading context': 'הדג גדול' },
+        fields: { 'Reading hint': 'הדג גדול' },
       });
     });
 
@@ -213,29 +212,23 @@ describe('CardEditor', () => {
     });
   });
 
-  describe('the Anki status', () => {
-    describe('when connected', () => {
-      test('shows only the dot, with the words as its tooltip', async () => {
-        await renderConnectedEditor();
-        expect(screen.getByText('Connected to Anki').parentElement?.title).toBe(
-          'Connected to Anki',
-        );
-        expect(screen.queryByRole('button', { name: 'Check again' })).toBeNull();
-      });
+  describe("when Anki's setup has a problem", () => {
+    test('says it until Check again finds it fixed', async () => {
+      let setup = deckWasRenamed;
+      stubAddon({ setup: () => setup });
+      renderEditor();
+      expect((await screen.findByRole('alert')).textContent).toMatch(/^Anki has no deck named/);
+
+      setup = ankiIsSetUp;
+      await fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+      await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
     });
 
-    describe('with a problem', () => {
-      test('says it, and checks again on Check again', async () => {
-        const requests = stubServer({ ankiForReads: 'closed' });
-        renderEditor();
-        expect((await screen.findByRole('alert')).textContent).toBe(closedAnkiMessage);
-        await fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
-        const versionReads = requests.filter(
-          ({ path, body }) =>
-            path === '/api/anki/read' && (body as { action: string }).action === 'version',
-        );
-        expect(versionReads).toHaveLength(2);
-      });
+    test('says so when the check itself fails', async () => {
+      stubAddon({ setup: () => Response.json({ details: 'Anki failed' }, { status: 500 }) });
+      renderEditor();
+      expect((await screen.findByRole('alert')).textContent).not.toBe('');
+      expect(screen.getByRole('button', { name: 'Check again' })).toBeTruthy();
     });
   });
 
@@ -297,18 +290,18 @@ describe('CardEditor', () => {
       test('sends what composition gives it instead', async () => {
         const requests = await renderConnectedEditor();
         await fillDag();
-        await typeInto(noteField('Other forms'), 'f: דָּגָה');
+        await typeInto(noteField('Other forms'), 'feminine: דָּגָה');
         await chooseNoun('Masculine');
         await typeInto(input('Masculine plural, with niqqud'), 'דָּגִים');
 
         await skipImage();
-        expect(await addToDeck(requests)).toMatchObject({ fields: { Forms: 'pl: דָּגִים' } });
+        expect(await addToDeck(requests)).toMatchObject({ fields: { Forms: 'plural: דָּגִים' } });
       });
 
       test('sends it blank when composition gives it nothing', async () => {
         const requests = await renderConnectedEditor();
         await fillDag();
-        await typeInto(noteField('Other forms'), 'f: דָּגָה');
+        await typeInto(noteField('Other forms'), 'feminine: דָּגָה');
         await fillVerb("pa'al", 'דוג', 'דג');
         await choosePreposition('fish', 'None');
 
