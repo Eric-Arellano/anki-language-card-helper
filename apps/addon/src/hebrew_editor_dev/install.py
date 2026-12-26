@@ -1,3 +1,5 @@
+"""Copies the add-on into a folder, as an Anki runs it."""
+
 import os
 import shutil
 from pathlib import Path
@@ -5,47 +7,12 @@ from pathlib import Path
 import hebrew_editor
 from hebrew_editor.claude_key import parse_key, save_key
 from hebrew_editor.dictionary import INDEX_FILENAME
-from hebrew_editor.sandbox.collection import REPO_ROOT, starter_collection
+from hebrew_editor_dev.paths import EDITOR_BUILD
 
 PACKAGE = Path(hebrew_editor.__file__).parent
-EDITOR = REPO_ROOT / "apps" / "editor"
-EDITOR_BUILD = EDITOR / "build"
-# As `pnpm build-index` leaves it.
-DICTIONARY_INDEX = REPO_ROOT / "data" / INDEX_FILENAME
-# Run from this checkout alone, and never shipped in the add-on.
-DEV_ONLY = {"sandbox", "anki_screens", "dev_anki", "packaging"}
-# AnkiWeb names an add-on's folder for its number. It can't be `hebrew_editor` here: this process
-# has already imported a package of that name, so Anki would take that one and never start the
-# add-on.
-ADDON_FOLDER = "1234567890"
-
-
-def make_data_folder(base: Path) -> None:
-    """A folder for `anki -b`, whose one profile holds the starter deck."""
-    # Imported here, because importing `aqt` settles which Anki a launch would join, and the caller
-    # chooses that first.
-    from aqt.profiles import ProfileManager
-
-    base.mkdir(parents=True)
-    # Without these, Anki's first start stops at a dialog that asks for a language, and each start
-    # asks AnkiWeb for updates.
-    profiles = ProfileManager(base)
-    profiles.setupMeta()
-    # First, because Anki names the profile it makes in this language.
-    profiles.setLang("en_US")
-    profile = profiles.profiles()[0]
-    profiles.load(profile)
-    profiles.set_update_check(False)
-    profiles.set_check_for_addon_updates(False)
-    profiles.save()
-
-    profile_folder = base / profile
-    profile_folder.mkdir(exist_ok=True)
-    starter_collection(profile_folder).close()
-
-
-def addon_path(base: Path) -> Path:
-    return base / "addons21" / ADDON_FOLDER
+# The folder Anki installs the add-on in, and how it knows a newer file replaces an older one. So
+# renaming it would leave a learner with both, and the new one without their `user_files/`.
+PACKAGE_NAME = "hebrew_card_helper"
 
 
 def install_addon(
@@ -65,7 +32,7 @@ def copy_addon(folder: Path, *, with_build: bool, dictionary_index: Path | None)
     shutil.copytree(
         PACKAGE,
         folder,
-        ignore=shutil.ignore_patterns("__pycache__", "user_files", *DEV_ONLY),
+        ignore=shutil.ignore_patterns("__pycache__", "user_files"),
         dirs_exist_ok=True,
     )
     if with_build:

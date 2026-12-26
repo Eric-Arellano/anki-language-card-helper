@@ -7,8 +7,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-from hebrew_editor.dev_anki.data_folder import addon_path, install_addon
-from hebrew_editor.sandbox.collection import REPO_ROOT, STARTER_DECK
+from hebrew_editor_dev.dev_anki.data_folder import addon_path
+from hebrew_editor_dev.install import install_addon
+from hebrew_editor_dev.paths import REPO_ROOT, STARTER_DECK
 
 ANKI = Path("/Applications/Anki.app/Contents/MacOS/Anki")
 CAPTURE = Path(__file__).with_name("capture.py")

@@ -115,7 +115,7 @@ errors and status are left, below.
   screen.** The editor's screenshots come from `pnpm showcase`, so they are recaptured with the
   others. Anki's own windows are outside the sandbox, so `just anki-screens` captures them from the
   desktop app on a scratch folder holding only a few samples, never from my collection. A new
-  picture of Anki is a step in `apps/addon/src/hebrew_editor/anki_screens/capture.py`. A phone's
+  picture of Anki is a step in `apps/addon/src/hebrew_editor_dev/anki_screens/capture.py`. A phone's
   screens are taken by hand, on an iPhone, and so are a Mac's System Settings.
 - **A learner in a Hebrew class can add a Hebrew keyboard on their own.** Studying says they need
   one, and the word box asks for Hebrew letters when it gets only English ones. *Rejected: a

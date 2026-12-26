@@ -15,18 +15,16 @@ from typing import Any
 
 import pytest
 
-from hebrew_editor.dev_anki.data_folder import (
+from hebrew_editor_dev.dev_anki.data_folder import (
     ADDON_FOLDER,
-    DEV_ONLY,
     addon_path,
-    install_addon,
     make_data_folder,
 )
-from hebrew_editor.dev_anki.dev_server import dev_server, load_editor_from
-from hebrew_editor.packaging.addon_file import PACKAGE_NAME, write_addon_file
-from hebrew_editor.sandbox.claude import CLAUDE_FIXTURES
-from hebrew_editor.sandbox.collection import MEDIA_FIXTURES, TONE
-from hebrew_editor.sandbox.fake_anthropic import FakeAnthropic
+from hebrew_editor_dev.dev_anki.dev_server import dev_server, load_editor_from
+from hebrew_editor_dev.install import PACKAGE_NAME, install_addon
+from hebrew_editor_dev.packaging.addon_file import write_addon_file
+from hebrew_editor_dev.paths import CLAUDE_FIXTURES, MEDIA_FIXTURES, TONE
+from hebrew_editor_dev.sandbox.fake_anthropic import FakeAnthropic
 
 TIMEOUT_SECONDS = 30
 # Where the word is typed.
@@ -329,7 +327,7 @@ def test_anki_installs_the_file_a_release_ships(
     installed = Path(addons.addonsFolder(PACKAGE_NAME))
     shipped = {path.name for path in installed.iterdir()}
     assert shipped >= {"__init__.py", "hebrew.sqlite", "LICENSE", "LICENSE-dictionary.txt", "web"}
-    assert shipped.isdisjoint({"__pycache__", "user_files", *DEV_ONLY})
+    assert shipped.isdisjoint({"__pycache__", "user_files", "hebrew_editor_dev"})
     assert {"index.html", "licenses.md"} <= {path.name for path in (installed / "web").iterdir()}
 
 

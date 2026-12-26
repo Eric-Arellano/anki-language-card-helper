@@ -11,7 +11,7 @@ import pytest
 
 from hebrew_editor import dictionary
 from hebrew_editor.api_response import ApiError
-from hebrew_editor.sandbox.collection import REPO_ROOT
+from hebrew_editor_dev.paths import REPO_ROOT
 
 
 def test_query_entries_answers_as_the_typescript_does(

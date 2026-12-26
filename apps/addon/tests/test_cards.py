@@ -2,8 +2,8 @@ import pytest
 from anki.collection import Collection
 from anki.notes import NoteId
 
-from hebrew_editor.sandbox.cards import PLAY_BUTTON, card_page
-from hebrew_editor.sandbox.server import load_scenario
+from hebrew_editor_dev.sandbox.cards import PLAY_BUTTON, card_page
+from hebrew_editor_dev.sandbox.server import load_scenario
 
 # The starter deck's כלב, whose Answer is כלב טוב.
 KELEV_ID = NoteId(1751686072898)

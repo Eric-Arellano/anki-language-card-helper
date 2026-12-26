@@ -12,12 +12,8 @@ from anki.collection import Collection, DeckIdLimit, ExportAnkiPackageOptions
 from anki.models import NotetypeDict
 
 from hebrew_editor.note_type import DECK, NOTE_TYPE
-from hebrew_editor.sandbox.collection import (
-    MEDIA_FIXTURES,
-    REPO_ROOT,
-    STARTER_DECK,
-    import_package,
-)
+from hebrew_editor_dev.paths import MEDIA_FIXTURES, REPO_ROOT, STARTER_DECK
+from hebrew_editor_dev.sandbox.collection import import_package
 
 SNAPSHOT = REPO_ROOT / "packages" / "anki" / "src" / "note-type"
 IMAGE_SOURCE = re.compile(r'<img[^>]*\bsrc="([^"]+)"')

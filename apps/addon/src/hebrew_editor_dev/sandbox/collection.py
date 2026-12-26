@@ -10,15 +10,8 @@ from anki.notes import NoteId
 
 from hebrew_editor.ankiconnect import NoteInfo
 from hebrew_editor.note_type import DECK, NOTE_TYPE
+from hebrew_editor_dev.paths import ANKI_FIXTURES, MEDIA_FIXTURES, STARTER_DECK, TONE
 
-# From src/hebrew_editor/sandbox/ up to the repo, which an editable install leaves in place.
-REPO_ROOT = Path(__file__).resolve().parents[5]
-STARTER_DECK = REPO_ROOT / "starter-deck" / "Hebrew.apkg"
-ANKI_FIXTURES = REPO_ROOT / "tests" / "fixtures" / "anki"
-# A picture for each a fixture note names, under that name, and a tone for every recording. Its
-# README says where each picture comes from.
-MEDIA_FIXTURES = REPO_ROOT / "tests" / "fixtures" / "media"
-TONE = MEDIA_FIXTURES / "tone.mp3"
 SOUND_TAG = re.compile(r"\[sound:([^\]]+)\]")
 
 

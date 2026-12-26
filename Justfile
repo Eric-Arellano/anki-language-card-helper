@@ -39,11 +39,11 @@ test *args:
 # With `-m`, because macOS has Anki open a script named on the command line as a file to import.
 # Open a second Anki with this checkout's add-on and last `pnpm build`. Its Claude is real, and billed.
 sandbox-anki:
-    uv run {{ env_file }} python -m hebrew_editor.dev_anki
+    uv run {{ env_file }} python -m hebrew_editor_dev.dev_anki
 
 # The same Anki, with the editor hot-reloading from a dev server of its own.
 sandbox-anki-dev:
-    uv run {{ env_file }} python -m hebrew_editor.dev_anki --dev-server
+    uv run {{ env_file }} python -m hebrew_editor_dev.dev_anki --dev-server
 
 # The editor and the dictionary index, which the add-on is copied with.
 _build:

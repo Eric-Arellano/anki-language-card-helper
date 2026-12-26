@@ -7,7 +7,7 @@ from the fields. The review step names the cards a word makes, from `cardsMadeBy
 `packages/anki/src/card-types.ts`. This plan shows them there.
 
 - The sandbox already has Anki render our cards for the card screenshots, in
-  `apps/addon/src/hebrew_editor/sandbox/cards.py`. It fills in the type-answer box and the play
+  `apps/addon/src/hebrew_editor_dev/sandbox/cards.py`. It fills in the type-answer box and the play
   buttons, which Anki's renderer leaves to the reviewer.
 - Anki 26.9's `Note.ephemeral_card` renders a card from a note that was never added, as Anki's
   card layout screen does.

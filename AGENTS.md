@@ -154,8 +154,10 @@ imports allow:
   widgets no section owns. A section of one component stays beside `CardEditor`.
 
 `apps/addon/` is the Python half: the Anki add-on, which is whatever reaches Anki, Anthropic or the
-disk, and the sandbox Anki. `apps/docs/` is the learner site, published to GitHub Pages for the
-classmate in § What the editor says. Developers read the README instead.
+disk, and the tools around it, such as the sandbox Anki. `src/hebrew_editor/` holds exactly what
+ships, and `src/hebrew_editor_dev/` what only this checkout runs. `apps/docs/` is the learner site,
+published to GitHub Pages for the classmate in § What the editor says. Developers read the README
+instead.
 
 ### Comments and docs
 

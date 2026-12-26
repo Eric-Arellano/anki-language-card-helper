@@ -1,4 +1,4 @@
-// The sandbox Anki (`apps/addon/src/hebrew_editor/sandbox/`), started for `pnpm sandbox` and for
+// The sandbox Anki (`apps/addon/src/hebrew_editor_dev/sandbox/`), started for `pnpm sandbox` and for
 // each worker of the screenshot tests. It picks its own port, so any number can run at once.
 import { type ChildProcess, spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';

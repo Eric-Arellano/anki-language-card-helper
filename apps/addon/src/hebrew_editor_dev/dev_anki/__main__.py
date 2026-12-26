@@ -5,15 +5,10 @@ time. Delete the folder to start over."""
 import os
 import sys
 
-from hebrew_editor.dev_anki.data_folder import (
-    DICTIONARY_INDEX,
-    addon_path,
-    install_addon,
-    make_data_folder,
-    set_claude_key_from_env,
-)
-from hebrew_editor.dev_anki.dev_server import dev_server, load_editor_from
-from hebrew_editor.sandbox.collection import REPO_ROOT
+from hebrew_editor_dev.dev_anki.data_folder import addon_path, make_data_folder
+from hebrew_editor_dev.dev_anki.dev_server import dev_server, load_editor_from
+from hebrew_editor_dev.install import install_addon, set_claude_key_from_env
+from hebrew_editor_dev.paths import DICTIONARY_INDEX, REPO_ROOT
 
 DATA_FOLDER = REPO_ROOT / "apps" / "addon" / ".anki"
 
