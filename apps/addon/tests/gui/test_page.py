@@ -119,7 +119,7 @@ def test_downloads_is_found_where_qt_says(aqt: ModuleType) -> None:
     from aqt.qt import QStandardPaths
 
     # The add-on's own code, since the `aqt` fixture replaced the function.
-    from hebrew_editor import window
+    from hebrew_editor.gui import window
 
     expected, *_ = QStandardPaths.standardLocations(
         QStandardPaths.StandardLocation.DownloadLocation

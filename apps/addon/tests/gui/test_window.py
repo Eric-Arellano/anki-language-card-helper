@@ -223,7 +223,7 @@ def test_the_dev_server_replaces_the_built_editor(
 ) -> None:
     from aqt.qt import QUrl, QWebEnginePage
 
-    addon_window = installed("window")
+    addon_window = installed("gui.window")
     built_url = addon_window.editor_url()
     # So the built editor is back for the next test.
     monkeypatch.setattr(addon_window, "editor_url", addon_window.editor_url)

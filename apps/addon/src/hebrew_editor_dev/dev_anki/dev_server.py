@@ -40,7 +40,7 @@ def load_editor_from(url: str) -> None:
     must have loaded its add-ons."""
     from aqt.qt import QUrl
 
-    window: Any = sys.modules[f"{ADDON_FOLDER}.window"]
+    window: Any = sys.modules[f"{ADDON_FOLDER}.gui.window"]
     window.editor_url = lambda: QUrl(url)
 
 
