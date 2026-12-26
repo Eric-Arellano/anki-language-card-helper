@@ -1,6 +1,6 @@
 """Making what a learner's first word needs in Anki: the note type, its two decks with their
-options, and FSRS. Nothing here changes a note type, deck, or preset that is already there, apart
-from a Deck Override that names no deck.
+options, and FSRS. A later word makes a deck again if the learner deleted it. Nothing here changes a
+note type, deck, or preset that is already there, apart from a Deck Override that names no deck.
 
 Every call here is one Undo can take back, and none changes the collection's schema, after which
 Anki would ask the learner for a full sync.
@@ -33,12 +33,17 @@ class Preset:
 
 
 def set_up(collection: Collection) -> int | None:
-    """Make what the first word needs. Returns the Undo entry that holds it, for the add to join, or
-    `None` once Anki has a word of ours."""
+    """Make what the next word needs. Returns the Undo entry that holds it, for the add to join, or
+    `None` when a later word needs nothing made."""
     problem = find_problem(collection)
     if problem is not None:
         raise LearnerFacingError(HTTPStatus.SERVICE_UNAVAILABLE, problem.message)
-    if has_words(collection):
+    note_type = collection.models.by_name(NOTE_TYPE)
+    if (
+        note_type is not None
+        and has_words(collection)
+        and not _templates_with_lost_deck(collection, note_type)
+    ):
         return None
 
     # Under Anki's own name for adding a word, since that is what the learner did.
@@ -59,7 +64,6 @@ def set_up(collection: Collection) -> int | None:
         template["name"]: deck_id if template["name"] in RECOGNITION_CARD_TYPES else writing_deck_id
         for template in CARD_TEMPLATES
     }
-    note_type = collection.models.by_name(NOTE_TYPE)
     if note_type is None:
         _make_note_type(collection, deck_id_by_card_type)
     else:
@@ -134,21 +138,26 @@ def _make_note_type(collection: Collection, deck_id_by_card_type: dict[str, Deck
 def _repair_deck_overrides(
     collection: Collection, note_type: NotetypeDict, deck_id_by_card_type: dict[str, DeckId]
 ) -> None:
-    """Point each Deck Override that names no deck at ours. It names a deck by its ID, so deleting
-    the deck leaves it naming nothing, and Anki would put the card in Default. A card type with no
-    override, or another deck's, was set that way."""
-    lost = [
-        template
-        for template in note_type["tmpls"]
-        if template["did"] is not None
-        and not collection.decks.have(DeckId(template["did"]))
-        and template["name"] in deck_id_by_card_type
-    ]
+    lost = _templates_with_lost_deck(collection, note_type)
     if not lost:
         return
     for template in lost:
         template["did"] = deck_id_by_card_type[template["name"]]
     collection.models.update_dict(note_type)
+
+
+def _templates_with_lost_deck(collection: Collection, note_type: NotetypeDict) -> list[dict]:
+    """Our card types whose Deck Override names no deck. It names one by its ID, so deleting the
+    deck or importing the note type can leave it naming nothing, and Anki would put the card in
+    Default. A card type with no override, or another deck's, was set that way."""
+    ours = {template["name"] for template in CARD_TEMPLATES}
+    return [
+        template
+        for template in note_type["tmpls"]
+        if template["name"] in ours
+        and template["did"] is not None
+        and not collection.decks.have(DeckId(template["did"]))
+    ]
 
 
 def _turn_on_fsrs(collection: Collection) -> None:
