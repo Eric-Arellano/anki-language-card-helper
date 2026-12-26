@@ -146,7 +146,7 @@ export const FIELD_HELP = {
     },
     other: {
       summary: "The word's other forms, one per line, each after a short label.",
-      example: 'for the number שְׁנַיִם, “f: שְׁתַּיִם”, then “before a noun: שְׁנֵי” on the next line.',
+      example: 'for the number שְׁנַיִם, “feminine: שְׁתַּיִם”, then “before a noun: שְׁנֵי” on the next line.',
     },
   },
   variant1Prompt: {

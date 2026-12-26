@@ -230,7 +230,7 @@ export const CHECK_CASES: CheckCase[] = [
         '(figuratively) easy (not difficult)',
       ),
       root: 'ק־ל־ל',
-      forms: 'f: קַלָּה<br>m.pl: קַלִּים<br>f.pl: קַלּוֹת',
+      forms: 'feminine: קַלָּה<br>masculine plural: קַלִּים<br>feminine plural: קַלּוֹת',
       examples: examples(
         ['התיק שלי קל.', 'My bag is light.'],
         ['המבחן היה קל.', 'The test was easy.'],

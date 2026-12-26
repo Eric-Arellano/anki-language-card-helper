@@ -31,7 +31,9 @@ So the field order has to be settled before his first import.
   student knows. *Rejected: Recall, which covers the variants too but doesn't pair with the others.*
 - **The hints are “Writing hint” and “Reading hint”** in Anki, the card helper, and the site, each
   named for the card that shows it.
-- **Forms are spelled out**, as “masculine plural” rather than “m.pl”.
+- **Forms are spelled out**, as “masculine plural” rather than “m.pl”. The card helper and the starter
+  deck do so already. An older word opens with its forms filled in, and keeps its abbreviations until
+  one of its forms changes, so only the script brings every word along.
 - **In Anki's editor, the fields a person edits come first.** The seven that the card helper fills
   in go last, collapsed.
 - **A description fits in 55 characters, and an optional field's starts with “Optional.”**, as
@@ -75,33 +77,28 @@ So the field order has to be settled before his first import.
 - **This doesn't wait for “Read a verb's past aloud too”** (`text-to-speech-fallback.md`), which
   edits some of the same templates. Whichever lands second rebases, and rebuilds the starter deck.
 
-## PR 1: Spell out a word's forms
-
-- The card helper writes `feminine`, `masculine plural`, `feminine plural`, `plural`, `present`, and
-  `future`. It still reads the abbreviations, so an older word opens with its forms filled in.
-- The new labels hold spaces, which `formsByLabel` doesn't match today.
-
-## PR 2: Order, collapse, and describe the fields
+## PR 1: Order, collapse, and describe the fields
 
 - The repo records each field's order, direction, description, and whether it is collapsed, with the
   deck's description. `just rebuild-starter-deck` writes them into the starter deck. The first PR of
   `anki-setup-and-template-sync.md` needs the same record, and then has less to do.
 - Tests: no description is over 55 characters, and each optional field's says so.
 
-## PR 3: Rename Production to Writing
+## PR 2: Rename Production to Writing
 
 - The card type, the `Hebrew::Writing` subdeck, the `Hebrew Writing` preset, and both hint fields.
 - The card helper's labels and messages, Claude's prompts, the site with its pictures, the README,
   and the other plans.
 - The script, in the PR's description. It brings my Anki the repo's templates and Styling with every
-  change above, and replaces the labels in the `Forms` of words I already have.
+  change above, and spells out the labels in the `Forms` of words I already have, as `ABBREVIATIONS`
+  in `parts-of-speech/forms.ts` pairs them.
 - `note-type/README.md` no longer says to hold off on a snapshot.
 - It merges only when I'm ready to run the script, because the card helper won't save a word while
   its field names differ from Anki's.
 
 ## Bringing my Anki up to date
 
-On the day PR 3 merges, and before my partner's first import:
+On the day PR 2 merges, and before my partner's first import:
 
 1. Sync the phone, and then the computer, so no review is lost.
 2. Make a backup, and run the script.
@@ -113,9 +110,6 @@ On the day PR 3 merges, and before my partner's first import:
 
 - `pnpm lint && pnpm check && pnpm test`, `just lint && just check && just test`, and
   `pnpm test:screenshots` for each PR.
-- After PR 1, render my words through Anki's engine again at 390×690, since its longer labels may
-  wrap. The answer is on the screen on every back. With 400px above a keyboard, the typing box was
-  out of view on 11 of the 115 words, mostly those with long lists of meanings.
 - Run the script on a throwaway collection holding my words. Every word keeps its cards and their
   scheduling, new words land in the right decks, and a second run changes nothing.
 - In `just sandbox-anki`, open a word in Anki's editor at its default size. No description is cut
