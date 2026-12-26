@@ -3,7 +3,8 @@ import signal
 from pathlib import Path
 
 from hebrew_editor import anthropic_api
-from hebrew_editor_dev.sandbox.server import Sandbox, SandboxServer
+from hebrew_editor_dev.sandbox.sandbox import Sandbox
+from hebrew_editor_dev.sandbox.server import SandboxServer
 
 
 def main() -> None:
@@ -31,24 +32,22 @@ def main() -> None:
     # or the scenario, not in the sandbox, so it gets a line rather than a traceback.
     except (ValueError, OSError) as error:
         parser.error(str(error))
-    server = SandboxServer(sandbox, args.port, editor_build=args.editor_build)
-    # So the add-on's pass-through gets the scenario's replies, and never reaches Anthropic.
-    anthropic_api.ORIGIN = server.url
-    # The first line out is the URL and the second the Forvo folder, for whatever started the
-    # sandbox to read.
-    print(server.url, flush=True)
-    print(sandbox.forvo_downloads, flush=True)
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        # Ctrl-C reaches the sandbox, and `pnpm sandbox` then sends SIGTERM too, which must not
-        # cut the cleanup short.
-        signal.signal(signal.SIGINT, signal.SIG_IGN)
-        signal.signal(signal.SIGTERM, signal.SIG_IGN)
-        server.server_close()
-        sandbox.close()
+    with sandbox, SandboxServer(sandbox, args.port, editor_build=args.editor_build) as server:
+        # So the add-on's pass-through gets the scenario's replies, and never reaches Anthropic.
+        anthropic_api.ORIGIN = server.url
+        # The first line out is the URL and the second the Forvo folder, for whatever started the
+        # sandbox to read.
+        print(server.url, flush=True)
+        print(sandbox.forvo_downloads, flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            # Ctrl-C reaches the sandbox, and `pnpm sandbox` then sends SIGTERM too, which must not
+            # cut the cleanup short.
+            signal.signal(signal.SIGINT, signal.SIG_IGN)
+            signal.signal(signal.SIGTERM, signal.SIG_IGN)
 
 
 if __name__ == "__main__":

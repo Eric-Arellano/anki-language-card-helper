@@ -5,7 +5,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from anki.collection import Collection, ImportAnkiPackageOptions, ImportAnkiPackageRequest
+from anki.decks import DeckId
 from anki.errors import NotFoundError
+from anki.models import NotetypeDict
 from anki.notes import NoteId
 
 from hebrew_editor.anki_reads import NoteInfo
@@ -49,6 +51,20 @@ def import_package(collection: Collection, package: Path) -> None:
     )
 
 
+def note_type_named(collection: Collection, name: str) -> NotetypeDict:
+    note_type = collection.models.by_name(name)
+    if note_type is None:
+        raise ValueError(f"the collection has no note type {name}")
+    return note_type
+
+
+def deck_named(collection: Collection, name: str) -> DeckId:
+    deck_id = collection.decks.id_for_name(name)
+    if deck_id is None:
+        raise ValueError(f"the collection has no deck {name}")
+    return deck_id
+
+
 def picture_fixtures() -> list[Path]:
     not_pictures = {MEDIA_FIXTURES / "README.md", TONE}
     return sorted(path for path in MEDIA_FIXTURES.iterdir() if path not in not_pictures)
@@ -64,9 +80,7 @@ def saved_notes(fixture: str) -> list[SavedNote]:
 
 
 def _seed_note(collection: Collection, fixture: str, saved: SavedNote) -> NoteId:
-    note_type = collection.models.by_name(saved["modelName"])
-    if note_type is None:
-        raise ValueError(f"{fixture}: the collection has no note type {saved['modelName']}")
+    note_type = note_type_named(collection, saved["modelName"])
 
     # The starter deck's notes are mine, exported with their IDs, so a fixture of one is the same
     # note as my Anki holds it. It replaces the starter deck's copy, since my Anki never holds two.
@@ -92,10 +106,7 @@ def _seed_note(collection: Collection, fixture: str, saved: SavedNote) -> NoteId
     if note.id:
         collection.update_note(note)
         return note.id
-    deck_id = collection.decks.id_for_name(DECK)
-    if deck_id is None:
-        raise ValueError(f"the collection has no deck {DECK}")
-    collection.add_note(note, deck_id)
+    collection.add_note(note, deck_named(collection, DECK))
     return note.id
 
 
@@ -135,9 +146,7 @@ def rename(collection: Collection, renames: Renames) -> None:
     """Rename what a learner may rename in Anki, which the editor then can't find."""
     # Fields first, while the note type still has the name they are looked up by.
     if renames.fields:
-        note_type = collection.models.by_name(NOTE_TYPE)
-        if note_type is None:
-            raise ValueError(f"the collection has no note type {NOTE_TYPE}")
+        note_type = note_type_named(collection, NOTE_TYPE)
         by_name = collection.models.field_map(note_type)
         for old, new in renames.fields.items():
             if old not in by_name:
@@ -145,13 +154,8 @@ def rename(collection: Collection, renames: Renames) -> None:
             collection.models.rename_field(note_type, by_name[old][1], new)
         collection.models.update_dict(note_type)
     for old, new in renames.note_types.items():
-        note_type = collection.models.by_name(old)
-        if note_type is None:
-            raise ValueError(f"the collection has no note type {old}")
+        note_type = note_type_named(collection, old)
         note_type["name"] = new
         collection.models.update_dict(note_type)
     for old, new in renames.decks.items():
-        deck_id = collection.decks.id_for_name(old)
-        if deck_id is None:
-            raise ValueError(f"the collection has no deck {old}")
-        collection.decks.rename(deck_id, new)
+        collection.decks.rename(deck_named(collection, old), new)
