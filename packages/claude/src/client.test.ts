@@ -1,3 +1,9 @@
+import creditBalanceSpent from '@anki-hebrew/tests/fixtures/claude/credit-balance-spent.json' with {
+  type: 'json',
+};
+import invalidApiKey from '@anki-hebrew/tests/fixtures/claude/invalid-api-key.json' with {
+  type: 'json',
+};
 import spendCapReached from '@anki-hebrew/tests/fixtures/claude/spend-cap-reached.json' with {
   type: 'json',
 };
@@ -11,10 +17,9 @@ import {
   AiError,
   askForStructured as askWith,
   type ClaudeMessages,
-  claudeAccess,
-  PASS_THROUGH_ERROR_TYPE,
+  ClaudeOffError,
+  LEARNER_FACING_ERROR_TYPE,
   type RequestSettings,
-  SpendLimitError,
   type StructuredRequest,
 } from './client.ts';
 import { claudeMessage, failingClaude, fakeClaude, textBlock } from './testing/fake-claude.ts';
@@ -43,16 +48,6 @@ const settings: RequestSettings = {
 function askForStructured<T>(request: StructuredRequest<T>, messages: ClaudeMessages) {
   return askWith(request, messages, settings);
 }
-
-describe('claudeAccess', () => {
-  test('is ready with a key', () => {
-    expect(claudeAccess('sk-ant-key')).toEqual({ kind: 'ready' });
-  });
-
-  test('is off without a key', () => {
-    expect(claudeAccess(undefined)).toEqual({ kind: 'noKey' });
-  });
-});
 
 describe('askForStructured', () => {
   describe('when Claude answers', () => {
@@ -85,14 +80,14 @@ describe('askForStructured', () => {
     test('rejects an answer that fails the schema', async () => {
       const messages = fakeClaude(claudeMessage('end_turn', [textBlock('{"gender":"n"}')]));
       await expect(askForStructured(request, messages)).rejects.toThrow(
-        new AiError('Claude sent an answer in the wrong shape.'),
+        new AiError('The card helper couldn’t read Claude’s answer. Try again.'),
       );
     });
 
     test('rejects an answer with no text', async () => {
       await expect(
         askForStructured(request, fakeClaude(claudeMessage('end_turn', []))),
-      ).rejects.toThrow(new AiError('Claude sent no answer.'));
+      ).rejects.toThrow(new AiError('Claude sent no answer. Try again.'));
     });
   });
 
@@ -107,20 +102,22 @@ describe('askForStructured', () => {
     test('rejects an answer cut off at max_tokens', async () => {
       const messages = fakeClaude(claudeMessage('max_tokens', [textBlock('{"gen')]));
       await expect(askForStructured(request, messages)).rejects.toThrow(
-        new AiError('Claude’s answer was cut off.'),
+        new AiError('Claude’s answer was cut off. Try again.'),
       );
     });
   });
 
   describe('when the API fails', () => {
     test.each([
-      [apiError(429, 'rate_limit_error'), 'Claude is rate limited. Try again in a minute.'],
-      [apiError(529, 'Overloaded'), 'Claude is overloaded or down. Try again shortly.'],
       [
-        apiError(400, 'Your credit balance is too low to access the Anthropic API.'),
-        'Anthropic answered 400: Your credit balance is too low to access the Anthropic API.',
+        apiError(429, 'rate_limit_error'),
+        'Claude got too many requests. Wait a minute, then try again.',
       ],
-      [new Anthropic.APIConnectionTimeoutError(), 'Claude took too long to answer.'],
+      [
+        apiError(529, 'Overloaded'),
+        'Claude is too busy to answer. Wait a few minutes, then try again.',
+      ],
+      [new Anthropic.APIConnectionTimeoutError(), 'Claude took too long to answer. Try again.'],
       [
         new Anthropic.APIConnectionError({ message: 'Connection error.' }),
         'Can’t reach the card helper. Wait a minute, then try again.',
@@ -134,7 +131,7 @@ describe('askForStructured', () => {
     test('rejects a pass-through’s own error in its words', async () => {
       const error = Anthropic.APIError.generate(
         502,
-        { type: 'error', error: { type: PASS_THROUGH_ERROR_TYPE, message: 'Are you online?' } },
+        { type: 'error', error: { type: LEARNER_FACING_ERROR_TYPE, message: 'Are you online?' } },
         undefined,
         new Headers(),
       );
@@ -143,25 +140,13 @@ describe('askForStructured', () => {
       );
     });
 
-    test('rejects a refused key, with details for whoever set up the app', async () => {
-      const rejection = askForStructured(
-        request,
-        failingClaude(apiError(401, 'invalid x-api-key')),
-      );
-      await expect(rejection).rejects.toThrow(
-        'Anthropic refused the key this app uses for Claude. Send the details to whoever set up the app for you.',
-      );
-      await expect(rejection).rejects.toHaveProperty(
-        'details',
-        expect.stringContaining('ANTHROPIC_API_KEY'),
-      );
-    });
-
     // Through the SDK itself, which picks the error's class from its status and code.
     test.each([
-      ['a limit the account set', 400, spendLimitReached, 'own'],
-      ['its tier’s monthly cap', 429, spendCapReached, 'tier'],
-    ])('rejects reaching %s as a spend limit', async (_, status, body, limit) => {
+      ['a limit the account set', 400, spendLimitReached, { kind: 'spendLimit', limit: 'own' }],
+      ['its tier’s monthly cap', 429, spendCapReached, { kind: 'spendLimit', limit: 'tier' }],
+      ['a spent balance', 400, creditBalanceSpent, { kind: 'noCredit' }],
+      ['a refused key', 401, invalidApiKey, { kind: 'keyRefused' }],
+    ])('rejects %s as Claude being off', async (_, status, body, access) => {
       const anthropicAnswering = new Anthropic({
         apiKey: 'test',
         maxRetries: 0,
@@ -169,8 +154,13 @@ describe('askForStructured', () => {
       }).beta.messages;
 
       const rejection = askForStructured(request, anthropicAnswering);
-      await expect(rejection).rejects.toBeInstanceOf(SpendLimitError);
-      await expect(rejection).rejects.toHaveProperty('limit', limit);
+      await expect(rejection).rejects.toBeInstanceOf(ClaudeOffError);
+      await expect(rejection).rejects.toHaveProperty('access', access);
+    });
+
+    test('lets through an error that only a bug explains', async () => {
+      const bug = apiError(400, 'prompt is too long');
+      await expect(askForStructured(request, failingClaude(bug))).rejects.toBe(bug);
     });
 
     test('lets an error from outside the SDK through', async () => {

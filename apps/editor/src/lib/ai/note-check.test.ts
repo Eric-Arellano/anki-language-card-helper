@@ -1,5 +1,5 @@
 import { fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
-import { AiError, SpendLimitError } from '@anki-hebrew/claude/client.ts';
+import { AiError, ClaudeOffError } from '@anki-hebrew/claude/client.ts';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { kelevNote } from '#tests/real-notes.ts';
 import { askForNoteCheck } from './ask.ts';
@@ -117,7 +117,7 @@ describe('createNoteCheck', () => {
 
   describe('abandoned', () => {
     test('aborts a check still running, and ignores its failure', async () => {
-      claude.mockRejectedValue(new SpendLimitError('own'));
+      claude.mockRejectedValue(new ClaudeOffError({ kind: 'spendLimit', limit: 'own' }));
       const { onclaudeoff, check } = checkOf(kelev);
       const asking = check.ask();
       check.abandon();
@@ -138,7 +138,7 @@ describe('createNoteCheck', () => {
   });
 
   test('says Claude is off once the spend limit is reached', async () => {
-    claude.mockRejectedValue(new SpendLimitError('own'));
+    claude.mockRejectedValue(new ClaudeOffError({ kind: 'spendLimit', limit: 'own' }));
     const { onclaudeoff, check } = checkOf(kelev);
     await check.ask();
     expect(onclaudeoff).toHaveBeenCalledExactlyOnceWith({ kind: 'spendLimit', limit: 'own' });

@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": ["../../tsconfig.base.json", "$app/tsconfig"],
   "compilerOptions": {
-    // SvelteKit's own types, and Node's for the server code and `scripts/`.
+    // SvelteKit's own types, and Node's for the tests and `scripts/`.
     "types": ["$app/types", "node"]
   },
   "include": ["src", "tests", "scripts", "evals", "e2e", "vite.config.ts", "playwright.config.ts"]

@@ -100,7 +100,7 @@ export const CHECK_CASES: CheckCase[] = [
     {
       ...sefer,
       meanings: 'book',
-      readingContext: 'קראתי ספר מעניין',
+      readingHint: 'קראתי ספר מעניין',
       examples: examples(
         ['אני קורא ספר.', 'I am reading a book.'],
         ['יש לי הרבה ספרים.', 'I have a lot of books.'],
@@ -230,7 +230,7 @@ export const CHECK_CASES: CheckCase[] = [
         '(figuratively) easy (not difficult)',
       ),
       root: 'ק־ל־ל',
-      forms: 'f: קַלָּה<br>m.pl: קַלִּים<br>f.pl: קַלּוֹת',
+      forms: 'feminine: קַלָּה<br>masculine plural: קַלִּים<br>feminine plural: קַלּוֹת',
       examples: examples(
         ['התיק שלי קל.', 'My bag is light.'],
         ['המבחן היה קל.', 'The test was easy.'],
@@ -304,15 +304,15 @@ export const CHECK_CASES: CheckCase[] = [
     SEFER_HOMOGRAPHS,
   ),
   note(
-    'sefer, a Reading context for the barber',
+    'sefer, a Reading hint for the barber',
     'noun',
     {
       ...sefer,
       meanings: 'book',
-      readingContext: 'יש לו מספריים ומסרק',
+      readingHint: 'יש לו מספריים ומסרק',
       examples: examples(['אני קורא ספר.', 'I am reading a book.']),
     },
-    ['readingContext'],
+    ['readingHint'],
     SEFER_HOMOGRAPHS,
   ),
   note(
@@ -447,17 +447,17 @@ export const CHECK_CASES: CheckCase[] = [
     ['examples'],
   ),
   note(
-    'bayit, a Production context that names it',
+    'bayit, a Writing hint that names it',
     'noun',
     {
       word: 'בית',
       wordPointed: 'בַּיִת',
       meanings: 'house, home',
       gender: 'm',
-      productionContext: 'as in בית ספר',
+      writingHint: 'as in בית ספר',
       examples: examples(['אני בבית.', 'I am at home.']),
     },
-    ['productionContext'],
+    ['writingHint'],
   ),
   note(
     'ir, a note that calls it masculine',
@@ -532,15 +532,15 @@ export const CHECK_CASES: CheckCase[] = [
     ['examples'],
   ),
   note(
-    'sefer, a Reading context that fits the barber too',
+    'sefer, a Reading hint that fits the barber too',
     'noun',
     {
       ...sefer,
       meanings: 'book',
-      readingContext: 'הוא ספר טוב',
+      readingHint: 'הוא ספר טוב',
       examples: examples(['אני קורא ספר.', 'I am reading a book.']),
     },
-    ['readingContext'],
+    ['readingHint'],
     SEFER_HOMOGRAPHS,
   ),
   note(
@@ -683,8 +683,7 @@ export const CHECK_CASES: CheckCase[] = [
       word: 'אמא',
       wordPointed: 'אִמָּא',
       meanings: 'mother',
-      productionContext:
-        'the everyday word you call or talk about your mom with, not the formal term',
+      writingHint: 'the everyday word you call or talk about your mom with, not the formal term',
     },
     [],
   ),
@@ -695,7 +694,7 @@ export const CHECK_CASES: CheckCase[] = [
       word: 'איפה',
       wordPointed: 'אֵיפֹה',
       meanings: 'where',
-      productionContext: 'asking about location, not direction',
+      writingHint: 'asking about location, not direction',
     },
     [],
   ),
@@ -712,9 +711,9 @@ export const CHECK_CASES: CheckCase[] = [
       word: 'בנק',
       wordPointed: 'בַּנְק',
       meanings: 'bank (finances)',
-      productionContext: 'a place for money, not the side of a river',
+      writingHint: 'a place for money, not the side of a river',
     },
-    ['productionContext'],
+    ['writingHint'],
   ),
   note(
     'chaver, a hint that restates the Meanings',
@@ -723,9 +722,9 @@ export const CHECK_CASES: CheckCase[] = [
       word: 'חבר',
       wordPointed: 'חָבֵר',
       meanings: '1. friend<br>2. companion<br>3. boyfriend',
-      productionContext: 'the everyday word for a friend, which also means boyfriend',
+      writingHint: 'the everyday word for a friend, which also means boyfriend',
     },
-    ['productionContext'],
+    ['writingHint'],
   ),
   note('bank, a bare meaning', 'noun', { word: 'בנק', wordPointed: 'בַּנְק', meanings: 'bank' }, [
     'meanings',

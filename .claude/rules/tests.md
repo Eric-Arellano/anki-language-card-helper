@@ -10,7 +10,7 @@ paths:
 Tests are what make this tool easy to maintain and extend, so new behaviour comes with them.
 
 - **Keep tests fast and independent.** Put the logic worth testing in pure functions, and test
-  server code through a fake AnkiConnect client, a fake `ClaudeMessages` and a mocked `fetch`.
+  the rest through a fake Anki client, a fake `ClaudeMessages` and a mocked `fetch`.
 - **Don't re-test something that already carries its own guarantee**: the standard library, a
   dependency, or a leaf module with its own exhaustive tests. Test the integration point instead:
   does *this* code call it correctly and handle the edges it exposes.

@@ -18,14 +18,14 @@ describe('findSameMeaningNotes', () => {
           word: 'מכונית',
           wordPointed: 'מְכוֹנִית',
           sharedMeanings: ['car'],
-          productionContext: '',
+          writingHint: '',
         },
         {
           noteId: 1751762573921,
           word: 'אוטו',
           wordPointed: 'אוֹטוֹ',
           sharedMeanings: ['car'],
-          productionContext: '',
+          writingHint: '',
         },
       ]);
       expect(calls[0]).toEqual({
@@ -43,12 +43,12 @@ describe('findSameMeaningNotes', () => {
         ...mechonit,
         fields: {
           ...mechonit.fields,
-          'Production context': { value: 'formal,&nbsp;not slang', order: 4 },
+          'Writing hint': { value: 'formal,&nbsp;not slang', order: 4 },
         },
       };
       const { anki } = ankiWithNotes([hinted]);
       const [found] = await findSameMeaningNotes(anki, ['car'], []);
-      expect(found?.productionContext).toBe('formal, not slang');
+      expect(found?.writingHint).toBe('formal, not slang');
     });
   });
 

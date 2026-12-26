@@ -7,7 +7,7 @@ learner in `learner-onboarding.md` may never set up. Many people already use a c
 mode, the editor copies a prompt, the learner pastes it into their chat and pastes the reply back.
 
 Saved for later. Build it only if a learner who wants Claude stops at the Console, which the
-sessions for the Claude page in `learner-onboarding.md` would show.
+sessions in `learner-onboarding.md` would show.
 
 ## Decisions
 

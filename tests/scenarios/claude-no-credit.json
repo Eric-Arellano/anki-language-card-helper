@@ -1,0 +1,4 @@
+{
+  "description": "The starter deck, and Claude answering the first request with the 400 for an account whose prepaid balance is spent.",
+  "claude": [{ "status": 400, "reply": "credit-balance-spent.json" }]
+}

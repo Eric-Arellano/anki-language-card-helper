@@ -1,6 +1,6 @@
-// Before `CardEditor`, since `stub-server.ts` mocks modules the editor imports. A bare import, since
+// Before `CardEditor`, since `stub-addon.ts` mocks modules the editor imports. A bare import, since
 // Biome would sort one with names below it. A test renders through `renderEditor` for the same reason.
-import './stub-server.ts';
+import './stub-addon.ts';
 import type { Example } from '@anki-hebrew/card/examples.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
@@ -9,12 +9,12 @@ import type { ComponentProps } from 'svelte';
 import { vi } from 'vitest';
 import type { LoadedNote } from '#lib/api/anki.ts';
 import CardEditor from '../CardEditor.svelte';
-import { addRequests, type ServerReplies, type ServerRequest, stubServer } from './stub-server.ts';
+import { type AddonReplies, type AddonRequest, addRequests, stubAddon } from './stub-addon.ts';
 
-/** What the server answers for an editor that finds Anki open and set up. */
-export type ConnectedReplies = Omit<ServerReplies, 'ankiForReads'>;
+/** What the add-on answers for an editor that finds Anki set up. */
+export type ConnectedReplies = Omit<AddonReplies, 'ankiForSetup'>;
 
-/** Renders the editor over whatever `stubServer` was last told to answer. */
+/** Renders the editor over whatever `stubAddon` was last told to answer. */
 export function renderEditor(props: Partial<ComponentProps<typeof CardEditor>> = {}) {
   return render(CardEditor, { claude: { kind: 'ready' }, ...props });
 }
@@ -24,9 +24,8 @@ export async function renderConnectedEditor(
   note?: LoadedNote,
   claude: ClaudeAccess = { kind: 'ready' },
 ) {
-  const requests = stubServer(replies);
+  const requests = stubAddon(replies);
   renderEditor({ note, claude });
-  await screen.findByText('Connected to Anki');
   return requests;
 }
 
@@ -168,7 +167,7 @@ export async function fillVerb(binyan: string, root: string, past = '') {
 }
 
 /** Clicks Check and add, then Add to deck, and answers with the body of the first add sent. */
-export async function addToDeck(requests: ServerRequest[]) {
+export async function addToDeck(requests: AddonRequest[]) {
   await fireEvent.click(screen.getByRole('button', { name: 'Check and add' }));
   await claudeAnswered();
   await fireEvent.click(screen.getByRole('button', { name: 'Add to deck' }));
@@ -177,7 +176,7 @@ export async function addToDeck(requests: ServerRequest[]) {
 }
 
 // What the review says adding `fillDag`'s word makes.
-export const CARDS_FOR_DAG = 'Adding דג will make three cards: Reading, Production, and Listening.';
+export const CARDS_FOR_DAG = 'Adding דג will make three cards: Reading, Writing, and Listening.';
 
 export async function fillDag() {
   await fillInputs({ word: 'דג', pointed: 'דָּג', gloss: 'fish' });

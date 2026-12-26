@@ -2,7 +2,7 @@ import type { Gender } from '@anki-hebrew/hebrew/gender.ts';
 
 // The deck's convention gives an `mf` noun the masculine. A noun that is only plural agrees in the
 // plural: “מים טובים”.
-export function productionTov({
+export function answerTov({
   gender,
   pluralOnly,
 }: {
@@ -15,12 +15,12 @@ export function productionTov({
 
 const POINTED_TOV = { טוב: 'טוֹב', טובה: 'טוֹבָה', טובים: 'טוֹבִים', טובות: 'טוֹבוֹת' } as const;
 
-/** `productionTov` with niqqud. */
-export function pointedProductionTov(noun: { gender: Gender; pluralOnly: boolean }) {
-  return POINTED_TOV[productionTov(noun)];
+/** `answerTov` with niqqud. */
+export function pointedAnswerTov(noun: { gender: Gender; pluralOnly: boolean }) {
+  return POINTED_TOV[answerTov(noun)];
 }
 
-/** Whether `tov` is what `productionTov` gives a noun that is only plural. */
+/** Whether `tov` is what `answerTov` gives a noun that is only plural. */
 export function isPluralTov(tov: string): boolean {
   return tov === 'טובים' || tov === 'טובות';
 }

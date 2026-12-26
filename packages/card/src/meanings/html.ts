@@ -3,7 +3,7 @@
 //   1. friend<br>2. companion
 //
 // A verb's meaning ends in the preposition it takes, drawn as a pill the card's Styling quizzes on
-// the Production front, or in an empty marker for one that takes none:
+// the Writing front, or in an empty marker for one that takes none:
 //
 //   1. to keep <span class="prep"><bdi lang="he">אֶת</bdi></span><br>2. to go<span class="no-prep"></span>
 //

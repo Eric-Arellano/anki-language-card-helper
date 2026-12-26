@@ -81,7 +81,7 @@ function showOnceRead(
   };
 }
 
-// A file Anki can't give leaves the element empty. The header already says when Anki is closed.
+// A file Anki can't give leaves the element empty.
 async function readShowableMedia(filename: string): Promise<Blob | undefined> {
   try {
     return await readStoredMedia(readOnlyAnki, filename);
@@ -138,7 +138,7 @@ export async function encodeImages(
     refusal:
       refused.length === 0
         ? undefined
-        : `Couldn't read ${refused.map((file) => file.name).join(', ')} as an image.`,
+        : `The card helper can't read ${refused.map((file) => file.name).join(', ')} as an image. Choose another image.`,
   };
 }
 

@@ -7,7 +7,7 @@ from the fields. The review step names the cards a word makes, from `cardsMadeBy
 `packages/anki/src/card-types.ts`. This plan shows them there.
 
 - The sandbox already has Anki render our cards for the card screenshots, in
-  `apps/addon/src/hebrew_editor/sandbox/cards.py`. It fills in the type-answer box and the play
+  `apps/addon/src/hebrew_editor_dev/sandbox/cards.py`. It fills in the type-answer box and the play
   buttons, which Anki's renderer leaves to the reviewer.
 - Anki 26.9's `Note.ephemeral_card` renders a card from a note that was never added, as Anki's
   card layout screen does.
@@ -23,7 +23,7 @@ from the fields. The review step names the cards a word makes, from `cardsMadeBy
 - **One renderer serves the preview and the card screenshots.** `sandbox/cards.py`'s rendering
   moves out of `sandbox/` into the add-on, taking a `Collection` and a note, per
   `.claude/rules/python.md`. The card screenshots then test what the preview shows.
-- **The preview writes nothing.** It joins the add-on's contract in `anki-addon.md` as one more
+- **The preview writes nothing.** It joins the add-on's contract, `api.py`, as one more
   read. It stores no attachment either, since a draft's media reaches Anki only when it is added
   (`SaveBar.svelte`). The page swaps each new attachment's name in the rendered card for the file
   it holds.
@@ -40,12 +40,11 @@ from the fields. The review step names the cards a word makes, from `cardsMadeBy
 - **A card renders in a frame where scripts don't run**, since fields hold the learner's own HTML.
   The page wires up the play buttons itself. A button plays the recording, or the computer voice
   the way `ListenButton.svelte` does.
-- **A Production card's back shows the answer typed correctly**, since there's nothing typed yet
+- **A Writing card's back shows the answer typed correctly**, since there's nothing typed yet
   to compare.
 
 ## PR 1: Anki renders a word's cards without adding it
 
-- Needs "The add-on opens the editor" from `anki-addon.md`.
 - The renderer moves out of `sandbox/`. A request takes the fields as an add does, and answers
   with each named card's front and back and the note type's Styling. The add-on serves it over
   the bridge, and the sandbox over HTTP.
@@ -62,6 +61,6 @@ from the fields. The review step names the cards a word makes, from `cardsMadeBy
 ## Verification
 
 - `pnpm lint && pnpm check && pnpm test`, `just lint && just check && just test`, and
-  `pnpm test:screenshots`.
+  CI's Screenshots job.
 - In the add-on, preview כלב with a pasted image and no recording. Its Listening card plays the
   computer voice, and Anki's media folder gains nothing until Add to deck.

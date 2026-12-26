@@ -1,5 +1,5 @@
 {
-  "description": "The page's requests that need files rather than Anki, as a backend answers them with the dictionary index of `tests/fixtures/kaikki/` and a Downloads folder holding each file `downloads` names.",
+  "description": "The page's requests that need files rather than Anki, as the add-on answers them with the dictionary index of `tests/fixtures/kaikki/` and a Downloads folder holding each file `downloads` names.",
   "downloads": [
     "pronunciation_he_דג.mp3",
     "pronunciation_he_דג (1).mp3",
@@ -16,7 +16,7 @@
         "path": "/api/dictionary/entries",
         "body": { "lookupKeys": ["זזזז"] }
       },
-      "expectedAnswer": { "status": 200, "body": { "rows": [], "staleIndex": false } }
+      "expectedAnswer": { "status": 200, "body": { "rows": [] } }
     },
     {
       "name": "refuses a query by anything but keys",
@@ -27,7 +27,7 @@
       },
       "expectedAnswer": {
         "status": 400,
-        "body": { "message": "The body must be { lookupKeys } or { defectiveKeys }" }
+        "body": { "details": "The body must be { lookupKeys } or { defectiveKeys }" }
       }
     },
     {
@@ -39,7 +39,7 @@
       },
       "expectedAnswer": {
         "status": 400,
-        "body": { "message": "The body must be { lookupKeys } or { defectiveKeys }" }
+        "body": { "details": "The body must be { lookupKeys } or { defectiveKeys }" }
       }
     },
     {
@@ -51,7 +51,7 @@
       },
       "expectedAnswer": {
         "status": 400,
-        "body": { "message": "The body must be { lookupKeys } or { defectiveKeys }" }
+        "body": { "details": "The body must be { lookupKeys } or { defectiveKeys }" }
       }
     },
     {
@@ -63,13 +63,37 @@
       },
       "expectedAnswer": {
         "status": 400,
-        "body": { "message": "The body must be { lookupKeys } or { defectiveKeys }" }
+        "body": { "details": "The body must be { lookupKeys } or { defectiveKeys }" }
+      }
+    },
+    {
+      "name": "refuses defective keys that aren't a list",
+      "request": {
+        "method": "POST",
+        "path": "/api/dictionary/entries",
+        "body": { "defectiveKeys": "כלב" }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": { "details": "The body must be { lookupKeys } or { defectiveKeys }" }
+      }
+    },
+    {
+      "name": "refuses a lookup key that isn't a string",
+      "request": {
+        "method": "POST",
+        "path": "/api/dictionary/entries",
+        "body": { "lookupKeys": [1] }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": { "details": "The body must be { lookupKeys } or { defectiveKeys }" }
       }
     },
     {
       "name": "queries the dictionary only by POST",
       "request": { "method": "GET", "path": "/api/dictionary/entries" },
-      "expectedAnswer": { "status": 404, "body": { "message": "Not found" } }
+      "expectedAnswer": { "status": 404, "body": { "details": "Not found" } }
     },
     {
       "name": "lists each Hebrew recording from Forvo, and no other file, in name order",
@@ -91,7 +115,9 @@
       "request": { "method": "GET", "path": "/api/forvo/downloads/file?filename=notes.txt" },
       "expectedAnswer": {
         "status": 404,
-        "body": { "message": "notes.txt is not a Forvo download" }
+        "body": {
+          "message": "Your Downloads folder has no recording named notes.txt. Download the recording again."
+        }
       }
     },
     {
@@ -102,13 +128,15 @@
       },
       "expectedAnswer": {
         "status": 404,
-        "body": { "message": "../pronunciation_he_a.mp3 is not a Forvo download" }
+        "body": {
+          "message": "Your Downloads folder has no recording named ../pronunciation_he_a.mp3. Download the recording again."
+        }
       }
     },
     {
       "name": "refuses to send a file without its name",
       "request": { "method": "GET", "path": "/api/forvo/downloads/file" },
-      "expectedAnswer": { "status": 400, "body": { "message": "filename is required" } }
+      "expectedAnswer": { "status": 400, "body": { "details": "filename is required" } }
     }
   ]
 }

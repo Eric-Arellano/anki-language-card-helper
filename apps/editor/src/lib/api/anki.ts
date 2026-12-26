@@ -1,37 +1,28 @@
 // Our `/api/anki/` endpoints: what each answers, and the browser's one way to call each.
 
-import { AnkiError, createAnkiReadClient } from '@anki-hebrew/anki/client.ts';
+import { createAnkiReadClient } from '@anki-hebrew/anki/client.ts';
 import { toBase64 } from '#lib/api/base64.ts';
-import { postJsonForReply, RouteError } from '#lib/api/http.ts';
+import { postJsonForReply } from '#lib/api/http.ts';
 
-/** Anki's read actions, by name, through our pass-through. */
-export const readOnlyAnki = createAnkiReadClient(async (action, params) => {
-  try {
-    return await postJsonForReply('/api/anki/read', { action, params });
-  } catch (cause) {
-    // A 502 is the route saying why it couldn't reach Anki, which the learner reads as Anki
-    // failing. Any other refusal is this app's bug, and stays a `RouteError`.
-    if (cause instanceof RouteError && cause.status === 502) {
-      throw new AnkiError(cause.message, { cause });
-    }
-    throw cause;
-  }
-});
+/** Anki's read actions, by name, answered by the add-on. */
+export const readOnlyAnki = createAnkiReadClient((action, params) =>
+  postJsonForReply('/api/anki/read', { action, params }),
+);
 
 /** A note as Anki holds it, with its fields keyed by Anki name. */
 export type LoadedNote = { noteId: number; mod: number; fields: Record<string, string> };
 
 /**
  * Writes `fields`, keyed by Anki field name, to the note as `held` loaded it, and answers with the
- * note as Anki now holds it. A `RouteError` with status 409 means it changed in Anki since.
+ * note as Anki now holds it. An `AddonError` with status 409 means it changed in Anki since.
  */
 export function saveNote(held: LoadedNote, fields: Record<string, string>): Promise<LoadedNote> {
   return postJsonForReply(`/api/anki/notes/${held.noteId}`, { fields, mod: held.mod });
 }
 
 /**
- * Adds a note with `fields`, keyed by Anki field name, and answers with it as Anki holds it. A
- * `RouteError` with status 409 means Anki holds a note with the same `Word`, which only
+ * Adds a note with `fields`, keyed by Anki field name, and answers with it as Anki holds it. An
+ * `AddonError` with status 409 means Anki holds a note with the same `Word`, which only
  * `allowDuplicate` lets through.
  */
 export function addNote(

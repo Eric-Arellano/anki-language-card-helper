@@ -12,7 +12,7 @@ import {
   renderConnectedEditor,
   typeInto,
 } from './testing/editor-page.ts';
-import { foundInDictionary } from './testing/stub-server.ts';
+import { foundInDictionary } from './testing/stub-addon.ts';
 
 const amarEntry = realEntry('אמר', 'verb');
 const chikaEntry = realEntry('חיכה', 'verb');

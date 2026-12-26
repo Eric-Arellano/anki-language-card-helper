@@ -1,5 +1,5 @@
 // The other words a note's spelling could be read as without niqqud, which both the suggestions
-// and the check tell Claude about, so a Reading context can be judged against them.
+// and the check tell Claude about, so a Reading hint can be judged against them.
 
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { QueryEntries } from '@anki-hebrew/dictionary/entries.ts';

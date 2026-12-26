@@ -2,8 +2,8 @@ import pytest
 from anki.collection import Collection
 from anki.notes import NoteId
 
-from hebrew_editor.sandbox.cards import PLAY_BUTTON, card_page
-from hebrew_editor.sandbox.server import load_scenario
+from hebrew_editor_dev.sandbox.cards import PLAY_BUTTON, card_page
+from hebrew_editor_dev.sandbox.collection import seed_notes
 
 # The starter deck's כלב, whose Answer is כלב טוב.
 KELEV_ID = NoteId(1751686072898)
@@ -19,15 +19,23 @@ def test_card_page_styles_the_card_as_the_reviewer_does(collection: Collection) 
     assert note_type["css"] in page
 
 
+def test_card_page_keeps_the_meaning_for_the_back(collection: Collection) -> None:
+    meanings = collection.get_note(KELEV_ID)["Meanings"]
+    assert meanings
+
+    assert meanings not in card_page(collection, "כלב", "Reading", "front")
+    assert meanings in card_page(collection, "כלב", "Reading", "back")
+
+
 def test_card_page_gives_the_front_a_box_to_type_into(collection: Collection) -> None:
-    page = card_page(collection, "כלב", "Production", "front")
+    page = card_page(collection, "כלב", "Writing", "front")
 
     assert "<input type=text id=typeans style=\"font-family: 'Arial'; font-size: 20px;\">" in page
     assert "[[type:" not in page
 
 
 def test_card_page_compares_what_was_typed_on_the_back(collection: Collection) -> None:
-    page = card_page(collection, "כלב", "Production", "back", typed="כלב טובה")
+    page = card_page(collection, "כלב", "Writing", "back", typed="כלב טובה")
 
     assert (
         "<code id=typeans><span class=typeGood>כלב טוב</span><span class=typeBad>ה</span><br>"
@@ -40,11 +48,11 @@ def test_card_page_drops_the_box_when_the_answer_is_empty(collection: Collection
     note["Answer"] = ""
     collection.update_note(note)
 
-    assert "id=typeans" not in card_page(collection, "כלב", "Production", "front")
+    assert "id=typeans" not in card_page(collection, "כלב", "Writing", "front")
 
 
 def test_card_page_turns_a_recording_into_a_play_button(collection: Collection) -> None:
-    load_scenario(collection, "two-examples")
+    seed_notes(collection, "notes-info-ima.json")
 
     page = card_page(collection, "אמא", "Listening", "front")
 
@@ -53,9 +61,9 @@ def test_card_page_turns_a_recording_into_a_play_button(collection: Collection) 
 
 
 def test_card_page_points_pictures_at_the_media_route(collection: Collection) -> None:
-    load_scenario(collection, "two-examples")
+    seed_notes(collection, "notes-info-ima.json")
 
-    page = card_page(collection, "אמא", "Production", "front")
+    page = card_page(collection, "אמא", "Writing", "front")
 
     assert '<base href="/sandbox/media/">' in page
     assert 'src="paste-73a276540e531d93cb30fa37ffb987806073d30a.jpg"' in page
@@ -67,7 +75,7 @@ def test_card_page_refuses_a_card_anki_never_made(collection: Collection) -> Non
 
 
 def test_card_page_refuses_a_word_that_is_not_one_note(collection: Collection) -> None:
-    load_scenario(collection, "two-examples")
+    seed_notes(collection, "notes-info-ima.json")
     note = collection.get_note(KELEV_ID)
     note["Word"] = "אמא"
     collection.update_note(note)

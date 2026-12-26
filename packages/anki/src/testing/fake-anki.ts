@@ -1,21 +1,19 @@
-import {
-  type ActionParams,
-  type ActionResult,
-  type AllowedAction,
-  type AnkiClient,
-  AnkiError,
-  type NoteInfo,
-  UNREACHABLE_MESSAGE,
+import type {
+  ActionParams,
+  ActionResult,
+  AnkiReadClient,
+  NoteInfo,
+  ReadAction,
 } from '../client.ts';
 
 export type FakeActionHandlers = {
-  [A in AllowedAction]?: (params: ActionParams[A]) => ActionResult<A>;
+  [A in ReadAction]?: (params: ActionParams[A]) => ActionResult<A>;
 };
 
 /** An AnkiConnect that answers only the actions a test gives it, and records every call. */
 export function fakeAnki(handlers: FakeActionHandlers) {
-  const calls: { action: AllowedAction; params: unknown }[] = [];
-  const anki: AnkiClient = async (action, ...[params]) => {
+  const calls: { action: ReadAction; params: unknown }[] = [];
+  const anki: AnkiReadClient = async (action, ...[params]) => {
     calls.push({ action, params });
     const handler = handlers[action] as
       | ((params: unknown) => ActionResult<typeof action>)
@@ -35,10 +33,3 @@ export function ankiWithNotes(notes: NoteInfo[]) {
       notes.filter((note) => requestedIds.includes(note.noteId)),
   });
 }
-
-export const closedAnkiMessage = UNREACHABLE_MESSAGE;
-
-/** An AnkiConnect that fails every action the way `createAnkiClient` does when Anki is closed. */
-export const closedAnki: AnkiClient = async () => {
-  throw new AnkiError(closedAnkiMessage);
-};

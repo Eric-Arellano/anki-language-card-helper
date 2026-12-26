@@ -10,8 +10,8 @@ from pathlib import Path
 import pytest
 
 from hebrew_editor import dictionary
-from hebrew_editor.api_response import ApiError
-from hebrew_editor.sandbox.collection import REPO_ROOT
+from hebrew_editor.api_response import AppBug
+from hebrew_editor_dev.paths import REPO_ROOT
 
 
 def test_query_entries_answers_as_the_typescript_does(
@@ -24,9 +24,9 @@ def test_query_entries_answers_as_the_typescript_does(
         {"lookupKeys": []},
     ]
     script = """
-      import { localIndex } from './src/local-index.ts';
+      import { localIndex } from './src/testing/local-index.ts';
       const [index, queries] = process.argv.slice(1);
-      const ask = localIndex({ source: `${index}.missing`, index });
+      const ask = localIndex({ index });
       console.log(JSON.stringify(await Promise.all(JSON.parse(queries).map(ask))));
     """
     asked = run_in_dictionary_package(script, dictionary_index, json.dumps(queries))
@@ -45,7 +45,7 @@ def test_schema_version_is_the_one_the_typescript_builds() -> None:
 def test_query_entries_refuses_without_an_index(tmp_path: Path) -> None:
     index = tmp_path / "hebrew.sqlite"
 
-    with pytest.raises(ApiError) as refused:
+    with pytest.raises(AppBug) as refused:
         dictionary.query_entries(index, {"lookupKeys": ["כלב"]})
 
     assert refused.value.status == HTTPStatus.SERVICE_UNAVAILABLE
@@ -62,9 +62,8 @@ def test_query_entries_refuses_an_index_of_another_version(
         database.execute("UPDATE meta SET value = '0' WHERE name = 'schema_version'")
         database.commit()
 
-    with pytest.raises(ApiError) as refused:
+    with pytest.raises(AppBug) as refused:
         dictionary.query_entries(older, {"lookupKeys": ["כלב"]})
 
     assert refused.value.status == HTTPStatus.SERVICE_UNAVAILABLE
-    assert refused.value.details is not None
     assert "has version 0" in refused.value.details

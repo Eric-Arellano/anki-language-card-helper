@@ -4,12 +4,11 @@ import type { NeededInput } from '@anki-hebrew/card/draft.ts';
 
 /** Why the word can't be saved yet. */
 export type SaveBlocker =
-  | { kind: 'ankiProblem' }
+  | { kind: 'setupProblem' }
   // The human hasn't touched the card, so whatever is starred is still blank.
   | { kind: 'untouched' }
   // Each input still blank, with the name the bar gives it.
   | { kind: 'needed'; inputs: readonly { input: NeededInput; name: string }[] }
-  | { kind: 'checkingAnki' }
   | { kind: 'unchanged' };
 
 export const STILL_NEEDED = 'Still needed:';
@@ -17,15 +16,13 @@ export const STILL_NEEDED = 'Still needed:';
 export function blockerMessage(blocker: SaveBlocker): string {
   switch (blocker.kind) {
     // The header says what the problem is, so the bar points there.
-    case 'ankiProblem':
+    case 'setupProblem':
       return "Anki can't take this word until you fix the problem at the top of the page.";
     // Every starred field would make a long list, and the stars already mark them.
     case 'untouched':
       return 'Fill in the starred fields.';
     case 'needed':
       return `${STILL_NEEDED} ${blocker.inputs.map(({ name }) => name).join(', ')}`;
-    case 'checkingAnki':
-      return 'Checking Anki…';
     case 'unchanged':
       return 'No changes to save.';
   }
@@ -34,7 +31,7 @@ export function blockerMessage(blocker: SaveBlocker): string {
 const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five'];
 const list = new Intl.ListFormat('en', { type: 'conjunction' });
 
-/** How many `cards` there are, and their names: "two cards: Reading and Production". */
+/** How many `cards` there are, and their names: "two cards: Reading and Writing". */
 export function cardsNamed(cards: readonly CardType[]): string {
   const count = `${NUMBERS[cards.length] ?? cards.length} ${cards.length === 1 ? 'card' : 'cards'}`;
   return `${count}: ${list.format(cards)}`;

@@ -1,5 +1,5 @@
 {
-  "description": "What a Claude pass-through forwards, refuses and answers. Each case's `request` replaces parts of the shared one, by header and by key of the body. With an `anthropicReply`, whose `bodyFixture` is in tests/fixtures/claude/, the pass-through sends `expectedForwarded` with the request's body, follows no redirect, and answers with `expectedAnswer`. Without one, it sends nothing.",
+  "description": "What the add-on's Claude pass-through forwards, refuses and answers. Each case's `request` replaces parts of the shared one, by header and by key of the body. With an `anthropicReply`, whose `bodyFixture` is in tests/fixtures/claude/, the pass-through sends `expectedForwarded` with the request's body, follows no redirect, and answers with `expectedAnswer`. Without one, it sends nothing.",
   "apiKey": "sk-ant-the-learners-key",
   "request": {
     "headers": {
@@ -101,6 +101,15 @@
       }
     },
     {
+      "name": "answers with Anthropic's own status for being overloaded",
+      "anthropicReply": {
+        "status": 529,
+        "headers": { "x-should-retry": "true" },
+        "bodyFixture": null
+      },
+      "expectedAnswer": { "status": 529, "headers": { "x-should-retry": "true" } }
+    },
+    {
       "name": "follows no redirect, and doesn't say where it led",
       "anthropicReply": {
         "status": 307,
@@ -112,27 +121,37 @@
     {
       "name": "says when Anthropic can't be reached",
       "anthropicReply": "unreachable",
-      "expectedAnswer": { "status": 502, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 502, "error": "learner_facing_error" }
     },
     {
       "name": "refuses without a key",
       "apiKey": null,
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "learner_facing_error" }
     },
     {
       "name": "refuses another model",
       "request": { "body": { "model": "claude-fable-5-2" } },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses more tokens than the app asks for",
       "request": { "body": { "max_tokens": 16001 } },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
+    },
+    {
+      "name": "refuses a request for no tokens",
+      "request": { "body": { "max_tokens": 0 } },
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
+    },
+    {
+      "name": "refuses a number of tokens that isn't whole",
+      "request": { "body": { "max_tokens": 1000.5 } },
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses a fallback to a model the request names",
       "request": { "body": { "fallbacks": [{ "model": "claude-fable-5-2" }] } },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses a higher effort",
@@ -144,12 +163,64 @@
           }
         }
       },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
+    },
+    {
+      "name": "refuses another output setting",
+      "request": {
+        "body": {
+          "output_config": {
+            "effort": "medium",
+            "format": { "type": "json_schema", "schema": { "type": "object" } },
+            "task_budget": { "type": "tokens", "total": 100000 }
+          }
+        }
+      },
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
+    },
+    {
+      "name": "refuses another setting of the output's format",
+      "request": {
+        "body": {
+          "output_config": {
+            "effort": "medium",
+            "format": { "type": "json_schema", "schema": { "type": "object" }, "name": "gender" }
+          }
+        }
+      },
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
+    },
+    {
+      "name": "refuses a schema that isn't an object",
+      "request": {
+        "body": {
+          "output_config": {
+            "effort": "medium",
+            "format": { "type": "json_schema", "schema": true }
+          }
+        }
+      },
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
+    },
+    {
+      "name": "refuses a system prompt that isn't text alone",
+      "request": {
+        "body": {
+          "system": [
+            {
+              "type": "text",
+              "text": "Answer with the word’s gender.",
+              "cache_control": { "type": "ephemeral" }
+            }
+          ]
+        }
+      },
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses a tool",
       "request": { "body": { "tools": [{ "type": "web_search_20250305", "name": "web_search" }] } },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses a message that isn't text alone",
@@ -168,7 +239,18 @@
           ]
         }
       },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
+    },
+    {
+      "name": "refuses a message with another setting",
+      "request": {
+        "body": {
+          "messages": [
+            { "role": "user", "content": "ספר", "cache_control": { "type": "ephemeral" } }
+          ]
+        }
+      },
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses more than one message",
@@ -177,7 +259,7 @@
           "messages": [{ "role": "user", "content": "ספר" }, { "role": "user", "content": "כלב" }]
         }
       },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     },
     {
       "name": "refuses a beta the app doesn't use",
@@ -186,7 +268,7 @@
           "anthropic-beta": "server-side-fallback-2026-07-01,token-counting-2024-11-01"
         }
       },
-      "expectedAnswer": { "status": 400, "error": "pass_through_error" }
+      "expectedAnswer": { "status": 400, "error": "app_bug" }
     }
   ]
 }

@@ -5,7 +5,6 @@ import type { ForvoDownload } from '@anki-hebrew/card/forvo-filename.ts';
 import { untrack } from 'svelte';
 import { fetchReadings } from '#lib/api/dictionary.ts';
 import { fetchForvoDownload, fetchForvoDownloads } from '#lib/api/forvo.ts';
-import { errorMessage } from '#lib/api/http.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import {
   audioAttachment,
@@ -13,7 +12,9 @@ import {
   playingForvoDownload,
   showingAttachment,
 } from '#lib/media/attach.ts';
+import { describeError, type Problem } from '#lib/problem.ts';
 import { afterTypingPauses } from '#lib/typing-pause.ts';
+import ErrorMessage from '../ui/ErrorMessage.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
 import ListenButton from './ListenButton.svelte';
 import RecordingCaution from './RecordingCaution.svelte';
@@ -47,7 +48,8 @@ let refusal: string | undefined = $state.raw();
 // from, or why the folder couldn't be read.
 let pickup:
   | { kind: 'choices'; downloads: ForvoDownload[] }
-  | { kind: 'problem'; message: string }
+  | { kind: 'unreadable'; message: string }
+  | { kind: 'failed'; problem: Problem }
   | undefined = $state.raw();
 // Each way the spelling is read aloud: a recording may say any of them.
 let readings: { spelling: string; pointed: string[] } | undefined = $state.raw();
@@ -88,7 +90,7 @@ async function lookInDownloads() {
     readings = { spelling: lookingFor, pointed: pointedReadings };
     if (listing === undefined || audio !== undefined) return;
     if (listing.kind === 'unreadable') {
-      pickup = { kind: 'problem', message: listing.message };
+      pickup = listing;
       return;
     }
     const [only, ...others] = listing.downloads;
@@ -100,7 +102,7 @@ async function lookInDownloads() {
       pickup = { kind: 'choices', downloads: listing.downloads };
     }
   } catch (error) {
-    if (stillLacks(lookingFor)) pickup = { kind: 'problem', message: errorMessage(error) };
+    if (stillLacks(lookingFor)) pickup = { kind: 'failed', problem: describeError(error) };
   }
 }
 
@@ -125,7 +127,7 @@ async function attachDownload(download: ForvoDownload, forSpelling: string) {
     pickup = undefined;
     refusal = undefined;
   } catch (error) {
-    if (stillLacks(forSpelling)) pickup = { kind: 'problem', message: errorMessage(error) };
+    if (stillLacks(forSpelling)) pickup = { kind: 'failed', problem: describeError(error) };
   }
 }
 
@@ -155,7 +157,7 @@ export function attach(files: readonly File[]): boolean {
   if (others.length > 0) {
     refusal = 'Attach one recording at a time.';
   } else if (attachment === undefined) {
-    refusal = `Couldn't attach ${recording.name}: only MP3 audio is stored.`;
+    refusal = `The card helper only takes MP3 recordings, and ${recording.name} isn't an MP3.`;
   } else {
     refusal = undefined;
     audio = attachment;
@@ -265,8 +267,13 @@ function onchange(event: Event & { currentTarget: HTMLInputElement }) {
         </li>
       {/each}
     </ul>
-  {:else if pickup?.kind === 'problem'}
-    <p class="hint">Couldn't look in Downloads: {pickup.message}</p>
+  {:else if pickup?.kind === 'unreadable'}
+    <p class="hint">{pickup.message}</p>
+  {:else if pickup?.kind === 'failed'}
+    <ErrorMessage
+      lead="The card helper couldn't get a recording from your Downloads folder."
+      problem={pickup.problem}
+    />
   {/if}
 
   {#if refusal !== undefined}

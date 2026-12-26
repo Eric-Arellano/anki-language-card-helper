@@ -26,14 +26,14 @@ const MAX_TARGET_DEPTH = 3;
 export async function lookUp(word: string, queryEntries: QueryEntries): Promise<DictionaryLookup> {
   const key = toLookupKey(word);
   if (key === '') {
-    return { match: 'exact', candidates: [], titleHasEntry: false, staleIndex: false };
+    return { match: 'exact', candidates: [], titleHasEntry: false };
   }
-  const { rows, staleIndex } = await queryEntries({ lookupKeys: [key] });
-  const reply = { titleHasEntry: entriesTitled(rows, key).length > 0, staleIndex };
+  const { rows } = await queryEntries({ lookupKeys: [key] });
+  const titleHasEntry = entriesTitled(rows, key).length > 0;
 
   const exact = await lemmasOf(queryEntries, entriesWithKey(rows, 'key', key));
   if (exact.length > 0) {
-    return { ...reply, match: 'exact', candidates: await toCandidates(queryEntries, exact) };
+    return { titleHasEntry, match: 'exact', candidates: await toCandidates(queryEntries, exact) };
   }
   const defectiveKey = toDefectiveKey(word);
   const defectiveRows = await rowsFiledUnder(queryEntries, 'defective_key', [defectiveKey]);
@@ -41,7 +41,11 @@ export async function lookUp(word: string, queryEntries: QueryEntries): Promise<
     queryEntries,
     entriesWithKey(defectiveRows, 'defective_key', defectiveKey),
   );
-  return { ...reply, match: 'possible', candidates: await toCandidates(queryEntries, possible) };
+  return {
+    titleHasEntry,
+    match: 'possible',
+    candidates: await toCandidates(queryEntries, possible),
+  };
 }
 
 // The entries that are lemmas, then the lemmas their form-of and alt-of targets lead to, so that

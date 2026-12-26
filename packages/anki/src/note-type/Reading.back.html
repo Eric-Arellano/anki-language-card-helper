@@ -3,18 +3,13 @@
 <hr id="answer">
 
 {{#Meanings}}<div class="meanings">{{Meanings}}</div>{{/Meanings}}
-{{Images}}
 
-{{#Answer pointed}}
-<div class="answer-pointed" data-gender="{{text:Gender}}" data-part-of-speech="{{text:Part of speech}}" dir="rtl" lang="he">{{Answer pointed}} {{Audio}}{{^Audio}}{{tts he_IL voices=Apple_Carmit_(Enhanced):Word pointed}}{{/Audio}}</div>
-{{/Answer pointed}}
-{{^Answer pointed}}
-<div class="answer-pointed" data-gender="{{text:Gender}}" dir="rtl" lang="he">{{Word pointed}} {{Audio}}{{^Audio}}{{tts he_IL voices=Apple_Carmit_(Enhanced):Word pointed}}{{/Audio}}</div>
-<div class="answer-unpointed" data-gender="{{text:Gender}}" data-part-of-speech="{{text:Part of speech}}" dir="rtl" lang="he">{{Answer}}</div>
-{{/Answer pointed}}
+<div class="answer-pointed" data-gender="{{text:Gender}}" dir="rtl" lang="he">{{Answer pointed}}{{^Answer pointed}}{{Word pointed}}{{/Answer pointed}} {{Audio}}{{^Audio}}{{tts he_IL voices=Apple_Carmit_(Enhanced):Word pointed}}{{/Audio}}</div>
+{{#Gender}}<div class="gender" data-gender="{{text:Gender}}"></div>{{/Gender}}
 {{#Forms}}<div class="forms">{{Forms}}</div>{{/Forms}}
 {{#Binyan}}<div class="binyan-and-root">{{Binyan}}{{#Root}} · <span dir="rtl" lang="he">{{Root}}</span>{{/Root}}</div>{{/Binyan}}
 {{^Binyan}}{{#Root}}<div class="binyan-and-root">root: <span dir="rtl" lang="he">{{Root}}</span></div>{{/Root}}{{/Binyan}}
 
+{{#Images}}<div class="pictures">{{Images}}</div>{{/Images}}
 {{#Examples}}<div class="examples">{{Examples}}</div>{{/Examples}}
 {{#Notes}}<div class="notes">Note: {{Notes}}</div>{{/Notes}}

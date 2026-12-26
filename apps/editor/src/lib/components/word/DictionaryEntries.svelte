@@ -2,9 +2,9 @@
 import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { untrack } from 'svelte';
-import { errorDetails, errorMessage } from '#lib/api/http.ts';
 import { buildLinkUrl, LINKS, wiktionaryPage } from '#lib/links.ts';
-import CopyDetails from '../ui/CopyDetails.svelte';
+import { describeError } from '#lib/problem.ts';
+import ErrorMessage from '../ui/ErrorMessage.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
 
 let {
@@ -30,9 +30,6 @@ let {
   onpick: (candidate: DictionaryCandidate) => void;
   onunpick: () => void;
 } = $props();
-
-const STALE_INDEX_DETAILS =
-  'The dictionary file changed after it was indexed. Run pnpm build-index to look words up in the new one.';
 
 // Kept across a pick, so Undo and choose another shows the entries again.
 let open = $state(untrack(() => startsOpen));
@@ -106,66 +103,50 @@ function summary({ match, candidates }: DictionaryLookup): string {
     {:then result}
       {#if result === undefined}
         {@render lookingUp()}
-      {:else}
-        <!-- Quiet, since lookups still work, from the older copy. -->
-        {#if result.staleIndex}
-          <p class="hint mb-2 flex flex-wrap items-center gap-2">
-            <span>
-              This app's copy of Wiktionary is out of date. Send the details to whoever set up the
-              app for you.
-            </span>
-            <CopyDetails details={STALE_INDEX_DETAILS} />
-          </p>
-        {/if}
-        {#if result.candidates.length === 0}
-          <p class="flex flex-wrap items-center gap-2">
-            <span class="hint">
-              Wiktionary has no entry for <bdi lang="he">{word.trim()}</bdi>. Choose a part of
-              speech below and fill in the rest yourself.
-            </span>
-            {@render wiktionaryLink(result)}
-          </p>
-        {:else}
-          {#if editing}
-            <!-- The link stays outside, so it is there while the entries are collapsed. The entries
-                 need a width of their own, so in a narrow window the link wraps under them. -->
-            <div class="flex flex-wrap items-start gap-x-3 gap-y-1">
-              <details class="min-w-64 flex-1" bind:open>
-                <summary class="cursor-pointer font-medium">{summary(result)}</summary>
-                <p class="hint my-2">
-                  Picking an entry keeps everything already filled in. Where Wiktionary differs, you
-                  can choose its value beside the input.
-                </p>
-                {@render candidateList(result.candidates)}
-              </details>
-              {@render wiktionaryLink(result)}
-            </div>
-          {:else}
-            <p class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span class="font-medium">
-                {#if result.match === 'exact'}
-                  Which <bdi lang="he">{word.trim()}</bdi> do you mean? Pick one to start from
-                  Wiktionary.
-                {:else}
-                  Wiktionary has no entry spelled <bdi lang="he">{word.trim()}</bdi>. Did you mean
-                  one of these?
-                {/if}
-              </span>
-              {@render wiktionaryLink(result)}
+      {:else if result.candidates.length === 0}
+        <p class="flex flex-wrap items-center gap-2">
+          <span class="hint">
+            Wiktionary has no entry for <bdi lang="he">{word.trim()}</bdi>. Choose a part of speech
+            below and fill in the rest yourself.
+          </span>
+          {@render wiktionaryLink(result)}
+        </p>
+      {:else if editing}
+        <!-- The link stays outside, so it is there while the entries are collapsed. The entries
+             need a width of their own, so in a narrow window the link wraps under them. -->
+        <div class="flex flex-wrap items-start gap-x-3 gap-y-1">
+          <details class="min-w-64 flex-1" bind:open>
+            <summary class="cursor-pointer font-medium">{summary(result)}</summary>
+            <p class="hint my-2">
+              Picking an entry keeps everything already filled in. Where Wiktionary differs, you can
+              choose its value beside the input.
             </p>
             {@render candidateList(result.candidates)}
-          {/if}
-        {/if}
+          </details>
+          {@render wiktionaryLink(result)}
+        </div>
+      {:else}
+        <p class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="font-medium">
+            {#if result.match === 'exact'}
+              Which <bdi lang="he">{word.trim()}</bdi> do you mean? Pick one to start from
+              Wiktionary.
+            {:else}
+              Wiktionary has no entry spelled <bdi lang="he">{word.trim()}</bdi>. Did you mean one
+              of these?
+            {/if}
+          </span>
+          {@render wiktionaryLink(result)}
+        </p>
+        {@render candidateList(result.candidates)}
       {/if}
     {:catch error}
-      {@const details = errorDetails(error)}
-      <p class="flex flex-wrap items-center gap-2">
-        <span role="alert" class="text-red-400">{errorMessage(error)}</span>
-        {#if details !== undefined}
-          <CopyDetails {details} />
-        {/if}
+      <ErrorMessage
+        lead="The card helper couldn't look this word up in Wiktionary. You can still fill in the word yourself."
+        problem={describeError(error)}
+      >
         {@render wiktionaryLink(undefined)}
-      </p>
+      </ErrorMessage>
     {/await}
   {/if}
 </section>

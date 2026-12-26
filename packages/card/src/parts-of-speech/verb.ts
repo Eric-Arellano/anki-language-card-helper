@@ -5,7 +5,7 @@ import {
   type BinyanWithInfinitive,
   hasInfinitive,
 } from '@anki-hebrew/hebrew/binyan.ts';
-import { formsHtml } from './forms.ts';
+import { type FormsByLabel, formsHtml } from './forms.ts';
 
 // The forms for “he”, there to see beside the infinitive. They are pointed, as the human copies
 // them from a dictionary, and any may be blank. The past is quizzed, so it is in the answers
@@ -46,7 +46,7 @@ export function completeVerb({
 }
 
 // The infinitive, then the past, as `ללכת הלך`: neither predicts the other. Each meaning's
-// preposition is in `Meanings`, which the Production card blanks on the front.
+// preposition is in `Meanings`, which the Writing card blanks on the front.
 // *Rejected: the preposition here, because one slot can't hold a preposition per meaning, and
 // Anki grades the typed answer exactly.*
 function withPast(word: string, past: string): string {
@@ -69,8 +69,8 @@ export function composeVerbFields(
       : { answer: word, answerPointed: wordPointed }),
     binyan: verb.binyan,
     forms: formsHtml([
-      ['pres', verb.present],
-      ['fut', verb.future],
+      ['present', verb.present],
+      ['future', verb.future],
     ]),
   };
 }
@@ -85,7 +85,7 @@ export function verbDraftFrom({
   past,
   unpointedPast,
 }: Pick<VerbDraft, 'binyan'> & {
-  forms: ReadonlyMap<string, string>;
+  forms: FormsByLabel;
   past: string | undefined;
   unpointedPast: string | undefined;
 }): VerbDraft {
@@ -93,7 +93,7 @@ export function verbDraftFrom({
     binyan,
     past: past ?? '',
     unpointedPast: unpointedPast ?? '',
-    present: forms.get('pres') ?? '',
-    future: forms.get('fut') ?? '',
+    present: forms.get('present') ?? '',
+    future: forms.get('future') ?? '',
   };
 }

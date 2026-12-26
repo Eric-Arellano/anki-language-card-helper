@@ -19,7 +19,7 @@ export const POINTED_PREPOSITIONS: Readonly<Record<GovernedPreposition, string>>
 };
 
 // Wiktionary titles a preposition that joins the next word with a maqaf: `ל־`, `חוץ מ־`. The
-// Production card's typed answer leaves it out: `חוץ מ`.
+// Writing card's typed answer leaves it out: `חוץ מ`.
 export function withoutTrailingMaqaf(word: string): string {
   return word.replace(/[־-]+$/, '');
 }

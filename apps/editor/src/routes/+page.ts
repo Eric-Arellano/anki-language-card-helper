@@ -2,7 +2,7 @@ import { fetchClaudeAccess } from '#lib/api/claude.ts';
 import { fetchWordInProgress } from '#lib/api/draft.ts';
 import type { PageLoad } from './$types';
 
-// One static page that runs only in the browser, so anything that serves files can serve it.
+// One static page that runs only in the browser, so Anki can serve it as a file.
 export const prerender = true;
 export const ssr = false;
 

@@ -34,7 +34,7 @@ describe('cardsMadeBy', () => {
     const kelev = fromAnkiFields(realNote('כלב'));
 
     test("makes the variant's card", () => {
-      expect(cardsMadeBy(kelev)).toEqual(['Reading', 'Production', 'Listening', 'Variant 1']);
+      expect(cardsMadeBy(kelev)).toEqual(['Reading', 'Writing', 'Listening', 'Variant 1']);
     });
 
     test.each<[string, FieldValues]>([
@@ -42,7 +42,7 @@ describe('cardsMadeBy', () => {
       ['its prompt', { variant1Prompt: '' }],
       ['all but a line break in its answer', { variant1Answer: ' <br> ' }],
     ])('makes no variant card without %s', (_, blanked) => {
-      expect(cardsMadeBy({ ...kelev, ...blanked })).toEqual(['Reading', 'Production', 'Listening']);
+      expect(cardsMadeBy({ ...kelev, ...blanked })).toEqual(['Reading', 'Writing', 'Listening']);
     });
 
     test('makes the second variant card once it has an answer and a prompt', () => {
@@ -85,7 +85,7 @@ describe('cardsAddedBy', () => {
   const withoutVariant = { ...kelev, variant1Answer: '' };
 
   test('adds every card of a new note', () => {
-    expect(cardsAddedBy({}, kelev)).toEqual(['Reading', 'Production', 'Listening', 'Variant 1']);
+    expect(cardsAddedBy({}, kelev)).toEqual(['Reading', 'Writing', 'Listening', 'Variant 1']);
   });
 
   test('adds only the cards an edit makes possible', () => {

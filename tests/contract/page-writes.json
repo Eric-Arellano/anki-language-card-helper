@@ -1,5 +1,5 @@
 {
-  "description": "The page's writes, as a backend answers them for a collection holding the starter deck, whose note 1751686072898 is the one in `fixtures/anki/notes-info-kelev-chatul-dag.json`. `expectedWrite` is the one write that reaches Anki, as AnkiConnect takes it, and `ankiRefusal` is what Anki answers when it refuses that write. A case without `expectedWrite` changes nothing. An `expectedAnswer` with no `body` answers with the note's id, `mod` and fields, as Anki holds it after the write.",
+  "description": "The page's writes, as the add-on answers them for a collection holding the starter deck, whose note 1751686072898 is the one in `fixtures/anki/notes-info-kelev-chatul-dag.json`. `expectedWrite` is the one change the request makes to the collection: a note added, a note's fields saved or a media file stored. A case without `expectedWrite` changes nothing. An `expectedAnswer` with no `body` answers with the note's id, `mod` and fields, as Anki holds it after the write.",
   "cases": [
     {
       "name": "adds a note, and answers with it as Anki holds it",
@@ -17,21 +17,15 @@
         }
       },
       "expectedWrite": {
-        "action": "addNote",
-        "params": {
-          "note": {
-            "deckName": "Hebrew",
-            "modelName": "Hebrew",
-            "fields": {
-              "Word": "דג",
-              "Word pointed": "דָּג",
-              "Meanings": "fish",
-              "Part of speech": "noun"
-            },
-            "tags": [],
-            "options": { "allowDuplicate": false }
-          }
-        }
+        "kind": "noteAdded",
+        "noteType": "Hebrew",
+        "fields": {
+          "Word": "דג",
+          "Word pointed": "דָּג",
+          "Meanings": "fish",
+          "Part of speech": "noun"
+        },
+        "tags": []
       },
       "expectedAnswer": { "status": 200 }
     },
@@ -42,19 +36,6 @@
         "path": "/api/anki/notes",
         "body": { "fields": { "Word": "כלב" }, "allowDuplicate": false }
       },
-      "expectedWrite": {
-        "action": "addNote",
-        "params": {
-          "note": {
-            "deckName": "Hebrew",
-            "modelName": "Hebrew",
-            "fields": { "Word": "כלב" },
-            "tags": [],
-            "options": { "allowDuplicate": false }
-          }
-        }
-      },
-      "ankiRefusal": "cannot create note because it is a duplicate",
       "expectedAnswer": {
         "status": 409,
         "body": { "message": "Your deck already has a word with this Hebrew." }
@@ -68,42 +49,23 @@
         "body": { "fields": { "Word": "כלב" }, "allowDuplicate": true }
       },
       "expectedWrite": {
-        "action": "addNote",
-        "params": {
-          "note": {
-            "deckName": "Hebrew",
-            "modelName": "Hebrew",
-            "fields": { "Word": "כלב" },
-            "tags": [],
-            "options": { "allowDuplicate": true }
-          }
-        }
+        "kind": "noteAdded",
+        "noteType": "Hebrew",
+        "fields": { "Word": "כלב" },
+        "tags": []
       },
       "expectedAnswer": { "status": 200 }
     },
     {
-      "name": "passes on another refusal of Anki's",
+      "name": "refuses to add a word with no Hebrew",
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
         "body": { "fields": { "Word": "", "Meanings": "fish" }, "allowDuplicate": false }
       },
-      "expectedWrite": {
-        "action": "addNote",
-        "params": {
-          "note": {
-            "deckName": "Hebrew",
-            "modelName": "Hebrew",
-            "fields": { "Word": "", "Meanings": "fish" },
-            "tags": [],
-            "options": { "allowDuplicate": false }
-          }
-        }
-      },
-      "ankiRefusal": "cannot create note because it is empty",
       "expectedAnswer": {
-        "status": 502,
-        "body": { "message": "AnkiConnect refused addNote: cannot create note because it is empty" }
+        "status": 400,
+        "body": { "message": "Fill in the word before you add it." }
       }
     },
     {
@@ -113,7 +75,7 @@
         "path": "/api/anki/notes",
         "body": { "fields": { "Word": "דג", "Tags": "x", "Hebrew": "דג" }, "allowDuplicate": false }
       },
-      "expectedAnswer": { "status": 400, "body": { "message": "Unknown fields: Tags, Hebrew" } }
+      "expectedAnswer": { "status": 400, "body": { "details": "Unknown fields: Tags, Hebrew" } }
     },
     {
       "name": "refuses to add a value that isn't text",
@@ -125,7 +87,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
+          "details": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
         }
       }
     },
@@ -139,7 +101,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
+          "details": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
         }
       }
     },
@@ -153,7 +115,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
+          "details": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
         }
       }
     },
@@ -167,7 +129,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
+          "details": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
         }
       }
     },
@@ -181,7 +143,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
+          "details": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
         }
       }
     },
@@ -195,7 +157,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
+          "details": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
         }
       }
     },
@@ -210,13 +172,9 @@
         }
       },
       "expectedWrite": {
-        "action": "updateNoteFields",
-        "params": {
-          "note": {
-            "id": 1751686072898,
-            "fields": { "Part of speech": "noun", "Meanings": "dog<br>hound" }
-          }
-        }
+        "kind": "fieldsSaved",
+        "noteId": 1751686072898,
+        "fields": { "Part of speech": "noun", "Meanings": "dog<br>hound" }
       },
       "expectedAnswer": { "status": 200 }
     },
@@ -241,7 +199,9 @@
       },
       "expectedAnswer": {
         "status": 404,
-        "body": { "message": "Anki no longer has the word you chose. Was it deleted in Anki?" }
+        "body": {
+          "message": "Anki no longer has this word. If you deleted the word by mistake, undo that in Anki's Edit menu."
+        }
       }
     },
     {
@@ -251,7 +211,7 @@
         "path": "/api/anki/notes/1751686072898",
         "body": { "fields": { "Tags": "x" }, "mod": 1793575634 }
       },
-      "expectedAnswer": { "status": 400, "body": { "message": "Unknown fields: Tags" } }
+      "expectedAnswer": { "status": 400, "body": { "details": "Unknown fields: Tags" } }
     },
     {
       "name": "refuses to save no fields",
@@ -260,7 +220,7 @@
         "path": "/api/anki/notes/1751686072898",
         "body": { "fields": {}, "mod": 1793575634 }
       },
-      "expectedAnswer": { "status": 400, "body": { "message": "No fields to save" } }
+      "expectedAnswer": { "status": 400, "body": { "details": "No fields to save" } }
     },
     {
       "name": "refuses to save a value that isn't text",
@@ -272,7 +232,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "The body must hold fields, mapping field names to text, and the mod the note loaded with"
+          "details": "The body must hold fields, mapping field names to text, and the mod the note loaded with"
         }
       }
     },
@@ -286,7 +246,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "The body must hold fields, mapping field names to text, and the mod the note loaded with"
+          "details": "The body must hold fields, mapping field names to text, and the mod the note loaded with"
         }
       }
     },
@@ -300,7 +260,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "The body must hold fields, mapping field names to text, and the mod the note loaded with"
+          "details": "The body must hold fields, mapping field names to text, and the mod the note loaded with"
         }
       }
     },
@@ -314,7 +274,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "The body must hold fields, mapping field names to text, and the mod the note loaded with"
+          "details": "The body must hold fields, mapping field names to text, and the mod the note loaded with"
         }
       }
     },
@@ -325,7 +285,7 @@
         "path": "/api/anki/notes/kelev",
         "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
       },
-      "expectedAnswer": { "status": 400, "body": { "message": "The note id must be a number" } }
+      "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
     },
     {
       "name": "refuses a note id that is a search",
@@ -334,7 +294,7 @@
         "path": "/api/anki/notes/1 OR deck:*",
         "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
       },
-      "expectedAnswer": { "status": 400, "body": { "message": "The note id must be a number" } }
+      "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
     },
     {
       "name": "refuses a note id that is a negative number",
@@ -343,7 +303,7 @@
         "path": "/api/anki/notes/-1",
         "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
       },
-      "expectedAnswer": { "status": 400, "body": { "message": "The note id must be a number" } }
+      "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
     },
     {
       "name": "refuses a note id that is zero",
@@ -352,7 +312,7 @@
         "path": "/api/anki/notes/0",
         "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
       },
-      "expectedAnswer": { "status": 400, "body": { "message": "The note id must be a number" } }
+      "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
     },
     {
       "name": "refuses a note id that is led by a zero",
@@ -361,7 +321,7 @@
         "path": "/api/anki/notes/01751686072898",
         "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
       },
-      "expectedAnswer": { "status": 400, "body": { "message": "The note id must be a number" } }
+      "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
     },
     {
       "name": "refuses a note id that is a fraction",
@@ -370,7 +330,7 @@
         "path": "/api/anki/notes/1.5",
         "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
       },
-      "expectedAnswer": { "status": 400, "body": { "message": "The note id must be a number" } }
+      "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
     },
     {
       "name": "refuses a note id that is in other digits",
@@ -379,7 +339,7 @@
         "path": "/api/anki/notes/١",
         "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
       },
-      "expectedAnswer": { "status": 400, "body": { "message": "The note id must be a number" } }
+      "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
     },
     {
       "name": "refuses a note id that is past what JavaScript holds exactly",
@@ -388,7 +348,7 @@
         "path": "/api/anki/notes/9007199254740993",
         "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
       },
-      "expectedAnswer": { "status": 400, "body": { "message": "The note id must be a number" } }
+      "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
     },
     {
       "name": "stores a picture, and answers with its name",
@@ -397,10 +357,7 @@
         "path": "/api/anki/media",
         "body": { "filename": "dag.jpg", "data": "AA==" }
       },
-      "expectedWrite": {
-        "action": "storeMediaFile",
-        "params": { "filename": "dag.jpg", "data": "AA==", "deleteExisting": false }
-      },
+      "expectedWrite": { "kind": "mediaStored", "data": "AA==" },
       "expectedAnswer": { "status": 200, "body": { "filename": "dag.jpg" } }
     },
     {
@@ -410,10 +367,7 @@
         "path": "/api/anki/media",
         "body": { "filename": "pronunciation_he_דג.mp3", "data": "AA==" }
       },
-      "expectedWrite": {
-        "action": "storeMediaFile",
-        "params": { "filename": "pronunciation_he_דג.mp3", "data": "AA==", "deleteExisting": false }
-      },
+      "expectedWrite": { "kind": "mediaStored", "data": "AA==" },
       "expectedAnswer": { "status": 200, "body": { "filename": "pronunciation_he_דג.mp3" } }
     },
     {
@@ -423,10 +377,7 @@
         "path": "/api/anki/media",
         "body": { "filename": "clownfish.jpg", "data": "AA==" }
       },
-      "expectedWrite": {
-        "action": "storeMediaFile",
-        "params": { "filename": "clownfish.jpg", "data": "AA==", "deleteExisting": false }
-      },
+      "expectedWrite": { "kind": "mediaStored", "data": "AA==" },
       "expectedAnswer": {
         "status": 200,
         "body": { "filename": "clownfish-5ba93c9db0cff93f52b521d7420e43f6eda2784f.jpg" }
@@ -442,7 +393,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "filename must be a .jpg or .mp3 file name, and data its bytes in base64, under 8 MiB"
+          "details": "filename must be a .jpg or .mp3 file name, and data its bytes in base64"
         }
       }
     },
@@ -456,7 +407,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "filename must be a .jpg or .mp3 file name, and data its bytes in base64, under 8 MiB"
+          "details": "filename must be a .jpg or .mp3 file name, and data its bytes in base64"
         }
       }
     },
@@ -470,7 +421,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "filename must be a .jpg or .mp3 file name, and data its bytes in base64, under 8 MiB"
+          "details": "filename must be a .jpg or .mp3 file name, and data its bytes in base64"
         }
       }
     },
@@ -484,7 +435,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "filename must be a .jpg or .mp3 file name, and data its bytes in base64, under 8 MiB"
+          "details": "filename must be a .jpg or .mp3 file name, and data its bytes in base64"
         }
       }
     },
@@ -498,7 +449,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "filename must be a .jpg or .mp3 file name, and data its bytes in base64, under 8 MiB"
+          "details": "filename must be a .jpg or .mp3 file name, and data its bytes in base64"
         }
       }
     },
@@ -512,7 +463,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "filename must be a .jpg or .mp3 file name, and data its bytes in base64, under 8 MiB"
+          "details": "filename must be a .jpg or .mp3 file name, and data its bytes in base64"
         }
       }
     },
@@ -526,7 +477,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "filename must be a .jpg or .mp3 file name, and data its bytes in base64, under 8 MiB"
+          "details": "filename must be a .jpg or .mp3 file name, and data its bytes in base64"
         }
       }
     },
@@ -540,7 +491,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "filename must be a .jpg or .mp3 file name, and data its bytes in base64, under 8 MiB"
+          "details": "filename must be a .jpg or .mp3 file name, and data its bytes in base64"
         }
       }
     },
@@ -554,7 +505,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "filename must be a .jpg or .mp3 file name, and data its bytes in base64, under 8 MiB"
+          "details": "filename must be a .jpg or .mp3 file name, and data its bytes in base64"
         }
       }
     },
@@ -568,7 +519,35 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "filename must be a .jpg or .mp3 file name, and data its bytes in base64, under 8 MiB"
+          "details": "filename must be a .jpg or .mp3 file name, and data its bytes in base64"
+        }
+      }
+    },
+    {
+      "name": "refuses to store under a name that isn't text",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/media",
+        "body": { "filename": 5, "data": "ZGFn" }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": {
+          "details": "filename must be a .jpg or .mp3 file name, and data its bytes in base64"
+        }
+      }
+    },
+    {
+      "name": "refuses to store data that isn't text",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/media",
+        "body": { "filename": "dag.jpg", "data": 5 }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": {
+          "details": "filename must be a .jpg or .mp3 file name, and data its bytes in base64"
         }
       }
     },
@@ -578,7 +557,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "filename must be a .jpg or .mp3 file name, and data its bytes in base64, under 8 MiB"
+          "details": "filename must be a .jpg or .mp3 file name, and data its bytes in base64"
         }
       }
     },
@@ -592,7 +571,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "filename must be a .jpg or .mp3 file name, and data its bytes in base64, under 8 MiB"
+          "details": "filename must be a .jpg or .mp3 file name, and data its bytes in base64"
         }
       }
     },
@@ -606,7 +585,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "message": "filename must be a .jpg or .mp3 file name, and data its bytes in base64, under 8 MiB"
+          "details": "filename must be a .jpg or .mp3 file name, and data its bytes in base64"
         }
       }
     }

@@ -1,5 +1,11 @@
 <script lang="ts">
-import { type FieldKey, type PartOfSpeech, shownFieldGroups } from '@anki-hebrew/anki/note-type.ts';
+import {
+  FIELD_NAMES,
+  FIELDS,
+  type FieldKey,
+  type PartOfSpeech,
+  shownFieldGroups,
+} from '@anki-hebrew/anki/note-type.ts';
 import { meaningsRequest } from '@anki-hebrew/card/ai/meanings.ts';
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
 import { suggestBlocker, suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
@@ -26,7 +32,7 @@ import {
   wordLabel,
 } from '@anki-hebrew/card/inputs.ts';
 import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
-import { wordUsage } from '@anki-hebrew/card/parts-of-speech/forms.ts';
+import { formsOver, wordUsage } from '@anki-hebrew/card/parts-of-speech/forms.ts';
 import { attachmentsToStore, noteFields } from '@anki-hebrew/card/to-note.ts';
 import { VARIANT_PROMPTS, variantFields, variantsUsed } from '@anki-hebrew/card/variants.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
@@ -36,14 +42,14 @@ import { hasHebrewLetters, hasLatinLetters } from '@anki-hebrew/hebrew/letters.t
 import { onMount, tick, untrack } from 'svelte';
 import { openNote } from '#lib/anki/notes.ts';
 import { findSameMeaningNotes } from '#lib/anki/same-meaning-notes.ts';
-import { type AnkiStatus, ankiStatusProblem, fieldOrder, getAnkiStatus } from '#lib/anki/status.ts';
+import { type AnkiSetup, checkAnkiSetup } from '#lib/anki/setup.ts';
 import { type LoadedNote, readOnlyAnki } from '#lib/api/anki.ts';
 import { dictionaryIndex } from '#lib/api/dictionary.ts';
 import { keepWordInProgress, type WordInProgress } from '#lib/api/draft.ts';
-import { errorMessage } from '#lib/api/http.ts';
 import { GROUP_HELP } from '#lib/field-help.ts';
 import { inputId } from '#lib/input-ids.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
+import { describeError } from '#lib/problem.ts';
 import type { SaveBlocker } from '#lib/save-messages.ts';
 import { afterTypingPauses } from '#lib/typing-pause.ts';
 import FieldGroup from './fields/FieldGroup.svelte';
@@ -66,6 +72,7 @@ let {
   restoredWord,
   claude,
   onclaudeoff,
+  onclaudeon,
   onnextcard,
   onopennote,
 }: {
@@ -77,6 +84,8 @@ let {
   claude: ClaudeAccess;
   // Called when a reply says Claude can no longer answer, such as at a spend limit.
   onclaudeoff?: (access: ClaudeAccess) => void;
+  // Called when the learner says Claude can answer again.
+  onclaudeon?: () => void;
   onnextcard?: () => void;
   onopennote?: (note: LoadedNote) => void;
 } = $props();
@@ -101,8 +110,7 @@ let baseline: CardDraft = $state.raw(inAnki);
 const marked = $derived(heldNote === undefined ? undefined : baseline);
 // Until the human undoes the pick or types another word.
 let picked: EntryPick | undefined = $state.raw(untrack(() => restoredWord?.picked));
-// `undefined` while Anki is being checked.
-let ankiStatus: AnkiStatus | undefined = $state.raw();
+let ankiSetup: AnkiSetup = $state.raw({ fieldOrder: FIELD_NAMES, problem: undefined });
 let suggested: Suggestions = $state.raw({});
 
 // Composition waits for every input, since each one shapes it. The fields shown depend only on
@@ -112,7 +120,7 @@ const composed = $derived(completed === undefined ? {} : composeFields(completed
 const shownGroups = $derived(
   draft.inputs.partOfSpeech === undefined
     ? []
-    : shownFieldGroups(fieldOrder(ankiStatus), draft.inputs.partOfSpeech),
+    : shownFieldGroups(ankiSetup.fieldOrder, draft.inputs.partOfSpeech),
 );
 const shownFields = $derived(shownGroups.flatMap((group) => group.fields));
 // The `Grammar` group sits with the word's forms, in their own section.
@@ -120,16 +128,15 @@ const grammarFields = $derived(shownGroups.find(({ group }) => group === 'Gramma
 const sectionGroups = $derived(shownGroups.filter(({ group }) => group !== 'Grammar'));
 const withVerbPast = $derived(holdsVerbPast(draft.inputs));
 const attachments = $derived(attachmentsToStore(draft.media, { shownFields, withVerbPast }));
-const ankiProblem = $derived(ankiStatus && ankiStatusProblem(ankiStatus));
 const draftBlocker = $derived.by((): SaveBlocker | undefined => {
-  if (ankiProblem) return { kind: 'ankiProblem' };
+  if (ankiSetup.problem !== undefined) return { kind: 'setupProblem' };
   if (isUntouched(draft)) return { kind: 'untouched' };
   const needed = stillNeeded(draft);
   if (needed.length > 0) {
     const inputs = needed.map((input) => ({ input, name: neededName(input, draft.inputs) }));
     return { kind: 'needed', inputs };
   }
-  return ankiStatus === undefined ? { kind: 'checkingAnki' } : undefined;
+  return undefined;
 });
 
 // English, or Hebrew spelled in English letters. Neither lookup could find it, and "no entry" would
@@ -233,6 +240,7 @@ function ankiFields(storedAs: ReadonlyMap<string, string>) {
   return noteFields({
     composed: {
       ...composed,
+      forms: formsOver(heldNote?.fields[FIELDS.forms.name] ?? '', composed.forms ?? ''),
       examples: examplesToAnkiFieldHtml(
         draft.examples,
         wordUsage(draft.inputs, draft.edits.forms ?? ''),
@@ -255,16 +263,15 @@ async function loadAgain() {
   if (heldNote !== undefined) onopennote?.(await openNote(readOnlyAnki, heldNote.noteId));
 }
 
-async function checkAnki() {
-  ankiStatus = undefined;
+async function checkSetup() {
   try {
-    ankiStatus = await getAnkiStatus(readOnlyAnki);
+    ankiSetup = await checkAnkiSetup(readOnlyAnki);
   } catch (error) {
-    ankiStatus = { kind: 'error', message: errorMessage(error) };
+    ankiSetup = { fieldOrder: FIELD_NAMES, problem: describeError(error) };
   }
 }
 
-onMount(checkAnki);
+onMount(checkSetup);
 
 // This runs as a new word starts too, which drops the one the learner left unfinished.
 $effect(() => keepWordInProgress(wordInProgress));
@@ -283,9 +290,9 @@ $effect(() => keepWordInProgress(wordInProgress));
     canStartOver={editedWord !== undefined || restoredWord !== undefined}
     {replacesDraft}
     {claude}
-    {ankiStatus}
-    {ankiProblem}
-    onrecheck={checkAnki}
+    {onclaudeon}
+    setupProblem={ankiSetup.problem}
+    onrecheck={checkSetup}
     {onnextcard}
   />
 
@@ -448,6 +455,23 @@ $effect(() => keepWordInProgress(wordInProgress));
       </Section>
     {/each}
   {/if}
+
+  <!-- CC BY-SA asks for this wherever the entries are shown. Once here, not beside each entry. -->
+  <footer>
+    <p class="hint">
+      <a class="link" href="https://en.wiktionary.org/" target="_blank" rel="noreferrer"
+        >Wiktionary</a
+      >’s contributors wrote the dictionary. The card helper adapts the dictionary under the
+      <a
+        class="link"
+        href="https://creativecommons.org/licenses/by-sa/4.0/"
+        target="_blank"
+        rel="noreferrer"
+        >CC BY-SA 4.0</a
+      >
+      license.
+    </p>
+  </footer>
 
   <SaveBar
     {attachments}

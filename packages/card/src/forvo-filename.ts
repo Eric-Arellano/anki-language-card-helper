@@ -3,7 +3,7 @@ import type { RecordedForm } from './attachments.ts';
 
 // Forvo names a download `pronunciation_he_<word>.mp3`, with `_` for each space, and a browser
 // saving a name again adds ` (1)`. A download still in progress, `….mp3.crdownload`, never matches.
-export const FORVO_FILENAME = /^(pronunciation_he_(.+?))(?: \(\d+\))?\.mp3$/;
+const FORVO_FILENAME = /^(pronunciation_he_(.+?))(?: \(\d+\))?\.mp3$/;
 
 /** A pronunciation in Downloads, and the name to store it under, without a browser's ` (1)`. */
 export type ForvoDownload = { filename: string; storeAs: string };

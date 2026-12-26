@@ -6,8 +6,10 @@ import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebre
 };
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
-import { RouteError } from '#lib/api/http.ts';
+import { AddonError } from '#lib/api/http.ts';
+import { APP_BUG_MESSAGE } from '#lib/problem.ts';
 import { loadedNote } from '#tests/real-notes.ts';
+import { outlastTypingPause } from '#tests/typing-pause.ts';
 import {
   addToDeck,
   choosePartOfSpeech,
@@ -21,7 +23,7 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { ankiSearches, foundInDictionary, lookedUpWords } from './testing/stub-server.ts';
+import { ankiSearches, foundInDictionary, lookedUpWords } from './testing/stub-addon.ts';
 
 const kelevEntry = realEntry('כלב', 'noun');
 const amarEntry = realEntry('אמר', 'verb');
@@ -53,7 +55,7 @@ describe('CardEditor', () => {
         'Answer pointed': 'כֶּלֶב טוֹב',
         'Part of speech': 'noun',
         Gender: 'm',
-        Forms: 'f: כַּלְבָּה<br>m.pl: כְּלָבִים<br>f.pl: כְּלָבוֹת',
+        Forms: 'feminine: כַּלְבָּה<br>masculine plural: כְּלָבִים<br>feminine plural: כְּלָבוֹת',
       },
     });
   });
@@ -352,8 +354,7 @@ describe('CardEditor', () => {
       expect(
         await screen.findByText(wholeText('Type the word in Hebrew letters, like כלב.')),
       ).toBeTruthy();
-      // Longer than the pause in typing that a lookup waits for.
-      await new Promise((resolve) => setTimeout(resolve, 400));
+      await outlastTypingPause();
       expect(lookedUpWords()).toEqual([]);
       expect(ankiSearches(requests)).toEqual([]);
     });
@@ -423,11 +424,13 @@ describe('CardEditor', () => {
   });
 
   describe('without an index', () => {
-    test('says how to build one', async () => {
-      const message = "There's no dictionary index yet. Run pnpm build-index.";
-      await renderConnectedEditor({ lookup: new RouteError({ message }, 503) });
+    test('says so, and that the learner can go on without it', async () => {
+      await renderConnectedEditor({ lookup: new AddonError({ details: 'No index.' }, 503) });
       await typeInto(input('Hebrew word, without niqqud'), 'כלב');
-      expect((await screen.findByRole('alert')).textContent).toBe(message);
+      expect((await screen.findByRole('alert')).textContent).toBe(
+        `The card helper couldn't look this word up in Wiktionary. You can still fill in the word yourself. ${APP_BUG_MESSAGE}`,
+      );
+      expect(screen.getByRole('button', { name: 'Copy details' })).toBeTruthy();
     });
   });
 });
