@@ -5,6 +5,7 @@ leaves the learner's browser untested.*
 """
 
 import json
+from collections import deque
 from collections.abc import Callable
 from pathlib import Path
 
@@ -16,9 +17,11 @@ from aqt.qt import (
     QMainWindow,
     QStandardPaths,
     Qt,
+    QTimer,
     QUrl,
     QWebEnginePage,
     QWebEngineSettings,
+    qconnect,
 )
 from aqt.utils import restoreGeom, saveGeom
 from aqt.webview import AnkiWebPage, AnkiWebView, AnkiWebViewKind
@@ -33,6 +36,8 @@ TITLE = "Hebrew card helper"
 WINDOW_KEY = "hebrewCardHelper"
 DEFAULT_SIZE = (960, 900)
 ADDON = Path(__file__).parents[1]
+# How often Anki's own timers check whether it is still busy.
+BUSY_RETRY_MS = 100
 
 
 # `just sandbox-anki-dev` replaces this with its dev server's URL. Nothing a learner runs or sets
@@ -65,6 +70,13 @@ def _tell_ankis_windows(changes: OpChanges) -> None:
     on_op_finished(aqt.mw, changes, initiator=None)
 
 
+def _is_anki_busy() -> bool:
+    """Whether another thread may hold the collection, as in a sync. Using it then would freeze Anki
+    until that thread is done."""
+    # Exporting the collection closes it, and Anki opens it again a moment after its progress ends.
+    return bool(aqt.mw.progress.busy()) or aqt.mw.col.db is None
+
+
 class EditorPage(AnkiWebPage):
     """A page that loads the editor and nothing else, because whatever loads here can use the
     bridge. Anki's own check would also let its other pages in."""
@@ -92,14 +104,31 @@ class EditorWebView(AnkiWebView):
         assert settings is not None
         settings.setAttribute(QWebEngineSettings.WebAttribute.JavascriptCanAccessClipboard, True)
         self._is_answering = True
+        self._unanswered: deque[str] = deque()
+        self._busy_retry = QTimer(self)
+        self._busy_retry.setSingleShot(True)
+        qconnect(self._busy_retry.timeout, self._answer_unless_busy)
         # Only this view's page reaches this. Anki's hook for bridge messages hears every page.
-        self.set_bridge_command(self._answer, context=self)
+        self.set_bridge_command(self._take_message, context=self)
 
-    def _answer(self, message: str) -> None:
+    def _take_message(self, message: str) -> None:
         # The page may run a moment after its window closes, and what it asks then would reach a
         # collection already closed, or the next profile's.
         if not self._is_answering:
             return
+        self._unanswered.append(message)
+        self._answer_unless_busy()
+
+    def _answer_unless_busy(self) -> None:
+        """Answer every message in the order it came, once Anki isn't busy. Even one that needs no
+        collection waits its turn, so an older draft never replaces a newer one."""
+        while self._unanswered:
+            if _is_anki_busy():
+                self._busy_retry.start(BUSY_RETRY_MS)
+                return
+            self._answer(self._unanswered.popleft())
+
+    def _answer(self, message: str) -> None:
         bridge.answer_message(
             aqt.mw.col,
             addon_files(),
@@ -126,6 +155,7 @@ class EditorWebView(AnkiWebView):
 
     def stop_answering(self) -> None:
         self._is_answering = False
+        self._unanswered.clear()
 
     def load_editor(self) -> None:
         """Load the editor, unless the page already holds the installed build of it."""

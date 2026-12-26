@@ -109,6 +109,24 @@ def ask_over_the_bridge(window: Any, path: str) -> Any:
     return evaluate(window, "window.reply")
 
 
+def record_replies(window: Any) -> Callable[[], list[str]]:
+    """Have the page note each reply from here on. What this returns gives the ids of those replies,
+    in order."""
+    evaluate(
+        window,
+        """
+        window.repliedTo = [];
+        window.receiveUnrecorded = receiveAnkiReply;
+        receiveAnkiReply = (id, reply) => {
+          repliedTo.push(id);
+          receiveUnrecorded(id, reply);
+        };
+        0
+        """,
+    )
+    return lambda: evaluate(window, "repliedTo")
+
+
 def says(window: Any, text: str) -> bool:
     return evaluate(window, f"document.body.innerText.includes({json.dumps(text)})")
 

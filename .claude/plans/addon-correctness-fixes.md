@@ -14,11 +14,6 @@ the profile. What broke is around them.
 Each was reproduced on 2026-12-26, except where it says otherwise, in headless Anki 26.9.5 with a
 dummy key and throwaway collections.
 
-- **A request made while Anki is syncing, checking or exporting freezes Anki.** Those hold the
-  collection on another thread, and the page's request waits for them on the main one. One read
-  blocked Anki for as long as the operation ran. During a collection export the collection is
-  closed, so a write fails as a bug instead. The modal progress dialog stops clicks but not the
-  page's own timers, nor a “Check and add” that adds once Claude answers.
 - **A crashed page stays blank until Anki restarts.** Opening the window again sees the same URL and
   loads nothing. Loading the page again isn't enough: Qt's bridge doesn't come back, so `pycmd`
   stays undefined. A new window had the word back in 0.3 seconds.
@@ -34,29 +29,16 @@ dummy key and throwaway collections.
 
 ## Decisions
 
-- **Three small PRs, worst first.** They touch different code, so any one can land or be reverted
+- **Two small PRs, worst first.** They touch different code, so either can land or be reverted
   alone.
-- **While Anki is busy, requests wait in order.** Anki's own timers wait on the same
-  `mw.progress.busy()`. Every request waits, not only those that need the collection, so an older
-  draft can't land after a newer one. A save can wait safely, since the page writes only what was
-  reviewed and keeps a later edit as a change. *Rejected: refusing with “Anki is busy”, because the learner
-  could only try again.*
 - **A crash closes the window, and opening it makes a new one.** *Rejected: opening it again at
   once, because a page that crashes as it loads would do so forever.*
+- **Closing the window drops the requests still waiting for a busy Anki**, a draft among them, since
+  `stop_answering` empties the queue. A crash may do the same.
 - **Details never hold an error's own text**, as `answer_or_error` already has it. That costs words
   like “disk full”, but the error's type and lines still say which call failed.
 
-## PR 1: Wait while Anki is busy
-
-- `EditorWebView` queues each message, and answers the queue in order while `aqt.mw.progress.busy()`
-  is false. Otherwise it tries again through `aqt.mw.progress.single_shot`, with one timer at a
-  time. `stop_answering` empties the queue, so a closed window's add never reaches the next profile.
-- Tests in `tests/gui/test_window.py`, between `progress.start()` and `progress.finish()`:
-  - a read and an add get no answer until Anki is done, and then do;
-  - of two drafts, the later one is kept;
-  - an add still waiting when the window closes is never made.
-
-## PR 2: Open a new window after the page crashes
+## PR 1: Open a new window after the page crashes
 
 - `EditorWebView` hears `renderProcessTerminated`, and `EditorWindow` then closes itself as
   `closeWithCallback` does. The end of a page the add-on itself is closing is ignored.
@@ -64,7 +46,7 @@ dummy key and throwaway collections.
   the Tools menu, and finds the word. The harness's `evaluate` asks once and waits, so a page that
   can't answer hangs the test: check for the new window first.
 
-## PR 3: Fail without naming a path or shutting the learner out
+## PR 2: Fail without naming a path or shutting the learner out
 
 - `writes.py` loses `_failure_as_app_bug`, so `answer_or_error` words those failures like any other.
   The save bar already says what couldn't be done.
@@ -82,8 +64,6 @@ dummy key and throwaway collections.
 - For each PR, `pnpm lint && pnpm check && pnpm test`, then `pnpm build` and
   `just lint && just check && just test`.
 - Each new test fails without its fix. Check by undoing the fix once.
-- In `just sandbox-anki`, type a word, then choose Tools › Check Media at once. Anki's progress
-  dialog moves, and the deck check answers after it.
 
 ## For me to do
 
