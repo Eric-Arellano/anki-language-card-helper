@@ -43,6 +43,7 @@ export default defineConfig({
         { label: 'Set up Claude', link: '/he/claude/' },
         { label: 'Share your deck', link: '/he/sharing/' },
         { label: 'Your privacy', link: '/he/privacy/' },
+        { label: 'Get help', link: '/he/help/' },
       ],
       customCss: ['./src/styles/theme.css'],
       components: { Footer: './src/components/Footer.astro' },

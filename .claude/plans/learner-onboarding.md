@@ -146,8 +146,11 @@ missing deck or note type is left to "The first word sets up Anki" in
 - **Claude being off stays one quiet line in the header**, because most learners won't add a key
   and the editor hides what Claude would do, so that line is the one place they learn what they
   are missing.
-- **Reporting a bug needs no account.** Copy details puts what went wrong on the clipboard, and
-  the learner pastes it to whoever pointed them at the app, by whatever they already use.
+- **A bug's message leads to `/he/help/`, which says how to report it**: a GitHub issue, with what Copy
+  details put on the clipboard. A stranger who finds the add-on has nobody to ask, and the page can
+  gain a fix, or another way to report, without a release. *Rejected: a link from the message straight
+  to a filled-in issue, because it needs a GitHub account and is public, which a learner should read
+  first.*
 - **My partner starts on the add-on**, from a GitHub Release, so their session tests what a
   classmate will do. The pages and the first run land before that session. *Rejected: an earlier
   session on `just install-addon`'s copy, because I would set up their laptop by hand and never see
@@ -170,8 +173,9 @@ missing deck or note type is left to "The first word sets up Anki" in
     the card helper shows on screen.*
 - **An error is either the learner's to act on or the app's bug, never a mix.** The add-on raises
   `ApiError` with a message for the learner, or `AppBug` with details for a developer. The page says
-  one thing for every bug, through `describeError`, and `ErrorMessage.svelte` offers Copy details. An
-  error nobody worded counts as a bug, so a forgotten one never shows a learner its jargon.
+  one thing for every bug, through `describeError`, and `CopyDetails.svelte` adds the details and the
+  link to help. An error nobody worded counts as a bug, so a forgotten one never shows a learner its
+  jargon.
 
 ## PR 1: The first card, in the editor
 
@@ -196,7 +200,8 @@ missing deck or note type is left to "The first word sets up Anki" in
   settings. A link at the top of the home page leads to it.
 - The download link is `releases/latest/download/hebrew-card-helper.ankiaddon`, which always fetches
   the newest release without showing the learner GitHub. The page says that a new version is the same
-  download again, which keeps their words and Claude key.
+  download again, which keeps their words and Claude key. `/he/help/` gains a step to update, before
+  reporting a problem.
 - The home page's "Try the cards in your own Anki" stops saying that setting up takes a terminal, and leads
   to Get started. The card helper opens in an Anki window by then, and nothing else is installed.
 - `pnpm showcase` captures the editor's new screenshots.

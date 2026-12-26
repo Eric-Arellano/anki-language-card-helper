@@ -1,8 +1,10 @@
 <script lang="ts">
+import { HELP_PAGE_URL } from '#lib/site.ts';
+
 let {
   details,
 }: {
-  // What went wrong in a developer's words, for the learner to send to whoever told them about the app.
+  // What went wrong in a developer's words, for the learner to paste into a report.
   details: string;
 } = $props();
 
@@ -31,3 +33,5 @@ async function copy() {
     {copying === 'copied' ? 'Copied' : 'Copy details'}
   </button>
 {/if}
+<!-- The help page says how to report the problem, so the link goes wherever the details do. -->
+<a class="link shrink-0 text-sm" href={HELP_PAGE_URL} target="_blank" rel="noreferrer">Get help</a>

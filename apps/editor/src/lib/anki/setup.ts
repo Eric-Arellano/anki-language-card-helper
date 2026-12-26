@@ -70,7 +70,7 @@ function fieldsProblem({
       unexpected,
       'If you renamed a field, rename that field back in Anki.',
       `Choose “${MANAGE_NOTE_TYPES}”, select “${NOTE_TYPE}” and click “Fields”.`,
-      'Otherwise, click “Copy details”, then send the details to whoever told you about the card helper.',
+      "If you didn't rename a field, click “Get help”.",
     ]
       .filter(Boolean)
       .join(' '),

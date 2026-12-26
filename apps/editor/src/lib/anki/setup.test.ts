@@ -71,7 +71,7 @@ describe('checkAnkiSetup', () => {
         message:
           "Anki's “Hebrew” note type has no field named “Notes”. It also has a field named “Comments” that the card helper doesn't know. " +
           'If you renamed a field, rename that field back in Anki. Choose “Tools › Manage Note Types”, select “Hebrew” and click “Fields”. ' +
-          'Otherwise, click “Copy details”, then send the details to whoever told you about the card helper.',
+          "If you didn't rename a field, click “Get help”.",
         details:
           'packages/anki/src/note-type.ts and the Hebrew note type disagree on fields (missing from Anki: Notes; not in note-type.ts: Comments)',
       });
@@ -83,7 +83,7 @@ describe('checkAnkiSetup', () => {
         message:
           "Anki's “Hebrew” note type has fields named “Comments” and “Tags” that the card helper doesn't know. " +
           'If you renamed a field, rename that field back in Anki. Choose “Tools › Manage Note Types”, select “Hebrew” and click “Fields”. ' +
-          'Otherwise, click “Copy details”, then send the details to whoever told you about the card helper.',
+          "If you didn't rename a field, click “Get help”.",
         details:
           'packages/anki/src/note-type.ts and the Hebrew note type disagree on fields (not in note-type.ts: Comments, Tags)',
       });

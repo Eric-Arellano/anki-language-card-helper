@@ -6,6 +6,7 @@ import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebre
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { APP_BUG_MESSAGE } from '#lib/api/http.ts';
+import { HELP_PAGE_URL } from '#lib/site.ts';
 import { kelevNote, loadedNote } from '#tests/real-notes.ts';
 import {
   addButton,
@@ -184,6 +185,9 @@ describe('CardEditor', () => {
           `Anki couldn't add this word. ${APP_BUG_MESSAGE}`,
         );
         expect(screen.getByRole('button', { name: 'Copy details' })).toBeTruthy();
+        expect(screen.getByRole('link', { name: 'Get help' }).getAttribute('href')).toBe(
+          HELP_PAGE_URL,
+        );
         expect(addButton().disabled).toBe(false);
       });
     });

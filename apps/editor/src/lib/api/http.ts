@@ -29,11 +29,13 @@ export class LearnerError extends Error {
   override name = 'LearnerError';
 }
 
-/** What went wrong in the learner's words, and in a developer's for Copy details. */
+/** What went wrong in the learner's words, and for a bug, in a developer's too, for Copy details. */
 export type Problem = { message: string; details?: string };
 
+// Copy details and a link to the site's help page follow it, and the page says how to report a bug.
+// Restarting is safe, since the add-on keeps the word in progress.
 export const APP_BUG_MESSAGE =
-  'The card helper has a bug. Click “Copy details”, then send the details to whoever told you about the card helper.';
+  'Try again. If you see this message again, restart Anki. The card helper keeps your word.';
 
 /** What to show for `error`, which is the app's bug unless something worded it for the learner. */
 export function describeError(error: unknown): Problem {
