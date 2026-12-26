@@ -7,6 +7,7 @@ screen.*
 `security` anyway, and it is one more per-platform path.*
 """
 
+import logging
 import re
 from http import HTTPStatus
 from pathlib import Path
@@ -14,6 +15,8 @@ from typing import Literal, TypedDict
 
 from .anthropic_api import AnthropicUnreachable, ask_anthropic
 from .replace_file import replace_file
+
+logger = logging.getLogger(__name__)
 
 KEY_FILENAME = "claude-key"
 # What an HTTP header may hold. Python refuses to send anything else, with an error that quotes it.
@@ -42,6 +45,10 @@ def read_key(private_folder: Path) -> str | None:
     try:
         return parse_key((private_folder / KEY_FILENAME).read_text(encoding="utf-8"))
     except FileNotFoundError:
+        return None
+    # The learner can then paste the key again, rather than never seeing the key dialog open.
+    except (OSError, ValueError):
+        logger.exception("Failed to read the Claude key")
         return None
 
 

@@ -60,6 +60,15 @@ def test_read_key_answers_only_what_could_be_a_key(
     assert read_key(tmp_path) == key
 
 
+def test_a_key_file_that_is_not_text_counts_as_no_key_until_it_is_replaced(tmp_path: Path) -> None:
+    (tmp_path / "claude-key").write_bytes(b"sk-ant-\xff")
+
+    assert claude_access(tmp_path) == {"kind": "noKey"}
+
+    save_key(tmp_path, "sk-ant-key")
+    assert read_key(tmp_path) == "sk-ant-key"
+
+
 @pytest.mark.parametrize(
     ("status", "result"),
     [(200, "accepted"), (401, "refused"), (307, "unclear"), (529, "unclear")],

@@ -350,7 +350,7 @@ describe('CardEditor', () => {
         await renderConnectedEditor(
           {
             notes: [kelev],
-            saveNote: () => Response.json({ details: 'OSError: disk full' }, { status: 500 }),
+            saveNote: () => Response.json({ details: 'OSError at writes.py:97' }, { status: 500 }),
           },
           kelev,
         );

@@ -49,7 +49,12 @@ def find_problem(collection: Collection) -> SetupProblem | None:
     note_type = collection.models.by_name(NOTE_TYPE)
     if note_type is None:
         return NO_NOTE_TYPE
-    return find_fields_problem(field_names(note_type))
+    names = field_names(note_type)
+    problem = find_fields_problem(names)
+    if problem is not None:
+        return problem
+    # Anki looks for a duplicate by the first field alone, and refuses a note that leaves it blank.
+    return None if names[0] == FIELD_NAMES[0] else WORD_NOT_FIRST
 
 
 def field_names(note_type: NotetypeDict) -> list[str]:
@@ -96,6 +101,12 @@ NO_DECK = SetupProblem(
 NO_NOTE_TYPE = SetupProblem(
     f"Anki has no note type named “{NOTE_TYPE}”. If you renamed that note type, rename it "
     f"“{NOTE_TYPE}” again in “{MANAGE_NOTE_TYPES}”. {OTHERWISE}"
+)
+
+WORD_NOT_FIRST = SetupProblem(
+    f"Anki's “{NOTE_TYPE}” note type must have “{FIELD_NAMES[0]}” as its first field. Choose "
+    f"“{MANAGE_NOTE_TYPES}”, select “{NOTE_TYPE}” and click “Fields”. Then select "
+    f"“{FIELD_NAMES[0]}”, click “Reposition” and enter 1. Click “Save” to keep the new order."
 )
 
 
