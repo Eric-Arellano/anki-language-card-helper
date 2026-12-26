@@ -45,7 +45,7 @@ describe('CardEditor', () => {
           'Answer pointed': 'כֶּלֶב טוֹב',
           'Part of speech': 'noun',
           Gender: 'm',
-          Forms: 'f: כַּלְבָּה<br>m.pl: כְּלָבִים<br>f.pl: כְּלָבוֹת',
+          Forms: 'feminine: כַּלְבָּה<br>masculine plural: כְּלָבִים<br>feminine plural: כְּלָבוֹת',
         },
       });
     });
@@ -96,7 +96,7 @@ describe('CardEditor', () => {
             'Answer pointed': 'שָׁנָה טוֹבָה',
             'Part of speech': 'noun',
             Gender: 'f',
-            Forms: 'pl: שָׁנִים',
+            Forms: 'plural: שָׁנִים',
           },
         });
       });
@@ -177,7 +177,7 @@ describe('CardEditor', () => {
           'Part of speech': 'verb',
           Binyan: "pi'el",
           Root: 'ד־ב־ר',
-          Forms: 'pres: מְדַבֵּר<br>fut: יְדַבֵּר',
+          Forms: 'present: מְדַבֵּר<br>future: יְדַבֵּר',
         },
       });
     });
@@ -343,7 +343,7 @@ describe('CardEditor', () => {
           Answer: 'גדול',
           'Answer pointed': 'גָּדוֹל',
           'Part of speech': 'adjective',
-          Forms: 'f: גְּדוֹלָה<br>m.pl: גְּדוֹלִים<br>f.pl: גְּדוֹלוֹת',
+          Forms: 'feminine: גְּדוֹלָה<br>masculine plural: גְּדוֹלִים<br>feminine plural: גְּדוֹלוֹת',
         },
       });
     });

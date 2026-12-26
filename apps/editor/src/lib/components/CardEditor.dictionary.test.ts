@@ -55,7 +55,7 @@ describe('CardEditor', () => {
         'Answer pointed': 'כֶּלֶב טוֹב',
         'Part of speech': 'noun',
         Gender: 'm',
-        Forms: 'f: כַּלְבָּה<br>m.pl: כְּלָבִים<br>f.pl: כְּלָבוֹת',
+        Forms: 'feminine: כַּלְבָּה<br>masculine plural: כְּלָבִים<br>feminine plural: כְּלָבוֹת',
       },
     });
   });

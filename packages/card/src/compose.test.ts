@@ -36,15 +36,7 @@ function realFields(word: string, fields: readonly FieldKey[]) {
 }
 
 // Without `partOfSpeech` and `answerPointed`, which the real notes predate.
-const NOUN_FIELDS = [
-  'word',
-  'wordPointed',
-  'meanings',
-  'answer',
-  'gender',
-  'forms',
-  'root',
-] as const;
+const NOUN_FIELDS = ['word', 'wordPointed', 'meanings', 'answer', 'gender', 'root'] as const;
 
 describe('composeFields', () => {
   describe('for a word that is neither a noun nor a verb', () => {
@@ -135,7 +127,7 @@ describe('composeFields', () => {
         answerPointed: 'לְדַבֵּר דִּבֵּר',
         binyan: "pi'el",
         root: 'ד־ב־ר',
-        forms: 'pres: מְדַבֵּר<br>fut: יְדַבֵּר',
+        forms: 'present: מְדַבֵּר<br>future: יְדַבֵּר',
       });
     });
 
@@ -146,7 +138,7 @@ describe('composeFields', () => {
             ...ledaber,
             verb: { ...noForms, binyan: "pi'el", present: 'מְדַבֵּר', future: ' ' },
           }).forms,
-        ).toBe('pres: מְדַבֵּר');
+        ).toBe('present: מְדַבֵּר');
       });
     });
 
@@ -204,7 +196,7 @@ describe('composeFields', () => {
         meanings: 'big',
         answer: 'גדול',
         answerPointed: 'גָּדוֹל',
-        forms: 'f: גְּדוֹלָה<br>m.pl: גְּדוֹלִים<br>f.pl: גְּדוֹלוֹת',
+        forms: 'feminine: גְּדוֹלָה<br>masculine plural: גְּדוֹלִים<br>feminine plural: גְּדוֹלוֹת',
         root: 'ג־ד־ל',
       });
     });
@@ -213,7 +205,7 @@ describe('composeFields', () => {
       test('leaves its line out', () => {
         expect(
           adjectiveFields({ feminine: 'גְּדוֹלָה', masculinePlural: ' ', femininePlural: '' }).forms,
-        ).toBe('f: גְּדוֹלָה');
+        ).toBe('feminine: גְּדוֹלָה');
       });
     });
   });
@@ -222,6 +214,7 @@ describe('composeFields', () => {
     test('composes דג, which has only a plural', () => {
       expect(composeFields(nounInputs({ ...masculine, plural: 'דָּגִים' }))).toEqual({
         ...realFields('דג', NOUN_FIELDS),
+        forms: 'plural: דָּגִים',
         partOfSpeech: 'noun',
         answerPointed: 'דָּג טוֹב',
       });
@@ -245,6 +238,7 @@ describe('composeFields', () => {
         }),
       ).toEqual({
         ...realFields('חתול', NOUN_FIELDS),
+        forms: 'feminine: חֲתוּלָה<br>masculine plural: חֲתוּלִים<br>feminine plural: חֲתוּלוֹת',
         partOfSpeech: 'noun',
         answerPointed: 'חָתוּל טוֹב',
       });
@@ -265,7 +259,7 @@ describe('composeFields', () => {
           answer,
           answerPointed: `דָּג ${answerPointed}`,
           gender,
-          forms: 'pl: דָּגִים',
+          forms: 'plural: דָּגִים',
           root: '',
         });
       });
@@ -307,18 +301,18 @@ describe('composeFields', () => {
     describe('with only a feminine plural', () => {
       test('labels the forms as a feminine counterpart', () => {
         expect(composeFields(nounInputs({ ...masculine, femininePlural: 'כְּלָבוֹת' })).forms).toBe(
-          'f.pl: כְּלָבוֹת',
+          'feminine plural: כְּלָבוֹת',
         );
       });
     });
 
     describe('with a feminine counterpart of only spaces', () => {
-      test('labels its plural pl', () => {
+      test('labels its plural alone', () => {
         expect(
           composeFields(
             nounInputs({ ...masculine, plural: 'דָּגִים', feminine: ' ', femininePlural: ' ' }),
           ).forms,
-        ).toBe('pl: דָּגִים');
+        ).toBe('plural: דָּגִים');
       });
     });
 
@@ -375,7 +369,7 @@ describe('composeFields', () => {
             femininePlural: '',
           },
         }).forms,
-      ).toBe('f: דָּגָה<br>m.pl: &lt;b&gt;');
+      ).toBe('feminine: דָּגָה<br>masculine plural: &lt;b&gt;');
     });
   });
 
