@@ -7,7 +7,8 @@ import sys
 import threading
 import urllib.error
 import urllib.request
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import quote
 
@@ -322,19 +323,26 @@ def test_sandbox_reset_keeps_the_sandbox_as_it_was_when_a_scenario_fails() -> No
         sandbox.close()
 
 
-@pytest.fixture
-def sandbox_url(dictionary_index: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
-    sandbox = Sandbox(dictionary_index=dictionary_index)
-    server = SandboxServer(sandbox)
-    # As the sandbox's own `main` does.
-    monkeypatch.setattr(anthropic_api, "ORIGIN", server.url)
-    thread = threading.Thread(target=server.serve_forever)
+@contextmanager
+def serving(server: SandboxServer) -> Generator[str]:
+    """Serves at the URL it gives, then closes the server and its sandbox."""
+    # `shutdown` waits for the next poll, which by default is half a second for every test.
+    thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01})
     thread.start()
     yield server.url
     server.shutdown()
     thread.join()
     server.server_close()
-    sandbox.close()
+    server.sandbox.close()
+
+
+@pytest.fixture
+def sandbox_url(dictionary_index: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
+    server = SandboxServer(Sandbox(dictionary_index=dictionary_index))
+    # As the sandbox's own `main` does.
+    monkeypatch.setattr(anthropic_api, "ORIGIN", server.url)
+    with serving(server) as url:
+        yield url
 
 
 def post(url: str, body: bytes) -> tuple[int, object]:
@@ -513,15 +521,8 @@ def editor_build_url(tmp_path: Path) -> Iterator[str]:
     (build / "index.html").write_text("<!doctype html>", encoding="utf-8")
     (build / "_app" / "start.js").write_text("start()", encoding="utf-8")
     (tmp_path / "secret.txt").write_text("secret", encoding="utf-8")
-    sandbox = Sandbox()
-    server = SandboxServer(sandbox, editor_build=build)
-    thread = threading.Thread(target=server.serve_forever)
-    thread.start()
-    yield server.url
-    server.shutdown()
-    thread.join()
-    server.server_close()
-    sandbox.close()
+    with serving(SandboxServer(Sandbox(), editor_build=build)) as url:
+        yield url
 
 
 def test_server_serves_the_built_page(editor_build_url: str) -> None:

@@ -202,8 +202,8 @@ To compare locally, you also need Docker, for the browser that takes them, and
 [oxipng](https://github.com/oxipng/oxipng) to write an image (`brew install oxipng`):
 
 ```sh
-pnpm test:screenshots      # compare
-pnpm screenshots:update    # rewrite the images that changed, after a change you meant
+pnpm test:screenshots word      # compare one section's images, or every image without a name
+pnpm screenshots:update word    # rewrite the images that changed, after a change you meant
 ```
 
 The first run pulls Playwright's browser image, a couple of gigabytes, and leaves its container

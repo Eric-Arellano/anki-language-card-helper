@@ -173,7 +173,7 @@ fields, and the draft survives the refusal.
 ## Verification
 
 - `pnpm lint && pnpm check && pnpm test`, `just lint && just check && just test` and
-  `pnpm test:screenshots` for each PR.
+  CI's Screenshots job for each PR.
 - In `just sandbox-anki`, from an empty collection:
   1. Add a word. The `Hebrew` deck appears in the deck list with its subdeck, no dialog opens, and
      each preset holds the settings above.

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { outlastTypingPause } from '#tests/typing-pause.ts';
 import {
   addToDeck,
   audioWidget,
@@ -105,7 +106,7 @@ describe('CardEditor', () => {
         await fillDag();
         await audioWidget().findByRole('list', { name: 'Found in Downloads' });
         await fireEvent.focus(window);
-        await new Promise((resolve) => setTimeout(resolve, 400));
+        await outlastTypingPause();
         expect(spellingsRead()).toEqual(['דג']);
       });
     });
@@ -185,7 +186,7 @@ describe('CardEditor', () => {
         let downloaded: string[] = [];
         await renderConnectedEditor({ forvoFilenames: () => downloaded });
         await fillDag();
-        await new Promise((resolve) => setTimeout(resolve, 400));
+        await outlastTypingPause();
         expect(audioWidget().queryByLabelText('Recording')).toBeNull();
 
         downloaded = [DAG];

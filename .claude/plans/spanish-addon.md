@@ -115,7 +115,7 @@ through AnkiConnect on 2026-12-17:
 ## Verification
 
 - After each prefactor PR, the Hebrew add-on behaves exactly as before:
-  `pnpm lint && pnpm check && pnpm test`, `pnpm test:screenshots` with no changed images, and
+  `pnpm lint && pnpm check && pnpm test`, CI's Screenshots job with no changed images, and
   `just lint && just check && just test`.
 - The Spanish add-on sets up the sandbox and runs in it.
 - A friend makes a first card without my help.

@@ -51,6 +51,7 @@ def fake_anthropic() -> Generator[FakeAnthropic]:
 
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
         fake = FakeAnthropic(f"http://127.0.0.1:{server.server_port}")
-        Thread(target=server.serve_forever, daemon=True).start()
+        # `shutdown` waits for the next poll, which by default is half a second for every test.
+        Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
         yield fake
         server.shutdown()

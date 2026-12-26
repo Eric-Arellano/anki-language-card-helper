@@ -6,6 +6,11 @@ packages:
   - packages/*
   - tests
 
+# A package is imported as source, so none waits for another's build. That is why `check` and `test`
+# in `package.json` pass `--no-sort`, which starts the editor's, the slowest, with the rest.
+# *Rejected: Turborepo, to cache them, because nearly every run follows an edit, and the editor
+# depends on every package, so its tests would seldom come from the cache.*
+
 engineStrict: true
 strictPeerDependencies: true
 

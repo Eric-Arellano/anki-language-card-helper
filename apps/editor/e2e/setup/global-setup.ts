@@ -30,14 +30,17 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
   };
 }
 
-/** The production build, as a learner runs it. */
+/** The production build, as a learner runs it but for a shorter pause in typing. */
 async function buildEditor(): Promise<string> {
   const build = await mkdtemp(join(tmpdir(), 'anki-hebrew-editor-'));
   // Every build in a worktree passes through its `.svelte-kit/output`, so two at once would mix.
   const worktree = createHash('sha256').update(EDITOR).digest('hex').slice(0, 12);
   await withLock(`anki-hebrew-editor-build-${worktree}.lock`, async () => {
     try {
-      await run('vite', ['build'], { cwd: EDITOR, env: { ...process.env, BUILD_DIR: build } });
+      await run('vite', ['build'], {
+        cwd: EDITOR,
+        env: { ...process.env, BUILD_DIR: build, VITE_TYPING_PAUSE_MS: '10' },
+      });
     } catch (error) {
       const { stdout, stderr } = error as { stdout?: string; stderr?: string };
       throw new Error(`The editor didn't build.\n${stdout ?? ''}${stderr ?? ''}`);

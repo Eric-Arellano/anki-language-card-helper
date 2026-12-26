@@ -2,6 +2,7 @@
 
 import { emptyCardDraft } from '@anki-hebrew/card/draft.ts';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { outlastTypingPause } from '#tests/typing-pause.ts';
 import { fetchWordInProgress, keepWordInProgress, type WordInProgress } from './draft.ts';
 import { stubPycmd } from './testing/stub-pycmd.ts';
 
@@ -21,10 +22,6 @@ function dag(): WordInProgress {
   const draft = emptyCardDraft();
   draft.inputs.word = 'דָּג';
   return { note: undefined, draft, picked: undefined };
-}
-
-async function typingPauses() {
-  await new Promise((resolve) => setTimeout(resolve, 350));
 }
 
 describe('keepWordInProgress', () => {
@@ -49,7 +46,7 @@ describe('keepWordInProgress', () => {
     const addon = stubAddon();
     keepWordInProgress(dag())();
     keepWordInProgress(dag());
-    await typingPauses();
+    await outlastTypingPause();
     expect(addon.writes).toBe(1);
   });
 
@@ -64,7 +61,7 @@ describe('keepWordInProgress', () => {
       const fetch = vi.fn();
       vi.stubGlobal('fetch', fetch);
       keepWordInProgress(dag());
-      await typingPauses();
+      await outlastTypingPause();
       expect(await fetchWordInProgress()).toBeUndefined();
       expect(fetch).not.toHaveBeenCalled();
     });

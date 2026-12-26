@@ -165,6 +165,6 @@ refuses in its words.
 - PR 1: `just package` holds the same files before and after.
 - PRs 1, 3 and 5: in `just sandbox-anki`, open the window from the menu and the top bar, add a word,
   save a change to it, and open the key dialog. In `just sandbox-anki-dev`, the editor hot-reloads.
-- PRs 1, 4, 5 and 6: `pnpm test:screenshots` passes with no image rewritten.
+- PRs 1, 4, 5 and 6: CI's Screenshots job passes with no image rewritten.
 - PR 4: rename a field in `just sandbox-anki` while a word is open, then save. The editor says why it
   can't, and the note is unchanged.

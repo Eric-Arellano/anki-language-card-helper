@@ -7,6 +7,7 @@ import type { LoadedNote } from '#lib/api/anki.ts';
 import { fromBase64, toBase64 } from '#lib/api/base64.ts';
 import { isInsideAnki } from '#lib/api/bridge.ts';
 import { getJson, postJsonForReply } from '#lib/api/http.ts';
+import { TYPING_PAUSE_MS } from '#lib/typing-pause.ts';
 import { version } from '$app/env';
 
 /** Everything the editor needs to go on with a word. */
@@ -22,8 +23,6 @@ export type WordInProgress = {
 type KeptWord = { version: string; word: unknown };
 
 const DRAFT_PATH = '/api/draft';
-// Long enough that typing a word writes once, not once a letter.
-const TYPING_PAUSE_MS = 300;
 
 /** The word the last window left unfinished, or `undefined` when there is none to go on with. */
 export async function fetchWordInProgress(): Promise<WordInProgress | undefined> {
