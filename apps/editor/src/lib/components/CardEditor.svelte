@@ -321,8 +321,8 @@ $effect(() => keepWordInProgress(wordInProgress));
     {#if showsFirstWordHelp}
       <div>
         <p>
-          Type a Hebrew word you want to learn. Wiktionary, a free dictionary, will fill in most of
-          the rest.
+          Type a Hebrew word you want to learn, like <bdi lang="he">כלב</bdi>. Wiktionary, a free
+          dictionary, will fill in most of the rest.
         </p>
         <a class="link" href={ADDING_WORDS_PAGE_URL} target="_blank" rel="noreferrer"
           >See how to add a word</a

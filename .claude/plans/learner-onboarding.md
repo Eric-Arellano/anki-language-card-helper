@@ -85,6 +85,9 @@ than finding them.
   that a word is ready to add, the message asking for Hebrew letters, the review line that says the
   first word makes a deck, and the no-key Claude status. Anything not on that list, such as a tour,
   tips or a checklist, is noise.
+  - The line under the empty word box names כלב only to show what to type. *Rejected: a sample word to
+    try, because it may already be in a deck someone shared, and would leave the learner a card they
+    didn't choose.*
 - **Anki's own manual covers Anki** (reviewing, the four answer buttons, syncing), and we link to
   it. Likewise Apple's, Microsoft's and Google's pages cover their own settings where we can't
   show them. Our pages say only what is particular to this deck.
