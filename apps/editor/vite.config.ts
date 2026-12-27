@@ -23,10 +23,20 @@ export default defineConfig({
         runes: ({ filename }) =>
           filename.split(/[/\\]/).includes('node_modules') ? undefined : true,
       },
-      // Only the add-on reaches Anthropic, and the page asks it over Anki's bridge. So a script that
-      // got into the page can't send Claude's answers, or the learner's cards, by `fetch` to anywhere
-      // else. `pnpm sandbox` and the screenshot tests answer the page from its own origin.
-      csp: { directives: { 'connect-src': ['self'] } },
+      // The page loads nothing from another site, because a URL alone can carry out what a script that
+      // got into the page has read. The policy can't stop such a script from opening a link in the
+      // learner's browser, where they would see it.
+      csp: {
+        directives: {
+          'default-src': ['self'],
+          // A `blob:` URL shows an attachment.
+          'img-src': ['self', 'blob:'],
+          'media-src': ['self', 'blob:'],
+          // SvelteKit styles its hidden page announcer inline. An inline style loads only what the
+          // rest of this allows.
+          'style-src': ['self', 'unsafe-inline'],
+        },
+      },
       // The screenshot tests build into a folder of their own.
       adapter: adapter({ pages: process.env.BUILD_DIR ?? 'build' }),
     }),
