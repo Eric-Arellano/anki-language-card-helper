@@ -21,6 +21,9 @@ TIMEOUT_SECONDS = 180
 def main() -> None:
     if not ANKI.exists():
         sys.exit(f"Install Anki desktop at {ANKI.parents[2]} first.")
+    # Before Anki overwrites the pictures, which would otherwise be left uncompressed.
+    if shutil.which("oxipng") is None:
+        sys.exit("Compressing the pictures needs oxipng: brew install oxipng")
     with tempfile.TemporaryDirectory() as scratch:
         base = Path(scratch) / "base"
         sample_collection(make_data_folder(base)).close()

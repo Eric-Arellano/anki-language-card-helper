@@ -30,9 +30,10 @@ This tool talks to my real Anki collection, spends my money on Claude, and is pu
   three more copies, changed with this one: `.claude/hooks/anki-guard.sh` enforces it on `curl`, and
   `packages/anki/src/client.ts` and the add-on's `anki_reads.py` hold the reads.
 - **Only the app's buttons add or edit a note, through the add-on.** `writes.py` makes every write to
-  a note, and checks it first. `set_up.py` makes or updates what the word needs in Anki. It never
-  changes a card template or Styling that someone edited, nor a deck, a preset or a schedule that the
-  learner already has. Nothing here deletes a note.
+  a note, and checks it first. The first add also notes in Anki's config that the learner has added a
+  word. `set_up.py` makes or updates what the word needs in Anki. It never changes a card template or
+  Styling that someone edited, nor a deck, a preset or a schedule that the learner already has.
+  Nothing here deletes a note.
 - **Ask before changing my real Anki**: before calling `storeMediaFile`, clicking Add to deck or Save
   changes in a running app, or running `just install-addon`. The sandbox holds nothing of mine, so
   under `pnpm sandbox` or `just sandbox-anki` any of them needs no asking. To try
@@ -128,7 +129,7 @@ Run `pnpm lint && pnpm check && pnpm test` before saying a change works, however
 While iterating, run one package's tests matching a file name with
 `pnpm --filter @anki-hebrew/card test to-note`. Some changes need more:
 
-- **The add-on**: `pnpm build`, whose output the tests open, then `just lint && just check && just test`.
+- **The add-on**: `just lint && just check && just test`.
 - **What the editor shows**: the screenshot spec of each section you touched. `editor.md` says how.
 - **The site**: a look at `pnpm site`, at a phone's width too.
 

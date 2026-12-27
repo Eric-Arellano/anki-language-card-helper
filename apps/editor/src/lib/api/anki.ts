@@ -15,6 +15,8 @@ export type AnkiSetup = {
   fieldOrder: readonly string[];
   /** Whether the next add also makes the deck. */
   makesDeck: boolean;
+  /** Whether the learner has ever added a word here. An imported deck's words don't count. */
+  hasAddedWord: boolean;
   /** What stops a save to this Anki. The add-on refuses a word then, but only once the learner has
    * filled in the card. */
   problem?: Problem;

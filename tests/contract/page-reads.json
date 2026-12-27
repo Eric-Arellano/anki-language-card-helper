@@ -29,7 +29,8 @@
             "Binyan",
             "Root"
           ],
-          "makesDeck": false
+          "makesDeck": false,
+          "hasAddedWord": true
         }
       }
     },

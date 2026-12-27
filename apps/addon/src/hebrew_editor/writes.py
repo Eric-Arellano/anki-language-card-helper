@@ -13,6 +13,7 @@ from anki.errors import NotFoundError
 from anki.notes import Note, NoteFieldsCheckResult, NoteId
 
 from .api_response import ApiResponse, AppBug, LearnerFacingError
+from .first_add import has_added_word, note_added_word
 from .note_type import DECK, FIELD_NAMES, NOTE_TYPE, TAGS
 from .set_up import set_up
 from .setup_check import find_fields_problem
@@ -77,8 +78,12 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
             )
 
     changes = collection.add_note(note, deck_id).changes
+    if not has_added_word(collection):
+        # An imported deck may leave `set_up` nothing to do, so the word's own entry holds the note.
+        undo_entry = undo_entry or collection.undo_status().last_step
+        note_added_word(collection)
     if undo_entry is not None:
-        # One Undo takes back the word and everything `set_up` did, and Anki's windows hear of a new
+        # One Undo takes back the word and everything done for it, and Anki's windows hear of a new
         # deck too.
         changes = collection.merge_undo_entries(undo_entry)
     return _answer_with_note(collection, note.id, changes)

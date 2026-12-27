@@ -3,6 +3,8 @@
 // has its own in `learner_site.py`.
 const HEBREW_SITE = 'https://eric-arellano.github.io/anki-language-card-helper/he/';
 
+export const ADDING_WORDS_PAGE_URL = `${HEBREW_SITE}adding-words/`;
 export const CLAUDE_PAGE_URL = `${HEBREW_SITE}claude/`;
 export const HELP_PAGE_URL = `${HEBREW_SITE}help/`;
 export const RECORDINGS_PAGE_URL = `${HEBREW_SITE}recordings/`;
+export const STUDYING_PAGE_URL = `${HEBREW_SITE}studying/`;

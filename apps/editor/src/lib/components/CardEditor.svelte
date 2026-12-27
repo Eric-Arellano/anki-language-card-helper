@@ -45,6 +45,7 @@ import { inputId } from '#lib/input-ids.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import { describeError } from '#lib/problem.ts';
 import type { SaveBlocker } from '#lib/save-messages.ts';
+import { ADDING_WORDS_PAGE_URL } from '#lib/site.ts';
 import { afterTypingPauses } from '#lib/typing-pause.ts';
 import FieldGroup from './fields/FieldGroup.svelte';
 import SuggestButton from './fields/SuggestButton.svelte';
@@ -104,7 +105,14 @@ let baseline: CardDraft = $state.raw(inAnki);
 const marked = $derived(heldNote === undefined ? undefined : baseline);
 // Until the human undoes the pick or types another word.
 let picked: EntryPick | undefined = $state.raw(untrack(() => restoredWord?.picked));
-let ankiSetup: AnkiSetup = $state.raw({ fieldOrder: FIELD_NAMES, makesDeck: false });
+// Until Anki answers, and if it can't, the learner counts as having added a word, so the help for a
+// new one never flashes past the others.
+const UNKNOWN_SETUP: AnkiSetup = {
+  fieldOrder: FIELD_NAMES,
+  makesDeck: false,
+  hasAddedWord: true,
+};
+let ankiSetup: AnkiSetup = $state.raw(UNKNOWN_SETUP);
 let suggested: Suggestions = $state.raw({});
 
 // The fields shown depend only on the part of speech, in the order Anki's note type holds them.
@@ -188,6 +196,13 @@ const sameMeaningSearch = $derived(
 const replacesDraft = $derived(
   heldNote === undefined ? changedBeyondWord(baseline, draft) : hasChanged(baseline, draft),
 );
+// Not while Anki has a problem, since the header then says what to do first.
+const showsFirstWordHelp = $derived(
+  note === undefined &&
+    !ankiSetup.hasAddedWord &&
+    ankiSetup.problem === undefined &&
+    draft.inputs.word.trim() === '',
+);
 const claudeReady = $derived(claude.kind === 'ready');
 // What closing the window would lose, or `undefined` once Anki holds it all.
 const wordInProgress: WordInProgress | undefined = $derived(
@@ -248,7 +263,7 @@ async function checkSetup() {
   try {
     ankiSetup = await fetchAnkiSetup();
   } catch (error) {
-    ankiSetup = { fieldOrder: FIELD_NAMES, makesDeck: false, problem: describeError(error) };
+    ankiSetup = { ...UNKNOWN_SETUP, problem: describeError(error) };
   }
 }
 
@@ -303,6 +318,17 @@ $effect(() => keepWordInProgress(wordInProgress));
         {/if}
       </div>
     </div>
+    {#if showsFirstWordHelp}
+      <div>
+        <p>
+          Type a Hebrew word you want to learn, like <bdi lang="he">כלב</bdi>. Wiktionary, a free
+          dictionary, will fill in most of the rest.
+        </p>
+        <a class="link" href={ADDING_WORDS_PAGE_URL} target="_blank" rel="noreferrer"
+          >See how to add a word</a
+        >
+      </div>
+    {/if}
     {#if needsHebrewLetters}
       <p>Type the word in Hebrew letters, like <bdi lang="he">כלב</bdi>.</p>
     {/if}
@@ -460,6 +486,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     {onnextcard}
     {heldNote}
     makesDeck={ankiSetup.makesDeck}
+    hasAddedWord={ankiSetup.hasAddedWord}
     onsaved={saved}
     onloadagain={loadAgain}
     {claudeReady}

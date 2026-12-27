@@ -143,8 +143,7 @@ The prompt, the answer's schema, the guards on it and the rounds, with no UI yet
 
 ## PR 2: Make a set in the card helper
 
-- Needs "The first card, in the editor" in `learner-onboarding.md`, which tells the page whether the learner has added a
-  word.
+- `AnkiSetup.hasAddedWord` tells the page whether the learner has added a word.
 - The two tabs, and what the learner sees above. As with Settings, the tab that is hidden stays mounted, and
   the hidden editor hears nothing on the whole window (`keepFromHiddenEditor` in `+page.svelte`).
 - A few words are prepared at once, and leaving the list doesn't stop them.
