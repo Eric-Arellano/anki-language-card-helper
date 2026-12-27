@@ -11,7 +11,7 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# The data folder of the Anki that `just sandbox-anki` opens.
+# Where `just sandbox-anki` once kept its Anki. An old checkout's may still hold a Claude key.
 apps/addon/.anki/
 
 # Vite
