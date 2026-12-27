@@ -1,5 +1,6 @@
 import { fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
 import { realNote } from '@anki-hebrew/anki/testing/real-notes.ts';
+import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
 import { claudeMessage, fakeClaude, textBlock } from '@anki-hebrew/claude/testing/fake-claude.ts';
 import checkKelevPlanted from '@anki-hebrew/tests/fixtures/claude/check-kelev-planted.json' with {
   type: 'json',
@@ -7,7 +8,6 @@ import checkKelevPlanted from '@anki-hebrew/tests/fixtures/claude/check-kelev-pl
 import { describe, expect, test } from 'vitest';
 import { FIELD_HELP, GROUP_HELP, guidanceText } from '#lib/field-help.ts';
 import { type CheckRequest, checkNote, checkPrompt, fieldTexts, toNoteCheck } from './check.ts';
-import type { Homograph } from './homographs.ts';
 import { PREPOSITION_RULES } from './verb-prepositions.ts';
 
 // כלב as Anki holds it, with an image and audio, and an image in its variant's prompt.

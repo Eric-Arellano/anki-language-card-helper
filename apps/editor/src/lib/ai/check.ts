@@ -9,6 +9,7 @@ import {
   type FieldValues,
   type PartOfSpeech,
 } from '@anki-hebrew/anki/note-type.ts';
+import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
 import { examplesFromHtml, isBlankExample } from '@anki-hebrew/card/examples.ts';
 import { meaningsFromHtml } from '@anki-hebrew/card/meanings/html.ts';
 import {
@@ -19,7 +20,7 @@ import {
 import { hasNiqqud, isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
 import { z } from 'zod';
 import { FIELD_HELP, GROUP_HELP, guidanceText } from '#lib/field-help.ts';
-import { type Homograph, homographLines } from './homographs.ts';
+import { homographLines } from './homographs.ts';
 import { REQUEST_SETTINGS } from './settings.ts';
 import { PREPOSITION_RULES, verbMeaningLines } from './verb-prepositions.ts';
 

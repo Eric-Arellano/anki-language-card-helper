@@ -45,15 +45,28 @@ export function hasConsonantalYodOrVav(text: string): boolean {
 
 // A hiriq before a doubled letter, and the tsere a nif'al takes before a guttural. In NFC a letter's
 // dagesh comes after its vowel. The few words that keep such a hiriq unwritten, like `מִכָּאן`, are
-// not infinitives, which is all this is asked about.
+// not verb forms, which is all this is asked about.
 const UNWRITTEN_YOD = /\u05B4[א-טכ-ת][\u05B0-\u05BB]*\u05BC|^לְהֵ[אהחער]/;
 
 /**
- * Whether the pointed infinitive `text` has a vowel that ktiv male writes with a י its pointed
- * spelling lacks: `לְהִשָּׁאֵר` is `להישאר`, and `לְהֵעָלֵם` is `להיעלם`.
+ * Whether the pointed infinitive or present `text` has a vowel that ktiv male writes with a י its
+ * pointed spelling lacks: `לְהִשָּׁאֵר` is `להישאר`, and `לְהֵעָלֵם` is `להיעלם`.
  */
 export function hasUnwrittenYod(text: string): boolean {
   return UNWRITTEN_YOD.test(text.normalize('NFC'));
+}
+
+// A qubuts, or a holam on a letter other than ו. In NFC a letter's vowel comes straight after it. The
+// few words that keep such a holam unwritten, like `לֹא`, are not presents, which is all this is
+// asked about.
+const UNWRITTEN_VAV = /\u05BB|[א-הז-ת][\u05B9\u05BA]/;
+
+/**
+ * Whether the pointed present `text` has a vowel that ktiv male writes with a ו its pointed spelling
+ * lacks: `מְדֻבָּר` is `מדובר`, and `מְבֹרָךְ` is `מבורך`.
+ */
+export function hasUnwrittenVav(text: string): boolean {
+  return UNWRITTEN_VAV.test(text.normalize('NFC'));
 }
 
 // The dictionary index stores this key and `toDefectiveKey`'s, so a change to either that changes

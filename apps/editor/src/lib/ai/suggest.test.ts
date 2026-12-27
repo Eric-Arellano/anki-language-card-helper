@@ -1,11 +1,11 @@
 import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
+import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
 import { fakeClaude } from '@anki-hebrew/claude/testing/fake-claude.ts';
 import suggestSefer from '@anki-hebrew/tests/fixtures/claude/suggest-sefer.json' with {
   type: 'json',
 };
 import { describe, expect, test } from 'vitest';
 import { FIELD_HELP, guidanceText } from '#lib/field-help.ts';
-import type { Homograph } from './homographs.ts';
 import { suggest, suggestPrompt, toSuggestions } from './suggest.ts';
 
 const sefer: SuggestRequest = {

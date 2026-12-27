@@ -23,7 +23,7 @@
     }
   },
   {
-    "id": 42,
+    "id": 46,
     "title": "שולחן",
     "pointed": "שֻׁלְחָן",
     "wiktionaryPartOfSpeech": "noun",
@@ -80,7 +80,7 @@
     }
   },
   {
-    "id": 77,
+    "id": 86,
     "title": "רמקול",
     "pointed": "רַמְקוֹל",
     "wiktionaryPartOfSpeech": "noun",
@@ -99,7 +99,7 @@
     }
   },
   {
-    "id": 46,
+    "id": 50,
     "title": "דיבר",
     "pointed": "דִּבֵּר",
     "wiktionaryPartOfSpeech": "verb",
@@ -121,7 +121,7 @@
     }
   },
   {
-    "id": 62,
+    "id": 66,
     "title": "דובר",
     "pointed": "דֻּבַּר",
     "wiktionaryPartOfSpeech": "verb",
@@ -166,7 +166,7 @@
     }
   },
   {
-    "id": 55,
+    "id": 59,
     "title": "טייל",
     "pointed": "טִיֵּל",
     "wiktionaryPartOfSpeech": "verb",
@@ -216,7 +216,7 @@
     }
   },
   {
-    "id": 57,
+    "id": 61,
     "title": "ישב",
     "pointed": "יָשַׁב",
     "wiktionaryPartOfSpeech": "verb",
@@ -243,7 +243,7 @@
     }
   },
   {
-    "id": 69,
+    "id": 78,
     "title": "חיכה",
     "pointed": "חִכָּה",
     "wiktionaryPartOfSpeech": "verb",
@@ -293,7 +293,7 @@
     }
   },
   {
-    "id": 30,
+    "id": 34,
     "title": "גדול",
     "pointed": "גָּדוֹל",
     "wiktionaryPartOfSpeech": "adj",
@@ -308,7 +308,7 @@
     }
   },
   {
-    "id": 31,
+    "id": 35,
     "title": "ישראלי",
     "pointed": "יִשְׂרְאֵלִי",
     "wiktionaryPartOfSpeech": "adj",

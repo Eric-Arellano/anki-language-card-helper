@@ -7,6 +7,7 @@ import type {
   Suggestions,
   SuggestRequest,
 } from '@anki-hebrew/card/ai/requests.ts';
+import { meaningsFromHtml } from '@anki-hebrew/card/meanings/html.ts';
 import {
   type ClaudeAccess,
   type ClaudeMessages,
@@ -14,10 +15,9 @@ import {
   passThroughMessages,
 } from '@anki-hebrew/claude/client.ts';
 import { fetchFromAnki, isInsideAnki } from '#lib/api/bridge.ts';
-import { dictionaryIndex } from '#lib/api/dictionary.ts';
+import { fetchHomographs } from '#lib/api/dictionary.ts';
 import { describeError, type Problem } from '#lib/problem.ts';
 import { type CheckRequest, checkNote, fieldTexts, type NoteCheck } from './check.ts';
-import { lookUpHomographs } from './homographs.ts';
 import { suggestMeanings } from './meanings.ts';
 import { suggest } from './suggest.ts';
 
@@ -31,12 +31,12 @@ function claudeThroughPassThrough(signal?: AbortSignal): ClaudeMessages {
 
 export async function askForSuggestions(request: SuggestRequest): Promise<Suggestions> {
   // Looked up here, because the editor stops looking up once an entry is picked.
-  const homographs = await lookUpHomographs(
-    dictionaryIndex,
-    request.word,
-    request.pointed,
-    request.partOfSpeech,
-  );
+  const homographs = await fetchHomographs({
+    word: request.word,
+    pointed: request.pointed,
+    partOfSpeech: request.partOfSpeech,
+    meanings: request.meanings.map(({ english }) => english),
+  });
   return suggest(request, homographs, claudeThroughPassThrough());
 }
 
@@ -49,12 +49,12 @@ export async function askForNoteCheck(
   signal?: AbortSignal,
 ): Promise<NoteCheck> {
   const { word = '', wordPointed = '' } = fieldTexts(request);
-  const homographs = await lookUpHomographs(
-    dictionaryIndex,
+  const homographs = await fetchHomographs({
     word,
-    wordPointed,
-    request.partOfSpeech,
-  );
+    pointed: wordPointed,
+    partOfSpeech: request.partOfSpeech,
+    meanings: meaningsFromHtml(request.fields.meanings ?? '').map(({ english }) => english),
+  });
   return checkNote(request, homographs, claudeThroughPassThrough(signal));
 }
 

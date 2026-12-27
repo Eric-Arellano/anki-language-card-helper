@@ -33,6 +33,28 @@ describe('spellingReadings', () => {
     expect(spellingReadings(await lookupOf('כלב'), 'כלב')).toEqual(['כֶּלֶב']);
   });
 
+  describe('for a verb’s present', () => {
+    test('lists it', async () => {
+      expect(spellingReadings(await lookupOf('אוכל'), 'אוכל')).toEqual(['אֹֽכֶל', 'אֻכַּל', 'אוֹכֵל']);
+    });
+
+    test.each([
+      ['a ו', 'מדבר', 'מְדֻבָּר', ['מְדַבֵּר']],
+      ['a second י', 'מטיל', 'מְטַיֵּל', []],
+    ])(
+      'leaves out one that ktiv male spells with %s more',
+      async (_, spelling, present, readings) => {
+        const lookup = await lookupOf(spelling);
+        expect(
+          lookup.candidates.flatMap((candidate) =>
+            candidate.partOfSpeech === 'verb' ? candidate.verb.presents : [],
+          ),
+        ).toContain(present);
+        expect(spellingReadings(lookup, spelling)).toEqual(readings);
+      },
+    );
+  });
+
   describe('for a spelling that only leaves out a title’s ו', () => {
     test('finds none, though the lookup finds the entry', async () => {
       const lookup = await lookupOf('חם');

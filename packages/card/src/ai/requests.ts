@@ -13,9 +13,7 @@ export const SUGGESTED_HINTS = [
   'readingHint',
 ] as const satisfies readonly FieldKey[];
 
-// `pointed` may be blank, and then no Reading hint is suggested, since nothing tells the note's
-// own entry from its homographs. Only a verb's meanings carry a preposition, and every one of them
-// does.
+// `pointed` may be blank. Only a verb's meanings carry a preposition, and every one of them does.
 export type SuggestRequest = {
   word: string;
   pointed: string;

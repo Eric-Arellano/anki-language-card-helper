@@ -3,6 +3,7 @@
 
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { Suggestions, SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
+import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
 import type { Example } from '@anki-hebrew/card/examples.ts';
 import {
   askForStructured,
@@ -12,7 +13,7 @@ import {
 import { hasHebrewLetters } from '@anki-hebrew/hebrew/letters.ts';
 import { z } from 'zod';
 import { FIELD_HELP, guidanceText } from '#lib/field-help.ts';
-import { type Homograph, homographLines } from './homographs.ts';
+import { homographLines } from './homographs.ts';
 import { isPlainLine, isUnpointedHebrew } from './plain-text.ts';
 import { REQUEST_SETTINGS } from './settings.ts';
 import { verbMeaningLines } from './verb-prepositions.ts';

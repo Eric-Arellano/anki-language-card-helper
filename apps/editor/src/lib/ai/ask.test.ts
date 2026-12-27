@@ -125,17 +125,31 @@ describe('askForSuggestions', () => {
     ]);
   });
 
-  describe('when the dictionary can’t be asked', () => {
+  describe('without the dictionary', () => {
+    test('asks without the homographs', async () => {
+      const { promptsSent } = stubAddon(suggestSefer);
+      const addonFetch = fetch;
+      vi.stubGlobal('fetch', async (url: string, init: RequestInit) =>
+        url === '/api/dictionary/entries'
+          ? Response.json({ details: 'No index.' }, { status: 503 })
+          : addonFetch(url, init),
+      );
+      await askForSuggestions(sefer);
+      expect(promptsSent).toEqual([expect.not.stringContaining('Without niqqud')]);
+    });
+  });
+
+  describe('when the dictionary lookup fails', () => {
     test('fails with why, without asking Claude', async () => {
       const claudeFetch = vi.fn();
       vi.stubGlobal('location', { origin: PAGE_ORIGIN });
       vi.stubGlobal('fetch', async (url: string) =>
         url === '/api/dictionary/entries'
-          ? Response.json({ details: 'No index.' }, { status: 503 })
+          ? Response.json({ details: 'Oops.' }, { status: 500 })
           : claudeFetch(url),
       );
       await expect(askForSuggestions(sefer)).rejects.toThrow(
-        new AddonError({ details: '/api/dictionary/entries answered 503: No index.' }, 503),
+        new AddonError({ details: '/api/dictionary/entries answered 500: Oops.' }, 500),
       );
       expect(claudeFetch).not.toHaveBeenCalled();
     });
