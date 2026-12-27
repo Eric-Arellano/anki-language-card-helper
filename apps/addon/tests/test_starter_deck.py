@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 import pytest
@@ -153,6 +154,22 @@ def test_starter_deck_reads_a_verb_without_a_pointed_answer_aloud(collection: Co
     collection.update_note(note)
 
     assert spoken_by_word(collection)["ללכת"] == [["לָלֶכֶת"]] * 3
+
+
+def test_a_word_without_niqqud_shows_its_answer_and_has_nothing_to_play(
+    collection: Collection,
+) -> None:
+    [note_id] = collection.find_notes("Word:כלב")
+    note = collection.get_note(note_id)
+    note["Word pointed"] = ""
+    note["Answer pointed"] = ""
+    collection.update_note(note)
+
+    rendered = {str(card.template()["name"]): card.render_output() for card in note.cards()}
+    for card_type in ["Reading", "Writing"]:
+        assert re.search(r'class="answer-pointed"[^>]*>כלב טוב', rendered[card_type].answer_text)
+        assert rendered[card_type].answer_av_tags == []
+    assert "כלב</bdi>" in rendered["Variant 1"].answer_text
 
 
 def test_rebuild_keeps_the_notes_and_their_ids(tmp_path: Path, collection: Collection) -> None:

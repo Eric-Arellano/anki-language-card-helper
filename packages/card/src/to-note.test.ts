@@ -287,9 +287,7 @@ describe('noteToSave', () => {
     test('fills no field from the inputs', () => {
       const { inputs } = draft;
       expect(
-        noteToSave({ ...emptyCardDraft(), inputs: { ...inputs, wordPointed: '' } }).fieldsWith(
-          new Map(),
-        ),
+        noteToSave({ ...emptyCardDraft(), inputs: { ...inputs, word: '' } }).fieldsWith(new Map()),
       ).toEqual(blankFields);
     });
   });

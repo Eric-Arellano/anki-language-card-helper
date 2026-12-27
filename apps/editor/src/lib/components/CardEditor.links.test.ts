@@ -41,9 +41,6 @@ describe('CardEditor', () => {
         await clickName('Hebrew word without niqqud');
         expect(document.activeElement).toBe(input('Hebrew word, without niqqud'));
         expect(scroll).toHaveBeenCalledWith({ block: 'center' });
-
-        await clickName('Hebrew word with niqqud');
-        expect(document.activeElement).toBe(input('Hebrew word, with niqqud'));
       });
 
       test('moves to the first chip of a choice not made', async () => {

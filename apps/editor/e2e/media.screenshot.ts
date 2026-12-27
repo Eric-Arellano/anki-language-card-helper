@@ -75,6 +75,13 @@ test.describe('with a Hebrew voice on the computer', () => {
     await expectScreenshots(media(page), 'listen-button-needs-niqqud');
   });
 
+  // The infinitive's box says what both forms miss, so the past's box stays quiet.
+  test('verb-without-niqqud', async ({ page }) => {
+    await startLalechet(page);
+    await expect(media(page).getByRole('button', { name: 'Listen' })).toBeDisabled();
+    await expectScreenshots(media(page), 'verb-without-niqqud');
+  });
+
   test('verb-without-recordings', async ({ page }) => {
     await startLalechet(page);
     await page.getByLabel('Infinitive, with niqqud').fill('לָלֶכֶת');

@@ -47,6 +47,10 @@ function boxSays(name: 'Infinitive audio' | 'Past audio', message: string) {
   return within(box(name)).queryByText(message) !== null;
 }
 
+function needsNiqqudOrRecording(form: string) {
+  return `Type the ${form} with niqqud or attach a recording, and Anki will also make a Listening card.`;
+}
+
 function attachedIn(name: 'Audio' | 'Infinitive audio' | 'Past audio') {
   return audioWidget(name).queryByLabelText('Recording')?.nextElementSibling?.textContent;
 }
@@ -130,6 +134,7 @@ describe('CardEditor', () => {
   describe('without audio', () => {
     test('says Anki will read the word aloud, until a recording is attached', async () => {
       await renderConnectedEditor();
+      await typeInto(input('Hebrew word, with niqqud'), 'דָּג');
       expect(screen.getByText(READ_ALOUD)).toBeTruthy();
       await dropFiles([mp3]);
       expect(screen.queryByText(READ_ALOUD)).toBeNull();
@@ -265,6 +270,14 @@ describe('CardEditor', () => {
       });
     });
 
+    test('says once, on the infinitive, what a verb without niqqud misses', async () => {
+      await renderConnectedEditor();
+      await fillInputs({ word: 'ללכת', pointed: '', gloss: 'to go' });
+      await fillVerb("pa'al", '', 'הלך');
+      expect(boxSays('Infinitive audio', needsNiqqudOrRecording('infinitive'))).toBe(true);
+      expect(within(box('Past audio')).queryByText(/niqqud/)).toBeNull();
+    });
+
     test('says when Anki will read the past aloud too', async () => {
       await renderConnectedEditor();
       await fillLalechet();
@@ -297,6 +310,18 @@ describe('CardEditor', () => {
       expect(await addToDeck(requests)).toMatchObject({
         fields: { Audio: `[sound:${HALACH.name}]` },
       });
+    });
+  });
+
+  describe('for a word without niqqud', () => {
+    test('says what the word misses, until it has niqqud', async () => {
+      await renderConnectedEditor();
+      await fillInputs({ word: 'דג', pointed: ' ', gloss: 'fish' });
+      expect(screen.getByText(needsNiqqudOrRecording('word'))).toBeTruthy();
+
+      await typeInto(input('Hebrew word, with niqqud'), 'דָּג');
+      expect(screen.queryByText(needsNiqqudOrRecording('word'))).toBeNull();
+      expect(screen.getByText('Anki will read the word aloud.')).toBeTruthy();
     });
   });
 

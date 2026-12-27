@@ -211,9 +211,7 @@ describe('CardEditor', () => {
         await typeInto(input('Hebrew word, without niqqud'), 'דג');
         expect(addButton().disabled).toBe(true);
         expect(
-          screen.getByText(
-            wholeText('Still needed: English meaning, part of speech, Hebrew word with niqqud'),
-          ),
+          screen.getByText(wholeText('Still needed: English meaning, part of speech')),
         ).toBeTruthy();
       });
     });

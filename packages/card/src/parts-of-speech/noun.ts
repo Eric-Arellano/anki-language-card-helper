@@ -51,7 +51,7 @@ export function composeNounFields(
 ): FieldValues {
   return {
     answer: `${word} ${answerTov(noun)}`,
-    answerPointed: `${wordPointed} ${pointedAnswerTov(noun)}`,
+    answerPointed: wordPointed === '' ? '' : `${wordPointed} ${pointedAnswerTov(noun)}`,
     gender: noun.gender,
     forms: formsHtml(formLines(noun)),
   };

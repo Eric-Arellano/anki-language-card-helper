@@ -256,10 +256,10 @@ test.describe('in a narrow window', () => {
   test('a name in Still needed moves to its input', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');
     await typeEnglishMeaning(page, 'book');
-    const pointed = page.getByRole('textbox', { name: 'Hebrew word, with niqqud' });
-    await saveBar(page).getByRole('link', { name: 'Hebrew word with niqqud' }).click();
-    await expect(pointed).toBeFocused();
-    await expectAboveSaveBar(page, pointed);
+    const firstChip = page.getByRole('radio', { name: 'Noun' });
+    await saveBar(page).getByRole('link', { name: 'part of speech' }).click();
+    await expect(firstChip).toBeFocused();
+    await expectAboveSaveBar(page, firstChip);
   });
 
   test.describe('with Claude finding faults in כלב', () => {

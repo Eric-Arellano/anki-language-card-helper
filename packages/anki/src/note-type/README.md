@@ -18,6 +18,10 @@ carry as comments.
   than show `{{FrontSide}}`, which also drops the line that says what to do.
 - **A back falls back to `Word pointed` when `Answer pointed` is blank**, as in a word typed in Anki
   rather than the card helper. Without that, the card would show no Hebrew answer.
+- **A word may have no niqqud**, like slang that Wiktionary lacks. The Reading and Writing backs then
+  show `Answer`, which the Listening back shows anyway, and a variant's back names `Word`. With no
+  recording either, a back has no play button, and Anki makes no Listening card. *Rejected: speaking
+  `Word`, because the voice would guess the vowels.*
 - **A noun keeps its טוב on every back**, so each review repeats the gender in a real phrase.
   *Rejected: the word alone on the Reading and Listening backs, to match an English that says only
   “table”.*

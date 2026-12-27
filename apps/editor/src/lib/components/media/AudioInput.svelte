@@ -232,7 +232,7 @@ function onchange(event: Event & { currentTarget: HTMLInputElement }) {
     <span class="hint">
       {#if audio !== undefined}
         Replace with a recording from
-      {:else if withoutRecording.readAloud !== undefined}
+      {:else if withoutRecording.readAloud}
         Or attach a recording from
       {:else}
         Attach a recording from

@@ -3,6 +3,7 @@
 // and a picture shrinks, apart from one front: its picture's size is all that a wider card changes.
 import { expect, type Page } from '@playwright/test';
 import {
+  choosePartOfSpeech,
   pickWiktionaryEntry,
   saveBar,
   sectionTitled,
@@ -80,6 +81,25 @@ test('ruach-writing-back, a noun of both genders', async ({ page, sandbox }) => 
   const card = { word: 'רוח', cardType: 'Writing', typed: 'רוח טובה' };
   await openCard(page, sandbox.url, card, 'back');
   await expectScreenshots(page, 'ruach-writing-back', ['mobile']);
+});
+
+// Slang that Wiktionary lacks, so its cards show the answer without niqqud and have nothing to play.
+test('fadicha, a noun without niqqud', async ({ page, sandbox }) => {
+  await typeWordIntoNewCard(page, 'פדיחה');
+  await typeEnglishMeaning(page, 'embarrassing moment');
+  await choosePartOfSpeech(page, 'Noun');
+  await page.getByText('Feminine', { exact: true }).click();
+  await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
+  await expect(saveBar(page).getByText(/^Adding פדיחה will make two cards/)).toBeVisible();
+  await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
+  await expect(saveBar(page).getByText('Added to the deck.')).toBeVisible();
+
+  const reading = { word: 'פדיחה', cardType: 'Reading' };
+  await openCard(page, sandbox.url, reading, 'back');
+  await expectScreenshots(page, 'fadicha-reading-back', ['mobile']);
+  const writing = { word: 'פדיחה', cardType: 'Writing', typed: 'פדיחה טובה' };
+  await openCard(page, sandbox.url, writing, 'back');
+  await expectScreenshots(page, 'fadicha-writing-back', ['mobile']);
 });
 
 async function expectCard(page: Page, sandboxUrl: string, name: string, card: Card) {

@@ -2,7 +2,12 @@
 import type { FieldKey, FieldValues } from '@anki-hebrew/anki/note-type.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import type { UnofferedValues } from '@anki-hebrew/card/from-note.ts';
-import { type CardInputsDraft, inputName, wordLabel } from '@anki-hebrew/card/inputs.ts';
+import {
+  type CardInputsDraft,
+  inputName,
+  requiresPointedWord,
+  wordLabel,
+} from '@anki-hebrew/card/inputs.ts';
 import type { PrefillChoices } from '@anki-hebrew/card/prefill.ts';
 import { spellsWord } from '@anki-hebrew/hebrew/normalize.ts';
 import { inputId } from '#lib/input-ids.ts';
@@ -48,6 +53,7 @@ const misspellsWord = $derived(
         id={inputId('wordPointed')}
         label={wordLabel(inputs, 'with')}
         lang="he"
+        required={requiresPointedWord(inputs)}
         choices={choices.wordPointed}
         held={held?.wordPointed}
         bind:value={inputs.wordPointed}
