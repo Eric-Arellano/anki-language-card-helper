@@ -13,6 +13,7 @@ import {
   showingAttachment,
 } from '#lib/media/attach.ts';
 import { describeError, type Problem } from '#lib/problem.ts';
+import { RECORDINGS_PAGE_URL } from '#lib/site.ts';
 import { afterTypingPauses } from '#lib/typing-pause.ts';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
@@ -293,6 +294,14 @@ async function onchange(event: Event & { currentTarget: HTMLInputElement }) {
           <span class="hint">or paste or drop an MP3</span>
         {/if}
       </div>
+      <!-- Once for a verb's two boxes. Whoever has downloads to choose from knows how already. -->
+      {#if form === 'word' && pickup?.kind !== 'choices'}
+        <p class="w-full text-sm">
+          <a class="link" href={RECORDINGS_PAGE_URL} target="_blank" rel="noreferrer"
+            >How to get a recording</a
+          >
+        </p>
+      {/if}
     {/if}
   </div>
 

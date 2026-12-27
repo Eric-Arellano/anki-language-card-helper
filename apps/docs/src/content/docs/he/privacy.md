@@ -11,11 +11,10 @@ or “Save changes”. It never deletes anything.
 - **Your Hebrew words in Anki**, with their pictures and recordings. That's how the card helper
   knows when a word is already in your deck.
 - **Wiktionary**, from a copy saved on your computer. Looking up a word never goes online.
-- **Your Downloads folder**, for recordings from [Forvo](https://forvo.com/). Download a word's
-  recording from Forvo, come back to the card helper, and the card helper attaches the recording for
-  you. The
-  card helper sees the names of the files in Downloads, but it opens only the ones Forvo named. The card helper never
-  changes anything in Downloads.
+- **Your Downloads folder**, for recordings from Forvo, a website where people record words. When you
+  [download a recording of a word](../recordings/), the card helper finds the recording there. The card
+  helper sees the names of the files in Downloads, but it opens only the ones Forvo named. The card
+  helper never changes anything in Downloads.
 
 The first time the card helper looks in Downloads, your Mac asks whether to allow it. If you'd
 rather not, click “Don't Allow”. You can still add a recording with the “Choose file” button.

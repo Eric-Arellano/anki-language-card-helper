@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { RECORDINGS_PAGE_URL } from '#lib/site.ts';
 import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
 import {
   addToDeck,
@@ -22,7 +23,7 @@ import { mediaRequests } from './testing/stub-addon.ts';
 
 const FILENAME = 'pronunciation_he_דג.mp3';
 const mp3 = new File(['mp3 bytes'], FILENAME, { type: 'audio/mpeg' });
-const READ_ALOUD = 'Without a recording, Anki reads the word aloud.';
+const READ_ALOUD = 'Without a recording, Anki will read the word aloud.';
 
 beforeEach(() => {
   stubImageDecoding();
@@ -49,6 +50,10 @@ function boxSays(name: 'Infinitive audio' | 'Past audio', message: string) {
 
 function needsNiqqudOrRecording(form: string) {
   return `To get a Listening card too, attach a recording or type the ${form} with niqqud.`;
+}
+
+function howToLinks() {
+  return screen.queryAllByRole('link', { name: 'How to get a recording' });
 }
 
 function attachedIn(name: 'Audio' | 'Infinitive audio' | 'Past audio') {
@@ -172,6 +177,22 @@ describe('CardEditor', () => {
       expect(audioWidget().queryByText('Forvo')).toBeNull();
       await fireEvent.click(screen.getByRole('button', { name: 'Remove audio' }));
       expect(audioWidget().getByRole('link', { name: /Forvo/ })).toBeTruthy();
+    });
+  });
+
+  describe('the link to how to get a recording', () => {
+    test('leads to the site until a recording is attached', async () => {
+      await renderConnectedEditor();
+      await fillDag();
+      expect(howToLinks().map((link) => link.getAttribute('href'))).toEqual([RECORDINGS_PAGE_URL]);
+      await dropFiles([mp3]);
+      expect(howToLinks()).toEqual([]);
+    });
+
+    test("shows once for a verb's two boxes", async () => {
+      await renderConnectedEditor();
+      await fillLalechet();
+      expect(howToLinks()).toHaveLength(1);
     });
   });
 
@@ -311,7 +332,7 @@ describe('CardEditor', () => {
       await fillLalechet();
       const typeThePast = 'Type the past with niqqud, and Anki will read the past aloud too.';
       expect(
-        boxSays('Infinitive audio', 'Without a recording, Anki reads the infinitive aloud.'),
+        boxSays('Infinitive audio', 'Without a recording, Anki will read the infinitive aloud.'),
       ).toBe(true);
       expect(boxSays('Past audio', typeThePast)).toBe(true);
 
@@ -319,7 +340,7 @@ describe('CardEditor', () => {
       expect(
         boxSays(
           'Infinitive audio',
-          'Without recordings, Anki reads the infinitive and the past aloud.',
+          'Without recordings, Anki will read the infinitive and the past aloud.',
         ),
       ).toBe(true);
       expect(boxSays('Past audio', typeThePast)).toBe(false);
@@ -331,7 +352,10 @@ describe('CardEditor', () => {
       await typeInto(input('Past for “he”, with niqqud'), 'הָלַךְ');
       await dropFiles([LALECHET], box('Infinitive audio'));
       expect(
-        boxSays('Past audio', 'Without a recording of the past, Anki plays only the infinitive.'),
+        boxSays(
+          'Past audio',
+          'Without a recording of the past, Anki will play only the infinitive.',
+        ),
       ).toBe(true);
     });
 
@@ -342,7 +366,7 @@ describe('CardEditor', () => {
       expect(
         boxSays(
           'Infinitive audio',
-          'Without a recording of the infinitive, Anki plays only the past.',
+          'Without a recording of the infinitive, Anki will play only the past.',
         ),
       ).toBe(true);
       expect(await addToDeck(requests)).toMatchObject({

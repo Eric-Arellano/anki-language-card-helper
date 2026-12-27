@@ -5,3 +5,4 @@ const HEBREW_SITE = 'https://eric-arellano.github.io/anki-language-card-helper/h
 
 export const CLAUDE_PAGE_URL = `${HEBREW_SITE}claude/`;
 export const HELP_PAGE_URL = `${HEBREW_SITE}help/`;
+export const RECORDINGS_PAGE_URL = `${HEBREW_SITE}recordings/`;
