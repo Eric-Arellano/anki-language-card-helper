@@ -360,6 +360,31 @@ describe('the page', () => {
       await waitFor(() => expect(document.activeElement).toBe(settingsButton()));
     });
 
+    test('starts at the top, and Done scrolls back to where the word was', async () => {
+      await renderPage();
+      document.documentElement.scrollTop = 300;
+      await fireEvent.click(settingsButton());
+      await waitFor(() => expect(document.documentElement.scrollTop).toBe(0));
+
+      await clickDone();
+      await waitFor(() => expect(document.documentElement.scrollTop).toBe(300));
+    });
+
+    // `fireEvent` answers false once something prevents the browser's default.
+    test.each([
+      ['a file from replacing the page', ['Files'], 'heading', true],
+      ['a file from replacing the page, even over the key', ['Files'], 'key', true],
+      ['a link from replacing the page', ['text/uri-list'], 'heading', true],
+      ['no text from landing in the key', ['text/plain'], 'key', false],
+    ])('stops %s', async (_, types, over, stopped) => {
+      await openSettingsOverDag();
+      const target =
+        over === 'key' ? input('New key') : screen.getByRole('heading', { name: 'Settings' });
+      const dataTransfer = { types, files: [], items: [] };
+      expect(await fireEvent.dragOver(target, { dataTransfer })).toBe(!stopped);
+      expect(await fireEvent.drop(target, { dataTransfer })).toBe(!stopped);
+    });
+
     const image = new File(['png'], 'dag.png', { type: 'image/png' });
 
     test.each<[string, () => Promise<unknown>, () => unknown]>([

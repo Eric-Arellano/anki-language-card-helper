@@ -7,6 +7,7 @@ import type { WordInProgress } from '#lib/api/draft.ts';
 import CardEditor from '#lib/components/CardEditor.svelte';
 import Settings from '#lib/components/settings/Settings.svelte';
 import TopBar from '#lib/components/TopBar.svelte';
+import { wouldLeavePage } from '#lib/media/attach.ts';
 import type { PageProps } from './$types';
 
 let { data }: PageProps = $props();
@@ -53,13 +54,21 @@ async function closeSettings() {
 function keepFromHiddenEditor(event: Event) {
   if (settingsOpen) event.stopImmediatePropagation();
 }
+
+// The editor would have taken a stray file or link, so here Settings refuses it.
+function refuseDragInSettings(event: DragEvent) {
+  keepFromHiddenEditor(event);
+  if (!settingsOpen || !wouldLeavePage(event)) return;
+  event.preventDefault();
+  if (event.dataTransfer !== null) event.dataTransfer.dropEffect = 'none';
+}
 </script>
 
 <svelte:window
   onkeydowncapture={keepFromHiddenEditor}
   onpastecapture={keepFromHiddenEditor}
-  ondragovercapture={keepFromHiddenEditor}
-  ondropcapture={keepFromHiddenEditor}
+  ondragovercapture={refuseDragInSettings}
+  ondropcapture={refuseDragInSettings}
 />
 
 <TopBar {settingsOpen} onsettings={openSettings} />

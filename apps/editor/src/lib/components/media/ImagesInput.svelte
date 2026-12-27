@@ -15,6 +15,7 @@ import {
   pastedFiles,
   showingAttachment,
   withAttached,
+  wouldLeavePage,
 } from '#lib/media/attach.ts';
 import { shortcutKeys } from '#lib/shortcut.ts';
 
@@ -68,17 +69,9 @@ function onfocusout(event: FocusEvent) {
   pasteLandsHere = claims(event.relatedTarget ?? document.activeElement);
 }
 
-function isTextField(target: EventTarget | null) {
-  return target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
-}
-
-// The whole page takes a drop, because one that misses would navigate to the file or link and lose
-// the draft. A word or link dragged onto a text field still lands in the field.
-function claimsDrag({ dataTransfer, target }: DragEvent) {
-  const types = dataTransfer?.types ?? [];
-  const droppable =
-    types.includes('Files') || (types.includes('text/uri-list') && !isTextField(target));
-  return droppable && claims(target);
+// The whole page takes a drop, because one that misses would lose the draft.
+function claimsDrag(event: DragEvent) {
+  return wouldLeavePage(event) && claims(event.target);
 }
 
 function ondragover(event: DragEvent) {
