@@ -16,7 +16,13 @@ from anki.collection import Collection
 from . import anki_reads, dictionary, forvo, writes
 from .addon_files import AddonFiles
 from .api_response import ApiResponse, AppBug
-from .claude_key import claude_access, read_key
+from .claude_key import (
+    check_saved_key,
+    check_then_save_key,
+    claude_access,
+    read_key,
+    remove_key,
+)
 from .claude_pass_through import forward_to_anthropic
 from .draft import draft_file, read_draft, write_draft
 from .setup_check import read_setup
@@ -74,6 +80,14 @@ def route(files: AddonFiles, request: ApiRequest) -> OnMainThread | InBackground
             return OnMainThread(
                 lambda _: ApiResponse(HTTPStatus.OK, claude_access(files.private_folder))
             )
+        case "GET", "/api/claude/key":
+            return InBackground(
+                lambda: ApiResponse(HTTPStatus.OK, check_saved_key(files.private_folder))
+            )
+        case "POST", "/api/claude/key":
+            return InBackground(lambda: _save_key(files.private_folder, _parse_json(body)))
+        case "DELETE", "/api/claude/key":
+            return OnMainThread(lambda _: _remove_key(files.private_folder))
         case "POST", "/api/claude/v1/messages":
             # The key is read each time, so a new one counts from the next click.
             return InBackground(
@@ -105,6 +119,18 @@ def _answer_draft(collection: Collection, private_folder: Path) -> ApiResponse:
 
 def _keep_draft(collection: Collection, private_folder: Path, body: bytes) -> ApiResponse:
     write_draft(draft_file(private_folder, collection), _parse_draft(body))
+    return ApiResponse(HTTPStatus.OK, None)
+
+
+def _save_key(private_folder: Path, body: object) -> ApiResponse:
+    match body:
+        case {"key": str(pasted), **rest} if not rest:
+            return ApiResponse(HTTPStatus.OK, check_then_save_key(private_folder, pasted))
+    raise AppBug(HTTPStatus.BAD_REQUEST, "The body must be { key }")
+
+
+def _remove_key(private_folder: Path) -> ApiResponse:
+    remove_key(private_folder)
     return ApiResponse(HTTPStatus.OK, None)
 
 

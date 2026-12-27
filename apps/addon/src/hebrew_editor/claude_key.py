@@ -1,5 +1,6 @@
-"""The learner's Claude key, kept in a file that only the learner's own account may read. The key
-never goes to the page. Removing the add-on leaves the file behind.
+"""The learner's Claude key, kept in a file that only the learner's own account may read. The page
+can save, check or remove a key, but no answer to the page holds one. Removing the add-on leaves the
+file behind.
 
 *Rejected: the add-on's config, because Anki's Config dialog shows it in plain text to anyone at the
 screen.*
@@ -21,12 +22,23 @@ logger = logging.getLogger(__name__)
 KEY_FILENAME = "claude-key"
 # What an HTTP header may hold. Python refuses to send anything else, with an error that quotes it.
 SENDABLE = re.compile(r"[!-~]+")
-# Someone is watching the dialog, and Anthropic lists models in a second or so.
+# Someone is watching, and Anthropic lists models in a second or so.
 CHECK_TIMEOUT_SECONDS = 15
 
 # "unclear" is an answer that says nothing of the key, such as Anthropic being overloaded.
 type KeyCheckFailure = Literal["refused", "unreachable", "unclear"]
 type KeyCheck = Literal["accepted"] | KeyCheckFailure
+
+
+class KeySaved(TypedDict):
+    kind: Literal["saved"]
+    replacedAnother: bool
+
+
+class KeyNotSaved(TypedDict):
+    """Any key saved before stays."""
+
+    kind: Literal["notAKey"] | KeyCheckFailure
 
 
 class ClaudeAccess(TypedDict):
@@ -46,7 +58,7 @@ def read_key(private_folder: Path) -> str | None:
         return parse_key((private_folder / KEY_FILENAME).read_text(encoding="utf-8"))
     except FileNotFoundError:
         return None
-    # The learner can then paste the key again, rather than never seeing the key dialog open.
+    # The learner can then paste the key again, rather than the card helper never opening.
     except (OSError, ValueError):
         logger.exception("Failed to read the Claude key")
         return None
@@ -74,6 +86,25 @@ def check_key(key: str) -> KeyCheck:
 def save_key(private_folder: Path, key: str) -> None:
     """Save `key` in place of the last one."""
     replace_file(private_folder / KEY_FILENAME, key)
+
+
+def check_then_save_key(private_folder: Path, pasted: str) -> KeySaved | KeyNotSaved:
+    """Save the key in `pasted` once Anthropic accepts it."""
+    key = parse_key(pasted)
+    if key is None:
+        return {"kind": "notAKey"}
+    check = check_key(key)
+    if check != "accepted":
+        return {"kind": check}
+    replaced_another = read_key(private_folder) not in (None, key)
+    save_key(private_folder, key)
+    return {"kind": "saved", "replacedAnother": replaced_another}
+
+
+def check_saved_key(private_folder: Path) -> KeyCheck | None:
+    """`None` without a key."""
+    key = read_key(private_folder)
+    return None if key is None else check_key(key)
 
 
 def remove_key(private_folder: Path) -> None:
