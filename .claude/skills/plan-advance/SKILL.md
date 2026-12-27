@@ -2,103 +2,68 @@
 name: plan-advance
 description: Fold a landed precursor PR back into its plan file, so the plan reads fresh for what's left
 argument-hint: "<plan-file-path> [merged-commit-sha]"
-# merged-commit-sha is only for the rare case of folding in a precursor PR that's already
-# squash-merged to origin/main. Normally omit it and this runs against the current branch
-# (committed and uncommitted changes alike) relative to origin/main.
 allowed-tools: Bash(git fetch *), Bash(git diff *), Bash(git show *), Bash(git merge-base *), Bash(git log *), Bash(git status), Bash(git rm *), Read, Edit, Write
 ---
 
 `$ARGUMENTS` is `<plan-file-path> [merged-commit-sha]`.
 
-This usually runs at the end of a long session, so every turn re-reads a large context. That
-re-reading, not the work, is most of what this skill costs. Batch independent calls into one
-turn, and don't re-fetch what's already in context.
+This usually runs at the end of a long session, where re-reading the context on every turn costs more
+than the work. Batch independent calls into one turn, and don't re-fetch what's already in context.
 
 ## Scope the diff
 
-- `merged-commit-sha` given → that precursor already squash-merged to `origin/main`. Diff is
-  `git show <sha>` (plus `git show --stat <sha>` for the file list).
-- Omitted (the common case) → the current branch relative to `origin/main`, whatever state it's
-  in: landed commits, staged changes, unstaged changes, or any mix. Run `git fetch origin main`
-  first — the local `main` is often behind, and diffing against a stale merge-base can make an
-  already-landed change look unlanded. Diff is `git diff $(git merge-base origin/main HEAD)` (no
-  `...HEAD` — that would drop anything not yet committed). Run `git status` too, so you know
-  whether you're looking at a clean branch, a dirty one, or a mix, and say so in the report.
+- **No sha, the common case**: the current branch against `origin/main`, committed or not. In one
+  turn, `Read` the plan, and in one Bash call run `git fetch origin main`, `git status --short` and
+  `git diff --stat $(git merge-base origin/main HEAD)`. The fetch matters because a stale merge-base
+  makes landed work look unlanded. Don't use `...HEAD`, which drops what isn't committed. Say in the
+  report whether the branch was clean.
+- **A sha**: a precursor already squash-merged to `origin/main`. The diff is `git show <sha>`.
 
-Do all of that in one turn: a single Bash call chaining fetch, `git status --short` and
-`git diff --stat`, with the plan's `Read` beside it.
-
-Then know the full diff, not just the stat. A follow-up commit or an uncommitted edit is where a
-rename, a signature change, or a reversed decision actually happened, and the stat won't show
-you that. If this conversation wrote the change and the edits are still in context (not
-compacted away), you already know those hunks. Fetch only the files you didn't edit here, or
-whose edits you no longer see. Leave lockfiles, snapshots and binary files out of the fetch.
+Then know the full diff, not just the stat, because a follow-up commit or an uncommitted edit is where
+a rename or a reversed decision happened. Fetch only the files whose edits you no longer see in this
+conversation. Leave out lockfiles, snapshots and binary files.
 
 ## Find the seam
 
-Match the diff's file list against the plan's first `## PR N` section, which is the next one to
-land. That's almost always the one this diff implements. If the diff spans two PR sections or
-only partially covers one, say so before doing anything else; don't guess silently.
+The diff should implement the plan's first `## PR N` section. If it spans two sections, or covers only
+part of one, say so before doing anything else; don't guess silently.
 
-A plan not in the shape `.claude/rules/plans.md` defines (PRs nested under a grouping
-heading, say) is still foldable. Fold it, and say in the report that `/plan-adopt` would have
-reshaped it.
+If the plan isn't in the shape `.claude/rules/plans.md` defines, fold it anyway, and say in the report
+that `/plan-adopt` would have reshaped it.
 
 ## Rewrite, don't annotate
 
-The output is a plan that reads as if freshly written for what remains — not a diff, not a
-changelog, not the old plan with strikethrough. Concretely:
+The plan should read as if freshly written for what remains, with no trace of a changelog:
 
-1. **Delete the landed PR's own section wholesale.** Its task list, its "Tests" and file-by-file
-   detail — that's an instruction for work that's done. None of it belongs in a plan whose
-   audience is the next PR's implementer.
-2. **Carry forward only what's load-bearing.** If a decision, invariant, or rationale from that
-   section still constrains a *later* PR, fold it into `## Context` or `## Decisions` — in the
-   plan's own voice, not quoted from the deleted section. If nothing later depends on it, let it
-   go; it's in the PR's own commit history if anyone needs it.
-3. **Reconcile every reference against what actually shipped, not what was planned.** Walk
-   `Context`, `Decisions`, and every remaining `## PR N` section for filenames, function names,
-   types, and API shapes the diff changed — a rename, a signature that grew a parameter, a
-   decision that was reversed mid-review. Check the current code before asserting a reference
-   still matches; the plan is very often stale here even on small precursors. List every
-   reference first, then check them all in one call, with one `grep -n` across the named
-   symbols and paths, rather than one `Read` per file. Read a whole file only when the grep
-   can't settle a shape.
-   A follow-up commit that changed course between PR 1 and its own last commit is what future PRs
-   need to see reflected — not the first-draft version.
-4. **Renumber what's left starting at PR 1.** The reader implementing the next PR shouldn't have
-   to know three PRs used to precede it.
-5. **Keep the plan's existing density and prose style** — this file is closer to a design doc than
-   a checklist (see how `## Decisions` reads: `*Rejected: ...*`, `Considered, not done: ...`). Match
-   that register in whatever you add or reword; don't flatten it into bullet-point terseness.
-6. **Update `## Verification`** if it named steps specific to the landed PR (e.g. a manual QA step
-   for UI that PR built) — drop what's now covered by the merged PR's own tests, keep what still
-   applies to what's left.
+1. **Delete the landed PR's section wholesale.** It is instructions for work that's done.
+2. **Carry forward only what's load-bearing.** A decision, invariant or rationale that still
+   constrains a *later* PR moves into `## Context` or `## Decisions`, in the plan's own voice. Let the
+   rest go; it's in the PR's history.
+3. **Reconcile every reference against what shipped, not what was planned.** Across `Context`,
+   `Decisions` and each remaining PR, list the filenames, functions, types and API shapes named. Check
+   them all against the current code with one `grep -n`, and read a whole file only when the grep can't
+   settle a shape. Plans are often stale here, even after a small PR. Where the branch changed course,
+   its last commit is what counts.
+4. **Renumber what's left from PR 1**, with its cross-references.
+5. **Keep the plan's density and prose style**, `*Rejected: …*` lines included. Don't flatten it into
+   terse bullets.
+6. **Update `## Verification`**: drop steps the landed PR's own tests now cover.
 
-## Write it in place
-
-"Rewrite" describes how the result reads, not how it's written. Writing the whole file back
-outputs every unchanged line, and output tokens are the costly kind. So delete the landed
-section by its heading range, renumber the `PR N` headings and cross-references in one scripted
-pass, and `Edit` only the prose that changes. Write the whole file only when most of it changes.
+Make these changes in place, since writing the whole file back outputs every unchanged line. Delete
+the section by its heading range, renumber in one scripted pass, and `Edit` only the prose that
+changes. Write the whole file only when most of it changes.
 
 ## When that was the last PR
 
-If folding this PR in leaves no `## PR N` section behind, the feature is done and so is the
-plan. `git rm` the file in this same PR's diff rather than writing back a plan that is all
-`Context` and no remaining work.
+If no `## PR N` section is left, `git rm` the plan in this same PR. Don't archive it: a plan on `main`
+always means unfinished work, and the merged PRs are the record.
 
-This is what lets plans live in the repo at all: the PR that finishes a feature is the PR that
-deletes its plan, so a plan on `main` always means unfinished work. Do not archive it and do not
-keep it as a record of what was built — the merged PRs are that record.
-
-The one case worth pausing on is a plan whose follow-ups section names work someone actually
-intends to do. Say so and ask. The answer is usually still to delete the plan and file those
-follow-ups where work is tracked, rather than keep a husk around to hold them.
+If its follow-ups name work someone intends to do, say so and ask. The answer is usually still to
+delete the plan, and to file those follow-ups where work is tracked.
 
 ## Report
 
-Before writing, summarize: which PR section was folded in, what got promoted into Context/Decisions
-(and why it's load-bearing), and every reference you changed because the code diverged from the
-plan (old → new). Then write the file and note the new PR numbering. Keep it to those items, one
-line each where one line will do, and don't restate the plan's content.
+Before writing, say which PR section was folded in, what moved into Context or Decisions and why it's
+load-bearing, and each reference you changed because the code diverged (old → new). Then write the
+file, and note the new PR numbering. Give each item one line where one will do, and don't restate the
+plan.

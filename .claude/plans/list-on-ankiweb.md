@@ -58,9 +58,9 @@ On a fresh macOS user account:
 
 1. Install Anki, and install the add-on from AnkiWeb.
 2. Open the card helper from the top bar and make a word without a Claude key, which sets up the
-   deck. Then set a key from the Tools menu and make one with it. Confirm nothing the page receives
+   deck. Then set a key in Settings and make one with it. Confirm that nothing the add-on sends the page
    contains the key.
-3. Paste a mistyped key and confirm the dialog refuses it. Replace the key with a new one, revoke
+3. Paste a mistyped key and confirm Settings refuses it. Replace the key with a new one, revoke
    the old one in the Console, and confirm the next Claude click works without restarting Anki.
    Then confirm a revoked key that was already set makes the editor say it was refused.
 4. Click Don't Allow when macOS asks about Downloads, and confirm Anki stays responsive and the audio

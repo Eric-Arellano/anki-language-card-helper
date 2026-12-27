@@ -287,6 +287,13 @@ If Chirp fails at Hebrew, try Azure, though it has only one voice per gender.
 - Run `new` on a schedule, or from a skill that opens the weekly PR.
 - Sentence cards mined from episodes. They need an editor flow, since only Add to deck may add a
   note, and they cost review time within my daily budget.
+- Make an episode in the card helper, as a third tab beside “Word” and “Word sets”
+  (`claude-prepares-word-sets.md`), once episodes have proved worth it to me. Publishing the podcast would stay
+  here. Three things stand in the way:
+  - the voices need a Google Cloud key, which is harder to get than a Claude key, and `AGENTS.md` lets the app
+    reach only Anthropic;
+  - Nakdan's model is a large download, and needs an ONNX runtime inside Anki's Python;
+  - `afconvert` is only on a Mac. Anki's own recorder encodes MP3 with `lame`, which may do instead.
 - A second learner, my partner: a second episodes folder and feed path, if they want episodes
   from their own deck.
 

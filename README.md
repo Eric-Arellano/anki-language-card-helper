@@ -10,9 +10,9 @@ looks it up offline, checks your deck for it, and adds it to Anki when you click
 ![The editor with the noun חתול typed in and filled in from Wiktionary: its pointed spelling, root
 and meaning.](apps/docs/src/assets/showcase/hero.png)
 
-## Run the editor
+## Install it in your Anki
 
-The editor runs inside Anki, as an add-on. You need:
+You need:
 
 - [Anki](https://apps.ankiweb.net/) desktop.
 - [Node.js](https://nodejs.org/) 24 or newer, and [pnpm](https://pnpm.io/installation).
@@ -27,72 +27,62 @@ Then build the add-on and copy it into your Anki:
 just install-addon
 ```
 
-Restart Anki, and click “Hebrew card helper” in its top bar. Your first word makes the `Hebrew` deck and
-note type.
+Restart Anki, and click “Hebrew card helper” in its top bar. Your first word makes the `Hebrew` deck
+and note type. The editor writes a note only when you click Add to deck or Save changes, and never
+deletes one.
 
 To update, pull and run the command again. Your Anki runs that copy, so no other change in this
-folder reaches your deck. If only the editor changed, closing the
-card helper's window and opening it again is enough. Finish the word you are on first, since a new
-build starts without it.
+folder reaches your deck. If only the editor changed, closing the card helper's window and opening it
+again is enough. Finish the word you are on first, since a new build starts without it.
 
 To pick up a newer Wiktionary, download the file again and rerun `just install-addon`.
-
-The editor writes a note only when you click Add to deck or Save changes, and never deletes one.
-Review and delete cards in Anki.
 
 ### Claude
 
 Claude is optional. Without an Anthropic API key, the editor hides it, and everything else works.
 [The site](https://eric-arellano.github.io/anki-language-card-helper/he/claude/) says how to get a
-key. Put the key in a `.env` file at the top of this folder, which git ignores, and rerun
-`just install-addon`:
+key. Set it in either place:
 
-```sh
-ANTHROPIC_API_KEY=sk-ant-...
-```
+- In Anki, choose Tools → Set up Claude for Hebrew card helper.
+- In a `.env` file at the top of this folder, which git ignores, write `ANTHROPIC_API_KEY=sk-ant-...`.
+  Then rerun `just install-addon`, which replaces a key you set in Anki.
 
-Or set the key in Anki: choose Tools → Set up Claude for Hebrew card helper. Installing again keeps
-that key, unless `.env` has one.
+If you use git worktrees, set the key in the main one. Worktrunk and Claude Code desktop copy `.env`
+into each worktree they make. When you change the key, change it in each worktree you still use.
 
 ## Develop
 
-`AGENTS.md` holds the rules for changing the code. Before saying a change works, run:
-
-```sh
-pnpm lint && pnpm check && pnpm test
-```
-
-A change to the Python under `apps/addon/` also needs `just lint && just check && just test`,
-which take [uv](https://docs.astral.sh/uv/). The tests open the last `pnpm build` in Anki.
+[`AGENTS.md`](AGENTS.md) holds the rules for changing the code, and
+[what to run](AGENTS.md#verifying-a-change) before you call a change done.
 
 These commands open the editor. Only the last touches your own deck:
 
-| Command                 | Opens the editor in                        | Deck      | Claude         |
-| ----------------------- | ------------------------------------------ | --------- | -------------- |
-| `pnpm sandbox`          | a browser, reloading as you save           | throwaway | recorded, free |
-| `just sandbox-anki`     | a second Anki, from the last `pnpm build`  | throwaway | real, billed   |
-| `just sandbox-anki-dev` | that second Anki, reloading as you save    | throwaway | real, billed   |
-| `just install-addon`    | your own Anki, after a restart             | your own  | real, billed   |
+| Command                 | Opens the editor in                       | Deck      | Claude         |
+| ----------------------- | ----------------------------------------- | --------- | -------------- |
+| `pnpm sandbox`          | a browser, reloading as you save          | throwaway | recorded, free |
+| `just sandbox-anki`     | a second Anki, from the last `pnpm build` | throwaway | real, billed   |
+| `just sandbox-anki-dev` | that second Anki, reloading as you save   | throwaway | real, billed   |
+| `just install-addon`    | your own Anki, after a restart            | your own  | real, billed   |
 
-### The sandbox
+Your own Anki may stay open beside any sandbox. A change to the Python always needs a restart.
 
-To work on the editor without touching your collection, run it in a browser against a sandbox Anki:
-Anki's own engine on a throwaway collection of three sample words, with a small test dictionary. The
-add-on's own code sets it up and answers the page. The sandbox needs neither Anki desktop nor the downloaded dictionary.
+### The sandbox in a browser
+
+`pnpm sandbox` runs Anki's own engine on a throwaway collection of three sample words, with a small
+test dictionary. It needs neither Anki desktop nor the downloaded dictionary.
 
 ```sh
 pnpm sandbox                 # the three sample words
 pnpm sandbox same-meaning    # plus the notes a scenario in tests/scenarios/ names
+pnpm sandbox no-claude-key   # the editor as it is without a key
 ```
 
-Your own Anki may stay open beside it. Add to deck and Save changes land in the sandbox, and
-Ctrl-C deletes it. The terminal shows how to start over from a scenario without restarting. The page
-reloads as you save a change to the editor, but a change to the Python needs a restart.
+Add to deck and Save changes land in the sandbox, and Ctrl-C deletes it. The terminal shows how to
+start over from a scenario without restarting.
 
-In the sandbox, Claude replays replies recorded from real calls, which a scenario such as
-`claude-suggest-sefer` queues. Nothing bills your key, even with one in `.env`. To see the editor
-as it is without a key, run `pnpm sandbox no-claude-key`. The sandbox's pictures are from
-Wikimedia Commons, and every recording is the same tone.
+Claude replays replies recorded from real calls, which a scenario such as `claude-suggest-sefer`
+queues. Nothing bills your key, even with one in `.env`. The sandbox's pictures are from Wikimedia
+Commons, and every recording is the same tone.
 
 ### The sandbox in Anki desktop
 
@@ -106,47 +96,12 @@ just sandbox-anki
 
 Then click “Hebrew card helper” in the top bar. This Anki starts empty, as a learner's does, so your
 first word sets it up. It keeps what you do in `apps/addon/.anki/`. Delete that folder to start over.
-Your own Anki may stay open beside it. After a change to the editor or the Python, quit it and run
-both commands again.
+After a change to the editor or the Python, quit it and run both commands again.
+`just sandbox-anki-dev` opens the same Anki with the editor from a dev server, and needs no build.
 
-Unlike under `pnpm sandbox`, Claude is real here. Each launch gives this Anki the key from `.env`, and
-Claude's clicks are billed. To try the add-on without a key, choose Tools → Set up Claude for Hebrew
-card helper and click Remove key, which lasts until the next launch.
-
-Set the key once, in the main worktree's `.env`. Worktrunk and Claude Code desktop copy `.env` into
-each worktree they make. When you change the key, change `.env` in each worktree you still use.
-
-To see each change to the editor as you save it, run `just sandbox-anki-dev` instead. It opens the
-same Anki with the editor from a dev server, and needs no build. A change to the Python still needs a
-restart.
-
-### Releasing the add-on
-
-A release is one file, `hebrew-card-helper.ankiaddon`, which someone installs by opening it. To build
-it from your checkout, which builds the editor and the dictionary index first, run:
-
-```sh
-just package    # apps/addon/dist/hebrew-card-helper.ankiaddon
-```
-
-To release what is on `main`, push a tag, and CI builds the file and drafts a GitHub Release with it:
-
-```sh
-git fetch origin && git tag v0.1.0 origin/main && git push origin v0.1.0
-```
-
-Try the drafted file on a spare macOS user account, so it never touches your own deck. Then publish
-the draft on GitHub.
-
-Every release ships the dictionary that
-[`dictionary-source.json`](apps/addon/src/hebrew_editor_dev/packaging/dictionary-source.json) names, and
-`just package` refuses any other. CI takes it from a GitHub Release of its own. To ship a newer one:
-
-1. Download it into `data/`, as in [Run the editor](#run-the-editor).
-2. Put the date of its Wiktionary dump, which kaikki.org's page gives, and its `shasum -a 256` in
-   `dictionary-source.json`.
-3. Run `just upload-dictionary`, which takes the date from that file, and then merge the change. It
-   needs the [GitHub CLI](https://cli.github.com/), signed in.
+Claude is real here. Each launch gives this Anki the key from `.env`, and Claude's clicks are billed.
+To try the add-on without a key, choose Tools → Set up Claude for Hebrew card helper and click Remove
+key, which lasts until the next launch.
 
 ### Screenshot tests
 
@@ -185,18 +140,44 @@ key, a dollar or two a run.
 
 The site is for learners. Its pages are Markdown in `apps/docs/src/content/docs/`, built with
 [Starlight](https://starlight.astro.build/), and each push to `main` publishes it to GitHub Pages.
-To preview a change:
 
 ```sh
-pnpm site      # http://localhost:4321/anki-language-card-helper/he/
+pnpm site                       # preview at http://localhost:4321/anki-language-card-helper/he/
+pnpm site:check-external-links  # after you add a link to another site
+pnpm showcase                   # retake the pictures and cards in apps/docs/src/assets/showcase/
+just anki-screens               # retake the pictures of Anki's own windows
 ```
 
-`pnpm test` fails on a link within the site that leads nowhere. After you add a link to another
-site, run `pnpm site:check-external-links` too.
+Nothing compares those pictures, so retake them when they would mislead, as after an Anki update.
+`pnpm showcase` takes them from the sandbox, and `just anki-screens` from Anki desktop on a scratch
+folder.
 
-`pnpm showcase` rewrites the pictures and cards in `apps/docs/src/assets/showcase/` from the
-sandbox, and `just anki-screens` the pictures of Anki's own windows, from Anki desktop on a scratch
-folder. Nothing compares them, so run them when they would mislead, as after an Anki update.
+## Releasing the add-on
+
+A release is one file, `hebrew-card-helper.ankiaddon`, which someone installs by opening it. To
+release what is on `main`, push a tag, and CI builds the file and drafts a GitHub Release with it:
+
+```sh
+git fetch origin && git tag v0.1.0 origin/main && git push origin v0.1.0
+```
+
+Try the drafted file on a spare macOS user account, so it never touches your own deck. Then publish
+the draft on GitHub.
+
+To build the file from your checkout instead, run `just package`, which writes it to
+`apps/addon/dist/`.
+
+### Ship a newer dictionary
+
+Every release ships the dictionary that
+[`dictionary-source.json`](apps/addon/src/hebrew_editor_dev/packaging/dictionary-source.json) names, and
+`just package` refuses any other. CI takes it from a GitHub Release of its own. To ship a newer one:
+
+1. Download it into `data/`, as in [Install it in your Anki](#install-it-in-your-anki).
+2. Put the date of its Wiktionary dump, which kaikki.org's page gives, and its `shasum -a 256` in
+   `dictionary-source.json`.
+3. Run `just upload-dictionary`, which takes the date from that file, and then merge the change. It
+   needs the [GitHub CLI](https://cli.github.com/), signed in.
 
 ## Licenses
 
