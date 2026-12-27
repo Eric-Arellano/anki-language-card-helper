@@ -5,54 +5,47 @@ argument-hint: "[source-path] [feature-name]"
 allowed-tools: Bash(ls *), Bash(cat *), Bash(head *), Read, Write, Edit
 ---
 
-Plan mode writes to `~/.claude/plans/` under a name generated from the opening words of the
-prompt that started it — `i-want-to-implement-kind-lovelace.md`. That name cannot route:
-`AGENTS.md` § Claude Code plans has agents pick plans by filename alone, so the name *is* the
-index. This skill fixes the name, puts the plan in the shape `/plan-advance` edits, and brings
-it into the repo.
+Plan mode names a plan in `~/.claude/plans/` for the opening words of its prompt, such as
+`i-want-to-implement-kind-lovelace.md`. Agents pick a plan by its filename alone, so this skill gives
+it a name that routes and the shape `/plan-advance` edits.
 
 ## Find the source
 
 `$ARGUMENTS` may be a source path, a feature name, both, or nothing.
 
 - Path given → use it.
-- Otherwise → the plan for the work in this conversation. If plan mode wrote it this session it
-  is the most recently modified file in `~/.claude/plans/` (`ls -t ~/.claude/plans/ | head -5`).
-  Confirm against its `# Title` and opening paragraph before copying, and ask rather than guess
-  if the newest few are all plausible.
-- If the plan exists only in this conversation and was never saved, write it out directly.
+- Otherwise → the plan for the work in this conversation. If plan mode wrote it this session, it is the
+  most recently modified file in `~/.claude/plans/` (`ls -t ~/.claude/plans/ | head -5`). Confirm
+  against its `# Title` and opening paragraph, and ask rather than guess if several are plausible.
+- If the plan exists only in this conversation, write it out directly.
 
 ## Name it
 
-Derive the filename from the plan's `# Title`, not from the prompt that produced it: kebab-case,
-articles dropped — `# The report page` → `report-page.md`. The test is whether someone handed an
-unrelated task can tell from the filename alone whether this plan bears on it. Prefer the
-feature's name in the product over the mechanism that implements it, and drop `plan`, `new`, and
-`implement` — every file in the directory is a plan for something that does not exist yet.
+Derive the filename from the plan's `# Title`, not from the prompt: kebab-case, articles dropped, so
+`# The report page` → `report-page.md`. Someone handed an unrelated task should be able to tell from
+the filename alone whether this plan bears on it. Prefer the feature's name in the product over the
+mechanism that implements it, and drop `plan`, `new` and `implement`, which are true of every plan.
 
-A collision with an existing plan usually means the two are the same work. Say so and ask; do
-not resolve it by appending a number.
+A collision with an existing plan usually means the two are the same work. Say so and ask; don't append
+a number.
 
 ## Shape it, keeping every word that matters
 
-`.claude/rules/plans.md` defines the shape: read it first. `/plan-advance` finds the next PR, and what to
-carry forward, by those headings alone, so a plan in any other shape breaks the lifecycle on its
-first fold. Plan mode writes in whatever shape its conversation suggested, so restructure; don't
-rewrite. Move and retitle sections, but keep their prose, decisions and `*Rejected:*` lines as
-written. Restructuring must never drop content, only rehome it.
+Read `.claude/rules/plans.md` first, which defines the shape. `/plan-advance` works by those headings
+alone. Restructure, don't rewrite: move and retitle sections, but keep their prose, decisions and
+`*Rejected:*` lines as written, and never drop content.
 
 - **PRs nested or labeled differently** (`### PR 1` under a `## The app changes` heading, `## Step
   2`, `### A. …`, an execution-order list) → each becomes a top-level `## PR N: <title>` in landing
-  order. Fold an execution-order list into that order instead of keeping it as its own section.
+  order, which replaces any execution-order list.
 - **Background spread across sections** (`## Product`, `## Facts established`, `## Architecture`)
   → `### ` subsections of `## Context`. Settled choices go under `## Decisions`.
 - **No `## Context`** → lift the plan's own opening into one. Don't write rationale the plan
   doesn't give.
 - **No PR breakdown** → if the work is one PR, it's `## PR 1`. If it is clearly several, but the
-  plan doesn't say where they split, propose a split and ask before writing it. Never guess.
+  plan doesn't say where they split, propose a split and ask before writing it.
 - **Several features in one plan** (often a `## Plan files to create` section) → adopt each as its
-  own file, named by the rule above, with the shared background repeated only where each one needs
-  it.
+  own file, repeating the shared background only where each one needs it.
 - **No `## Verification`** → leave it out, and say so. Don't invent steps.
 
 Report the source path, the new path or paths, why each name will route, and every structural

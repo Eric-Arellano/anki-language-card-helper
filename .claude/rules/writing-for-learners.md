@@ -1,0 +1,61 @@
+---
+paths:
+  - "apps/editor/src/**"
+  - "apps/docs/src/**"
+  - "apps/addon/src/hebrew_editor/**"
+  - "packages/card/src/checks/**"
+  - "packages/anki/src/note-type.ts"
+---
+
+# Writing for learners
+
+The editor is for a classmate in a Hebrew class who may never have used Anki, and who will make
+their hundredth card with the same screen as their first. Every message, label and piece of help
+follows these rules, and so does every page of the site.
+
+## Sentences
+
+- **Write for the classmate.** Use no word someone new to Anki wouldn't know, unless the message
+  teaches it: not AnkiConnect, `mod`, a route, a status code, a file path or an environment
+  variable. Hebrew-learning terms such as niqqud, binyan and root are fine, since a class uses
+  them.
+- **Write plain sentences.** One idea per sentence, in the active voice, with a named subject:
+  you, Claude, Anki or Wiktionary. Lead with the point. Avoid chains of commas, stacked colons and
+  clauses tacked on at the end. Start a new sentence rather than join two ideas with a comma, and use
+  the Oxford comma in a list. Read it aloud, and if you would say it differently, write that. A
+  label or a status may be a fragment, like "Not in the deck yet.", but an instruction may not.
+- **Name what a pronoun points at.** A message is read alone, so "it", "this" and "that" open
+  no message and never stand for something only the screen shows. Name the word, the field or
+  the button instead: "Wiktionary has no entry for כלב", not "Wiktionary doesn't have it".
+
+## Names
+
+Give each thing one name, the same everywhere:
+
+- **A control** goes by its exact label in curly quotes, so a label never reads as part of the
+  sentence: The “Improve with Claude” button fills in each preposition. Quote a deck, field or menu
+  named in Anki the same way.
+- **A word** is what the learner makes, even a phrase, and **a card** is what Anki quizzes them on.
+  "Note" never appears, since a newcomer doesn't know a note makes several cards, and calling the
+  note a card would mislead a power user.
+- **Wiktionary** is the dictionary, the name on its link.
+- **The card helper** is the app, the name on its tab, since Anki has editors of its own. "Editor"
+  is the code's name only.
+
+## What to say, and when
+
+- **Say what happened, then what to do.** A message that leaves the learner stuck names the next
+  step. An error the learner can do nothing about is the app's bug. It says to try again and then
+  restart Anki, and offers Copy details and a link to the site's help page, which says how to report
+  the bug.
+- **Say each state once, where it applies**: app-wide state in the header, a field's state at the
+  field.
+- **Stay quiet when things are fine.** A normal state takes little room or none. A message earns
+  its room by changing what the learner does next, and text on every card must still be worth
+  reading on the hundredth.
+- **Guidance is a one-line summary, with the rest folded under it**, for everyone, every time.
+  `Guidance.svelte` is the pattern. The summary is enough on its own to fill the field, and the
+  fold doesn't repeat it. A field whose label already says enough gets no summary. Only guidance
+  folds: every section shows on every card.
+- **Claude being off is an offer, not a fault**: one quiet line in the header, saying what Claude
+  would do for a card and roughly what it costs.
