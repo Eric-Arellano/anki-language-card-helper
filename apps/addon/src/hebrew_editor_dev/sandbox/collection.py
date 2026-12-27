@@ -11,6 +11,7 @@ from anki.models import NotetypeDict
 from anki.notes import NoteId
 
 from hebrew_editor.anki_reads import NoteInfo
+from hebrew_editor.first_add import note_added_word
 from hebrew_editor.note_type import DECK, NOTE_TYPE
 from hebrew_editor.set_up import set_up
 from hebrew_editor_dev.paths import ANKI_FIXTURES, MEDIA_FIXTURES, TONE
@@ -28,10 +29,12 @@ class SavedNote(NoteInfo):
 
 def sample_collection(folder: Path) -> Collection:
     """A new collection in `folder`, set up as a learner's first word does, holding the samples and
-    every picture fixture."""
+    every picture fixture. The learner has added words before, so the page shows no help for a new
+    one."""
     collection = empty_collection(folder)
     set_up(collection, undo_name="Set up")
     seed_notes(collection, SAMPLES)
+    note_added_word(collection)
     return collection
 
 

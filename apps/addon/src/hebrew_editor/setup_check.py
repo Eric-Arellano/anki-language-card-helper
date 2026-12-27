@@ -8,6 +8,7 @@ from typing import NotRequired, TypedDict
 from anki.collection import Collection
 from anki.models import NotetypeDict
 
+from .first_add import has_added_word
 from .note_type import DECK, FIELD_NAMES, NOTE_TYPE
 
 MANAGE_NOTE_TYPES = "Tools › Manage Note Types"
@@ -35,6 +36,8 @@ class AnkiSetup(TypedDict):
     fieldOrder: list[str]
     # Whether the next add makes the deck, which the page says before the learner clicks.
     makesDeck: bool
+    # Whether the learner has added a word here, before which the page shows a new learner's help.
+    hasAddedWord: bool
     problem: NotRequired[ProblemOnPage]
 
 
@@ -44,12 +47,14 @@ def read_setup(collection: Collection) -> AnkiSetup:
         return {
             "fieldOrder": FIELD_NAMES,
             "makesDeck": False,
+            "hasAddedWord": has_added_word(collection),
             "problem": _on_page(problem),
         }
     note_type = collection.models.by_name(NOTE_TYPE)
     return {
         "fieldOrder": FIELD_NAMES if note_type is None else field_names(note_type),
         "makesDeck": collection.decks.id_for_name(DECK) is None,
+        "hasAddedWord": has_added_word(collection),
     }
 
 

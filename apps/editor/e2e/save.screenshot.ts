@@ -21,6 +21,7 @@ test('still-needed', async ({ page }) => {
 
 test('ready', async ({ page }) => {
   await finishSefer(page);
+  await expect(saveBar(page).getByText(/^Ready to add/)).toBeVisible();
   await expectScreenshots(saveBar(page), 'ready');
 });
 
@@ -34,7 +35,7 @@ test('review', async ({ page }) => {
 test.describe('with nothing set up in Anki', () => {
   test.use({ anki: { scenario: 'nothing-set-up' } });
 
-  test('review-first-word', async ({ page }) => {
+  test('review-first-word-then-added', async ({ page }) => {
     await finishSefer(page);
     await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
     await expect(saveBar(page).getByText(/^This is your first word/)).toBeVisible();
@@ -42,6 +43,8 @@ test.describe('with nothing set up in Anki', () => {
     // The add-on makes the deck and the note type, so the word lands.
     await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
     await expect(saveBar(page).getByText('Added to the deck.')).toBeVisible();
+    await expect(saveBar(page).getByText('Ready to study?')).toBeVisible();
+    await expectScreenshots(saveBar(page), 'added-first-word');
   });
 });
 

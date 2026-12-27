@@ -11,6 +11,7 @@ from anki.models import NotetypeDict
 from anki.scheduler.v3 import Scheduler
 
 from hebrew_editor.api_response import ApiResponse
+from hebrew_editor.first_add import has_added_word
 from hebrew_editor.note_type import (
     CARD_TEMPLATES,
     DECK_DESCRIPTION,
@@ -108,7 +109,10 @@ def everything_in(collection: Collection) -> dict[str, list]:
         for table in tables
         if table not in ("col", "config", "graves", "sqlite_stat1", "sqlite_stat4")
     }
-    return rows | {"fsrs": [collection.get_config("fsrs")]}
+    return rows | {
+        "fsrs": [collection.get_config("fsrs")],
+        "hasAddedWord": [has_added_word(collection)],
+    }
 
 
 def schema_time(collection: Collection) -> int:
@@ -457,6 +461,51 @@ def test_a_later_word_after_importing_a_newer_note_type_goes_in_the_right_decks(
     }
 
 
+def test_the_first_add_is_noted_and_one_undo_takes_back_both(
+    collection: Collection, ask: Ask
+) -> None:
+    assert not read_setup(ask)["hasAddedWord"]
+
+    add(ask)
+
+    assert read_setup(ask)["hasAddedWord"]
+    collection.undo()
+    assert not read_setup(ask)["hasAddedWord"]
+    assert collection.find_notes("") == []
+
+
+def test_a_learner_who_imported_a_deck_has_added_no_word_until_they_add_one(
+    collection: Collection, ask: Ask, tmp_path: Path
+) -> None:
+    sender_folder = tmp_path / "sender"
+    sender_folder.mkdir()
+    sender = empty_collection(sender_folder)
+    add_note(sender, {"fields": DAG, "allowDuplicate": False})
+    package = tmp_path / "Hebrew.apkg"
+    export_deck(sender, package)
+    sender.close()
+    import_package(collection, package)
+    imported = everything_in(collection)
+    assert not read_setup(ask)["hasAddedWord"]
+
+    response = add(ask, KELEV)
+
+    assert response.changes is not None and response.changes.note
+    assert read_setup(ask)["hasAddedWord"]
+    # The add's own Undo entry, since the imported deck left nothing to set up.
+    assert collection.undo_status().undo == "Add Note"
+    collection.undo()
+    assert everything_in(collection) == imported
+
+
+def test_a_refused_add_is_not_noted(collection: Collection, ask: Ask) -> None:
+    # Which only Anki's own check refuses, once the deck is made.
+    response = add(ask, {"Word": "<b></b>"})
+
+    assert response.status == HTTPStatus.BAD_REQUEST
+    assert not read_setup(ask)["hasAddedWord"]
+
+
 def export_deck(collection: Collection, package: Path) -> None:
     """As `/he/sharing/` tells the sender to."""
     collection.export_anki_package(
@@ -520,7 +569,7 @@ def test_a_deck_with_cards_of_the_learners_own_is_left_alone(
     assert_refuses(collection, ask, THEIR_DECK)
 
     rename(collection, Renames(decks={cards_in.split("::")[0]: "My Hebrew class"}))
-    assert read_setup(ask) == {"fieldOrder": FIELD_NAMES, "makesDeck": True}
+    assert read_setup(ask) == {"fieldOrder": FIELD_NAMES, "makesDeck": True, "hasAddedWord": False}
     assert add(ask).status == HTTPStatus.OK
 
 
@@ -571,10 +620,12 @@ def test_a_renamed_deck_that_holds_words_is_not_made_again(
 def assert_refuses(collection: Collection, ask: Ask, message: str) -> None:
     """That the page is told as it opens, and an add is refused and changes nothing."""
     before = everything_in(collection)
+    had_added_word = has_added_word(collection)
 
     assert read_setup(ask) == {
         "fieldOrder": FIELD_NAMES,
         "makesDeck": False,
+        "hasAddedWord": had_added_word,
         "problem": {"message": message},
     }
     fields = {"Word": "כלב"}
@@ -629,6 +680,7 @@ def test_setup_follows_ankis_field_order(collection: Collection, ask: Ask) -> No
     assert read_setup(ask) == {
         "fieldOrder": [FIELD_NAMES[0], *reversed(FIELD_NAMES[1:])],
         "makesDeck": False,
+        "hasAddedWord": True,
     }
 
 
@@ -639,6 +691,7 @@ def test_setup_says_when_word_is_not_the_first_field(collection: Collection, ask
     assert read_setup(ask) == {
         "fieldOrder": FIELD_NAMES,
         "makesDeck": False,
+        "hasAddedWord": True,
         "problem": {"message": WORD_NOT_FIRST_MESSAGE},
     }
 
