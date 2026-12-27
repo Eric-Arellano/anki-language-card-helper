@@ -33,6 +33,8 @@ def run_anki(dev_server_url: str | None = None) -> None:
     if not DATA_FOLDER.exists():
         make_data_folder(DATA_FOLDER)
     addon = addon_path(DATA_FOLDER)
+    if not DICTIONARY_INDEX.exists():
+        print("No dictionary in data/, so this Anki can't look words up. The README says how.")
     install_addon(
         addon,
         with_build=dev_server_url is None,

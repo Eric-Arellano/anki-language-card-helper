@@ -1,7 +1,7 @@
 // `pnpm snapshot-note-type`: copies the note type's card templates and Styling from Anki into
 // `src/note-type/`, to commit. It only reads Anki.
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { createAnkiClient } from '../src/client.ts';
+import { AnkiError, createAnkiClient } from '../src/client.ts';
 import { NOTE_TYPE } from '../src/note-type.ts';
 import {
   compareParts,
@@ -41,7 +41,11 @@ function filesWith(changes: [string, PartChange][], change: PartChange): string[
 const [templates, { css }] = await Promise.all([
   anki('modelTemplates', { modelName: NOTE_TYPE }),
   anki('modelStyling', { modelName: NOTE_TYPE }),
-]);
+]).catch((error: unknown) => {
+  if (!(error instanceof AnkiError)) throw error;
+  console.error(error.message);
+  process.exit(1);
+});
 const snapshot = snapshotFiles(templates, css);
 const hashes = await hashFiles(Object.entries(snapshot));
 const onDisk = await Promise.all(

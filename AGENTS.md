@@ -128,7 +128,7 @@ Run `pnpm lint && pnpm check && pnpm test` before saying a change works, however
 While iterating, run one package's tests matching a file name with
 `pnpm --filter @anki-hebrew/card test to-note`. Some changes need more:
 
-- **The add-on**: `pnpm build`, whose output the tests open, then `just lint && just check && just test`.
+- **The add-on**: `just lint && just check && just test`.
 - **What the editor shows**: the screenshot spec of each section you touched. `editor.md` says how.
 - **The site**: a look at `pnpm site`, at a phone's width too.
 
