@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   hasConsonantalYodOrVav,
   hasNiqqud,
+  hasUnwrittenVav,
   hasUnwrittenYod,
   includesPointedText,
   isSamePointedText,
@@ -104,6 +105,22 @@ describe('hasUnwrittenYod', () => {
 
   test('answers the same in either Unicode form', () => {
     expect(hasUnwrittenYod('לְהִשָּׁאֵר'.normalize('NFD'))).toBe(true);
+  });
+});
+
+describe('hasUnwrittenVav', () => {
+  test.each([
+    ['מְדֻבָּר', true],
+    ['מְבֹרָךְ', true],
+    ['מְדַבֵּר', false],
+    ['אוֹכֵל', false],
+    ['הוֹוֶה', false],
+  ])('answers %s with %s', (text, expected) => {
+    expect(hasUnwrittenVav(text)).toBe(expected);
+  });
+
+  test('answers the same in either Unicode form', () => {
+    expect(hasUnwrittenVav('מְבֹרָךְ'.normalize('NFD'))).toBe(true);
   });
 });
 

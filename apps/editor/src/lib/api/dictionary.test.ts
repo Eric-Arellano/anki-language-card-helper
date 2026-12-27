@@ -1,7 +1,7 @@
 import { buildFixtureIndex } from '@anki-hebrew/dictionary/testing/dictionary-index.ts';
 import { localIndex } from '@anki-hebrew/dictionary/testing/local-index.ts';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
-import { fetchReadings } from './dictionary.ts';
+import { fetchHomographs, fetchReadings } from './dictionary.ts';
 
 let index: Awaited<ReturnType<typeof buildFixtureIndex>>;
 
@@ -30,6 +30,33 @@ describe('fetchReadings', () => {
     test('rejects, so a lone download is not taken for the only reading', async () => {
       vi.stubGlobal('fetch', async () => Response.json({ details: 'Oops' }, { status: 500 }));
       await expect(fetchReadings('ספר')).rejects.toThrow('Oops');
+    });
+  });
+});
+
+describe('fetchHomographs', () => {
+  const sefer = {
+    word: 'ספר',
+    pointed: 'סֵפֶר',
+    partOfSpeech: 'noun',
+    meanings: ['book'],
+  } as const;
+
+  test('answers with the other words the index has for the spelling', async () => {
+    vi.stubGlobal('fetch', async (_path: string, init: RequestInit) =>
+      Response.json(await localIndex(index)(JSON.parse(String(init.body)))),
+    );
+    expect((await fetchHomographs(sefer)).map(({ pointed }) => pointed)).toEqual([
+      'סַפָּר',
+      'סָפַר',
+      'סְפָר',
+    ]);
+  });
+
+  describe('without the dictionary', () => {
+    test('answers with none', async () => {
+      vi.stubGlobal('fetch', async () => Response.json({ details: 'No index' }, { status: 503 }));
+      expect(await fetchHomographs(sefer)).toEqual([]);
     });
   });
 });

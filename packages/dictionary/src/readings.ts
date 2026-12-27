@@ -1,6 +1,13 @@
 // The words a spelling without niqqud could be read as, by the dictionary entries it spells.
 
-import { isSameReading, toDefectiveKey, toLookupKey } from '@anki-hebrew/hebrew/normalize.ts';
+import {
+  hasConsonantalYodOrVav,
+  hasUnwrittenVav,
+  hasUnwrittenYod,
+  isSameReading,
+  toDefectiveKey,
+  toLookupKey,
+} from '@anki-hebrew/hebrew/normalize.ts';
 import type { DictionaryCandidate, DictionaryLookup } from './types.ts';
 
 // A lemma the lookup reached through one of its forms isn't a reading of this spelling: `כלב`
@@ -10,6 +17,10 @@ import type { DictionaryCandidate, DictionaryLookup } from './types.ts';
 // some (`source-forms.ts`). So is another spelling of the same word: `פרה` is `פָּרָה`, "cow", or
 // `פֶּרֶה`, the biblical spelling of `פֶּרֶא`, "wild ass". But not one that only leaves out the
 // title's ו or י, like `ספר` for `סִפֵּר`: Hebrew without niqqud spells that word `סיפר`.
+//
+// Of a verb's other forms, only the present for “he” is a reading: `אוכל` is `אֹכֶל`, “food”, or
+// `אוֹכֵל`, “eats”. The source gives it only pointed, so one that ktiv male spells with another letter
+// is left out: `מְדֻבָּר` is `מדובר`, not `מדבר`.
 export function readingSpelled(candidate: DictionaryCandidate, key: string): string | undefined {
   if (candidate.pointed !== undefined && toLookupKey(candidate.title) === key) {
     return candidate.pointed;
@@ -19,9 +30,17 @@ export function readingSpelled(candidate: DictionaryCandidate, key: string): str
       toLookupKey(spelling) === key && toDefectiveKey(key) !== toDefectiveKey(candidate.title),
   );
   if (alternative !== undefined || candidate.partOfSpeech !== 'verb') return alternative;
-  return candidate.verb.infinitives.find(
+  const infinitive = candidate.verb.infinitives.find(
     ({ unpointed }) => unpointed !== undefined && toLookupKey(unpointed) === key,
-  )?.pointed;
+  );
+  if (infinitive !== undefined) return infinitive.pointed;
+  return candidate.verb.presents.find(
+    (present) => toLookupKey(present) === key && !lacksKtivMaleLetter(present),
+  );
+}
+
+function lacksKtivMaleLetter(present: string): boolean {
+  return hasUnwrittenVav(present) || hasUnwrittenYod(present) || hasConsonantalYodOrVav(present);
 }
 
 /**

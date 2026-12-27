@@ -1,0 +1,101 @@
+// The other words a note's spelling could be read as without niqqud, which its Reading hint has to
+// tell it apart from.
+
+import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
+import { readingSpelled } from '@anki-hebrew/dictionary/readings.ts';
+import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
+import { isSameReading, toLookupKey } from '@anki-hebrew/hebrew/normalize.ts';
+import { everydayMeanings } from '../meanings/rare-senses.ts';
+import { sharedSenses } from './meanings.ts';
+
+/** `pointed` may be blank. `meanings` are the note's, in English. */
+export type SpelledWord = {
+  word: string;
+  pointed: string;
+  partOfSpeech: PartOfSpeech;
+  meanings: readonly string[];
+};
+
+export type Homograph = { pointed: string; partOfSpeech: PartOfSpeech; definitions: string[] };
+
+/**
+ * The other words `note`'s word could be read as without niqqud, each with its everyday
+ * definitions. None when neither its niqqud nor its meanings say which word it is.
+ */
+export function homographsOf(lookup: DictionaryLookup, note: SpelledWord): Homograph[] {
+  if (lookup.match !== 'exact') return [];
+  const { candidates } = lookup;
+  const ownReading =
+    note.pointed.trim() === ''
+      ? candidates.find((candidate) => meansTheSame(candidate, note))?.pointed
+      : note.pointed;
+  if (ownReading === undefined) return [];
+
+  const own = ownEntries(candidates, ownReading, note.partOfSpeech);
+  const key = toLookupKey(note.word);
+  return candidates.flatMap((candidate) => {
+    const pointed = readingSpelled(candidate, key);
+    const definitions = everydayMeanings(candidate.definitions);
+    if (
+      pointed === undefined ||
+      definitions.length === 0 ||
+      candidate.wiktionaryPartOfSpeech === 'name' ||
+      own.includes(candidate) ||
+      // The Reading card asks for the English, so either word would be a right answer.
+      meansTheSame(candidate, note) ||
+      hasPresentReadAs(candidate, ownReading)
+    ) {
+      return [];
+    }
+    return [{ pointed, partOfSpeech: candidate.partOfSpeech, definitions }];
+  });
+}
+
+// By its reading, since the note's niqqud may come from a source that points the word another
+// way, and its own entry would then be listed as a word to tell it apart from. Two words can
+// share a reading, like פָּרָה, “cow” and “to be fruitful”, so the part of speech picks the
+// note's own among them, unless none has it: the note may file the word under another part of
+// speech than Wiktionary does. Its own word is every entry under that one's etymology, since
+// Wiktionary files one word as two parts of speech too, like תָּדִיר, “frequent” and
+// “frequently”.
+function ownEntries(
+  candidates: readonly DictionaryCandidate[],
+  ownReading: string,
+  partOfSpeech: PartOfSpeech,
+): DictionaryCandidate[] {
+  const sameReading = candidates.filter((candidate) =>
+    readingsOf(candidate).some((reading) => isSameReading(reading, ownReading)),
+  );
+  const samePartOfSpeech = sameReading.filter(
+    (candidate) => candidate.partOfSpeech === partOfSpeech,
+  );
+  if (samePartOfSpeech.length === 0) return sameReading;
+  return sameReading.filter((candidate) =>
+    samePartOfSpeech.some(
+      (mine) =>
+        mine.title === candidate.title && mine.etymologyNumber === candidate.etymologyNumber,
+    ),
+  );
+}
+
+function meansTheSame(candidate: DictionaryCandidate, { meanings }: SpelledWord): boolean {
+  return sharedSenses(meanings, candidate.definitions).length > 0;
+}
+
+// Such a verb is the note's own word in another role, as מוֹרֶה is both “teacher” and “teaches”.
+function hasPresentReadAs(candidate: DictionaryCandidate, pointed: string): boolean {
+  return (
+    candidate.partOfSpeech === 'verb' &&
+    candidate.verb.presents.some((present) => isSameReading(present, pointed))
+  );
+}
+
+function readingsOf(candidate: DictionaryCandidate): string[] {
+  return [
+    ...(candidate.pointed === undefined ? [] : [candidate.pointed]),
+    ...candidate.alternatives,
+    ...(candidate.partOfSpeech === 'verb'
+      ? candidate.verb.infinitives.map(({ pointed }) => pointed)
+      : []),
+  ];
+}
