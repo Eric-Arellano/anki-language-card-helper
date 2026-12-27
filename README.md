@@ -94,7 +94,7 @@ just sandbox-anki
 ```
 
 Then click “Hebrew card helper” in the top bar. This Anki starts empty, as a learner's does, so your
-first word sets it up. It keeps what you do in `apps/addon/.anki/`. Delete that folder to start over.
+first word sets it up. Quitting it deletes everything you did there.
 After a change to the editor or the Python, quit it and run the command again.
 `just sandbox-anki-dev` opens the same Anki with the editor from a dev server.
 
