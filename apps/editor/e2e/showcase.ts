@@ -90,9 +90,45 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
   });
 });
 
-// Claude's two pictures sit side by side on the home page, so they are of the card helper in a narrow
-// window, whose text stays readable there.
+// A narrow window, whose text stays readable beside another picture on the home page, and on a phone.
 const HALF = { width: 480, height: 800 };
+
+// The guide to adding a word, which follows ספר because one spelling is several words. Without a key,
+// as a new learner has none.
+test.describe('the guide to adding ספר', () => {
+  test.use({ anki: { scenario: 'no-claude-key' }, deviceScaleFactor: 2 });
+
+  test.beforeEach(async ({ page }) => {
+    await typeWordIntoNewCard(page, 'ספר');
+  });
+
+  test('guide-pick-word', async ({ page }) => {
+    const entries = sectionTitled(page, 'Dictionary').getByRole('button');
+    await fitWindowToPage(page, HALF);
+    await saveBetween(
+      page.getByText('Hebrew word, without niqqud'),
+      entries.nth(2),
+      'guide-pick-word',
+    );
+  });
+
+  test('guide-meanings', async ({ page }) => {
+    await pickWiktionaryEntry(page, 'book');
+    await page.getByRole('checkbox', { name: 'book', exact: true }).check();
+    await fitWindowToPage(page, HALF);
+    const meanings = sectionTitled(page, 'Meanings');
+    await saveBetween(meanings, meanings, 'guide-meanings');
+  });
+
+  test('guide-add-to-deck', async ({ page }) => {
+    await pickWiktionaryEntry(page, 'book');
+    await page.getByRole('checkbox', { name: 'book', exact: true }).check();
+    await saveBar(page).getByRole('button', { name: 'Add' }).click();
+    await expect(saveBar(page).getByText(/will make three cards/)).toBeVisible();
+    await fitWindowToPage(page, HALF);
+    await saveBetween(saveBar(page), saveBar(page), 'guide-add-to-deck');
+  });
+});
 
 test.describe('with Claude suggesting for ספר', () => {
   test.use({ anki: { scenario: 'claude-suggest-sefer' }, deviceScaleFactor: 2 });

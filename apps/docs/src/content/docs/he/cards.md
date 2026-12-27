@@ -1,12 +1,12 @@
 ---
-title: The cards
+title: How the cards work
 description: The five kinds of card a word becomes, and how they drill what’s hard about Hebrew.
 ---
 
-Each word you add becomes up to five cards, and each card quizzes you in a different way. The
-cards also say the Hebrew aloud. You'll hear [a recording of a real person](../recordings/) if you
-add one. Otherwise, you'll hear your computer's or phone's own voice. If that voice sounds robotic,
-[see whether your device has a better one](../voice/).
+Each [word you add](../adding-words/) becomes up to five cards, and each card quizzes you in a
+different way. The cards also say the Hebrew aloud. You'll hear [a recording of a real
+person](../recordings/) if you add one. Otherwise, you'll hear your computer's or phone's own voice.
+If that voice sounds robotic, [see whether your device has a better one](../voice/).
 
 ## The kinds of card
 
@@ -34,8 +34,6 @@ plurals. So "good tables" is שולחנות טובים, not שולחנות טו�
 
 ![A variant card for שולחן. The front says "good tables" and "Say it in Hebrew". The back answers שֻׁלְחָנוֹת טוֹבִים, "a form of
 שֻׁלְחָן".](../../../assets/showcase/card-variant.png)
-
-Next, see [how to study your deck](../studying/) each day, on your computer or your phone.
 
 ## A noun's gender
 
@@ -89,15 +87,3 @@ new word means the same as a word in your deck, the card helper shows you the ot
 ![The card helper's hints section for רכב, a new word meaning "car". The “Writing hint” reads "the
 formal word", and below it: "Make sure your hint tells your word apart from:" מְכוֹנִית and אוֹטוֹ, which
 also mean "car" and have no hint yet.](../../../assets/showcase/editor-same-meaning-hint.png)
-
-## Make a word easier to remember
-
-You can add a picture, a recording, and an example sentence to any word. All three are optional, but
-each one helps you remember the word in a different way:
-
-- **A picture** ties the Hebrew to the thing itself. You see חתול and think of a cat, not of the
-  English word “cat”.
-- **A recording** lets you hear a real person say the word, so you learn the right sounds and stress.
-  [Get a recording for free](../recordings/).
-- **An example sentence** shows how to use the word with other words. If you'd rather not write your
-  own, [Claude can write one](../claude/).

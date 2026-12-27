@@ -61,7 +61,8 @@ not jargon: passives, stacked clauses and subject-less fragments.
     own page of the site: `/he/studying/`, `/he/voice/` and `/he/claude/`.
   - The site is `apps/docs/`, and its Hebrew pages are Markdown in
     `apps/docs/src/content/docs/he/`.
-    `apps/docs/astro.config.ts` lists the sidebar in the order a learner meets each page.
+    `apps/docs/astro.config.ts` lists the sidebar in the order a learner meets each page, grouped by
+    what they are doing: “Start here”, “Make cards”, “Study” and “More”.
   - A page's URL is its language's code and the learner's task, with nothing nested deeper, since a
     short link pastes well into a class chat and the sidebar's groups give structure.
 - **One repo and one site serve every language, and each language has its own plain name.** The repo
@@ -115,6 +116,8 @@ not jargon: passives, stacked clauses and subject-less fragments.
   folder holding only a few samples, never from my collection. A new picture of Anki is a step in
   `apps/addon/src/hebrew_editor_dev/anki_screens/capture.py`. A phone's screens are taken by hand,
   on an iPhone, and so are a Mac's System Settings.
+- **The guide's pictures show the card helper without a Claude key**, as a new learner sees it. One is
+  of the save bar, so a change to the bar retakes it.
 - **A learner in a Hebrew class can add a Hebrew keyboard on their own.** Studying says they need
   one, and the word box asks for Hebrew letters when it gets only English ones. *Rejected: a
   `/keyboard/` page, because Apple, Microsoft and Google already document adding one.*
@@ -155,7 +158,7 @@ not jargon: passives, stacked clauses and subject-less fragments.
 - **The path is a chain of links**, each step written once: the home page → Get started → the
   editor (first card), with the guide beside it → the message after the first add → Studying → the
   phone. Claude branches off it: Settings and the no-key Claude status both link to `/he/claude/`.
-  The voice branches off it too, from The cards and from Studying.
+  The voice branches off it too, from How the cards work and from Studying.
 - **The Claude page has no pictures of the Console.** Its pages change without notice, and a stale
   picture misleads more than words do. A learner who wants Claude but stops at the Console is what
   `claude-by-copy-paste.md` waits for.
@@ -168,7 +171,7 @@ not jargon: passives, stacked clauses and subject-less fragments.
   to a filled-in issue, because it needs a GitHub account and is public, which a learner should read
   first.*
 - **My partner starts on the add-on**, from a GitHub Release, so their session tests what a
-  classmate will do. The guide and the first card's help land before that session. *Rejected: an
+  classmate will do. The first card's help lands before that session. *Rejected: an
   earlier session on `just install-addon`'s copy, because I would set up their laptop by hand and
   never see anyone install it.*
 - **A page says what is true when it lands, and the PR that changes that rewrites it.** One passage
@@ -192,22 +195,7 @@ not jargon: passives, stacked clauses and subject-less fragments.
   details and the link to help. An error nobody worded counts as a bug, so a forgotten one never
   shows a learner its jargon.
 
-## PR 1: The guide to adding a word
-
-Only the site, so it doesn't wait for the top bar or get in its way.
-
-- `/he/adding-words/`, “Add a word”, in the sidebar between The cards and Studying, and in
-  `published-paths.ts`. Its steps:
-  1. Type the word, and pick the Wiktionary entry you mean, or fill in the word yourself if there is
-     none.
-  2. Check the meanings and the grammar.
-  3. Add a picture, a recording, hints, or examples, if you want them. Each says when it is worth the
-     time. The recording links to `/he/recordings/`, and hints to `/he/cards/`.
-  4. Add the word, and go on to Studying.
-- The home page's three steps stay a pitch, and its links at the end gain the guide.
-- `pnpm showcase` captures a picture for a step where the learner must find something on screen.
-
-## PR 2: The first card, in the editor
+## PR 1: The first card, in the editor
 
 - `add_note` in `writes.py` notes the first add, and `read_setup` in `setup_check.py` tells the page
   whether the learner has added a word.
@@ -225,18 +213,19 @@ Only the site, so it doesn't wait for the top bar or get in its way.
 - Screenshots of each line, at both widths. In a narrow window, the save bar must not grow so tall
   that it hides the word.
 
-## PR 3: The Guide link in the top bar
+## PR 2: The Guide link in the top bar
 
 - Needs "A Settings page holds the Claude key" in `settings-page.md`, whose top bar it joins.
 - Screenshots of the bar at both widths, as that plan says.
 
-## PR 4: Get started
+## PR 3: Get started
 
 - Needs the first GitHub Release. It doesn't wait for AnkiWeb: `list-on-ankiweb.md` changes the
   install step if it lands later.
 - `/he/get-started/`: install Anki, download the add-on's file and open it, restart Anki, and click
   “Hebrew card helper” in Anki's top bar, which takes it from there. The page says nothing of decks or
-  settings. A link at the top of the home page leads to it.
+  settings. A link at the top of the home page leads to it. In the sidebar it goes in “Start here”, after
+  What it is, and it ends with a link to `/he/adding-words/`.
 - The download link is `releases/latest/download/hebrew-card-helper.ankiaddon`, which always fetches
   the newest release without showing the learner GitHub. The page says that a new version is the same
   download again, which keeps their words and Claude key. `/he/help/` gains a step to update, before
@@ -270,12 +259,12 @@ landed. Two parts are left, both before my partner's first session:
 
 ## Watching someone use it
 
-My partner's first session is short and has one job: install the add-on and make one card, a word
-he chooses, without Claude. It waits for "The guide to adding a word" and "The first card, in the
-editor". I give him the latest GitHub Release. So one sitting tests the install, the first card and
-the messages. I send him Anki's download page and the add-on's file, or Get started if it is up by
-then. I note which summaries he opens: one opened often isn't enough on its own. Afterwards I ask
-one question: what was confusing? He can stop whenever he likes.
+My partner's first session is short and has one job: install the add-on and make one card, a word he
+chooses, without Claude. It waits for "The first card, in the editor". I give him the latest GitHub
+Release. So one sitting tests the install, the first card and the messages. I send him Anki's
+download page and the add-on's file, or Get started if it is up by then. I note which summaries he
+opens: one opened often isn't enough on its own. Afterwards I ask one question: what was confusing?
+He can stop whenever he likes.
 
 Between the install and the card, we import my full deck together, pictures and recordings included,
 as `/he/sharing/` says. It has to come before his first word, or his Anki keeps the two apart. He
