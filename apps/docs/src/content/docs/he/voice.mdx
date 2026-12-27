@@ -1,17 +1,24 @@
 ---
-title: Get a better Hebrew voice
-description: How to download a clearer Hebrew voice, so your cards sound less robotic.
+title: Get a better backup voice
+description: How to download a clearer Hebrew voice for the words that have no recording.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-When a word has no recording, Anki reads the word aloud in your computer's or phone's own Hebrew
-voice. The voice that comes with a Mac or an iPhone sounds robotic. Apple has a clearer one that you
-can download for free. Apple's Hebrew voice is called Carmit, and the clearer version is “Carmit
-(Enhanced)”.
+The best way to hear a word is from a real person, so
+[get a recording](../recordings/) when you can. Some words have no recording. For those, Anki reads
+the word aloud in your computer's or phone's own Hebrew voice.
 
-Each device has its own voices, so follow these steps on every device you study on. The pictures come from
-devices that already have “Carmit (Enhanced)”, so your device may show “Carmit” instead.
+That backup voice gets some words wrong. For example, the voice on a Mac or an iPhone leaves out the ח
+of חָתוּל, “cat”. When you add a word without a recording, click “Listen” in the card helper to check
+how the voice says the word.
+
+The voice that comes with a Mac or an iPhone also sounds robotic. Apple has a clearer version that you
+can download for free, called “Carmit (Enhanced)”. The clearer version still says חָתוּל wrong,
+but it's easier to listen to.
+
+Each device has its own voices, so follow these steps on every device you study on. The pictures come
+from devices that already have “Carmit (Enhanced)”, so your device may show “Carmit” instead.
 
 ## On a Mac
 
@@ -86,12 +93,12 @@ Leave “System voice” as it is. Your cards find the Hebrew voice themselves.
 
 </Steps>
 
-If a card stays silent, check that your iPhone isn't in silent mode.
+If your cards stay silent, check that your iPhone isn't in silent mode.
 
 ## On Windows
 
-Windows has one Hebrew voice, Asaf, and no clearer one to download. If your cards don't speak, add
-Asaf.
+Windows has one Hebrew voice, Asaf, and no clearer one to download. If a card without a recording stays
+silent, add Asaf.
 
 <Steps>
 
@@ -115,11 +122,5 @@ your phone. Look for “Text-to-speech output” in your phone's Accessibility s
 {/* **Open:** drop this once AnkiDroid 2.26 is out, which has the fix:
 https://github.com/ankidroid/Anki-Android/pull/23162 */}
 
-On Android 14 or older, cards can't speak Hebrew until AnkiDroid 2.26, which isn't out yet.
-
-## If a word sounds wrong
-
-The computer voice gets a few words wrong. For example, both versions of Carmit leave out the ח of
-חָתוּל, “cat”. When you add a word, click “Listen” in the card helper to hear the voice say it. If the
-word sounds wrong, [get a recording of a real person](../recordings/). Your cards then play the
-recording instead.
+On Android 14 or older, AnkiDroid can't read Hebrew aloud until version 2.26, which isn't out yet.
+Your recordings still play.
