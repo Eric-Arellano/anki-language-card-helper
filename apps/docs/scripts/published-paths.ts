@@ -8,6 +8,7 @@ export const PUBLISHED_PATHS: readonly string[] = [
   'he/claude/',
   'he/help/',
   'he/privacy/',
+  'he/recordings/',
   'he/sharing/',
   'he/studying/',
   'he/voice/',

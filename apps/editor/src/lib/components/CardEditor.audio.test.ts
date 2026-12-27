@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { RECORDINGS_PAGE_URL } from '#lib/site.ts';
 import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
 import {
   addToDeck,
@@ -49,6 +50,10 @@ function boxSays(name: 'Infinitive audio' | 'Past audio', message: string) {
 
 function needsNiqqudOrRecording(form: string) {
   return `To get a Listening card too, attach a recording or type the ${form} with niqqud.`;
+}
+
+function howToLinks() {
+  return screen.queryAllByRole('link', { name: 'How to get a recording' });
 }
 
 function attachedIn(name: 'Audio' | 'Infinitive audio' | 'Past audio') {
@@ -172,6 +177,22 @@ describe('CardEditor', () => {
       expect(audioWidget().queryByText('Forvo')).toBeNull();
       await fireEvent.click(screen.getByRole('button', { name: 'Remove audio' }));
       expect(audioWidget().getByRole('link', { name: /Forvo/ })).toBeTruthy();
+    });
+  });
+
+  describe('the link to how to get a recording', () => {
+    test('leads to the site until a recording is attached', async () => {
+      await renderConnectedEditor();
+      await fillDag();
+      expect(howToLinks().map((link) => link.getAttribute('href'))).toEqual([RECORDINGS_PAGE_URL]);
+      await dropFiles([mp3]);
+      expect(howToLinks()).toEqual([]);
+    });
+
+    test("shows once for a verb's two boxes", async () => {
+      await renderConnectedEditor();
+      await fillLalechet();
+      expect(howToLinks()).toHaveLength(1);
     });
   });
 
