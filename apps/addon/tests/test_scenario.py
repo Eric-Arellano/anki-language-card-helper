@@ -75,6 +75,11 @@ def test_parse_scenario_refuses_a_claude_reply_of_another_shape(entry: object) -
         parse_scenario("odd", {"claude": [entry]})
 
 
+def test_parse_scenario_refuses_an_unknown_key_check() -> None:
+    with pytest.raises(ValueError, match="keyCheck is one of"):
+        parse_scenario("odd", {"keyCheck": "revoked"})
+
+
 @pytest.mark.parametrize(
     "edit",
     [

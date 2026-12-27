@@ -1,10 +1,12 @@
 <script lang="ts">
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
-import { untrack } from 'svelte';
+import { tick, untrack } from 'svelte';
 import type { LoadedNote } from '#lib/api/anki.ts';
 import { watchClaudeAccess } from '#lib/api/claude.ts';
 import type { WordInProgress } from '#lib/api/draft.ts';
 import CardEditor from '#lib/components/CardEditor.svelte';
+import Settings from '#lib/components/settings/Settings.svelte';
+import TopBar from '#lib/components/TopBar.svelte';
 import type { PageProps } from './$types';
 
 let { data }: PageProps = $props();
@@ -19,25 +21,68 @@ let restoredWord: WordInProgress | undefined = $state.raw(untrack(() => data.res
 let claude: ClaudeAccess = $derived(data.claude);
 $effect(() => watchClaudeAccess((access) => (claude = access)));
 
+// While Settings is open, where in the word the learner left off.
+let leftOff: { scrollTop: number; focused: Element | null } | undefined = $state.raw();
+
 function start(next: LoadedNote | undefined) {
   note = next;
   restoredWord = undefined;
   card += 1;
 }
+
+async function openSettings() {
+  if (leftOff !== undefined) return;
+  const { documentElement, activeElement } = document;
+  leftOff = { scrollTop: documentElement.scrollTop, focused: activeElement };
+  await tick();
+  documentElement.scrollTop = 0;
+}
+
+async function closeSettings() {
+  if (leftOff === undefined) return;
+  const { scrollTop, focused } = leftOff;
+  leftOff = undefined;
+  await tick();
+  if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
+  document.documentElement.scrollTop = scrollTop;
+}
+
+// The editor listens for these on the whole window, so while Settings hides it, they stop before they
+// reach it. Otherwise Cmd+Enter in Settings could add the word.
+function keepFromHiddenEditor(event: Event) {
+  if (leftOff !== undefined) event.stopImmediatePropagation();
+}
 </script>
 
-<!-- Remounted for each card, so no input, attachment or message of the last one can carry over,
-     including state added later. It also rechecks Anki's deck and note
-     type, which may have been renamed since. A loaded note is a card too, so the editor reads it
-     once, as its starting draft. -->
-{#key card}
-  <CardEditor
-    {note}
-    {restoredWord}
-    {claude}
-    onclaudeoff={(off) => (claude = off)}
-    onclaudeon={() => (claude = { kind: 'ready' })}
-    onnextcard={() => start(undefined)}
-    onopennote={start}
-  />
-{/key}
+<svelte:window
+  onkeydowncapture={keepFromHiddenEditor}
+  onpastecapture={keepFromHiddenEditor}
+  ondragovercapture={keepFromHiddenEditor}
+  ondropcapture={keepFromHiddenEditor}
+/>
+
+<TopBar settingsOpen={leftOff !== undefined} onsettings={openSettings} />
+
+{#if leftOff !== undefined}
+  <Settings {claude} onclaudechange={(access) => (claude = access)} ondone={closeSettings} />
+{/if}
+
+<!-- Hidden rather than unmounted, so Settings loses neither the word nor a check or save under way. -->
+<div hidden={leftOff !== undefined}>
+  <!-- Remounted for each card, so no input, attachment or message of the last one can carry over,
+       including state added later. It also rechecks Anki's deck and note
+       type, which may have been renamed since. A loaded note is a card too, so the editor reads it
+       once, as its starting draft. -->
+  {#key card}
+    <CardEditor
+      {note}
+      {restoredWord}
+      {claude}
+      onclaudeoff={(off) => (claude = off)}
+      onclaudeon={() => (claude = { kind: 'ready' })}
+      onsettings={openSettings}
+      onnextcard={() => start(undefined)}
+      onopennote={start}
+    />
+  {/key}
+</div>

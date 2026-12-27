@@ -183,6 +183,31 @@ def test_server_replays_claude_through_the_addons_pass_through(sandbox_url: str)
         assert response.read() == (CLAUDE_FIXTURES / "suggest-sefer.json").read_bytes()
 
 
+@pytest.mark.parametrize(
+    ("scenario", "check"),
+    [
+        (None, "accepted"),
+        ("claude-key-refused", "refused"),
+        ("claude-key-unreachable", "unreachable"),
+        ("claude-key-unclear", "unclear"),
+    ],
+)
+def test_server_checks_a_key_as_the_scenario_says(
+    sandbox_url: str, scenario: str | None, check: str
+) -> None:
+    post(sandbox_url + "/sandbox/reset", json.dumps({"scenario": scenario}).encode())
+
+    assert json.loads(get(sandbox_url + "/api/claude/key")[2]) == check
+
+
+def test_server_removes_the_key(sandbox_url: str) -> None:
+    request = urllib.request.Request(sandbox_url + "/api/claude/key", method="DELETE")
+
+    with urllib.request.urlopen(request) as response:
+        assert response.status == 200
+    assert json.loads(get(sandbox_url + "/api/claude/key")[2]) is None
+
+
 @pytest.fixture
 def editor_build_url(tmp_path: Path) -> Iterator[str]:
     """The sandbox serving a page of two files, beside a file that isn't the page's."""

@@ -1,13 +1,12 @@
 // @vitest-environment jsdom
 
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
-import { render } from '@testing-library/svelte';
-import { describe, expect, test } from 'vitest';
-import { CLAUDE_PAGE_URL } from '#lib/site.ts';
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { describe, expect, test, vi } from 'vitest';
 import ClaudeStatus from './ClaudeStatus.svelte';
 
-function statusOf(access: ClaudeAccess): string {
-  const { container } = render(ClaudeStatus, { access });
+function statusOf(access: ClaudeAccess, onsettings?: () => void): string {
+  const { container } = render(ClaudeStatus, { access, onsettings });
   return container.textContent?.replace(/\s+/g, ' ').trim() ?? '';
 }
 
@@ -17,17 +16,21 @@ describe('ClaudeStatus', () => {
     expect(statusOf({ kind: 'ready' })).toBe('');
   });
 
-  test('offers Claude and links to how to set it up', () => {
-    const { container } = render(ClaudeStatus, { access: { kind: 'noKey' } });
-    expect(container.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Claude is off. Claude could suggest hints and check each word, for ~$0.02 a click. See how to set up Claude.',
-    );
-    expect(container.querySelector('a')?.href).toBe(CLAUDE_PAGE_URL);
-  });
-
-  test('says where a refused key is replaced', () => {
-    expect(statusOf({ kind: 'keyRefused' })).toBe(
-      "Claude is off because Anthropic refused your Claude key. Adding and saving still work. To use another key, choose “Set up Claude for Hebrew card helper” in Anki's Tools menu.",
-    );
+  test.each<[string, ClaudeAccess, string]>([
+    [
+      'offers Claude without a key',
+      { kind: 'noKey' },
+      'Claude is off. Claude could suggest hints and check each word, for ~$0.02 a click. Set up Claude in Settings.',
+    ],
+    [
+      'says where a refused key is replaced',
+      { kind: 'keyRefused' },
+      'Claude is off because Anthropic refused your Claude key. Adding and saving still work. To use another key, open Settings.',
+    ],
+  ])('%s, and opens Settings', async (_, access, status) => {
+    const onsettings = vi.fn();
+    expect(statusOf(access, onsettings)).toBe(status);
+    await fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(onsettings).toHaveBeenCalledOnce();
   });
 });

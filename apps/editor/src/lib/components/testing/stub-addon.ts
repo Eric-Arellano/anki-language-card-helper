@@ -14,6 +14,7 @@ import { vi } from 'vitest';
 import { askForMeanings, askForNoteCheck, askForSuggestions } from '#lib/ai/ask.ts';
 import type { CheckRequest, NoteCheck } from '#lib/ai/check.ts';
 import type { AnkiSetup, LoadedNote } from '#lib/api/anki.ts';
+import type { KeyCheck, KeySaving } from '#lib/api/claude.ts';
 import { fetchReadings } from '#lib/api/dictionary.ts';
 import type { AddonError } from '#lib/api/http.ts';
 
@@ -95,6 +96,9 @@ export type AddonReplies = {
   suggest?: (request: SuggestRequest) => Suggestions | Promise<Suggestions>;
   improveMeanings?: (request: MeaningsRequest) => MeaningSuggestions | Promise<MeaningSuggestions>;
   check?: (request: CheckRequest, signal?: AbortSignal) => NoteCheck | Promise<NoteCheck>;
+  // By default, Anthropic accepts any key.
+  checkKey?: () => KeyCheck | null | Response | Promise<KeyCheck>;
+  saveKey?: (body: { key: string }) => KeySaving | Response | Promise<KeySaving>;
 };
 
 /** The add-on, answering the editor's requests, and recording every one. */
@@ -114,6 +118,8 @@ export function stubAddon({
   suggest = () => ({}),
   improveMeanings = () => ({ meanings: [] }),
   check = () => ({ findings: [] }),
+  checkKey = () => 'accepted',
+  saveKey = () => ({ kind: 'saved', replacedAnother: false }),
 }: AddonReplies = {}) {
   const requests: AddonRequest[] = [];
   const held = [...notes];
@@ -161,6 +167,11 @@ export function stubAddon({
       return init?.method === 'POST' ? saveNote(note, body) : Response.json(note);
     }
     if (input === '/api/anki/media') return storeMedia(body);
+    if (input === '/api/claude/key') {
+      if (init?.method === 'DELETE') return Response.json(null);
+      const answer = await (init?.method === 'POST' ? saveKey(body) : checkKey());
+      return answer instanceof Response ? answer : Response.json(answer);
+    }
     const url = new URL(input, 'http://127.0.0.1');
     if (url.pathname === '/api/forvo/downloads') {
       const listing = forvoFilenames();

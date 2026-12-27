@@ -67,6 +67,7 @@ let {
   claude,
   onclaudeoff,
   onclaudeon,
+  onsettings,
   onnextcard,
   onopennote,
 }: {
@@ -80,6 +81,7 @@ let {
   onclaudeoff?: (access: ClaudeAccess) => void;
   // Called when the learner says Claude can answer again.
   onclaudeon?: () => void;
+  onsettings?: () => void;
   onnextcard?: () => void;
   onopennote?: (note: LoadedNote) => void;
 } = $props();
@@ -272,6 +274,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     {replacesDraft}
     {claude}
     {onclaudeon}
+    {onsettings}
     setupProblem={ankiSetup.problem}
     onrecheck={checkSetup}
     {onnextcard}

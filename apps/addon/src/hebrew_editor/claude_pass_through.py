@@ -1,4 +1,4 @@
-"""Forwards the page's requests to Anthropic with the key added, so the key never reaches the page.
+"""Forwards the page's requests to Anthropic with the key added, so the page never needs it.
 The rules here bound what the page, or a bug in it, can send and spend: only the request this app
 makes. They are `tests/contract/claude-pass-through.json`, whose request `ask.test.ts` in the editor
 holds the page to.
@@ -32,8 +32,7 @@ def forward_to_anthropic(key: str | None, headers: Mapping[str, str], body: obje
     if key is None:
         return _refusal(
             HTTPStatus.BAD_REQUEST,
-            "Claude has no key. Choose “Set up Claude for Hebrew card helper” in Anki's Tools "
-            "menu.",
+            "Claude has no key. Add your key in Settings.",
         )
     api_version = headers.get("anthropic-version")
     if (

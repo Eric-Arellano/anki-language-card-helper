@@ -90,8 +90,8 @@ not jargon: passives, stacked clauses and subject-less fragments.
   one that moves leaves a redirect.
 - **Help that released code links to is ours**, not Apple's, Microsoft's or Anthropic's. Their
   help pages move without notice, and a fix to one of ours reaches every learner at once, while a
-  fix to the add-on waits for a release. So the Claude status and Settings link to `/he/claude/`,
-  which links onward. A link to where the learner acts, such as "Raise the limit" to the Console's
+  fix to the add-on waits for a release. So Settings links to `/he/claude/`, which links
+  onward. A link to where the learner acts, such as "Raise the limit" to the Console's
   spend limits, isn't help and stays.
 - *Rejected: one page for everything, because Studying is reread on the phone for weeks and the
   Claude steps are followed beside the Console, and buried under the showcase both are hard to find
@@ -146,15 +146,16 @@ not jargon: passives, stacked clauses and subject-less fragments.
   - *Rejected: the first time the card helper opens, because a learner who looks around and comes back
     later would have lost the help.*
   - *Rejected: a cookie or `localStorage`, because it lives in one browser, not with the learner.*
-- **A “Guide” link is always on screen, in the top bar that `settings-page.md` adds to the card
-  helper**, and opens `/he/adding-words/`. It remembers nothing. The bar's layout is that plan's.
+- **A “Guide” link is always on screen, in the card helper's top bar**, `TopBar.svelte`, before
+  “Settings”, and opens `/he/adding-words/`. It remembers nothing. It opens the site in the browser, so
+  it looks like the editor's other links out (`ExternalLink.svelte`), not like a tab.
   - *Rejected: a “How this works” link that brings the first card's help back, because the help stays
     until the learner has added a word, and the guide says more.*
   - *Rejected: a longer label, such as “How to add a word”, because the bar has to fit a narrow window
     beside the tabs and “Settings”.*
 - **The path is a chain of links**, each step written once: the home page → Get started → the
   editor (first card), with the guide beside it → the message after the first add → Studying → the
-  phone. Claude branches off it: Settings and the no-key Claude status both link to `/he/claude/`.
+  phone. Claude branches off it: the no-key Claude status leads to Settings, which links to `/he/claude/`.
   The voice branches off it too, from The cards and from Studying.
 - **The Claude page has no pictures of the Console.** Its pages change without notice, and a stale
   picture misleads more than words do. A learner who wants Claude but stops at the Console is what
@@ -227,8 +228,8 @@ Only the site, so it doesn't wait for the top bar or get in its way.
 
 ## PR 3: The Guide link in the top bar
 
-- Needs "A Settings page holds the Claude key" in `settings-page.md`, whose top bar it joins.
-- Screenshots of the bar at both widths, as that plan says.
+- The link, in `TopBar.svelte`.
+- Screenshots of the bar at both widths, above an empty word, above a word in progress, and in Settings.
 
 ## PR 4: Get started
 

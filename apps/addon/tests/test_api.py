@@ -9,8 +9,10 @@ import pytest
 from hebrew_editor import anki_reads, api
 from hebrew_editor.addon_files import AddonFiles
 from hebrew_editor.api_response import ApiResponse
+from hebrew_editor.claude_key import read_key, save_key
 from hebrew_editor_dev.paths import REPO_ROOT
 from hebrew_editor_dev.testing.contract import Ask, load_contract
+from hebrew_editor_dev.testing.fake_anthropic import FakeAnthropic
 
 PAGE_READS_CONTRACT = load_contract("page-reads")
 PAGE_FILES_CONTRACT = load_contract("page-files")
@@ -51,6 +53,8 @@ def test_requests_for_files_keep_the_contract(
         ("GET", "/api/forvo/downloads"),
         ("GET", "/api/forvo/downloads/file?filename=a.mp3"),
         ("POST", "/api/claude/v1/messages"),
+        ("GET", "/api/claude/key"),
+        ("POST", "/api/claude/key"),
     ],
 )
 def test_what_may_be_slow_is_answered_in_the_background(
@@ -133,3 +137,96 @@ def test_the_last_draft_is_kept_when_the_next_is_not_json(
 
     assert ask("POST", "/api/draft", b"{").status == HTTPStatus.BAD_REQUEST
     assert ask("GET", "/api/draft", b"").body == "kelev"
+
+
+def pasted(key: object) -> bytes:
+    return json.dumps({"key": key}).encode()
+
+
+def test_a_key_the_page_sends_is_saved_checked_and_removed(
+    ask: Ask, files: AddonFiles, anthropic: FakeAnthropic
+) -> None:
+    assert ask("GET", "/api/claude/key", b"") == ApiResponse(HTTPStatus.OK, None)
+
+    first = ask("POST", "/api/claude/key", pasted(" sk-ant-first\n"))
+    assert first == ApiResponse(HTTPStatus.OK, {"kind": "saved", "replacedAnother": False})
+    assert read_key(files.private_folder) == "sk-ant-first"
+    assert ask("GET", "/api/claude/access", b"").body == {"kind": "ready"}
+
+    same = ask("POST", "/api/claude/key", pasted("sk-ant-first"))
+    assert same.body == {"kind": "saved", "replacedAnother": False}
+    second = ask("POST", "/api/claude/key", pasted("sk-ant-second"))
+    assert second.body == {"kind": "saved", "replacedAnother": True}
+
+    assert ask("GET", "/api/claude/key", b"") == ApiResponse(HTTPStatus.OK, "accepted")
+    assert anthropic.requests[-1].headers["x-api-key"] == "sk-ant-second"
+
+    assert ask("DELETE", "/api/claude/key", b"") == ApiResponse(HTTPStatus.OK, None)
+    assert read_key(files.private_folder) is None
+    assert ask("GET", "/api/claude/access", b"").body == {"kind": "noKey"}
+
+
+@pytest.mark.parametrize(
+    ("status", "key", "kind"),
+    [
+        (401, "sk-ant-mistyped", "refused"),
+        (529, "sk-ant-new", "unclear"),
+        (200, "not a key", "notAKey"),
+    ],
+)
+def test_a_key_that_is_not_accepted_leaves_the_last_one(
+    ask: Ask, files: AddonFiles, anthropic: FakeAnthropic, status: int, key: str, kind: str
+) -> None:
+    save_key(files.private_folder, "sk-ant-first")
+    anthropic.status = status
+
+    assert ask("POST", "/api/claude/key", pasted(key)) == ApiResponse(HTTPStatus.OK, {"kind": kind})
+    assert read_key(files.private_folder) == "sk-ant-first"
+
+
+@pytest.mark.parametrize(
+    "body", [b"", b"{", pasted(5), b'{"key": "sk-ant-secret", "more": 1}', b'"sk-ant-secret"']
+)
+def test_a_save_of_another_shape_is_refused(
+    ask: Ask, files: AddonFiles, anthropic: FakeAnthropic, body: bytes
+) -> None:
+    assert ask("POST", "/api/claude/key", body) == ApiResponse(
+        HTTPStatus.BAD_REQUEST, {"details": "The body must be { key }"}
+    )
+    assert read_key(files.private_folder) is None
+    assert anthropic.requests == []
+
+
+def test_no_answer_or_log_holds_a_key(
+    ask: Ask,
+    files: AddonFiles,
+    anthropic: FakeAnthropic,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    key = "sk-ant-secret"
+    # Even from an Anthropic that repeats the key.
+    anthropic.content = key.encode()
+    answers = [
+        ask("POST", "/api/claude/key", pasted(key)),
+        ask("GET", "/api/claude/key", b""),
+        ask("GET", "/api/claude/access", b""),
+    ]
+    anthropic.status = 401
+    answers += [
+        ask("POST", "/api/claude/key", pasted(f"{key}-mistyped")),
+        ask("GET", "/api/claude/key", b""),
+    ]
+
+    def fail(_partial: Path, _file: Path) -> None:
+        raise PermissionError
+
+    anthropic.status = 200
+    monkeypatch.setattr(Path, "replace", fail)
+    failed = ask("POST", "/api/claude/key", pasted(f"{key}-new"))
+    assert failed.status == HTTPStatus.INTERNAL_SERVER_ERROR
+    answers += [failed, ask("DELETE", "/api/claude/key", b"")]
+
+    assert all(key.encode() not in answer.content for answer in answers)
+    assert "PermissionError" in caplog.text
+    assert key not in caplog.text

@@ -10,15 +10,16 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from hebrew_editor import api
 from hebrew_editor.api_response import ApiResponse, answer_or_error
+from hebrew_editor.claude_key import KeyCheck
 from hebrew_editor_dev.sandbox.cards import MEDIA_PATH, card_page
 from hebrew_editor_dev.sandbox.sandbox import Sandbox
 
 
 class SandboxServer(ThreadingHTTPServer):
-    """The add-on's answers to the page under `/api/`, Claude's replies at `/v1/messages`, a reset
-    to a scenario at `/sandbox/reset`, and a card as the reviewer shows it at `/sandbox/card`. Every
-    other path is a file of `editor_build`, the built page, where there is one: `pnpm sandbox`
-    serves the page from `vite dev` instead."""
+    """The add-on's answers to the page under `/api/`, Claude's replies at `/v1/messages`, the
+    check of a Claude key at `/v1/models`, a reset to a scenario at `/sandbox/reset`, and a card as
+    the reviewer shows it at `/sandbox/card`. Every other path is a file of `editor_build`, the
+    built page, where there is one: `pnpm sandbox` serves the page from `vite dev` instead."""
 
     def __init__(
         self, sandbox: Sandbox, port: int = 0, *, editor_build: Path | None = None
@@ -34,6 +35,10 @@ class SandboxServer(ThreadingHTTPServer):
     @property
     def url(self) -> str:
         return f"http://127.0.0.1:{self.server_port}"
+
+
+# Only the status is read of an answer. 529 is how Anthropic says it is overloaded.
+KEY_CHECK_STATUSES: dict[KeyCheck, int] = {"accepted": 200, "refused": 401, "unclear": 529}
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -80,12 +85,23 @@ class _Handler(BaseHTTPRequestHandler):
             self._answer_page(b"")
             return
         with self._sandbox_lock:
-            if url.path == "/sandbox/card":
+            if url.path == "/v1/models":
+                self._check_key()
+            elif url.path == "/sandbox/card":
                 self._card(parse_qs(url.query))
             elif url.path.startswith(MEDIA_PATH):
                 self._media(unquote(url.path.removeprefix(MEDIA_PATH)))
             else:
                 self._editor_build_file(unquote(url.path))
+
+    def do_DELETE(self) -> None:
+        self._answer_page(b"")
+
+    def _check_key(self) -> None:
+        status = KEY_CHECK_STATUSES.get(self._sandbox.key_check)
+        # Hanging up without an answer is how Anthropic looks to a learner who is offline.
+        if status is not None:
+            self._send(status, b"{}")
 
     # What `bridge.py` does for the page in Anki, over HTTP.
     def _answer_page(self, body: bytes) -> None:

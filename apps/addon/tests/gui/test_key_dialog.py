@@ -1,5 +1,3 @@
-import base64
-import re
 from types import ModuleType
 from typing import Any
 
@@ -13,6 +11,7 @@ from hebrew_editor_dev.testing.editor_window import (
     evaluate,
     installed,
     private_folder,
+    record_scripts,
     run_what_threads_left_for_the_main_one,
     says,
     type_into,
@@ -72,23 +71,6 @@ def test_a_saved_key_turns_claude_on_and_never_reaches_the_page(
     assert sent.headers["x-api-key"] == KEY
     assert any("cookbook" in script for script in scripts)
     assert all(KEY not in script for script in scripts)
-
-
-def test_a_refused_key_sends_the_learner_to_the_tools_menu(
-    window: Any, key_dialog: Any, anthropic: FakeAnthropic
-) -> None:
-    save_key(key_dialog, KEY)
-    wait_until(lambda: not says(window, "Claude is off"))
-    anthropic.status = 401
-    anthropic.headers = {"content-type": "application/json"}
-    anthropic.content = (CLAUDE_FIXTURES / "invalid-api-key.json").read_bytes()
-
-    fill_in_sefer(window)
-    click(window, "Suggest with Claude")
-
-    # The header is Svelte's, and the menu item Python's.
-    menu_item = installed("gui.key_dialog").KEY_DIALOG_TITLE
-    wait_until(lambda: says(window, f"choose “{menu_item}” in Anki's Tools menu"))
 
 
 def test_removing_the_key_turns_claude_off(aqt: ModuleType, window: Any, key_dialog: Any) -> None:
@@ -207,23 +189,6 @@ def test_closing_the_key_dialog_during_the_check_keeps_no_key(
     run_what_threads_left_for_the_main_one(aqt)
 
     assert not (private_folder(aqt) / "claude-key").exists()
-
-
-def record_scripts(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    """Every script the page is sent from here on, with any bytes in it as text."""
-    web_view = installed("gui.window").EditorWebView
-    run_script = web_view._run_script
-    scripts: list[str] = []
-
-    def record_and_run(web: Any, script: str) -> None:
-        encoded = re.search(r'"base64": "([^"]*)"', script)
-        scripts.append(script)
-        if encoded is not None:
-            scripts.append(base64.b64decode(encoded[1]).decode("utf-8", "replace"))
-        run_script(web, script)
-
-    monkeypatch.setattr(web_view, "_run_script", record_and_run)
-    return scripts
 
 
 def fill_in_sefer(window: Any) -> None:
