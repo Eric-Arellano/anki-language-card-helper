@@ -221,7 +221,7 @@ describe('CardEditor', () => {
         expect(suggestButton().disabled).toBe(true);
         expect(descriptions(suggestButton())).toEqual([
           CLAUDE_CALL_COST,
-          'Choose a preposition for each meaning first.',
+          'Click “Improve with Claude” to fill in each preposition first, or choose them yourself.',
         ]);
 
         await choosePreposition('to keep', 'אֶת');

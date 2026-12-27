@@ -154,8 +154,8 @@ The home page's part about Claude says what a set is, with a picture from `pnpm 
 ## Open
 
 - **Open:** what the set keeps for a word still missing a required input, such as one that needs a
-  choice or a verb whose prepositions failed. Its fields would lose the word, and any hints and
-  examples paid for would come back without it. Settle this before PR 3 fixes the set's format.
+  choice. Its fields would lose the word, and any hints and examples paid for would come back without
+  it. Settle this before PR 3 fixes the set's format.
 - **Open:** whether to remember a learner's answers for their next set. Wait to see whether the same
   questions come back.
 - **Open:** whether a new learner should see the button before they have made a word by hand, since the

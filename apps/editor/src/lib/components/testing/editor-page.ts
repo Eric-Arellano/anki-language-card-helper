@@ -119,7 +119,7 @@ function prepositionSelect(meaning: string): HTMLSelectElement {
   return screen.getByRole('combobox', { name: `Preposition for ${meaning}` }) as HTMLSelectElement;
 }
 
-/** Chooses a verb meaning's preposition by the label the select shows, or `Choose…` to clear it. */
+/** Chooses a verb meaning's preposition by the label the select shows, or `Not sure` to clear it. */
 export async function choosePreposition(meaning: string, label: string) {
   const select = prepositionSelect(meaning);
   const option = [...select.options].find((each) => each.textContent?.trim() === label);

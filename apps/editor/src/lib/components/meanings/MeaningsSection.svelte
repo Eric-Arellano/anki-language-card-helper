@@ -55,8 +55,8 @@ async function improve(request: MeaningsRequest) {
     asking = {
       kind: 'answered',
       message:
-        'A meaning still has no preposition. ' +
-        'Choose one, or click “Improve with Claude” to ask again.',
+        'Claude left a meaning without a preposition. ' +
+        'Click “Improve with Claude” to ask again, or leave “Not sure”.',
     };
   } catch (error) {
     const { failed, access } = afterFailure(error);

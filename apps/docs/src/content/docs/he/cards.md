@@ -60,7 +60,8 @@ A verb's past tense doesn't always tell you the infinitive. "He waited" is חי�
 The Hebrew preposition isn't always the one you'd expect from English either. You wait "for" a bus in
 English, but Hebrew uses לְ־, which usually means "to". The Writing card hides the preposition
 behind a "?", so you recall the preposition along with the verb. If you don't know which preposition a
-verb takes, [an AI called Claude](../#add-context-if-you-like-with-or-without-ai) can fill it in.
+verb takes, leave it on “Not sure”, and the card won't ask for the preposition. Or
+[an AI called Claude](../#add-context-if-you-like-with-or-without-ai) can fill it in.
 
 ![A Writing card for לחכות. The front shows "to wait for" with a dashed "?" pill, and "Type the
 infinitive and the past for “he”" over a text box. The back fills the pill with לְ־, shows לחכות חיכה

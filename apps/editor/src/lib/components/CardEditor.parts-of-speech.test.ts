@@ -176,15 +176,16 @@ describe('CardEditor', () => {
       });
     });
 
-    test('sends each meaning with its own preposition, or none', async () => {
+    test('sends each meaning with its own preposition, None, or neither while “Not sure”', async () => {
       const requests = await renderConnectedEditor();
       await fillInputs({ word: 'לדבר', pointed: 'לְדַבֵּר', gloss: 'to talk with' });
       await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
       await typeInto(input('English meaning 2'), 'to talk about');
       await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
       await typeInto(input('English meaning 3'), 'to speak');
+      await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
+      await typeInto(input('English meaning 4'), 'to say');
       await fillVerb("pi'el", '', 'דיבר');
-      expect(screen.getByText(wholeText('Still needed: preposition'))).toBeTruthy();
       for (const [meaning, preposition] of [
         ['to talk with', 'עִם'],
         ['to talk about', 'עַל'],
@@ -198,7 +199,8 @@ describe('CardEditor', () => {
           Meanings:
             '1. to talk with <span class="prep"><bdi lang="he">עִם</bdi></span>' +
             '<br>2. to talk about <span class="prep"><bdi lang="he">עַל</bdi></span>' +
-            '<br>3. to speak<span class="no-prep"></span>',
+            '<br>3. to speak<span class="no-prep"></span>' +
+            '<br>4. to say',
           Answer: 'לדבר דיבר',
         },
       });
@@ -236,15 +238,13 @@ describe('CardEditor', () => {
       });
     });
 
-    test('starts with nothing chosen, and needs its preposition, past and binyan', async () => {
+    test('starts with nothing chosen, and needs its past and binyan', async () => {
       await renderConnectedEditor();
       await fillInputs({ word: 'לראות', pointed: 'לִרְאוֹת', gloss: 'to see' });
       await choosePartOfSpeech('Verb');
       expect(chosenPreposition('to see')).toBeUndefined();
       expect(
-        screen.getByText(
-          wholeText('Still needed: preposition, past for “he” without niqqud, binyan'),
-        ),
+        screen.getByText(wholeText('Still needed: past for “he” without niqqud, binyan')),
       ).toBeTruthy();
     });
 

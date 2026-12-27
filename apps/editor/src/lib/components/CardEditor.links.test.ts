@@ -6,7 +6,6 @@ import type { NoteCheck } from '#lib/ai/check.ts';
 import { kelevNote } from '#tests/real-notes.ts';
 import {
   choosePartOfSpeech,
-  choosePreposition,
   input,
   noteField,
   renderConnectedEditor,
@@ -58,21 +57,11 @@ describe('CardEditor', () => {
         expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Masculine' }));
       });
 
-      test('moves to the first meaning, or the first meaning without a preposition', async () => {
+      test('moves to the first meaning', async () => {
         await renderConnectedEditor();
         await typeInto(input('Hebrew word, without niqqud'), 'ללכת');
-        await choosePartOfSpeech('Verb');
         await clickName('English meaning');
         expect(document.activeElement).toBe(input('English meaning'));
-
-        await typeInto(input('English meaning'), 'to go');
-        await choosePreposition('to go', 'None');
-        await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
-        await typeInto(input('English meaning 2'), 'to walk');
-        await clickName('preposition');
-        expect(document.activeElement).toBe(
-          screen.getByRole('combobox', { name: 'Preposition for to walk' }),
-        );
       });
     });
   });

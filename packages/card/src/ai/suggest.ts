@@ -20,7 +20,7 @@ export function suggestRequestBlocker({
   if (word === '' || meanings.length === 0) return 'Type the word and a meaning first.';
   // The examples show each meaning with its preposition, so Claude needs every one.
   if (partOfSpeech === 'verb' && meanings.some(({ preposition }) => preposition === undefined)) {
-    return 'Choose a preposition for each meaning first.';
+    return 'Click “Improve with Claude” to fill in each preposition first, or choose them yourself.';
   }
   return undefined;
 }

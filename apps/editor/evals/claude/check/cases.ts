@@ -31,9 +31,10 @@ function examples(...pairs: [hebrew: string, english: string][]): string {
 }
 
 // A verb's Meanings as the editor saves them, each meaning with its preposition's pill.
-type Line = [english: string, preposition: PrepositionChoice];
+// One left on “Not sure” has none.
+type Line = [english: string, preposition?: PrepositionChoice];
 function meaning([english, preposition]: Line): Meaning {
-  return { english, preposition };
+  return preposition === undefined ? { english } : { english, preposition };
 }
 function meanings(first: Line, ...rest: Line[]): string {
   return meaningsToAnkiFieldHtml([meaning(first), ...rest.map(meaning)]);
@@ -572,6 +573,19 @@ export const CHECK_CASES: CheckCase[] = [
         ['to guard, look after', 'על'],
         ['to save (a file)', 'את'],
       ),
+      examples: examples(
+        ['שמרתי את המכתב שלה.', 'I kept her letter.'],
+        ['היא שומרת על הילדים בערב.', 'She looks after the kids in the evening.'],
+      ),
+    },
+    [],
+  ),
+  note(
+    'lishmor, a preposition left on “Not sure” that an example shows',
+    'verb',
+    {
+      ...lishmor,
+      meanings: meanings(['to keep', 'את'], ['to guard, look after']),
       examples: examples(
         ['שמרתי את המכתב שלה.', 'I kept her letter.'],
         ['היא שומרת על הילדים בערב.', 'She looks after the kids in the evening.'],

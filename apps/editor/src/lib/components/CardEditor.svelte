@@ -155,7 +155,7 @@ const lookup = $derived(
       ),
 );
 const choices = $derived(picked?.choices ?? {});
-// A verb's every meaning takes a preposition. The dictionary names them for few verbs, and for the
+// A verb's every meaning can take a preposition. The dictionary names them for few verbs, and for the
 // entry, not for a meaning.
 const prepositions = $derived(
   draft.inputs.partOfSpeech !== 'verb'

@@ -54,6 +54,10 @@ describe('meaningsFromHtml', () => {
         { english: 'to speak', preposition: 'none' },
       ],
     ],
+    [
+      'a meaning with none beside one with nothing chosen',
+      [{ english: 'to go', preposition: 'none' }, { english: 'to wait' }],
+    ],
     ['English with its own parentheses', [{ english: '(computing) to save', preposition: 'את' }]],
     ['a meaning with nothing chosen', [{ english: 'fish & chips' }]],
   ])('reads back %s as composition wrote it', (_, meanings) => {

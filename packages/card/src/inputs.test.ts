@@ -122,7 +122,7 @@ describe('missingInputs', () => {
   });
 
   describe('for a verb', () => {
-    test('requires a preposition before the pointed word, and a past and binyan after it', () => {
+    test('requires a past and binyan after the pointed word, but no preposition', () => {
       expect(
         missingInputs({
           ...ledaberDraft,
@@ -131,21 +131,13 @@ describe('missingInputs', () => {
           root: '',
           verb: { ...verb, unpointedPast: ' ', binyan: undefined },
         }),
-      ).toEqual(['preposition', 'wordPointed', 'unpointedPast', 'binyan']);
+      ).toEqual(['wordPointed', 'unpointedPast', 'binyan']);
     });
 
     test("doesn't require a past for a binyan without an infinitive", () => {
       expect(
         missingInputs({ ...ledaberDraft, verb: { ...verb, binyan: "pu'al", unpointedPast: '' } }),
       ).toEqual([]);
-    });
-
-    test('requires a preposition for each meaning, but not for a blank one', () => {
-      const meanings = [{ english: 'to speak', preposition: 'עם' as const }, { english: '' }];
-      expect(missingInputs({ ...ledaberDraft, meanings })).toEqual([]);
-      expect(
-        missingInputs({ ...ledaberDraft, meanings: [...meanings, { english: 'to say' }] }),
-      ).toEqual(['preposition']);
     });
   });
 
@@ -346,17 +338,6 @@ describe('completeInputs', () => {
         { english: 'to talk about', preposition: 'על' },
         { english: 'to speak', preposition: 'none' },
       ]);
-    });
-  });
-
-  describe('for a verb while a meaning’s preposition is unchosen', () => {
-    test('returns nothing', () => {
-      expect(
-        completeInputs({
-          ...ledaberDraft,
-          meanings: [{ english: 'to speak', preposition: 'עם' }, { english: 'to say' }],
-        }),
-      ).toBeUndefined();
     });
   });
 

@@ -50,7 +50,7 @@ let {
   meanings: MeaningLine[];
   // Marked meaning by meaning.
   held?: Held<readonly MeaningLine[]>;
-  // Present for a verb, whose every meaning takes a preposition.
+  // Present for a verb, whose every meaning can take a preposition.
   prepositions: VerbPrepositions | undefined;
 } = $props();
 
@@ -78,13 +78,6 @@ function labelAt(index: number) {
 // With nothing on the card, the save bar's "English meaning" links to the first checkbox.
 const firstToCheck = $derived(rows.length === 0 ? meanings[0] : undefined);
 
-// The row whose select the save bar's "preposition" links to: the first that needs one.
-const needsPreposition = $derived(
-  prepositions === undefined
-    ? -1
-    : rows.findIndex((row) => !isBlankMeaning(row) && row.preposition === undefined),
-);
-
 // Each row's index when Anki's version was last loaded or saved, when the rows lined up with it.
 const began = $derived(held && untrack(() => new Map(rows.map((row, index) => [row, index]))));
 
@@ -109,7 +102,6 @@ const pairing = $derived(
     held={pairing && (pairing.was[index] ?? blankMeaning())}
     {prepositions}
     englishId={index === 0 ? inputId('meanings') : undefined}
-    prepositionId={index === needsPreposition ? inputId('preposition') : undefined}
     bind:english={line.english}
     bind:preposition={line.preposition}
     besideRemovable={!rows.every(isOffered)}
