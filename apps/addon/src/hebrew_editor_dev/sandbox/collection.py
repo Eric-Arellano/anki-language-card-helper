@@ -55,6 +55,8 @@ def import_package(collection: Collection, package: Path) -> None:
             options=ImportAnkiPackageOptions(with_deck_configs=True),
         )
     )
+    # As Anki's own windows do after an import, or Python would keep reading the old note types.
+    collection.models._clear_cache()
 
 
 def note_type_named(collection: Collection, name: str) -> NotetypeDict:

@@ -2,7 +2,7 @@
 //
 // The fields are edited here, and the card templates and the Styling in Anki, where
 // `pnpm snapshot-note-type` then records them in `note-type/`. After either, `note-type.test.ts`
-// writes the add-on's `note-type.json`, from which the add-on makes a learner's note type, and
+// writes the add-on's `note-type.json`, from which the add-on makes and updates a learner's note type, and
 // `just rebuild-starter-deck` writes everything but a new field name into the starter deck. Renaming
 // a field also requires renaming it in Anki, in the starter deck and in `tests/fixtures/anki/`.
 

@@ -30,8 +30,10 @@ those two facts.
 - **Only the app's buttons add or edit a note, through the add-on.** `writes.py` in the add-on makes
   every write to a note, and checks it first. Before a learner's first word, Add to deck also sets
   Anki up through `set_up.py`, which makes the note type, the decks, and their presets, and turns on
-  FSRS. Before a later word, it makes a deck of ours again if the learner deleted it. It never changes
-  a deck, a preset, or a schedule that the learner already has. Nothing here deletes a note.
+  FSRS. Before a later add or save, it makes a deck of ours again if the learner deleted it, and
+  updates a card template or the Styling if it still matches an older version of ours. It never
+  changes a template that someone edited, nor a deck, a preset, or a schedule that the learner already
+  has. Nothing here deletes a note.
 - **Don't call `storeMediaFile`, click Add to deck or Save changes in a running app, or run
   `just install-addon`, against my real Anki without asking.** `storeMediaFile` writes into my media
   folder, Add to deck adds a note, Save changes edits one, and `just install-addon` replaces the
