@@ -102,13 +102,13 @@ editor does.
 
 ### Where it lives
 
-- **The header has two tabs, “Word” and “Word sets”**, beside the “Settings” that `settings-page.md` adds. A
-  set outlives any one word, so it needs a place of its own.
+- **The top bar that `settings-page.md` adds gains two tabs, “Word” and “Word sets”.** A set
+  outlives any one word, so it needs a place of its own.
   - *Rejected: a button on the “New word” screen, because it is out of reach once a word is started.*
   - *Rejected: a home screen to choose from, because it adds a click before every word.*
   - *Rejected: a window of its own, because the two would have to keep in step.*
-- **The tabs show once Claude is on and the deck has a word**, or while a set is unfinished, since finishing a
-  prepared word doesn't need Claude. A learner making their first card sees neither tab.
+- **The tabs show once Claude is on and the learner has added a word**, or while a set is unfinished, since
+  finishing a prepared word doesn't need Claude. A learner making their first card sees neither tab.
 - **A set's word opens in the “Word” tab**, so there is only ever one editor and one word in progress. A line
   above the word names the set and how far along it is, and links back to it. Opening a word while another is
   unfinished asks first, as “Start a new word” does.
@@ -139,8 +139,9 @@ The prompt, the answer's schema, the guards on it and the rounds, with no UI yet
 
 ## PR 2: Make a set in the card helper
 
-- Needs "A Settings page holds the Claude key" in `settings-page.md`, whose header the tabs join, and "The
-  first card, in the editor" in `learner-onboarding.md`, which tells the page whether the deck has a word.
+- Needs "A Settings page holds the Claude key" in `settings-page.md`, whose top bar the tabs join, and "The
+  first card, in the editor" in `learner-onboarding.md`, which tells the page whether the learner has added a
+  word.
 - The two tabs, and what the learner sees above. As with Settings, the tab that is hidden stays mounted, and
   the hidden editor ignores what it hears on the whole window.
 - A few words are prepared at once, and leaving the list doesn't stop them.

@@ -41,11 +41,21 @@ Release.
 - **“Settings” is always in the header, and “Done” goes back to the word.** Settings covers the word in
   progress without unmounting it, so a check or a save under way isn't lost. *Rejected: a route for each
   screen, because the window refuses to load any URL but the editor's.*
+- **One top bar holds what isn't about the word**, above the editor and in Settings alike. The tabs of
+  `claude-prepares-word-sets.md` go at its start, and at its end the “Guide” link of
+  `learner-onboarding.md`, then “Settings”. Until the tabs come, its start is empty. The word, its
+  meanings and the line about Claude stay below, in `Header.svelte`.
+  - “Guide” opens the site in the browser, so it looks like the editor's other links out, not like a
+    tab.
+  - All four fit on one line in a 390-pixel window, the narrowest the screenshots cover, with nothing
+    behind a menu. So each label is a word or two.
+  - It is quiet beside the word, which stays the page's headline.
 
 ## PR 1: A Settings page holds the Claude key
 
-- A header above the editor, in `+page.svelte`, holds “Settings”. `claude-prepares-word-sets.md` adds its
-  tabs there.
+- The top bar, in `+page.svelte`, with “Settings”. Before wiring it up, show me it at both widths with all
+  four of its items, so its look is settled before the tabs and “Guide” join it.
+- Screenshots of the bar at both widths, above an empty word, above a word in progress, and in Settings.
 - While Settings shows, the hidden editor ignores what it hears on the whole window: Cmd+Enter in
   `SaveBar.svelte`, and paste and drop in `ImagesInput.svelte` and `AudioInputs.svelte`. Otherwise Cmd+Enter
   in Settings could add a word.
