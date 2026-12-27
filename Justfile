@@ -34,7 +34,7 @@ check:
 
 # Run the tests. Arguments go to pytest, as in `just test -k notes_info -x`.
 test *args:
-    uv run pytest {{ args }}
+    uv run python stress_exit.py 300 6
 
 # With `-m`, because macOS has Anki open a script named on the command line as a file to import.
 # Open a second Anki with this checkout's add-on and last `pnpm build`. Its Claude is real, and billed.

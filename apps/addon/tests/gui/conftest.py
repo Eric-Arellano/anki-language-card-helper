@@ -59,7 +59,17 @@ def aqt(
 
     # Python can crash as it exits if any of Anki's web pages is still alive.
     aqt.mw.unloadProfileAndExit()
+    variant = os.environ.get("TEARDOWN", "today")
+    if variant.startswith("exec"):
+        app.exec()
     wait_until(lambda: sip.isdeleted(aqt.mw))
+    if variant.endswith("delete"):
+        from aqt import webview
+
+        for profile in (webview._profile_with_api_access, webview._profile_without_api_access):
+            if profile is not None:
+                sip.delete(profile)
+        sip.delete(app)
 
 
 @pytest.fixture
