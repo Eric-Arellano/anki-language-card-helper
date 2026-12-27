@@ -21,7 +21,9 @@ prepositions are all optional, so the site should tell learners which of them ar
 
 - **The Audio box offers Forvo first, and the computer voice as the fallback.** This reverses the
   text-to-speech plan, which led with the computer voice. A recording stays optional. An empty box says
-  “Get a recording from Forvo”, then “Without a recording, Anki reads the word aloud.”
+  “Get a recording from Forvo”, then “Without a recording, Anki reads the word aloud.” A full box offers
+  no other recording, because a download attaches itself only to an empty one. So the learner removes a
+  recording before getting another.
 - **A word with neither niqqud nor a recording has no Listening card**, and the Audio box says so. The
   computer voice never reads a word without niqqud, because it would guess the vowels.
 - **The editor says nothing about a missing picture.** The site says why pictures help. *Rejected: a

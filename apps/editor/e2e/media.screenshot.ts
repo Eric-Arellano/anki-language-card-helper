@@ -24,14 +24,16 @@ test.describe('with a recording of ספר in Downloads', () => {
 
   test('homograph-recording-found-before-niqqud', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');
-    await expect(media(page).getByText('Make sure it says the word you mean')).toBeVisible();
+    await expect(
+      media(page).getByText('Attach one only if it says the word you mean'),
+    ).toBeVisible();
     await expectLoaded(media(page).locator('audio'));
     await expectScreenshots(media(page), 'homograph-recording-found-before-niqqud');
   });
 
   test('homograph-recording-found', async ({ page }) => {
     await startSefer(page);
-    await expect(media(page).getByText('Make sure your recording says')).toBeVisible();
+    await expect(media(page).getByText('Attach a recording only if it says')).toBeVisible();
     await expectLoaded(media(page).locator('audio'));
     await expectScreenshots(media(page), 'homograph-recording-found');
   });
@@ -41,7 +43,7 @@ test.describe('with a recording of ספר in Downloads', () => {
     await media(page)
       .getByRole('button', { name: /^Attach / })
       .click();
-    await expect(media(page).getByText('Make sure your recording says')).toBeVisible();
+    await expect(media(page).getByText('from Downloads')).toBeVisible();
     await expectLoaded(media(page).locator('audio'));
     await expectScreenshots(media(page), 'homograph-recording-attached');
   });
@@ -69,16 +71,16 @@ test.describe('with a Hebrew voice on the computer', () => {
     await expectScreenshots(media(page), 'listen-button-ready');
   });
 
-  test('listen-button-needs-niqqud', async ({ page }) => {
+  test('word-without-niqqud', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');
-    await expect(media(page).getByRole('button', { name: 'Listen' })).toBeDisabled();
-    await expectScreenshots(media(page), 'listen-button-needs-niqqud');
+    await expect(media(page).getByText('To get a Listening card too')).toBeVisible();
+    await expectScreenshots(media(page), 'word-without-niqqud');
   });
 
   // The infinitive's box says what both forms miss, so the past's box stays quiet.
   test('verb-without-niqqud', async ({ page }) => {
     await startLalechet(page);
-    await expect(media(page).getByRole('button', { name: 'Listen' })).toBeDisabled();
+    await expect(media(page).getByText('To get a Listening card too')).toBeVisible();
     await expectScreenshots(media(page), 'verb-without-niqqud');
   });
 

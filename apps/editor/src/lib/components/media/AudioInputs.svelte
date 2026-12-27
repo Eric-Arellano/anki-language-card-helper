@@ -59,14 +59,14 @@ function spellingOf(form: RecordedForm): Spelled {
 function withoutWordRecording(): WithoutRecording {
   if (verbPast === undefined) {
     return word.pointed.trim() === ''
-      ? { message: toGetListeningCard('word'), readAloud: '' }
+      ? toGetListeningCard('word')
       : { message: 'Without a recording, Anki reads the word aloud.', readAloud: word.pointed };
   }
   if (audio.verbPast !== undefined) {
     return { message: 'Without a recording of the infinitive, Anki plays only the past.' };
   }
   if (word.pointed.trim() === '') {
-    return { message: toGetListeningCard('infinitive'), readAloud: '' };
+    return toGetListeningCard('infinitive');
   }
   return verbPast.pointed.trim() === ''
     ? { message: 'Without a recording, Anki reads the infinitive aloud.', readAloud: word.pointed }
@@ -76,8 +76,12 @@ function withoutWordRecording(): WithoutRecording {
       };
 }
 
-function toGetListeningCard(form: 'word' | 'infinitive'): string {
-  return `Attach a recording or type the ${form} with niqqud, and Anki will also make a Listening card.`;
+// Quiet until there is a word to make cards of.
+function toGetListeningCard(form: 'word' | 'infinitive'): WithoutRecording {
+  if (word.unpointed.trim() === '') return undefined;
+  return {
+    message: `To get a Listening card too, attach a recording or type the ${form} with niqqud.`,
+  };
 }
 
 function withoutPastRecording(): WithoutRecording {
@@ -87,10 +91,7 @@ function withoutPastRecording(): WithoutRecording {
   // Without niqqud, the infinitive's box says what to type first. With niqqud on both, it says that
   // Anki reads the past too.
   return word.pointed.trim() !== '' && verbPast?.pointed.trim() === ''
-    ? {
-        message:
-          'Without a recording, Anki reads the past aloud only if you type the past with niqqud.',
-      }
+    ? { message: 'Type the past with niqqud, and Anki will read the past aloud too.' }
     : undefined;
 }
 
