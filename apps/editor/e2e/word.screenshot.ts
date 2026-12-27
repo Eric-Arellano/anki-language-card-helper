@@ -12,6 +12,16 @@ import {
 import { expectScreenshots } from './lib/screenshots.ts';
 import { test } from './lib/test.ts';
 
+test.describe('with nothing set up in Anki', () => {
+  test.use({ anki: { scenario: 'nothing-set-up' } });
+
+  test('first-word', async ({ page }) => {
+    await openEditor(page);
+    await expect(wordSection(page).getByText(/^Type a Hebrew word you want/)).toBeVisible();
+    await expectScreenshots(wordSection(page), 'first-word');
+  });
+});
+
 test('dictionary-choices', async ({ page }) => {
   await typeWordIntoNewCard(page, 'ספר');
   await expect(page.getByText('Pick one to start from Wiktionary.')).toBeVisible();

@@ -139,9 +139,8 @@ The prompt, the answer's schema, the guards on it and the rounds, with no UI yet
 
 ## PR 2: Make a set in the card helper
 
-- Needs "A Settings page holds the Claude key" in `settings-page.md`, whose top bar the tabs join, and "The
-  first card, in the editor" in `learner-onboarding.md`, which tells the page whether the learner has added a
-  word.
+- Needs "A Settings page holds the Claude key" in `settings-page.md`, whose top bar the tabs join.
+  `AnkiSetup.hasAddedWord` tells the page whether the learner has added a word.
 - The two tabs, and what the learner sees above. As with Settings, the tab that is hidden stays mounted, and
   the hidden editor ignores what it hears on the whole window.
 - A few words are prepared at once, and leaving the list doesn't stop them.

@@ -2,10 +2,9 @@
 
 ## Context
 
-A year ago I showed my deck to people from my shul's Hebrew class in a ten-minute call. They
-were impressed and overwhelmed, and that was before gender colours or the editor. The goal for
-the next year is that one of them, or someone like them, uses the app without me. One person
-counts. This isn't Duolingo.
+When I showed my deck to people from my shul's Hebrew class in a ten-minute call, they were impressed
+and overwhelmed. The goal is that one of them, or someone like them, uses the app without me. One
+person counts. This isn't Duolingo.
 
 That learner is in a Hebrew class, may or may not know Anki, isn't an engineer, and has a laptop,
 Mac or Windows, and a phone. They give up at the first step that asks them to understand something
@@ -22,27 +21,14 @@ Each step on the way is a place to give up:
 A GitHub Release removes the terminal from step 3: the learner downloads a file and opens it. Setting
 up the deck isn't a step, because the first word does it (`set_up.py` in the add-on). This
 plan covers what's left: help that carries a learner through each step without a call with me, and
-messages in the editor that this learner can act on. The rules every message follows are `AGENTS.md` § What the editor says.
+messages in the editor that this learner can act on. `.claude/rules/writing-for-learners.md` holds the
+rules for both. Learners call the editor the card helper, but "editor" stays the code's name and this
+plan's.
 
 The first learner is my partner, who isn't using the app yet. Their first card may be their only
 one, so it has to go well before they see it. Their attention is the scarcest thing this plan
 spends, so I find what I can on my own first, and a session with them confirms the fixes rather
 than finding them.
-
-### What the editor says
-
-Too much help is its own way to overwhelm someone. What the editor says falls into four kinds:
-- **status**: whether Claude is on (`ClaudeStatus.svelte`);
-- **errors**: a request failing, or a save refused (`describeError`, and the add-on's
-  `setup_check.py`);
-- **guidance**: what goes in a field (`field-help.ts`, with the part-of-speech and preposition
-  help);
-- **notices**: what Wiktionary filled in, what is already in the deck, what Claude found, and
-  what a click costs.
-
-An audit of every message against the rules, and a walkthrough of a noun (כלב), a verb (לדבר) and
-a word Wiktionary lacks (קרינג'י), brought them in line. Most of what read badly was AI phrasing,
-not jargon: passives, stacked clauses and subject-less fragments.
 
 ## Decisions
 
@@ -94,13 +80,6 @@ not jargon: passives, stacked clauses and subject-less fragments.
   fix to the add-on waits for a release. So the Claude status and Settings link to `/he/claude/`,
   which links onward. A link to where the learner acts, such as "Raise the limit" to the Console's
   spend limits, isn't help and stays.
-- *Rejected: one page for everything, because Studying is reread on the phone for weeks and the
-  Claude steps are followed beside the Console, and buried under the showcase both are hard to find
-  and to link to.*
-- *Rejected: help pages as routes in the editor, because Studying is read on the phone, where the
-  editor doesn't run, and a fix to a web page reaches learners at once, while one in the add-on
-  waits for a release. The editor's interactive help works at the moment the learner acts, not on
-  a page of its own.*
 - **The editor nudges only while the learner is acting, and is quiet otherwise.** A nudge appears
   only when it changes what they do next. The whole list: the first card's help, the save bar's line
   that a word is ready to add, the message asking for Hebrew letters, the review line that says the
@@ -116,39 +95,6 @@ not jargon: passives, stacked clauses and subject-less fragments.
   folder holding only a few samples, never from my collection. A new picture of Anki is a step in
   `apps/addon/src/hebrew_editor_dev/anki_screens/capture.py`. A phone's screens are taken by hand,
   on an iPhone, and so are a Mac's System Settings.
-- **The guide's pictures show the card helper without a Claude key**, as a new learner sees it. One is
-  of the save bar, so a change to the bar retakes it.
-- **A learner in a Hebrew class can add a Hebrew keyboard on their own.** Studying says they need
-  one, and the word box asks for Hebrew letters when it gets only English ones. *Rejected: a
-  `/keyboard/` page, because Apple, Microsoft and Google already document adding one.*
-- **Most reviewing happens on the phone.** Studying says to install AnkiMobile (paid, iPhone) or
-  AnkiDroid (free) and sync through a free AnkiWeb account. Cards are made on the computer.
-- **The hard moment is after a pick, not before it.** Picking a Wiktionary entry grows the page from
-  four sections to eight, and a noun is often ready to add right then. So the save bar says so once
-  nothing is missing: “Ready to add. Everything else is optional.” It says this for every new word,
-  since the bar says what is missing until then and would otherwise go blank.
-- **A new learner sees two lines that others don't.** One is under the empty word box: type a Hebrew
-  word you want to learn, and Wiktionary will fill in most of the card. It links to the guide, and
-  gives way once they type. The other follows the first add, and links to Studying. Neither needs
-  dismissing.
-  - *Rejected: a step-by-step tour, because it needs the most code, and breaks whenever the page
-    changes.*
-  - *Rejected: a popup that links to the guide, because the line offers the guide at the same moment,
-    with nothing to dismiss.*
-  - *Rejected: a sample word to try, because it may already be in a deck someone shared, and would
-    leave the learner a card they didn't choose.*
-  - *Rejected: saying that Anki brings one of the word's cards today, because in a shared deck the
-    word waits behind all the others.*
-- **A learner is new until they add a word with the card helper**, whatever their deck holds, since
-  someone who imported a deck has still never made a card. The add-on notes the first add in Anki's own
-  config, in the add's own Undo entry. In a scratch collection, undoing the add took the note back, and
-  an exported deck didn't carry it to whoever imported it. The config syncs, so a second computer
-  knows too.
-  - I will see the help too, until I next add a word.
-  - *Rejected: whether Anki holds a word of ours, because an imported deck's words would count.*
-  - *Rejected: the first time the card helper opens, because a learner who looks around and comes back
-    later would have lost the help.*
-  - *Rejected: a cookie or `localStorage`, because it lives in one browser, not with the learner.*
 - **A “Guide” link is always on screen, in the top bar that `settings-page.md` adds to the card
   helper**, and opens `/he/adding-words/`. It remembers nothing. The bar's layout is that plan's.
   - *Rejected: a “How this works” link that brings the first card's help back, because the help stays
@@ -159,66 +105,16 @@ not jargon: passives, stacked clauses and subject-less fragments.
   editor (first card), with the guide beside it → the message after the first add → Studying → the
   phone. Claude branches off it: Settings and the no-key Claude status both link to `/he/claude/`.
   The voice branches off it too, from How the cards work and from Studying.
-- **The Claude page has no pictures of the Console.** Its pages change without notice, and a stale
-  picture misleads more than words do. A learner who wants Claude but stops at the Console is what
-  `claude-by-copy-paste.md` waits for.
-- **Claude being off stays one quiet line in the header**, because most learners won't add a key
-  and the editor hides what Claude would do, so that line is the one place they learn what they
-  are missing.
-- **A bug's message leads to `/he/help/`, which says how to report it**: a GitHub issue, with what Copy
-  details put on the clipboard. A stranger who finds the add-on has nobody to ask, and the page can
-  gain a fix, or another way to report, without a release. *Rejected: a link from the message straight
-  to a filled-in issue, because it needs a GitHub account and is public, which a learner should read
-  first.*
 - **My partner starts on the add-on**, from a GitHub Release, so their session tests what a
-  classmate will do. The first card's help lands before that session. *Rejected: an
-  earlier session on `just install-addon`'s copy, because I would set up their laptop by hand and
-  never see anyone install it.*
-- **A page says what is true when it lands, and the PR that changes that rewrites it.** One passage
-  names today's setup, the home page's "Make your own cards", and Get started rewrites it.
-- **Learners call the editor the card helper**, the name on its tab, since Anki's own Add and
-  Browse windows are editors too. `AGENTS.md` § What the editor says holds the rule, and the add-on's
-  top bar link and Tools menu item take the name. "Editor" stays the code's name and this plan's.
-- **The home page is a pitch with one idea, and a visitor tries it before reading about it.** They
-  answer real cards, in the page. How the cards are designed is on `/he/cards/`, and steps are on the task
-  pages. A picture shows something the prose can't, and something no other picture on its page
-  already shows.
-  - *Rejected: the editor itself as the demo, because a visitor would meet every field at once,
-    and the page would need stand-ins for Anki and the dictionary.*
-  - *Rejected: opening with a clip, because not everyone plays one, and answering a card makes the
-    point in one tap.*
-  - *Rejected: a page listing the card helper's features, because it repeated the home page and what
-    the card helper shows on screen.*
-- **An error is either the learner's to act on or the app's bug, never a mix.** The add-on raises
-  `LearnerFacingError` with a message for the learner, or `AppBug` with details for a developer. The
-  page says one thing for every bug, through `describeError`, and `CopyDetails.svelte` adds the
-  details and the link to help. An error nobody worded counts as a bug, so a forgotten one never
-  shows a learner its jargon.
+  classmate will do. *Rejected: an earlier session on `just install-addon`'s copy, because I would set
+  up their laptop by hand and never see anyone install it.*
 
-## PR 1: The first card, in the editor
-
-- `add_note` in `writes.py` notes the first add, and `read_setup` in `setup_check.py` tells the page
-  whether the learner has added a word.
-- The line under the empty word box, the save bar's “Ready to add” line, and the message after the
-  first add, as under Decisions. The line under the word box links to the guide, so nothing here waits
-  for the top bar.
-- `AGENTS.md` § My Anki says that adding a word also notes in Anki's config that the learner has added
-  one.
-- Python tests: the first add is noted, one Undo takes back both, and a refused add notes nothing.
-- Component tests for:
-  - a new learner with an empty Anki, a new learner with an imported deck, and one who has added a
-    word;
-  - the line giving way once the learner types;
-  - “Ready to add” showing once nothing is missing, and never while editing a word.
-- Screenshots of each line, at both widths. In a narrow window, the save bar must not grow so tall
-  that it hides the word.
-
-## PR 2: The Guide link in the top bar
+## PR 1: The Guide link in the top bar
 
 - Needs "A Settings page holds the Claude key" in `settings-page.md`, whose top bar it joins.
 - Screenshots of the bar at both widths, as that plan says.
 
-## PR 3: Get started
+## PR 2: Get started
 
 - Needs the first GitHub Release. It doesn't wait for AnkiWeb: `list-on-ankiweb.md` changes the
   install step if it lands later.
@@ -248,23 +144,22 @@ not jargon: passives, stacked clauses and subject-less fragments.
 
 ## Before anyone sees it
 
-The audit's inventory and walkthrough ran against my real Anki, read-only, before the sandbox
-landed. Two parts are left, both before my partner's first session:
-- **A card with Claude.** It covers Claude's notices, which were rewritten from the code alone:
+Two checks are left, both before my partner's first session:
+- **A card with Claude.** It covers Claude's notices, whose wording nobody has checked on screen:
   the tooltips on Claude's buttons, and what each line of a verb's meanings says once Claude has
   improved it. Run it in the sandbox, whose `claude-*` scenarios replay recorded replies, so it costs
   nothing. Only a word without a recorded reply needs the real API, which costs money: ask first.
-- **The walkthrough again, in the sandbox.** At each step, ask whether a newcomer would know what
-  to do next from what is on screen without opening anything.
+- **A walkthrough in the sandbox**, of a noun (כלב), a verb (לדבר) and a word Wiktionary lacks
+  (קרינג'י). Start from the `nothing-set-up` scenario, which shows a new learner's help. At each step,
+  ask whether a newcomer would know what to do next from what is on screen without opening anything.
 
 ## Watching someone use it
 
 My partner's first session is short and has one job: install the add-on and make one card, a word he
-chooses, without Claude. It waits for "The first card, in the editor". I give him the latest GitHub
-Release. So one sitting tests the install, the first card and the messages. I send him Anki's
-download page and the add-on's file, or Get started if it is up by then. I note which summaries he
-opens: one opened often isn't enough on its own. Afterwards I ask one question: what was confusing?
-He can stop whenever he likes.
+chooses, without Claude. I give him a GitHub Release that has the first card's help, so one sitting
+tests the install, the first card and the messages. I send him Anki's download page and the add-on's
+file, or Get started if it is up by then. I note which summaries he opens: one opened often isn't
+enough on its own. Afterwards I ask one question: what was confusing? He can stop whenever he likes.
 
 Between the install and the card, we import my full deck together, pictures and recordings included,
 as `/he/sharing/` says. It has to come before his first word, or his Anki keeps the two apart. He

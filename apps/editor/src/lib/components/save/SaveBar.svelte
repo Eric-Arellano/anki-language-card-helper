@@ -12,6 +12,7 @@ import { storeAttachments } from '#lib/media/store-attachments.ts';
 import { describeError, type Problem } from '#lib/problem.ts';
 import { blockerMessage, type SaveBlocker, STILL_NEEDED } from '#lib/save-messages.ts';
 import { shortcutKeys } from '#lib/shortcut.ts';
+import { STUDYING_PAGE_URL } from '#lib/site.ts';
 import ClaudeCost from '../ui/ClaudeCost.svelte';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
 import InputLink from '../ui/InputLink.svelte';
@@ -25,6 +26,7 @@ let {
   onnextcard,
   heldNote,
   makesDeck,
+  hasAddedWord,
   onsaved,
   onloadagain,
   claudeReady,
@@ -44,6 +46,8 @@ let {
   heldNote: LoadedNote | undefined;
   // Whether adding the word also makes the deck.
   makesDeck: boolean;
+  // Whether the learner had added a word before this one.
+  hasAddedWord: boolean;
   // The note as Anki holds it after it is added or saved, which the next save builds on, and the
   // draft it was saved from, which the learner may have edited since.
   onsaved?: (note: LoadedNote, draft: CardDraft) => void;
@@ -372,6 +376,14 @@ function focusUnlessEdited(element: HTMLElement) {
         onmount={focusUnlessEdited}
         onstart={onnextcard}
       />
+      {#if saving.kind === 'added' && !hasAddedWord}
+        <p class="basis-full">
+          Ready to study?
+          <a class="link" href={STUDYING_PAGE_URL} target="_blank" rel="noreferrer"
+            >See how to study your deck</a
+          >.
+        </p>
+      {/if}
     {:else if saving.kind === 'duplicate'}
       <!-- Not focused, so adding a second note with the same Hebrew always takes a click. -->
       <p role="alert" class="text-red-400">
@@ -400,6 +412,8 @@ function focusUnlessEdited(element: HTMLElement) {
       <p class="text-taupe-400">
         Will change: {Object.keys(changes).map(fieldLabelNamed).join(', ')}
       </p>
+    {:else if heldNote === undefined && saving.kind === 'idle'}
+      <p>Ready to add. Everything else is optional.</p>
     {/if}
   {/if}
 </section>
