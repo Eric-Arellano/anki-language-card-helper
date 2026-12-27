@@ -7,15 +7,16 @@ let {
   lang,
 }: {
   label: string;
-  // `undefined` while the input the link searches with is blank.
-  url: string | undefined;
-  // How the tooltip names that input.
-  blankInput: string;
   // A word on what the link will find, like "no entry".
   note?: string;
   // The label's language, when it is the text searched.
   lang?: string;
-} = $props();
+} & (
+  | { url: string; blankInput?: undefined }
+  // `url` is `undefined` while the input the link searches with is blank, and `blankInput` is how
+  // the tooltip names that input.
+  | { url: string | undefined; blankInput: string }
+) = $props();
 </script>
 
 <!-- The arrow out of the page is the cue for a site that opens in another tab. -->

@@ -98,13 +98,6 @@ than finding them.
   folder holding only a few samples, never from my collection. A new picture of Anki is a step in
   `apps/addon/src/hebrew_editor_dev/anki_screens/capture.py`. A phone's screens are taken by hand,
   on an iPhone, and so are a Mac's System Settings.
-- **A “Guide” link is always on screen, in the card helper's top bar**, `TopBar.svelte`, before
-  “Settings”, and opens `/he/adding-words/`. It remembers nothing. It opens the site in the browser, so
-  it looks like the editor's other links out (`ExternalLink.svelte`), not like a tab.
-  - *Rejected: a “How this works” link that brings the first card's help back, because the help stays
-    until the learner has added a word, and the guide says more.*
-  - *Rejected: a longer label, such as “How to add a word”, because the bar has to fit a narrow window
-    beside the tabs and “Settings”.*
 - **The path is a chain of links**, each step written once: the home page → Get started → the
   editor (first card), with the guide beside it → the message after the first add → Studying → the
   phone. Claude branches off it: the no-key Claude status leads to Settings, which links to `/he/claude/`.
@@ -113,12 +106,7 @@ than finding them.
   classmate will do. *Rejected: an earlier session on `just install-addon`'s copy, because I would set
   up their laptop by hand and never see anyone install it.*
 
-## PR 1: The Guide link in the top bar
-
-- The link, in `TopBar.svelte`.
-- Screenshots of the bar at both widths, above an empty word, above a word in progress, and in Settings.
-
-## PR 2: Get started
+## PR 1: Get started
 
 - Needs the first GitHub Release. It doesn't wait for AnkiWeb: `list-on-ankiweb.md` changes the
   install step if it lands later.
@@ -137,9 +125,7 @@ than finding them.
 ## Verification
 
 - `pnpm lint && pnpm check && pnpm test` for every PR, since its `test` builds the site and checks
-  its links. Each editor PR adds a screenshot of each state it adds, at both of the specs' widths, and
-  each page's PR a look at `pnpm site` at a phone's width. I look at them before merging, since a
-  newcomer judges the card helper by how it looks too.
+  its links. Each page's PR adds a look at `pnpm site` at a phone's width, before merging.
 - After each PR, someone who hasn't seen that part does it alone while I watch and say nothing.
   Every place they stop becomes a fix before the next person. My partner, from
   the add-on's GitHub Release; a classmate, on their own computer, for Get started and the Claude
