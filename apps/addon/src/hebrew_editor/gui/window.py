@@ -4,7 +4,6 @@
 leaves the learner's browser untested.*
 """
 
-import json
 from collections import deque
 from collections.abc import Callable
 from pathlib import Path
@@ -28,7 +27,6 @@ from aqt.webview import AnkiWebPage, AnkiWebView, AnkiWebViewKind
 
 from .. import bridge
 from ..addon_files import WEB_FOLDER, AddonFiles, private_folder_in
-from ..claude_key import claude_access
 from .background import run_in_background
 
 TITLE = "Hebrew card helper"
@@ -148,12 +146,6 @@ class EditorWebView(AnkiWebView):
             run_script=self._run_script,
             on_change=_tell_ankis_windows,
         )
-
-    def tell_claude_access(self) -> None:
-        """Say whether there is a key now, to `watchClaudeAccess` in
-        `apps/editor/src/lib/api/claude.ts`."""
-        detail = json.dumps({"detail": claude_access(addon_files().private_folder)})
-        self._run_script(f"dispatchEvent(new CustomEvent('claudeaccess', {detail}))")
 
     def _run_script(self, script: str) -> None:
         # An answer a thread was slow to find can come once the page is gone.

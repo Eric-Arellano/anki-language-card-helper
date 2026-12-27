@@ -6,6 +6,10 @@ file behind.
 screen.*
 *Rejected: the macOS Keychain, because any process of the same user can read an item written through
 `security` anyway, and it is one more per-platform path.*
+*Rejected: an Anki window that takes the key, so the page never sees one, because only a malicious
+npm package in a release could take a key as it is pasted. The page may load nothing from another
+site, so the package would have to send the key out in a link that the learner sees open. It could
+spend the learner's credit without the key anyway.*
 """
 
 import logging

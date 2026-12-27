@@ -30,7 +30,7 @@ class AnthropicUnreachable(Exception):
 
 
 class _RefuseRedirects(HTTPRedirectHandler):
-    # A redirect followed would take the key along. The page or the dialog gets the redirect itself.
+    # A redirect followed would take the key along. The page gets the redirect itself.
     def redirect_request(
         self,
         req: Request,

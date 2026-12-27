@@ -299,12 +299,6 @@ describe('the page', () => {
       expect(screen.queryByRole('button', { name: 'Turn on Claude' })).toBeNull();
     });
 
-    test('turns Claude on once the learner saves another key in Anki', async () => {
-      await addWithCheckFindingOff({ kind: 'keyRefused' });
-      dispatchEvent(new CustomEvent('claudeaccess', { detail: { kind: 'ready' } }));
-      await waitFor(() => expect(screen.queryByText(/Claude is off/)).toBeNull());
-    });
-
     test('keeps Claude off for the next word', async () => {
       await addWithCheckFindingOff({ kind: 'spendLimit', limit: 'own' });
       await fireEvent.click(screen.getByRole('button', { name: 'Next word' }));

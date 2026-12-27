@@ -29,15 +29,3 @@ export function saveKey(key: string): Promise<SaveKeyResult> {
 export function removeKey(): Promise<void> {
   return sendDelete('/api/claude/key');
 }
-
-/**
- * Calls `onchange` each time the learner sets or removes the key in Anki, which `window.py` in the
- * add-on tells the page of, until the function this returns is called.
- */
-export function watchClaudeAccess(onchange: (access: ClaudeAccess) => void): () => void {
-  function listener(event: Event) {
-    onchange((event as CustomEvent<ClaudeAccess>).detail);
-  }
-  addEventListener('claudeaccess', listener);
-  return () => removeEventListener('claudeaccess', listener);
-}

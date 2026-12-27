@@ -38,13 +38,10 @@ def installed(module: str) -> Any:
     return sys.modules[f"{ADDON_FOLDER}.{module}"]
 
 
-def choose_from_tools_menu(aqt: ModuleType, label: str) -> None:
-    [action] = [action for action in aqt.mw.form.menuTools.actions() if action.text() == label]
-    action.trigger()
-
-
 def open_from_tools_menu(aqt: ModuleType) -> Any:
-    choose_from_tools_menu(aqt, installed("gui.window").TITLE)
+    title = installed("gui.window").TITLE
+    [action] = [action for action in aqt.mw.form.menuTools.actions() if action.text() == title]
+    action.trigger()
     return editor_window(aqt)
 
 
