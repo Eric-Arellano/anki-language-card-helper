@@ -55,15 +55,20 @@ def aqt(
     wait_until(lambda: aqt.mw.state == "deckBrowser")
     installed("gui.window").downloads_folder = lambda: downloads
     yield aqt
+    from aqt import webview
     from aqt.qt import sip
 
     # Python can crash as it exits if any of Anki's web pages is still alive.
     aqt.mw.unloadProfileAndExit()
     wait_until(lambda: sip.isdeleted(aqt.mw))
-    # As Python exits, PyQt walks its table of Qt objects and destroys each. Destroying a translator
-    # still in use has Qt tell Anki that the language changed, and Anki's Python handler adds to the
-    # table. If that makes the table grow, PyQt walks on through freed memory and can crash.
+    # As Python exits, PyQt walks its table of Qt objects and destroys each. If that runs any of
+    # Anki's Python, the table can grow, and PyQt walks on through freed memory and can crash. So
+    # detach what would run: Anki hears of a language change when its translator goes, and of each
+    # request a closed page left behind.
     app.removeTranslator(aqt._qtrans)
+    for profile in (webview._profile_with_api_access, webview._profile_without_api_access):
+        if profile is not None:
+            profile.setUrlRequestInterceptor(None)
 
 
 @pytest.fixture
