@@ -6,7 +6,12 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!pnpm-lock.yaml", "!packages/anki/src/note-type"]
+    "includes": [
+      "**",
+      "!pnpm-lock.yaml",
+      "!packages/anki/src/note-type",
+      "!apps/addon/src/hebrew_editor/note-type.json"
+    ]
   },
   "formatter": {
     "enabled": true,

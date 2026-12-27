@@ -15,7 +15,7 @@ import {
   TAGS,
   toAnkiFields,
 } from './note-type.ts';
-import { STYLING_FILE } from './note-type-snapshot.ts';
+import { parseVersions, STYLING_FILE, VERSIONS_FILE } from './note-type-snapshot.ts';
 
 const hints = {
   group: 'Hints and examples',
@@ -190,6 +190,7 @@ describe("the add-on's copy of the note type", () => {
         })),
       ),
       css: await snapshotPart(STYLING_FILE),
+      versions: parseVersions(await snapshotPart(VERSIONS_FILE)),
     };
     await expect(`${JSON.stringify(noteType, null, 2)}\n`).toMatchFileSnapshot(
       '../../../apps/addon/src/hebrew_editor/note-type.json',

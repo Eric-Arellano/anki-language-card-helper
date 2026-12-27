@@ -2,8 +2,8 @@
 // where they're edited, for its live preview; `pnpm snapshot-note-type` copies them here.
 //
 // Each file is a byte-exact copy of what Anki stores, so `biome.json` leaves the folder alone.
-// `versions.json` keeps every hash a part has had, oldest first, so the editor can tell a copy
-// nobody touched since an older snapshot from one someone changed on purpose.
+// `versions.json` keeps every hash a part has had, oldest first, so the add-on can tell a copy
+// nobody touched since an older snapshot, which it updates, from one someone changed on purpose.
 import { z } from 'zod';
 import type { ActionResult } from './client.ts';
 
@@ -37,7 +37,7 @@ export function snapshotFiles(
 
 /**
  * The SHA-256 of a part, in hex. Line endings are normalized first, since Anki keeps whatever the
- * text was typed with. Web Crypto, so the browser can hash Anki's live copy the same way.
+ * text was typed with. The add-on's `hash_part` in `set_up.py` must hash Anki's copy the same way.
  */
 export async function hashPart(text: string): Promise<string> {
   const bytes = new TextEncoder().encode(text.replaceAll('\r\n', '\n'));
