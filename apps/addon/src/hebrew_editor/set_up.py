@@ -1,11 +1,22 @@
 """Making what a learner's first word needs in Anki: the note type, its two decks with their
-options, and FSRS. A later word makes a deck again if the learner deleted it. Nothing here changes a
-note type, deck, or preset that is already there, apart from a Deck Override that names no deck.
+options, and FSRS. A later add or save makes a deck again if the learner deleted it, and brings the
+card templates and the Styling up to date.
+
+Nothing here changes a deck or a preset that is already there. In a note type that is there, it
+changes only a Deck Override that names no deck, and a template or Styling that nobody edited.
+
+The learner is never asked about any of it.
+*Rejected: a “Set up Anki” button, because it asks a newcomer about things they don't know yet.*
+*Rejected: setting up when the window opens, because looking shouldn't change a collection.*
+*Rejected: sample words, because the learner would have to delete them.*
+*Rejected: a notice before updating a template, because it asks about something the learner may not
+understand, and the word the app composes needs the card that shows it.*
 
 Every call here is one Undo can take back, and none changes the collection's schema, after which
 Anki would ask the learner for a full sync.
 """
 
+import hashlib
 from dataclasses import dataclass
 from http import HTTPStatus
 
@@ -14,7 +25,15 @@ from anki.decks import DeckId, UpdateDeckConfigs
 from anki.models import NotetypeDict
 
 from .api_response import LearnerFacingError
-from .note_type import CARD_TEMPLATES, DECK, DECK_DESCRIPTION, FIELDS, NOTE_TYPE, STYLING
+from .note_type import (
+    CARD_TEMPLATES,
+    DECK,
+    DECK_DESCRIPTION,
+    FIELDS,
+    NOTE_TYPE,
+    PART_VERSIONS,
+    STYLING,
+)
 from .setup_check import find_problem, has_words
 
 # Where a card type asks the learner to recall the Hebrew, which is harder at every interval than
@@ -32,22 +51,40 @@ class Preset:
     new_cards_a_day: int
 
 
-def set_up(collection: Collection) -> int | None:
-    """Make what the next word needs. Returns the Undo entry that holds it, for the add to join, or
-    `None` when a later word needs nothing made."""
+def set_up(collection: Collection, undo_name: str) -> int | None:
+    """Make or update what the coming write needs. Returns the Undo entry that holds it, named
+    `undo_name`, for the write to join, or `None` when there was nothing to do."""
     problem = find_problem(collection)
     if problem is not None:
         raise LearnerFacingError(HTTPStatus.SERVICE_UNAVAILABLE, problem.message)
     note_type = collection.models.by_name(NOTE_TYPE)
-    if (
-        note_type is not None
-        and has_words(collection)
-        and not _templates_with_lost_deck(collection, note_type)
-    ):
+    updated = None if note_type is None else _with_current_text(note_type)
+    needs_decks = (
+        updated is None
+        or not has_words(collection)
+        or bool(_templates_with_lost_deck(collection, updated))
+    )
+    if not needs_decks and updated == note_type:
         return None
 
-    # Under Anki's own name for adding a word, since that is what the learner did.
-    undo_entry = collection.add_custom_undo_entry(collection.tr.actions_add_note())
+    undo_entry = collection.add_custom_undo_entry(undo_name)
+    if needs_decks:
+        deck_id_by_card_type = _find_or_make_decks(collection)
+        if updated is None:
+            _make_note_type(collection, deck_id_by_card_type)
+        else:
+            for template in _templates_with_lost_deck(collection, updated):
+                template["did"] = deck_id_by_card_type[template["name"]]
+        _turn_on_fsrs(collection)
+    # In one step, since a new front can make cards, which need the repaired overrides.
+    if updated is not None and updated != note_type:
+        collection.models.update_dict(updated)
+    collection.merge_undo_entries(undo_entry)
+    return undo_entry
+
+
+def _find_or_make_decks(collection: Collection) -> dict[str, DeckId]:
+    """The deck each of our card types goes in."""
     deck_id = _find_or_make_deck(
         collection,
         DECK,
@@ -60,17 +97,10 @@ def set_up(collection: Collection) -> int | None:
         WRITING_DECK,
         Preset("Hebrew Writing", desired_retention=0.85, new_cards_a_day=4),
     )
-    deck_id_by_card_type = {
+    return {
         template["name"]: deck_id if template["name"] in RECOGNITION_CARD_TYPES else writing_deck_id
         for template in CARD_TEMPLATES
     }
-    if note_type is None:
-        _make_note_type(collection, deck_id_by_card_type)
-    else:
-        _repair_deck_overrides(collection, note_type, deck_id_by_card_type)
-    _turn_on_fsrs(collection)
-    collection.merge_undo_entries(undo_entry)
-    return undo_entry
 
 
 def _find_or_make_deck(
@@ -135,15 +165,35 @@ def _make_note_type(collection: Collection, deck_id_by_card_type: dict[str, Deck
     models.add_dict(note_type)
 
 
-def _repair_deck_overrides(
-    collection: Collection, note_type: NotetypeDict, deck_id_by_card_type: dict[str, DeckId]
-) -> None:
-    lost = _templates_with_lost_deck(collection, note_type)
-    if not lost:
-        return
-    for template in lost:
-        template["did"] = deck_id_by_card_type[template["name"]]
-    collection.models.update_dict(note_type)
+def _with_current_text(note_type: NotetypeDict) -> NotetypeDict:
+    """A copy of the note type, with each template and the Styling up to date."""
+    ours = {template["name"]: template for template in CARD_TEMPLATES}
+
+    def with_current_sides(template: dict) -> dict:
+        name = template["name"]
+        # A card type the learner added or renamed.
+        if name not in ours:
+            return dict(template)
+        return template | {
+            "qfmt": _current_text(f"{name}.front.html", template["qfmt"], ours[name]["qfmt"]),
+            "afmt": _current_text(f"{name}.back.html", template["afmt"], ours[name]["afmt"]),
+        }
+
+    return note_type | {
+        "tmpls": [with_current_sides(template) for template in note_type["tmpls"]],
+        "css": _current_text("styling.css", note_type["css"], STYLING),
+    }
+
+
+def _current_text(part: str, in_anki: str, current: str) -> str:
+    """The current text, unless Anki's matches no version we recorded. Someone edited that one, or
+    it came from a newer card helper, so it stays."""
+    return current if hash_part(in_anki) in PART_VERSIONS[part] else in_anki
+
+
+def hash_part(text: str) -> str:
+    """As `hashPart` in `packages/anki/src/note-type-snapshot.ts` does, which made the versions."""
+    return hashlib.sha256(text.replace("\r\n", "\n").encode()).hexdigest()
 
 
 def _templates_with_lost_deck(collection: Collection, note_type: NotetypeDict) -> list[dict]:

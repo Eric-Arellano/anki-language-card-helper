@@ -1,4 +1,4 @@
 {
-  "description": "The starter deck, and Claude answering the first request with the meanings of לִשְׁמֹר for the line “to keep, guard”: the line given את, and its meanings with על and ל added.",
+  "description": "The samples, and Claude answering the first request with the meanings of לִשְׁמֹר for the line “to keep, guard”: the line given את, and its meanings with על and ל added.",
   "claude": [{ "status": 200, "reply": "meanings-lishmor.json" }]
 }

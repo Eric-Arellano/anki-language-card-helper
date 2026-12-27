@@ -1,4 +1,4 @@
 {
-  "description": "The starter deck with its Hebrew note type renamed to Hebrew vocabulary, so Anki has no note type the editor adds with.",
+  "description": "The samples, with the Hebrew note type renamed to Hebrew vocabulary, so Anki has no note type the editor adds with.",
   "rename": { "noteTypes": { "Hebrew": "Hebrew vocabulary" } }
 }

@@ -35,6 +35,9 @@ FIELDS: list[Field] = _NOTE_TYPE["fields"]
 FIELD_NAMES = [field["name"] for field in FIELDS]
 CARD_TEMPLATES: list[CardTemplate] = _NOTE_TYPE["templates"]
 STYLING: str = _NOTE_TYPE["css"]
+# The hash of every version of each template and of the Styling, keyed by the file each is
+# snapshotted to, such as `Reading.front.html`.
+PART_VERSIONS: dict[str, list[str]] = _NOTE_TYPE["versions"]
 
 # The HTML Anki shows above “Study Now”. Anki leaves links without an underline, so this one brings
 # its own, and an arrow like the card helper's outside links. `&#xFE0E;` keeps a phone from drawing

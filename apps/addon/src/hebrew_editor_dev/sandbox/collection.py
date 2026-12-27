@@ -12,8 +12,11 @@ from anki.notes import NoteId
 
 from hebrew_editor.anki_reads import NoteInfo
 from hebrew_editor.note_type import DECK, NOTE_TYPE
-from hebrew_editor_dev.paths import ANKI_FIXTURES, MEDIA_FIXTURES, STARTER_DECK, TONE
+from hebrew_editor.set_up import set_up
+from hebrew_editor_dev.paths import ANKI_FIXTURES, MEDIA_FIXTURES, TONE
 
+# A noun, an adjective and a verb of mine, whose IDs the contracts and the scenarios name.
+SAMPLES = "notes-info-samples.json"
 SOUND_TAG = re.compile(r"\[sound:([^\]]+)\]")
 
 
@@ -23,14 +26,12 @@ class SavedNote(NoteInfo):
     tags: list[str]
 
 
-def starter_collection(folder: Path) -> Collection:
-    """A new collection in `folder`, holding what the starter deck brings and every picture
-    fixture."""
+def sample_collection(folder: Path) -> Collection:
+    """A new collection in `folder`, set up as a learner's first word does, holding the samples and
+    every picture fixture."""
     collection = empty_collection(folder)
-    # Anki gives the imported decks new IDs, but the note type's deck overrides keep naming the old
-    # ones, as they do for a learner who imports the deck. The add-on repairs them with the next
-    # add, but a card added any other way lands in Default.
-    import_package(collection, STARTER_DECK)
+    set_up(collection, undo_name="Set up")
+    seed_notes(collection, SAMPLES)
     return collection
 
 
@@ -51,10 +52,12 @@ def import_package(collection: Collection, package: Path) -> None:
     collection.import_anki_package(
         ImportAnkiPackageRequest(
             package_path=str(package),
-            # With their presets, as when a learner imports the deck.
+            # With their presets, as `/he/sharing/` tells a learner to import a deck.
             options=ImportAnkiPackageOptions(with_deck_configs=True),
         )
     )
+    # As Anki's own windows do after an import, or Python would keep reading the old note types.
+    collection.models._clear_cache()
 
 
 def note_type_named(collection: Collection, name: str) -> NotetypeDict:
@@ -88,8 +91,8 @@ def saved_notes(fixture: str) -> list[SavedNote]:
 def _seed_note(collection: Collection, fixture: str, saved: SavedNote) -> NoteId:
     note_type = note_type_named(collection, saved["modelName"])
 
-    # The starter deck's notes are mine, exported with their IDs, so a fixture of one is the same
-    # note as my Anki holds it. It replaces the starter deck's copy, since my Anki never holds two.
+    # Two fixtures may hold the same note of mine, as it was at different times. The later one
+    # replaces the first, since my Anki never holds two.
     try:
         note = collection.get_note(NoteId(saved["noteId"]))
     except NotFoundError:
@@ -111,9 +114,20 @@ def _seed_note(collection: Collection, fixture: str, saved: SavedNote) -> NoteId
 
     if note.id:
         collection.update_note(note)
-        return note.id
-    collection.add_note(note, deck_named(collection, DECK))
-    return note.id
+    else:
+        collection.add_note(note, deck_named(collection, DECK))
+    _give_saved_id_and_mod(collection, note.id, saved)
+    return NoteId(saved["noteId"])
+
+
+def _give_saved_id_and_mod(collection: Collection, note_id: NoteId, saved: SavedNote) -> None:
+    # Anki numbers and dates the note by the time now. A save in that same second would leave `mod`
+    # as it was, and hide the change from the page.
+    assert collection.db is not None
+    collection.db.execute(
+        "update notes set id = ?, mod = ? where id = ?", saved["noteId"], saved["mod"], note_id
+    )
+    collection.db.execute("update cards set nid = ? where nid = ?", saved["noteId"], note_id)
 
 
 @dataclass(frozen=True)

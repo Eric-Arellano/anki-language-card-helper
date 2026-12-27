@@ -2,9 +2,14 @@
 //
 // The fields are edited here, and the card templates and the Styling in Anki, where
 // `pnpm snapshot-note-type` then records them in `note-type/`. After either, `note-type.test.ts`
-// writes the add-on's `note-type.json`, from which the add-on makes a learner's note type, and
-// `just rebuild-starter-deck` writes everything but a new field name into the starter deck. Renaming
-// a field also requires renaming it in Anki, in the starter deck and in `tests/fixtures/anki/`.
+// writes the add-on's `note-type.json`, from which the add-on makes and updates a learner's note type.
+// Renaming a field also requires renaming it in Anki and in `tests/fixtures/anki/`.
+//
+// **Open:** how a new field or card type reaches learners. The add-on never adds one, because Anki
+// would then ask for a full sync, and it refuses to save while the fields disagree. A deck shared
+// after a field is added or reordered also arrives with a second note type, `Hebrew+`, unless the
+// learner turns on Anki's option to merge note types. Decide with the first change that needs it,
+// starting with whether that option is enough.
 
 // Writing and variant cards land in its `Hebrew::Writing` subdeck through Deck Override on those card
 // types in Anki, so they get their own FSRS preset. The add-on's `set_up.py` makes both decks.

@@ -1,5 +1,5 @@
 // The cards Anki makes from the note type, rendered by Anki itself through the sandbox. A change to
-// the starter deck's templates or Styling changes these images. Mobile width, where a line wraps
+// a template or the Styling changes these images. Mobile width, where a line wraps
 // and a picture shrinks, apart from one front: its picture's size is all that a wider card changes.
 import { expect, type Page } from '@playwright/test';
 import {
@@ -21,9 +21,9 @@ type Card = {
   typed?: string;
 };
 
-// The starter deck's three samples, each with every card Anki makes for it. They hold no
+// The three samples, each with every card Anki makes for it. They hold no
 // recording, so their cards read the word aloud instead.
-const STARTER_DECK: Record<string, Card> = {
+const SAMPLES: Record<string, Card> = {
   'kelev-reading': { word: 'כלב', cardType: 'Reading' },
   'kelev-writing': { word: 'כלב', cardType: 'Writing', typed: 'כלב טוב' },
   'kelev-listening': { word: 'כלב', cardType: 'Listening' },
@@ -45,7 +45,7 @@ const IMA: Record<string, Card> = {
   'ima-variant-1': { word: 'אמא', cardType: 'Variant 1' },
 };
 
-for (const [name, card] of Object.entries(STARTER_DECK)) {
+for (const [name, card] of Object.entries(SAMPLES)) {
   test(name, async ({ page, sandbox }) => {
     await expectCard(page, sandbox.url, name, card);
   });

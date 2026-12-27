@@ -52,7 +52,7 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
     if fields.get(FIELD_NAMES[0], "").strip() == "":
         raise LearnerFacingError(HTTPStatus.BAD_REQUEST, NO_WORD)
 
-    undo_entry = set_up(collection)
+    undo_entry = set_up(collection, collection.tr.actions_add_note())
     note_type = collection.models.by_name(NOTE_TYPE)
     deck_id = collection.decks.id_for_name(DECK)
     assert note_type is not None and deck_id is not None
@@ -78,8 +78,8 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
 
     changes = collection.add_note(note, deck_id).changes
     if undo_entry is not None:
-        # One Undo takes back the word and everything made for it, and Anki's windows hear of the
-        # new deck too.
+        # One Undo takes back the word and everything `set_up` did, and Anki's windows hear of a new
+        # deck too.
         changes = collection.merge_undo_entries(undo_entry)
     return _answer_with_note(collection, note.id, changes)
 
@@ -115,7 +115,11 @@ def save_note(collection: Collection, note_id_in_path: str, request: object) -> 
             HTTPStatus.CONFLICT, "This word changed in Anki since you opened it here."
         )
 
+    # A save can make a card too, such as a variant's.
+    undo_entry = set_up(collection, collection.tr.actions_update_note())
     changes = collection.update_note(note)
+    if undo_entry is not None:
+        changes = collection.merge_undo_entries(undo_entry)
     return _answer_with_note(collection, note.id, changes)
 
 

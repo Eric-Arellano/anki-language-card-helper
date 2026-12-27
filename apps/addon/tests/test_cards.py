@@ -5,7 +5,7 @@ from anki.notes import NoteId
 from hebrew_editor_dev.sandbox.cards import PLAY_BUTTON, card_page
 from hebrew_editor_dev.sandbox.collection import seed_notes
 
-# The starter deck's כלב, whose Answer is כלב טוב.
+# The sample כלב, whose Answer is כלב טוב.
 KELEV_ID = NoteId(1751686072898)
 
 

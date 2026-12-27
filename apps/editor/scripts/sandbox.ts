@@ -26,7 +26,7 @@ const scenarios = readdirSync('../../tests/scenarios')
   .map((name) => name.slice(0, -'.json'.length));
 const resetBody = scenario ? `{"scenario": "${scenario}"}` : '{}';
 console.log(`
-Sandbox Anki at ${sandboxUrl}, holding ${scenario ? `scenario ${scenario}` : 'the starter deck alone'}.
+Sandbox Anki at ${sandboxUrl}, holding ${scenario ? `scenario ${scenario}` : 'three sample words'}.
   It is a throwaway collection. Your own Anki is untouched and may stay open.
   The dictionary is the test fixture's, a few dozen words. Its pictures are from
   Wikimedia Commons, and each recording is a tone. Forvo downloads are read from this folder, which

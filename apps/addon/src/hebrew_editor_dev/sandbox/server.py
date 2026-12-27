@@ -149,7 +149,7 @@ class _Handler(BaseHTTPRequestHandler):
                 raise ValueError("the body must be a JSON object")
             scenario = request.get("scenario")
             if scenario is not None and not isinstance(scenario, str):
-                raise ValueError("scenario must be a name, or null for the starter deck alone")
+                raise ValueError("scenario must be a name, or null for the samples alone")
             self._sandbox.reset(scenario)
         # An `OSError` is a fixture the scenario names that isn't there.
         except (ValueError, OSError) as error:

@@ -36,7 +36,7 @@ def names_in_notes(fixture: str, reference: re.Pattern[str]) -> set[str]:
     }
 
 
-def test_starter_collection_holds_the_starter_deck(collection: Collection) -> None:
+def test_sample_collection_holds_the_samples(collection: Collection) -> None:
     field_names = json.loads(
         (REPO_ROOT / "tests/fixtures/anki/model-field-names-hebrew.json").read_text(
             encoding="utf-8"
@@ -44,7 +44,7 @@ def test_starter_collection_holds_the_starter_deck(collection: Collection) -> No
     )
     note_type = collection.models.by_name("Hebrew")
     assert note_type is not None
-    # The starter deck orders the fields its own way.
+    # The fixture predates the note type's order.
     assert sorted(field["name"] for field in note_type["flds"]) == sorted(field_names)
 
     note_ids = collection.find_notes('"deck:Hebrew" "note:Hebrew"')
@@ -55,7 +55,7 @@ def test_starter_collection_holds_the_starter_deck(collection: Collection) -> No
     ]
 
 
-def test_starter_collection_holds_every_picture_fixture(collection: Collection) -> None:
+def test_sample_collection_holds_every_picture_fixture(collection: Collection) -> None:
     media_folder = Path(collection.media.dir())
     # Listed, not opened by name, so a lowercased name fails on a case-insensitive Mac too.
     assert {path.name for path in media_folder.iterdir()} >= {
@@ -97,7 +97,7 @@ def test_seed_notes_writes_the_tone_under_each_recording_the_notes_name(
         assert (media_folder / filename).read_bytes() == TONE.read_bytes()
 
 
-def test_seed_notes_replaces_the_starter_decks_copy_of_a_note(collection: Collection) -> None:
+def test_seed_notes_replaces_an_older_copy_of_a_note(collection: Collection) -> None:
     [saved] = saved_notes("notes-info-lalechet.json")
 
     assert seed_notes(collection, "notes-info-lalechet.json") == [saved["noteId"]]
@@ -108,12 +108,14 @@ def test_seed_notes_replaces_the_starter_decks_copy_of_a_note(collection: Collec
     }
 
 
-def test_seed_notes_adds_a_note_the_starter_deck_lacks(collection: Collection) -> None:
+def test_seed_notes_adds_each_note_under_its_own_id(collection: Collection) -> None:
     saved = saved_notes("notes-info-bayit.json")
 
     note_ids = seed_notes(collection, "notes-info-bayit.json")
 
+    assert note_ids == [note["noteId"] for note in saved]
     assert sorted(collection.find_notes('"note:Hebrew" "Word:*בית*"')) == sorted(note_ids)
+    assert all(collection.get_note(note_id).cards() for note_id in note_ids)
     assert dict(collection.get_note(note_ids[0]).items()) == {
         # The fixture predates this field.
         "Answer pointed": "",

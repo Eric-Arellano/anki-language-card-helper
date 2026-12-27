@@ -65,7 +65,7 @@ test('next-word-after-an-edit', async ({ page }) => {
 });
 
 test('duplicate', async ({ page }) => {
-  // The starter deck holds כלב already.
+  // The samples hold כלב already.
   await typeWordIntoNewCard(page, 'כלב');
   await pickWiktionaryEntry(page, /^dog \(the species/);
   await typeEnglishMeaning(page, 'dog');
@@ -125,7 +125,7 @@ test.describe('with Claude off', () => {
     await expectScreenshots(saveBar(page), 'ready-without-claude');
   });
 
-  // The starter deck's גדול has a hint for remembering, and no notes, variant or image.
+  // The sample גדול has a hint for remembering, and no notes, variant or image.
   test('review-changes-each-kind', async ({ page }) => {
     await openNoteFromDeck(page, 'גדול');
     await typeEnglishMeaning(page, 'big');

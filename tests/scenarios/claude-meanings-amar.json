@@ -1,4 +1,4 @@
 {
-  "description": "The starter deck, and Claude answering the first request with the meanings of לוֹמַר: three drawn from the first of Wiktionary's three definitions of אָמַר, and one from each of the others.",
+  "description": "The samples, and Claude answering the first request with the meanings of לוֹמַר: three drawn from the first of Wiktionary's three definitions of אָמַר, and one from each of the others.",
   "claude": [{ "status": 200, "reply": "meanings-amar.json" }]
 }

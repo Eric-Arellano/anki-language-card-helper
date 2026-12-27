@@ -67,6 +67,3 @@ upload-dictionary:
 anki-screens:
     uv run anki-screens
 
-# Rewrite starter-deck/Hebrew.apkg with the templates, Styling and fields the repo records.
-rebuild-starter-deck:
-    uv run rebuild-starter-deck
