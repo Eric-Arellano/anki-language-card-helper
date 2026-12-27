@@ -47,6 +47,11 @@ export async function getBlob(path: string): Promise<Blob> {
   return response.blob();
 }
 
+export async function sendDelete(path: string): Promise<void> {
+  const response = await send(path, { method: 'DELETE' });
+  if (!response.ok) throw await addonError(path, response);
+}
+
 export async function postJsonForReply<T>(path: string, body: unknown): Promise<T> {
   const response = await send(path, {
     method: 'POST',
