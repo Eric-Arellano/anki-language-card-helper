@@ -57,12 +57,12 @@ into each worktree they make. When you change the key, change it in each worktre
 
 These commands open the editor. Only the last touches your own deck:
 
-| Command                 | Opens the editor in                       | Deck      | Claude         |
-| ----------------------- | ----------------------------------------- | --------- | -------------- |
-| `pnpm sandbox`          | a browser, reloading as you save          | throwaway | recorded, free |
-| `just sandbox-anki`     | a second Anki, from the last `pnpm build` | throwaway | real, billed   |
-| `just sandbox-anki-dev` | that second Anki, reloading as you save   | throwaway | real, billed   |
-| `just install-addon`    | your own Anki, after a restart            | your own  | real, billed   |
+| Command                 | Opens the editor in                     | Deck      | Claude         |
+| ----------------------- | --------------------------------------- | --------- | -------------- |
+| `pnpm sandbox`          | a browser, reloading as you save        | throwaway | recorded, free |
+| `just sandbox-anki`     | a second Anki                           | throwaway | real, billed   |
+| `just sandbox-anki-dev` | that second Anki, reloading as you save | throwaway | real, billed   |
+| `just install-addon`    | your own Anki, after a restart          | your own  | real, billed   |
 
 Your own Anki may stay open beside any sandbox. A change to the Python always needs a restart.
 
@@ -87,17 +87,16 @@ Commons, and every recording is the same tone.
 ### The sandbox in Anki desktop
 
 To try what only Anki's own window has, such as its Tools menu or its bridge to the page, open a
-second Anki that has the add-on installed, with the dictionary index if you have built one:
+second Anki that has the add-on installed, with the dictionary if you have downloaded it:
 
 ```sh
-pnpm build
 just sandbox-anki
 ```
 
 Then click “Hebrew card helper” in the top bar. This Anki starts empty, as a learner's does, so your
 first word sets it up. It keeps what you do in `apps/addon/.anki/`. Delete that folder to start over.
-After a change to the editor or the Python, quit it and run both commands again.
-`just sandbox-anki-dev` opens the same Anki with the editor from a dev server, and needs no build.
+After a change to the editor or the Python, quit it and run the command again.
+`just sandbox-anki-dev` opens the same Anki with the editor from a dev server.
 
 Claude is real here. Each launch gives this Anki the key from `.env`, and Claude's clicks are billed.
 To try the add-on without a key, choose Tools → Set up Claude for Hebrew card helper and click Remove

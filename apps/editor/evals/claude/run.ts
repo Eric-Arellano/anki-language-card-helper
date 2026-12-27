@@ -107,6 +107,10 @@ if (graders === undefined) {
   console.error(`Usage: pnpm eval <${kinds}> [low,medium,high] [runs]`);
   process.exit(1);
 }
+if (!process.env.ANTHROPIC_API_KEY) {
+  console.error('Set ANTHROPIC_API_KEY, in .env or your shell. The README says how.');
+  process.exit(1);
+}
 const showAnswers = kind === 'suggest' || process.env.EVAL_VERBOSE !== undefined;
 
 for (const effort of effortList.split(',') as Effort[]) {
