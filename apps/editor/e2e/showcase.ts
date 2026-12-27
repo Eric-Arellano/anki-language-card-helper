@@ -95,6 +95,17 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
 // A narrow window, whose text stays readable beside another picture on the home page, and on a phone.
 const HALF = { width: 480, height: 800 };
 
+// The end of Get started: the card helper as it first opens.
+test.describe('for a new learner', () => {
+  test.use({ anki: { scenario: 'new-learner' }, deviceScaleFactor: 2 });
+
+  test('get-started-card-helper', async ({ page }) => {
+    await openEditor(page);
+    await page.setViewportSize({ ...HALF, height: 530 });
+    await save(page, 'get-started-card-helper');
+  });
+});
+
 // The guide to adding a word, which follows ספר because one spelling is several words. Without a key,
 // as a new learner has none.
 test.describe('the guide to adding ספר', () => {

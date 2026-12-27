@@ -7,8 +7,9 @@ from collections.abc import Callable
 from pathlib import Path
 
 from aqt import gui_hooks, mw
+from aqt.addons import installAddonPackages
 from aqt.deckoptions import display_options_for_deck_id
-from aqt.qt import QApplication, QRect, QTimer, QWidget
+from aqt.qt import QApplication, QMessageBox, QRect, QTimer, QWidget
 from aqt.theme import Theme
 
 OUT = Path(os.environ["CAPTURE_OUT"])
@@ -39,6 +40,16 @@ def window_titled(start: str) -> QWidget:
     )
 
 
+def save_install_question() -> None:
+    question = QApplication.activeModalWidget()
+    if not isinstance(question, QMessageBox):
+        raise TypeError(f"Anki is showing {question!r}, not its question")
+    save(question, "get-started/install-question", question.rect())
+    no = question.button(QMessageBox.StandardButton.No)
+    assert no
+    no.click()
+
+
 def steps() -> list[Callable[[], None]]:
     assert mw.col
     hebrew = mw.col.decks.id_for_name("Hebrew")
@@ -58,12 +69,20 @@ def steps() -> list[Callable[[], None]]:
             raise ValueError(f"the first Writing card is {word}, not כלב")
         mw.reviewer.web.eval("document.getElementById('typeans').value = 'כלב טוב';")
 
+    def ask_to_install() -> None:
+        # Anki waits here for an answer, so the picture is taken from a timer. The answer is no, so
+        # Anki never looks for the file.
+        QTimer.singleShot(STEP_MS, save_install_question)
+        installAddonPackages(mw.addonManager, ["hebrew-card-helper.ankiaddon"], mw, warn=True)
+
     def quit_anki() -> None:
         say("done")
         mw.unloadProfileAndExit()
 
     return [
         lambda: mw.moveToState("deckBrowser"),
+        # Only the bar, since a new learner's list of decks is empty.
+        lambda: save(mw, "get-started/top-bar", QRect(140, 0, 540, 40)),
         lambda: save(mw, "studying/deck-list", QRect(140, 0, 540, 215)),
         review_writing,
         type_answer,
@@ -75,6 +94,7 @@ def steps() -> list[Callable[[], None]]:
         lambda: save(
             window_titled("Options for"), "studying/new-cards-per-day", QRect(35, 0, 730, 365)
         ),
+        ask_to_install,
         quit_anki,
     ]
 

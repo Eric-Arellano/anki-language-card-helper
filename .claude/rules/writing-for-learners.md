@@ -55,7 +55,7 @@ Give each thing one name, the same everywhere:
   field.
 - **Stay quiet when things are fine.** A normal state takes little room or none. A message earns
   its room by changing what the learner does next, and text on every card must still be worth
-  reading on the hundredth.
+  reading on the hundredth. So the editor has no tour, tips or checklist.
 - **Guidance is a one-line summary, with the rest folded under it**, for everyone, every time.
   `Guidance.svelte` is the pattern. The summary is enough on its own to fill the field, and the
   fold doesn't repeat it. A field whose label already says enough gets no summary. Only guidance

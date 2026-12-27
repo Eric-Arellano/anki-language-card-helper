@@ -8,11 +8,16 @@ these steps:
 
 1. Try again. Click the same button, or type the word again.
 2. Restart Anki, then open the card helper again. The card helper keeps the word you were working on.
+3. [Update the card helper](../get-started/#update-the-card-helper). A newer version may already fix the
+   problem.
+
+If the card helper doesn't appear in Anki at all,
+[see how to fix the installation](../get-started/#if-something-doesnt-work).
 
 ## Report a problem
 
-If you still see the message, the card helper probably has a bug. A report helps us fix the bug for
-everyone.
+If you still see the message after you update, the card helper probably has a bug. A report helps us
+fix the bug for everyone.
 
 1. In the card helper, click “Copy details” beside the message.
 2. [Start a report on GitHub](https://github.com/Eric-Arellano/anki-language-card-helper/issues/new),

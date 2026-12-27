@@ -1,0 +1,134 @@
+---
+title: Get started
+description: How to install Anki and the card helper on a Mac or a Windows computer, step by step.
+---
+
+import { LinkButton, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import installQuestion from '../../../assets/get-started/install-question.png';
+import topBar from '../../../assets/get-started/top-bar.png';
+import cardHelper from '../../../assets/showcase/get-started-card-helper.png';
+
+You'll install two things. Anki is the flashcard app that shows you your cards. The card helper is an
+add-on, which means it works inside Anki, and it makes the cards. Both are free.
+
+You need a Mac or a Windows computer. If you're reading this on your phone, open this page on your
+computer instead. You'll make your cards there, and you can
+[study them on your phone](../studying/#study-on-your-phone) later.
+
+## Install Anki
+
+If you already have Anki, close it, and install the newest version over it. The card helper doesn't work
+in an older Anki. Your cards will stay as they are.
+
+<Tabs syncKey="computer">
+<TabItem label="Mac">
+
+<Steps>
+
+1. Open [Anki's download page](https://apps.ankiweb.net/#downloads). Under “macOS”, click “macOS 13+
+   (Apple Silicon)”.
+
+   If your Mac is from 2020 or earlier, it may need “macOS 13+ (Intel)” instead. To check, open the
+   Apple menu in the top left corner of your screen, and click “About This Mac”. Choose Intel only if
+   you see the word “Intel” there.
+
+2. Open the file you downloaded, and drag Anki into your Applications folder.
+
+3. Open Anki from your Applications folder. If your Mac asks whether you're sure, click “Open”.
+
+</Steps>
+
+</TabItem>
+<TabItem label="Windows">
+
+<Steps>
+
+1. Open [Anki's download page](https://apps.ankiweb.net/#downloads). Under “Windows”, click “Windows 10+
+   (x64)”, which is right for most computers.
+
+   A few newer laptops need “Windows 11 (ARM)” instead. To check, open Settings, click “System”, and then
+   click “About”. Choose ARM only if “System type” says “ARM-based processor”.
+
+2. Open the file you downloaded, and follow the steps to install Anki.
+
+3. Open Anki from the star icon on your desktop.
+
+</Steps>
+
+</TabItem>
+</Tabs>
+
+The first time you open Anki, it asks for a language. Choose English, because this guide uses the English
+names of Anki's buttons. Then click “Yes” to confirm.
+
+## Add the card helper to Anki
+
+<Steps>
+
+1. Download the card helper. If your browser asks whether to allow the download, click “Allow”.
+
+   <LinkButton href="https://github.com/Eric-Arellano/anki-language-card-helper/releases/latest/download/hebrew-card-helper.ankiaddon">Download the card helper</LinkButton>
+
+2. Open your Downloads folder, and double-click “hebrew-card-helper.ankiaddon”.
+
+3. Anki asks whether you want to install the add-on. Click “Yes”.
+
+   <Image
+     src={installQuestion}
+     width={420}
+     densities={[1, 2]}
+     alt="Anki's question. It says that add-ons are potentially malicious and that you should only install add-ons you trust. It names hebrew-card-helper.ankiaddon, above the buttons “No” and “Yes”."
+   />
+
+   Anki shows this warning for every add-on, because an add-on is a program that someone other than Anki
+   wrote. You can read [what the card helper reads and sends](../privacy/) before you decide.
+
+4. Close Anki, and open it again. The card helper appears only after Anki restarts.
+
+</Steps>
+
+## Open the card helper
+
+<Steps>
+
+1. Click “Hebrew card helper” at the top of Anki's window.
+
+   <Image
+     src={topBar}
+     width={540}
+     densities={[1, 2]}
+     alt="The bar at the top of Anki's window, with “Decks”, “Add”, “Browse”, “Stats”, “Sync”, and “Hebrew card helper”."
+   />
+
+2. The card helper opens in a window of its own, ready for your first word.
+
+   <Image
+     src={cardHelper}
+     width={480}
+     densities={[1, 2]}
+     alt="The card helper, titled “New word”. Under an empty box for a Hebrew word, it says: “Type a Hebrew word you want to learn, like כלב. Wiktionary, a free dictionary, will fill in most of the rest.”"
+   />
+
+</Steps>
+
+That's everything you need to install. What comes next depends on whether you can type Hebrew on your
+computer:
+
+- If you can, [add your first word](../adding-words/).
+- If you can't yet, [set up a Hebrew keyboard](../keyboard/) first. You don't need to buy anything.
+
+## If something doesn't work
+
+- **Nothing happens when you double-click the file.** In Anki, open the Tools menu, and click “Add-ons”.
+  Click “Install from file…”, and choose “hebrew-card-helper.ankiaddon” in your Downloads folder.
+- **You don't see “Hebrew card helper” in Anki.** Close Anki, and open it again. If it still isn't
+  there, your Anki is probably too old. [Install the newest Anki](#install-anki).
+
+## Update the card helper
+
+Anki won't tell you when there's a new version of the card helper. To get the newest one, follow the steps
+to [add the card helper to Anki](#add-the-card-helper-to-anki) again. Your words, your progress, and your
+Claude key will stay as they are.
+
+If your Downloads folder has more than one “hebrew-card-helper” file, open the newest.

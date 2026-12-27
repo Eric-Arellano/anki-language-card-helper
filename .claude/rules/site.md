@@ -13,11 +13,17 @@ README instead.
   A visitor tries the cards before reading about them. How the cards are designed goes on
   `he/cards.md`. The card helper shows its own features, so a new one goes on the home page only if
   it changes the pitch.
+- `he/get-started.mdx` takes a learner from a link to the card helper's first screen, and stops there. It
+  doesn't explain decks, settings or Claude.
 - `he/adding-words.mdx` is the guide to the card helper. It takes the form in the order a learner fills
   it in, and says when each part is worth the time. It doesn't list features, or repeat the help beside a
   field.
 - Lead with the learner's problem, not with the tool that solves it, and say what Anki and Claude are
   where a page first names them. Many visitors have used neither.
+- Number the steps, with one action in each, and show a picture wherever the learner must find something
+  on screen. Write each step on one page, and link to it from the others.
+- Link to Anki's, Apple's, Microsoft's or Google's help for what isn't particular to these cards, unless a
+  learner needs it to go on.
 - A link's words say what the reader gets, like "See every kind of card". A page's title isn't the
   subject of a sentence, as in "How the cards work shows every kind of card".
 - Say "past tense", not "past". A learner often knows a verb's past tense and not its infinitive, so

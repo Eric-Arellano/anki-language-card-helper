@@ -13,6 +13,8 @@ import { defineConfig } from 'astro/config';
 const REPO = 'https://github.com/Eric-Arellano/anki-language-card-helper';
 // GitHub Pages serves the repo's site under its name. Renaming the repo moves every URL, with no
 // redirect from GitHub, so it keeps its name once a released add-on links here.
+// *Rejected: a domain of our own, because if it lapsed, every installed add-on would link to whoever
+// bought it.*
 const BASE = '/anki-language-card-helper';
 
 export default defineConfig({
@@ -40,7 +42,8 @@ export default defineConfig({
           label: 'Start here',
           items: [
             { label: 'What it is', link: '/he/' },
-            { label: 'How the cards work', link: '/he/cards/' },
+            { label: 'Get started', link: '/he/get-started/' },
+            { label: 'Set up a Hebrew keyboard', link: '/he/keyboard/' },
           ],
         },
         {
@@ -55,6 +58,7 @@ export default defineConfig({
           label: 'Study',
           items: [
             { label: 'Study your deck', link: '/he/studying/' },
+            { label: 'How the cards work', link: '/he/cards/' },
             { label: 'Get a better backup voice', link: '/he/voice/' },
           ],
         },
