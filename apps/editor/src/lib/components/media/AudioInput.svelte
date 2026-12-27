@@ -2,7 +2,7 @@
 import type { Attachment, RecordedForm } from '@anki-hebrew/card/attachments.ts';
 import { recordingCaution } from '@anki-hebrew/card/checks/recording.ts';
 import type { ForvoDownload } from '@anki-hebrew/card/forvo-filename.ts';
-import { untrack } from 'svelte';
+import { tick, untrack } from 'svelte';
 import { fetchReadings } from '#lib/api/dictionary.ts';
 import { fetchForvoDownload, fetchForvoDownloads } from '#lib/api/forvo.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
@@ -37,8 +37,9 @@ let {
   pointed: string;
   // How the Forvo link's tooltip names the input `spelling` comes from.
   spellingInput: string;
-  // What the box says while it is empty, and what its “Listen” button says, if it has one.
-  withoutRecording: { message?: string; readAloud?: string };
+  // What the box says Anki does while it is empty, if anything, and what its “Listen” button says,
+  // if it has one.
+  withoutRecording: { message: string; readAloud?: string } | undefined;
 } = $props();
 
 const uid = $props.id();
@@ -61,6 +62,10 @@ let foundFor: string | undefined;
 // The spelling whose found recording the human removed. Its downloads become choices rather than
 // attaching themselves again.
 let declinedFor: string | undefined;
+// The niqqud when the human picked the attached recording from the choices, which already said what
+// to listen for. Other niqqud since then is worth another check.
+let pickedFor: string | undefined = $state.raw();
+let box: HTMLFieldSetElement;
 
 const currentSpelling = $derived(spelling.trim());
 const caution = $derived(
@@ -153,11 +158,24 @@ $effect(() => {
   });
 });
 
-function remove() {
+async function pick(download: ForvoDownload) {
+  pickedFor = pointed;
+  await attachDownload(download, currentSpelling);
+  await keepFocus();
+}
+
+// The control just used may be gone, which would send a keyboard back to the top of the page.
+async function keepFocus() {
+  await tick();
+  if (document.activeElement === document.body) box.focus();
+}
+
+async function remove() {
   if (foundFor !== undefined) declinedFor = foundFor;
   audio = undefined;
   foundFor = undefined;
   lookUpSpelling();
+  await keepFocus();
 }
 
 /** Takes nothing unless `files` holds audio, and then at most one MP3. */
@@ -173,35 +191,32 @@ export function attach(files: readonly File[]): boolean {
     refusal = undefined;
     audio = attachment;
     foundFor = undefined;
+    pickedFor = undefined;
     pickup = undefined;
   }
   return true;
 }
 
-function onchange(event: Event & { currentTarget: HTMLInputElement }) {
+async function onchange(event: Event & { currentTarget: HTMLInputElement }) {
   attach([...(event.currentTarget.files ?? [])]);
   // Otherwise picking the same file again, after removing it, fires no change.
   event.currentTarget.value = '';
+  await keepFocus();
 }
 </script>
 
 <svelte:window onfocus={lookUpSpelling} />
 
 <fieldset
+  bind:this={box}
+  tabindex="-1"
   aria-label={label}
   data-recorded-form={form}
   class="min-w-0 space-y-2 rounded-lg border border-dashed border-taupe-700 bg-taupe-950/40 p-3"
 >
   <div class="flex flex-wrap items-center gap-2">
     <span>{label}</span>
-    {#if audio === undefined}
-      {#if withoutRecording.message !== undefined}
-        <p class="hint">{withoutRecording.message}</p>
-      {/if}
-      {#if withoutRecording.readAloud !== undefined}
-        <ListenButton pointed={withoutRecording.readAloud} />
-      {/if}
-    {:else}
+    {#if audio !== undefined}
       <!-- biome-ignore lint/a11y/useMediaCaption: A pronunciation is one word, named beside it. -->
       <audio
         controls
@@ -222,65 +237,66 @@ function onchange(event: Event & { currentTarget: HTMLInputElement }) {
       >
         ×
       </button>
-    {/if}
-  </div>
-  {#if caution !== undefined && audio?.kind === 'new'}
-    <RecordingCaution {caution} />
-  {/if}
-
-  <div class="flex flex-wrap items-center gap-2">
-    <span class="hint">
-      {#if audio !== undefined}
-        Replace with a recording from
-      {:else if withoutRecording.readAloud}
-        Or attach a recording from
-      {:else}
-        Attach a recording from
+      {#if caution !== undefined && audio.kind === 'new' && pickedFor !== pointed}
+        <div class="w-full"><RecordingCaution {caution} attached /></div>
       {/if}
-    </span>
-    <ExternalLink
-      label={LINKS.forvo.label}
-      url={buildLinkUrl(LINKS.forvo, spelling)}
-      blankInput={spellingInput}
-    />
-    <label class="text-sm has-focus-visible:ring-2">
-      Choose file
-      <input class="sr-only" type="file" accept=".mp3,audio/mpeg" {onchange}>
-    </label>
-    <span class="hint">or paste or drop an MP3</span>
+    {:else}
+      {#if pickup?.kind === 'choices'}
+        <span id="{uid}-found" class="hint">Found in Downloads</span>
+        <div class="w-full space-y-2">
+          {#if caution !== undefined}
+            <RecordingCaution {caution} attached={false} />
+          {/if}
+          <ul aria-labelledby="{uid}-found" class="space-y-1">
+            {#each pickup.downloads as download (download.filename)}
+              <!-- By name, so looking again on focus, which lists the same files, doesn't cut off
+              one that is playing. -->
+              {@const filename = download.filename}
+              <li class="flex flex-wrap items-center gap-2">
+                <!-- biome-ignore lint/a11y/useMediaCaption: A pronunciation is one word, named beside it. -->
+                <audio
+                  controls
+                  class="max-w-full"
+                  preload="none"
+                  {@attach playingForvoDownload(filename)}
+                ></audio>
+                <span>{download.filename}</span>
+                <button
+                  type="button"
+                  class="text-sm"
+                  aria-label={`Attach ${download.filename}`}
+                  onclick={() => pick(download)}
+                >
+                  Attach
+                </button>
+              </li>
+            {/each}
+          </ul>
+        </div>
+      {/if}
+      <!-- Only while the box is empty, since a download attaches itself only then. To replace a
+      recording, the learner removes it first. -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="hint">
+          {pickup?.kind === 'choices' ? 'Or get another from' : 'Get a recording from'}
+        </span>
+        <ExternalLink
+          label={LINKS.forvo.label}
+          url={buildLinkUrl(LINKS.forvo, spelling)}
+          blankInput={spellingInput}
+        />
+        <label class="text-sm has-focus-visible:ring-2">
+          Choose file
+          <input class="sr-only" type="file" accept=".mp3,audio/mpeg" {onchange}>
+        </label>
+        {#if pickup?.kind !== 'choices'}
+          <span class="hint">or paste or drop an MP3</span>
+        {/if}
+      </div>
+    {/if}
   </div>
 
-  {#if pickup?.kind === 'choices'}
-    <p id="{uid}-found" class="hint">Found in Downloads</p>
-    {#if caution !== undefined}
-      <RecordingCaution {caution} />
-    {/if}
-    <ul aria-labelledby="{uid}-found" class="space-y-1">
-      {#each pickup.downloads as download (download.filename)}
-        <!-- By name, so looking again on focus, which lists the same files, doesn't cut off one
-        that is playing. -->
-        {@const filename = download.filename}
-        <li class="flex flex-wrap items-center gap-2">
-          <!-- biome-ignore lint/a11y/useMediaCaption: A pronunciation is one word, named beside it. -->
-          <audio
-            controls
-            class="max-w-full"
-            preload="none"
-            {@attach playingForvoDownload(filename)}
-          ></audio>
-          <span>{download.filename}</span>
-          <button
-            type="button"
-            class="text-sm"
-            aria-label={`Attach ${download.filename}`}
-            onclick={() => attachDownload(download, currentSpelling)}
-          >
-            Attach
-          </button>
-        </li>
-      {/each}
-    </ul>
-  {:else if pickup?.kind === 'unreadable'}
+  {#if pickup?.kind === 'unreadable'}
     <p class="hint">{pickup.message}</p>
   {:else if pickup?.kind === 'failed'}
     <ErrorMessage
@@ -291,5 +307,15 @@ function onchange(event: Event & { currentTarget: HTMLInputElement }) {
 
   {#if refusal !== undefined}
     <p role="alert" class="text-red-400">{refusal}</p>
+  {/if}
+
+  <!-- Not beside recordings to choose from, since choosing one comes first. -->
+  {#if audio === undefined && pickup?.kind !== 'choices' && withoutRecording !== undefined}
+    <div class="flex flex-wrap items-center gap-2">
+      <p class="hint">{withoutRecording.message}</p>
+      {#if withoutRecording.readAloud !== undefined}
+        <ListenButton pointed={withoutRecording.readAloud} />
+      {/if}
+    </div>
   {/if}
 </fieldset>

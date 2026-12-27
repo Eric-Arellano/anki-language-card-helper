@@ -65,11 +65,9 @@ describe('CardEditor', () => {
     test('waits for the word with niqqud, then says it as typed', async () => {
       await renderConnectedEditor();
       await typeInto(input('Hebrew word, without niqqud'), 'דג');
-      expect(listenButton()?.disabled).toBe(true);
-      expect(listenButton()?.title).toBe('Type the word with niqqud first');
+      expect(listenButton()).toBeNull();
 
       await typeInto(input('Hebrew word, with niqqud'), ' דָּג ');
-      expect(listenButton()?.title).toBe('');
       await pressListen();
       expect(synthesis.spoken.map(({ text, voice, lang }) => ({ text, voice, lang }))).toEqual([
         { text: 'דָּג', voice: CARMIT, lang: 'he-IL' },
@@ -112,6 +110,7 @@ describe('CardEditor', () => {
     test('offers to listen once a Hebrew one is there', async () => {
       synthesis.voices = [];
       await renderConnectedEditor();
+      await typeInto(input('Hebrew word, with niqqud'), 'דָּג');
       expect(listenButton()).toBeNull();
       synthesis.voices = [CARMIT];
       synthesis.dispatchEvent(new Event('voiceschanged'));
@@ -122,6 +121,7 @@ describe('CardEditor', () => {
   describe('with a recording attached', () => {
     test('offers only the recording, which Anki plays instead', async () => {
       await renderConnectedEditor();
+      await typeInto(input('Hebrew word, with niqqud'), 'דָּג');
       await dropFiles([new File(['mp3'], 'dag.mp3', { type: 'audio/mpeg' })]);
       expect(listenButton()).toBeNull();
       await fireEvent.click(screen.getByRole('button', { name: 'Remove audio' }));
@@ -135,7 +135,7 @@ describe('CardEditor', () => {
       await fillInputs({ word: 'ללכת', pointed: '', gloss: 'to go' });
       await fillVerb("pa'al", '', 'הלך');
       await typeInto(input('Past for “he”, with niqqud'), 'הָלַךְ');
-      expect(listenButton()?.disabled).toBe(true);
+      expect(listenButton()).toBeNull();
 
       await typeInto(input('Infinitive, with niqqud'), 'לָלֶכֶת');
       await pressListen();

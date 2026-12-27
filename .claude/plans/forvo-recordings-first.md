@@ -2,8 +2,8 @@
 
 ## Context
 
-I take a recording from Forvo whenever there is one, for 110 of my 115 words. The editor still leads with
-the computer voice, and the site never says how to get a recording or why one is worth it.
+I take a recording from Forvo whenever there is one, for 110 of my 115 words. The editor's Audio box leads
+with Forvo, but the site never says how to get a recording or why one is worth it.
 
 A word needs only what its card can't be built without. A picture, a recording, niqqud and a verb's
 prepositions are all optional, so the site should tell learners which of them are worth the effort.
@@ -20,7 +20,10 @@ prepositions are all optional, so the site should tell learners which of them ar
 ## Decisions
 
 - **The Audio box offers Forvo first, and the computer voice as the fallback.** This reverses the
-  text-to-speech plan, which led with the computer voice. A recording stays optional.
+  text-to-speech plan, which led with the computer voice. A recording stays optional. An empty box says
+  “Get a recording from Forvo”, then “Without a recording, Anki reads the word aloud.” A full box offers
+  no other recording, because a download attaches itself only to an empty one. So the learner removes a
+  recording before getting another.
 - **A word with neither niqqud nor a recording has no Listening card**, and the Audio box says so. The
   computer voice never reads a word without niqqud, because it would guess the vowels.
 - **The editor says nothing about a missing picture.** The site says why pictures help. *Rejected: a
@@ -32,19 +35,7 @@ prepositions are all optional, so the site should tell learners which of them ar
 - **Encouragement belongs on the site, not in the editor.** `/he/cards/` says what makes a word easier
   to remember.
 
-## PR 1: The Audio box leads with Forvo
-
-- An empty box offers Forvo, “Choose file”, and paste or drop first. Under that, it says what Anki does
-  without a recording, with the “Listen” button. For example: “Without a recording, Anki reads the word
-  aloud.”
-- Each message in `AudioInputs.svelte` is reworded to follow that, a verb's two boxes included.
-- A word without niqqud keeps its own message, since Anki has nothing to read aloud: typing the niqqud or
-  attaching a recording also makes a Listening card.
-- Nothing about attaching changes. A download still attaches itself, and several are still choices.
-- Tests: the wording for each state of a verb's two boxes, with and without niqqud, and the media
-  screenshots at a phone's width.
-
-## PR 2: The site says how to get a recording, and what makes a word stick
+## PR 1: The site says how to get a recording, and what makes a word stick
 
 - `/he/recordings/`, before `/he/voice/` in the sidebar and added to `published-paths.ts`:
   - why a recording is worth it: real people, different voices, and the stress in the right place more
@@ -65,7 +56,7 @@ prepositions are all optional, so the site should tell learners which of them ar
 
 ## Verification
 
-- `pnpm lint && pnpm check && pnpm test` for every PR, and the media screenshots for the Audio box.
+- `pnpm lint && pnpm check && pnpm test`.
 - `pnpm site` at a phone's width for each page that changes, and `pnpm site:check-external-links`.
 
 ## Steps for me
