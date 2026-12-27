@@ -70,6 +70,7 @@ class Sandbox:
             # Never a real one, so nothing done here can bill it.
             save_key(self.addon_files.private_folder, "sandbox-placeholder-key")
         self.claude_replies = deque(scenario.claude_replies)
+        self.key_check = scenario.key_check
         for path in self.forvo_downloads.iterdir():
             path.unlink()
         for filename in scenario.forvo_downloads:

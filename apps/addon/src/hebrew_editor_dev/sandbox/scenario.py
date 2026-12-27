@@ -6,6 +6,7 @@ from pathlib import Path
 from anki.collection import Collection
 from anki.notes import NoteId
 
+from hebrew_editor.claude_key import KeyCheck
 from hebrew_editor_dev.paths import SCENARIOS
 from hebrew_editor_dev.sandbox.claude_replies import ClaudeReply, read_reply
 from hebrew_editor_dev.sandbox.collection import (
@@ -18,17 +19,20 @@ from hebrew_editor_dev.sandbox.collection import (
 
 # A scenario is `tests/scenarios/<name>.json`. Its `notes` lists `notesInfo` fixtures in
 # `tests/fixtures/anki/`, whose notes join the samples. Its `claude` lists the replies from
-# `tests/fixtures/claude/` that Claude's requests get, in order. Its `forvo` names the recordings
-# the Forvo folder holds, each the tone in `tests/fixtures/media/`. Its `edit` types into notes'
-# fields, each `{"id": ..., "fields": {...}}`, and its `rename` renames decks, note types and the
-# fields of the `Hebrew` note type, each `{"old": "new"}` under `decks`, `noteTypes` or `fields`.
-# Both do what a learner may in Anki, to real notes, so a state that needs a learner's own typing is
-# reached without a fixture no Anki returned. Its `missingFromAddon` lists what the add-on lacks,
-# from `ADDON_PARTS`. Its `isSetUp` is `false` for an Anki that holds nothing of ours, not
-# even the samples, which leaves no notes to edit. Its `description` says what state it reaches.
+# `tests/fixtures/claude/` that Claude's requests get, in order. Its `keyCheck` says what comes of
+# asking Anthropic about any key, from `KEY_CHECKS`, and is `accepted` by default. Its `forvo` names
+# the recordings the Forvo folder holds, each the tone in `tests/fixtures/media/`. Its `edit` types
+# into notes' fields, each `{"id": ..., "fields": {...}}`, and its `rename` renames decks, note
+# types and the fields of the `Hebrew` note type, each `{"old": "new"}` under `decks`, `noteTypes`
+# or `fields`. Both do what a learner may in Anki, to real notes, so a state that needs a learner's
+# own typing is reached without a fixture no Anki returned. Its `missingFromAddon` lists what the
+# add-on lacks, from `ADDON_PARTS`. Its `isSetUp` is `false` for an Anki that holds nothing of ours,
+# not even the samples, which leaves no notes to edit. Its `description` says what state it reaches.
 
 # What a scenario can leave out of the add-on. Most learners run it with no Claude key.
 ADDON_PARTS = ("claudeKey", "dictionaryIndex")
+
+KEY_CHECKS: tuple[KeyCheck, ...] = ("accepted", "refused", "unreachable", "unclear")
 
 
 @dataclass(frozen=True)
@@ -39,6 +43,7 @@ class Scenario:
     edits: list[NoteEdit] = field(default_factory=list)
     renames: Renames = field(default_factory=Renames)
     claude_replies: list[ClaudeReply] = field(default_factory=list)
+    key_check: KeyCheck = "accepted"
     forvo_downloads: list[str] = field(default_factory=list)
     is_set_up: bool = True
     has_claude_key: bool = True
@@ -65,6 +70,7 @@ def parse_scenario(name: str, scenario: object) -> Scenario:
         "description",
         "notes",
         "claude",
+        "keyCheck",
         "forvo",
         "edit",
         "rename",
@@ -82,6 +88,7 @@ def parse_scenario(name: str, scenario: object) -> Scenario:
         edits=[_note_edit(entry) for entry in scenario.get("edit", [])],
         renames=_renames(scenario.get("rename", {})),
         claude_replies=[read_reply(entry) for entry in scenario.get("claude", [])],
+        key_check=_key_check(scenario.get("keyCheck", "accepted")),
         forvo_downloads=[_forvo_download(filename) for filename in scenario.get("forvo", [])],
         is_set_up=is_set_up,
         has_claude_key="claudeKey" not in missing,
@@ -123,6 +130,13 @@ def _renames(entry: object) -> Renames:
         note_types=entry.get("noteTypes", {}),
         fields=entry.get("fields", {}),
     )
+
+
+def _key_check(entry: object) -> KeyCheck:
+    for check in KEY_CHECKS:
+        if entry == check:
+            return check
+    raise ValueError(f"keyCheck is one of {KEY_CHECKS}, not {entry!r}")
 
 
 def _missing_from_addon(entry: object) -> list[str]:

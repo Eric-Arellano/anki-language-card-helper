@@ -1,4 +1,5 @@
 {
-  "description": "The samples, and Claude answering the first request with the 401 for an API key Anthropic refuses.",
+  "description": "The samples, and Claude answering the first request with the 401 for an API key Anthropic refuses. A check of any key is refused too.",
+  "keyCheck": "refused",
   "claude": [{ "status": 401, "reply": "invalid-api-key.json" }]
 }
