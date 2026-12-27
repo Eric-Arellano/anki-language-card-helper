@@ -6,7 +6,8 @@ Making cards one word at a time is slow when what a learner wants is a set: "ani
 colors". In the card helper, they should type that, look over a list of words from Claude, and have
 each one filled in but for its picture. They finish each word in the editor and add it, as today.
 
-It is for any learner with Claude turned on. Without Claude, nothing about it shows.
+It is for any learner with Claude turned on. Without Claude, nothing about it shows, unless a set is already
+under way.
 
 ### What was established
 
@@ -93,19 +94,37 @@ editor does.
   robots.txt disallows it; Image Playground, because macOS 27 no longer lets a program ask for an image;
   and emoji or Wikipedia's lead photo, because I'd rather choose.* Forvo stays by hand too, since it
   refuses automated requests, and the editor already finds a recording once it is downloaded.
-- **One set at a time**, so there is nothing to name or manage.
+- **Several sets can be unfinished at once.** Each goes by what the learner typed, such as "animals", so
+  there is nothing to name. A set stays until the learner removes it, which asks first, since its words
+  were paid for.
 - *Rejected: a page to browse every word, because Anki's Browse does that, and typing a word already
   opens it. The set's own list shows what it added.*
 
+### Where it lives
+
+- **The header has two tabs, “Word” and “Word sets”**, beside the “Settings” that `settings-page.md` adds. A
+  set outlives any one word, so it needs a place of its own.
+  - *Rejected: a button on the “New word” screen, because it is out of reach once a word is started.*
+  - *Rejected: a home screen to choose from, because it adds a click before every word.*
+  - *Rejected: a window of its own, because the two would have to keep in step.*
+- **The tabs show once Claude is on and the deck has a word**, or while a set is unfinished, since finishing a
+  prepared word doesn't need Claude. A learner making their first card sees neither tab.
+- **A set's word opens in the “Word” tab**, so there is only ever one editor and one word in progress. A line
+  above the word names the set and how far along it is, and links back to it. Opening a word while another is
+  unfinished asks first, as “Start a new word” does.
+  - *Rejected: an editor inside the “Word sets” tab, because it would need a second word in progress.*
+  - *Rejected: the list in a column beside the word, because the editor uses nearly the whole window.*
+
 ## What the learner sees
 
-1. **The “New word” screen** has a “Make a set of words” button. While a set is unfinished, it shows the
-   set's name, how many words are left, and “Continue” instead.
-2. **The list** has Claude's questions at the top, then a row for each word: a tick box, the pointed
+1. **The “Word sets” tab** has a box to say what the next set is about, and under it each set, with how many
+   of its words are left.
+2. **A set's list** has Claude's questions at the top, then a row for each word: a tick box, the pointed
    word, its meanings, any variant, and why it is unticked if it is. Under it are the box for changes and
    the button that prepares the words.
 3. **The same list then tracks progress.** Each row says whether the word is being prepared, needs a
-   choice, or was added. “Open” shows it in the editor. Once it is added, “Next word” opens the next one.
+   choice, or was added. “Open” shows it in the “Word” tab. Once it is added, “Next word” opens the set's
+   next one, and “Start a new word” leaves the set for a word of the learner's own.
 
 ## PR 1: Claude settles a list of words
 
@@ -120,18 +139,20 @@ The prompt, the answer's schema, the guards on it and the rounds, with no UI yet
 
 ## PR 2: Make a set in the card helper
 
-- The three screens above, in `+page.svelte` beside the editor, since a set outlives each word.
-- Opening a word while another is unfinished asks first, as “Start a new word” does.
+- Needs "A Settings page holds the Claude key" in `settings-page.md`, whose header the tabs join, and "The
+  first card, in the editor" in `learner-onboarding.md`, which tells the page whether the deck has a word.
+- The two tabs, and what the learner sees above. As with Settings, the tab that is hidden stays mounted, and
+  the hidden editor ignores what it hears on the whole window.
 - A few words are prepared at once, and leaving the list doesn't stop them.
 - The site's privacy page says what a set sends. In `AGENTS.md`, the rule on reaching Claude says one
   click may make several calls.
 - Until PR 3, a set lasts as long as the window or tab.
 - Screenshot tests need recorded replies, which cost a few calls. Ask first.
 
-## PR 3: The add-on keeps the set
+## PR 3: The add-on keeps the sets
 
-- A request that reads the set and one that keeps it, in the add-on's private folder and per
-  profile, beside the word in progress.
+- Requests that read the sets, keep one and remove one, in the add-on's private folder and per profile,
+  beside the word in progress. The word in progress also says which set it came from.
 - Each prepared word is kept as its note's fields, and the set has a format number of its own.
   *Rejected: keeping drafts, as the word in progress does, because an update of the add-on drops them,
   and here that would lose words the learner paid for.*
@@ -145,7 +166,8 @@ The home page's part about Claude says what a set is, with a picture from `pnpm 
 
 - `pnpm lint && pnpm check && pnpm test`, `just lint && just check && just test`, and
   CI's Screenshots job.
-- In the sandbox, make a set, change an answer, prepare it, and finish one word. In
+- In the sandbox, make a set, change an answer, prepare it, and finish one word. Start a second set, and go
+  back to the first. In
   `just sandbox-anki`, quit
   halfway through a set and confirm it is all there on reopening.
 - With my key, asking first, make a set of each kind in the table and two plain ones. Confirm that the
@@ -158,5 +180,3 @@ The home page's part about Claude says what a set is, with a picture from `pnpm 
   it. Settle this before PR 3 fixes the set's format.
 - **Open:** whether to remember a learner's answers for their next set. Wait to see whether the same
   questions come back.
-- **Open:** whether a new learner should see the button before they have made a word by hand, since the
-  first card is when `learner-onboarding.md` most fears overwhelming them.

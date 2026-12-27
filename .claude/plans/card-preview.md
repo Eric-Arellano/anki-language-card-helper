@@ -33,7 +33,8 @@ from the fields. The review step names the cards a word makes, from `cardsMadeBy
   most needs to picture a card.
 - **The cards previewed are the ones the review step names**, from `cardsMadeBy`, so the list
   and the preview can't disagree.
-  `choose-cards-per-word.md` turns those names into checkboxes, for the learner to leave a card out.
+  `choose-cards-per-word.md` gives Writing and Listening checkboxes there, for the learner to leave a card
+  out.
 - **The review step shows one card at a time**, with a tab per card named as the list names it,
   and the front beside the back. In a narrow window, the back goes under the front.
   *Rejected: every card at once, because three to five cards, front and back, don't fit the save
