@@ -26,6 +26,7 @@ import {
   heldReply,
   stubAddon,
 } from '#lib/components/testing/stub-addon.ts';
+import { ADDING_WORDS_PAGE_URL } from '#lib/site.ts';
 import { loadedNote } from '#tests/real-notes.ts';
 import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
 import Page from './+page.svelte';
@@ -77,6 +78,13 @@ describe('the page', () => {
       await renderPage();
       expect(screen.queryByRole('button', { name: 'Next word' })).toBeNull();
       expect(document.activeElement).toBe(input('Hebrew word, without niqqud'));
+    });
+
+    test('links to the guide in another tab, so the word stays open', async () => {
+      await renderPage();
+      const guide = screen.getByRole('link', { name: 'Guide' });
+      expect(guide.getAttribute('href')).toBe(ADDING_WORDS_PAGE_URL);
+      expect(guide.getAttribute('target')).toBe('_blank');
     });
   });
 

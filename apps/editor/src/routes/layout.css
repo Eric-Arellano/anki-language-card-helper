@@ -35,6 +35,8 @@
   /* Dark only, like the Anki these cards land in, so native controls and scrollbars follow. */
   :root {
     color-scheme: dark;
+    /* Clears the sticky `TopBar.svelte`. The save bar sets its own at the bottom, as it grows. */
+    @apply scroll-pt-14;
   }
   body {
     @apply bg-taupe-950 text-taupe-100;
