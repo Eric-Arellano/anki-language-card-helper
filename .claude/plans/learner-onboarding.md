@@ -89,7 +89,7 @@ not jargon: passives, stacked clauses and subject-less fragments.
   one that moves leaves a redirect.
 - **Help that released code links to is ours**, not Apple's, Microsoft's or Anthropic's. Their
   help pages move without notice, and a fix to one of ours reaches every learner at once, while a
-  fix to the add-on waits for a release. So the Claude status and key dialog link to `/he/claude/`,
+  fix to the add-on waits for a release. So the Claude status and Settings link to `/he/claude/`,
   which links onward. A link to where the learner acts, such as "Raise the limit" to the Console's
   spend limits, isn't help and stays.
 - *Rejected: one page for everything, because Studying is reread on the phone for weeks and the
@@ -103,7 +103,8 @@ not jargon: passives, stacked clauses and subject-less fragments.
   only when it changes what they do next. The whole list: the first-run prompt, the
   message asking for Hebrew letters, the review line that says the first word makes a deck, the
   message after the first add, and the no-key Claude status.
-  The "How this works" link is the only help that is always on screen. Anything not on that list,
+  The "How this works" link is the only help that is always on screen, beside “Settings”
+  (`settings-page.md`). Anything not on that list,
   such as a tour, tips or a checklist, is noise.
 - **Anki's own manual covers Anki** (reviewing, the four answer buttons, syncing), and we link to
   it. Likewise Apple's, Microsoft's and Google's pages cover their own settings where we can't
@@ -134,10 +135,10 @@ not jargon: passives, stacked clauses and subject-less fragments.
   and Anki's webview, and the flag could stick on or off.*
 - **Anyone can ask for the prompt again** through a small "How this works" link in the header. It
   brings back the first-run prompt for the current card, and links to Studying and the Claude
-  page. That one link is all a power user sees, and it remembers nothing.
+  page. That one link is all the help a power user sees, and it remembers nothing.
 - **The path is a chain of links**, each step written once: the home page → Get started → the
   editor (first card) → the message after the first add → Studying → the phone. Claude
-  branches off it: the key dialog and the no-key Claude status both link to `/he/claude/`. The voice
+  branches off it: Settings and the no-key Claude status both link to `/he/claude/`. The voice
   branches off it too, from The cards and from Studying.
 - **The Claude page has no pictures of the Console.** Its pages change without notice, and a stale
   picture misleads more than words do. A learner who wants Claude but stops at the Console is what
