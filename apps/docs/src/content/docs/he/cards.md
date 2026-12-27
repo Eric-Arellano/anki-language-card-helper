@@ -4,8 +4,8 @@ description: The five kinds of card a word becomes, and how they drill what’s 
 ---
 
 Each word you add becomes up to five cards, and each card quizzes you in a different way. The
-cards also say the Hebrew aloud. You hear [a recording of a real person](../recordings/) if you add
-one. Otherwise, you hear your computer's or phone's own voice. If that voice sounds robotic,
+cards also say the Hebrew aloud. You'll hear [a recording of a real person](../recordings/) if you
+add one. Otherwise, you'll hear your computer's or phone's own voice. If that voice sounds robotic,
 [see whether your device has a better one](../voice/).
 
 ## The kinds of card
