@@ -35,7 +35,7 @@ changes”, or one of Claude's buttons. Claude gets:
 - what Wiktionary says about the word itself, when Claude improves its meanings.
 
 When you save a Claude key in Anki, the card helper sends the key to Anthropic to check that the key
-works. The card helper checks a saved key again each time you open “Set up Claude for Hebrew card
-helper”. The card helper keeps the key on your computer, and sends the key only to Anthropic.
+works. The card helper checks a saved key again each time you open “Settings” or “Set up Claude for
+Hebrew card helper”. The card helper keeps the key on your computer, and sends the key only to Anthropic.
 
 Your pictures, your recordings, and the rest of your deck stay on your computer.

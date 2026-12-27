@@ -42,9 +42,9 @@ This tool talks to my real Anki collection, spends my money on Claude, and is pu
 
 - **The app never reaches a third-party site, except `api.anthropic.com`.** It only builds links to
   click. Only the add-on reaches Anthropic, and only when the learner clicks a button that asks
-  Claude, clicks Add to deck or Save changes, or uses the key dialog. No test reaches the network, a
-  real Anki or the real Anthropic API. The site loads nothing from another host either: no
-  analytics, font service or embed.
+  Claude, clicks Add to deck or Save changes, or uses the key dialog, or when Settings checks their
+  key as it opens or saves one. No test reaches the network, a real Anki or the real Anthropic API.
+  The site loads nothing from another host either: no analytics, font service or embed.
 - **Ask before calling the real Claude**, whether by clicking in a running app or from a script such
   as `pnpm eval`. Every call costs money. Claude is real under `just sandbox-anki` too. Under
   `pnpm sandbox`, Claude replays recorded replies, so there a click needs no asking.

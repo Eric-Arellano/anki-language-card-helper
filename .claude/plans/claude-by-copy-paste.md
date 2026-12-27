@@ -23,7 +23,7 @@ sessions in `learner-onboarding.md` would show.
   hides what would ask Claude and says so once in the header (`ClaudeStatus.svelte`, and
   `AGENTS.md` § What the editor says). A learner who doesn't want Claude keeps that screen. One
   who chooses copy and paste then sees the Claude actions, each with "Copy prompt". The Settings page
-  (`settings-page.md`) turns it off again, beside the key.
+  (`ClaudeSettings.svelte`) turns it off again, beside the key.
 - **It needs no route of its own**, since the prompts and their parsing run in the browser
   (`apps/editor/src/lib/ai/`).
 - **Open:** whether chat replies parse reliably enough, and which actions (the check, a verb's

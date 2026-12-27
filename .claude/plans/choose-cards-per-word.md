@@ -31,7 +31,8 @@ Tried in throwaway collections, 2026-12-26 and 2026-12-27:
 
 ## Decisions
 
-- **Settings turns Writing and Listening on or off for the whole deck**, on the page `settings-page.md` builds.
+- **Settings turns Writing and Listening on or off for the whole deck**, in a section of
+  `Settings.svelte`. A setting takes effect when it is changed, with no button that saves them all.
   Both start on. *Rejected: starting Listening as it was on the newest word, because an imported deck could
   turn it back on, and because the newest word can't say why its Writing card is off.*
 - **Every word gets a Reading card**, and Settings says so. *Rejected: a setting for Reading too. It would look
@@ -63,7 +64,6 @@ Tried in throwaway collections, 2026-12-26 and 2026-12-27:
 
 ## PR 1: Turn Writing or Listening off for new words
 
-- Needs "A Settings page holds the Claude key" in `settings-page.md`.
 - Settings gains the two checkboxes, and the add-on a request that reads them and one that saves them in Anki's
   config. With nothing saved, both are on.
 - `add_note` in `writes.py` takes the card types to suspend, and refuses Reading or a name the note type lacks.
