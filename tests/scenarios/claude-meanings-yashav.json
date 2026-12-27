@@ -1,4 +1,4 @@
 {
-  "description": "The starter deck, and Claude answering the first request with the meanings of לָשֶׁבֶת: one that combines the first two of Wiktionary's three definitions of יָשַׁב, one Claude adds, and one from the third.",
+  "description": "The samples, and Claude answering the first request with the meanings of לָשֶׁבֶת: one that combines the first two of Wiktionary's three definitions of יָשַׁב, one Claude adds, and one from the third.",
   "claude": [{ "status": 200, "reply": "meanings-yashav.json" }]
 }

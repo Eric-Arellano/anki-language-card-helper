@@ -78,7 +78,7 @@ def test_a_word_is_added_then_saved_and_anki_hears_of_both(aqt: ModuleType, wind
 
 
 def test_a_word_is_looked_up_in_wiktionary(window: Any) -> None:
-    # Not in the starter deck, whose own words show their niqqud without a lookup.
+    # Not one of the samples, which show their niqqud without a lookup.
     type_word(window, "ספר")
 
     wait_until(lambda: evaluate(window, "document.body.innerText.includes('סֵפֶר')"))

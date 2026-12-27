@@ -27,7 +27,6 @@ from hebrew_editor_dev.sandbox.collection import (
     import_package,
     note_type_named,
     rename,
-    starter_collection,
 )
 from hebrew_editor_dev.testing.contract import Ask
 
@@ -147,32 +146,6 @@ def test_first_word_makes_the_decks_and_puts_each_card_in_its_own(
     assert not deck["collapsed"]
     # So Anki's list of decks shows the new one at once.
     assert response.changes is not None and response.changes.deck and response.changes.note
-
-
-def test_first_word_makes_the_note_type_the_starter_deck_holds(
-    collection: Collection, ask: Ask, tmp_path: Path
-) -> None:
-    starter_folder = tmp_path / "starter"
-    starter_folder.mkdir()
-    starter = starter_collection(starter_folder)
-
-    add(ask)
-
-    # What Anki numbers or dates itself, and the deck IDs of each collection.
-    differs = {"id", "mod", "usn", "originalId", "did"}
-
-    def comparable(note_type: NotetypeDict) -> dict:
-        def without(settings: dict) -> dict:
-            return {key: value for key, value in settings.items() if key not in differs}
-
-        return without(note_type) | {
-            "flds": [without(field) for field in note_type["flds"]],
-            "tmpls": [without(template) for template in note_type["tmpls"]],
-        }
-
-    made = comparable(note_type_named(collection, "Hebrew"))
-    assert made == comparable(note_type_named(starter, "Hebrew"))
-    starter.close()
 
 
 def test_first_word_brings_only_its_reading_card_that_day(collection: Collection, ask: Ask) -> None:

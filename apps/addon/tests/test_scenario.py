@@ -5,7 +5,7 @@ from anki.notes import NoteId
 from hebrew_editor_dev.paths import SCENARIOS
 from hebrew_editor_dev.sandbox.collection import Renames
 from hebrew_editor_dev.sandbox.scenario import (
-    STARTER_DECK_ALONE,
+    SAMPLES_ALONE,
     parse_scenario,
     read_scenario,
     seed_scenario,
@@ -17,7 +17,7 @@ KELEV = 1751686072898
 @pytest.mark.parametrize("name", sorted(path.stem for path in SCENARIOS.glob("*.json")))
 def test_each_scenario_in_the_repo_changes_what_it_says(collection: Collection, name: str) -> None:
     scenario = read_scenario(name)
-    assert scenario != STARTER_DECK_ALONE
+    assert scenario != SAMPLES_ALONE
     before = collection_contents(collection)
 
     seed_scenario(collection, scenario)

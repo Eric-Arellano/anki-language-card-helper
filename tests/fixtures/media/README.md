@@ -1,6 +1,5 @@
 The pictures and recordings that the notes in `tests/fixtures/anki/` name, so the sandbox can show a
-seeded note whole. Every file here is ours to publish, and the starter deck ships some of the
-pictures.
+seeded note whole. Every file here is ours to publish.
 
 Each picture is under the name a note in `tests/fixtures/anki/` gives it. Every recording is
 `tone.mp3`, a two-second tone, which the sandbox copies under each name a seeded note or a

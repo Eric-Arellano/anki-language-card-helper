@@ -7,9 +7,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-from hebrew_editor_dev.dev_anki.data_folder import addon_path
+from hebrew_editor_dev.dev_anki.data_folder import addon_path, make_data_folder
 from hebrew_editor_dev.install import install_addon
-from hebrew_editor_dev.paths import REPO_ROOT, STARTER_DECK
+from hebrew_editor_dev.paths import REPO_ROOT
+from hebrew_editor_dev.sandbox.collection import sample_collection
 
 ANKI = Path("/Applications/Anki.app/Contents/MacOS/Anki")
 CAPTURE = Path(__file__).with_name("capture.py")
@@ -22,6 +23,7 @@ def main() -> None:
         sys.exit(f"Install Anki desktop at {ANKI.parents[2]} first.")
     with tempfile.TemporaryDirectory() as scratch:
         base = Path(scratch) / "base"
+        sample_collection(make_data_folder(base)).close()
         addon = base / "addons21" / "capture"
         addon.mkdir(parents=True)
         shutil.copyfile(CAPTURE, addon / "__init__.py")
@@ -36,7 +38,6 @@ def main() -> None:
             # already open, and the collection it holds, out of this.
             "LOGNAME": "anki-screens",
             "USER": "anki-screens",
-            "CAPTURE_DECK": str(STARTER_DECK),
             "CAPTURE_OUT": str(ASSETS),
             "CAPTURE_LOG": str(log),
         }

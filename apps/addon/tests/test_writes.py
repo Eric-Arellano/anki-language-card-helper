@@ -24,7 +24,7 @@ KELEV = saved_notes("notes-info-kelev-chatul-dag.json")[0]
 
 @pytest.fixture
 def collection(collection: Collection) -> Collection:
-    """The starter deck, with כלב as its fixture has it."""
+    """The samples, with כלב as its fixture has it."""
     fields = {name: field["value"] for name, field in KELEV["fields"].items()}
     edit_notes(collection, [NoteEdit(NoteId(KELEV["noteId"]), fields)])
     assert collection.db is not None

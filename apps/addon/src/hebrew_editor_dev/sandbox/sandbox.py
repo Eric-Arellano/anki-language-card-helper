@@ -11,9 +11,9 @@ from hebrew_editor.addon_files import AddonFiles, private_folder_in
 from hebrew_editor.claude_key import save_key
 from hebrew_editor_dev.paths import TONE
 from hebrew_editor_dev.sandbox.claude_replies import NOTHING_QUEUED, ClaudeReply
-from hebrew_editor_dev.sandbox.collection import empty_collection, starter_collection
+from hebrew_editor_dev.sandbox.collection import empty_collection, sample_collection
 from hebrew_editor_dev.sandbox.scenario import (
-    STARTER_DECK_ALONE,
+    SAMPLES_ALONE,
     Scenario,
     read_scenario,
     seed_scenario,
@@ -81,9 +81,9 @@ class Sandbox:
 
 
 def _open(name: str | None) -> tuple[TemporaryDirectory[str], Collection, Scenario]:
-    scenario = STARTER_DECK_ALONE if name is None else read_scenario(name)
+    scenario = SAMPLES_ALONE if name is None else read_scenario(name)
     folder = TemporaryDirectory(prefix="anki-sandbox-")
-    make_collection = starter_collection if scenario.has_starter_deck else empty_collection
+    make_collection = sample_collection if scenario.is_set_up else empty_collection
     collection = make_collection(Path(folder.name))
     try:
         seed_scenario(collection, scenario)

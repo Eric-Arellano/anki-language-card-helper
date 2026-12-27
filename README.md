@@ -4,44 +4,17 @@
 [the site](https://eric-arellano.github.io/anki-language-card-helper/he/).** This README is for
 building and changing the code.
 
-This repo holds a Hebrew Anki deck, and an Anki add-on that makes its cards. You type a word, and the
-add-on's editor looks it up offline, checks your deck for it, and adds it to Anki when you click.
+This repo holds an Anki add-on that makes Hebrew flashcards. You type a word, and the add-on's editor
+looks it up offline, checks your deck for it, and adds it to Anki when you click.
 
 ![The editor with the noun חתול typed in and filled in from Wiktionary: its pointed spelling, root
 and meaning.](apps/docs/src/assets/showcase/hero.png)
-
-## Set up Anki
-
-The starter deck holds the note type, the `Hebrew` deck and three sample notes, so you can see the
-cards before you set up the editor. Set up Anki once:
-
-1. In Anki desktop, choose File › Import and pick
-   [`starter-deck/Hebrew.apkg`](starter-deck/Hebrew.apkg). Turn on "Import any deck presets",
-   which is off by default, and click Import. The import brings:
-   - the `Hebrew` note type;
-   - the `Hebrew` deck and its `Hebrew::Writing` subdeck;
-   - the `Hebrew Writing` preset, which schedules recall apart from recognition;
-   - three sample notes, which you can keep or delete.
-2. Turn on FSRS, Anki's newer scheduler. The import can't, because FSRS is a setting of the whole
-   collection. Click the gear beside `Hebrew`, choose Options, turn on FSRS and click Save.
-3. Tell each card type which deck its new cards go to. The import can't carry this setting either,
-   because it names the deck by an ID that only the original collection has. Choose Tools › Manage
-   Note Types, select `Hebrew` and click Cards. Then, for each of the five card types in the Card
-   Type menu at the top, choose Options › Deck Override and pick its deck:
-
-   | Card type                        | Deck                 | Because it asks you to…        |
-   | -------------------------------- | -------------------- | ------------------------------ |
-   | Reading, Listening               | `Hebrew`             | recognize the Hebrew           |
-   | Writing, Variant 1, Variant 2    | `Hebrew::Writing`    | recall the Hebrew from English |
-
-   Give every card type a deck. Pick `Hebrew` itself, never `Default`, which is an unrelated deck
-   Anki makes in every collection. Then click Save.
 
 ## Run the editor
 
 The editor runs inside Anki, as an add-on. You need:
 
-- [Anki](https://apps.ankiweb.net/) desktop, set up as above.
+- [Anki](https://apps.ankiweb.net/) desktop.
 - [Node.js](https://nodejs.org/) 24 or newer, and [pnpm](https://pnpm.io/installation).
 - [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/).
 - The dictionary, an extract of English Wiktionary's Hebrew entries. On
@@ -54,7 +27,8 @@ Then build the add-on and copy it into your Anki:
 just install-addon
 ```
 
-Restart Anki, and click “Hebrew card helper” in its top bar.
+Restart Anki, and click “Hebrew card helper” in its top bar. Your first word makes the `Hebrew` deck and
+note type.
 
 To update, pull and run the command again. Your Anki runs that copy, so no other change in this
 folder reaches your deck. If only the editor changed, closing the
@@ -103,11 +77,11 @@ These commands open the editor. Only the last touches your own deck:
 ### The sandbox
 
 To work on the editor without touching your collection, run it in a browser against a sandbox Anki:
-Anki's own engine on a throwaway copy of the starter deck, with a small test dictionary. The add-on's
-own code answers the page. The sandbox needs neither Anki desktop nor the downloaded dictionary.
+Anki's own engine on a throwaway collection of three sample words, with a small test dictionary. The
+add-on's own code sets it up and answers the page. The sandbox needs neither Anki desktop nor the downloaded dictionary.
 
 ```sh
-pnpm sandbox                 # the starter deck alone
+pnpm sandbox                 # the three sample words
 pnpm sandbox same-meaning    # plus the notes a scenario in tests/scenarios/ names
 ```
 
@@ -227,7 +201,7 @@ folder. Nothing compares them, so run them when they would mislead, as after an 
 ## Licenses
 
 The code is [MIT](LICENSE). Wiktionary's content, including the dictionary extract, any test
-fixtures taken from it and the forms in the starter deck's sample notes, is
+fixtures taken from it and the forms in the sample notes, is
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and keeps that license. The editor
 ships the Noto Sans and Noto Sans Hebrew fonts, under the
 [SIL Open Font License](apps/editor/static/fonts/OFL.txt).

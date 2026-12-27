@@ -5,6 +5,13 @@ card templates and the Styling up to date.
 Nothing here changes a deck or a preset that is already there. In a note type that is there, it
 changes only a Deck Override that names no deck, and a template or Styling that nobody edited.
 
+The learner is never asked about any of it.
+*Rejected: a “Set up Anki” button, because it asks a newcomer about things they don't know yet.*
+*Rejected: setting up when the window opens, because looking shouldn't change a collection.*
+*Rejected: sample words, because the learner would have to delete them.*
+*Rejected: a notice before updating a template, because it asks about something the learner may not
+understand, and the word the app composes needs the card that shows it.*
+
 Every call here is one Undo can take back, and none changes the collection's schema, after which
 Anki would ask the learner for a full sync.
 """

@@ -1,4 +1,4 @@
 {
-  "description": "The starter deck, and Claude answering the first request with the 400 for an account at the spend limit it set.",
+  "description": "The samples, and Claude answering the first request with the 400 for an account at the spend limit it set.",
   "claude": [{ "status": 400, "reply": "spend-limit-reached.json" }]
 }
