@@ -98,8 +98,9 @@ than finding them.
   folder holding only a few samples, never from my collection. A new picture of Anki is a step in
   `apps/addon/src/hebrew_editor_dev/anki_screens/capture.py`. A phone's screens are taken by hand,
   on an iPhone, and so are a Mac's System Settings.
-- **A “Guide” link is always on screen, in the top bar that `settings-page.md` adds to the card
-  helper**, and opens `/he/adding-words/`. It remembers nothing. The bar's layout is that plan's.
+- **A “Guide” link is always on screen, in the card helper's top bar**, `TopBar.svelte`, before
+  “Settings”, and opens `/he/adding-words/`. It remembers nothing. It opens the site in the browser, so
+  it looks like the editor's other links out (`ExternalLink.svelte`), not like a tab.
   - *Rejected: a “How this works” link that brings the first card's help back, because the help stays
     until the learner has added a word, and the guide says more.*
   - *Rejected: a longer label, such as “How to add a word”, because the bar has to fit a narrow window
@@ -114,8 +115,8 @@ than finding them.
 
 ## PR 1: The Guide link in the top bar
 
-- Needs "A Settings page holds the Claude key" in `settings-page.md`, whose top bar it joins.
-- Screenshots of the bar at both widths, as that plan says.
+- The link, in `TopBar.svelte`.
+- Screenshots of the bar at both widths, above an empty word, above a word in progress, and in Settings.
 
 ## PR 2: Get started
 

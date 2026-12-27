@@ -1,5 +1,5 @@
-"""The dialog that sets, replaces or removes the learner's Claude key. The key is typed here rather
-than in the page, so nothing the page can call reads or writes it."""
+"""The dialog that sets, replaces or removes the learner's Claude key, as Settings in the page also
+does."""
 
 from collections.abc import Callable
 from concurrent.futures import Future

@@ -16,6 +16,19 @@ export function pastedFiles(clipboard: DataTransfer | null): File[] {
     .flatMap((item) => item.getAsFile() ?? []);
 }
 
+/**
+ * Whether the browser would leave the page to open what is dragged, if nothing takes the drop. A word
+ * or link dragged onto a text field lands in the field instead.
+ */
+export function wouldLeavePage({ dataTransfer, target }: DragEvent): boolean {
+  const types = dataTransfer?.types ?? [];
+  return types.includes('Files') || (types.includes('text/uri-list') && !isTextField(target));
+}
+
+function isTextField(target: EventTarget | null): boolean {
+  return target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+}
+
 export function isImage(file: File): boolean {
   return file.type.startsWith('image/');
 }

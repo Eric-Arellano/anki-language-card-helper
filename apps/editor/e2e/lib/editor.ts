@@ -10,6 +10,15 @@ export function editorHeader(page: Page): Locator {
   return page.locator('main > header');
 }
 
+/** Opens Settings, over the word in progress. */
+export async function openSettings(page: Page): Promise<void> {
+  await page
+    .getByRole('navigation', { name: 'Card helper' })
+    .getByRole('button', { name: 'Settings' })
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+}
+
 export function saveBar(page: Page): Locator {
   return page.getByRole('region', { name: 'Save', exact: true });
 }

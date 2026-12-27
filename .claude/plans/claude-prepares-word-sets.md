@@ -102,8 +102,12 @@ editor does.
 
 ### Where it lives
 
-- **The top bar that `settings-page.md` adds gains two tabs, “Word” and “Word sets”.** A set
-  outlives any one word, so it needs a place of its own.
+- **The card helper's top bar gains two tabs at its start, “Word” and “Word sets”.** A set
+  outlives any one word, so it needs a place of its own. The open tab is underlined, as “Settings” is in
+  `TopBar.svelte`. The tabs, “Guide” and “Settings” fit on one line in a 390-pixel window, with nothing
+  behind a menu, so each label is a word or two.
+  - *Rejected: the tabs as a filled switch, because it draws more attention away from the word.*
+  - *Rejected: a route for each screen, because the window refuses to load any URL but the editor's.*
   - *Rejected: a button on the “New word” screen, because it is out of reach once a word is started.*
   - *Rejected: a home screen to choose from, because it adds a click before every word.*
   - *Rejected: a window of its own, because the two would have to keep in step.*
@@ -139,10 +143,9 @@ The prompt, the answer's schema, the guards on it and the rounds, with no UI yet
 
 ## PR 2: Make a set in the card helper
 
-- Needs "A Settings page holds the Claude key" in `settings-page.md`, whose top bar the tabs join.
-  `AnkiSetup.hasAddedWord` tells the page whether the learner has added a word.
+- `AnkiSetup.hasAddedWord` tells the page whether the learner has added a word.
 - The two tabs, and what the learner sees above. As with Settings, the tab that is hidden stays mounted, and
-  the hidden editor ignores what it hears on the whole window.
+  the hidden editor hears nothing on the whole window (`keepFromHiddenEditor` in `+page.svelte`).
 - A few words are prepared at once, and leaving the list doesn't stop them.
 - The site's privacy page says what a set sends. In `AGENTS.md`, the rule on reaching Claude says one
   click may make several calls.

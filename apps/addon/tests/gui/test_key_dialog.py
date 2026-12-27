@@ -1,5 +1,3 @@
-import base64
-import re
 from types import ModuleType
 from typing import Any
 
@@ -13,6 +11,7 @@ from hebrew_editor_dev.testing.editor_window import (
     evaluate,
     installed,
     private_folder,
+    record_scripts,
     run_what_threads_left_for_the_main_one,
     says,
     type_into,
@@ -207,23 +206,6 @@ def test_closing_the_key_dialog_during_the_check_keeps_no_key(
     run_what_threads_left_for_the_main_one(aqt)
 
     assert not (private_folder(aqt) / "claude-key").exists()
-
-
-def record_scripts(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    """Every script the page is sent from here on, with any bytes in it as text."""
-    web_view = installed("gui.window").EditorWebView
-    run_script = web_view._run_script
-    scripts: list[str] = []
-
-    def record_and_run(web: Any, script: str) -> None:
-        encoded = re.search(r'"base64": "([^"]*)"', script)
-        scripts.append(script)
-        if encoded is not None:
-            scripts.append(base64.b64decode(encoded[1]).decode("utf-8", "replace"))
-        run_script(web, script)
-
-    monkeypatch.setattr(web_view, "_run_script", record_and_run)
-    return scripts
 
 
 def fill_in_sefer(window: Any) -> None:

@@ -3,7 +3,9 @@
 `aqt` is imported inside each function, because the tests' fixture sets what Qt reads as it loads.
 """
 
+import base64
 import json
+import re
 import sys
 import threading
 import time
@@ -11,6 +13,8 @@ from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 from typing import Any
+
+import pytest
 
 from hebrew_editor.addon_files import private_folder_in
 from hebrew_editor_dev.dev_anki.data_folder import ADDON_FOLDER
@@ -206,6 +210,23 @@ def drop(window: Any, file: Path) -> None:
     # Chromium drops only once the page has said it takes the drag.
     wait_until(lambda: evaluate(window, "window.draggedOver === true"))
     QApplication.sendEvent(window.web, QDropEvent(QPointF(at), *how, no_keys))
+
+
+def record_scripts(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Every script the page is sent from here on, with any bytes in it as text."""
+    web_view = installed("gui.window").EditorWebView
+    run_script = web_view._run_script
+    scripts: list[str] = []
+
+    def record_and_run(web: Any, script: str) -> None:
+        encoded = re.search(r'"base64": "([^"]*)"', script)
+        scripts.append(script)
+        if encoded is not None:
+            scripts.append(base64.b64decode(encoded[1]).decode("utf-8", "replace"))
+        run_script(web, script)
+
+    monkeypatch.setattr(web_view, "_run_script", record_and_run)
+    return scripts
 
 
 def kept_draft(aqt: ModuleType) -> str:

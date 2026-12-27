@@ -13,9 +13,11 @@ import {
   addToDeck,
   choosePartOfSpeech,
   claudeAnswered,
+  dropFiles,
   fillDag,
   input,
   noteField,
+  pressCmdEnter,
   typeInto,
 } from '#lib/components/testing/editor-page.ts';
 import {
@@ -319,6 +321,108 @@ describe('the page', () => {
       expect(screen.queryByText(/Claude is off/)).toBeNull();
       expect(screen.getByRole('button', { name: /^Check and save/ })).toBeTruthy();
       expect(input('Hebrew word, without niqqud').value).toBe('דג');
+    });
+  });
+
+  describe('while Settings is open', () => {
+    function settingsButton() {
+      const bar = screen.getByRole('navigation', { name: 'Card helper' });
+      return within(bar).getByRole('button', { name: 'Settings' });
+    }
+
+    // Filled in, so that Cmd+Enter would review it.
+    async function openSettingsOverDag() {
+      stubImageDecoding();
+      URL.createObjectURL = vi.fn(() => 'blob:image');
+      URL.revokeObjectURL = vi.fn();
+      const requests = await renderPage();
+      await fillDag();
+      settingsButton().focus();
+      await fireEvent.click(settingsButton());
+      expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Settings' }));
+      return requests;
+    }
+
+    async function clickDone() {
+      await fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    }
+
+    test('hides the word, and Done brings it back as it was', async () => {
+      await openSettingsOverDag();
+      expect(settingsButton().getAttribute('aria-current')).toBe('page');
+      expect(screen.queryByRole('region', { name: 'Save' })).toBeNull();
+
+      await clickDone();
+      expect(screen.queryByRole('heading', { name: 'Settings' })).toBeNull();
+      expect(settingsButton().getAttribute('aria-current')).toBeNull();
+      expect(input('Hebrew word, without niqqud').value).toBe('דג');
+      expect(input('English meaning').value).toBe('fish');
+      await waitFor(() => expect(document.activeElement).toBe(settingsButton()));
+    });
+
+    test('starts at the top, and Done scrolls back to where the word was', async () => {
+      await renderPage();
+      document.documentElement.scrollTop = 300;
+      await fireEvent.click(settingsButton());
+      await waitFor(() => expect(document.documentElement.scrollTop).toBe(0));
+
+      await clickDone();
+      await waitFor(() => expect(document.documentElement.scrollTop).toBe(300));
+    });
+
+    // `fireEvent` answers false once something prevents the browser's default.
+    test.each([
+      ['a file from replacing the page', ['Files'], 'heading', true],
+      ['a file from replacing the page, even over the key', ['Files'], 'key', true],
+      ['a link from replacing the page', ['text/uri-list'], 'heading', true],
+      ['no text from landing in the key', ['text/plain'], 'key', false],
+    ])('stops %s', async (_, types, over, stopped) => {
+      await openSettingsOverDag();
+      const target =
+        over === 'key' ? input('New key') : screen.getByRole('heading', { name: 'Settings' });
+      const dataTransfer = { types, files: [], items: [] };
+      expect(await fireEvent.dragOver(target, { dataTransfer })).toBe(!stopped);
+      expect(await fireEvent.drop(target, { dataTransfer })).toBe(!stopped);
+    });
+
+    const image = new File(['png'], 'dag.png', { type: 'image/png' });
+
+    test.each<[string, () => Promise<unknown>, () => unknown]>([
+      ['Cmd+Enter', pressCmdEnter, () => screen.queryByRole('button', { name: 'Add to deck' })],
+      [
+        'a pasted image',
+        () =>
+          fireEvent.paste(window, {
+            clipboardData: {
+              items: [{ kind: 'file', type: image.type, getAsFile: () => image }],
+            },
+          }),
+        () => screen.queryByRole('img'),
+      ],
+      ['a dropped image', () => dropFiles([image]), () => screen.queryByRole('img')],
+    ])('%s does nothing to the word', async (_, act, whatItWouldDo) => {
+      await openSettingsOverDag();
+      await act();
+      await clickDone();
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(whatItWouldDo()).toBeNull();
+
+      // Or this would pass however the page treats it.
+      await act();
+      await waitFor(() => expect(whatItWouldDo()).not.toBeNull());
+    });
+
+    test('a removed key turns Claude off for the word, which never holds the key', async () => {
+      await openSettingsOverDag();
+      await typeInto(input('New key'), 'sk-ant-secret');
+      await fireEvent.click(screen.getByRole('button', { name: 'Save key' }));
+      await screen.findByText('✓ Your key worked, so Claude is on.');
+      await fireEvent.click(screen.getByRole('button', { name: 'Remove key' }));
+      await screen.findByRole('link', { name: 'See how to get a key' });
+      await clickDone();
+
+      expect(screen.getByRole('button', { name: 'Add' })).toBeTruthy();
+      expect(JSON.stringify(vi.mocked(keepWordInProgress).mock.calls)).not.toContain('sk-ant');
     });
   });
 
