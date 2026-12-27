@@ -24,6 +24,7 @@ import {
   type VerbInputs,
 } from './parts-of-speech/verb.ts';
 
+// The pointed word may be blank, as for slang that Wiktionary lacks.
 type WordInputs = { word: string; wordPointed: string };
 
 // As `formatRoot` writes it, or blank.
@@ -139,6 +140,14 @@ function missingVerbInputs({ binyan, unpointedPast }: VerbDraft): RequiredInput[
   ];
 }
 
+/**
+ * Whether `draft` can't go without its word's niqqud. `Answer pointed` holds a verb's past only after
+ * its pointed infinitive, so a past typed with niqqud would otherwise be lost.
+ */
+export function requiresPointedWord(draft: CardInputsDraft): boolean {
+  return holdsVerbPast(draft) && draft.verb.past.trim() !== '';
+}
+
 /** The required inputs still blank in `draft`, in the order the editor shows them. */
 export function missingInputs(draft: CardInputsDraft): RequiredInput[] {
   return [
@@ -147,7 +156,7 @@ export function missingInputs(draft: CardInputsDraft): RequiredInput[] {
     ...ifBlank('partOfSpeech', draft.partOfSpeech),
     // A noun's gender sits before the pointed word, and a verb's past, binyan and any root after it.
     ...(draft.partOfSpeech === 'noun' ? missingNounInputs(draft.noun) : []),
-    ...ifBlank('wordPointed', draft.wordPointed),
+    ...(requiresPointedWord(draft) ? ifBlank('wordPointed', draft.wordPointed) : []),
     ...(draft.partOfSpeech === 'verb' ? missingVerbInputs(draft.verb) : []),
     ...ifMistypedRoot(draft),
   ];

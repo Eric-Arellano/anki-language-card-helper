@@ -87,12 +87,21 @@ describe('missingInputs', () => {
     expect(
       missingInputs({
         ...dagDraft,
-        wordPointed: ' ',
+        word: ' ',
         meanings: [{ english: '' }],
         partOfSpeech: undefined,
       }),
-    ).toEqual(['meanings', 'partOfSpeech', 'wordPointed']);
+    ).toEqual(['word', 'meanings', 'partOfSpeech']);
   });
+
+  describe.each(['adjective', 'adverb', 'preposition', 'phrase', 'other'] as const)(
+    'for a word of part of speech %s without niqqud',
+    (partOfSpeech) => {
+      test('lists none', () => {
+        expect(missingInputs({ ...dagDraft, partOfSpeech, wordPointed: '' })).toEqual([]);
+      });
+    },
+  );
 
   describe('when every input is filled', () => {
     test('lists none', () => {
@@ -109,29 +118,40 @@ describe('missingInputs', () => {
   });
 
   describe('for a noun', () => {
-    test('requires a gender', () => {
-      expect(missingInputs({ ...dagDraft, partOfSpeech: 'noun' })).toEqual(['gender']);
-    });
-
-    test('lists the gender before the pointed word, as the editor shows them', () => {
+    test('requires a gender, but no niqqud', () => {
       expect(missingInputs({ ...dagDraft, partOfSpeech: 'noun', wordPointed: '' })).toEqual([
         'gender',
-        'wordPointed',
       ]);
     });
   });
 
   describe('for a verb', () => {
-    test('requires a past and binyan after the pointed word, but no preposition', () => {
+    test('requires a past and binyan, but no preposition or niqqud', () => {
       expect(
         missingInputs({
           ...ledaberDraft,
           meanings: [{ english: 'to speak' }],
           wordPointed: '',
           root: '',
-          verb: { ...verb, unpointedPast: ' ', binyan: undefined },
+          verb: { ...verb, past: ' ', unpointedPast: ' ', binyan: undefined },
+        }),
+      ).toEqual(['unpointedPast', 'binyan']);
+    });
+
+    test('requires the pointed word first once its past has niqqud', () => {
+      expect(
+        missingInputs({
+          ...ledaberDraft,
+          wordPointed: ' ',
+          verb: { ...verb, unpointedPast: '', binyan: undefined },
         }),
       ).toEqual(['wordPointed', 'unpointedPast', 'binyan']);
+    });
+
+    test('ignores a pointed past left over from a binyan with an infinitive', () => {
+      expect(
+        missingInputs({ ...ledaberDraft, wordPointed: '', verb: { ...verb, binyan: "pu'al" } }),
+      ).toEqual([]);
     });
 
     test("doesn't require a past for a binyan without an infinitive", () => {

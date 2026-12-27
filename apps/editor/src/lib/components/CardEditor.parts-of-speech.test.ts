@@ -48,7 +48,7 @@ describe('CardEditor', () => {
       });
     });
 
-    test('requires only the pointed word of its forms', async () => {
+    test('requires none of its forms with niqqud, nor its root', async () => {
       await renderConnectedEditor();
       await chooseNoun('Masculine');
       expect(
@@ -59,7 +59,7 @@ describe('CardEditor', () => {
           'Feminine plural, with niqqud',
           'Root, like דבר or ד.ב.ר',
         ].map((label) => input(label).required),
-      ).toEqual([true, false, false, false, false]);
+      ).toEqual([false, false, false, false, false]);
     });
 
     test('sends its root', async () => {
@@ -154,7 +154,9 @@ describe('CardEditor', () => {
       await fillInputs({ word: 'לדבר', pointed: 'לְדַבֵּר', gloss: 'to speak' });
       await fillVerb("pi'el", 'ד.ב.ר', 'דיבר');
       await choosePreposition('to speak', 'עִם');
+      expect(input('Infinitive, with niqqud').required).toBe(false);
       await typeInto(input('Past for “he”, with niqqud'), 'דִּבֵּר');
+      expect(input('Infinitive, with niqqud').required).toBe(true);
       await typeInto(input('Present for “he”, with niqqud'), 'מְדַבֵּר');
       await typeInto(input('Future for “he”, with niqqud'), 'יְדַבֵּר');
       expect(screen.getByText(/Saved as/).textContent?.trim()).toBe('Saved as ד־ב־ר.');

@@ -58,27 +58,35 @@ function spellingOf(form: RecordedForm): Spelled {
 // verb's `Answer pointed`, its infinitive and then its past.
 function withoutWordRecording(): WithoutRecording {
   if (verbPast === undefined) {
-    return { message: 'Anki will read the word aloud.', readAloud: word.pointed };
+    return word.pointed.trim() === ''
+      ? { message: toGetListeningCard('word'), readAloud: '' }
+      : { message: 'Anki will read the word aloud.', readAloud: word.pointed };
   }
   if (audio.verbPast !== undefined) {
     return { message: 'Anki will say only the past, not the infinitive.' };
   }
-  if (verbPast.pointed.trim() === '') {
-    return { message: 'Anki will read the infinitive aloud.', readAloud: word.pointed };
+  if (word.pointed.trim() === '') {
+    return { message: toGetListeningCard('infinitive'), readAloud: '' };
   }
-  return {
-    message: 'Anki will read the infinitive and the past aloud.',
-    // Blank until the infinitive is there to say first.
-    readAloud: word.pointed.trim() === '' ? '' : `${word.pointed} ${verbPast.pointed}`,
-  };
+  return verbPast.pointed.trim() === ''
+    ? { message: 'Anki will read the infinitive aloud.', readAloud: word.pointed }
+    : {
+        message: 'Anki will read the infinitive and the past aloud.',
+        readAloud: `${word.pointed} ${verbPast.pointed}`,
+      };
+}
+
+function toGetListeningCard(form: 'word' | 'infinitive'): string {
+  return `Type the ${form} with niqqud or attach a recording, and Anki will also make a Listening card.`;
 }
 
 function withoutPastRecording(): WithoutRecording {
   if (audio.word !== undefined) {
     return { message: 'Anki will say only the infinitive, not the past.' };
   }
-  // With niqqud, the infinitive's box says that Anki reads the past too.
-  return verbPast?.pointed.trim() === ''
+  // Without niqqud, the infinitive's box says what to type first. With niqqud on both, it says that
+  // Anki reads the past too.
+  return word.pointed.trim() !== '' && verbPast?.pointed.trim() === ''
     ? { message: 'Type the past with niqqud, and Anki will read the past aloud too.' }
     : {};
 }

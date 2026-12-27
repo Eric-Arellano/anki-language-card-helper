@@ -90,7 +90,7 @@ export const FIELDS = {
     name: 'Word pointed',
     label: 'Word, with niqqud',
     shownFor: [],
-    description: 'The same word with niqqud, like כֶּלֶב',
+    description: 'Optional. The same word with niqqud, like כֶּלֶב',
     rtl: true,
   },
   meanings: {

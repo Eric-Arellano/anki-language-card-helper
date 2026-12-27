@@ -265,6 +265,16 @@ describe('composeFields', () => {
       });
     });
 
+    describe('without niqqud', () => {
+      test('leaves the answer with niqqud blank, rather than טוֹב alone', () => {
+        const { answer, answerPointed } = composeFields({
+          ...nounInputs(masculine),
+          wordPointed: ' ',
+        });
+        expect({ answer, answerPointed }).toEqual({ answer: 'דג טוב', answerPointed: '' });
+      });
+    });
+
     describe('with a root', () => {
       test('writes it', () => {
         expect(composeFields({ ...nounInputs(masculine), root: 'כ־ת־ב' } as CardInputs).root).toBe(

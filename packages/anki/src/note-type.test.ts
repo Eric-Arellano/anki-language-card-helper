@@ -151,7 +151,6 @@ describe('ANKI_FIELDS', () => {
     );
     expect(notOptional.map(({ name }) => name)).toEqual([
       'Word',
-      'Word pointed',
       'Meanings',
       'Answer',
       'Answer pointed',

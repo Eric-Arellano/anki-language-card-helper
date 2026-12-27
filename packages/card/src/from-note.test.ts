@@ -203,7 +203,7 @@ describe('draftFromNote', () => {
       },
     };
 
-    test.each<CardInputs>([
+    const everyPartOfSpeech: CardInputs[] = [
       {
         ...word,
         partOfSpeech: 'noun',
@@ -260,8 +260,24 @@ describe('draftFromNote', () => {
       { ...word, partOfSpeech: 'preposition', word: 'חוץ מ־' },
       { ...word, partOfSpeech: 'phrase' },
       { ...word, partOfSpeech: 'other' },
-    ])('saves a $partOfSpeech it wrote, loaded again, unchanged', (inputs) => {
-      const held = savedNew(inputs, { ...prompt, forms: 'f: x', notes: 'note' }, everyMedia);
+    ];
+
+    test.each(everyPartOfSpeech)(
+      'saves a $partOfSpeech it wrote, loaded again, unchanged',
+      (inputs) => {
+        const held = savedNew(inputs, { ...prompt, forms: 'f: x', notes: 'note' }, everyMedia);
+        expect(changedFields(held, saved(held))).toEqual({});
+      },
+    );
+
+    // The one that has a past with niqqud can't go without its word's.
+    test.each(
+      everyPartOfSpeech.filter(
+        (inputs) => !('verb' in inputs && 'past' in inputs.verb && inputs.verb.past),
+      ),
+    )('saves a $partOfSpeech without niqqud, loaded again, unchanged', (inputs) => {
+      const held = savedNew({ ...inputs, wordPointed: '' }, {}, everyMedia);
+      expect(held['Answer pointed']).toBe('');
       expect(changedFields(held, saved(held))).toEqual({});
     });
   });

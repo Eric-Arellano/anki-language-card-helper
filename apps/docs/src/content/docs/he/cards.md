@@ -21,7 +21,8 @@ photo of a dog.](../../../assets/showcase/card-reading.png)
 matching form of טוב" over a text box. The back shows כלב טוב typed correctly, then כֶּלֶב טוֹב
 in blue beside a play button, its other forms, and the photo.](../../../assets/showcase/card-writing-noun.png)
 
-**Listening** plays the Hebrew aloud and shows nothing else. You recall the English.
+**Listening** plays the Hebrew aloud and shows nothing else. You recall the English. Anki makes this
+card only when the word has niqqud or a recording.
 
 ![A Listening card for כלב. The front is a play button alone. The back adds "dog",
 כֶּלֶב טוֹב in blue with and without niqqud, its other forms, and a photo of a dog.](../../../assets/showcase/card-listening.png)
