@@ -37,8 +37,9 @@ let {
   pointed: string;
   // How the Forvo link's tooltip names the input `spelling` comes from.
   spellingInput: string;
-  // What the box says while it is empty, and what its “Listen” button says, if it has one.
-  withoutRecording: { message?: string; readAloud?: string };
+  // What the box says Anki does while it is empty, if anything, and what its “Listen” button says,
+  // if it has one.
+  withoutRecording: { message: string; readAloud?: string } | undefined;
 } = $props();
 
 const uid = $props.id();
@@ -194,14 +195,7 @@ function onchange(event: Event & { currentTarget: HTMLInputElement }) {
 >
   <div class="flex flex-wrap items-center gap-2">
     <span>{label}</span>
-    {#if audio === undefined}
-      {#if withoutRecording.message !== undefined}
-        <p class="hint">{withoutRecording.message}</p>
-      {/if}
-      {#if withoutRecording.readAloud !== undefined}
-        <ListenButton pointed={withoutRecording.readAloud} />
-      {/if}
-    {:else}
+    {#if audio !== undefined}
       <!-- biome-ignore lint/a11y/useMediaCaption: A pronunciation is one word, named beside it. -->
       <audio
         controls
@@ -222,32 +216,28 @@ function onchange(event: Event & { currentTarget: HTMLInputElement }) {
       >
         ×
       </button>
-    {/if}
-  </div>
-  {#if caution !== undefined && audio?.kind === 'new'}
-    <RecordingCaution {caution} />
-  {/if}
-
-  <div class="flex flex-wrap items-center gap-2">
-    <span class="hint">
-      {#if audio !== undefined}
-        Replace with a recording from
-      {:else if withoutRecording.readAloud}
-        Or attach a recording from
-      {:else}
-        Attach a recording from
+      {#if caution !== undefined && audio.kind === 'new'}
+        <div class="w-full"><RecordingCaution {caution} /></div>
       {/if}
-    </span>
-    <ExternalLink
-      label={LINKS.forvo.label}
-      url={buildLinkUrl(LINKS.forvo, spelling)}
-      blankInput={spellingInput}
-    />
-    <label class="text-sm has-focus-visible:ring-2">
-      Choose file
-      <input class="sr-only" type="file" accept=".mp3,audio/mpeg" {onchange}>
-    </label>
-    <span class="hint">or paste or drop an MP3</span>
+    {/if}
+
+    <!-- Beside the label while the box is empty, and under the recording once it holds one. One
+    element does both, so “Choose file” keeps the focus when the file it picked attaches. -->
+    <div class={['flex flex-wrap items-center gap-2', audio !== undefined && 'w-full']}>
+      <span class="hint">
+        {audio === undefined ? 'Get a recording from' : 'Replace with a recording from'}
+      </span>
+      <ExternalLink
+        label={LINKS.forvo.label}
+        url={buildLinkUrl(LINKS.forvo, spelling)}
+        blankInput={spellingInput}
+      />
+      <label class="text-sm has-focus-visible:ring-2">
+        Choose file
+        <input class="sr-only" type="file" accept=".mp3,audio/mpeg" {onchange}>
+      </label>
+      <span class="hint">or paste or drop an MP3</span>
+    </div>
   </div>
 
   {#if pickup?.kind === 'choices'}
@@ -291,5 +281,14 @@ function onchange(event: Event & { currentTarget: HTMLInputElement }) {
 
   {#if refusal !== undefined}
     <p role="alert" class="text-red-400">{refusal}</p>
+  {/if}
+
+  {#if audio === undefined && withoutRecording !== undefined}
+    <div class="flex flex-wrap items-center gap-2">
+      <p class="hint">{withoutRecording.message}</p>
+      {#if withoutRecording.readAloud !== undefined}
+        <ListenButton pointed={withoutRecording.readAloud} />
+      {/if}
+    </div>
   {/if}
 </fieldset>
