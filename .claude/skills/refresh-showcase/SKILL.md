@@ -14,8 +14,9 @@ templates change. It is illustrative, so refresh it when it would mislead, not o
    - `apps/editor/e2e/showcase-cards.ts` saves the home page's cards.
 2. Look at each image it rewrote.
 3. Reread what the site says against what each now shows: the alt text and labels, and the prose
-   around them, in `apps/docs/src/content/docs/he/index.mdx` and `cards.md`, and in the
-   README. `apps/docs/src/components/try-cards.ts` holds what the home page says about each card.
+   around them, in `apps/docs/src/content/docs/he/`'s `index.mdx`, `cards.md` and
+   `adding-words.mdx`, and in the README. `apps/docs/src/components/try-cards.ts` holds what the home
+   page says about each card.
 4. Open `pnpm site`, and answer each card on the home page, at a phone's width too.
 
 A new image comes from a state the sandbox reaches. If it needs a Claude reply that

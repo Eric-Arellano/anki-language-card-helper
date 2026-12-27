@@ -36,15 +36,36 @@ export default defineConfig({
       // Listed by hand, in the order a learner meets each page, which the previous and next links
       // at each page's foot follow too.
       sidebar: [
-        { label: 'What it is', link: '/he/' },
-        { label: 'The cards', link: '/he/cards/' },
-        { label: 'Study your deck', link: '/he/studying/' },
-        { label: 'Get a recording of a word', link: '/he/recordings/' },
-        { label: 'Get a better backup voice', link: '/he/voice/' },
-        { label: 'Set up Claude', link: '/he/claude/' },
-        { label: 'Share your deck', link: '/he/sharing/' },
-        { label: 'Your privacy', link: '/he/privacy/' },
-        { label: 'Get help', link: '/he/help/' },
+        {
+          label: 'Start here',
+          items: [
+            { label: 'What it is', link: '/he/' },
+            { label: 'How the cards work', link: '/he/cards/' },
+          ],
+        },
+        {
+          label: 'Make cards',
+          items: [
+            { label: 'Add a word', link: '/he/adding-words/' },
+            { label: 'Get a recording of a word', link: '/he/recordings/' },
+            { label: 'Set up Claude', link: '/he/claude/' },
+          ],
+        },
+        {
+          label: 'Study',
+          items: [
+            { label: 'Study your deck', link: '/he/studying/' },
+            { label: 'Get a better backup voice', link: '/he/voice/' },
+          ],
+        },
+        {
+          label: 'More',
+          items: [
+            { label: 'Share your deck', link: '/he/sharing/' },
+            { label: 'Your privacy', link: '/he/privacy/' },
+            { label: 'Get help', link: '/he/help/' },
+          ],
+        },
       ],
       customCss: ['./src/styles/theme.css'],
       components: { Footer: './src/components/Footer.astro' },

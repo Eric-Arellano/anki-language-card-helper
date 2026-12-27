@@ -1,0 +1,152 @@
+---
+title: Add a word
+description: How to turn a Hebrew word into flashcards, step by step, and which parts you can skip.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import addToDeck from '../../../assets/showcase/guide-add-to-deck.png';
+import meanings from '../../../assets/showcase/guide-meanings.png';
+import pickWord from '../../../assets/showcase/guide-pick-word.png';
+import picture from '../../../assets/showcase/step-picture.png';
+
+Type a Hebrew word, and the card helper will look up its meanings and grammar in Wiktionary, a free
+dictionary. You look over what Wiktionary says, and add the word to your deck. A red star marks each
+part that a word needs. You can skip everything else.
+
+If someone is sharing their deck with you,
+[add their deck](../sharing/#add-a-deck-someone-sent-you) before your first word.
+
+## Find your word
+
+<Steps>
+
+1. In Anki, click “Hebrew card helper” at the top of the window.
+
+2. Type the word without niqqud. For a verb, type the infinitive or the past tense for “he”, such as
+   לחכות or חיכה.
+
+3. Click the word you mean. One spelling can be several words. For example, ספר can be a book, a barber,
+   or “he counted”.
+
+   <Image
+     src={pickWord}
+     width={446}
+     densities={[1, 2]}
+     alt="ספר is typed. Below it, “Which ספר do you mean?” offers words from Wiktionary: סֵפֶר, “book”; סַפָּר, “barber”; and סָפַר, “to count”."
+   />
+
+</Steps>
+
+If Wiktionary has no entry for your word, you can still add the word. Choose its part of speech, such
+as “Noun” or “Phrase”. Then type the meaning, and fill in anything else that has a star.
+
+## Look over the meanings and grammar
+
+<Steps>
+
+1. Under “Meanings”, check each meaning you want to learn. One or two is usually enough. You can
+   shorten the wording, or type a meaning of your own.
+
+   <Image
+     src={meanings}
+     width={446}
+     densities={[1, 2]}
+     alt="The meanings of סֵפֶר. “book” is checked, and its wording can be changed. “(archaic) a writing” is not checked."
+   />
+
+2. If your word is a verb, choose the preposition that follows each meaning, like “wait **for**”. If you
+   don't know the preposition, leave “Not sure”.
+
+3. Under “Grammar”, look over what Wiktionary filled in, such as a noun's gender and plural. You can
+   leave a form blank if you don't know it.
+
+</Steps>
+
+Your word is now ready. You can [add the word to your deck](#add-the-word-to-your-deck), or add some
+extras first.
+
+## Add extras, if you like
+
+Most words don't need every extra. Choose the ones that will help you with this word:
+
+- **A picture** ties the Hebrew to the thing itself, not to an English word. Add a picture when the word
+  is something you can see, like a cat.
+- **A recording** lets you hear a real person say the word. A recording is worth adding to almost any
+  word, because a computer voice can say the word wrong. [Get a recording for free](../recordings/).
+- **A hint** tells apart two words that are easy to mix up. Write a “Reading hint” when
+  [two words have the same Hebrew spelling](../cards/#words-with-the-same-hebrew-spelling). Write a
+  “Writing hint” when
+  [two words have the same English meaning](../cards/#words-with-the-same-english-meaning). Most words
+  need neither.
+- **An example sentence** shows how to use the word with other words. Add one when you know what a word
+  means but not how to use it. A sentence from your class works well.
+- **A variant** is one more card, for a form that's easy to get wrong. Add a variant when a word has
+  [an irregular form](../cards/#the-kinds-of-card), such as an unusual plural.
+- **Notes** appear with the answer. Write anything else you want to remember about the word.
+
+If you'd rather not write hints and examples yourself, [Claude, an optional AI](../claude/), can suggest
+them.
+
+### Find a picture
+
+<Steps>
+
+1. Under “Media”, find “Search images”, and click the English or the Hebrew. Google's image search will
+   open in your browser.
+
+2. Copy a picture you like.
+
+3. Go back to the card helper, and paste the picture.
+
+   <Image
+     src={picture}
+     width={326}
+     densities={[1, 2]}
+     alt="A photo of a cat, added under “Images”. Above it are links that search for images of “cat” and of חתול."
+   />
+
+</Steps>
+
+## Add the word to your deck
+
+<Steps>
+
+1. Click “Add” at the bottom of the window. If you can't click the button, the text
+   beside the button says what the word still needs.
+
+   If you've set up Claude, you'll see two buttons instead. “Check and add” asks Claude to look for
+   mistakes first, and “Add without check” doesn't.
+
+2. Look over which cards the word will make, and click “Add to deck”.
+
+   <Image
+     src={addToDeck}
+     width={446}
+     densities={[1, 2]}
+     alt="The bottom of the card helper says “Adding ספר will make three cards: Reading, Writing, and Listening.” Below are the buttons “Add to deck” and “Cancel”."
+   />
+
+3. To add another word, click “Next word”.
+
+</Steps>
+
+Once you've added a few words, [start studying them](../studying/).
+
+## Change a word later
+
+You can fix a mistake, or add a picture you skipped, at any time. Your progress on the word's cards will
+stay as it is.
+
+<Steps>
+
+1. Type the word in the card helper again.
+
+2. Under “Already in your deck: edit it instead?”, click the word.
+
+3. Make your changes, and click “Save” at the bottom of the window. If you've set up Claude, click “Check
+   and save” or “Save without check” instead.
+
+4. Look over what will change, and click “Save changes”.
+
+</Steps>

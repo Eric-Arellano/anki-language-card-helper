@@ -12,11 +12,14 @@ README instead.
 - The home page, `he/index.mdx`, is a pitch with one idea: Hebrew flashcards without the busywork.
   A visitor tries the cards before reading about them. How the cards are designed goes on
   `he/cards.md`. The card helper shows its own features, so a new one goes on the home page only if
-  it changes the pitch, and on no other page.
+  it changes the pitch.
+- `he/adding-words.mdx` is the guide to the card helper. It takes the form in the order a learner fills
+  it in, and says when each part is worth the time. It doesn't list features, or repeat the help beside a
+  field.
 - Lead with the learner's problem, not with the tool that solves it, and say what Anki and Claude are
   where a page first names them. Many visitors have used neither.
 - A link's words say what the reader gets, like "See every kind of card". A page's title isn't the
-  subject of a sentence, as in "The cards shows every kind of card".
+  subject of a sentence, as in "How the cards work shows every kind of card".
 - Say "past tense", not "past". A learner often knows a verb's past tense and not its infinitive, so
   an example starts from the past tense.
 - Say what the learner need not know how to do. Where the card helper asks for something hard,
