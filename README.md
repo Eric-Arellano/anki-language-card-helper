@@ -99,7 +99,8 @@ After a change to the editor or the Python, quit it and run the command again.
 `just sandbox-anki-dev` opens the same Anki with the editor from a dev server.
 
 Claude is real here. Each launch gives this Anki the key from `.env`, and Claude's clicks are billed.
-To try the add-on without a key, open Settings and click Remove key, which lasts until the next launch.
+To try the add-on without a key, open Settings and click Remove key, which lasts until the next
+launch.
 
 ### Screenshot tests
 
