@@ -43,9 +43,9 @@ Claude is optional. Without an Anthropic API key, the editor hides it, and every
 [The site](https://eric-arellano.github.io/anki-language-card-helper/he/claude/) says how to get a
 key. Set it in either place:
 
-- In Anki, choose Tools → Set up Claude for Hebrew card helper.
+- In the card helper, click Settings.
 - In a `.env` file at the top of this folder, which git ignores, write `ANTHROPIC_API_KEY=sk-ant-...`.
-  Then rerun `just install-addon`, which replaces a key you set in Anki.
+  Then rerun `just install-addon`, which replaces a key you set in Settings.
 
 If you use git worktrees, set the key in the main one. Worktrunk and Claude Code desktop copy `.env`
 into each worktree they make. When you change the key, change it in each worktree you still use.
@@ -99,8 +99,8 @@ After a change to the editor or the Python, quit it and run the command again.
 `just sandbox-anki-dev` opens the same Anki with the editor from a dev server.
 
 Claude is real here. Each launch gives this Anki the key from `.env`, and Claude's clicks are billed.
-To try the add-on without a key, choose Tools → Set up Claude for Hebrew card helper and click Remove
-key, which lasts until the next launch.
+To try the add-on without a key, open Settings and click Remove key, which lasts until the next
+launch.
 
 ### Screenshot tests
 

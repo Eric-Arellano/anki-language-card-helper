@@ -12,7 +12,9 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import {
   attachImages,
   choosePartOfSpeech,
+  openEditor,
   openNoteFromDeck,
+  openSettings,
   pickWiktionaryEntry,
   saveBar,
   sectionTitled,
@@ -127,6 +129,19 @@ test.describe('the guide to adding ספר', () => {
     await expect(saveBar(page).getByText(/will make three cards/)).toBeVisible();
     await fitWindowToPage(page, HALF);
     await saveBetween(saveBar(page), saveBar(page), 'guide-add-to-deck');
+  });
+});
+
+// The page on setting up Claude, as a learner without a key sees Settings.
+test.describe('with no Claude key', () => {
+  test.use({ anki: { scenario: 'no-claude-key' }, deviceScaleFactor: 2 });
+
+  test('settings-claude-key', async ({ page }) => {
+    await openEditor(page);
+    await openSettings(page);
+    // As short as the page, with the top bar, whose “Settings” the learner has to find.
+    await fitWindowToPage(page, { ...HALF, height: 1 });
+    await save(page, 'settings-claude-key');
   });
 });
 

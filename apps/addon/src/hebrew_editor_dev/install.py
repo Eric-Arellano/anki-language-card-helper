@@ -44,7 +44,7 @@ def copy_addon(folder: Path, *, with_build: bool, dictionary_index: Path | None)
 
 def set_claude_key_from_env(anki_data: Path) -> bool:
     """Give the add-on of the Anki whose data folder is `anki_data` the key in `ANTHROPIC_API_KEY`,
-    as its key dialog would. False when there is none, which leaves the add-on's own key."""
+    as Settings would. False when there is none, which leaves the add-on's own key."""
     key = parse_key(os.environ.get("ANTHROPIC_API_KEY", ""))
     if key is None:
         return False
