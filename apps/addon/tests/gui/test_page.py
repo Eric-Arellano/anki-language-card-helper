@@ -41,6 +41,38 @@ def test_the_page_hears_that_a_background_answer_failed(
     assert reply["body"]["details"].startswith("OSError at ")
 
 
+@pytest.mark.parametrize(
+    ("element", "address", "directive"),
+    [
+        ("img", "src", "img-src"),
+        ("audio", "src", "media-src"),
+        ("script", "src", "script-src-elem"),
+        ("iframe", "src", "frame-src"),
+        ("link", "href", "style-src-elem"),
+    ],
+)
+def test_the_page_loads_nothing_from_another_site(
+    window: Any, element: str, address: str, directive: str
+) -> None:
+    # A name that never resolves, so a page that did try would still reach nobody.
+    evaluate(
+        window,
+        f"""
+        window.refused = [];
+        addEventListener('securitypolicyviolation', (event) =>
+          refused.push(event.effectiveDirective));
+        const loaded = document.createElement('{element}');
+        loaded.rel = 'stylesheet';
+        loaded.{address} = 'https://another-site.invalid/';
+        document.body.append(loaded);
+        0
+        """,
+    )
+
+    wait_until(lambda: evaluate(window, "refused.length > 0"))
+    assert evaluate(window, "refused") == [directive]
+
+
 def test_a_word_is_added_then_saved_and_anki_hears_of_both(aqt: ModuleType, window: Any) -> None:
     from aqt.operations import OpChanges
 
@@ -184,17 +216,19 @@ def test_a_right_click_on_ankis_own_page_gains_no_paste(aqt: ModuleType) -> None
 
 
 @pytest.mark.parametrize(
-    ("file", "attached"),
+    ("file", "attached", "has_loaded"),
     [
-        (MEDIA_FIXTURES / "school.jpg", "img[alt='Attachment 1']"),
-        (TONE, "audio[aria-label='Recording']"),
+        (MEDIA_FIXTURES / "school.jpg", "img[alt='Attachment 1']", "naturalWidth > 0"),
+        (TONE, "audio[aria-label='Recording']", "readyState > 0"),
     ],
     ids=["picture", "recording"],
 )
-def test_a_dropped_file_is_attached(window: Any, file: Path, attached: str) -> None:
+def test_a_dropped_file_is_attached(
+    window: Any, file: Path, attached: str, has_loaded: str
+) -> None:
     drop(window, file)
 
-    wait_until(lambda: evaluate(window, f'document.querySelector("{attached}") !== null'))
+    wait_until(lambda: evaluate(window, f'document.querySelector("{attached}")?.{has_loaded}'))
 
 
 def test_a_dropped_recording_is_leveled(window: Any) -> None:

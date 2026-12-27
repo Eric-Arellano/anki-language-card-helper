@@ -16,10 +16,10 @@ Release.
 
 - **The rule that the page never sees the key buys little.** Injected script is unlikely: no component uses
   `{@html}`, and the window loads nothing but the editor. What's left is a malicious npm package inside a
-  release. It could take a key as it is pasted, and spend what credit is left on it. It could already spend
-  that credit through the pass-through. The key's file is readable by any other add-on, too.
-- **The page's policy blocks `fetch` to another site, but not an image**, whose URL can carry data out. Only
-  `connect-src` is set, in `apps/editor/vite.config.ts`.
+  release. It could take a key as it is pasted, and spend what credit is left on it. But the policy in
+  `apps/editor/vite.config.ts` lets the page load nothing from another site, so the easy way left to send the
+  key out is a link that opens in the learner's browser, where they would see it. The package could already
+  spend that credit through the pass-through. The key's file is readable by any other add-on, too.
 
 ## Decisions
 
@@ -42,15 +42,7 @@ Release.
   progress without unmounting it, so a check or a save under way isn't lost. *Rejected: a route for each
   screen, because the window refuses to load any URL but the editor's.*
 
-## PR 1: The page loads nothing from another site
-
-- The policy in `vite.config.ts` lets the page load only from its own origin, and `blob:` for attachments.
-- The comment there says what is left: a script could still open a link in the learner's browser, where they
-  would see it.
-- Check images, audio, the computer voice and Copy details in `just sandbox-anki` as well as
-  `pnpm sandbox`, since Anki adds scripts of its own to the page.
-
-## PR 2: A Settings page holds the Claude key
+## PR 1: A Settings page holds the Claude key
 
 - A header above the editor, in `+page.svelte`, holds “Settings”. `claude-prepares-word-sets.md` adds its
   tabs there.
@@ -70,7 +62,7 @@ Release.
 - Tests: no answer under `/api/` holds a saved key; Cmd+Enter and a pasted image do nothing to the word while
   Settings shows; and the word is unchanged on the way back.
 
-## PR 3: Remove the Claude key window
+## PR 2: Remove the Claude key window
 
 - Gone: `gui/key_dialog.py` and its tests, its Tools menu item, and the `claudeaccess` event with
   `watchClaudeAccess`, since the page now changes the key itself.
