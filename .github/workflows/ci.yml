@@ -43,9 +43,8 @@ jobs:
       # Qt loads it even offscreen, and the runner's image leaves it out.
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends libegl1
-      # The tests open the built editor in Anki.
+      # `just test` builds the editor, which the tests open in Anki.
       - uses: ./.github/actions/setup-node
-      - run: pnpm build
       - run: just lint
       - run: just check
       - run: just test
