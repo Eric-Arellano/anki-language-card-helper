@@ -60,18 +60,21 @@ function withoutWordRecording(): WithoutRecording {
   if (verbPast === undefined) {
     return word.pointed.trim() === ''
       ? toGetListeningCard('word')
-      : { message: 'Without a recording, Anki reads the word aloud.', readAloud: word.pointed };
+      : { message: 'Without a recording, Anki will read the word aloud.', readAloud: word.pointed };
   }
   if (audio.verbPast !== undefined) {
-    return { message: 'Without a recording of the infinitive, Anki plays only the past.' };
+    return { message: 'Without a recording of the infinitive, Anki will play only the past.' };
   }
   if (word.pointed.trim() === '') {
     return toGetListeningCard('infinitive');
   }
   return verbPast.pointed.trim() === ''
-    ? { message: 'Without a recording, Anki reads the infinitive aloud.', readAloud: word.pointed }
+    ? {
+        message: 'Without a recording, Anki will read the infinitive aloud.',
+        readAloud: word.pointed,
+      }
     : {
-        message: 'Without recordings, Anki reads the infinitive and the past aloud.',
+        message: 'Without recordings, Anki will read the infinitive and the past aloud.',
         readAloud: `${word.pointed} ${verbPast.pointed}`,
       };
 }
@@ -86,7 +89,7 @@ function toGetListeningCard(form: 'word' | 'infinitive'): WithoutRecording {
 
 function withoutPastRecording(): WithoutRecording {
   if (audio.word !== undefined) {
-    return { message: 'Without a recording of the past, Anki plays only the infinitive.' };
+    return { message: 'Without a recording of the past, Anki will play only the infinitive.' };
   }
   // Without niqqud, the infinitive's box says what to type first. With niqqud on both, it says that
   // Anki reads the past too.

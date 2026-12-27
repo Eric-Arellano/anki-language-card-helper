@@ -23,7 +23,7 @@ import { mediaRequests } from './testing/stub-addon.ts';
 
 const FILENAME = 'pronunciation_he_דג.mp3';
 const mp3 = new File(['mp3 bytes'], FILENAME, { type: 'audio/mpeg' });
-const READ_ALOUD = 'Without a recording, Anki reads the word aloud.';
+const READ_ALOUD = 'Without a recording, Anki will read the word aloud.';
 
 beforeEach(() => {
   stubImageDecoding();
@@ -332,7 +332,7 @@ describe('CardEditor', () => {
       await fillLalechet();
       const typeThePast = 'Type the past with niqqud, and Anki will read the past aloud too.';
       expect(
-        boxSays('Infinitive audio', 'Without a recording, Anki reads the infinitive aloud.'),
+        boxSays('Infinitive audio', 'Without a recording, Anki will read the infinitive aloud.'),
       ).toBe(true);
       expect(boxSays('Past audio', typeThePast)).toBe(true);
 
@@ -340,7 +340,7 @@ describe('CardEditor', () => {
       expect(
         boxSays(
           'Infinitive audio',
-          'Without recordings, Anki reads the infinitive and the past aloud.',
+          'Without recordings, Anki will read the infinitive and the past aloud.',
         ),
       ).toBe(true);
       expect(boxSays('Past audio', typeThePast)).toBe(false);
@@ -352,7 +352,10 @@ describe('CardEditor', () => {
       await typeInto(input('Past for “he”, with niqqud'), 'הָלַךְ');
       await dropFiles([LALECHET], box('Infinitive audio'));
       expect(
-        boxSays('Past audio', 'Without a recording of the past, Anki plays only the infinitive.'),
+        boxSays(
+          'Past audio',
+          'Without a recording of the past, Anki will play only the infinitive.',
+        ),
       ).toBe(true);
     });
 
@@ -363,7 +366,7 @@ describe('CardEditor', () => {
       expect(
         boxSays(
           'Infinitive audio',
-          'Without a recording of the infinitive, Anki plays only the past.',
+          'Without a recording of the infinitive, Anki will play only the past.',
         ),
       ).toBe(true);
       expect(await addToDeck(requests)).toMatchObject({
