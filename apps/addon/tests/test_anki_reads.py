@@ -1,6 +1,5 @@
 import base64
 import unicodedata
-from unittest.mock import ANY
 
 import pytest
 from anki.collection import Collection
@@ -22,8 +21,8 @@ def test_notes_info_answers_as_ankiconnect_did(collection: Collection) -> None:
     assert note_info == {
         "noteId": note_id,
         "modelName": saved["modelName"],
-        "mod": ANY,
-        # The starter deck orders the note type's fields its own way.
+        "mod": saved["mod"],
+        # The fixture predates the note type's order.
         "fields": {
             name: {"value": field["value"], "order": field_names.index(name)}
             for name, field in saved["fields"].items()

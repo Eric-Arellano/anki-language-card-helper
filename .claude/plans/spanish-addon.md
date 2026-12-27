@@ -1,8 +1,7 @@
 # A Spanish add-on, from the same codebase as Hebrew
 
 > **Draft idea, not a commitment.** This captures one conversation, scoped lightly on purpose.
-> Nothing here starts until `list-on-ankiweb.md`, `anki-setup-and-template-sync.md` and
-> `learner-onboarding.md` have landed, and the PRs below are a rough cut to redo then.
+> Nothing here starts until `list-on-ankiweb.md` and `learner-onboarding.md` have landed, and the PRs below are a rough cut to redo then.
 
 ## Context
 
@@ -73,8 +72,7 @@ through AnkiConnect on 2026-12-17:
 ## PR 1: Move Hebrew's note type behind a language
 
 - `packages/anki/src/note-type.ts`'s deck, note type and fields become what the Hebrew language
-  supplies, and so do the templates and what `set_up.py` creates
-  (`anki-setup-and-template-sync.md`).
+  supplies, and so do the templates and what `set_up.py` creates.
 
 ## PR 2: Move Hebrew's parts of speech and checks behind a language
 

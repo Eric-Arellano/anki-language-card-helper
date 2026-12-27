@@ -1,4 +1,4 @@
 {
-  "description": "The starter deck with the Hebrew note type's Notes field renamed to Comments, so its fields disagree with packages/anki/src/note-type.ts.",
+  "description": "The samples, with the Hebrew note type's Notes field renamed to Comments, so its fields disagree with packages/anki/src/note-type.ts.",
   "rename": { "fields": { "Notes": "Comments" } }
 }

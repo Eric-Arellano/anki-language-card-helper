@@ -13,7 +13,6 @@ dependencies = [
 
 [project.scripts]
 sandbox = "hebrew_editor_dev.sandbox.__main__:main"
-rebuild-starter-deck = "hebrew_editor_dev.sandbox.starter_deck:main"
 install-addon = "hebrew_editor_dev.dev_anki.real_anki:main"
 anki-screens = "hebrew_editor_dev.anki_screens.__main__:main"
 package-addon = "hebrew_editor_dev.packaging.__main__:main"

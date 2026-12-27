@@ -156,8 +156,7 @@ not jargon: passives, stacked clauses and subject-less fragments.
   session on `just install-addon`'s copy, because I would set up their laptop by hand and never see
   anyone install it.*
 - **A page says what is true when it lands, and the PR that changes that rewrites it.** One passage
-  names today's setup, the home page's "Try the cards in your own Anki". "Delete the starter deck" in
-  `anki-setup-and-template-sync.md` takes the samples out of it, and Get started rewrites the rest.
+  names today's setup, the home page's "Make your own cards", and Get started rewrites it.
 - **Learners call the editor the card helper**, the name on its tab, since Anki's own Add and
   Browse windows are editors too. `AGENTS.md` § What the editor says holds the rule, and the add-on's
   top bar link and Tools menu item take the name. "Editor" stays the code's name and this plan's.
@@ -200,7 +199,7 @@ not jargon: passives, stacked clauses and subject-less fragments.
   the newest release without showing the learner GitHub. The page says that a new version is the same
   download again, which keeps their words and Claude key. `/he/help/` gains a step to update, before
   reporting a problem.
-- The home page's "Try the cards in your own Anki" stops saying that setting up takes a terminal, and leads
+- The home page's "Make your own cards" stops saying that setting up takes a terminal, and leads
   to Get started. The card helper opens in an Anki window by then, and nothing else is installed.
 - `pnpm showcase` captures the editor's new screenshots.
 
@@ -236,7 +235,7 @@ often isn't enough on its own. Afterwards I ask one question: what was confusing
 whenever he likes.
 
 Between the install and the card, we import my full deck together, pictures and recordings included,
-as `/he/sharing/` says. It has to come before his first word (`anki-setup-and-template-sync.md`). So
+as `/he/sharing/` says. It has to come before his first word, or his Anki keeps the two apart. So
 his session doesn't test the first-run prompt or setup from nothing, which a classmate's has to.
 
 If he comes back, the next session is a card with Claude, which is what I most hope he keeps.

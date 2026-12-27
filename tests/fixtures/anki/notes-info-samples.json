@@ -1,0 +1,269 @@
+[
+  {
+    "noteId": 1751686072898,
+    "tags": [],
+    "fields": {
+      "Word": {
+        "value": "כלב",
+        "order": 0
+      },
+      "Word pointed": {
+        "value": "כֶּלֶב",
+        "order": 1
+      },
+      "Meanings": {
+        "value": "dog",
+        "order": 2
+      },
+      "Writing hint": {
+        "value": "",
+        "order": 3
+      },
+      "Reading hint": {
+        "value": "",
+        "order": 4
+      },
+      "Images": {
+        "value": "<img src=\"dog-on-a-beach.jpg\">",
+        "order": 5
+      },
+      "Audio": {
+        "value": "",
+        "order": 6
+      },
+      "Examples": {
+        "value": "",
+        "order": 7
+      },
+      "Notes": {
+        "value": "",
+        "order": 8
+      },
+      "Variant 1 prompt": {
+        "value": "female dog<br><br><div><img src=\"white-puppy.jpg\"><br></div>",
+        "order": 9
+      },
+      "Variant 1 answer": {
+        "value": "כַּלְבָּה",
+        "order": 10
+      },
+      "Variant 2 prompt": {
+        "value": "",
+        "order": 11
+      },
+      "Variant 2 answer": {
+        "value": "",
+        "order": 12
+      },
+      "Answer": {
+        "value": "כלב טוב",
+        "order": 13
+      },
+      "Answer pointed": {
+        "value": "כֶּלֶב טוֹב",
+        "order": 14
+      },
+      "Part of speech": {
+        "value": "noun",
+        "order": 15
+      },
+      "Gender": {
+        "value": "m",
+        "order": 16
+      },
+      "Forms": {
+        "value": "feminine: כַּלְבָּה<br>masculine plural: כְּלָבִים<br>feminine plural: כְּלָבוֹת",
+        "order": 17
+      },
+      "Binyan": {
+        "value": "",
+        "order": 18
+      },
+      "Root": {
+        "value": "",
+        "order": 19
+      }
+    },
+    "modelName": "Hebrew",
+    "mod": 1798314282,
+    "cards": [1751686072899, 1751686072900, 1797390590581, 1793066688067]
+  },
+  {
+    "noteId": 1762227141403,
+    "tags": [],
+    "fields": {
+      "Word": {
+        "value": "גדול",
+        "order": 0
+      },
+      "Word pointed": {
+        "value": "גָּדוֹל",
+        "order": 1
+      },
+      "Meanings": {
+        "value": "1. big, large<br>2. great, important (not great as in \"excellent\")",
+        "order": 2
+      },
+      "Writing hint": {
+        "value": "big in size, or great in importance, not 'great' as in excellent",
+        "order": 3
+      },
+      "Reading hint": {
+        "value": "",
+        "order": 4
+      },
+      "Images": {
+        "value": "",
+        "order": 5
+      },
+      "Audio": {
+        "value": "",
+        "order": 6
+      },
+      "Examples": {
+        "value": "<bdi lang=\"he\">הכלב שלי <b>גדול</b>.</bdi><span class=\"sep\"> — </span><span lang=\"en\">My dog is big.</span><br><bdi lang=\"he\">היא זמרת <b>גדולה</b>.</bdi><span class=\"sep\"> — </span><span lang=\"en\">She is a great [important] singer.</span>",
+        "order": 7
+      },
+      "Notes": {
+        "value": "",
+        "order": 8
+      },
+      "Variant 1 prompt": {
+        "value": "",
+        "order": 9
+      },
+      "Variant 1 answer": {
+        "value": "",
+        "order": 10
+      },
+      "Variant 2 prompt": {
+        "value": "",
+        "order": 11
+      },
+      "Variant 2 answer": {
+        "value": "",
+        "order": 12
+      },
+      "Answer": {
+        "value": "גדול",
+        "order": 13
+      },
+      "Answer pointed": {
+        "value": "גָּדוֹל",
+        "order": 14
+      },
+      "Part of speech": {
+        "value": "adjective",
+        "order": 15
+      },
+      "Gender": {
+        "value": "",
+        "order": 16
+      },
+      "Forms": {
+        "value": "feminine: גְּדוֹלָה<br>masculine plural: גְּדוֹלִים<br>feminine plural: גְּדוֹלוֹת",
+        "order": 17
+      },
+      "Binyan": {
+        "value": "",
+        "order": 18
+      },
+      "Root": {
+        "value": "ג־ד־ל",
+        "order": 19
+      }
+    },
+    "modelName": "Hebrew",
+    "mod": 1798314282,
+    "cards": [1762227141404, 1762227141405, 1797390590582]
+  },
+  {
+    "noteId": 1763328447550,
+    "tags": [],
+    "fields": {
+      "Word": {
+        "value": "ללכת",
+        "order": 0
+      },
+      "Word pointed": {
+        "value": "לָלֶכֶת",
+        "order": 1
+      },
+      "Meanings": {
+        "value": "1. to walk, go <span class=\"prep\"><bdi lang=\"he\">לְ־</bdi></span><br>2. to happen, go on<span class=\"no-prep\"></span><br>3. to go away, depart<span class=\"no-prep\"></span><br>4. to go away from, leave (a place) <span class=\"prep\"><bdi lang=\"he\">מִ־</bdi></span>",
+        "order": 2
+      },
+      "Writing hint": {
+        "value": "",
+        "order": 3
+      },
+      "Reading hint": {
+        "value": "",
+        "order": 4
+      },
+      "Images": {
+        "value": "<img src=\"two-people-walking.jpg\">",
+        "order": 5
+      },
+      "Audio": {
+        "value": "",
+        "order": 6
+      },
+      "Examples": {
+        "value": "<bdi lang=\"he\"><b>הלכנו</b> לים.</bdi><span class=\"sep\"> — </span><span lang=\"en\">We went to the beach.</span><br><bdi lang=\"he\">מה <b>הולך</b> פה?</bdi><span class=\"sep\"> — </span><span lang=\"en\">What's going on here?</span><br><bdi lang=\"he\">אני חייב <b>ללכת</b>.</bdi><span class=\"sep\"> — </span><span lang=\"en\">I have to go.</span><br><bdi lang=\"he\">הם <b>הלכו</b> מהמסיבה.</bdi><span class=\"sep\"> — </span><span lang=\"en\">They left the party.</span>",
+        "order": 7
+      },
+      "Notes": {
+        "value": "",
+        "order": 8
+      },
+      "Variant 1 prompt": {
+        "value": "",
+        "order": 9
+      },
+      "Variant 1 answer": {
+        "value": "",
+        "order": 10
+      },
+      "Variant 2 prompt": {
+        "value": "",
+        "order": 11
+      },
+      "Variant 2 answer": {
+        "value": "",
+        "order": 12
+      },
+      "Answer": {
+        "value": "ללכת הלך",
+        "order": 13
+      },
+      "Answer pointed": {
+        "value": "לָלֶכֶת הָלַךְ",
+        "order": 14
+      },
+      "Part of speech": {
+        "value": "verb",
+        "order": 15
+      },
+      "Gender": {
+        "value": "",
+        "order": 16
+      },
+      "Forms": {
+        "value": "present: הוֹלֵךְ<br>future: יֵלֵךְ",
+        "order": 17
+      },
+      "Binyan": {
+        "value": "pa'al",
+        "order": 18
+      },
+      "Root": {
+        "value": "ה־ל־ך",
+        "order": 19
+      }
+    },
+    "modelName": "Hebrew",
+    "mod": 1798314282,
+    "cards": [1763328447551, 1763328447552, 1797390590583]
+  }
+]

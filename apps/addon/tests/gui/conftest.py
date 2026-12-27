@@ -13,7 +13,7 @@ import pytest
 
 from hebrew_editor_dev.dev_anki.data_folder import addon_path, make_data_folder
 from hebrew_editor_dev.install import install_addon
-from hebrew_editor_dev.sandbox.collection import starter_collection
+from hebrew_editor_dev.sandbox.collection import sample_collection
 from hebrew_editor_dev.testing.editor_window import (
     TIMEOUT_SECONDS,
     HoldBack,
@@ -35,7 +35,7 @@ def downloads(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def aqt(
     tmp_path_factory: pytest.TempPathFactory, dictionary_index: Path, downloads: Path
 ) -> Iterator[ModuleType]:
-    """Anki, running on a data folder that holds the starter deck and the add-on. Every test here
+    """Anki, running on a data folder that holds the samples and the add-on. Every test here
     shares it, because a process can start Anki only once."""
     # Set before the import, because `aqt` and Qt read them as they load. Without the key, this
     # would hand its launch to my real Anki.
@@ -47,7 +47,7 @@ def aqt(
     import aqt
 
     base = tmp_path_factory.mktemp("anki") / "base"
-    starter_collection(make_data_folder(base)).close()
+    sample_collection(make_data_folder(base)).close()
     install_addon(addon_path(base), dictionary_index=dictionary_index)
     # Held here, since Qt stops when Python drops the app.
     app = aqt._run(["anki", "-b", str(base)], exec=False)

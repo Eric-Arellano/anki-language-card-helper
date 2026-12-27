@@ -3,6 +3,9 @@ their pictures and for names that have since changed, like the Writing card's. E
 its alt text is that README's description of it. A pasted picture keeps the `paste-` name Anki gave
 it.
 
+- `notes-info-samples.json`: כלב, גדול and ללכת, a noun, an adjective and a verb, which every sandbox
+  starts with. The add-on's own `notesInfo` read them from a deck exported from my Anki, with their
+  recordings left out. The contracts and the scenarios name their IDs.
 - `notes-info-kelev-chatul-dag.json`: `notesInfo` for כלב, חתול and דג, the notes that follow the
   current conventions.
 - `notes-info-bayit.json`: `notesInfo` for the five notes `"Hebrew:*בית*"` finds.

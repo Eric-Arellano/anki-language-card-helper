@@ -1,4 +1,4 @@
 {
-  "description": "The starter deck, and Claude answering the first request with the 429 for an account past its tier's monthly cap.",
+  "description": "The samples, and Claude answering the first request with the 429 for an account past its tier's monthly cap.",
   "claude": [{ "status": 429, "reply": "spend-cap-reached.json" }]
 }

@@ -6,8 +6,8 @@ import { once } from 'node:events';
 import { test as base } from '@playwright/test';
 import { type SandboxAnki, startSandboxAnki } from '../../scripts/sandbox-anki.ts';
 
-// The starter deck alone, or a scenario from `tests/scenarios/`.
-type Anki = 'starter deck' | { scenario: string };
+// The samples alone, or a scenario from `tests/scenarios/`.
+type Anki = 'samples' | { scenario: string };
 
 // The container's browser runs on Linux. Presented as a Mac, the editor writes its shortcuts with
 // ⌘, as most of the images show them. `src/lib/shortcut.ts` reads only the system from it.
@@ -18,7 +18,7 @@ export const USER_AGENTS = {
 };
 
 export const test = base.extend<{ anki: Anki }, { sandbox: SandboxAnki }>({
-  anki: ['starter deck', { option: true }],
+  anki: ['samples', { option: true }],
   userAgent: USER_AGENTS.mac,
 
   connectOptions: [
@@ -51,7 +51,7 @@ export const test = base.extend<{ anki: Anki }, { sandbox: SandboxAnki }>({
 
   // The editor the page opens at `/`, with the Anki behind it set up for this test.
   baseURL: async ({ anki, sandbox }, use) => {
-    await reset(sandbox.url, anki === 'starter deck' ? undefined : anki.scenario);
+    await reset(sandbox.url, anki === 'samples' ? undefined : anki.scenario);
     await use(sandbox.url);
   },
 });

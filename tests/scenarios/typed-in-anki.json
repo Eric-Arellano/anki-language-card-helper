@@ -1,5 +1,5 @@
 {
-  "description": "The starter deck with values a learner might type into its notes in Anki, which no chip in the editor offers: Gender masculine on כלב, Binyan פעל on ללכת, and Part of speech adj on גדול.",
+  "description": "The samples, with values a learner might type into them in Anki, which no chip in the editor offers: Gender masculine on כלב, Binyan פעל on ללכת, and Part of speech adj on גדול.",
   "edit": [
     { "id": 1751686072898, "fields": { "Gender": "masculine" } },
     { "id": 1763328447550, "fields": { "Binyan": "פעל" } },

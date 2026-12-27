@@ -1,4 +1,4 @@
 {
-  "description": "The starter deck with its Hebrew deck renamed to Hebrew class, so Anki has no deck the editor adds to.",
+  "description": "The samples, with the Hebrew deck renamed to Hebrew class, so Anki has no deck the editor adds to.",
   "rename": { "decks": { "Hebrew": "Hebrew class" } }
 }

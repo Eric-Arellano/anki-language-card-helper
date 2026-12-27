@@ -148,7 +148,7 @@ test('card-listening', async ({ page, sandbox }) => {
   await captureCard(page, sandbox.url, 'card-listening', { word: 'כלב', cardType: 'Listening' });
 });
 
-// The starter deck holds none of the words below, so each is added in the editor first, as a learner
+// The samples hold none of the words below, so each is added in the editor first, as a learner
 // would.
 test('card-writing-verb', async ({ page, sandbox }) => {
   await typeWordIntoNewCard(page, 'חיכה');

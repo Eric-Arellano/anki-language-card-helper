@@ -81,7 +81,7 @@ def _play_button(sound: AVTag) -> str:
     return PLAY_BUTTON.replace(">", f' data-says="{escape(sound.field_text)}">', 1)
 
 
-# By its word, since a scenario's note gets a new ID each time it is seeded.
+# By its word, since a note added in the sandbox gets a new ID each time.
 def _card(collection: Collection, word: str, card_type: str) -> Card:
     notes = [
         note
