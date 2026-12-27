@@ -42,7 +42,7 @@ test('example-without-the-word', async ({ page }) => {
 });
 
 test('changes-to-a-note', async ({ page }) => {
-  // The starter deck holds גדול, with a hint and examples.
+  // The samples hold גדול, with a hint and examples.
   await openNoteFromDeck(page, 'גדול');
   await hints(page).getByLabel('Writing hint').fill('big in size');
   await hints(page).getByRole('button', { name: 'Remove example 1' }).click();

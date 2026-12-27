@@ -10,14 +10,14 @@ from hebrew_editor import anthropic_api, api
 from hebrew_editor.addon_files import AddonFiles
 from hebrew_editor.api_response import ApiResponse, answer_or_error
 from hebrew_editor_dev.paths import DICTIONARY_FIXTURE, REPO_ROOT
-from hebrew_editor_dev.sandbox.collection import starter_collection
+from hebrew_editor_dev.sandbox.collection import sample_collection
 from hebrew_editor_dev.testing.contract import Ask
 from hebrew_editor_dev.testing.fake_anthropic import FakeAnthropic, fake_anthropic
 
 
 @pytest.fixture
 def collection(tmp_path: Path) -> Iterator[Collection]:
-    collection = starter_collection(tmp_path)
+    collection = sample_collection(tmp_path)
     yield collection
     collection.close()
 

@@ -7,7 +7,6 @@ from hebrew_editor.dictionary import INDEX_FILENAME
 # From src/hebrew_editor_dev/ up to the repo, which an editable install leaves in place.
 REPO_ROOT = Path(__file__).resolve().parents[4]
 
-STARTER_DECK = REPO_ROOT / "starter-deck" / "Hebrew.apkg"
 EDITOR = REPO_ROOT / "apps" / "editor"
 EDITOR_BUILD = EDITOR / "build"
 # As `pnpm build-index` leaves it.

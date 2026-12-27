@@ -14,7 +14,7 @@ export type SandboxAnki = {
 };
 
 type SandboxOptions = {
-  // The starter deck alone without one.
+  // The samples alone without one.
   scenario?: string;
   // What words are looked up in.
   dictionaryIndex: string;

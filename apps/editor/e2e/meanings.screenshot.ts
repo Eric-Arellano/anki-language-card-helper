@@ -62,7 +62,7 @@ test('preposition-help', async ({ page }) => {
 });
 
 test('changes-to-a-note', async ({ page }) => {
-  // The starter deck holds ללכת, with four meanings.
+  // The samples hold ללכת, with four meanings.
   await openNoteFromDeck(page, 'ללכת');
   await typeEnglishMeaning(page, 'to walk');
   await meanings(page).getByRole('button', { name: 'Remove English meaning 2' }).click();

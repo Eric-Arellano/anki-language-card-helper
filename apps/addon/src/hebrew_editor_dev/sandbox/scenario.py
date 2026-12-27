@@ -17,15 +17,15 @@ from hebrew_editor_dev.sandbox.collection import (
 )
 
 # A scenario is `tests/scenarios/<name>.json`. Its `notes` lists `notesInfo` fixtures in
-# `tests/fixtures/anki/`, whose notes join the starter deck's. Its `claude` lists the replies from
+# `tests/fixtures/anki/`, whose notes join the samples. Its `claude` lists the replies from
 # `tests/fixtures/claude/` that Claude's requests get, in order. Its `forvo` names the recordings
 # the Forvo folder holds, each the tone in `tests/fixtures/media/`. Its `edit` types into notes'
 # fields, each `{"id": ..., "fields": {...}}`, and its `rename` renames decks, note types and the
 # fields of the `Hebrew` note type, each `{"old": "new"}` under `decks`, `noteTypes` or `fields`.
 # Both do what a learner may in Anki, to real notes, so a state that needs a learner's own typing is
 # reached without a fixture no Anki returned. Its `missingFromAddon` lists what the add-on lacks,
-# from `ADDON_PARTS`. Its `starterDeck` is `false` for an Anki that holds nothing of ours, which
-# leaves no notes to edit. Its `description` says what state it reaches.
+# from `ADDON_PARTS`. Its `isSetUp` is `false` for an Anki that holds nothing of ours, not
+# even the samples, which leaves no notes to edit. Its `description` says what state it reaches.
 
 # What a scenario can leave out of the add-on. Most learners run it with no Claude key.
 ADDON_PARTS = ("claudeKey", "dictionaryIndex")
@@ -33,19 +33,19 @@ ADDON_PARTS = ("claudeKey", "dictionaryIndex")
 
 @dataclass(frozen=True)
 class Scenario:
-    """What a scenario sets. One that sets nothing is the starter deck alone."""
+    """What a scenario sets. One that sets nothing is the samples alone."""
 
     note_fixtures: list[str] = field(default_factory=list)
     edits: list[NoteEdit] = field(default_factory=list)
     renames: Renames = field(default_factory=Renames)
     claude_replies: list[ClaudeReply] = field(default_factory=list)
     forvo_downloads: list[str] = field(default_factory=list)
-    has_starter_deck: bool = True
+    is_set_up: bool = True
     has_claude_key: bool = True
     has_dictionary_index: bool = True
 
 
-STARTER_DECK_ALONE = Scenario()
+SAMPLES_ALONE = Scenario()
 
 
 def read_scenario(name: str) -> Scenario:
@@ -69,13 +69,13 @@ def parse_scenario(name: str, scenario: object) -> Scenario:
         "edit",
         "rename",
         "missingFromAddon",
-        "starterDeck",
+        "isSetUp",
     }
     if unknown_keys:
         raise ValueError(f"scenario {name} has unknown keys {sorted(unknown_keys)}")
-    has_starter_deck = scenario.get("starterDeck", True)
-    if not isinstance(has_starter_deck, bool):
-        raise ValueError(f"starterDeck is true or false, not {has_starter_deck!r}")
+    is_set_up = scenario.get("isSetUp", True)
+    if not isinstance(is_set_up, bool):
+        raise ValueError(f"isSetUp is true or false, not {is_set_up!r}")
     missing = _missing_from_addon(scenario.get("missingFromAddon", []))
     return Scenario(
         note_fixtures=scenario.get("notes", []),
@@ -83,7 +83,7 @@ def parse_scenario(name: str, scenario: object) -> Scenario:
         renames=_renames(scenario.get("rename", {})),
         claude_replies=[read_reply(entry) for entry in scenario.get("claude", [])],
         forvo_downloads=[_forvo_download(filename) for filename in scenario.get("forvo", [])],
-        has_starter_deck=has_starter_deck,
+        is_set_up=is_set_up,
         has_claude_key="claudeKey" not in missing,
         has_dictionary_index="dictionaryIndex" not in missing,
     )
@@ -94,7 +94,7 @@ def seed_scenario(collection: Collection, scenario: Scenario) -> None:
     for fixture in scenario.note_fixtures:
         seed_notes(collection, fixture)
     # After seeding, so an edit can change a fixture's note. Renames come last, since fixtures and
-    # edits name the deck, the note type and its fields as the starter deck has them.
+    # edits name the deck, the note type and its fields as the add-on makes them.
     edit_notes(collection, scenario.edits)
     rename(collection, scenario.renames)
 

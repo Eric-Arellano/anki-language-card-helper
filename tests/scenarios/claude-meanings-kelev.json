@@ -1,4 +1,4 @@
 {
-  "description": "The starter deck, and Claude answering the first request with the meanings of כֶּלֶב: a short wording for each of Wiktionary's two definitions.",
+  "description": "The samples, and Claude answering the first request with the meanings of כֶּלֶב: a short wording for each of Wiktionary's two definitions.",
   "claude": [{ "status": 200, "reply": "meanings-kelev.json" }]
 }

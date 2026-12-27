@@ -1,12 +1,11 @@
-"""The add-on `just anki-screens` installs in its scratch Anki. It imports the starter deck, steps
-through the windows the site shows, saves a picture of each, and quits. It runs in Anki's own
-Python, so it imports nothing of ours."""
+"""The add-on `just anki-screens` installs in its scratch Anki. It steps through the
+windows the site shows, saves a picture of each, and quits. It runs in Anki's own Python, so it
+imports nothing of ours."""
 
 import os
 from collections.abc import Callable
 from pathlib import Path
 
-from anki.collection import ImportAnkiPackageOptions, ImportAnkiPackageRequest
 from aqt import gui_hooks, mw
 from aqt.deckoptions import display_options_for_deck_id
 from aqt.qt import QApplication, QRect, QTimer, QWidget
@@ -53,8 +52,8 @@ def steps() -> list[Callable[[], None]]:
 
     def type_answer() -> None:
         assert mw.reviewer.card
-        # The answer below is כלב's, so a change to the starter deck's order must not slip another
-        # word under it.
+        # The answer below is כלב's, so a change to the samples' order must not slip another word
+        # under it.
         word = mw.reviewer.card.note()["Word"]
         if word != "כלב":
             raise ValueError(f"the first Writing card is {word}, not כלב")
@@ -111,15 +110,7 @@ def run(remaining: list[Callable[[], None]]) -> None:
 
 
 def on_profile_open() -> None:
-    assert mw.col
     mw.set_theme(Theme.LIGHT)
-    mw.col.import_anki_package(
-        ImportAnkiPackageRequest(
-            package_path=os.environ["CAPTURE_DECK"],
-            # With its presets, as a learner imports it, so the options show the deck's own.
-            options=ImportAnkiPackageOptions(with_deck_configs=True),
-        )
-    )
     mw.resize(*WINDOW_SIZE)
     run(steps())
 

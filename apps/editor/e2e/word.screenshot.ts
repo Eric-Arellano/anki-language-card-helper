@@ -62,7 +62,7 @@ test('entry-picked', async ({ page }) => {
 });
 
 test('already-in-deck', async ({ page }) => {
-  // The starter deck holds כלב.
+  // The samples hold כלב.
   await typeWordIntoNewCard(page, 'כלב');
   await expect(page.getByText('Already in your deck: edit it instead?')).toBeVisible();
   await expect(page.getByText('Pick one to start from Wiktionary.')).toBeVisible();
@@ -78,7 +78,7 @@ test('replace-what-you-typed', async ({ page }) => {
 });
 
 test('same-root', async ({ page }) => {
-  // The starter deck holds ללכת, whose root is ה־ל־ך.
+  // The samples hold ללכת, whose root is ה־ל־ך.
   await typeWordIntoNewCard(page, 'הליכה');
   await choosePartOfSpeech(page, 'Noun');
   await page.getByLabel('Root, like').fill('הלך');

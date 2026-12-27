@@ -75,7 +75,7 @@ def test_server_resets_to_a_scenario(sandbox_url: str) -> None:
     assert len(find_notes(sandbox_url, BAYIT_QUERY)) == 5
 
 
-def test_server_resets_to_the_starter_deck_alone(sandbox_url: str) -> None:
+def test_server_resets_to_the_samples_alone(sandbox_url: str) -> None:
     post(sandbox_url + "/sandbox/reset", b'{"scenario": "bayit"}')
 
     assert post(sandbox_url + "/sandbox/reset", b'{"scenario": null}') == (200, {"scenario": None})
@@ -112,7 +112,7 @@ def test_server_refuses_a_reset_to_a_missing_scenario(sandbox_url: str) -> None:
 def test_server_refuses_a_reset_to_a_scenario_that_is_not_a_name(sandbox_url: str) -> None:
     assert post(sandbox_url + "/sandbox/reset", b'{"scenario": 5}') == (
         400,
-        {"error": "scenario must be a name, or null for the starter deck alone"},
+        {"error": "scenario must be a name, or null for the samples alone"},
     )
 
 
