@@ -33,8 +33,8 @@ from ..claude_key import (
 from ..learner_site import CLAUDE_PAGE_URL
 from .background import run_in_background
 
-# Also the label of the Tools menu item that opens the dialog, which `ClaudeStatus.svelte` names. It
-# says whose Claude this is, since the menu holds Anki's own items and other add-ons'.
+# Also the label of the Tools menu item that opens the dialog. It says whose Claude this is, since
+# the menu holds Anki's own items and other add-ons'.
 KEY_DIALOG_TITLE = "Set up Claude for Hebrew card helper"
 # What Anki files the dialog under among its open windows, so it keeps to one.
 KEY_DIALOG_NAME = "hebrewCardHelperClaudeKey"

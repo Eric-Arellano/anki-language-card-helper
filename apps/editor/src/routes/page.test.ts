@@ -291,7 +291,7 @@ describe('the page', () => {
       [
         'a refused key, which only a new key replaces',
         { kind: 'keyRefused' },
-        "Claude is off because Anthropic refused your Claude key. Adding and saving still work. To use another key, choose “Set up Claude for Hebrew card helper” in Anki's Tools menu.",
+        'Claude is off because Anthropic refused your Claude key. Adding and saving still work. To use another key, open Settings.',
       ],
     ])('doesn’t offer to turn Claude on after %s', async (_, access, status) => {
       await addWithCheckFindingOff(access);

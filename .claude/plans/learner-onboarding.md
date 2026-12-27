@@ -77,8 +77,8 @@ than finding them.
   one that moves leaves a redirect.
 - **Help that released code links to is ours**, not Apple's, Microsoft's or Anthropic's. Their
   help pages move without notice, and a fix to one of ours reaches every learner at once, while a
-  fix to the add-on waits for a release. So the Claude status and Settings link to `/he/claude/`,
-  which links onward. A link to where the learner acts, such as "Raise the limit" to the Console's
+  fix to the add-on waits for a release. So Settings links to `/he/claude/`, which links
+  onward. A link to where the learner acts, such as "Raise the limit" to the Console's
   spend limits, isn't help and stays.
 - **The editor nudges only while the learner is acting, and is quiet otherwise.** A nudge appears
   only when it changes what they do next. The whole list: the first card's help, the save bar's line
@@ -107,7 +107,7 @@ than finding them.
     beside the tabs and “Settings”.*
 - **The path is a chain of links**, each step written once: the home page → Get started → the
   editor (first card), with the guide beside it → the message after the first add → Studying → the
-  phone. Claude branches off it: Settings and the no-key Claude status both link to `/he/claude/`.
+  phone. Claude branches off it: the no-key Claude status leads to Settings, which links to `/he/claude/`.
   The voice branches off it too, from How the cards work and from Studying.
 - **My partner starts on the add-on**, from a GitHub Release, so their session tests what a
   classmate will do. *Rejected: an earlier session on `just install-addon`'s copy, because I would set

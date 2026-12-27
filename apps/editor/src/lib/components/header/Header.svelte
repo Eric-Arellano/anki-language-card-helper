@@ -13,6 +13,7 @@ let {
   replacesDraft,
   claude,
   onclaudeon,
+  onsettings,
   setupProblem,
   onrecheck,
   onnextcard,
@@ -28,6 +29,7 @@ let {
   replacesDraft: boolean;
   claude: ClaudeAccess;
   onclaudeon?: () => void;
+  onsettings?: () => void;
   setupProblem: Problem | undefined;
   onrecheck: () => void;
   onnextcard?: () => void;
@@ -59,7 +61,7 @@ const label = $derived(editing ? 'Editing' : 'New word');
       <StartNewWord label="Start a new word" {replacesDraft} onstart={onnextcard} />
     {/if}
   </div>
-  <ClaudeStatus access={claude} onturnon={onclaudeon} />
+  <ClaudeStatus access={claude} onturnon={onclaudeon} {onsettings} />
   {#if setupProblem !== undefined}
     <SetupProblem problem={setupProblem} {onrecheck} />
   {/if}
