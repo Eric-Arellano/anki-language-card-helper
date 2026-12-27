@@ -1,16 +1,18 @@
 <script lang="ts">
 import type { ClaudeAccess, ClaudeOff } from '@anki-hebrew/claude/client.ts';
 import { CLAUDE_CALL_COST } from '#lib/claude-cost.ts';
-import { CLAUDE_PAGE_URL } from '#lib/site.ts';
+import LinkButton from '../ui/LinkButton.svelte';
 
 let {
   access,
   onturnon,
+  onsettings,
 }: {
   access: ClaudeAccess;
   // Called once the learner has fixed what turned Claude off. If they haven't, the next thing they
   // ask Claude turns Claude off again.
   onturnon?: () => void;
+  onsettings?: () => void;
 } = $props();
 
 function canBeFixedInConsole(off: ClaudeOff): boolean {
@@ -25,9 +27,7 @@ function canBeFixedInConsole(off: ClaudeOff): boolean {
     <!-- An offer, not a fault. -->
     <span>
       Claude is off. Claude could suggest hints and check each word, for {CLAUDE_CALL_COST} a click.
-      <a class="link" href={CLAUDE_PAGE_URL} target="_blank" rel="noreferrer"
-        >See how to set up Claude</a
-      >.
+      Set up Claude in <LinkButton onclick={onsettings}>Settings</LinkButton>.
     </span>
   </p>
 {:else if access.kind !== 'ready'}
@@ -42,7 +42,7 @@ function canBeFixedInConsole(off: ClaudeOff): boolean {
     <p>
       {#if access.kind === 'keyRefused'}
         Claude is off because Anthropic refused your Claude key. Adding and saving still work. To
-        use another key, choose “Set up Claude for Hebrew card helper” in Anki's Tools menu.
+        use another key, open <LinkButton onclick={onsettings}>Settings</LinkButton>.
       {:else if access.kind === 'noCredit'}
         Claude is off because the Anthropic account is out of credit. Adding and saving still work.
         <a href="https://platform.claude.com/settings/billing" target="_blank" rel="noreferrer"

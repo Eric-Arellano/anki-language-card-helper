@@ -32,8 +32,7 @@ def forward_to_anthropic(key: str | None, headers: Mapping[str, str], body: obje
     if key is None:
         return _refusal(
             HTTPStatus.BAD_REQUEST,
-            "Claude has no key. Choose “Set up Claude for Hebrew card helper” in Anki's Tools "
-            "menu.",
+            "Claude has no key. Add your key in Settings.",
         )
     api_version = headers.get("anthropic-version")
     if (

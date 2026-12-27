@@ -90,6 +90,7 @@ function refuseDragInSettings(event: DragEvent) {
       {claude}
       onclaudeoff={(off) => (claude = off)}
       onclaudeon={() => (claude = { kind: 'ready' })}
+      onsettings={openSettings}
       onnextcard={() => start(undefined)}
       onopennote={start}
     />

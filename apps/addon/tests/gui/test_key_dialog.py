@@ -73,23 +73,6 @@ def test_a_saved_key_turns_claude_on_and_never_reaches_the_page(
     assert all(KEY not in script for script in scripts)
 
 
-def test_a_refused_key_sends_the_learner_to_the_tools_menu(
-    window: Any, key_dialog: Any, anthropic: FakeAnthropic
-) -> None:
-    save_key(key_dialog, KEY)
-    wait_until(lambda: not says(window, "Claude is off"))
-    anthropic.status = 401
-    anthropic.headers = {"content-type": "application/json"}
-    anthropic.content = (CLAUDE_FIXTURES / "invalid-api-key.json").read_bytes()
-
-    fill_in_sefer(window)
-    click(window, "Suggest with Claude")
-
-    # The header is Svelte's, and the menu item Python's.
-    menu_item = installed("gui.key_dialog").KEY_DIALOG_TITLE
-    wait_until(lambda: says(window, f"choose “{menu_item}” in Anki's Tools menu"))
-
-
 def test_removing_the_key_turns_claude_off(aqt: ModuleType, window: Any, key_dialog: Any) -> None:
     save_key(key_dialog, KEY)
     wait_until(lambda: not says(window, "Claude is off"))
