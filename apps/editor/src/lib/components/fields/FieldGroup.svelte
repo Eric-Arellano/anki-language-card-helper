@@ -19,7 +19,7 @@ import type { Example } from '@anki-hebrew/card/examples.ts';
 import type { SameMeaningNote } from '#lib/anki/same-meaning-notes.ts';
 import { fieldDisplay } from '#lib/field-help.ts';
 import { inputId } from '#lib/input-ids.ts';
-import { buildLinkUrl, LINKS, promptImageSearch } from '#lib/links.ts';
+import { buildLinkUrl, LINKS, promptImageSearches } from '#lib/links.ts';
 import ImagesInput from '../media/ImagesInput.svelte';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
@@ -148,7 +148,7 @@ function lacksAnswer(prompt: VariantPrompt) {
           </ChangedFrom>
         {/if}
         {#if prompt !== undefined}
-          {@const search = promptImageSearch(ankiFieldHtmlToText(edits[field] ?? ''))}
+          {@const searches = promptImageSearches(ankiFieldHtmlToText(edits[field] ?? ''))}
           <ChangedFrom
             label="Images for {label}"
             change={attachmentsChange(
@@ -161,11 +161,13 @@ function lacksAnswer(prompt: VariantPrompt) {
           >
             <ImagesInput label="Images for {label}" {prompt} bind:images={promptImages[prompt]}>
               {#snippet links()}
-                <ExternalLink
-                  label={search || LINKS['images-en'].label}
-                  url={buildLinkUrl(LINKS['images-en'], search)}
-                  blankInput="prompt"
-                />
+                {#each searches.length === 0 ? [''] : searches as search, index (index)}
+                  <ExternalLink
+                    label={search || LINKS['images-en'].label}
+                    url={buildLinkUrl(LINKS['images-en'], search)}
+                    blankInput="prompt"
+                  />
+                {/each}
               {/snippet}
             </ImagesInput>
           </ChangedFrom>

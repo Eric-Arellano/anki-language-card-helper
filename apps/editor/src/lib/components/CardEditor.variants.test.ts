@@ -121,5 +121,19 @@ describe('CardEditor', () => {
         'https://www.google.com/search?udm=2&q=tables',
       );
     });
+
+    test('search images for each synonym in a prompt', async () => {
+      await renderConnectedEditor();
+      await choosePartOfSpeech('Other');
+      await addVariant();
+      const promptInput = noteField('Variant 1: English prompt');
+      await typeInto(promptInput, 'sisters, nurses');
+      const promptField = promptInput.closest('[data-image-field]') as HTMLElement;
+      expect(
+        within(promptField)
+          .getAllByRole('link')
+          .map((link) => link.textContent?.trim()),
+      ).toEqual(['sisters', 'nurses']);
+    });
   });
 });

@@ -39,18 +39,19 @@ export function buildLinkUrl(link: Link, text: string): string | undefined {
 }
 
 /**
- * What to search images for, given a variant's English prompt: “babies” for “good babies, infants”.
- * The “good” is there only so the answer has טוב to match, and brackets and further synonyms make
- * the images worse.
+ * What to search images for, given a variant's English prompt: “babies” and “infants” for “good
+ * babies, infants”, since both at once find worse images. The “good” is there only so the answer has
+ * טוב to match, and brackets make the images worse too.
  */
-export function promptImageSearch(prompt: string): string {
-  const [firstSynonym] = prompt
+export function promptImageSearches(prompt: string): string[] {
+  const synonyms = prompt
     // Also a bracket still being typed.
     .replace(/\([^)]*\)?/g, '')
     .split(/[,;/]/)
-    .map((synonym) => synonym.trim())
+    .map((synonym) => synonym.trim().replace(/^good\s+/i, ''))
     .filter((synonym) => synonym !== '');
-  return firstSynonym?.replace(/^good\s+/i, '') ?? prompt.trim();
+  if (synonyms.length > 0) return synonyms;
+  return prompt.trim() === '' ? [] : [prompt.trim()];
 }
 
 type WiktionaryPage = {
