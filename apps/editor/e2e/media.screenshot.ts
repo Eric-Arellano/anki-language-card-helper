@@ -129,7 +129,9 @@ test.describe('on Windows', () => {
   test('paste-here-on-windows', async ({ page }) => {
     await startSefer(page);
     await media(page).getByRole('group', { name: 'Images' }).locator('input[type=file]').focus();
-    await expect(media(page).getByText('pastes here')).toBeVisible();
+    await expect(
+      media(page).getByRole('group', { name: 'Images' }).getByText('Ctrl+V'),
+    ).toBeVisible();
     await expectScreenshots(media(page), 'paste-here-on-windows');
   });
 });

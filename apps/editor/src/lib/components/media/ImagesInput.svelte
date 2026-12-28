@@ -32,7 +32,7 @@ let {
   // drops here. Without one, these are the word's `Images`, which take whatever no block claims.
   prompt?: VariantPrompt;
   // Searches for an image to paste here.
-  links?: Snippet;
+  links: Snippet;
 } = $props();
 
 let refusal: string | undefined = $state.raw();
@@ -119,23 +119,24 @@ const pasteKeys = shortcutKeys('V', navigator.userAgent);
   ]}
   {@attach followFocus}
 >
-  <div class="flex flex-wrap items-center gap-2">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
     <span>Images</span>
-    <label class="text-sm has-focus-visible:ring-2">
-      Choose files
-      <input class="sr-only" type="file" accept="image/*" multiple {onchange}>
-    </label>
-    <span class="hint">or paste or drop one</span>
-    {#if pasteLandsHere}
-      <span class="hint"><kbd>{pasteKeys}</kbd> pastes here</span>
-    {/if}
+    <span class="hint">Search for</span>
+    {@render links()}
   </div>
-  {#if links !== undefined}
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <span class="text-sm text-taupe-400">Search images</span>
-      {@render links()}
-    </div>
-  {/if}
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="hint">Copy an image, and paste it here</span>
+    <!-- Hidden in place, because pressing the mouse on “Choose files” can move the focus here, and a
+         button that shifted then would miss the click. -->
+    <kbd style:visibility={pasteLandsHere ? undefined : 'hidden'}>{pasteKeys}</kbd>
+    <span class="flex items-center gap-2">
+      <span class="hint">or</span>
+      <label class="text-sm has-focus-visible:ring-2">
+        Choose files
+        <input class="sr-only" type="file" accept="image/*" multiple {onchange}>
+      </label>
+    </span>
+  </div>
 
   {#if images.length > 0}
     <ul class="flex flex-wrap gap-2">

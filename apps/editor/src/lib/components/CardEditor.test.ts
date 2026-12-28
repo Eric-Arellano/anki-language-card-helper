@@ -327,12 +327,12 @@ describe('CardEditor', () => {
       expect(within(grammar).getByText('Pealim').title).toBe(
         'Type the Hebrew word without niqqud first',
       );
-      expect(imagesWidget().getByText('Hebrew').title).toBe(
+      expect(imagesWidget().getByText('the Hebrew').title).toBe(
         'Type the Hebrew word without niqqud first',
       );
       await typeInto(input('Hebrew word, without niqqud'), 'דג');
       expect(imagesWidget().getByRole('link', { name: 'דג' })).toBeTruthy();
-      expect(imagesWidget().getByText('English').title).toBe('Type the meaning first');
+      expect(imagesWidget().getByText('the English').title).toBe('Type the meaning first');
     });
   });
 });
