@@ -1,8 +1,9 @@
 ---
 title: Hebrew Card Helper
 description: Type a Hebrew word, and get flashcards for it to study in Anki.
-tableOfContents: false
-# The links at the page's end lead there.
+# The pitch stands apart from the guide, so it has no menu, and its own links lead on.
+template: splash
+prev: false
 next: false
 hero:
   title: Hebrew flashcards without the busywork
@@ -10,6 +11,9 @@ hero:
     - text: Get started
       link: get-started/
       icon: right-arrow
+    - text: See how the cards work
+      link: cards/
+      variant: minimal
   tagline: Type a word, and the card helper looks up the niqqud, gender, and forms. The cards drill what’s hard about Hebrew. Anki, a flashcard app, shows you each card just before you would forget it.
 ---
 
@@ -28,37 +32,6 @@ when you’re about to forget a card, and shows you the card that day. Each time
 next wait is longer. So a few minutes a day is enough to remember thousands of words.
 
 <YearOfOneCard />
-
-## Make a card in a few clicks
-
-<Tiles columns={3}>
-<div>
-
-**1. Type a word.** Wiktionary, a free dictionary, lists what the word can mean. Pick the one you
-want.
-
-![חתול is typed. Below it, “Which חתול do you mean?” offers two words from Wiktionary: חָתוּל, “cat”,
-and חֲתוּלָה, “female cat”.](../../../assets/showcase/step-pick-word.png)
-
-</div>
-<div>
-
-**2. Look over the grammar.** The card helper fills in the niqqud, gender, and forms for you.
-
-![The grammar, filled in. Masculine is selected, the word with niqqud is חָתוּל, and the plural is
-חֲתוּלִים.](../../../assets/showcase/step-grammar.png)
-
-</div>
-<div>
-
-**3. Choose a picture, if you like.** An image search is one click away. Then add the word to your Anki
-deck.
-
-![A photo of a cat, added under “Images”. Above it are links that search for images of “cat” and of
-חתול.](../../../assets/showcase/step-picture.png)
-
-</div>
-</Tiles>
 
 ## Made for what’s hard about Hebrew
 
@@ -130,10 +103,9 @@ word you’re working on](privacy/).
 
 ## Make your own cards
 
-Anki and the card helper are both free on a Mac or a Windows computer. You download each one and open it, and
-then you're ready for your first word.
+Anki and the card helper are both free on a Mac or a Windows computer.
 
 <CardGrid>
   <LinkCard title="Get started" href="get-started/" description="Install Anki and the card helper, step by step." />
-  <LinkCard title="Study your deck" href="studying/" description="See what to do each day, and how to study on your phone." />
+  <LinkCard title="Add a word" href="adding-words/" description="Already have the card helper? Turn a word into cards." />
 </CardGrid>

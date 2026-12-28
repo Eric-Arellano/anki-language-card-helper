@@ -10,6 +10,7 @@ export const PUBLISHED_PATHS: readonly string[] = [
   'he/get-started/',
   'he/help/',
   'he/keyboard/',
+  'he/phone/',
   'he/privacy/',
   'he/recordings/',
   'he/sharing/',

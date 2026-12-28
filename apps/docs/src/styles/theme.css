@@ -76,8 +76,7 @@
   max-width: 46rem;
 }
 
-/* Beside the menu, Starlight keeps a page as narrow as a column of text, and the home page puts a
-   card or a picture next to its text. */
+/* The home page puts a card or a picture next to its text, so it is wider than a column of text. */
 :root[data-has-hero] {
   --sl-content-width: 67.5rem;
 }

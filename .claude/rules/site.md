@@ -9,12 +9,17 @@ paths:
 the classmate in `writing-for-learners.md`, whose rules every page follows. Developers read the
 README instead.
 
+- Keep why apart from how. The home page and the menu's “About” group say what the cards and the card
+  helper are, for a visitor deciding whether to use them. Every other page says how to do something, for
+  a learner who has decided, and doesn't sell it.
+- The menu's first two groups are only what every learner needs, in order. Anything optional goes under
+  “Extras”, even a setup step.
 - The home page, `he/index.mdx`, is a pitch with one idea: Hebrew flashcards without the busywork.
   A visitor tries the cards before reading about them. How the cards are designed goes on
   `he/cards.md`. The card helper shows its own features, so a new one goes on the home page only if
   it changes the pitch.
 - `he/get-started.mdx` takes a learner from a link to the card helper's first screen, and stops there. It
-  doesn't explain decks, settings or Claude.
+  doesn't explain decks, settings or Claude. Fixing an installation and updating go on `he/help.md`.
 - `he/adding-words.mdx` is the guide to the card helper. It takes the form in the order a learner fills
   it in, and says when each part is worth the time. It doesn't list features, or repeat the help beside a
   field.

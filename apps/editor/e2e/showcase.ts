@@ -38,46 +38,6 @@ test('hero', async ({ page }) => {
   await save(page, 'hero');
 });
 
-// The home page's three steps, side by side or on a phone, so they are of the narrowest window, whose
-// text stays readable at either size. Each is only the part of a section its step is about.
-test.describe('making a card for חתול', () => {
-  const STEP = { width: 360, height: 800 };
-  test.use({ deviceScaleFactor: 2 });
-
-  test.beforeEach(async ({ page }) => {
-    await typeWordIntoNewCard(page, 'חתול');
-  });
-
-  test('step-pick-word', async ({ page }) => {
-    const entries = sectionTitled(page, 'Dictionary').getByRole('button');
-    await expect(entries).toHaveCount(2);
-    await fitWindowToPage(page, STEP);
-    await saveBetween(
-      page.getByText('Hebrew word, without niqqud'),
-      entries.last(),
-      'step-pick-word',
-    );
-  });
-
-  test('step-grammar', async ({ page }) => {
-    await pickWiktionaryEntry(page, 'cat');
-    await fitWindowToPage(page, STEP);
-    await saveBetween(
-      page.getByRole('group', { name: /^Gender\b/ }),
-      page.getByLabel('Masculine plural, with niqqud'),
-      'step-grammar',
-    );
-  });
-
-  test('step-picture', async ({ page }) => {
-    await pickWiktionaryEntry(page, 'cat');
-    await attachImages(page, 'Images', 'tabby-cat.jpg');
-    await fitWindowToPage(page, STEP);
-    const images = page.getByRole('group', { name: 'Images', exact: true });
-    await saveBetween(images, images, 'step-picture');
-  });
-});
-
 test.describe('with מכונית and אוטו, two words for “car”', () => {
   test.use({ anki: { scenario: 'same-meaning' } });
 
@@ -95,7 +55,7 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
 // A narrow window, whose text stays readable beside another picture on the home page, and on a phone.
 const HALF = { width: 480, height: 800 };
 
-// The end of Get started: the card helper as it first opens.
+// The end of installing: the card helper as it first opens.
 test.describe('for a new learner', () => {
   test.use({ anki: { scenario: 'new-learner' }, deviceScaleFactor: 2 });
 
@@ -140,6 +100,20 @@ test.describe('the guide to adding ספר', () => {
     await expect(saveBar(page).getByText(/will make three cards/)).toBeVisible();
     await fitWindowToPage(page, HALF);
     await saveBetween(saveBar(page), saveBar(page), 'guide-add-to-deck');
+  });
+});
+
+// The guide's picture of a cat, of the narrowest window, since the section holds so little.
+test.describe('the guide to finding a picture', () => {
+  test.use({ deviceScaleFactor: 2 });
+
+  test('guide-picture', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'חתול');
+    await pickWiktionaryEntry(page, 'cat');
+    await attachImages(page, 'Images', 'tabby-cat.jpg');
+    await fitWindowToPage(page, { width: 360, height: 800 });
+    const images = page.getByRole('group', { name: 'Images', exact: true });
+    await saveBetween(images, images, 'guide-picture');
   });
 });
 

@@ -50,7 +50,7 @@ users look for add-ons.
   manifest. The listing's text is a short pitch and a link to the site.
 - The README's "Releasing the add-on" gains the upload, and the add-on's code on AnkiWeb.
 - `/he/get-started/` installs the add-on by its AnkiWeb code instead of from the file, and tells whoever
-  has the file how to move, as below. Its section on updating goes, since Anki then offers updates.
+  has the file how to move, as below. The section on updating in `/he/help/` goes, since Anki then offers updates.
 
 ## Verification
 
