@@ -39,6 +39,21 @@ describe('CardEditor', () => {
       expect(screen.queryByText(/so say which one you want/)).toBeNull();
     });
 
+    test('only reminds while brackets tell the words apart', async () => {
+      await renderConnectedEditor({ foundByMeaning: [mechonit] });
+      await fillInputs({ word: 'אוטו', pointed: 'אוֹטוֹ', gloss: 'car (informal register)' });
+      await choosePartOfSpeech('Other');
+      const listed = await screen.findByText(/also means/);
+      expect(listed.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+        'מְכוֹנִית also means “car (formal register)”, and has no hint yet.',
+      );
+      const reminder = screen.getByText(/Make sure the brackets in your meaning/);
+      expect(reminder.closest('.text-amber-400')).toBeNull();
+
+      await typeInto(noteField('Writing hint'), 'slang');
+      expect(screen.getByText('Make sure your hint tells your word apart from:')).toBeTruthy();
+    });
+
     test("shows the other word's hint", async () => {
       await renderConnectedEditor({
         foundByMeaning: [

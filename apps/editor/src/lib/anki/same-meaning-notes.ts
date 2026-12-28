@@ -5,18 +5,21 @@ import {
   searchByNoteType,
   searchForAny,
 } from '@anki-hebrew/anki/search.ts';
-import { senseKeys, sharedSenses } from '@anki-hebrew/card/checks/meanings.ts';
+import { bracketsTellApart, senseKeys, sharedSenses } from '@anki-hebrew/card/checks/meanings.ts';
 import { meaningsFromHtml } from '@anki-hebrew/card/meanings/html.ts';
 import { toComparisonKey } from '@anki-hebrew/hebrew/normalize.ts';
 import { fieldHtml, fieldText } from '#lib/anki/notes.ts';
 
 // Another word whose English is this one's, so the Writing card needs a hint to say which word
-// it wants. `sharedMeanings` are as this word writes them.
+// it wants, unless this word's meanings already do in brackets. `sharedMeanings` are as this word
+// writes them, and `theirMeanings` are the same ones in full, as the other word does.
 export type SameMeaningNote = {
   noteId: number;
   word: string;
   wordPointed: string;
   sharedMeanings: string[];
+  theirMeanings: string[];
+  toldApartByBrackets: boolean;
   writingHint: string;
 };
 
@@ -40,15 +43,19 @@ export async function findSameMeaningNotes(
   const notes = await anki('notesInfo', { notes: noteIds });
   return notes
     .filter((note) => !wordKeys.includes(toComparisonKey(fieldText(note, FIELDS.word))))
-    .map((note) => ({
-      noteId: note.noteId,
-      word: fieldText(note, FIELDS.word),
-      wordPointed: fieldText(note, FIELDS.wordPointed),
-      sharedMeanings: sharedSenses(
-        meanings,
-        meaningsFromHtml(fieldHtml(note, FIELDS.meanings)).map(({ english }) => english),
-      ),
-      writingHint: fieldText(note, FIELDS.writingHint),
-    }))
+    .map((note) => {
+      const theirs = meaningsFromHtml(fieldHtml(note, FIELDS.meanings)).map(
+        ({ english }) => english,
+      );
+      return {
+        noteId: note.noteId,
+        word: fieldText(note, FIELDS.word),
+        wordPointed: fieldText(note, FIELDS.wordPointed),
+        sharedMeanings: sharedSenses(meanings, theirs),
+        theirMeanings: theirs.filter((meaning) => sharedSenses([meaning], meanings).length > 0),
+        toldApartByBrackets: bracketsTellApart(meanings, theirs),
+        writingHint: fieldText(note, FIELDS.writingHint),
+      };
+    })
     .filter((note) => note.sharedMeanings.length > 0);
 }

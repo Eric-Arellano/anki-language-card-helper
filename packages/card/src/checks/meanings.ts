@@ -7,11 +7,13 @@
 // *Rejected: sharing any one English word, because every `to …` verb would share `to`, and
 // `to make up` isn't `to make`.*
 
+const BRACKETS = /\(([^)]*)\)/g;
+
 type Sense = { text: string; key: string };
 
 function sensesOf(meaning: string): Sense[] {
   return meaning
-    .replace(/\([^)]*\)/g, ' ')
+    .replace(BRACKETS, ' ')
     .replace(/["“”]/g, '')
     .replace(/^[a-z]+:/i, '')
     .split(/[,;/]/)
@@ -39,4 +41,25 @@ export function sharedSenses(ours: readonly string[], theirs: readonly string[])
     .filter((sense) => theirKeys.includes(sense.key))
     .filter((sense, index, shared) => shared.findIndex(({ key }) => key === sense.key) === index)
     .map((sense) => sense.text);
+}
+
+function bracketsOf(meaning: string): string[] {
+  return [...meaning.matchAll(BRACKETS)]
+    .map(([, inside = '']) => inside.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase())
+    .filter((inside) => inside !== '');
+}
+
+function bracketsBesideSense(meanings: readonly string[], key: string): string[] {
+  return meanings.filter((meaning) => senseKeys([meaning]).includes(key)).flatMap(bracketsOf);
+}
+
+/**
+ * Whether, for every sense both list, `ours` has brackets that `theirs` lacks or words differently,
+ * as `car (formal)` does beside `car` or `car (slang)`. Only a human can say if they are enough.
+ */
+export function bracketsTellApart(ours: readonly string[], theirs: readonly string[]): boolean {
+  return senseKeys(sharedSenses(ours, theirs)).every((key) => {
+    const theirBrackets = bracketsBesideSense(theirs, key);
+    return bracketsBesideSense(ours, key).some((inside) => !theirBrackets.includes(inside));
+  });
 }

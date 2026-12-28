@@ -126,6 +126,15 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
     await expectScreenshots(hints(page), 'same-meaning-without-a-hint');
   });
 
+  test('same-meaning-told-apart-by-brackets', async ({ page }) => {
+    await startCar(page);
+    await typeEnglishMeaning(page, 'car (any vehicle)');
+    await expect(
+      hints(page).getByText('Make sure the brackets in your meaning tell your word apart from:'),
+    ).toBeVisible();
+    await expectScreenshots(hints(page), 'same-meaning-told-apart-by-brackets');
+  });
+
   test('same-meaning-with-a-hint', async ({ page }) => {
     await startCar(page);
     await hints(page).getByLabel('Writing hint').fill('the formal word');

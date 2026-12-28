@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { senseKeys, sharedSenses } from './meanings.ts';
+import { bracketsTellApart, senseKeys, sharedSenses } from './meanings.ts';
 
 // The meanings are as notes in the deck write them.
 describe('senseKeys', () => {
@@ -60,5 +60,28 @@ describe('sharedSenses', () => {
 
   test('lists a sense once, however many times it is shared', () => {
     expect(sharedSenses(['man', 'Man'], ['man', 'husband'])).toEqual(['man']);
+  });
+});
+
+describe('bracketsTellApart', () => {
+  test('needs brackets of our own, whatever the other word has', () => {
+    expect(bracketsTellApart(['car (formal register)'], ['car'])).toBe(true);
+    expect(bracketsTellApart(['car'], ['car (formal register)'])).toBe(false);
+    expect(bracketsTellApart(['car ()'], ['car'])).toBe(false);
+  });
+
+  test('needs brackets that the other word lacks', () => {
+    expect(bracketsTellApart(['car (formal register)'], ['car (informal register)'])).toBe(true);
+    expect(bracketsTellApart(['car (formal register)'], ['Car (Formal  register)'])).toBe(false);
+  });
+
+  test('needs them for every shared sense', () => {
+    const theirs = ['to read', 'to call'];
+    expect(bracketsTellApart(['to read (a book)', 'to call'], theirs)).toBe(false);
+    expect(bracketsTellApart(['to read (a book)', 'to call (a friend)'], theirs)).toBe(true);
+  });
+
+  test('ignores brackets on a meaning the other word lacks', () => {
+    expect(bracketsTellApart(['car', 'vehicle (any)'], ['car'])).toBe(false);
   });
 });

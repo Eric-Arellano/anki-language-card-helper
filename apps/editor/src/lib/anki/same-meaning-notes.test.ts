@@ -18,6 +18,8 @@ describe('findSameMeaningNotes', () => {
           word: 'מכונית',
           wordPointed: 'מְכוֹנִית',
           sharedMeanings: ['car'],
+          theirMeanings: ['car (formal register)'],
+          toldApartByBrackets: false,
           writingHint: '',
         },
         {
@@ -25,6 +27,8 @@ describe('findSameMeaningNotes', () => {
           word: 'אוטו',
           wordPointed: 'אוֹטוֹ',
           sharedMeanings: ['car'],
+          theirMeanings: ['car (informal register)'],
+          toldApartByBrackets: false,
           writingHint: '',
         },
       ]);
@@ -34,6 +38,15 @@ describe('findSameMeaningNotes', () => {
           query: String.raw`"note:Hebrew" ("Meanings:re:\bcar\b" OR "Meanings:re:\bautomobile\b")`,
         },
       });
+    });
+
+    test('marks each that the brackets already tell apart', async () => {
+      const { anki } = ankiWithNotes(mechonitOtoNotes);
+      const found = await findSameMeaningNotes(anki, ['car (formal register)'], ['רכב']);
+      expect(found.map((note) => [note.word, note.toldApartByBrackets])).toEqual([
+        ['מכונית', false],
+        ['אוטו', true],
+      ]);
     });
 
     test('reads the hint as text', async () => {

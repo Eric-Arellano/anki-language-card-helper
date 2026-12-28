@@ -6,16 +6,17 @@ Many learners won't want to use AI. Without Claude, the card helper leaves the h
 can't know that ספר is also “barber” if nobody tells them, and often the app already knows.
 
 `OtherReadings.svelte` shows a word's other readings under the Reading hint, from `homographsOf` in
-`packages/card/src/checks/homographs.ts`. This plan shows learners the rest of what the dictionary and
-their deck know, and gives Claude better facts too. Writing the hint stays the learner's job, or
-Claude's.
+`packages/card/src/checks/homographs.ts`. `SameMeaningNotes.svelte` shows the deck's words for the same English
+under the Writing hint, from `findSameMeaningNotes`. It is amber while the hint is blank and any of them lacks
+`toldApartByBrackets`. This plan shows learners the rest of what the dictionary and their deck know, and gives
+Claude better facts too. Writing the hint stays the learner's job, or Claude's.
 
 ### What needs Claude
 
 | Claude's job | Without Claude today | After this plan | Still needs Claude or the learner |
 | --- | --- | --- | --- |
 | Reading hint | Flagged, with the other readings | Repeated in the review | Writing the phrase |
-| Writing hint | Flagged for words in the deck | Fewer false alarms, and Wiktionary's other words | Writing the hint |
+| Writing hint | Flagged for words in the deck that brackets don't tell apart | Wiktionary's other words | Writing the hint |
 | Examples | A warning when one lacks the word | A link to Tatoeba | Choosing or writing one |
 | A verb's prepositions | Wiktionary names them for 104 of 2,281 verbs | A link to Pealim | Matching each to a meaning |
 | The check before adding | Nothing checks the hints | A hint that gives its answer away | Whether the Hebrew is right |
@@ -27,8 +28,6 @@ Measured on 2026-12-27, on my deck's 115 words (read-only) and the local index:
 
 - **Wiktionary knows when a Reading hint is needed.** 30 words have one. `homographsOf` finds another reading for
   28 words, and 27 of them have a hint. The other is אח, “brother” or “alas”.
-- **The deck notice is mostly false alarms.** It shows on 13 words, and in 9 the brackets already tell the
-  words apart, as “car (formal)” and “car (colloquial)” do.
 - **Wiktionary's other words for an English meaning are useful but noisy.** They turn up for 81 of the 115
   words. Some are real rivals (לאן for איפה, כעת for עכשיו) and many are rare. Some rivals are missing:
   nothing links לבקש to “to ask”, because Wiktionary defines it as “to request”.
@@ -66,15 +65,7 @@ Measured on 2026-12-27, on my deck's 115 words (read-only) and the local index:
   Rejected: Wiktionary's own examples, because only about 33 of my words have a short one, and some are
   biblical or odd. Rejected: Reverso Context, because it refused the automated request, so it is unchecked.*
 
-## PR 1: Quiet the deck notice when brackets tell the words apart
-
-- In `packages/card/src/checks/meanings.ts`, a shared sense is told apart when our line has brackets that theirs
-  lacks or words differently. `findSameMeaningNotes` marks each word it finds with that.
-- The notice is amber only while the hint is blank and some word isn't told apart. Otherwise, with no hint, it
-  says “Make sure the brackets in your meaning tell your word apart from:”.
-- Tests use the real notes for מכונית and אוטו. On my deck, 13 amber notices become 4.
-
-## PR 2: Repeat the flag in the review step
+## PR 1: Repeat the flag in the review step
 
 - `SaveReview.svelte` adds a line for each hint that is amber at its field, linked with `InputLink`: “ספר could also
   be read as סַפָּר or סָפַר. Write a “Reading hint” to say which word you mean.” The Writing line names the deck's
@@ -83,14 +74,14 @@ Measured on 2026-12-27, on my deck's 115 words (read-only) and the local index:
   Cmd+Enter still add the word.
 - If `choose-cards-per-word.md` has landed, a word without a Writing card gets no Writing line.
 
-## PR 3: Say when a hint gives its answer away
+## PR 2: Say when a hint gives its answer away
 
 - `packages/card/src/checks/hints.ts`, pure, with two rules. A Writing hint can't use the word or one of its
   forms (`usageRanges` with `wordUsage`), and a Reading hint can't contain English (`hasLatinLetters`).
 - Each shows in amber under its field. None of my 42 hints trips either rule.
 - The screenshot `english-hint-starting-in-hebrew` types the answer into the hint, so it needs another Hebrew word.
 
-## PR 4: Link to Tatoeba and Pealim
+## PR 3: Link to Tatoeba and Pealim
 
 - `LINKS` in `apps/editor/src/lib/links.ts` gains Tatoeba:
   `https://tatoeba.org/en/sentences/search?from=heb&to=eng&query=…`. Its link goes with the Examples field.
@@ -99,17 +90,17 @@ Measured on 2026-12-27, on my deck's 115 words (read-only) and the local index:
 - Before merging, I look at Tatoeba's results for a noun, a verb and an adjective. If they are poor for a
   beginner, the link is dropped.
 
-## PR 5: Tell Claude the deck's words for the same English
+## PR 4: Tell Claude the deck's words for the same English
 
-- `SuggestButton.svelte` waits for the editor's `sameMeaningSearch` and passes on the words that aren't told apart.
-  If the search failed, it asks without them.
+- `SuggestButton.svelte` waits for the editor's `sameMeaningSearch` and passes on the words without
+  `toldApartByBrackets`. If the search failed, it asks without them.
 - `suggestPrompt` lists them, and asks for a hint that tells the word apart from each. They count as words the
   learner knows, so the rule for leaving the hint blank doesn't apply.
 - `/he/privacy/` and `/he/claude/` say so, as do the header comments of `ask.ts` and `suggest.ts`.
 - New eval cases for מכונית with אוטו, and for a word whose brackets already tell it apart. **`pnpm eval suggest`
   costs money, so ask me first.**
 
-## PR 6: Look words up by their English
+## PR 5: Look words up by their English
 
 - The index gains a `senses` table, from a definition's sense key to its entry: about 30,000 rows.
   `INDEX_SCHEMA_VERSION` becomes 11, in `build.ts` and in the add-on's `dictionary.py`.
@@ -120,7 +111,7 @@ Measured on 2026-12-27, on my deck's 115 words (read-only) and the local index:
 - Tests: the contract cases in `tests/contract/page-files.json`, and the Python test that both sides agree.
 - After merging, I run `pnpm build-index`. The release needs no new upload, since it ships the source file.
 
-## PR 7: List Wiktionary's other words for the English
+## PR 6: List Wiktionary's other words for the English
 
 - `packages/card/src/checks/other-words.ts` picks from the entries found. It keeps the same part of speech, and
   leaves out the word itself, rare senses, names, and words the deck notice already shows. It filters before any
@@ -134,13 +125,11 @@ Measured on 2026-12-27, on my deck's 115 words (read-only) and the local index:
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`.
-- PR 6, and any PR that touches the add-on: `pnpm build`, then `just lint && just check && just test`.
-- Each PR that changes the editor: `pnpm test:screenshots hints-and-examples`, with `save` for PR 2 and
-  `meanings` for PR 4. Look at each new image. Each PR that changes the site: `pnpm site`, at a phone's width too.
+- PR 5, and any PR that touches the add-on: `pnpm build`, then `just lint && just check && just test`.
+- Each PR that changes the editor: `pnpm test:screenshots hints-and-examples`, with `save` for PR 1 and
+  `meanings` for PR 3. Look at each new image. Each PR that changes the site: `pnpm site`, at a phone's width too.
 - By hand in `pnpm sandbox no-claude-key`, adding ספר without a hint shows the line in the review, and
   Cmd+Enter still adds it.
-- In `pnpm sandbox same-meaning`, a new רכב meaning “car” is amber, and “car (any vehicle)” is quiet.
-- After PR 1, compare the deck notice with my deck again, read-only: about 4 notices.
 
 ## Left out
 
