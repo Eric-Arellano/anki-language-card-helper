@@ -1,36 +1,64 @@
 ---
-// What Anki's scheduling buys, in one picture: a year of days, and the few a card comes back on.
+// What Anki's scheduling buys, in one picture: a year, and the few days a card comes back on.
 //
 // The days are Anki 26.9's own, not an illustration. FSRS with its default settings, and “Good”
 // pressed each time a new card fell due, gave gaps of 2, 13, 49 and 179 days in a throwaway
-// collection. The next, 530, is past the year.
-const REVIEW_GAPS = [2, 13, 49, 179];
-const REVIEW_DAYS = REVIEW_GAPS.map((_, index) =>
-  REVIEW_GAPS.slice(0, index + 1).reduce((total, gap) => total + gap, 0),
-);
-const SEEN_ON = new Set([0, ...REVIEW_DAYS]);
+// collection. The next, 530, is past the year. The caption says the gaps in words.
+//
+// *Rejected: a square per day, like GitHub's activity graph, because our first learner didn't see
+// that a square was a day.*
+const DAYS_SEEN = [0, 2, 15, 64, 243];
 
-// A column per week, as calendars on the web draw a year.
-const DAYS = Array.from({ length: 365 }, (_, day) => ({
-  x: Math.floor(day / 7) * 10,
-  y: (day % 7) * 10,
-  seen: SEEN_ON.has(day),
-}));
+// Any year of 365 days will do, since the year is never shown.
+function dateOf(day: number): Date {
+  return new Date(Date.UTC(2025, 0, 1 + day));
+}
+
+function format(date: Date, options: Intl.DateTimeFormatOptions): string {
+  return date.toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
+}
+
+function position(day: number): string {
+  return `left: ${(day / 365) * 100}%`;
+}
+
+const MONTHS = Array.from({ length: 12 }, (_, month) => {
+  const start = new Date(Date.UTC(2025, month, 1));
+  return {
+    name: format(start, { month: 'short' }),
+    day: (start.getTime() - dateOf(0).getTime()) / 86_400_000,
+  };
+});
+
+// The January dots nearly touch, so their labels share a stack above the first one.
+const LABELS = [DAYS_SEEN.slice(0, 3), ...DAYS_SEEN.slice(3).map((day) => [day])];
+
+const spokenDates = new Intl.ListFormat('en-US').format(
+  DAYS_SEEN.map((day) => format(dateOf(day), { month: 'long', day: 'numeric' })),
+);
 ---
 
 <figure class="not-content">
-  <svg
-    viewBox="0 0 528 68"
-    role="img"
-    aria-label="A year of days, with five of them marked: the first day, and days 2, 15, 64 and 243."
-  >
-    {DAYS.map(({ x, y, seen }) => (
-      <rect x={x} y={y} width="8" height="8" rx="1.5" class:list={{ seen }} />
-    ))}
-  </svg>
+  <div class="year" role="img" aria-label={`A timeline of a year, with a dot on ${spokenDates}.`}>
+    <div class="dates">
+      {LABELS.map((days) => (
+        <div style={position(days[0])}>
+          {days.map((day) => (
+            <div>{format(dateOf(day), { month: 'short', day: 'numeric' })}</div>
+          ))}
+        </div>
+      ))}
+    </div>
+    <div class="line">
+      {DAYS_SEEN.map((day) => <span class="dot" style={position(day)} />)}
+    </div>
+    <div class="months">
+      {MONTHS.map(({ name, day }) => <span style={position(day)}>{name}</span>)}
+    </div>
+  </div>
   <figcaption>
-    A card’s first year, with a square for each day. If you remember the card each time, you see the
-    card on only the five blue days.
+    A new card’s first year, with a dot for each day you see the card. If you remember the card each
+    time, you wait 2 days, then about 2 weeks, then 7 weeks, and then 6 months.
   </figcaption>
 </figure>
 
@@ -38,16 +66,68 @@ const DAYS = Array.from({ length: 365 }, (_, day) => ({
 figure {
   margin-block: 1.5rem 0;
 }
-svg {
-  display: block;
-  width: 100%;
-  height: auto;
+.year {
+  --dot: 0.625rem;
+  /* The first dot sits this far before January 1. Two days is about 2px on a phone, so at its true
+     place the next dot would hide it. */
+  --first-dot-shift: 0.4rem;
+  --start: calc(var(--dot) / 2 + var(--first-dot-shift));
+  padding-inline-start: var(--start);
+  line-height: 1.4;
+  white-space: nowrap;
 }
-rect {
-  fill: var(--sl-color-gray-5);
+.dates {
+  position: relative;
+  height: calc(3 * 1.4em + 0.75rem);
+  font-size: var(--sl-text-sm);
+  font-weight: 600;
+  color: var(--sl-color-white);
 }
-.seen {
-  fill: var(--sl-color-text-accent);
+.dates > div {
+  position: absolute;
+  bottom: 0.75rem;
+  margin-inline-start: calc(var(--dot) / -2);
+}
+.dates > div:first-child {
+  margin-inline-start: calc(-1 * var(--start));
+}
+.line {
+  position: relative;
+  /* Above the months' ticks. */
+  z-index: 1;
+  height: 2px;
+  background: var(--sl-color-gray-4);
+}
+.dot {
+  position: absolute;
+  top: 50%;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--sl-color-text-accent);
+  box-shadow: 0 0 0 1.5px var(--sl-color-bg);
+  transform: translate(-50%, -50%);
+}
+.dot:first-child {
+  margin-inline-start: calc(-1 * var(--first-dot-shift));
+}
+.months {
+  position: relative;
+  height: 2rem;
+  font-size: var(--sl-text-xs);
+  color: var(--sl-color-gray-3);
+}
+.months span {
+  position: absolute;
+  padding-top: 0.6rem;
+  border-inline-start: 1px solid var(--sl-color-gray-5);
+  padding-inline-start: 0.15rem;
+}
+/* Twelve names don't fit on a phone. */
+@media (max-width: 30rem) {
+  .months span:nth-child(even) {
+    visibility: hidden;
+  }
 }
 figcaption {
   margin-top: 0.75rem;
