@@ -1,4 +1,5 @@
 <script lang="ts">
+import { cardsAddedBy, type OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import { changedFields } from '@anki-hebrew/anki/changed-fields.ts';
 import { fieldLabelNamed, fromAnkiFields, type PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
@@ -25,6 +26,7 @@ let {
   replacesDraft,
   onnextcard,
   heldNote,
+  cardTypesOff,
   makesDeck,
   hasAddedWord,
   onsaved,
@@ -44,6 +46,8 @@ let {
   onnextcard?: () => void;
   // The note being edited, as Anki last answered with it, or `undefined` for a new note.
   heldNote: LoadedNote | undefined;
+  // Which the learner turned off for new words.
+  cardTypesOff: readonly OptionalCardType[];
   // Whether adding the word also makes the deck.
   makesDeck: boolean;
   // Whether the learner had added a word before this one.
@@ -88,6 +92,13 @@ const changes = $derived(
   heldNote === undefined ? {} : changedFields(heldNote.fields, word.fieldsWith(unstored)),
 );
 const fields = $derived(fromAnkiFields(word.fieldsWith(unstored)));
+const cardsMade = $derived(cardsAddedBy(fromAnkiFields(heldNote?.fields ?? {}), fields));
+const cardsToStudy = $derived(
+  cardsMade.filter((card) => !cardTypesOff.some((cardType) => cardType === card)),
+);
+const cardTypesToSuspend = $derived(
+  cardTypesOff.filter((cardType) => cardsMade.includes(cardType)),
+);
 const hasChanges = $derived(Object.keys(changes).length > 0);
 
 const blocker = $derived.by((): SaveBlocker | undefined => {
@@ -178,10 +189,11 @@ function isConflict(error: unknown): boolean {
 async function add({ allowDuplicate }: { allowDuplicate: boolean }) {
   if (heldNote !== undefined || blocker !== undefined) return;
   const { draft, attachments, fieldsWith } = word;
+  const suspend = cardTypesToSuspend;
   saving = { kind: 'sending' };
   try {
     const storedAs = await storeAttachments(attachments);
-    onsaved?.(await addNote(fieldsWith(storedAs), { allowDuplicate, suspend: [] }), draft);
+    onsaved?.(await addNote(fieldsWith(storedAs), { allowDuplicate, suspend }), draft);
     saving = { kind: 'added' };
   } catch (error) {
     const problem = describeError(error);
@@ -195,11 +207,12 @@ async function save() {
   if (heldNote === undefined || blocker !== undefined) return;
   const note = heldNote;
   const { draft, attachments, fieldsWith } = word;
+  const suspend = cardTypesToSuspend;
   saving = { kind: 'sending' };
   try {
     const storedAs = await storeAttachments(attachments);
     const changed = changedFields(note.fields, fieldsWith(storedAs));
-    onsaved?.(await saveNote(note, changed, { suspend: [] }), draft);
+    onsaved?.(await saveNote(note, changed, { suspend }), draft);
     saving = { kind: 'saved' };
   } catch (error) {
     const problem = describeError(error);
@@ -273,7 +286,14 @@ function focusUnlessEdited(element: HTMLElement) {
   class="sticky bottom-0 flex flex-wrap items-center gap-2 rounded-t-xl border border-b-0 border-taupe-700 border-t-2 border-t-sky-500 bg-taupe-900 p-4 shadow-[0_-8px_24px_-6px_rgb(0_0_0/0.2)]"
 >
   {#if saving.kind === 'reviewing'}
-    <SaveReview {heldNote} {makesDeck} {fields} {changes} outdated={reviewOutdated} />
+    <SaveReview
+      {heldNote}
+      {makesDeck}
+      {fields}
+      {cardsToStudy}
+      {changes}
+      outdated={reviewOutdated}
+    />
     {#if saving.withClaude && check.checking !== undefined}
       <ClaudeCheck checking={check.checking} outdated={check.outdated} />
     {/if}

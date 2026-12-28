@@ -28,6 +28,13 @@ export function fetchAnkiSetup(): Promise<AnkiSetup> {
   return getJson('/api/anki/setup');
 }
 
+/** The card types the learner turned off for new words, which Anki's config keeps. */
+export function fetchCardTypesOff(
+  fetch: typeof globalThis.fetch,
+): Promise<readonly OptionalCardType[]> {
+  return getJson('/api/anki/card-types-off', fetch);
+}
+
 /** A note as Anki holds it, with its fields keyed by Anki name. */
 export type LoadedNote = { noteId: number; mod: number; fields: Record<string, string> };
 

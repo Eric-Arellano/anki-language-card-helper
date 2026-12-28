@@ -1,12 +1,11 @@
 <script lang="ts">
-import { cardsAddedBy } from '@anki-hebrew/anki/card-types.ts';
+import type { CardType } from '@anki-hebrew/anki/card-types.ts';
 import { ankiFieldAsLines } from '@anki-hebrew/anki/media.ts';
 import {
   DECK,
   type FieldValues,
   fieldKeyNamed,
   fieldLabelNamed,
-  fromAnkiFields,
 } from '@anki-hebrew/anki/note-type.ts';
 import type { LoadedNote } from '#lib/api/anki.ts';
 import { cardsNamed } from '#lib/save-messages.ts';
@@ -16,6 +15,7 @@ let {
   heldNote,
   makesDeck,
   fields,
+  cardsToStudy,
   changes,
   outdated,
 }: {
@@ -25,13 +25,13 @@ let {
   makesDeck: boolean;
   // The note as the save will leave it.
   fields: FieldValues;
+  // The cards the save makes, except those of a type the learner turned off.
+  cardsToStudy: readonly CardType[];
   // What the save writes over `heldNote`, keyed by Anki field name.
   changes: Readonly<Record<string, string>>;
   // The note has changed since Claude was asked about it.
   outdated: boolean;
 } = $props();
-
-const newCards = $derived(cardsAddedBy(fromAnkiFields(heldNote?.fields ?? {}), fields));
 </script>
 
 <!-- One side of a field's change, as the card shows it, unless only the markup changed, which the
@@ -66,7 +66,7 @@ const newCards = $derived(cardsAddedBy(fromAnkiFields(heldNote?.fields ?? {}), f
   <!-- Not once outdated, since Check and add adds too, and the outdated line says what changed. -->
   {#if !outdated}
     <p class="basis-full">
-      Adding <bdi lang="he">{fields.word}</bdi> will make {cardsNamed(newCards)}.
+      Adding <bdi lang="he">{fields.word}</bdi> will make {cardsNamed(cardsToStudy)}.
     </p>
     {#if makesDeck}
       <p class="basis-full">
@@ -90,7 +90,7 @@ const newCards = $derived(cardsAddedBy(fromAnkiFields(heldNote?.fields ?? {}), f
       </div>
     {/each}
   </dl>
-  {#if newCards.length > 0}
-    <p class="basis-full">Saving will also make {cardsNamed(newCards)}.</p>
+  {#if cardsToStudy.length > 0}
+    <p class="basis-full">Saving will also make {cardsNamed(cardsToStudy)}.</p>
   {/if}
 {/if}

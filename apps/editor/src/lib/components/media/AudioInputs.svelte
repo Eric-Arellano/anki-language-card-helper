@@ -15,12 +15,15 @@ type WithoutRecording = ComponentProps<typeof AudioInput>['withoutRecording'];
 let {
   audio = $bindable(),
   held,
+  listeningOn,
   word,
   verbPast,
 }: {
   audio: Recordings;
   // What Anki holds, while there is a note to differ from.
   held: Recordings | undefined;
+  // Whether the learner has Listening cards on for new words.
+  listeningOn: boolean;
   word: Spelled;
   // While the note holds one.
   verbPast: Spelled | undefined;
@@ -59,14 +62,14 @@ function spellingOf(form: RecordedForm): Spelled {
 function withoutWordRecording(): WithoutRecording {
   if (verbPast === undefined) {
     return word.pointed.trim() === ''
-      ? toGetListeningCard('word')
+      ? askForNiqqudOrRecording('word')
       : { message: 'Without a recording, Anki will read the word aloud.', readAloud: word.pointed };
   }
   if (audio.verbPast !== undefined) {
     return { message: 'Without a recording of the infinitive, Anki will play only the past.' };
   }
   if (word.pointed.trim() === '') {
-    return toGetListeningCard('infinitive');
+    return askForNiqqudOrRecording('infinitive');
   }
   return verbPast.pointed.trim() === ''
     ? {
@@ -80,11 +83,10 @@ function withoutWordRecording(): WithoutRecording {
 }
 
 // Quiet until there is a word to make cards of.
-function toGetListeningCard(form: 'word' | 'infinitive'): WithoutRecording {
+function askForNiqqudOrRecording(form: 'word' | 'infinitive'): WithoutRecording {
   if (word.unpointed.trim() === '') return undefined;
-  return {
-    message: `To get a Listening card too, attach a recording or type the ${form} with niqqud.`,
-  };
+  const gain = listeningOn ? 'get a Listening card too' : `hear the ${form} on your cards`;
+  return { message: `To ${gain}, attach a recording or type the ${form} with niqqud.` };
 }
 
 function withoutPastRecording(): WithoutRecording {

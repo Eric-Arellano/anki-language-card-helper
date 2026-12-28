@@ -1,3 +1,4 @@
+import { fetchCardTypesOff } from '#lib/api/anki.ts';
 import { fetchClaudeAccess } from '#lib/api/claude.ts';
 import { fetchWordInProgress } from '#lib/api/draft.ts';
 import type { PageLoad } from './$types';
@@ -8,5 +9,6 @@ export const ssr = false;
 
 export const load: PageLoad = async ({ fetch }) => ({
   claude: await fetchClaudeAccess(fetch),
+  cardTypesOff: await fetchCardTypesOff(fetch),
   restoredWord: await fetchWordInProgress(),
 });
