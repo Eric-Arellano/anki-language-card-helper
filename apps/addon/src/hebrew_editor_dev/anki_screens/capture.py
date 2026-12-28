@@ -9,6 +9,7 @@ from pathlib import Path
 from anki.collection import DeckIdLimit, ExportAnkiPackageOptions
 from aqt import gui_hooks, mw
 from aqt.addons import installAddonPackages
+from aqt.customstudy import CustomStudy
 from aqt.deckoptions import display_options_for_deck_id
 from aqt.import_export.exporting import ExportDialog
 from aqt.import_export.import_dialog import AnkiPackageArgs, ImportDialog
@@ -78,6 +79,16 @@ def steps() -> list[Callable[[], None]]:
         QTimer.singleShot(STEP_MS, save_install_question)
         installAddonPackages(mw.addonManager, ["hebrew-card-helper.ankiaddon"], mw, warn=True)
 
+    def open_custom_study() -> None:
+        mw.col.decks.select(hebrew)
+        mw.moveToState("overview")
+        CustomStudy.fetch_data_and_show(mw)
+
+    def save_custom_study() -> None:
+        dialog = window_titled("Custom Study")
+        save(dialog, "studying/custom-study", QRect(0, 0, dialog.width(), 240))
+        dialog.close()
+
     def open_export() -> None:
         # As `/he/sharing/` says to fill it in.
         dialog = ExportDialog(mw, did=hebrew)
@@ -131,6 +142,8 @@ def steps() -> list[Callable[[], None]]:
         lambda: save(
             window_titled("Options for"), "studying/new-cards-per-day", QRect(35, 0, 730, 365)
         ),
+        open_custom_study,
+        save_custom_study,
         open_export,
         save_export,
         open_import,

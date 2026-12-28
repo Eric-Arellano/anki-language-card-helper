@@ -4,6 +4,8 @@ description: What to do each day, and how to answer each card.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import customStudy from '../../../assets/studying/custom-study.png';
 
 Once you've [added a few words](../adding-words/), study the “Hebrew” deck for a few minutes every day,
 on your computer or [your phone](../phone/). Anki picks the cards. You answer each card, and tell Anki how well you
@@ -78,7 +80,37 @@ and then “Options” at the bottom of the window. Lower “New cards/day”, a
 ![Anki's options for the “Hebrew” deck. Under Daily Limits, “New cards/day” is 20 and “Maximum
 reviews/day” is 200. The “Save” button is at the top right.](../../../assets/studying/new-cards-per-day.png)
 
-## If a card sounds robotic
+## Study more cards today
 
-A card sounds robotic when its word has no recording. [Get a recording of a real person](../recordings/),
-or [get a better backup voice](../voice/).
+Anki limits how many new cards you see each day. If you have more time today, you can raise the limit for
+today only.
+
+<Steps>
+
+1. In the list of decks, click “Hebrew”, and then “Custom Study” at the bottom of the window.
+
+2. Leave “Increase today's new card limit” selected. Type how many more cards you want, such as 5, and
+   click “OK”.
+
+   <Image
+     src={customStudy}
+     width={407}
+     densities={[1, 2]}
+     alt="Anki's Custom Study window. “Increase today's new card limit” is selected at the top of a list. Below the list is a box for how many cards to increase the limit by."
+   />
+
+3. Click “Study Now”.
+
+</Steps>
+
+You'll get more Reading and Listening cards, but no more Writing cards. The next few days will take longer
+too, because Anki will show you the new cards again.
+
+If Anki still says you've finished the deck, you have no more new cards for today. Each word makes several
+cards, and Anki shows you only one new card per word each day. To study more, [add another word](../adding-words/).
+
+## If a card is silent or sounds robotic
+
+If a word has no recording, your computer or phone reads the word aloud. Some devices sound robotic, and
+others stay silent until you add a Hebrew voice. You can [get a recording of a real
+person](../recordings/), or [set up a better voice](../voice/).

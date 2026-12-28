@@ -19,8 +19,14 @@ README instead.
   A visitor tries the cards before reading about them. How the cards are designed goes on
   `he/cards.md`. The card helper shows its own features, so a new one goes on the home page only if
   it changes the pitch.
-- `he/get-started.mdx` takes a learner from a link to the card helper's first screen, and stops there. It
-  doesn't explain decks, settings or Claude. Fixing an installation and updating go on `he/help.md`.
+- `he/get-started.mdx` takes a learner from a link to the card helper's first screen. It ends with
+  what to set up later, in a line or two each. It doesn't explain decks or settings. Fixing an installation and
+  updating go on `he/help.md`.
+- The site has a learner try about 10 words before they make an account or pay for anything. If they like
+  studying with Anki, recordings and Claude come next, because both are saved in each word, and a learner who
+  waits has more words to go back to. A phone and a better voice work for every card at once, so they can wait.
+  *Rejected: setting up everything first, because most people would quit before their first word. Rejected: only
+  calling each one optional, because a learner would find out about recordings after making 50 words.*
 - `he/adding-words.mdx` is the guide to the card helper. It takes the form in the order a learner fills
   it in, with only what a word needs, so a first word looks as short as it is. `he/better-cards.mdx` has the
   optional parts, and says when each is worth the time. Neither lists features, or repeats the help beside
