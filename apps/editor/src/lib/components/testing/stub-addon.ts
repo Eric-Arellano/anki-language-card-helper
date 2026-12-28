@@ -7,6 +7,7 @@ import type {
   Suggestions,
   SuggestRequest,
 } from '@anki-hebrew/card/ai/requests.ts';
+import { homographsOf } from '@anki-hebrew/card/checks/homographs.ts';
 import { AiError } from '@anki-hebrew/claude/client.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
@@ -15,17 +16,19 @@ import { askForMeanings, askForNoteCheck, askForSuggestions } from '#lib/ai/ask.
 import type { CheckRequest, NoteCheck } from '#lib/ai/check.ts';
 import type { AnkiSetup, LoadedNote } from '#lib/api/anki.ts';
 import type { KeyCheck, SaveKeyResult } from '#lib/api/claude.ts';
-import { fetchReadings } from '#lib/api/dictionary.ts';
+import { fetchHomographs, fetchReadings } from '#lib/api/dictionary.ts';
 import type { AddonError } from '#lib/api/http.ts';
 
 // Each test says what a lookup answers, rather than which rows the index holds, since a test may
 // change a real entry to reach a case. `lookUp`'s own tests read the index.
 vi.mock('@anki-hebrew/dictionary/lookup.ts', () => ({ lookUp: vi.fn() }));
 
-// And which readings a recording may say, which come from a lookup too. Its own tests read the index.
+// And what else reads the index: which readings a recording may say, and what else the word could be.
+// They would count among `lookedUpWords`. Their own tests read the index.
 vi.mock('#lib/api/dictionary.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#lib/api/dictionary.ts')>()),
   fetchReadings: vi.fn(),
+  fetchHomographs: vi.fn(),
 }));
 
 // Each test says what Claude's answer comes to, or throws. `ask.ts`'s own tests check
@@ -137,6 +140,15 @@ export function stubAddon({
   vi.mocked(fetchReadings)
     .mockReset()
     .mockImplementation(async (spelling) => readings(spelling));
+  vi.mocked(fetchHomographs)
+    .mockReset()
+    .mockImplementation(async (note) => {
+      if (lookup instanceof Error) {
+        if (lookup.status === 503) return [];
+        throw lookup;
+      }
+      return homographsOf(lookup, note);
+    });
   vi.mocked(askForSuggestions)
     .mockReset()
     .mockImplementation(async (request) => suggest(request));
