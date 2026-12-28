@@ -1,7 +1,7 @@
 # A Spanish add-on, from the same codebase as Hebrew
 
 > **Draft idea, not a commitment.** This captures one conversation, scoped lightly on purpose.
-> Nothing here starts until `list-on-ankiweb.md` and `learner-onboarding.md` have landed, and the PRs below are a rough cut to redo then.
+> Nothing here starts until `list-on-ankiweb.md` has landed, and the PRs below are a rough cut to redo then.
 
 ## Context
 
@@ -57,7 +57,10 @@ through AnkiConnect on 2026-12-17:
   *Rejected: one add-on with several languages, because it bundles every index or downloads one,
   and adds a choice to the first screen.*
 - **It shares the repo and the site, under a name of its own**: "Spanish Card Helper", with its
-  pages under `/es/`. `learner-onboarding.md` settled this along with the site's URLs.
+  pages under `/es/`. The front page, which goes straight to `/he/`, would then ask which language. The
+  add-on and any link I share name the language, so a learner who follows one is never asked.
+  *Rejected: a coined name, because a plain one says what the app does. Rejected: Starlight's i18n,
+  because it serves translations of one set of pages, and Spanish would have pages of its own.*
 - **Curated languages only: ones I can check.** *Rejected: a generic any-language add-on, because
   it keeps only the language-neutral layer that many AnkiWeb add-ons already offer, and filling
   grammar for a language I can't read breaks "never guess" and real fixtures.* A plain

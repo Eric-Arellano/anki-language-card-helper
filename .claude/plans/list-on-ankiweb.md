@@ -4,7 +4,7 @@
 
 The card helper is an Anki add-on, so that someone who isn't an engineer can install it on their own.
 Pushing a tag drafts a GitHub Release with the `.ankiaddon`, as the README's "Releasing the add-on"
-says. That is enough for anyone to start, so nothing in `learner-onboarding.md` waits for this plan.
+says. That is enough for anyone to start, and `/he/get-started/` installs from it.
 What AnkiWeb adds is updates: Anki offers them for an add-on installed from there, while each new
 version from GitHub Releases is a file to download and open by hand. AnkiWeb is also where Anki's
 users look for add-ons.
@@ -49,8 +49,8 @@ users look for add-ons.
 - Upload the `.ankiaddon` from the latest GitHub Release as “Hebrew card helper”, the name in its
   manifest. The listing's text is a short pitch and a link to the site.
 - The README's "Releasing the add-on" gains the upload, and the add-on's code on AnkiWeb.
-- `/he/get-started/`, if it is up by then, installs the add-on by its AnkiWeb code instead of from
-  the file, and tells whoever has the file how to move, as below.
+- `/he/get-started/` installs the add-on by its AnkiWeb code instead of from the file, and tells whoever
+  has the file how to move, as below. The section on updating in `/he/help/` goes, since Anki then offers updates.
 
 ## Verification
 
