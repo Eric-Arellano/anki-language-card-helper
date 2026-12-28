@@ -178,6 +178,9 @@ The home page's part about Claude says what a set is, with a picture from `pnpm 
 
 ## Open
 
+- **Open:** whether a set says how long its words take to come up. At about 10 minutes a day
+  (`anki-set-up-and-study-time.md`), a learner starts 5 new cards a day and only 1 Writing card, so the Writing
+  cards of a 20-word set take 20 days. A learner may expect to study the whole set tonight.
 - **Open:** what the set keeps for a word still missing a required input, such as one that needs a
   choice. Its fields would lose the word, and any hints and examples paid for would come back without
   it. Settle this before PR 3 fixes the set's format.

@@ -141,9 +141,10 @@ grammar and Claude writes the prose, so the learner types neither.
   card shows them all, as להגיד's does. A meaning carries the grammar that belongs to it, in a
   pill the Writing front hides: a verb's *se* and preposition (*acordar*: 1. to agree on;
   2. to remember, *se* + *de*), and a noun's article where the gender changes the meaning
-  (*cometa*: 1. comet, *el*; 2. kite, *la*). Claude suggests a Writing hint that rules
-  out the near-synonym, like להגיד's "not telling a story". That does the job my "Empieza con…"
-  hints didn't.
+  (*cometa*: 1. comet, *el*; 2. kite, *la*). Brackets in a meaning rule out the near-synonym, as
+  "to say (not tell a story)" does for להגיד, and Claude suggests them. That does the job my "Empieza
+  con…" hints didn't. Hebrew is dropping its Writing hint for the same reason
+  (`hints-and-examples-without-claude.md`).
 - **A noun's word is the noun alone, as dictionaries give it**: *cometa*, *hacha*. Its gender is
   data, and the cards compose the article from it, as Hebrew's compose טוב. So *cometa* stays
   one note, and Wiktionary's gender decides *el hacha*, not an article the learner typed. The

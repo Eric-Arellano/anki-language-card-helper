@@ -4,7 +4,10 @@
 
 The editor shows fields, but what a learner studies is cards, and a newcomer can't picture one
 from the fields. The review step names the cards a word makes, from `cardsMadeBy` in
-`packages/anki/src/card-types.ts`. This plan shows them there.
+`packages/anki/src/card-types.ts`. This plan shows them there, and again once the word is added.
+
+My partner didn't see at first that one word makes several cards. I opened Anki's Browse to show him what
+he had just made.
 
 - The sandbox already has Anki render our cards for the card screenshots, in
   `apps/addon/src/hebrew_editor_dev/sandbox/cards.py`. It fills in the type-answer box and the play
@@ -27,10 +30,13 @@ from the fields. The review step names the cards a word makes, from `cardsMadeBy
   read. It stores no attachment either, since a draft's media reaches Anki only when it is added
   (`SaveBar.svelte`). The page swaps each new attachment's name in the rendered card for the file
   it holds.
-- **Open:** previewing the first word. Anki can't make even an unsaved note without the note type,
-  which that word's add creates (`set_up.py` in the add-on), and a preview writes nothing.
-  Showing no preview until the second word is the simplest answer, but the first is when a newcomer
-  most needs to picture a card.
+- **The cards also show once the word is added**, in a fold: “See the four cards you made”. Anki then holds
+  the note, so it renders that. For the learner's first word the fold starts open, and says that Anki
+  shows one of the cards today and the others on later days.
+  *Rejected: a link that opens Anki's Browse, because its table is a lot for a newcomer to face.*
+- **The first word has no preview before it is added.** Anki can't make even an unsaved note without the
+  note type, which that word's add creates (`set_up.py` in the add-on), and a preview writes nothing. The
+  cards show right after instead.
 - **The cards previewed are the ones the review step names**, from `cardsMadeBy`, so the list
   and the preview can't disagree.
   `choose-cards-per-word.md` gives Writing and Listening checkboxes there, for the learner to leave a card
@@ -59,6 +65,14 @@ from the fields. The review step names the cards a word makes, from `cardsMadeBy
   below an edit's changes.
 - Tests: a component test that previews a real fixture's fields with a new image, and screenshots
   of a noun, a verb, and a word with a variant.
+
+## PR 3: Show the cards of a word just added
+
+- `SaveBar.svelte` shows the fold beside “Added to the deck.”, with PR 2's tabs and frames. The request takes the
+  note's ID in place of fields. It isn't shown after saving an edit, which the learner has seen before.
+- A card that is off, by a setting or a checkbox, isn't among them.
+- The home page's step “Add the word to your deck” shows these cards, with a picture from `pnpm showcase`.
+- Tests: a first word, a later one, and a word with a variant, with screenshots of each.
 
 ## Verification
 
