@@ -154,10 +154,12 @@ folder.
 ## Releasing the add-on
 
 A release is one file, `hebrew-card-helper.ankiaddon`, which someone installs by opening it. To
-release what is on `main`, push a tag, and CI builds the file and drafts a GitHub Release with it:
+release what is on `main`, push a tag named for today's date, such as `v2026.12.27`. CI then builds the
+file and drafts a GitHub Release with it. Without the `v`, CI ignores the tag:
 
 ```sh
-git fetch origin && git tag v0.1.0 origin/main && git push origin v0.1.0
+tag=v$(date +%Y.%m.%d)
+git fetch origin && git tag "$tag" origin/main && git push origin "$tag"
 ```
 
 Try the drafted file on a spare macOS user account, so it never touches your own deck. Then publish
