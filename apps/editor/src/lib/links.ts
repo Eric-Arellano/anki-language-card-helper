@@ -6,8 +6,8 @@ type Link = {
   url: (encodedText: string) => `https://${string}`;
 };
 
-// Each is shown beside what it feeds. An image search is labelled by the text it searches, under
-// "Search images", so its own label shows only while that text is blank.
+// Each is shown beside what it feeds. An image search is labelled by the text it searches, after
+// "Search for", so its own label shows only while that text is blank.
 export const LINKS = {
   wiktionary: {
     label: 'Wiktionary',
@@ -22,11 +22,11 @@ export const LINKS = {
     url: (text) => `https://forvo.com/word/${text}/#he`,
   },
   'images-en': {
-    label: 'English',
+    label: 'the English',
     url: (text) => `https://www.google.com/search?udm=2&q=${text}`,
   },
   'images-he': {
-    label: 'Hebrew',
+    label: 'the Hebrew',
     url: (text) => `https://www.google.com/search?udm=2&q=${text}`,
   },
 } satisfies Record<string, Link>;
@@ -36,6 +36,21 @@ export function buildLinkUrl(link: Link, text: string): string | undefined {
   const trimmed = text.trim();
   if (trimmed === '') return undefined;
   return link.url(encodeURIComponent(trimmed));
+}
+
+/**
+ * What to search images for, given a variant's English prompt: “babies” for “good babies, infants”.
+ * The “good” is there only so the answer has טוב to match, and brackets and further synonyms make
+ * the images worse.
+ */
+export function promptImageSearch(prompt: string): string {
+  const [firstSynonym] = prompt
+    // Also a bracket still being typed.
+    .replace(/\([^)]*\)?/g, '')
+    .split(/[,;/]/)
+    .map((synonym) => synonym.trim())
+    .filter((synonym) => synonym !== '');
+  return firstSynonym?.replace(/^good\s+/i, '') ?? prompt.trim();
 }
 
 type WiktionaryPage = {

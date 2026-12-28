@@ -115,11 +115,11 @@ describe('CardEditor', () => {
       const promptImages = within(promptField).getByRole('group', {
         name: 'Images for Variant 1: English prompt',
       });
-      expect(within(promptImages).getByText('English').title).toBe('Type the prompt first');
+      expect(within(promptImages).getByText('the English').title).toBe('Type the prompt first');
       await typeInto(promptInput, 'good tables');
-      expect(
-        within(promptImages).getByRole('link', { name: 'good tables' }).getAttribute('href'),
-      ).toBe('https://www.google.com/search?udm=2&q=good%20tables');
+      expect(within(promptImages).getByRole('link', { name: 'tables' }).getAttribute('href')).toBe(
+        'https://www.google.com/search?udm=2&q=tables',
+      );
     });
   });
 });

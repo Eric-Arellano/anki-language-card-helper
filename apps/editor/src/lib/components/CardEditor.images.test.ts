@@ -285,15 +285,18 @@ describe('CardEditor', () => {
       expect(imagesWidget(VARIANT_1_IMAGES).queryAllByRole('img')).toEqual([]);
     });
 
-    test('says which widget a paste will go to', async () => {
+    test('shows the paste keys only in the widget a paste will go to', async () => {
       await renderWithVariants();
+      function showsPasteKeys(label?: string) {
+        const keys = imagesWidget(label).getByText(/V$/, { selector: 'kbd' });
+        return getComputedStyle(keys).visibility === 'visible';
+      }
       noteField('Notes').focus();
-      await waitFor(() => expect(imagesWidget().queryByText('pastes here')).toBeTruthy());
+      await waitFor(() => expect(showsPasteKeys()).toBe(true));
+      expect(showsPasteKeys(VARIANT_1_IMAGES)).toBe(false);
       noteField('Variant 1: English prompt').focus();
-      await waitFor(() =>
-        expect(imagesWidget(VARIANT_1_IMAGES).queryByText('pastes here')).toBeTruthy(),
-      );
-      expect(imagesWidget().queryByText('pastes here')).toBeNull();
+      await waitFor(() => expect(showsPasteKeys(VARIANT_1_IMAGES)).toBe(true));
+      expect(showsPasteKeys()).toBe(false);
     });
 
     test('takes a file dropped on the prompt', async () => {

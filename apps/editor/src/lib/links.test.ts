@@ -1,7 +1,7 @@
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { describe, expect, test } from 'vitest';
-import { buildLinkUrl, LINKS, wiktionaryPage } from './links.ts';
+import { buildLinkUrl, LINKS, promptImageSearch, wiktionaryPage } from './links.ts';
 
 describe('buildLinkUrl', () => {
   test('fills and encodes the word', () => {
@@ -20,6 +20,33 @@ describe('buildLinkUrl', () => {
     test('has no link', () => {
       expect(buildLinkUrl(LINKS['images-en'], ' ')).toBeUndefined();
     });
+  });
+});
+
+describe('promptImageSearch', () => {
+  test.each([
+    ['female dog', 'female dog'],
+    ['good airports', 'airports'],
+    ['good babies, infants', 'babies'],
+    ['sisters, nurses', 'sisters'],
+    ['good paths/journeys', 'paths'],
+    ['good streets (not כביש)', 'streets'],
+    ['cars (formal register, plural)', 'cars'],
+  ])('searches “%s” for “%s”', (prompt, search) => {
+    expect(promptImageSearch(prompt)).toBe(search);
+  });
+
+  test('leaves out a bracket still being typed', () => {
+    expect(promptImageSearch('cars (formal reg')).toBe('cars');
+  });
+
+  test('keeps a prompt that is only “good” or only a bracket', () => {
+    expect(promptImageSearch('good ')).toBe('good');
+    expect(promptImageSearch('(plural)')).toBe('(plural)');
+  });
+
+  test('is blank for a blank prompt', () => {
+    expect(promptImageSearch(' ')).toBe('');
   });
 });
 
