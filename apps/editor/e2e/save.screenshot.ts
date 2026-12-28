@@ -32,6 +32,14 @@ test('review', async ({ page }) => {
   await expectScreenshots(saveBar(page), 'review');
 });
 
+test('review-with-listening-off', async ({ page }) => {
+  await page.route('**/api/anki/card-types-off', (route) => route.fulfill({ json: ['Listening'] }));
+  await finishSefer(page);
+  await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
+  await expect(saveBar(page).getByText(/^Adding ספר will make two cards/)).toBeVisible();
+  await expectScreenshots(saveBar(page), 'review-with-listening-off');
+});
+
 test.describe('with nothing set up in Anki', () => {
   test.use({ anki: { scenario: 'nothing-set-up' } });
 

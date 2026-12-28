@@ -15,6 +15,7 @@ type Spelled = ComponentProps<typeof AudioInputs>['word'];
 let {
   media = $bindable(),
   held,
+  listeningOn,
   meanings,
   word,
   verbPast,
@@ -22,6 +23,8 @@ let {
   media: MediaDraft;
   // What Anki holds, while there is a note to differ from.
   held: MediaDraft | undefined;
+  // Whether the learner has Listening cards on for new words.
+  listeningOn: boolean;
   // The filled meanings' English.
   meanings: readonly string[];
   word: Spelled;
@@ -59,6 +62,6 @@ let {
         {/snippet}
       </ImagesInput>
     </ChangedFrom>
-    <AudioInputs bind:audio={media.audio} held={held?.audio} {word} {verbPast} />
+    <AudioInputs bind:audio={media.audio} held={held?.audio} {listeningOn} {word} {verbPast} />
   </div>
 </Section>

@@ -44,7 +44,10 @@ function keptWord(): WordInProgress | undefined {
 
 async function renderPage(replies: AddonReplies = {}, restoredWord?: WordInProgress) {
   const requests = stubAddon(replies);
-  render(Page, { data: { claude: { kind: 'ready' }, restoredWord }, params: {} });
+  render(Page, {
+    data: { claude: { kind: 'ready' }, cardTypesOff: [], restoredWord },
+    params: {},
+  });
   return requests;
 }
 

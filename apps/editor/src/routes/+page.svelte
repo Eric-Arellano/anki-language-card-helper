@@ -86,6 +86,7 @@ function refuseDragInSettings(event: DragEvent) {
       {note}
       {restoredWord}
       {claude}
+      cardTypesOff={data.cardTypesOff}
       onclaudeoff={(off) => (claude = off)}
       onclaudeon={() => (claude = { kind: 'ready' })}
       onsettings={openSettings}

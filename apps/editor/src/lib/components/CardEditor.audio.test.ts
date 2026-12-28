@@ -17,9 +17,10 @@ import {
   noteField,
   png,
   renderConnectedEditor,
+  renderEditor,
   typeInto,
 } from './testing/editor-page.ts';
-import { mediaRequests } from './testing/stub-addon.ts';
+import { mediaRequests, stubAddon } from './testing/stub-addon.ts';
 
 const FILENAME = 'pronunciation_he_דג.mp3';
 const mp3 = new File(['mp3 bytes'], FILENAME, { type: 'audio/mpeg' });
@@ -165,6 +166,20 @@ describe('CardEditor', () => {
   describe('before a word is typed', () => {
     test('says nothing about a Listening card', async () => {
       await renderConnectedEditor();
+      expect(audioWidget().queryByText(/Listening card/)).toBeNull();
+    });
+  });
+
+  describe('with Listening off', () => {
+    test('says what niqqud or a recording brings, without a Listening card', async () => {
+      stubAddon();
+      renderEditor({ cardTypesOff: ['Listening'] });
+      await typeInto(input('Hebrew word, without niqqud'), 'דג');
+      expect(
+        audioWidget().getByText(
+          'To hear the word on your cards, attach a recording or type the word with niqqud.',
+        ),
+      ).toBeTruthy();
       expect(audioWidget().queryByText(/Listening card/)).toBeNull();
     });
   });

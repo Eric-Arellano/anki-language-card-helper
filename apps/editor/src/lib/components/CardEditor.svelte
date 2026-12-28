@@ -1,4 +1,5 @@
 <script lang="ts">
+import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import {
   FIELD_NAMES,
   type FieldKey,
@@ -66,6 +67,7 @@ let {
   note,
   restoredWord,
   claude,
+  cardTypesOff,
   onclaudeoff,
   onclaudeon,
   onsettings,
@@ -78,6 +80,8 @@ let {
   // What the last window left unfinished of `note`, or of a new word. Read once too.
   restoredWord?: Omit<WordInProgress, 'note'>;
   claude: ClaudeAccess;
+  // The card types the learner turned off for new words.
+  cardTypesOff: readonly OptionalCardType[];
   // Called when a reply says Claude can no longer answer, such as at a spend limit.
   onclaudeoff?: (access: ClaudeAccess) => void;
   // Called when the learner says Claude can answer again.
@@ -426,6 +430,7 @@ $effect(() => keepWordInProgress(wordInProgress));
   <MediaSection
     bind:media={draft.media}
     held={marked?.media}
+    listeningOn={!cardTypesOff.includes('Listening')}
     {meanings}
     word={{ unpointed: draft.inputs.word, pointed: draft.inputs.wordPointed }}
     verbPast={withVerbPast
@@ -511,6 +516,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     {replacesDraft}
     {onnextcard}
     {heldNote}
+    {cardTypesOff}
     makesDeck={ankiSetup.makesDeck}
     hasAddedWord={ankiSetup.hasAddedWord}
     onsaved={saved}
