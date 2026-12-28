@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from anki.collection import Collection
+from anki.consts import QUEUE_TYPE_SUSPENDED
 from anki.notes import NoteId
 
 from hebrew_editor.api_response import ApiResponse
@@ -91,7 +92,7 @@ def test_add_note_puts_its_cards_in_the_deck(collection: Collection, ask: Ask) -
     for template in note_type["tmpls"]:
         template["did"] = None
     collection.models.update_dict(note_type)
-    body = json.dumps({"fields": {"Word": "דג"}, "allowDuplicate": False}).encode()
+    body = json.dumps({"fields": {"Word": "דג"}, "allowDuplicate": False, "suspend": []}).encode()
 
     response = ask("POST", "/api/anki/notes", body)
 
@@ -109,21 +110,98 @@ def test_save_note_refuses_a_note_of_another_type(collection: Collection, ask: A
     deck_id = collection.decks.id_for_name("Hebrew")
     assert deck_id is not None
     collection.add_note(note, deck_id)
-    body = json.dumps({"fields": {"Word": "חתול"}, "mod": note.mod}).encode()
+    body = json.dumps({"fields": {"Word": "חתול"}, "mod": note.mod, "suspend": []}).encode()
 
     response = ask("POST", f"/api/anki/notes/{note.id}", body)
 
     assert response.status == HTTPStatus.NOT_FOUND
 
 
-ADD_DAG = ("/api/anki/notes", {"fields": {"Word": "דג"}, "allowDuplicate": False})
+POINTED_DAG = {"Word": "דג", "Word pointed": "דָּג", "Meanings": "fish"}
+
+
+def add(ask: Ask, fields: dict[str, str], suspend: list[str]) -> NoteId:
+    body = json.dumps({"fields": fields, "allowDuplicate": False, "suspend": suspend}).encode()
+    response = ask("POST", "/api/anki/notes", body)
+    assert response.status == HTTPStatus.OK
+    assert isinstance(response.body, dict)
+    return NoteId(response.body["noteId"])
+
+
+def save(
+    collection: Collection, ask: Ask, note_id: NoteId, fields: dict[str, str], suspend: list[str]
+) -> ApiResponse:
+    mod = collection.get_note(note_id).mod
+    body = json.dumps({"fields": fields, "mod": mod, "suspend": suspend}).encode()
+    return ask("POST", f"/api/anki/notes/{note_id}", body)
+
+
+def suspended_by_card_type(collection: Collection, note_id: NoteId) -> dict[str, bool]:
+    return {
+        str(card.template()["name"]): card.queue == QUEUE_TYPE_SUSPENDED
+        for card in collection.get_note(note_id).cards()
+    }
+
+
+def schema_time(collection: Collection) -> int:
+    assert collection.db is not None
+    return collection.db.scalar("select scm from col")
+
+
+def test_add_note_suspends_the_card_types_asked_and_one_undo_takes_back_both(
+    collection: Collection, ask: Ask
+) -> None:
+    # So the next word has nothing of its own to set up.
+    add(ask, {"Word": "חתול"}, [])
+    schema = schema_time(collection)
+
+    note_id = add(ask, POINTED_DAG, ["Listening"])
+
+    assert suspended_by_card_type(collection, note_id) == {
+        "Reading": False,
+        "Writing": False,
+        "Listening": True,
+    }
+    assert schema_time(collection) == schema
+    assert collection.undo_status().undo == "Add Note"
+    collection.undo()
+    assert collection.find_notes("Word:דג") == []
+
+
+def test_save_note_suspends_only_a_card_the_save_makes(collection: Collection, ask: Ask) -> None:
+    # Without niqqud or a recording, a word has no Listening card.
+    note_id = add(ask, {"Word": "דג", "Meanings": "fish"}, [])
+    before = suspended_by_card_type(collection, note_id)
+    assert before == {"Reading": False, "Writing": False}
+
+    response = save(
+        collection, ask, note_id, {"Word pointed": "דָּג"}, suspend=["Writing", "Listening"]
+    )
+
+    assert response.status == HTTPStatus.OK
+    assert suspended_by_card_type(collection, note_id) == before | {"Listening": True}
+    assert collection.undo_status().undo == "Update Note"
+    collection.undo()
+    assert collection.get_note(note_id)["Word pointed"] == ""
+    assert suspended_by_card_type(collection, note_id) == before
+
+
+def test_a_later_save_leaves_a_suspended_card_suspended(collection: Collection, ask: Ask) -> None:
+    note_id = add(ask, POINTED_DAG, ["Listening"])
+
+    save(collection, ask, note_id, {"Notes": "swims"}, suspend=[])
+
+    assert suspended_by_card_type(collection, note_id)["Listening"]
+
+
+ADD_DAG = ("/api/anki/notes", {"fields": {"Word": "דג"}, "allowDuplicate": False, "suspend": []})
 ADD_DAG_WITH_NOTES = (
     "/api/anki/notes",
-    {"fields": {"Word": "דג", "Notes": "swims"}, "allowDuplicate": False},
+    {"fields": {"Word": "דג", "Notes": "swims"}, "allowDuplicate": False, "suspend": []},
 )
 SAVE_KELEV_WITH_NOTES = (
     f"/api/anki/notes/{KELEV['noteId']}",
-    {"fields": {"Meanings": "hound", "Notes": "barks"}, "mod": KELEV["mod"]},
+    {"fields": {"Meanings": "hound", "Notes": "barks"}, "mod": KELEV["mod"], "suspend": []},
 )
 
 

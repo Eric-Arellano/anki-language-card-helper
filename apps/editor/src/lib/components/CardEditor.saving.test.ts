@@ -72,7 +72,7 @@ describe('CardEditor', () => {
         {
           method: 'POST',
           path: '/api/anki/notes',
-          body: { fields: dagFields, allowDuplicate: false },
+          body: { fields: dagFields, allowDuplicate: false, suspend: [] },
         },
       ]);
     });
@@ -94,6 +94,7 @@ describe('CardEditor', () => {
             '<bdi lang="he"><b>דג</b> &amp; צ׳יפס.</bdi>',
         },
         allowDuplicate: false,
+        suspend: [],
       });
     });
 
@@ -137,7 +138,7 @@ describe('CardEditor', () => {
           {
             method: 'POST',
             path: '/api/anki/notes/1',
-            body: { fields: { Meanings: 'carp' }, mod: 1 },
+            body: { fields: { Meanings: 'carp' }, mod: 1, suspend: [] },
           },
         ]);
       });
@@ -173,8 +174,8 @@ describe('CardEditor', () => {
         await fireEvent.click(screen.getByRole('button', { name: 'Add anyway' }));
         await screen.findByText('Added to the deck.');
         expect(addRequests(requests).map(({ body }) => body)).toEqual([
-          { fields: dagFields, allowDuplicate: false },
-          { fields: dagFields, allowDuplicate: true },
+          { fields: dagFields, allowDuplicate: false, suspend: [] },
+          { fields: dagFields, allowDuplicate: true, suspend: [] },
         ]);
       });
     });
@@ -254,7 +255,7 @@ describe('CardEditor', () => {
         {
           method: 'POST',
           path: `/api/anki/notes/${kelev.noteId}`,
-          body: { fields: { Meanings: 'hound' }, mod: kelev.mod },
+          body: { fields: { Meanings: 'hound' }, mod: kelev.mod, suspend: [] },
         },
       ]);
     });
@@ -286,6 +287,7 @@ describe('CardEditor', () => {
       expect(saveRequests(requests)[1]?.body).toEqual({
         fields: { Meanings: 'mutt' },
         mod: kelev.mod + 1,
+        suspend: [],
       });
     });
 
@@ -453,6 +455,7 @@ describe('CardEditor', () => {
         expect(saveRequests(requests).at(-1)?.body).toEqual({
           fields: { Notes: 'freshwater' },
           mod: written.mod,
+          suspend: [],
         });
       });
 

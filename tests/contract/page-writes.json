@@ -13,7 +13,8 @@
             "Meanings": "fish",
             "Part of speech": "noun"
           },
-          "allowDuplicate": false
+          "allowDuplicate": false,
+          "suspend": []
         }
       },
       "expectedWrite": {
@@ -34,7 +35,7 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "fields": { "Word": "כלב" }, "allowDuplicate": false }
+        "body": { "fields": { "Word": "כלב" }, "allowDuplicate": false, "suspend": [] }
       },
       "expectedAnswer": {
         "status": 409,
@@ -46,7 +47,7 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "fields": { "Word": "כלב" }, "allowDuplicate": true }
+        "body": { "fields": { "Word": "כלב" }, "allowDuplicate": true, "suspend": [] }
       },
       "expectedWrite": {
         "kind": "noteAdded",
@@ -61,7 +62,11 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "fields": { "Word": "", "Meanings": "fish" }, "allowDuplicate": false }
+        "body": {
+          "fields": { "Word": "", "Meanings": "fish" },
+          "allowDuplicate": false,
+          "suspend": []
+        }
       },
       "expectedAnswer": {
         "status": 400,
@@ -73,7 +78,11 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "fields": { "Word": "דג", "Tags": "x", "Hebrew": "דג" }, "allowDuplicate": false }
+        "body": {
+          "fields": { "Word": "דג", "Tags": "x", "Hebrew": "דג" },
+          "allowDuplicate": false,
+          "suspend": []
+        }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "Unknown fields: Tags, Hebrew" } }
     },
@@ -82,12 +91,12 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "fields": { "Word": 1 }, "allowDuplicate": false }
+        "body": { "fields": { "Word": 1 }, "allowDuplicate": false, "suspend": [] }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
+          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, and the card types to suspend"
         }
       }
     },
@@ -96,12 +105,12 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "fields": ["דג"], "allowDuplicate": false }
+        "body": { "fields": ["דג"], "allowDuplicate": false, "suspend": [] }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
+          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, and the card types to suspend"
         }
       }
     },
@@ -110,12 +119,12 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "allowDuplicate": false }
+        "body": { "allowDuplicate": false, "suspend": [] }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
+          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, and the card types to suspend"
         }
       }
     },
@@ -124,12 +133,12 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "fields": { "Word": "דג" } }
+        "body": { "fields": { "Word": "דג" }, "suspend": [] }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
+          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, and the card types to suspend"
         }
       }
     },
@@ -138,12 +147,12 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "fields": { "Word": "דג" }, "allowDuplicate": 1 }
+        "body": { "fields": { "Word": "דג" }, "allowDuplicate": 1, "suspend": [] }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
+          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, and the card types to suspend"
         }
       }
     },
@@ -152,13 +161,62 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "fields": { "Word": "דג" }, "allowDuplicate": false, "deckName": "Default" }
+        "body": {
+          "fields": { "Word": "דג" },
+          "allowDuplicate": false,
+          "deckName": "Default",
+          "suspend": []
+        }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, and whether to allow a duplicate"
+          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, and the card types to suspend"
         }
+      }
+    },
+    {
+      "name": "refuses to add without the card types to suspend",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes",
+        "body": { "fields": { "Word": "דג" }, "allowDuplicate": false }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": {
+          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, and the card types to suspend"
+        }
+      }
+    },
+    {
+      "name": "refuses to suspend a card type that isn't a name",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes",
+        "body": { "fields": { "Word": "דג" }, "allowDuplicate": false, "suspend": [1] }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": {
+          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, and the card types to suspend"
+        }
+      }
+    },
+    {
+      "name": "refuses to suspend a card type that isn't optional",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes",
+        "body": {
+          "fields": { "Word": "דג" },
+          "allowDuplicate": false,
+          "suspend": ["Listening", "Reading", "Variant 1"]
+        }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": { "details": "Not optional card types: Reading, Variant 1" }
       }
     },
     {
@@ -168,7 +226,8 @@
         "path": "/api/anki/notes/1751686072898",
         "body": {
           "fields": { "Part of speech": "noun", "Meanings": "dog<br>hound" },
-          "mod": 1793575634
+          "mod": 1793575634,
+          "suspend": []
         }
       },
       "expectedWrite": {
@@ -183,7 +242,7 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1751686072898",
-        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575633 }
+        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575633, "suspend": [] }
       },
       "expectedAnswer": {
         "status": 409,
@@ -195,7 +254,7 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1",
-        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
+        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634, "suspend": [] }
       },
       "expectedAnswer": {
         "status": 404,
@@ -209,7 +268,7 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1751686072898",
-        "body": { "fields": { "Tags": "x" }, "mod": 1793575634 }
+        "body": { "fields": { "Tags": "x" }, "mod": 1793575634, "suspend": [] }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "Unknown fields: Tags" } }
     },
@@ -218,7 +277,7 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1751686072898",
-        "body": { "fields": {}, "mod": 1793575634 }
+        "body": { "fields": {}, "mod": 1793575634, "suspend": [] }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "No fields to save" } }
     },
@@ -227,12 +286,12 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1751686072898",
-        "body": { "fields": { "Word": null }, "mod": 1793575634 }
+        "body": { "fields": { "Word": null }, "mod": 1793575634, "suspend": [] }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, and the mod the note loaded with"
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, and the card types to suspend"
         }
       }
     },
@@ -241,12 +300,12 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1751686072898",
-        "body": { "fields": { "Part of speech": "noun" } }
+        "body": { "fields": { "Part of speech": "noun" }, "suspend": [] }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, and the mod the note loaded with"
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, and the card types to suspend"
         }
       }
     },
@@ -255,12 +314,12 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1751686072898",
-        "body": { "fields": { "Part of speech": "noun" }, "mod": true }
+        "body": { "fields": { "Part of speech": "noun" }, "mod": true, "suspend": [] }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, and the mod the note loaded with"
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, and the card types to suspend"
         }
       }
     },
@@ -269,13 +328,48 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1751686072898",
-        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634, "tags": [] }
+        "body": {
+          "fields": { "Part of speech": "noun" },
+          "mod": 1793575634,
+          "tags": [],
+          "suspend": []
+        }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, and the mod the note loaded with"
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, and the card types to suspend"
         }
+      }
+    },
+    {
+      "name": "refuses to save without the card types to suspend",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes/1751686072898",
+        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": {
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, and the card types to suspend"
+        }
+      }
+    },
+    {
+      "name": "refuses to suspend a card type that isn't optional as it saves",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes/1751686072898",
+        "body": {
+          "fields": { "Part of speech": "noun" },
+          "mod": 1793575634,
+          "suspend": ["Reading"]
+        }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": { "details": "Not optional card types: Reading" }
       }
     },
     {
@@ -283,7 +377,7 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/kelev",
-        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
+        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634, "suspend": [] }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
     },
@@ -292,7 +386,7 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1 OR deck:*",
-        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
+        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634, "suspend": [] }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
     },
@@ -301,7 +395,7 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/-1",
-        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
+        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634, "suspend": [] }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
     },
@@ -310,7 +404,7 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/0",
-        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
+        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634, "suspend": [] }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
     },
@@ -319,7 +413,7 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/01751686072898",
-        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
+        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634, "suspend": [] }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
     },
@@ -328,7 +422,7 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1.5",
-        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
+        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634, "suspend": [] }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
     },
@@ -337,7 +431,7 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/١",
-        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
+        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634, "suspend": [] }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
     },
@@ -346,7 +440,7 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/9007199254740993",
-        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
+        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634, "suspend": [] }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
     },
