@@ -1,6 +1,6 @@
 name: Release
 
-# Pushing a tag like `v0.1.0` drafts a GitHub Release that holds the add-on. The README says how.
+# Pushing a tag like `v2026.12.27` drafts a GitHub Release that holds the add-on. The README says how.
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
