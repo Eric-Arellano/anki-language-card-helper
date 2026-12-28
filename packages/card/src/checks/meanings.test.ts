@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { senseKeys, sharedSenses } from './meanings.ts';
+import { asidesTellApart, senseKeys, sharedSenses } from './meanings.ts';
 
 // The meanings are as notes in the deck write them.
 describe('senseKeys', () => {
@@ -19,6 +19,14 @@ describe('senseKeys', () => {
     test('leaves out what is in parentheses', () => {
       expect(senseKeys(['car (formal register)'])).toEqual(['car']);
       expect(senseKeys(['husband (not as common as בַּעַל)'])).toEqual(['husband']);
+    });
+
+    test('leaves out what is in square brackets or after a spaced dash', () => {
+      expect(
+        senseKeys(['car [formal]', 'vehicle - formal', 'bus – formal', 'van — formal']),
+      ).toEqual(['car', 'vehicle', 'bus', 'van']);
+      expect(senseKeys(['beautiful - of a person, pretty'])).toEqual(['beautiful', 'pretty']);
+      expect(senseKeys(['T-shirt'])).toEqual(['t-shirt']);
     });
 
     test('leaves out quotes and a closing stop', () => {
@@ -60,5 +68,34 @@ describe('sharedSenses', () => {
 
   test('lists a sense once, however many times it is shared', () => {
     expect(sharedSenses(['man', 'Man'], ['man', 'husband'])).toEqual(['man']);
+  });
+});
+
+describe('asidesTellApart', () => {
+  test('needs an aside of our own, whatever the other word has', () => {
+    expect(asidesTellApart(['car (formal register)'], ['car'])).toBe(true);
+    expect(asidesTellApart(['car'], ['car (formal register)'])).toBe(false);
+    expect(asidesTellApart(['car ()'], ['car'])).toBe(false);
+  });
+
+  test('reads an aside the same however it is punctuated', () => {
+    expect(asidesTellApart(['car - formal'], ['car'])).toBe(true);
+    expect(asidesTellApart(['car [formal]'], ['car'])).toBe(true);
+    expect(asidesTellApart(['car - formal'], ['car (formal)'])).toBe(false);
+  });
+
+  test('needs an aside that the other word lacks', () => {
+    expect(asidesTellApart(['car (formal register)'], ['car (informal register)'])).toBe(true);
+    expect(asidesTellApart(['car (formal register)'], ['Car (Formal  register)'])).toBe(false);
+  });
+
+  test('needs one for every shared sense', () => {
+    const theirs = ['to read', 'to call'];
+    expect(asidesTellApart(['to read (a book)', 'to call'], theirs)).toBe(false);
+    expect(asidesTellApart(['to read (a book)', 'to call (a friend)'], theirs)).toBe(true);
+  });
+
+  test('ignores an aside on a meaning the other word lacks', () => {
+    expect(asidesTellApart(['car', 'vehicle (any)'], ['car'])).toBe(false);
   });
 });

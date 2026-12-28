@@ -24,17 +24,24 @@ function quoted(meanings: string[]): string {
   {#if search !== undefined}
     {#await search then notes}
       {#if notes !== undefined && notes.length > 0}
-        <div class={['hint', hintBlank && 'text-amber-400']}>
+        {@const byAsides = hintBlank && notes.every((note) => note.toldApartByAsides)}
+        <div class={['hint', hintBlank && !byAsides && 'text-amber-400']}>
           <p>
-            {hintBlank
-              ? 'Your deck has other words for this English, so say which one you want:'
-              : 'Make sure your hint tells your word apart from:'}
+            {#if byAsides}
+              Make sure your English meaning tells your word apart from:
+            {:else if hintBlank}
+              Your deck has other words for this English. To tell yours apart, write a hint or add
+              to the meaning, like “car (formal)”:
+            {:else}
+              Make sure your hint tells your word apart from:
+            {/if}
           </p>
           <ul class="list-disc ps-5">
             {#each notes as note (note.noteId)}
               <li>
                 <bdi lang="he" class="font-hebrew text-base">{note.wordPointed || note.word}</bdi>
-                also means {quoted(note.sharedMeanings)},
+                <!-- In full while the learner's own meaning could still tell the two apart. -->
+                also means {quoted(hintBlank ? note.theirMeanings : note.sharedMeanings)},
                 {#if note.writingHint === ''}
                   and has no hint yet.
                 {:else}

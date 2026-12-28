@@ -7,11 +7,15 @@
 // *Rejected: sharing any one English word, because every `to …` verb would share `to`, and
 // `to make up` isn't `to make`.*
 
+// What a meaning adds about a sense: `car (formal)`, `car [formal]` or `car - formal`. A dash needs
+// spaces around it, unlike the one in `T-shirt`, and its aside stops where the next sense starts.
+const ASIDES = /\(([^)]*)\)|\[([^\]]*)\]|(?<=\S)\s+[-–—]\s+([^,;/]*)/g;
+
 type Sense = { text: string; key: string };
 
 function sensesOf(meaning: string): Sense[] {
   return meaning
-    .replace(/\([^)]*\)/g, ' ')
+    .replace(ASIDES, ' ')
     .replace(/["“”]/g, '')
     .replace(/^[a-z]+:/i, '')
     .split(/[,;/]/)
@@ -39,4 +43,27 @@ export function sharedSenses(ours: readonly string[], theirs: readonly string[])
     .filter((sense) => theirKeys.includes(sense.key))
     .filter((sense, index, shared) => shared.findIndex(({ key }) => key === sense.key) === index)
     .map((sense) => sense.text);
+}
+
+function asidesOf(meaning: string): string[] {
+  return [...meaning.matchAll(ASIDES)]
+    .map(([, round, square, dashed]) =>
+      (round ?? square ?? dashed ?? '').normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase(),
+    )
+    .filter((aside) => aside !== '');
+}
+
+function asidesBesideSense(meanings: readonly string[], key: string): string[] {
+  return meanings.filter((meaning) => senseKeys([meaning]).includes(key)).flatMap(asidesOf);
+}
+
+/**
+ * Whether, for every sense both list, `ours` has an aside that `theirs` lacks or words differently,
+ * as `car (formal)` does beside `car` or `car (slang)`. Only a human can say if it is enough.
+ */
+export function asidesTellApart(ours: readonly string[], theirs: readonly string[]): boolean {
+  return senseKeys(sharedSenses(ours, theirs)).every((key) => {
+    const theirAsides = asidesBesideSense(theirs, key);
+    return asidesBesideSense(ours, key).some((aside) => !theirAsides.includes(aside));
+  });
 }

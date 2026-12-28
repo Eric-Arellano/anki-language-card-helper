@@ -29,14 +29,31 @@ describe('CardEditor', () => {
       await fillOto();
       const listed = await screen.findByText(/also means/);
       expect(listed.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-        'מְכוֹנִית also means “car”, and has no hint yet.',
+        'מְכוֹנִית also means “car (formal register)”, and has no hint yet.',
       );
-      expect(screen.getByText(/so say which one you want/).closest('.text-amber-400')).toBeTruthy();
+      expect(
+        screen.getByText(/To tell yours apart, write a hint/).closest('.text-amber-400'),
+      ).toBeTruthy();
       expect(ankiSearches(requests)).toContain(otoSearch);
 
       await typeInto(noteField('Writing hint'), 'slang');
       expect(screen.getByText('Make sure your hint tells your word apart from:')).toBeTruthy();
-      expect(screen.queryByText(/so say which one you want/)).toBeNull();
+      expect(screen.queryByText(/To tell yours apart, write a hint/)).toBeNull();
+    });
+
+    test('only reminds while the meaning tells the words apart', async () => {
+      await renderConnectedEditor({ foundByMeaning: [mechonit] });
+      await fillInputs({ word: 'אוטו', pointed: 'אוֹטוֹ', gloss: 'car (informal register)' });
+      await choosePartOfSpeech('Other');
+      const listed = await screen.findByText(/also means/);
+      expect(listed.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+        'מְכוֹנִית also means “car (formal register)”, and has no hint yet.',
+      );
+      const reminder = screen.getByText(/Make sure your English meaning/);
+      expect(reminder.closest('.text-amber-400')).toBeNull();
+
+      await typeInto(noteField('Writing hint'), 'slang');
+      expect(screen.getByText('Make sure your hint tells your word apart from:')).toBeTruthy();
     });
 
     test("shows the other word's hint", async () => {
