@@ -7,13 +7,15 @@
 // *Rejected: sharing any one English word, because every `to …` verb would share `to`, and
 // `to make up` isn't `to make`.*
 
-const BRACKETS = /\(([^)]*)\)/g;
+// What a meaning adds about a sense: `car (formal)`, `car [formal]` or `car - formal`. A dash needs
+// spaces around it, unlike the one in `T-shirt`, and its aside stops where the next sense starts.
+const ASIDES = /\(([^)]*)\)|\[([^\]]*)\]|(?<=\S)\s+[-–—]\s+([^,;/]*)/g;
 
 type Sense = { text: string; key: string };
 
 function sensesOf(meaning: string): Sense[] {
   return meaning
-    .replace(BRACKETS, ' ')
+    .replace(ASIDES, ' ')
     .replace(/["“”]/g, '')
     .replace(/^[a-z]+:/i, '')
     .split(/[,;/]/)
@@ -43,23 +45,25 @@ export function sharedSenses(ours: readonly string[], theirs: readonly string[])
     .map((sense) => sense.text);
 }
 
-function bracketsOf(meaning: string): string[] {
-  return [...meaning.matchAll(BRACKETS)]
-    .map(([, inside = '']) => inside.normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase())
-    .filter((inside) => inside !== '');
+function asidesOf(meaning: string): string[] {
+  return [...meaning.matchAll(ASIDES)]
+    .map(([, round, square, dashed]) =>
+      (round ?? square ?? dashed ?? '').normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase(),
+    )
+    .filter((aside) => aside !== '');
 }
 
-function bracketsBesideSense(meanings: readonly string[], key: string): string[] {
-  return meanings.filter((meaning) => senseKeys([meaning]).includes(key)).flatMap(bracketsOf);
+function asidesBesideSense(meanings: readonly string[], key: string): string[] {
+  return meanings.filter((meaning) => senseKeys([meaning]).includes(key)).flatMap(asidesOf);
 }
 
 /**
- * Whether, for every sense both list, `ours` has brackets that `theirs` lacks or words differently,
- * as `car (formal)` does beside `car` or `car (slang)`. Only a human can say if they are enough.
+ * Whether, for every sense both list, `ours` has an aside that `theirs` lacks or words differently,
+ * as `car (formal)` does beside `car` or `car (slang)`. Only a human can say if it is enough.
  */
-export function bracketsTellApart(ours: readonly string[], theirs: readonly string[]): boolean {
+export function asidesTellApart(ours: readonly string[], theirs: readonly string[]): boolean {
   return senseKeys(sharedSenses(ours, theirs)).every((key) => {
-    const theirBrackets = bracketsBesideSense(theirs, key);
-    return bracketsBesideSense(ours, key).some((inside) => !theirBrackets.includes(inside));
+    const theirAsides = asidesBesideSense(theirs, key);
+    return asidesBesideSense(ours, key).some((aside) => !theirAsides.includes(aside));
   });
 }

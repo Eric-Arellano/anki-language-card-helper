@@ -8,7 +8,7 @@ can't know that ספר is also “barber” if nobody tells them, and often the 
 `OtherReadings.svelte` shows a word's other readings under the Reading hint, from `homographsOf` in
 `packages/card/src/checks/homographs.ts`. `SameMeaningNotes.svelte` shows the deck's words for the same English
 under the Writing hint, from `findSameMeaningNotes`. It is amber while the hint is blank and any of them lacks
-`toldApartByBrackets`. This plan shows learners the rest of what the dictionary and their deck know, and gives
+`toldApartByAsides`. This plan shows learners the rest of what the dictionary and their deck know, and gives
 Claude better facts too. Writing the hint stays the learner's job, or Claude's.
 
 ### What needs Claude
@@ -16,7 +16,7 @@ Claude better facts too. Writing the hint stays the learner's job, or Claude's.
 | Claude's job | Without Claude today | After this plan | Still needs Claude or the learner |
 | --- | --- | --- | --- |
 | Reading hint | Flagged, with the other readings | Repeated in the review | Writing the phrase |
-| Writing hint | Flagged for words in the deck that brackets don't tell apart | Wiktionary's other words | Writing the hint |
+| Writing hint | Flagged for words in the deck that its meaning doesn't tell apart | Wiktionary's other words | Writing the hint |
 | Examples | A warning when one lacks the word | A link to Tatoeba | Choosing or writing one |
 | A verb's prepositions | Wiktionary names them for 104 of 2,281 verbs | A link to Pealim | Matching each to a meaning |
 | The check before adding | Nothing checks the hints | A hint that gives its answer away | Whether the Hebrew is right |
@@ -39,8 +39,9 @@ Measured on 2026-12-27, on my deck's 115 words (read-only) and the local index:
 ## Decisions
 
 - **The app flags and never writes a hint.** Any hint built by rule would be a guess.
-- **Amber means that a hint is probably needed.** A hint, or brackets that may already do the job, turns the
-  message into a quiet reminder of what to tell apart. With nothing to tell apart, it says nothing.
+- **Amber means that a hint is probably needed.** A hint, or an aside like “(formal)” that may already do the
+  job, turns the message into a quiet reminder of what to tell apart. With nothing to tell apart, it says
+  nothing.
 - **Each other reading shows only its first definition**, as Wiktionary's entries do when picking one. A
   verb read as its past or present says so, as in “סָפַר, the past tense of ‘to count’”, because
   Wiktionary points a verb by its past and defines it by its infinitive.
@@ -93,11 +94,11 @@ Measured on 2026-12-27, on my deck's 115 words (read-only) and the local index:
 ## PR 4: Tell Claude the deck's words for the same English
 
 - `SuggestButton.svelte` waits for the editor's `sameMeaningSearch` and passes on the words without
-  `toldApartByBrackets`. If the search failed, it asks without them.
+  `toldApartByAsides`. If the search failed, it asks without them.
 - `suggestPrompt` lists them, and asks for a hint that tells the word apart from each. They count as words the
   learner knows, so the rule for leaving the hint blank doesn't apply.
 - `/he/privacy/` and `/he/claude/` say so, as do the header comments of `ask.ts` and `suggest.ts`.
-- New eval cases for מכונית with אוטו, and for a word whose brackets already tell it apart. **`pnpm eval suggest`
+- New eval cases for מכונית with אוטו, and for a word whose meaning already tells it apart. **`pnpm eval suggest`
   costs money, so ask me first.**
 
 ## PR 5: Look words up by their English

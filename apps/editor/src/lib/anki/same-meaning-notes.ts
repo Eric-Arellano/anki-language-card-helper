@@ -5,13 +5,13 @@ import {
   searchByNoteType,
   searchForAny,
 } from '@anki-hebrew/anki/search.ts';
-import { bracketsTellApart, senseKeys, sharedSenses } from '@anki-hebrew/card/checks/meanings.ts';
+import { asidesTellApart, senseKeys, sharedSenses } from '@anki-hebrew/card/checks/meanings.ts';
 import { meaningsFromHtml } from '@anki-hebrew/card/meanings/html.ts';
 import { toComparisonKey } from '@anki-hebrew/hebrew/normalize.ts';
 import { fieldHtml, fieldText } from '#lib/anki/notes.ts';
 
 // Another word whose English is this one's, so the Writing card needs a hint to say which word
-// it wants, unless this word's meanings already do in brackets. `sharedMeanings` are as this word
+// it wants, unless an aside in this word's meanings already does. `sharedMeanings` are as this word
 // writes them, and `theirMeanings` are the same ones in full, as the other word does.
 export type SameMeaningNote = {
   noteId: number;
@@ -19,7 +19,7 @@ export type SameMeaningNote = {
   wordPointed: string;
   sharedMeanings: string[];
   theirMeanings: string[];
-  toldApartByBrackets: boolean;
+  toldApartByAsides: boolean;
   writingHint: string;
 };
 
@@ -53,7 +53,7 @@ export async function findSameMeaningNotes(
         wordPointed: fieldText(note, FIELDS.wordPointed),
         sharedMeanings: sharedSenses(meanings, theirs),
         theirMeanings: theirs.filter((meaning) => sharedSenses([meaning], meanings).length > 0),
-        toldApartByBrackets: bracketsTellApart(meanings, theirs),
+        toldApartByAsides: asidesTellApart(meanings, theirs),
         writingHint: fieldText(note, FIELDS.writingHint),
       };
     })

@@ -24,13 +24,14 @@ function quoted(meanings: string[]): string {
   {#if search !== undefined}
     {#await search then notes}
       {#if notes !== undefined && notes.length > 0}
-        {@const byBrackets = hintBlank && notes.every((note) => note.toldApartByBrackets)}
-        <div class={['hint', hintBlank && !byBrackets && 'text-amber-400']}>
+        {@const byAsides = hintBlank && notes.every((note) => note.toldApartByAsides)}
+        <div class={['hint', hintBlank && !byAsides && 'text-amber-400']}>
           <p>
-            {#if byBrackets}
+            {#if byAsides}
               Make sure your English meaning tells your word apart from:
             {:else if hintBlank}
-              Your deck has other words for this English, so say which one you want:
+              Your deck has other words for this English. To tell yours apart, write a hint or add
+              to the meaning, like “car (formal)”:
             {:else}
               Make sure your hint tells your word apart from:
             {/if}
@@ -39,8 +40,8 @@ function quoted(meanings: string[]): string {
             {#each notes as note (note.noteId)}
               <li>
                 <bdi lang="he" class="font-hebrew text-base">{note.wordPointed || note.word}</bdi>
-                <!-- In full beside the brackets, so the learner can compare the two. -->
-                also means {quoted(byBrackets ? note.theirMeanings : note.sharedMeanings)},
+                <!-- In full while the learner's own meaning could still tell the two apart. -->
+                also means {quoted(hintBlank ? note.theirMeanings : note.sharedMeanings)},
                 {#if note.writingHint === ''}
                   and has no hint yet.
                 {:else}
