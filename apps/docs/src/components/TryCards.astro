@@ -254,7 +254,8 @@ dd {
   color: var(--sl-color-white);
 }
 
-@media (min-width: 50rem) {
+/* Two columns only once both fit beside the menu, which Starlight shows from 50rem. */
+@media (min-width: 68rem) {
   .try {
     grid-template: "type study" auto "fill-in study" 1fr / minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 3rem;

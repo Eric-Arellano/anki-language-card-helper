@@ -23,7 +23,8 @@ const { columns } = Astro.props;
 .tiles :global(div > *) {
   margin: 0;
 }
-@media (min-width: 50rem) {
+/* Only once they fit beside the menu, which Starlight shows from 50rem. */
+@media (min-width: 68rem) {
   .tiles {
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   }

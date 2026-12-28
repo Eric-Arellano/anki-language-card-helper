@@ -35,10 +35,18 @@ export default defineConfig({
       description: 'Hebrew flashcards, and a card helper that fills them in for you.',
       favicon: '/favicon.svg',
       social: [{ icon: 'github', label: 'GitHub', href: REPO }],
-      // Listed by hand. The first two groups are all a learner needs, in the order they need it, which
-      // the previous and next links at each page's foot follow too. What explains the cards rather
-      // than says how to do something goes under “About”.
+      // Listed by hand, in an order the previous and next links at each page's foot follow too. “About”
+      // explains the cards rather than says how to do something. The two groups after it are all a
+      // learner needs, in the order they need it.
       sidebar: [
+        {
+          label: 'About',
+          items: [
+            { label: 'What it is', link: '/he/' },
+            { label: 'How the cards work', link: '/he/cards/' },
+            { label: 'Your privacy', link: '/he/privacy/' },
+          ],
+        },
         {
           label: 'Set up',
           items: [
@@ -61,14 +69,6 @@ export default defineConfig({
             { label: 'Get a better backup voice', link: '/he/voice/' },
             { label: 'Set up Claude', link: '/he/claude/' },
             { label: 'Share your deck', link: '/he/sharing/' },
-          ],
-        },
-        {
-          label: 'About',
-          items: [
-            { label: 'What it is', link: '/he/' },
-            { label: 'How the cards work', link: '/he/cards/' },
-            { label: 'Your privacy', link: '/he/privacy/' },
           ],
         },
         { label: 'Get help', link: '/he/help/' },
