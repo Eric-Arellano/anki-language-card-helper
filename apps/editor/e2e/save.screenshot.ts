@@ -239,6 +239,8 @@ async function finishSefer(page: Page) {
   await typeEnglishMeaning(page, 'book');
   await attachImages(page, 'Images', 'tabby-cat.jpg');
   await expect(saveBar(page).getByText('Still needed')).toHaveCount(0);
+  // It moves everything below it, the save bar included.
+  await expect(page.getByText('could also be read as:')).toBeVisible();
 }
 
 async function openKelev(page: Page) {

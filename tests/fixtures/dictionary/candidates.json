@@ -325,5 +325,70 @@
       "masculinePlurals": ["יִשְׂרְאֵלִים", "יִשְׂרְאֵלִיִּים"],
       "femininePlurals": ["יִשְׂרְאֵלִיּוֹת"]
     }
+  },
+  {
+    "id": 26,
+    "title": "ספר",
+    "pointed": "סֵפֶר",
+    "wiktionaryPartOfSpeech": "noun",
+    "definitions": ["book", "(archaic) a writing"],
+    "roots": [],
+    "alternatives": [],
+    "etymologyNumber": "1",
+    "partOfSpeech": "noun",
+    "noun": {
+      "gender": {
+        "gender": "m",
+        "pluralOnly": false
+      },
+      "plurals": ["סְפָרִים"],
+      "feminineSingulars": [],
+      "femininePlurals": []
+    }
+  },
+  {
+    "id": 28,
+    "title": "ספר",
+    "pointed": "סָפַר",
+    "wiktionaryPartOfSpeech": "verb",
+    "definitions": ["to count"],
+    "roots": ["ס־פ־ר"],
+    "alternatives": [],
+    "etymologyNumber": "3",
+    "partOfSpeech": "verb",
+    "verb": {
+      "binyan": "pa'al",
+      "infinitives": [
+        {
+          "pointed": "לִסְפֹּר",
+          "unpointed": "לספור"
+        }
+      ],
+      "presents": ["סוֹפֵר"],
+      "futures": ["יִסְפֹּר"],
+      "prepositions": []
+    }
+  },
+  {
+    "id": 21,
+    "title": "אכל",
+    "pointed": "אָכַל",
+    "wiktionaryPartOfSpeech": "verb",
+    "definitions": ["to eat", "to consume, to use up", "to devour, to eat up"],
+    "roots": ["א־כ־ל"],
+    "alternatives": [],
+    "partOfSpeech": "verb",
+    "verb": {
+      "binyan": "pa'al",
+      "infinitives": [
+        {
+          "pointed": "לֶאֱכֹל",
+          "unpointed": "לאכול"
+        }
+      ],
+      "presents": ["אוֹכֵל"],
+      "futures": ["יֹאכַל"],
+      "prepositions": []
+    }
   }
 ]

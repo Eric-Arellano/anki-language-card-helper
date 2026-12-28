@@ -17,6 +17,7 @@ test('suggest-waits-for-a-meaning', async ({ page }) => {
   await pickWiktionaryEntry(page, 'book');
   await page.getByRole('checkbox', { name: 'book', exact: true }).uncheck();
   await expect(hints(page).getByText('Type the word and a meaning first.')).toBeVisible();
+  await waitForOtherReadings(page);
   await expectScreenshots(hints(page), 'suggest-waits-for-a-meaning');
 });
 
@@ -101,6 +102,22 @@ test.describe('with Claude answering another question', () => {
   });
 });
 
+test('other-readings-without-a-hint', async ({ page }) => {
+  await typeWordIntoNewCard(page, 'אוכל');
+  await pickWiktionaryEntry(page, /food/);
+  // A verb in each tense a reading can have.
+  await expect(hints(page).getByText(/the past tense of/)).toBeVisible();
+  await expect(hints(page).getByText(/the present tense of/)).toBeVisible();
+  await expectScreenshots(hints(page), 'other-readings-without-a-hint');
+});
+
+test('other-readings-with-a-hint', async ({ page }) => {
+  await startSefer(page);
+  await hints(page).getByLabel('Reading hint').fill('קראתי ספר');
+  await expect(hints(page).getByText("Make sure your hint doesn't also fit:")).toBeVisible();
+  await expectScreenshots(hints(page), 'other-readings-with-a-hint');
+});
+
 test.describe('with מכונית and אוטו, two words for “car”', () => {
   test.use({ anki: { scenario: 'same-meaning' } });
 
@@ -124,6 +141,12 @@ async function startSefer(page: Page) {
   await typeWordIntoNewCard(page, 'ספר');
   await pickWiktionaryEntry(page, 'book');
   await typeEnglishMeaning(page, 'book');
+  await waitForOtherReadings(page);
+}
+
+// So no capture is taken before the search for them answers.
+async function waitForOtherReadings(page: Page) {
+  await expect(hints(page).getByText('could also be read as:')).toBeVisible();
 }
 
 async function startCar(page: Page) {

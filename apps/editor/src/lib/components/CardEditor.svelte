@@ -38,7 +38,7 @@ import { onMount, tick, untrack } from 'svelte';
 import { openNote } from '#lib/anki/notes.ts';
 import { findSameMeaningNotes } from '#lib/anki/same-meaning-notes.ts';
 import { type AnkiSetup, fetchAnkiSetup, type LoadedNote, readOnlyAnki } from '#lib/api/anki.ts';
-import { dictionaryIndex } from '#lib/api/dictionary.ts';
+import { dictionaryIndex, fetchHomographs } from '#lib/api/dictionary.ts';
 import { keepWordInProgress, type WordInProgress } from '#lib/api/draft.ts';
 import { GROUP_HELP } from '#lib/field-help.ts';
 import { inputId } from '#lib/input-ids.ts';
@@ -192,6 +192,28 @@ const sameMeaningSearch = $derived(
           (await findSameMeaningNotes(readOnlyAnki, meanings, deckWords)).filter(
             (found) => found.noteId !== note?.noteId,
           ),
+      ),
+);
+// Looked up apart from `lookup`, which stops once an entry is picked.
+const spelledWord = $derived(
+  draft.inputs.partOfSpeech === undefined || needsHebrewLetters || draft.inputs.word.trim() === ''
+    ? undefined
+    : {
+        word: draft.inputs.word.trim(),
+        pointed: draft.inputs.wordPointed,
+        partOfSpeech: draft.inputs.partOfSpeech,
+        meanings,
+      },
+);
+const homographQuery = $derived(spelledWord && JSON.stringify(spelledWord));
+// Reads only the query synchronously, as `sameMeaningSearch` does.
+const homographSearch = $derived(
+  homographQuery === undefined
+    ? undefined
+    : afterTypingPauses(
+        homographQuery,
+        () => homographQuery,
+        async () => (spelledWord === undefined ? [] : fetchHomographs(spelledWord)),
       ),
 );
 // A new word's spelling alone is cheap to type again, but one retyped in a note is an edit.
@@ -426,6 +448,7 @@ $effect(() => keepWordInProgress(wordInProgress));
         formsField: draft.edits.forms ?? '',
       })}
       {sameMeaningSearch}
+      {homographSearch}
       {suggested}
       onedit={setEdit}
       bind:promptImages={draft.media.promptImages}

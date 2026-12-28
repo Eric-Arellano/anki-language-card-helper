@@ -13,6 +13,7 @@ import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
 import { isUnreadSuggestion } from '@anki-hebrew/card/ai/suggest.ts';
 import type { Attachment } from '@anki-hebrew/card/attachments.ts';
 import { attachmentsChange, type Held, textChange } from '@anki-hebrew/card/changed-from.ts';
+import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import type { Example } from '@anki-hebrew/card/examples.ts';
 import type { SameMeaningNote } from '#lib/anki/same-meaning-notes.ts';
@@ -24,6 +25,7 @@ import ChangedFrom from '../ui/ChangedFrom.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
 import Guidance from '../ui/Guidance.svelte';
 import ExamplesInput from './ExamplesInput.svelte';
+import OtherReadings from './OtherReadings.svelte';
 import SameMeaningNotes from './SameMeaningNotes.svelte';
 
 let {
@@ -36,6 +38,7 @@ let {
   word,
   examplesWithoutWord,
   sameMeaningSearch,
+  homographSearch,
   suggested,
   onedit,
   promptImages = $bindable(),
@@ -54,6 +57,8 @@ let {
   examplesWithoutWord: number[];
   // The deck's other words for this English, which the Writing hint tells apart.
   sameMeaningSearch: Promise<SameMeaningNote[] | undefined> | undefined;
+  // What else the word could be without niqqud, which the Reading hint tells apart.
+  homographSearch: Promise<Homograph[] | undefined> | undefined;
   // What Claude last wrote into each field it suggested.
   suggested: Suggestions;
   onedit: (field: FieldKey, value: string) => void;
@@ -174,6 +179,12 @@ function lacksAnswer(prompt: VariantPrompt) {
           <SameMeaningNotes
             search={sameMeaningSearch}
             hintBlank={(edits.writingHint ?? '').trim() === ''}
+          />
+        {:else if field === 'readingHint'}
+          <OtherReadings
+            {word}
+            search={homographSearch}
+            hintBlank={(edits.readingHint ?? '').trim() === ''}
           />
         {/if}
       </div>

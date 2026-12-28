@@ -78,6 +78,13 @@ a book fits קראתי ספר, "I read a \_\_\_".
 ![A Reading card for ספר. The front shows ספר with "Hint: קראתי ספר". The back adds "book",
 סֵפֶר טוֹב in blue, and its plural.](../../../assets/showcase/card-reading-homograph.png)
 
+You don't have to know the other words yourself. The card helper looks them up in Wiktionary, a free
+dictionary, and lists them when your word needs a hint.
+
+![The card helper's hints section for סֵפֶר, "book". Below the empty “Reading hint”, in amber: "Write a
+hint, because ספר could also be read as:" סַפָּר, "barber"; סָפַר, the past tense of "to count"; and סְפָר,
+"border, frontier".](../../../assets/showcase/editor-other-readings.png)
+
 ## Words with the same English meaning
 
 מכונית and אוטו both mean "car", so a Writing card that asks for "car" could take either answer. You

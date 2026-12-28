@@ -28,7 +28,7 @@ const kelevWithExamples: CheckRequest = {
 
 const seferHomographs: Homograph[] = [
   { pointed: 'סַפָּר', partOfSpeech: 'noun', definitions: ['barber'] },
-  { pointed: 'סָפַר', partOfSpeech: 'verb', definitions: ['to count'] },
+  { pointed: 'סָפַר', tense: 'past', partOfSpeech: 'verb', definitions: ['to count'] },
 ];
 
 function answer(findings: { field: string; problem: string; rewrite: string | null }[]) {

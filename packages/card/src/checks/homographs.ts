@@ -2,7 +2,7 @@
 // tell it apart from.
 
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
-import { readingSpelled } from '@anki-hebrew/dictionary/readings.ts';
+import { readingSpelledAs, type SpelledReading } from '@anki-hebrew/dictionary/readings.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { isSameReading, toLookupKey } from '@anki-hebrew/hebrew/normalize.ts';
 import { everydayMeanings } from '../meanings/rare-senses.ts';
@@ -16,7 +16,7 @@ export type SpelledWord = {
   meanings: readonly string[];
 };
 
-export type Homograph = { pointed: string; partOfSpeech: PartOfSpeech; definitions: string[] };
+export type Homograph = SpelledReading & { partOfSpeech: PartOfSpeech; definitions: string[] };
 
 /**
  * The other words `note`'s word could be read as without niqqud, each with its everyday
@@ -34,10 +34,10 @@ export function homographsOf(lookup: DictionaryLookup, note: SpelledWord): Homog
   const own = ownEntries(candidates, ownReading, note.partOfSpeech);
   const key = toLookupKey(note.word);
   return candidates.flatMap((candidate) => {
-    const pointed = readingSpelled(candidate, key);
+    const reading = readingSpelledAs(candidate, key);
     const definitions = everydayMeanings(candidate.definitions);
     if (
-      pointed === undefined ||
+      reading === undefined ||
       definitions.length === 0 ||
       candidate.wiktionaryPartOfSpeech === 'name' ||
       own.includes(candidate) ||
@@ -47,7 +47,7 @@ export function homographsOf(lookup: DictionaryLookup, note: SpelledWord): Homog
     ) {
       return [];
     }
-    return [{ pointed, partOfSpeech: candidate.partOfSpeech, definitions }];
+    return [{ ...reading, partOfSpeech: candidate.partOfSpeech, definitions }];
   });
 }
 

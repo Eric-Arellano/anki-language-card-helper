@@ -52,6 +52,14 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
   });
 });
 
+test('editor-other-readings', async ({ page }) => {
+  await typeWordIntoNewCard(page, 'ספר');
+  await pickWiktionaryEntry(page, 'book');
+  const hints = sectionTitled(page, 'Hints and examples');
+  await expect(hints.getByText('could also be read as:')).toBeVisible();
+  await captureSection(hints, 'editor-other-readings');
+});
+
 // A narrow window, whose text stays readable beside another picture on the home page, and on a phone.
 const HALF = { width: 480, height: 800 };
 
@@ -218,10 +226,15 @@ test.describe('the guide to extras', () => {
   test('extras-hint', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');
     await pickWiktionaryEntry(page, 'book');
-    const hint = page.getByLabel('Reading hint');
-    await hint.fill('קראתי ספר');
+    await page.getByLabel('Reading hint').fill('קראתי ספר');
+    const lastOtherReading = page.getByRole('listitem').filter({ hasText: 'border, frontier' });
+    await expect(lastOtherReading).toBeVisible();
     await fitWindowToPage(page, HALF);
-    await saveBetween(page.getByText('Reading hint', { exact: true }), hint, 'extras-hint');
+    await saveBetween(
+      page.getByText('Reading hint', { exact: true }),
+      lastOtherReading,
+      'extras-hint',
+    );
   });
 
   test('extras-example', async ({ page }) => {

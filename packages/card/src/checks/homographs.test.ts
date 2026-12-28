@@ -35,7 +35,7 @@ describe('homographsOf', () => {
   test('lists the entries with the same spelling and other niqqud', async () => {
     expect(await homographs('ספר', 'סֵפֶר', 'noun')).toEqual([
       { pointed: 'סַפָּר', partOfSpeech: 'noun', definitions: ['barber'] },
-      { pointed: 'סָפַר', partOfSpeech: 'verb', definitions: ['to count'] },
+      { pointed: 'סָפַר', tense: 'past', partOfSpeech: 'verb', definitions: ['to count'] },
       { pointed: 'סְפָר', partOfSpeech: 'noun', definitions: ['border, frontier'] },
     ]);
   });
@@ -164,6 +164,7 @@ describe('homographsOf', () => {
     test('lists the verb by it', async () => {
       expect(await homographs('אוכל', 'אֹכֶל', 'noun', ['food'])).toContainEqual({
         pointed: 'אוֹכֵל',
+        tense: 'present',
         partOfSpeech: 'verb',
         definitions: ['to eat', 'to consume, to use up', 'to devour, to eat up'],
       });

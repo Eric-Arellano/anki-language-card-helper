@@ -21,6 +21,9 @@ const ENTRIES = [
   ['הלך', 'הָלַךְ'],
   ['גדול', 'גָּדוֹל'],
   ['ישראלי', 'יִשְׂרְאֵלִי'],
+  ['ספר', 'סֵפֶר'],
+  ['ספר', 'סָפַר'],
+  ['אכל', 'אָכַל'],
 ] as const;
 
 /** What `lookUp` answers for each entry, from the fixture dictionary. */
