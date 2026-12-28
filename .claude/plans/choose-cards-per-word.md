@@ -44,6 +44,9 @@ Tried in throwaway collections, 2026-12-26 and 2026-12-27:
 - **Writing starts unchecked when Wiktionary labels every meaning of the picked entry old or seldom said**, and
   the review says why. Rare meanings already start unchecked by the same rule. Any other checkbox starts
   checked, whatever the last word had.
+- **Where the deck already has a word for the same English, the review says so beside the Writing checkbox**, which stays
+  checked. A learner who says למה may only need to understand מדוע, and leaving out its Writing card saves review time.
+  *Rejected: starting it unchecked for a formal word, because Wiktionary doesn't label מדוע as one.*
 - **A card left out is made and suspended**, by a setting or a checkbox alike. The learner can turn it on
   later, here or in Anki. *Rejected: a field that hides the card, because of the full sync and the empty
   cards. Rejected: deleting the card, because it comes back.*
@@ -93,9 +96,13 @@ Tried in throwaway collections, 2026-12-26 and 2026-12-27:
 
 - `SaveReview.svelte` shows a checkbox for Writing and Listening where Settings has them on and the word makes
   them, and what Writing says for a rare word: “Wiktionary marks every meaning of this word as rare or old.”
+- The same place says when the deck already has a word for the English: “You already have a word for “why”: למה. If you
+  only need to understand מדוע, leave out its Writing card.” It uses the editor's `sameMeaningSearch`, and shows only for
+  a new word. The two words still name each other, as `tell-same-english-words-apart.md` decides, because מדוע stays a
+  right answer to “why”.
 - `/he/cards/` says that the learner can leave out a card.
-- Tests: component tests for a rare word, a rare word before an ordinary one, and a type that is off in
-  Settings; and screenshots of the review step.
+- Tests: component tests for a rare word, a rare word before an ordinary one, a word whose English the deck
+  has, and a type that is off in Settings; and screenshots of the review step.
 
 ## PR 4: Turn a word's cards on and off later
 
