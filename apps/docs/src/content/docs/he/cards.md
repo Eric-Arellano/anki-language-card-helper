@@ -73,11 +73,17 @@ example sentence, "I'm waiting for the bus."](../../../assets/showcase/card-writ
 The Reading card leaves out niqqud, and one spelling can then be several words. ספר can be a
 book, a barber, or "he counted". For a word like ספר, you write a “Reading hint”, a short Hebrew
 phrase that fits only one meaning. The phrase hints at the meaning without translating the word: only
-a book fits קראתי ספר, "I read a \_\_\_". When Wiktionary, a free
-dictionary, has another word with the same spelling, the card helper shows you the other word.
+a book fits קראתי ספר, "I read a \_\_\_".
 
 ![A Reading card for ספר. The front shows ספר with "Hint: קראתי ספר". The back adds "book",
 סֵפֶר טוֹב in blue, and its plural.](../../../assets/showcase/card-reading-homograph.png)
+
+You don't have to know the other words yourself. The card helper looks them up in Wiktionary, a free
+dictionary, and lists them when your word needs a hint.
+
+![The card helper's hints section for סֵפֶר, "book". Below the empty “Reading hint”, in amber: "Write a
+hint, because ספר could also be read as:" סַפָּר, "barber"; סָפַר, the past tense of "to count"; and סְפָר,
+"border, frontier".](../../../assets/showcase/editor-other-readings.png)
 
 ## Words with the same English meaning
 

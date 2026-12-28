@@ -10,7 +10,7 @@ import {
 } from '@anki-hebrew/hebrew/normalize.ts';
 import type { DictionaryCandidate, DictionaryLookup } from './types.ts';
 
-/** `tense` is for “he”, and only a verb has one, unless its infinitive is what was read. */
+/** A verb read as its form for “he” has that form's `tense`. An infinitive has none. */
 export type SpelledReading = { pointed: string; tense?: 'past' | 'present' };
 
 // A lemma the lookup reached through one of its forms isn't a reading of this spelling: `כלב`
@@ -24,11 +24,11 @@ export type SpelledReading = { pointed: string; tense?: 'past' | 'present' };
 // Of a verb's other forms, only the present for “he” is a reading: `אוכל` is `אֹכֶל`, “food”, or
 // `אוֹכֵל`, “eats”. The source gives it only pointed, so one that ktiv male spells with another letter
 // is left out: `מְדֻבָּר` is `מדובר`, not `מדבר`.
-export function readingSpelled(
+export function readingSpelledAs(
   candidate: DictionaryCandidate,
   key: string,
 ): SpelledReading | undefined {
-  const lemma = lemmaSpelled(candidate, key);
+  const lemma = lemmaSpelledAs(candidate, key);
   if (candidate.partOfSpeech !== 'verb') {
     return lemma === undefined ? undefined : { pointed: lemma };
   }
@@ -44,7 +44,7 @@ export function readingSpelled(
 }
 
 // The entry's own word, which for a verb is its past.
-function lemmaSpelled(candidate: DictionaryCandidate, key: string): string | undefined {
+function lemmaSpelledAs(candidate: DictionaryCandidate, key: string): string | undefined {
   if (candidate.pointed !== undefined && toLookupKey(candidate.title) === key) {
     return candidate.pointed;
   }
@@ -66,7 +66,7 @@ export function spellingReadings(lookup: DictionaryLookup, spelling: string): st
   if (lookup.match !== 'exact') return [];
   const key = toLookupKey(spelling);
   const spelled = lookup.candidates.flatMap(
-    (candidate) => readingSpelled(candidate, key)?.pointed ?? [],
+    (candidate) => readingSpelledAs(candidate, key)?.pointed ?? [],
   );
   return spelled.filter(
     (reading, index) => spelled.findIndex((other) => isSameReading(other, reading)) === index,

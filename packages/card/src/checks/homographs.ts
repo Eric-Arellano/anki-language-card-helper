@@ -2,7 +2,7 @@
 // tell it apart from.
 
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
-import { readingSpelled, type SpelledReading } from '@anki-hebrew/dictionary/readings.ts';
+import { readingSpelledAs, type SpelledReading } from '@anki-hebrew/dictionary/readings.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { isSameReading, toLookupKey } from '@anki-hebrew/hebrew/normalize.ts';
 import { everydayMeanings } from '../meanings/rare-senses.ts';
@@ -34,7 +34,7 @@ export function homographsOf(lookup: DictionaryLookup, note: SpelledWord): Homog
   const own = ownEntries(candidates, ownReading, note.partOfSpeech);
   const key = toLookupKey(note.word);
   return candidates.flatMap((candidate) => {
-    const reading = readingSpelled(candidate, key);
+    const reading = readingSpelledAs(candidate, key);
     const definitions = everydayMeanings(candidate.definitions);
     if (
       reading === undefined ||

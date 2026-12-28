@@ -194,7 +194,7 @@ const sameMeaningSearch = $derived(
           ),
       ),
 );
-// What the word could be read as, which its entry's lookup can't say, since a pick ends that one.
+// Looked up apart from `lookup`, which stops once an entry is picked.
 const spelledWord = $derived(
   draft.inputs.partOfSpeech === undefined || needsHebrewLetters || draft.inputs.word.trim() === ''
     ? undefined
@@ -212,7 +212,7 @@ const homographSearch = $derived(
     ? undefined
     : afterTypingPauses(
         homographQuery,
-        () => homographQuery ?? '',
+        () => homographQuery,
         async () => (spelledWord === undefined ? [] : fetchHomographs(spelledWord)),
       ),
 );

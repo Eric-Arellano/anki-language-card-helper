@@ -7,7 +7,7 @@ export const TYPING_PAUSE_MS = Number(import.meta.env.VITE_TYPING_PAUSE_MS ?? 30
 /** What `request` answers once typing pauses on `typed`, or `undefined` if `latest()` moved on. */
 export async function afterTypingPauses<T>(
   typed: string,
-  latest: () => string,
+  latest: () => string | undefined,
   request: () => Promise<T>,
 ): Promise<T | undefined> {
   await new Promise((resolve) => setTimeout(resolve, TYPING_PAUSE_MS));
