@@ -16,6 +16,7 @@ from anki.collection import Collection
 from . import anki_reads, dictionary, forvo, writes
 from .addon_files import AddonFiles
 from .api_response import ApiResponse, AppBug
+from .card_types import card_types_off, turn_card_type
 from .claude_key import (
     check_saved_key,
     check_then_save_key,
@@ -70,6 +71,12 @@ def route(files: AddonFiles, request: ApiRequest) -> OnMainThread | InBackground
             return OnMainThread(
                 lambda collection: writes.store_media(collection, _parse_json(body))
             )
+        case "GET", "/api/anki/card-types-off":
+            return OnMainThread(
+                lambda collection: ApiResponse(HTTPStatus.OK, card_types_off(collection))
+            )
+        case "POST", "/api/anki/card-types-off":
+            return OnMainThread(lambda collection: _turn_card_type(collection, _parse_json(body)))
         case "GET", "/api/draft":
             return OnMainThread(lambda collection: _answer_draft(collection, files.private_folder))
         case "POST", "/api/draft":
@@ -111,6 +118,14 @@ def route(files: AddonFiles, request: ApiRequest) -> OnMainThread | InBackground
             lambda collection: writes.save_note(collection, note_path[1], _parse_json(body))
         )
     return OnMainThread(lambda _: ApiResponse(HTTPStatus.NOT_FOUND, {"details": "Not found"}))
+
+
+def _turn_card_type(collection: Collection, body: object) -> ApiResponse:
+    match body:
+        case {"cardType": str(card_type), "on": bool(on), **rest} if not rest:
+            turn_card_type(collection, card_type, on=on)
+            return ApiResponse(HTTPStatus.OK, None)
+    raise AppBug(HTTPStatus.BAD_REQUEST, "The body must be { cardType, on }")
 
 
 def _answer_draft(collection: Collection, private_folder: Path) -> ApiResponse:
