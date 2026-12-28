@@ -19,8 +19,14 @@ README instead.
   A visitor tries the cards before reading about them. How the cards are designed goes on
   `he/cards.md`. The card helper shows its own features, so a new one goes on the home page only if
   it changes the pitch.
-- `he/get-started.mdx` takes a learner from a link to the card helper's first screen, and stops there. It
-  doesn't explain decks, settings or Claude. Fixing an installation and updating go on `he/help.md`.
+- `he/get-started.mdx` takes a learner from a link to the card helper's first screen. It ends with when to
+  set up each extra, in a line or two each. It doesn't explain decks or settings. Fixing an installation and
+  updating go on `he/help.md`.
+- A learner tries about 10 words with no account, and sets up the extras only if they like it. Recordings and
+  Claude come next, before many more words, because they're saved in each word and adding them later means going
+  back. A phone and a better voice work with every card already made, so they can wait.
+  *Rejected: setting up everything first, because most people would quit before their first word. Rejected: only
+  calling the extras optional, because a learner would find them after making 50 words without them.*
 - `he/adding-words.mdx` is the guide to the card helper. It takes the form in the order a learner fills
   it in, with only what a word needs, so a first word looks as short as it is. `he/better-cards.mdx` has the
   optional parts, and says when each is worth the time. Neither lists features, or repeats the help beside

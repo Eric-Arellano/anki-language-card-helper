@@ -4,6 +4,8 @@ description: What to do each day, and how to answer each card.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import customStudy from '../../../assets/studying/custom-study.png';
 
 Once you've [added a few words](../adding-words/), study the “Hebrew” deck for a few minutes every day,
 on your computer or [your phone](../phone/). Anki picks the cards. You answer each card, and tell Anki how well you
@@ -78,7 +80,41 @@ and then “Options” at the bottom of the window. Lower “New cards/day”, a
 ![Anki's options for the “Hebrew” deck. Under Daily Limits, “New cards/day” is 20 and “Maximum
 reviews/day” is 200. The “Save” button is at the top right.](../../../assets/studying/new-cards-per-day.png)
 
-## If a card sounds robotic
+## On a day with more time
 
-A card sounds robotic when its word has no recording. [Get a recording of a real person](../recordings/),
-or [get a better backup voice](../voice/).
+You can ask Anki for more new cards, for today only.
+
+<Steps>
+
+1. In the list of decks, click “Hebrew”, and then “Custom Study” at the bottom of the window.
+
+2. Leave “Increase today's new card limit” selected. Type how many more cards you want, such as 5, and
+   click “OK”.
+
+   <Image
+     src={customStudy}
+     width={407}
+     densities={[1, 2]}
+     alt="Anki's Custom Study window. “Increase today's new card limit” is selected at the top of a list. Below the list is a box for how many cards to increase the limit by."
+   />
+
+3. Click “Study Now”.
+
+</Steps>
+
+You'll see more Reading and Listening cards, but no more Writing cards. The new cards will come back over
+the next days, so those days will take longer too.
+
+If Anki still says you've finished the deck, your words have no more new cards for today, because Anki shows
+a word's cards on different days. To study more, [add another word](../adding-words/).
+
+## After your first few days
+
+If you like studying this way, [see what to set up next](../get-started/#set-up-the-rest-if-you-like-it).
+Recordings and Claude go into each word you make, so set them up before you add many more words.
+
+## If a card is silent or sounds robotic
+
+When a word has no recording, your computer or phone reads the word aloud in its own voice. That voice
+can sound robotic, and some devices need you to add a Hebrew voice first. [Get a recording of a real
+person](../recordings/), or [set up a better voice](../voice/).

@@ -4,8 +4,8 @@
 
 My partner made his first word with me telling him what to do in each section. The card helper gives every
 part the same weight, and only the save bar says that most of it is optional. He loved adding a picture, but
-needed to be told how. Most of what overwhelmed him was setting up accounts, which is the site's to fix
-(`site-first-learner-feedback.md`). This plan is the form's part.
+needed to be told how. Most of what overwhelmed him was setting up accounts, which the site now puts off until
+a learner has tried about 10 words. This plan is the form's part.
 
 It must not cost a learner anything on their hundredth word, so nothing they use on most words may hide. Hints are in
 `hints-and-examples-without-claude.md`, which follows the rule for a waiting field below.
