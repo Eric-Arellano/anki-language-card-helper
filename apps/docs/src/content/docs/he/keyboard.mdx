@@ -1,15 +1,15 @@
 ---
 title: Set up a Hebrew keyboard
-description: How to type Hebrew on the computer and the phone you already have.
+description: How to type Hebrew on the Mac or Windows computer you already have.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import keyboardViewer from '../../../assets/keyboard/mac-keyboard-viewer.png';
 
-You type Hebrew to add a word, and again to answer a Writing card. Any computer or phone can type Hebrew
-once you turn on its Hebrew keyboard. The keyboard is free, and you don't need Hebrew letters on your keys.
-You also don't need to type niqqud.
-
-Follow these steps on each device where you make cards or study.
+You type Hebrew to add a word, and again to answer a Writing card. Any computer can type Hebrew once you
+turn on its Hebrew keyboard, which is free. Your keys don't need Hebrew letters on them, because your
+computer can show a Hebrew keyboard on its screen. You also don't need to type niqqud.
 
 ## On a Mac
 
@@ -17,22 +17,66 @@ Follow these steps on each device where you make cards or study.
 
 1. Open System Settings, and click “Keyboard” in the sidebar.
 
-2. Under “Text Input”, click “Edit”.
+   ![The sidebar of System Settings, with “Keyboard” circled above
+   “Trackpad”.](../../../assets/keyboard/mac-keyboard.png)
 
-3. Click the “+” button, and search for “Hebrew”.
+2. Under “Text Input”, click “Edit…”.
 
-4. Choose a layout, and click “Add”:
+   ![The Text Input section, with the “Edit…” button circled beside “Input
+   Sources”.](../../../assets/keyboard/mac-text-input.png)
 
-   - **“Hebrew – QWERTY”** is easier if you're new to typing Hebrew. Most letters are on the English key
-     that sounds similar. For example, מ is on M, and ל is on L.
-   - **“Hebrew”** is the layout people use in Israel. Choose it if you already know it, or if your keys
-     have Hebrew letters on them.
+3. Click the “+” button in the bottom left corner.
+
+   ![The bottom of the window that opens, with the “+” button circled in the left
+   corner.](../../../assets/keyboard/mac-add.png)
+
+4. Choose “Hebrew” in the list of languages on the left. You can search for “Hebrew” to find it.
+
+5. On the right, choose the layout called only “Hebrew”, and click “Add”. People in Israel type on this
+   layout.
+
+   ![“Hebrew” is chosen in the list of languages. Beside it are three layouts: “Hebrew”, which is circled,
+   “Hebrew – PC”, and “Hebrew – QWERTY”.](../../../assets/keyboard/mac-hebrew.png)
+
+6. Click “All Input Sources” at the top left, and turn on “Show Input menu in menu bar”. You'll use that
+   menu to switch to Hebrew.
+
+   ![“All Input Sources” is chosen. “Show Input menu in menu bar” is circled, and turned
+   on.](../../../assets/keyboard/mac-input-menu.png)
+
+7. Click “Done”.
 
 </Steps>
 
-To switch between Hebrew and English, press Control and the space bar. You can also click the keyboard's
-symbol in the bar at the top of your screen. To see which key types each letter, click that symbol, and
-then click “Show Keyboard Viewer”.
+To switch between Hebrew and English, press Control and the space bar.
+
+### See the Hebrew letters on your Mac
+
+<Steps>
+
+1. Click the Input menu in the bar at the top of your screen, and choose “Hebrew”. The menu's symbol
+   shows the keyboard you're using now, such as “US” for English or “א” for Hebrew.
+
+   ![The bar at the top of a Mac's screen, with the “US” symbol
+   circled.](../../../assets/keyboard/mac-menu-bar.png)
+
+2. Open the Input menu again, and click “Show Keyboard Viewer”. A Hebrew keyboard will appear on your
+   screen.
+
+   <Image
+     src={keyboardViewer}
+     width={217}
+     densities={[1, 2]}
+     alt="The open Input menu. It lists the keyboards, including “Hebrew”. Below them, “Show Keyboard Viewer” is circled."
+   />
+
+3. Find the letter you want. Press the key in the same place on your own keyboard, or click the letter on
+   the screen.
+
+   ![The Keyboard Viewer, a drawing of a Mac's keyboard with a Hebrew letter on each
+   key.](../../../assets/keyboard/mac-hebrew-letters.png)
+
+</Steps>
 
 ## On Windows
 
@@ -53,40 +97,22 @@ then click “Show Keyboard Viewer”.
 
 To switch between Hebrew and English, hold the Windows key and press the space bar.
 
-Windows uses the layout people use in Israel. To see which key types each letter, open the Start menu,
-search for “On-Screen Keyboard”, and switch to Hebrew.
-
-## On an iPhone or iPad
+### See the Hebrew letters on Windows
 
 <Steps>
 
-1. Open Settings, and tap “General”.
+1. Open the Start menu, search for “On-Screen Keyboard”, and open it.
 
-2. Tap “Keyboard”, and then tap “Keyboards”.
+2. Hold the Windows key and press the space bar until the keyboard on your screen shows Hebrew letters.
 
-3. Tap “Add New Keyboard”, and choose “Hebrew”.
-
-</Steps>
-
-To switch between Hebrew and English while you type, touch and hold the globe, and tap the keyboard you
-want.
-
-## On Android
-
-These steps are for Gboard, Google's keyboard, which many Android phones use.
-
-<Steps>
-
-1. Open an app where you can type, and tap the text.
-
-2. At the top of the keyboard, tap the settings button.
-
-3. Tap “Languages”, and then tap “Add keyboard”.
-
-4. Choose “Hebrew”, and tap “Done”.
+3. Find the letter you want. Press the key in the same place on your own keyboard, or click the letter on
+   the screen.
 
 </Steps>
 
-To switch between Hebrew and English while you type, touch and hold the space bar.
+## Type Hebrew on your phone
+
+Your phone needs a Hebrew keyboard only if you'll study on it.
+[See how to turn on the keyboard on an iPhone or Android](../phone/#type-hebrew-on-your-phone).
 
 Now you're ready to [add a word](../adding-words/).

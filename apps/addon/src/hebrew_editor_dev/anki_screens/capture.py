@@ -6,9 +6,12 @@ import os
 from collections.abc import Callable
 from pathlib import Path
 
+from anki.collection import DeckIdLimit, ExportAnkiPackageOptions
 from aqt import gui_hooks, mw
 from aqt.addons import installAddonPackages
 from aqt.deckoptions import display_options_for_deck_id
+from aqt.import_export.exporting import ExportDialog
+from aqt.import_export.import_dialog import AnkiPackageArgs, ImportDialog
 from aqt.qt import QApplication, QMessageBox, QRect, QTimer, QWidget
 from aqt.theme import Theme
 
@@ -75,6 +78,40 @@ def steps() -> list[Callable[[], None]]:
         QTimer.singleShot(STEP_MS, save_install_question)
         installAddonPackages(mw.addonManager, ["hebrew-card-helper.ankiaddon"], mw, warn=True)
 
+    def open_export() -> None:
+        # As `/he/sharing/` says to fill it in.
+        dialog = ExportDialog(mw, did=hebrew)
+        dialog.frm.includeSched.setChecked(False)
+        dialog.frm.includeMedia.setChecked(True)
+        dialog.frm.include_deck_configs.setChecked(True)
+
+    def save_export() -> None:
+        dialog = window_titled("Export")
+        save(dialog, "sharing/export", dialog.rect())
+        dialog.close()
+
+    def open_import() -> None:
+        package = Path(mw.pm.base) / "Hebrew.apkg"
+        options = ExportAnkiPackageOptions(with_deck_configs=True, with_media=True)
+        mw.col.export_anki_package(
+            out_path=str(package), options=options, limit=DeckIdLimit(hebrew)
+        )
+        ImportDialog(mw, AnkiPackageArgs(str(package)))
+
+    def fill_in_import() -> None:
+        # As `/he/sharing/` says to, with the fold open that hides “Update notes”.
+        dialog = window_titled("Import")
+        assert isinstance(dialog, ImportDialog) and dialog.web
+        dialog.web.eval(
+            "document.querySelector('details').open = true;"
+            "document.querySelectorAll('input[type=checkbox]')[1].click();"
+        )
+
+    def save_import() -> None:
+        dialog = window_titled("Import")
+        save(dialog, "sharing/import", QRect(0, 0, dialog.width(), 400))
+        dialog.close()
+
     def quit_anki() -> None:
         say("done")
         mw.unloadProfileAndExit()
@@ -94,6 +131,11 @@ def steps() -> list[Callable[[], None]]:
         lambda: save(
             window_titled("Options for"), "studying/new-cards-per-day", QRect(35, 0, 730, 365)
         ),
+        open_export,
+        save_export,
+        open_import,
+        fill_in_import,
+        save_import,
         ask_to_install,
         quit_anki,
     ]

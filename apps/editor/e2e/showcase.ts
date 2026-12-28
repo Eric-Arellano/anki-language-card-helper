@@ -55,6 +55,46 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
 // A narrow window, whose text stays readable beside another picture on the home page, and on a phone.
 const HALF = { width: 480, height: 800 };
 
+// The narrowest window, for the home page's three steps, side by side or on a phone, and for a section
+// that holds little.
+const NARROW = { width: 360, height: 800 };
+
+// The home page's three steps, each only the part of the card helper its step is about. Without a
+// key, so the last step has the buttons of someone who hasn't set up Claude.
+test.describe('making a card for ספר', () => {
+  test.use({ anki: { scenario: 'no-claude-key' }, deviceScaleFactor: 2 });
+
+  test.beforeEach(async ({ page }) => {
+    await typeWordIntoNewCard(page, 'ספר');
+  });
+
+  test('step-pick-word', async ({ page }) => {
+    const entries = sectionTitled(page, 'Dictionary').getByRole('button');
+    await fitWindowToPage(page, NARROW);
+    await saveBetween(
+      page.getByText('Hebrew word, without niqqud'),
+      entries.nth(1),
+      'step-pick-word',
+    );
+  });
+
+  test('step-grammar', async ({ page }) => {
+    await pickWiktionaryEntry(page, 'book');
+    await fitWindowToPage(page, NARROW);
+    await saveBetween(
+      page.getByRole('group', { name: /^Gender\b/ }),
+      page.getByLabel('Masculine plural, with niqqud'),
+      'step-grammar',
+    );
+  });
+
+  test('step-add-to-deck', async ({ page }) => {
+    await reviewSefer(page);
+    await fitWindowToPage(page, NARROW);
+    await saveBetween(saveBar(page), saveBar(page), 'step-add-to-deck');
+  });
+});
+
 // The end of installing: the card helper as it first opens.
 test.describe('for a new learner', () => {
   test.use({ anki: { scenario: 'new-learner' }, deviceScaleFactor: 2 });
@@ -94,26 +134,113 @@ test.describe('the guide to adding ספר', () => {
   });
 
   test('guide-add-to-deck', async ({ page }) => {
-    await pickWiktionaryEntry(page, 'book');
-    await page.getByRole('checkbox', { name: 'book', exact: true }).check();
-    await saveBar(page).getByRole('button', { name: 'Add' }).click();
-    await expect(saveBar(page).getByText(/will make three cards/)).toBeVisible();
+    await reviewSefer(page);
     await fitWindowToPage(page, HALF);
     await saveBetween(saveBar(page), saveBar(page), 'guide-add-to-deck');
   });
 });
 
-// The guide's picture of a cat, of the narrowest window, since the section holds so little.
-test.describe('the guide to finding a picture', () => {
-  test.use({ deviceScaleFactor: 2 });
+// The rest of the guide to adding a word: a verb, and a word already in the deck.
+test.describe('the guide to other words', () => {
+  test.use({ anki: { scenario: 'no-claude-key' }, deviceScaleFactor: 2 });
 
-  test('guide-picture', async ({ page }) => {
+  test('guide-preposition', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'חיכה');
+    await pickWiktionaryEntry(page, /^to wait/);
+    await typeEnglishMeaning(page, 'to wait for');
+    const meanings = sectionTitled(page, 'Meanings');
+    await meanings.getByRole('combobox', { name: /^Preposition/ }).selectOption('לְ־');
+    await fitWindowToPage(page, HALF);
+    await saveBetween(meanings, meanings, 'guide-preposition');
+  });
+
+  test('guide-already-in-deck', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'כלב');
+    await fitWindowToPage(page, HALF);
+    await saveBetween(
+      page.getByText('Hebrew word, without niqqud'),
+      sectionTitled(page, 'Already in the deck'),
+      'guide-already-in-deck',
+    );
+  });
+
+  test('guide-save-changes', async ({ page }) => {
+    await openNoteFromDeck(page, 'כלב');
+    await choosePartOfSpeech(page, 'Noun');
+    await page.getByLabel('Example 1 in Hebrew').fill('הכלב שלי גדול ונחמד');
+    await page.getByLabel('Example 1 in English').fill('My dog is big and nice');
+    await saveBar(page).getByRole('button', { name: 'Save' }).click();
+    await expect(saveBar(page).getByRole('button', { name: 'Save changes' })).toBeVisible();
+    await fitWindowToPage(page, HALF);
+    await saveBetween(saveBar(page), saveBar(page), 'guide-save-changes');
+  });
+});
+
+// The page on recordings. The scenario's Downloads folder holds one of ספר.
+test.describe('the guide to recordings', () => {
+  test.use({ anki: { scenario: 'forvo-sefer' }, deviceScaleFactor: 2 });
+
+  test('recording-forvo-link', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'דרך');
+    await saveAudio(page, 'recording-forvo-link');
+  });
+
+  test('recording-found', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'ספר');
+    await expect(audioBox(page).getByText('Found in Downloads')).toBeVisible();
+    await saveAudio(page, 'recording-found');
+  });
+
+  test('recording-attached', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'ספר');
+    await pickWiktionaryEntry(page, 'book');
+    await audioBox(page)
+      .getByRole('button', { name: /^Attach / })
+      .click();
+    await expect(audioBox(page).getByText('from Downloads')).toBeVisible();
+    await saveAudio(page, 'recording-attached');
+  });
+});
+
+// The page on a word's extras, without a key, as a new learner has none.
+test.describe('the guide to extras', () => {
+  test.use({ anki: { scenario: 'no-claude-key' }, deviceScaleFactor: 2 });
+
+  test('extras-picture', async ({ page }) => {
     await typeWordIntoNewCard(page, 'חתול');
     await pickWiktionaryEntry(page, 'cat');
     await attachImages(page, 'Images', 'tabby-cat.jpg');
-    await fitWindowToPage(page, { width: 360, height: 800 });
+    await fitWindowToPage(page, NARROW);
     const images = page.getByRole('group', { name: 'Images', exact: true });
-    await saveBetween(images, images, 'guide-picture');
+    await saveBetween(images, images, 'extras-picture');
+  });
+
+  test('extras-hint', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'ספר');
+    await pickWiktionaryEntry(page, 'book');
+    const hint = page.getByLabel('Reading hint');
+    await hint.fill('קראתי ספר');
+    await fitWindowToPage(page, HALF);
+    await saveBetween(page.getByText('Reading hint', { exact: true }), hint, 'extras-hint');
+  });
+
+  test('extras-example', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'ספר');
+    await pickWiktionaryEntry(page, 'book');
+    await page.getByLabel('Example 1 in Hebrew').fill('אני קורא ספר מעניין');
+    const english = page.getByLabel('Example 1 in English');
+    await english.fill("I'm reading an interesting book");
+    await fitWindowToPage(page, HALF);
+    await saveBetween(page.locator('#label-examples'), english, 'extras-example');
+  });
+
+  test('extras-variant', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'שולחן');
+    await pickWiktionaryEntry(page, /^table/);
+    const irregular = sectionTitled(page, 'Irregular plural');
+    await expect(irregular).toBeVisible();
+    await fitWindowToPage(page, HALF);
+    await saveBetween(irregular, irregular, 'extras-variant');
   });
 });
 
@@ -235,6 +362,29 @@ test('card-writing-feminine', async ({ page, sandbox }) => {
     typed: 'עיר טובה',
   });
 });
+
+function audioBox(page: Page): Locator {
+  return page.getByRole('group', { name: 'Audio', exact: true });
+}
+
+async function saveAudio(page: Page, name: string) {
+  await fitWindowToPage(page, HALF);
+  // Each player shows its recording's length once it has read it.
+  for (const audio of await audioBox(page).locator('audio').all()) {
+    await expect
+      .poll(() => audio.evaluate((element: HTMLAudioElement) => element.readyState))
+      .toBeGreaterThan(0);
+  }
+  await saveBetween(audioBox(page), audioBox(page), name);
+}
+
+// As far as the last look at which cards ספר will make.
+async function reviewSefer(page: Page) {
+  await pickWiktionaryEntry(page, 'book');
+  await page.getByRole('checkbox', { name: 'book', exact: true }).check();
+  await saveBar(page).getByRole('button', { name: 'Add' }).click();
+  await expect(saveBar(page).getByText(/will make three cards/)).toBeVisible();
+}
 
 async function addToDeck(page: Page) {
   await saveBar(page).getByRole('button', { name: 'Add without check' }).click();

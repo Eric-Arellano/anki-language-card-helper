@@ -36,8 +36,8 @@ export default defineConfig({
       favicon: '/favicon.svg',
       social: [{ icon: 'github', label: 'GitHub', href: REPO }],
       // Listed by hand, in an order the previous and next links at each page's foot follow too. “About”
-      // explains the cards rather than says how to do something. The two groups after it are all a
-      // learner needs, in the order they need it.
+      // explains the cards rather than says how to do something. Each group after it is a task, with
+      // the page every learner needs first.
       sidebar: [
         {
           label: 'About',
@@ -55,22 +55,23 @@ export default defineConfig({
           ],
         },
         {
-          label: 'Make and study cards',
+          label: 'Make cards',
           items: [
             { label: 'Add a word', link: '/he/adding-words/' },
-            { label: 'Study your deck', link: '/he/studying/' },
+            { label: 'Make a word easier to remember', link: '/he/better-cards/' },
+            { label: 'Get a recording of a word', link: '/he/recordings/' },
+            { label: 'Set up Claude', link: '/he/claude/' },
           ],
         },
         {
-          label: 'Extras',
+          label: 'Study',
           items: [
+            { label: 'Study your deck', link: '/he/studying/' },
             { label: 'Study on your phone', link: '/he/phone/' },
-            { label: 'Get a recording of a word', link: '/he/recordings/' },
             { label: 'Get a better backup voice', link: '/he/voice/' },
-            { label: 'Set up Claude', link: '/he/claude/' },
-            { label: 'Share your deck', link: '/he/sharing/' },
           ],
         },
+        { label: 'Share your deck', link: '/he/sharing/' },
         { label: 'Get help', link: '/he/help/' },
       ],
       customCss: ['./src/styles/theme.css'],

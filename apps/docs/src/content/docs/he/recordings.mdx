@@ -4,6 +4,10 @@ description: How to make your cards play a real person's voice, with a free reco
 ---
 
 import { Steps } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import attached from '../../../assets/showcase/recording-attached.png';
+import forvoLink from '../../../assets/showcase/recording-forvo-link.png';
+import found from '../../../assets/showcase/recording-found.png';
 
 A computer voice can say a Hebrew word wrong, and then you learn the mistake. With a recording, your
 cards will play a real person instead.
@@ -27,7 +31,14 @@ Forvo lets you download a recording only when you're signed in. An account is fr
    Anki can open your Downloads folder. Click “Allow”, so that the card helper can find your
    recordings.
 
-2. Beside “Audio”, click “Forvo”. Forvo will open in your browser and show your word.
+2. Under “Audio”, click “Forvo”. Forvo will open in your browser and show your word.
+
+   <Image
+     src={forvoLink}
+     width={446}
+     densities={[1, 2]}
+     alt="The “Audio” box, which says “Get a recording from Forvo”. Beside the “Forvo” link is the button “Choose file”."
+   />
 
 3. Click the play button to listen. If several people recorded the word, choose the recording that
    sounds clearest to you.
@@ -40,6 +51,13 @@ Forvo lets you download a recording only when you're signed in. An account is fr
 
 5. Go back to the card helper. Your recording will already be in the “Audio” section.
 
+   <Image
+     src={attached}
+     width={446}
+     densities={[1, 2]}
+     alt="The “Audio” box with a player in it. Below the player are the recording's name and “from Downloads”."
+   />
+
 </Steps>
 
 ## If you need to choose a recording
@@ -50,6 +68,13 @@ For example, ספר can be סֵפֶר, a book, or סַפָּר, a barber.
 
 Play each recording under “Found in Downloads”. Then click “Attach” beside the one that says your
 word.
+
+<Image
+  src={found}
+  width={446}
+  densities={[1, 2]}
+  alt="The “Audio” box says “Found in Downloads”, and that a recording could say several words spelled ספר. Below a player is the button “Attach”."
+/>
 
 ## If your word is a verb
 

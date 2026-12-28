@@ -15,7 +15,7 @@ templates change. It is illustrative, so refresh it when it would mislead, not o
 2. Look at each image it rewrote.
 3. Reread what the site says against what each now shows: the alt text and labels, and the prose
    around them, in `apps/docs/src/content/docs/he/`'s `index.mdx`, `get-started.mdx`,
-   `cards.md` and `adding-words.mdx`, and in the README. `apps/docs/src/components/try-cards.ts` holds what the home
+   `cards.md`, `adding-words.mdx`, `better-cards.mdx` and `recordings.mdx`, and in the README. `apps/docs/src/components/try-cards.ts` holds what the home
    page says about each card.
 4. Open `pnpm site`, and answer each card on the home page, at a phone's width too.
 

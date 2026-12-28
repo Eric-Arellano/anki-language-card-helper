@@ -1,0 +1,103 @@
+---
+title: Make a word easier to remember
+description: What a picture, a recording, a hint, or an example adds to your cards, and when each is worth it.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import copyImage from '../../../assets/better-cards/copy-image.png';
+import example from '../../../assets/showcase/extras-example.png';
+import hint from '../../../assets/showcase/extras-hint.png';
+import picture from '../../../assets/showcase/extras-picture.png';
+import variant from '../../../assets/showcase/extras-variant.png';
+
+Everything on this page is optional, and most words need only one or two of these extras. Add them while
+you [add the word](../adding-words/), or [change the word later](../adding-words/#change-a-word-later).
+
+## Add a picture
+
+A picture ties the Hebrew to the thing itself, not to an English word. Add a picture when the word is
+something you can see, like a cat.
+
+<Steps>
+
+1. Under “Media”, find “Search images”, and click the English or the Hebrew. Google's image search will
+   open in your browser.
+
+2. Right-click a picture you like, and click “Copy Image”.
+
+   <Image
+     src={copyImage}
+     width={395}
+     densities={[1, 2]}
+     alt="The menu that opens over a photo of a cat. “Copy Image” is circled, between “Copy Image Address” and “Copy Subject”."
+   />
+
+3. Go back to the card helper, and paste the picture.
+
+   <Image
+     src={picture}
+     width={326}
+     densities={[1, 2]}
+     alt="A photo of a cat, added under “Images”. Above it are links that search for images of “cat” and of חתול."
+   />
+
+</Steps>
+
+## Add a recording
+
+A recording lets you hear a real person say the word. A recording is worth adding to almost any word,
+because a computer voice can say the word wrong. [Get a recording for free](../recordings/).
+
+## Tell two similar words apart
+
+A hint helps when two words are easy to mix up. Most words don't need one. Under “Hints and examples”,
+there are two kinds:
+
+- **“Reading hint”** is for [words with the same Hebrew
+  spelling](../cards/#words-with-the-same-hebrew-spelling). For example, ספר can be a book or a barber.
+  Write a short Hebrew phrase that fits only the word you mean, like קראתי ספר, “I read a book”.
+- **“Writing hint”** is for [words with the same English
+  meaning](../cards/#words-with-the-same-english-meaning). For example, אוטו and רכב both mean “car”. For
+  רכב, you could write “the formal word”.
+
+<Image
+  src={hint}
+  width={446}
+  densities={[1, 2]}
+  alt="The “Reading hint” box for ספר, a book, with קראתי ספר typed in it."
+/>
+
+## Show how a word is used
+
+Add an example sentence when you know what a word means but not how to use it. A sentence from your class
+works well. Under “Examples”, type the sentence in Hebrew, and then in English.
+
+<Image
+  src={example}
+  width={446}
+  densities={[1, 2]}
+  alt="An example for ספר: אני קורא ספר מעניין, and below it, “I'm reading an interesting book”."
+/>
+
+## Practice an irregular form
+
+A variant is one more card, which quizzes you on a single form of the word. Add a variant when a form is
+easy to get wrong, such as an unusual plural.
+
+When a noun's plural is irregular, the card helper tells you so under “Grammar”. Click the button there,
+and the card helper will write the variant for you.
+
+<Image
+  src={variant}
+  width={446}
+  densities={[1, 2]}
+  alt="A box that says שֻׁלְחָנוֹת is irregular, because the noun is masculine but its plural ends in ־וֹת. The button below it says “Use שֻׁלְחָנוֹת טוֹבִים as Variant 1”."
+/>
+
+For any other form, click “+ Add a variant” under “Unusual variants”.
+
+## Let Claude write hints and examples
+
+If you'd rather not write hints and examples yourself, [set up Claude, an optional AI](../claude/), to
+suggest them.
