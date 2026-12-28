@@ -93,7 +93,6 @@ Measured on 2026-12-27, on my deck's 115 words (read-only) and the local index:
   words the same way.
 - It shows nothing while editing a word, while a search is running, or after one failed. Two presses of
   Cmd+Enter still add the word.
-- `learner-onboarding.md` lists every nudge the editor makes, so this PR adds the line there.
 - If `choose-cards-per-word.md` has landed, a word without a Writing card gets no Writing line.
 
 ## PR 4: Say when a hint gives its answer away

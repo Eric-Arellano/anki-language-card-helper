@@ -1,0 +1,5 @@
+{
+  "description": "An Anki with nothing of ours in it and no Claude key, as a learner's is right after they install the add-on.",
+  "isSetUp": false,
+  "missingFromAddon": ["claudeKey"]
+}

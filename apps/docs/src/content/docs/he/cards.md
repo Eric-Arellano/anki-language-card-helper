@@ -3,10 +3,10 @@ title: How the cards work
 description: The five kinds of card a word becomes, and how they drill what’s hard about Hebrew.
 ---
 
-Each [word you add](../adding-words/) becomes up to five cards, and each card quizzes you in a
-different way. The cards also say the Hebrew aloud. You'll hear [a recording of a real
-person](../recordings/) if you add one. Otherwise, you'll hear your computer's or phone's own voice.
-If that voice sounds robotic, [see whether your device has a better one](../voice/).
+Each word you add becomes up to five cards, and each card quizzes you in a different way. The cards
+also say the Hebrew aloud. You'll hear [a recording of a real person](../recordings/) if you add
+one. Otherwise, you'll hear your computer's or phone's own voice. If that voice sounds robotic, [see
+whether your device has a better one](../voice/).
 
 ## The kinds of card
 
@@ -87,3 +87,8 @@ new word means the same as a word in your deck, the card helper shows you the ot
 ![The card helper's hints section for רכב, a new word meaning "car". The “Writing hint” reads "the
 formal word", and below it: "Make sure your hint tells your word apart from:" מְכוֹנִית and אוֹטוֹ, which
 also mean "car" and have no hint yet.](../../../assets/showcase/editor-same-meaning-hint.png)
+
+## Make your own cards
+
+To make cards like these, [install Anki and the card helper](../get-started/). Both are free. If you
+already have them, [add a word](../adding-words/).

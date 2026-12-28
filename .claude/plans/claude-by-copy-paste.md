@@ -2,12 +2,11 @@
 
 ## Context
 
-Claude makes better cards, but an API key needs a Console account with billing, which the
-learner in `learner-onboarding.md` may never set up. Many people already use a chatbot. With this
+Claude makes better cards, but an API key needs a Console account with billing, which a
+classmate who isn't an engineer may never set up. Many people already use a chatbot. With this
 mode, the editor copies a prompt, the learner pastes it into their chat and pastes the reply back.
 
-Saved for later. Build it only if a learner who wants Claude stops at the Console, which the
-sessions in `learner-onboarding.md` would show.
+Saved for later. Build it only if a learner who wants Claude stops at the Console.
 
 ## Decisions
 

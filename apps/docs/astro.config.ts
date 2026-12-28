@@ -13,6 +13,8 @@ import { defineConfig } from 'astro/config';
 const REPO = 'https://github.com/Eric-Arellano/anki-language-card-helper';
 // GitHub Pages serves the repo's site under its name. Renaming the repo moves every URL, with no
 // redirect from GitHub, so it keeps its name once a released add-on links here.
+// *Rejected: a domain of our own, because if it lapsed, every installed add-on would link to whoever
+// bought it.*
 const BASE = '/anki-language-card-helper';
 
 export default defineConfig({
@@ -33,20 +35,30 @@ export default defineConfig({
       description: 'Hebrew flashcards, and a card helper that fills them in for you.',
       favicon: '/favicon.svg',
       social: [{ icon: 'github', label: 'GitHub', href: REPO }],
-      // Listed by hand, in the order a learner meets each page, which the previous and next links
-      // at each page's foot follow too.
+      // Listed by hand, in an order the previous and next links at each page's foot follow too. “About”
+      // explains the cards rather than says how to do something. Each group after it is a task, with
+      // the page every learner needs first.
       sidebar: [
         {
-          label: 'Start here',
+          label: 'About',
           items: [
             { label: 'What it is', link: '/he/' },
             { label: 'How the cards work', link: '/he/cards/' },
+            { label: 'Your privacy', link: '/he/privacy/' },
+          ],
+        },
+        {
+          label: 'Set up',
+          items: [
+            { label: 'Install Anki and the card helper', link: '/he/get-started/' },
+            { label: 'Set up a Hebrew keyboard', link: '/he/keyboard/' },
           ],
         },
         {
           label: 'Make cards',
           items: [
             { label: 'Add a word', link: '/he/adding-words/' },
+            { label: 'Make a word easier to remember', link: '/he/better-cards/' },
             { label: 'Get a recording of a word', link: '/he/recordings/' },
             { label: 'Set up Claude', link: '/he/claude/' },
           ],
@@ -55,17 +67,12 @@ export default defineConfig({
           label: 'Study',
           items: [
             { label: 'Study your deck', link: '/he/studying/' },
+            { label: 'Study on your phone', link: '/he/phone/' },
             { label: 'Get a better backup voice', link: '/he/voice/' },
           ],
         },
-        {
-          label: 'More',
-          items: [
-            { label: 'Share your deck', link: '/he/sharing/' },
-            { label: 'Your privacy', link: '/he/privacy/' },
-            { label: 'Get help', link: '/he/help/' },
-          ],
-        },
+        { label: 'Share your deck', link: '/he/sharing/' },
+        { label: 'Get help', link: '/he/help/' },
       ],
       customCss: ['./src/styles/theme.css'],
       components: { Footer: './src/components/Footer.astro' },

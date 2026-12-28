@@ -6,9 +6,13 @@ import os
 from collections.abc import Callable
 from pathlib import Path
 
+from anki.collection import DeckIdLimit, ExportAnkiPackageOptions
 from aqt import gui_hooks, mw
+from aqt.addons import installAddonPackages
 from aqt.deckoptions import display_options_for_deck_id
-from aqt.qt import QApplication, QRect, QTimer, QWidget
+from aqt.import_export.exporting import ExportDialog
+from aqt.import_export.import_dialog import AnkiPackageArgs, ImportDialog
+from aqt.qt import QApplication, QMessageBox, QRect, QTimer, QWidget
 from aqt.theme import Theme
 
 OUT = Path(os.environ["CAPTURE_OUT"])
@@ -39,6 +43,16 @@ def window_titled(start: str) -> QWidget:
     )
 
 
+def save_install_question() -> None:
+    question = QApplication.activeModalWidget()
+    if not isinstance(question, QMessageBox):
+        raise TypeError(f"Anki is showing {question!r}, not its question")
+    save(question, "get-started/install-question", question.rect())
+    no = question.button(QMessageBox.StandardButton.No)
+    assert no
+    no.click()
+
+
 def steps() -> list[Callable[[], None]]:
     assert mw.col
     hebrew = mw.col.decks.id_for_name("Hebrew")
@@ -58,12 +72,54 @@ def steps() -> list[Callable[[], None]]:
             raise ValueError(f"the first Writing card is {word}, not כלב")
         mw.reviewer.web.eval("document.getElementById('typeans').value = 'כלב טוב';")
 
+    def ask_to_install() -> None:
+        # Anki waits here for an answer, so the picture is taken from a timer. The answer is no, so
+        # Anki never looks for the file.
+        QTimer.singleShot(STEP_MS, save_install_question)
+        installAddonPackages(mw.addonManager, ["hebrew-card-helper.ankiaddon"], mw, warn=True)
+
+    def open_export() -> None:
+        # As `/he/sharing/` says to fill it in.
+        dialog = ExportDialog(mw, did=hebrew)
+        dialog.frm.includeSched.setChecked(False)
+        dialog.frm.includeMedia.setChecked(True)
+        dialog.frm.include_deck_configs.setChecked(True)
+
+    def save_export() -> None:
+        dialog = window_titled("Export")
+        save(dialog, "sharing/export", dialog.rect())
+        dialog.close()
+
+    def open_import() -> None:
+        package = Path(mw.pm.base) / "Hebrew.apkg"
+        options = ExportAnkiPackageOptions(with_deck_configs=True, with_media=True)
+        mw.col.export_anki_package(
+            out_path=str(package), options=options, limit=DeckIdLimit(hebrew)
+        )
+        ImportDialog(mw, AnkiPackageArgs(str(package)))
+
+    def fill_in_import() -> None:
+        # As `/he/sharing/` says to, with the fold open that hides “Update notes”.
+        dialog = window_titled("Import")
+        assert isinstance(dialog, ImportDialog) and dialog.web
+        dialog.web.eval(
+            "document.querySelector('details').open = true;"
+            "document.querySelectorAll('input[type=checkbox]')[1].click();"
+        )
+
+    def save_import() -> None:
+        dialog = window_titled("Import")
+        save(dialog, "sharing/import", QRect(0, 0, dialog.width(), 400))
+        dialog.close()
+
     def quit_anki() -> None:
         say("done")
         mw.unloadProfileAndExit()
 
     return [
         lambda: mw.moveToState("deckBrowser"),
+        # Only the bar, since a new learner's list of decks is empty.
+        lambda: save(mw, "get-started/top-bar", QRect(140, 0, 540, 40)),
         lambda: save(mw, "studying/deck-list", QRect(140, 0, 540, 215)),
         review_writing,
         type_answer,
@@ -75,6 +131,12 @@ def steps() -> list[Callable[[], None]]:
         lambda: save(
             window_titled("Options for"), "studying/new-cards-per-day", QRect(35, 0, 730, 365)
         ),
+        open_export,
+        save_export,
+        open_import,
+        fill_in_import,
+        save_import,
+        ask_to_install,
         quit_anki,
     ]
 
