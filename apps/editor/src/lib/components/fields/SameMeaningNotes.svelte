@@ -28,7 +28,7 @@ function quoted(meanings: string[]): string {
         <div class={['hint', hintBlank && !byBrackets && 'text-amber-400']}>
           <p>
             {#if byBrackets}
-              Make sure the brackets in your meaning tell your word apart from:
+              Make sure your English meaning tells your word apart from:
             {:else if hintBlank}
               Your deck has other words for this English, so say which one you want:
             {:else}

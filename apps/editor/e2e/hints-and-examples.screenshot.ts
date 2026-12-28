@@ -130,7 +130,7 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
     await startCar(page);
     await typeEnglishMeaning(page, 'car (any vehicle)');
     await expect(
-      hints(page).getByText('Make sure the brackets in your meaning tell your word apart from:'),
+      hints(page).getByText('Make sure your English meaning tells your word apart from:'),
     ).toBeVisible();
     await expectScreenshots(hints(page), 'same-meaning-told-apart-by-brackets');
   });

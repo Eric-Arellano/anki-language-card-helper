@@ -47,7 +47,7 @@ describe('CardEditor', () => {
       expect(listed.textContent?.replace(/\s+/g, ' ').trim()).toBe(
         'מְכוֹנִית also means “car (formal register)”, and has no hint yet.',
       );
-      const reminder = screen.getByText(/Make sure the brackets in your meaning/);
+      const reminder = screen.getByText(/Make sure your English meaning/);
       expect(reminder.closest('.text-amber-400')).toBeNull();
 
       await typeInto(noteField('Writing hint'), 'slang');
