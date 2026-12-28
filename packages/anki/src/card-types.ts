@@ -8,6 +8,11 @@ export const CARD_TYPES = ['Reading', 'Writing', 'Listening', 'Variant 1', 'Vari
 
 export type CardType = (typeof CARD_TYPES)[number];
 
+/** The card types a learner may go without. */
+export const OPTIONAL_CARD_TYPES = ['Writing', 'Listening'] as const satisfies readonly CardType[];
+
+export type OptionalCardType = (typeof OPTIONAL_CARD_TYPES)[number];
+
 // Anki counts a field holding only whitespace, `<br>` or `<div>` tags as blank.
 const BLANK = /^(?:\s|<\/?(?:br|div) ?\/?>)*$/i;
 

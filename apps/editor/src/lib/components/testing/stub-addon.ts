@@ -1,3 +1,4 @@
+import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import type { NoteInfo, ReadAction } from '@anki-hebrew/anki/client.ts';
 import { FIELD_NAMES, NOTE_TYPE } from '@anki-hebrew/anki/note-type.ts';
 import type { FakeActionHandlers } from '@anki-hebrew/anki/testing/fake-anki.ts';
@@ -55,8 +56,12 @@ export const deckWasRenamed: AnkiSetup = {
 
 export type AddonRequest = { method: string; path: string; body: unknown };
 
-type SaveBody = { fields: Record<string, string>; mod: number };
-type AddBody = { fields: Record<string, string>; allowDuplicate: boolean };
+type SaveBody = { fields: Record<string, string>; mod: number; suspend: OptionalCardType[] };
+type AddBody = {
+  fields: Record<string, string>;
+  allowDuplicate: boolean;
+  suspend: OptionalCardType[];
+};
 
 // The id and `mod` are made up: the stub's notes never meet a real one.
 function addedNote({ fields }: AddBody): Response {

@@ -8,11 +8,13 @@ import re
 from http import HTTPStatus
 from typing import TypedDict, TypeGuard
 
+from anki.cards import Card
 from anki.collection import Collection, OpChanges
 from anki.errors import NotFoundError
 from anki.notes import Note, NoteFieldsCheckResult, NoteId
 
 from .api_response import ApiResponse, AppBug, LearnerFacingError
+from .card_types import refuse_required_card_types
 from .first_add import has_added_word, note_added_word
 from .note_type import DECK, FIELD_NAMES, NOTE_TYPE, TAGS
 from .set_up import set_up
@@ -36,17 +38,21 @@ class LoadedNote(TypedDict):
 
 def add_note(collection: Collection, request: object) -> ApiResponse:
     match request:
-        case {"fields": fields, "allowDuplicate": bool(allow_duplicate), **rest} if (
-            not rest and _is_text_by_name(fields)
-        ):
+        case {
+            "fields": fields,
+            "allowDuplicate": bool(allow_duplicate),
+            "suspend": suspend,
+            **rest,
+        } if not rest and _is_text_by_name(fields) and _is_list_of_text(suspend):
             pass
         case _:
             raise AppBug(
                 HTTPStatus.BAD_REQUEST,
-                "The body must hold fields, mapping field names to text, and whether to allow a "
-                "duplicate",
+                "The body must hold fields, mapping field names to text, whether to allow a "
+                "duplicate, and the card types to suspend",
             )
     _refuse_unknown_fields(fields)
+    refuse_required_card_types(suspend)
 
     # Before `set_up`, so refusing a blank word leaves Anki as it was. Anki's own check below needs
     # the note type that `set_up` makes.
@@ -77,15 +83,15 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
                 HTTPStatus.INTERNAL_SERVER_ERROR, f"Anki's fields_check answered {problem}"
             )
 
-    changes = collection.add_note(note, deck_id).changes
+    collection.add_note(note, deck_id)
+    # Often `set_up` had nothing to do, so the word's own entry holds the rest.
+    undo_entry = undo_entry or collection.undo_status().last_step
     if not has_added_word(collection):
-        # An imported deck may leave `set_up` nothing to do, so the word's own entry holds the note.
-        undo_entry = undo_entry or collection.undo_status().last_step
         note_added_word(collection)
-    if undo_entry is not None:
-        # One Undo takes back the word and everything done for it, and Anki's windows hear of a new
-        # deck too.
-        changes = collection.merge_undo_entries(undo_entry)
+    _suspend_card_types(collection, note.cards(), suspend)
+    # One Undo takes back the word and everything done for it, and Anki's windows hear of a new deck
+    # too.
+    changes = collection.merge_undo_entries(undo_entry)
     return _answer_with_note(collection, note.id, changes)
 
 
@@ -93,17 +99,26 @@ def save_note(collection: Collection, note_id_in_path: str, request: object) -> 
     note_id = _parse_note_id(note_id_in_path)
     match request:
         # Python counts a bool as an int.
-        case {"fields": fields, "mod": int() | float() as mod, **rest} if (
-            not rest and _is_text_by_name(fields) and not isinstance(mod, bool)
+        case {
+            "fields": fields,
+            "mod": int() | float() as mod,
+            "suspend": suspend,
+            **rest,
+        } if (
+            not rest
+            and _is_text_by_name(fields)
+            and not isinstance(mod, bool)
+            and _is_list_of_text(suspend)
         ):
             pass
         case _:
             raise AppBug(
                 HTTPStatus.BAD_REQUEST,
-                "The body must hold fields, mapping field names to text, and the mod the note "
-                "loaded with",
+                "The body must hold fields, mapping field names to text, the mod the note loaded "
+                "with, and the card types to suspend",
             )
     _refuse_unknown_fields(fields)
+    refuse_required_card_types(suspend)
     if not fields:
         raise AppBug(HTTPStatus.BAD_REQUEST, "No fields to save")
 
@@ -120,9 +135,14 @@ def save_note(collection: Collection, note_id_in_path: str, request: object) -> 
             HTTPStatus.CONFLICT, "This word changed in Anki since you opened it here."
         )
 
-    # A save can make a card too, such as a variant's.
+    card_ids_before = note.card_ids()
     undo_entry = set_up(collection, collection.tr.actions_update_note())
     changes = collection.update_note(note)
+    update_step = collection.undo_status().last_step
+    # Never a card the word already had, which the learner may be studying.
+    cards_made = [card for card in note.cards() if card.id not in card_ids_before]
+    if _suspend_card_types(collection, cards_made, suspend):
+        undo_entry = undo_entry or update_step
     if undo_entry is not None:
         changes = collection.merge_undo_entries(undo_entry)
     return _answer_with_note(collection, note.id, changes)
@@ -147,6 +167,10 @@ def store_media(collection: Collection, request: object) -> ApiResponse:
 def _is_text_by_name(fields: object) -> TypeGuard[dict[str, str]]:
     # JSON's keys are always strings.
     return isinstance(fields, dict) and all(isinstance(text, str) for text in fields.values())
+
+
+def _is_list_of_text(value: object) -> TypeGuard[list[str]]:
+    return isinstance(value, list) and all(isinstance(text, str) for text in value)
 
 
 def _refuse_unknown_fields(fields: dict[str, str]) -> None:
@@ -175,6 +199,18 @@ def _set_fields(note: Note, fields: dict[str, str]) -> None:
     """Fills in the note, which nothing has written to Anki yet."""
     for name, text in fields.items():
         note[name] = text
+
+
+# Suspended rather than deleted, because Anki makes a deleted card again at the word's next save.
+# *Rejected: a field that hides the card, because adding the field to the note type asks for a full
+# sync, and filling it in later leaves an empty card behind.*
+def _suspend_card_types(collection: Collection, cards: list[Card], card_types: list[str]) -> bool:
+    """Suspends the `cards` whose type is in `card_types`, and answers whether there were any."""
+    card_ids = [card.id for card in cards if card.template()["name"] in card_types]
+    if not card_ids:
+        return False
+    collection.sched.suspend_cards(card_ids)
+    return True
 
 
 def _get_note(collection: Collection, note_id: int) -> Note:

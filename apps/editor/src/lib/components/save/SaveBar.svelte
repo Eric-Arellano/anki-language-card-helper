@@ -175,13 +175,13 @@ function isConflict(error: unknown): boolean {
 
 // Attachments are stored here rather than on attach, so an abandoned draft leaves nothing in Anki.
 // Once added, `heldNote` is the new note, so the next save updates it rather than adding another.
-async function add(options: { allowDuplicate: boolean }) {
+async function add({ allowDuplicate }: { allowDuplicate: boolean }) {
   if (heldNote !== undefined || blocker !== undefined) return;
   const { draft, attachments, fieldsWith } = word;
   saving = { kind: 'sending' };
   try {
     const storedAs = await storeAttachments(attachments);
-    onsaved?.(await addNote(fieldsWith(storedAs), options), draft);
+    onsaved?.(await addNote(fieldsWith(storedAs), { allowDuplicate, suspend: [] }), draft);
     saving = { kind: 'added' };
   } catch (error) {
     const problem = describeError(error);
@@ -198,7 +198,8 @@ async function save() {
   saving = { kind: 'sending' };
   try {
     const storedAs = await storeAttachments(attachments);
-    onsaved?.(await saveNote(note, changedFields(note.fields, fieldsWith(storedAs))), draft);
+    const changed = changedFields(note.fields, fieldsWith(storedAs));
+    onsaved?.(await saveNote(note, changed, { suspend: [] }), draft);
     saving = { kind: 'saved' };
   } catch (error) {
     const problem = describeError(error);

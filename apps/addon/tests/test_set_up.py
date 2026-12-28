@@ -51,14 +51,16 @@ def collection(tmp_path: Path) -> Iterator[Collection]:
 
 
 def add(ask: Ask, fields: dict[str, str] = DAG) -> ApiResponse:
-    body = json.dumps({"fields": fields, "allowDuplicate": False}).encode()
+    body = json.dumps({"fields": fields, "allowDuplicate": False, "suspend": []}).encode()
     return ask("POST", "/api/anki/notes", body)
 
 
 def save(collection: Collection, ask: Ask, fields: dict[str, str]) -> ApiResponse:
     """Saves the only word."""
     [note_id] = collection.find_notes("note:Hebrew")
-    body = json.dumps({"fields": fields, "mod": collection.get_note(note_id).mod}).encode()
+    body = json.dumps(
+        {"fields": fields, "mod": collection.get_note(note_id).mod, "suspend": []}
+    ).encode()
     return ask("POST", f"/api/anki/notes/{note_id}", body)
 
 
@@ -425,7 +427,7 @@ def test_a_later_word_after_importing_a_newer_note_type_goes_in_the_right_decks(
     sender_folder.mkdir()
     sender = empty_collection(sender_folder)
     package = tmp_path / "Hebrew.apkg"
-    add_note(sender, {"fields": DAG, "allowDuplicate": False})
+    add_note(sender, {"fields": DAG, "allowDuplicate": False, "suspend": []})
     export_deck(sender, package)
     import_package(collection, package)
     add(ask, KELEV)
@@ -480,7 +482,7 @@ def test_a_learner_who_imported_a_deck_has_added_no_word_until_they_add_one(
     sender_folder = tmp_path / "sender"
     sender_folder.mkdir()
     sender = empty_collection(sender_folder)
-    add_note(sender, {"fields": DAG, "allowDuplicate": False})
+    add_note(sender, {"fields": DAG, "allowDuplicate": False, "suspend": []})
     package = tmp_path / "Hebrew.apkg"
     export_deck(sender, package)
     sender.close()
