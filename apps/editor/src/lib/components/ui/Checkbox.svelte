@@ -5,6 +5,7 @@ let {
   id,
   label,
   labelHidden = false,
+  describedBy,
   checked = $bindable(),
 }: {
   id?: string;
@@ -12,6 +13,8 @@ let {
   label: string | Snippet;
   /** Leaves the words to screen readers, where an input beside the box already shows them. */
   labelHidden?: boolean;
+  /** The id of what a screen reader reads after the label. */
+  describedBy?: string;
   checked: boolean;
 } = $props();
 </script>
@@ -24,6 +27,7 @@ let {
     <input
       {id}
       type="checkbox"
+      aria-describedby={describedBy}
       class="peer size-5 cursor-pointer appearance-none rounded border-2 border-taupe-500 bg-taupe-950 p-0 hover:border-taupe-400 checked:border-sky-700 checked:bg-sky-700 checked:hover:border-sky-600 checked:hover:bg-sky-600"
       bind:checked
     >

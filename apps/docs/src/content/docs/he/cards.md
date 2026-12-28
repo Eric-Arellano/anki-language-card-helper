@@ -35,6 +35,15 @@ plurals. So "good tables" is שולחנות טובים, not שולחנות טו�
 ![A variant card for שולחן. The front says "good tables" and "Say it in Hebrew". The back answers שֻׁלְחָנוֹת טוֹבִים, "a form of
 שֻׁלְחָן".](../../../assets/showcase/card-variant.png)
 
+### Turn off Writing or Listening
+
+Every word gets a Reading card, but you can go without the other two. Click “Settings” in the top corner
+of the card helper. Under “Cards”, uncheck “Writing” or “Listening”. The words you add next won't quiz you
+that way. The cards already in your deck will stay the same.
+
+In Anki's “Browse” window, you'll still see the cards you turned off. Anki marks them as suspended, which
+means that they never come up when you study.
+
 ## A noun's gender
 
 A noun's ending doesn't always tell you the noun's gender. עִיר (city) is feminine without a feminine

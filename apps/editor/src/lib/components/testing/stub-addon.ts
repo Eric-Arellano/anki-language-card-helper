@@ -109,6 +109,8 @@ export type AddonReplies = {
   suggest?: (request: SuggestRequest) => Suggestions | Promise<Suggestions>;
   improveMeanings?: (request: MeaningsRequest) => MeaningSuggestions | Promise<MeaningSuggestions>;
   check?: (request: CheckRequest, signal?: AbortSignal) => NoteCheck | Promise<NoteCheck>;
+  // By default, Anki saves the choice.
+  turnCardType?: () => Response | Promise<Response>;
   // By default, Anthropic accepts any key.
   checkKey?: () => KeyCheck | null | Response | Promise<KeyCheck | Response>;
   saveKey?: (body: { key: string }) => SaveKeyResult | Response | Promise<SaveKeyResult>;
@@ -131,6 +133,7 @@ export function stubAddon({
   suggest = () => ({}),
   improveMeanings = () => ({ meanings: [] }),
   check = () => ({ findings: [] }),
+  turnCardType = () => Response.json(null),
   checkKey = () => 'accepted',
   saveKey = () => ({ kind: 'saved', replacedAnother: false }),
 }: AddonReplies = {}) {
@@ -189,6 +192,7 @@ export function stubAddon({
       return init?.method === 'POST' ? saveNote(note, body) : Response.json(note);
     }
     if (input === '/api/anki/media') return storeMedia(body);
+    if (input === '/api/anki/card-types-off') return turnCardType();
     if (input === '/api/claude/key') {
       if (init?.method === 'DELETE') return Response.json(null);
       const answer = await (init?.method === 'POST' ? saveKey(body) : checkKey());

@@ -25,6 +25,26 @@ test('key-works', async ({ page }) => {
   await expectScreenshots(page, 'key-works');
 });
 
+test('card-types', async ({ page }) => {
+  await openEditor(page);
+  await openSettings(page);
+  await sectionTitled(page, 'Cards').getByLabel('Listening').uncheck();
+  await expectScreenshots(sectionTitled(page, 'Cards'), 'card-types');
+});
+
+test('card-type-not-saved', async ({ page }) => {
+  await page.route('**/api/anki/card-types-off', (route) =>
+    route.request().method() === 'POST'
+      ? route.fulfill({ status: 500, json: { details: 'OSError at card_types.py:36' } })
+      : route.fallback(),
+  );
+  await openEditor(page);
+  await openSettings(page);
+  await sectionTitled(page, 'Cards').getByLabel('Listening').click();
+  await expect(sectionTitled(page, 'Cards').getByRole('alert')).toBeVisible();
+  await expectScreenshots(sectionTitled(page, 'Cards'), 'card-type-not-saved');
+});
+
 test('checking-key', async ({ page }) => {
   // Never answered, so the check is still under way.
   await page.route('**/api/claude/key', () => {});

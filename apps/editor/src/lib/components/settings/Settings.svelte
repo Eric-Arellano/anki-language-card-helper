@@ -3,17 +3,23 @@
 // limits and retention stay in Anki's deck options.
 // *Rejected: the deck's name, because the site tells learners to click “Hebrew”.*
 
+import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { focusOnMount } from '#lib/focus-on-mount.ts';
+import CardTypeSettings from './CardTypeSettings.svelte';
 import ClaudeSettings from './ClaudeSettings.svelte';
 
 let {
   claude,
   onclaudechange,
+  cardTypesOff,
+  oncardtypeschange,
   ondone,
 }: {
   claude: ClaudeAccess;
   onclaudechange: (access: ClaudeAccess) => void;
+  cardTypesOff: readonly OptionalCardType[];
+  oncardtypeschange: (cardTypesOff: readonly OptionalCardType[]) => void;
   ondone: () => void;
 } = $props();
 </script>
@@ -25,4 +31,5 @@ let {
     <button type="button" onclick={ondone}>Done</button>
   </header>
   <ClaudeSettings access={claude} onchange={onclaudechange} />
+  <CardTypeSettings {cardTypesOff} onchange={oncardtypeschange} />
 </main>

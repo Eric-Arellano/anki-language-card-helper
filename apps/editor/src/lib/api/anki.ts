@@ -35,6 +35,11 @@ export function fetchCardTypesOff(
   return getJson('/api/anki/card-types-off', fetch);
 }
 
+/** Turns a card type on or off for new words. */
+export function turnCardType(cardType: OptionalCardType, on: boolean): Promise<void> {
+  return postJsonForReply('/api/anki/card-types-off', { cardType, on });
+}
+
 /** A note as Anki holds it, with its fields keyed by Anki name. */
 export type LoadedNote = { noteId: number; mod: number; fields: Record<string, string> };
 
