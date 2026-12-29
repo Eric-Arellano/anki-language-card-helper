@@ -18,22 +18,30 @@ export type SpelledWord = {
 
 export type Homograph = SpelledReading & { partOfSpeech: PartOfSpeech; definitions: string[] };
 
+export type HomographSearch = {
+  // Wiktionary's, for the note's own word, which it may file as several.
+  ownPartsOfSpeech: PartOfSpeech[];
+  homographs: Homograph[];
+};
+
+const NOTHING_FOUND: HomographSearch = { ownPartsOfSpeech: [], homographs: [] };
+
 /**
  * The other words `note`'s word could be read as without niqqud, each with its everyday
  * definitions. None when neither its niqqud nor its meanings say which word it is.
  */
-export function homographsOf(lookup: DictionaryLookup, note: SpelledWord): Homograph[] {
-  if (lookup.match !== 'exact') return [];
+export function homographsOf(lookup: DictionaryLookup, note: SpelledWord): HomographSearch {
+  if (lookup.match !== 'exact') return NOTHING_FOUND;
   const { candidates } = lookup;
   const ownReading =
     note.pointed.trim() === ''
       ? candidates.find((candidate) => meansTheSame(candidate, note))?.pointed
       : note.pointed;
-  if (ownReading === undefined) return [];
+  if (ownReading === undefined) return NOTHING_FOUND;
 
   const own = ownEntries(candidates, ownReading, note.partOfSpeech);
   const key = toLookupKey(note.word);
-  return candidates.flatMap((candidate) => {
+  const homographs = candidates.flatMap((candidate) => {
     const reading = readingSpelledAs(candidate, key);
     const definitions = everydayMeanings(candidate.definitions);
     if (
@@ -49,6 +57,10 @@ export function homographsOf(lookup: DictionaryLookup, note: SpelledWord): Homog
     }
     return [{ ...reading, partOfSpeech: candidate.partOfSpeech, definitions }];
   });
+  return {
+    ownPartsOfSpeech: [...new Set(own.map((candidate) => candidate.partOfSpeech))],
+    homographs,
+  };
 }
 
 // By its reading, since the note's niqqud may come from a source that points the word another

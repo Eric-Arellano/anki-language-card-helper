@@ -4,7 +4,7 @@ import { buildFixtureIndex } from '@anki-hebrew/dictionary/testing/dictionary-in
 import { localIndex } from '@anki-hebrew/dictionary/testing/local-index.ts';
 import type { DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { type Homograph, homographsOf } from './homographs.ts';
+import { type Homograph, type HomographSearch, homographsOf } from './homographs.ts';
 
 let index: Awaited<ReturnType<typeof buildFixtureIndex>>;
 
@@ -18,13 +18,17 @@ function lookupOf(word: string): Promise<DictionaryLookup> {
   return lookUp(word, localIndex(index));
 }
 
-async function homographs(
+async function search(
   word: string,
   pointed: string,
   partOfSpeech: PartOfSpeech,
   meanings: string[] = [],
-): Promise<Homograph[]> {
+): Promise<HomographSearch> {
   return homographsOf(await lookupOf(word), { word, pointed, partOfSpeech, meanings });
+}
+
+async function homographs(...note: Parameters<typeof search>): Promise<Homograph[]> {
+  return (await search(...note)).homographs;
 }
 
 async function readings(...note: Parameters<typeof homographs>): Promise<string[]> {
@@ -66,20 +70,21 @@ describe('homographsOf', () => {
   });
 
   describe('when the note’s own word has another part of speech pointed alike', () => {
-    test('leaves it out', async () => {
-      expect((await lookupOf('תדיר')).candidates.map(({ partOfSpeech }) => partOfSpeech)).toEqual([
-        'adverb',
-        'adjective',
-      ]);
-      expect(await homographs('תדיר', 'תָּדִיר', 'adjective')).toEqual([]);
+    test('leaves it out, and gives both parts of speech as the word’s own', async () => {
+      expect(await search('תדיר', 'תָּדִיר', 'adjective')).toEqual({
+        ownPartsOfSpeech: ['adverb', 'adjective'],
+        homographs: [],
+      });
     });
   });
 
   describe('when another word of another part of speech is pointed alike', () => {
-    test('lists it', async () => {
-      expect(await homographs('שנה', 'שָׁנָה', 'noun')).toContainEqual(
+    test('lists it, and leaves its part of speech out of the word’s own', async () => {
+      const { ownPartsOfSpeech, homographs } = await search('שנה', 'שָׁנָה', 'noun');
+      expect(homographs).toContainEqual(
         expect.objectContaining({ pointed: 'שָׁנָה', partOfSpeech: 'verb' }),
       );
+      expect(ownPartsOfSpeech).toEqual(['noun']);
     });
   });
 
@@ -227,7 +232,7 @@ describe('homographsOf', () => {
             meanings: ['book'],
           },
         ),
-      ).toEqual([]);
+      ).toEqual({ ownPartsOfSpeech: [], homographs: [] });
     });
   });
 });

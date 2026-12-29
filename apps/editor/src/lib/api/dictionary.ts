@@ -22,7 +22,7 @@ export function fetchReadings(spelling: string): Promise<string[]> {
 
 /** The other words `note`'s spelling could be. None without the dictionary. */
 export function fetchHomographs(note: SpelledWord): Promise<Homograph[]> {
-  return fromLookup(note.word, (lookup) => homographsOf(lookup, note));
+  return fromLookup(note.word, (lookup) => homographsOf(lookup, note).homographs);
 }
 
 // A missing dictionary gives nothing rather than an error, since the editor's word section already

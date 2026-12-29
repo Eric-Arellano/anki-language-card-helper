@@ -193,7 +193,7 @@ export function stubAddon({
         if (lookup.status === 503) return [];
         throw lookup;
       }
-      return homographsOf(lookup, note);
+      return homographsOf(lookup, note).homographs;
     });
   vi.mocked(askForSuggestions)
     .mockReset()

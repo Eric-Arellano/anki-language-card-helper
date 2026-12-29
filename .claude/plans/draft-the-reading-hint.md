@@ -117,14 +117,13 @@ These are the drafts for some of my words:
 - **A word without niqqud finds its own entry by its English.** If no entry matches, there is no draft.
 - **An obscure reading counts too**, such as “marten” for דלק, because Wiktionary doesn't say how common a word is. This
   matters less now that nobody has to write the hint.
+- **Open:** whether a prefix or suffix counts. Today it does, for 7 words, so ים, “sea”, is told apart from the plural
+  ending ־ִים with “not “For all or nearly all verbs””.
 
-## PR 1: Draft the hint
+## PR 1: Fill in the draft
 
-- A pure `packages/card/src/reading-hint.ts` writes the draft from `homographsOf`'s answer, the word's part of speech
-  and the parts of speech of its own entries. It isn't in `checks/`, whose files never fill a field. `homographsOf`
-  returns the last of these too, since only it knows which entries are the word's own.
-- `packages/dictionary/src/senses.ts` gains a function that gives a definition's senses as they are written,
-  since `senseKeys` lowercases “Libyan”.
+- `draftReadingHint` in `packages/card/src/reading-hint.ts` writes the draft from all that `homographsOf` answers.
+  `fetchHomographs` passes on only its `homographs` today, so it has to give the word's own parts of speech too.
 - `CardEditor.svelte` puts the draft in a new word's blank hint, and replaces it when the search answers again. While a
   search runs again, the last draft holds. A hint that the learner cleared stays blank.
 - `OtherReadings.svelte` still lists the readings with their niqqud, under “ספר could also be read as:”. It is quiet
@@ -140,11 +139,9 @@ These are the drafts for some of my words:
   still replaces it, as it fills a blank one today, until PR 2 gives the hint its own button.
 - `/he/cards/`, `/he/better-cards/` and `/he/adding-words/` say that the card helper drafts this hint.
   `/he/better-cards/` shows how to write a better one. Run `refresh-showcase`, whose cards type קראתי ספר today.
-- Tests, on real entries: each row of the table above, verbs as the word and as the reading, a word that is itself two
-  parts of speech, a sense with Hebrew in it, one that is too long, and four readings. In the editor: a draft that
-  follows a changed meaning, one that was edited, cleared or put back, one that Claude replaced, a restored draft, a
-  word from Anki with and without a hint, a search still running, and one that failed. Screenshots of
-  `hints-and-examples` and `save`.
+- Tests, in the editor, since `reading-hint.test.ts` has what the draft says: a draft that follows a changed meaning,
+  one that was edited, cleared or put back, one that Claude replaced, a restored draft, a word from Anki with and
+  without a hint, a search still running, and one that failed. Screenshots of `hints-and-examples` and `save`.
 
 ## PR 2: Let Claude improve the hint
 
