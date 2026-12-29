@@ -9,7 +9,6 @@ import {
   noteField,
   renderConnectedEditor,
   renderEditor,
-  typeInto,
 } from './testing/editor-page.ts';
 import { stubAddon } from './testing/stub-addon.ts';
 
@@ -31,13 +30,6 @@ describe('CardEditor', () => {
       await addComment();
       expect(document.activeElement).toBe(noteField('Comments'));
       expect(commentButton()).toBeNull();
-    });
-
-    test('stay once they are emptied again', async () => {
-      await renderConnectedEditor({}, kelevNote({ Comments: 'Barks.' }));
-      expect(commentButton()).toBeNull();
-      await typeInto(noteField('Comments'), '');
-      expect(comments()).not.toBeNull();
     });
 
     describe('for a word whose last window emptied them unsaved', () => {

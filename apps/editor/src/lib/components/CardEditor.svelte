@@ -3,9 +3,7 @@ import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import type { FieldKey } from '@anki-hebrew/anki/note-type.ts';
 import { meaningsRequest } from '@anki-hebrew/card/ai/meanings.ts';
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
-import { suggestBlocker, suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
-import { examplesWithoutWord } from '@anki-hebrew/card/checks/examples.ts';
 import type { SpelledWord } from '@anki-hebrew/card/checks/homographs.ts';
 import {
   type CardDraft,
@@ -20,27 +18,23 @@ import { holdsVerbPast, INPUT_NAMES, inputName, missingInputs } from '@anki-hebr
 import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
 import { fieldsShownFor } from '@anki-hebrew/card/shown-fields.ts';
 import { noteToSave } from '@anki-hebrew/card/to-note.ts';
-import { VARIANT_PROMPTS, variantFields, variantsUsed } from '@anki-hebrew/card/variants.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
-import { onMount, tick, untrack } from 'svelte';
+import { onMount, untrack } from 'svelte';
 import { openNote } from '#lib/anki/notes.ts';
 import { findSameMeaningNotes } from '#lib/anki/same-meaning-notes.ts';
 import { type AnkiSetup, fetchAnkiSetup, type LoadedNote, readOnlyAnki } from '#lib/api/anki.ts';
 import { fetchHomographs } from '#lib/api/dictionary.ts';
 import { keepWordInProgress, type WordInProgress } from '#lib/api/draft.ts';
-import { VARIANTS_HELP } from '#lib/field-help.ts';
-import { inputId } from '#lib/input-ids.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import { describeError } from '#lib/problem.ts';
 import type { SaveBlocker } from '#lib/save-messages.ts';
 import { searchAfterTyping } from '#lib/search-after-typing.svelte.ts';
-import Examples from './fields/Examples.svelte';
+import Comments from './fields/Comments.svelte';
 import FieldGrid from './fields/FieldGrid.svelte';
-import ReadingHint from './fields/ReadingHint.svelte';
-import SuggestButton from './fields/SuggestButton.svelte';
+import HintsAndExamples from './fields/HintsAndExamples.svelte';
+import { createOptionalFields } from './fields/optional-fields.svelte.ts';
 import TextField from './fields/TextField.svelte';
-import Variant from './fields/Variant.svelte';
-import WritingHint from './fields/WritingHint.svelte';
+import UnusualVariants from './fields/UnusualVariants.svelte';
 import GrammarInputs from './grammar/GrammarInputs.svelte';
 import Header from './header/Header.svelte';
 import MeaningsSection from './meanings/MeaningsSection.svelte';
@@ -106,6 +100,7 @@ const lookup = createWordLookup({
   restoredPick: untrack(() => restoredWord?.picked),
   isInAnki: () => inAnki !== undefined,
 });
+const optionalFields = createOptionalFields({ draft, inAnki: opened?.draft });
 // Until Anki answers, and if it can't, the learner counts as having added a word, so the help for a
 // new one never flashes past the others.
 const UNKNOWN_SETUP: AnkiSetup = {
@@ -113,6 +108,8 @@ const UNKNOWN_SETUP: AnkiSetup = {
   hasAddedWord: true,
 };
 let ankiSetup: AnkiSetup = $state.raw(UNKNOWN_SETUP);
+// Here rather than in “Hints and examples”, which goes away while an undone pick leaves the word
+// without a part of speech.
 let suggested: Suggestions = $state.raw({});
 
 const shownFields: readonly FieldKey[] = $derived(fieldsShownFor(draft.inputs.partOfSpeech));
@@ -175,74 +172,6 @@ const wordInProgress: WordInProgress | undefined = $derived(
     ? { note: inAnki?.note, draft: wordToSave.draft, picked: lookup.picked }
     : undefined,
 );
-
-// Most words use no variant and no comment, so each waits behind a button. Whatever writes into one
-// shows it for good: a held note, typing, or the plural hint, the last two through `setEdit`.
-// Emptying it again never pulls a field out from under the cursor. One that Anki holds shows even
-// where the restored draft emptied it, so the learner sees what a save would remove.
-let variantsShown = $state(
-  Math.max(variantsUsed(start), variantsUsed(opened?.draft ?? blankDraft)),
-);
-let commentsShown = $state(
-  [start, opened?.draft].some((each) => (each?.edits.comments ?? '').trim() !== ''),
-);
-type OptionalSection = {
-  title: 'Hints and examples' | 'Unusual variants' | 'Comments';
-  help?: string;
-  fields: readonly FieldKey[];
-};
-// Each section's fields keep the order of the note type.
-const OPTIONAL_SECTIONS: readonly OptionalSection[] = [
-  { title: 'Hints and examples', fields: ['writingHint', 'readingHint', 'examples'] },
-  {
-    title: 'Unusual variants',
-    help: VARIANTS_HELP,
-    fields: VARIANT_PROMPTS.flatMap(variantFields),
-  },
-  { title: 'Comments', fields: ['comments'] },
-];
-const waitingFields: readonly FieldKey[] = $derived([
-  ...VARIANT_PROMPTS.slice(variantsShown).flatMap(variantFields),
-  ...(commentsShown ? [] : (['comments'] as const)),
-]);
-const optionalSections = $derived(
-  OPTIONAL_SECTIONS.map(({ title, help, fields }) => {
-    const usable = fields.filter((field) => shownFields.includes(field));
-    return {
-      title,
-      help,
-      shown: usable.filter((field) => !waitingFields.includes(field)),
-      waiting: usable.some((field) => waitingFields.includes(field)),
-    };
-  }),
-);
-// A section with a field shown offers its own next one.
-const offeredSections = $derived(
-  optionalSections
-    .filter(({ shown, waiting }) => shown.length === 0 && waiting)
-    .map(({ title }) => title),
-);
-
-async function showVariant() {
-  const prompt = VARIANT_PROMPTS[variantsShown];
-  variantsShown += 1;
-  if (prompt !== undefined) await focusField(prompt);
-}
-
-async function showComments() {
-  commentsShown = true;
-  await focusField('comments');
-}
-
-async function focusField(field: FieldKey) {
-  await tick();
-  document.getElementById(inputId(field))?.focus();
-}
-
-function setEdit(field: FieldKey, value: string) {
-  draft.edits[field] = value;
-  variantsShown = Math.max(variantsShown, variantsUsed(draft));
-}
 
 function saved(note: LoadedNote, savedDraft: CardDraft) {
   inAnki = { note, draft: savedDraft };
@@ -333,7 +262,7 @@ $effect(() => keepWordInProgress(wordInProgress));
       {unoffered}
       edits={draft.edits}
       {shownFields}
-      onedit={setEdit}
+      onedit={optionalFields.setEdit}
     />
     {#if draft.inputs.partOfSpeech !== undefined && shownFields.includes('forms')}
       <FieldGrid>
@@ -342,7 +271,7 @@ $effect(() => keepWordInProgress(wordInProgress));
           partOfSpeech={draft.inputs.partOfSpeech}
           edits={draft.edits}
           held={held?.edits}
-          onedit={setEdit}
+          onedit={optionalFields.setEdit}
         />
       </FieldGrid>
     {/if}
@@ -368,93 +297,48 @@ $effect(() => keepWordInProgress(wordInProgress));
 
   {#if draft.inputs.partOfSpeech !== undefined}
     {@const partOfSpeech = draft.inputs.partOfSpeech}
-    {@const request = suggestRequest(draft, partOfSpeech)}
-    {#snippet suggest()}
-      <SuggestButton
-        {request}
-        blocker={suggestBlocker(request, draft)}
+    <HintsAndExamples
+      inputs={draft.inputs}
+      {partOfSpeech}
+      edits={draft.edits}
+      bind:examples={draft.examples}
+      {held}
+      sameMeaningSearch={sameMeaningSearch.current}
+      homographSearch={homographSearch.current}
+      {claudeReady}
+      bind:suggested
+      onedit={optionalFields.setEdit}
+      {onclaudeoff}
+    />
+    {#if optionalFields.variants.length > 0}
+      <UnusualVariants
+        {optionalFields}
+        {partOfSpeech}
         edits={draft.edits}
-        examples={draft.examples}
-        onedit={setEdit}
-        onexamples={(examples) => (draft.examples = examples)}
-        {onclaudeoff}
-        bind:suggested
+        {held}
+        bind:promptImages={draft.media.promptImages}
       />
-    {/snippet}
-    {#each optionalSections as { title, help, shown, waiting } (title)}
-      {#if shown.length > 0}
-        <Section
-          {title}
-          description={help}
-          actions={title === 'Hints and examples' && claudeReady ? suggest : undefined}
-        >
-          <FieldGrid>
-            {#if title === 'Hints and examples'}
-              <WritingHint
-                {partOfSpeech}
-                edits={draft.edits}
-                held={held?.edits}
-                suggestion={suggested.writingHint}
-                sameMeaningSearch={sameMeaningSearch.current}
-                onedit={setEdit}
-              />
-              <ReadingHint
-                {partOfSpeech}
-                edits={draft.edits}
-                held={held?.edits}
-                suggestion={suggested.readingHint}
-                word={draft.inputs.word.trim()}
-                homographSearch={homographSearch.current}
-                onedit={setEdit}
-              />
-              <Examples
-                bind:examples={draft.examples}
-                {partOfSpeech}
-                held={held?.examples}
-                suggestion={suggested.examples}
-                word={draft.inputs.word.trim()}
-                withoutWord={examplesWithoutWord({
-                  examples: draft.examples,
-                  inputs: draft.inputs,
-                  formsField: draft.edits.forms ?? '',
-                })}
-              />
-            {:else if title === 'Unusual variants'}
-              {#each VARIANT_PROMPTS.slice(0, variantsShown) as prompt (prompt)}
-                <Variant
-                  {prompt}
-                  {partOfSpeech}
-                  edits={draft.edits}
-                  {held}
-                  bind:images={draft.media.promptImages[prompt]}
-                  onedit={setEdit}
-                />
-              {/each}
-            {:else}
-              <TextField
-                field="comments"
-                {partOfSpeech}
-                edits={draft.edits}
-                held={held?.edits}
-                onedit={setEdit}
-                namedByTitle
-              />
-            {/if}
-          </FieldGrid>
-          {#if waiting}
-            <button type="button" class="text-sm" onclick={showVariant}>+ Another variant</button>
-          {/if}
-        </Section>
-      {/if}
-    {/each}
-    <!-- Each label says what the field does, since its section and help don't show yet. -->
-    {#if offeredSections.length > 0}
+    {/if}
+    {#if optionalFields.commentsShown}
+      <Comments
+        {partOfSpeech}
+        edits={draft.edits}
+        held={held?.edits}
+        onedit={optionalFields.setEdit}
+      />
+    {/if}
+    <!-- Each label says what the field does, since its section and help don't show yet. Once a variant
+         shows, its section offers the next. -->
+    {@const offersVariant = optionalFields.variants.length === 0 && optionalFields.variantWaits}
+    {#if offersVariant || !optionalFields.commentsShown}
       <div class="flex flex-wrap gap-2 text-sm">
-        {#if offeredSections.includes('Unusual variants')}
-          <button type="button" onclick={showVariant}>+ Add a card for a tricky form</button>
+        {#if offersVariant}
+          <button type="button" onclick={optionalFields.showVariant}>
+            + Add a card for a tricky form
+          </button>
         {/if}
-        {#if offeredSections.includes('Comments')}
-          <button type="button" onclick={showComments}>
+        {#if !optionalFields.commentsShown}
+          <button type="button" onclick={optionalFields.showComments}>
             + Add a comment to show with the answer
           </button>
         {/if}
