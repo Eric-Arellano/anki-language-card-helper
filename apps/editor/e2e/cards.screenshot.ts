@@ -87,6 +87,24 @@ test('ruach-writing-back, a noun of both genders', async ({ page, sandbox }) => 
   await expectScreenshots(page, 'ruach-writing-back', ['mobile']);
 });
 
+// The front says “not” before the deck's other words, and the back “also”.
+test.describe('with מכונית and אוטו, two words for “car”', () => {
+  test.use({ anki: { scenario: 'same-meaning' } });
+
+  test('rechev-writing, naming other words', async ({ page, sandbox }) => {
+    await typeWordIntoNewCard(page, 'רכב');
+    await typeEnglishMeaning(page, 'car');
+    await choosePartOfSpeech(page, 'Noun');
+    await page.getByText('Masculine', { exact: true }).click();
+    await addToDeck(page);
+    await expectCard(page, sandbox.url, 'rechev-writing', {
+      word: 'רכב',
+      cardType: 'Writing',
+      typed: 'רכב טוב',
+    });
+  });
+});
+
 // Slang that Wiktionary lacks, so its cards show the answer without niqqud and have nothing to play.
 test('fadicha, a noun without niqqud', async ({ page, sandbox }) => {
   await typeWordIntoNewCard(page, 'פדיחה');

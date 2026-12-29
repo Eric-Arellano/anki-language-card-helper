@@ -5,6 +5,7 @@ import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebre
 import { describe, expect, test } from 'vitest';
 import { emptyCardDraft, type MediaDraft } from './draft.ts';
 import { draftFromNote } from './from-note.ts';
+import { meaningsToAnkiFieldHtml } from './meanings/html.ts';
 import { attachmentsToStore, noteFields, noteToSave } from './to-note.ts';
 
 const blankFields = Object.fromEntries(fieldNames.map((name) => [name, '']));
@@ -283,6 +284,13 @@ describe('noteToSave', () => {
     const examples = [{ hebrew: 'כלב גדול', english: 'a big dog' }];
     expect(noteToSave({ ...draft, examples }).fieldsWith(new Map()).Examples).toBe(
       '<bdi lang="he"><b>כלב</b> גדול</bdi><span class="sep"> — </span><span lang="en">a big dog</span>',
+    );
+  });
+
+  test('names the deck’s other words beside the meaning', () => {
+    const otherWords = new Map([['dog', ['כַּלְבָּה']]]);
+    expect(noteToSave(draft).fieldsWith(new Map(), otherWords).Meanings).toBe(
+      meaningsToAnkiFieldHtml([{ english: 'dog' }], otherWords),
     );
   });
 

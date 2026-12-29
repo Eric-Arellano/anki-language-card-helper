@@ -3,6 +3,7 @@
 import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import { changedFields } from '@anki-hebrew/anki/changed-fields.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
+import type { OtherWords } from '@anki-hebrew/card/meanings/other-words.ts';
 import type { NoteToSave } from '@anki-hebrew/card/to-note.ts';
 import type { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
 import { addNote, type LoadedNote, saveNote } from '#lib/api/anki.ts';
@@ -30,6 +31,7 @@ export type SavingStatus =
 /** Adds `word` to Anki, or saves it to `heldNote` once there is one. */
 export function createSaving({
   word,
+  otherWords,
   heldNote,
   cardTypesToSuspend,
   isBlocked,
@@ -39,6 +41,8 @@ export function createSaving({
 }: {
   // An edit replaces the word and never changes it, so a save reads it once, as it starts.
   word: () => WordToSave;
+  // The deck's other words for the cards to name, once the search for them answers. Never rejects.
+  otherWords: () => Promise<OtherWords>;
   heldNote: () => LoadedNote | undefined;
   cardTypesToSuspend: () => readonly OptionalCardType[];
   isBlocked: () => boolean;
@@ -64,7 +68,8 @@ export function createSaving({
     const suspending = { cardTypesToSuspend: cardTypesToSuspend() };
     status = { kind: 'sending' };
     try {
-      const fields = fieldsWith(await storeAttachments(attachments));
+      const [names, storedAs] = await Promise.all([otherWords(), storeAttachments(attachments)]);
+      const fields = fieldsWith(storedAs, names);
       const note =
         held === undefined
           ? await addNote(fields, { allowDuplicate, ...suspending })

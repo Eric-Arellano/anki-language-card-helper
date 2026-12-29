@@ -1,7 +1,10 @@
 import { GOVERNED_PREPOSITIONS } from '@anki-hebrew/hebrew/preposition.ts';
 import { describe, expect, test } from 'vitest';
-import { meaningsFromHtml, meaningsToAnkiFieldHtml } from './html.ts';
+import { meaningsFromHtml, meaningsToAnkiFieldHtml, otherWordsFromHtml } from './html.ts';
 import type { Meaning } from './line.ts';
+
+const CAR_HTML =
+  'car<span class="other-words"><span class="also">, also</span> <bdi lang="he">אוֹטוֹ</bdi></span>';
 
 const LISHMOR_HTML =
   '1. to keep, save <span class="prep"><bdi lang="he">אֶת</bdi></span>' +
@@ -38,6 +41,27 @@ describe('meaningsToAnkiFieldHtml', () => {
           { english: 'to guard, look after', preposition: 'על' },
         ]),
       ).toBe(LISHMOR_HTML);
+    });
+  });
+
+  describe('for a meaning that names the deck’s other words', () => {
+    test('ends it in “also” and the word', () => {
+      expect(meaningsToAnkiFieldHtml([{ english: 'car' }], new Map([['car', ['אוֹטוֹ']]]))).toBe(
+        CAR_HTML,
+      );
+    });
+
+    test('puts several after its preposition, joined by “or”', () => {
+      expect(
+        meaningsToAnkiFieldHtml(
+          [{ english: 'to go', preposition: 'ל' }],
+          new Map([['to go', ['לִנְסֹעַ', 'לָלֶכֶת']]]),
+        ),
+      ).toBe(
+        'to go <span class="prep"><bdi lang="he">לְ־</bdi></span>' +
+          '<span class="other-words"><span class="also">, also</span> ' +
+          '<bdi lang="he">לִנְסֹעַ</bdi> or <bdi lang="he">לָלֶכֶת</bdi></span>',
+      );
     });
   });
 });
@@ -85,6 +109,31 @@ describe('meaningsFromHtml', () => {
       expect(
         meaningsFromHtml('to turn <span class="prep"><bdi lang="he">אֶל</bdi></span>'),
       ).toStrictEqual([{ english: 'to turn אֶל' }]);
+    });
+  });
+});
+
+describe('otherWordsFromHtml', () => {
+  test('reads back what each meaning names, which its English leaves out', () => {
+    const meanings: [Meaning, ...Meaning[]] = [
+      { english: 'to go', preposition: 'ל' },
+      { english: 'to leave', preposition: 'none' },
+      { english: 'to walk' },
+    ];
+    const otherWords = new Map([
+      ['to go', ['לִנְסֹעַ', 'לָבוֹא', 'לַחְזֹר']],
+      ['to leave', ['לַעֲזֹב']],
+    ]);
+    const html = meaningsToAnkiFieldHtml(meanings, otherWords);
+    expect(otherWordsFromHtml(html)).toEqual(otherWords);
+    expect(meaningsFromHtml(html)).toStrictEqual(meanings);
+  });
+
+  describe('when someone edited the names in Anki', () => {
+    test('leaves them in the English', () => {
+      const html = CAR_HTML.replace('</bdi>', '</bdi> (slang)');
+      expect(otherWordsFromHtml(html)).toEqual(new Map());
+      expect(meaningsFromHtml(html)).toStrictEqual([{ english: 'car, also אוֹטוֹ (slang)' }]);
     });
   });
 });

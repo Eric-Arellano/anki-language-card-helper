@@ -81,6 +81,24 @@ test('moved-in-a-note', async ({ page }) => {
   await expectScreenshots(list(page), 'moved-in-a-note');
 });
 
+test.describe('with מכונית and אוטו, two words for “car”', () => {
+  test.use({ anki: { scenario: 'same-meaning' } });
+
+  test('names-other-words', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'רכב');
+    await typeEnglishMeaning(page, 'car');
+    await expect(meanings(page).getByText('Your deck also has')).toBeVisible();
+    await expectScreenshots(list(page), 'names-other-words');
+  });
+
+  test('brackets-tell-words-apart', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'רכב');
+    await typeEnglishMeaning(page, 'car (any vehicle)');
+    await expect(meanings(page).getByText('Make sure your brackets')).toBeVisible();
+    await expectScreenshots(list(page), 'brackets-tell-words-apart');
+  });
+});
+
 test.describe('with Claude improving the meanings of כלב', () => {
   test.use({ anki: { scenario: 'claude-meanings-kelev' } });
 

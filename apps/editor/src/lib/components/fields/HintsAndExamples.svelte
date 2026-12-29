@@ -22,7 +22,6 @@ let {
   edits,
   examples = $bindable(),
   held,
-  sameMeaningSearch,
   homographSearch,
   claudeReady,
   suggested = $bindable(),
@@ -34,7 +33,6 @@ let {
   edits: FieldValues;
   examples: Example[];
   held: Held<CardDraft>;
-  sameMeaningSearch: ComponentProps<typeof WritingHint>['sameMeaningSearch'];
   homographSearch: ComponentProps<typeof ReadingHint>['homographSearch'];
   claudeReady: boolean;
   // What Claude last wrote into each field.
@@ -67,7 +65,6 @@ const word = $derived(hebrewWord(inputs).trim());
       {edits}
       held={held?.edits}
       suggestion={suggested.writingHint}
-      {sameMeaningSearch}
       {onedit}
     />
     <ReadingHint

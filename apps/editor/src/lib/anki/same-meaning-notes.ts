@@ -6,22 +6,13 @@ import {
   searchForAny,
 } from '@anki-hebrew/anki/search.ts';
 import { meaningsFromHtml } from '@anki-hebrew/card/meanings/html.ts';
-import { asidesTellApart, senseKeys, sharedSenses } from '@anki-hebrew/dictionary/senses.ts';
+import type { DeckWord } from '@anki-hebrew/card/meanings/other-words.ts';
+import { senseKeys, sharedSenses } from '@anki-hebrew/dictionary/senses.ts';
 import { toComparisonKey } from '@anki-hebrew/hebrew/normalize.ts';
 import { fieldHtml, fieldText } from '#lib/anki/notes.ts';
 
-// Another word whose English is this one's, so the Writing card needs a hint to say which word
-// it wants, unless an aside in this word's meanings already does. `sharedMeanings` are as this word
-// writes them, and `theirMeanings` are the same ones in full, as the other word does.
-export type SameMeaningNote = {
-  noteId: number;
-  word: string;
-  wordPointed: string;
-  sharedMeanings: string[];
-  theirMeanings: string[];
-  toldApartByAsides: boolean;
-  writingHint: string;
-};
+/** The note of another word whose English is this one's. */
+export type SameMeaningNote = DeckWord & { noteId: number };
 
 function meaningsOf(note: NoteInfo): string[] {
   return meaningsFromHtml(fieldHtml(note, FIELDS.meanings)).map(({ english }) => english);
@@ -59,16 +50,9 @@ export async function findSameMeaningNotes(
   const wordKeys = words.map(toComparisonKey);
   return (await notesSharingMeaning(anki, meanings))
     .filter((note) => !wordKeys.includes(toComparisonKey(fieldText(note, FIELDS.word))))
-    .map((note) => {
-      const theirs = meaningsOf(note);
-      return {
-        noteId: note.noteId,
-        word: fieldText(note, FIELDS.word),
-        wordPointed: fieldText(note, FIELDS.wordPointed),
-        sharedMeanings: sharedSenses(meanings, theirs),
-        theirMeanings: theirs.filter((meaning) => sharedSenses([meaning], meanings).length > 0),
-        toldApartByAsides: asidesTellApart(meanings, theirs),
-        writingHint: fieldText(note, FIELDS.writingHint),
-      };
-    });
+    .map((note) => ({
+      noteId: note.noteId,
+      word: fieldText(note, FIELDS.wordPointed) || fieldText(note, FIELDS.word),
+      meanings: meaningsOf(note),
+    }));
 }

@@ -91,13 +91,19 @@ hint, because ספר could also be read as:" סַפָּר, "barber"; סָפַר,
 
 ## Words with the same English meaning
 
-מכונית and אוטו both mean "car", so a Writing card that asks for "car" could take either answer. You
-give each word a “Writing hint” that tells the two words apart without giving away the answer. When a
-new word means the same as a word in your deck, the card helper shows you the other word.
+One English word can be several Hebrew words. רכב, מכונית, and אוטו all mean "car", so you couldn't
+know which one a Writing card wants if it asked only for "car". When your deck has more than one, the
+Writing card names the others: "car, not מְכוֹנִית or אוֹטוֹ". The back of each card says "also" instead,
+so you see the words together.
 
-![The card helper's hints section for רכב, a new word meaning "car". The “Writing hint” reads "the
-formal word", and below it: "Make sure your hint tells your word apart from:" מְכוֹנִית and אוֹטוֹ, which
-also mean "car" and have no hint yet.](../../../assets/showcase/editor-same-meaning-hint.png)
+![A Writing card for רכב. The front shows "car, not מְכוֹנִית or אוֹטוֹ". The back shows "car, also
+מְכוֹנִית or אוֹטוֹ", with רכב טוב typed correctly.](../../../assets/showcase/card-writing-other-word.png)
+
+The card helper finds the other words in your deck when you add or save a word. An older word doesn't
+name a new one until you open the older word and save it.
+
+You may want to learn how the words differ, too. Add the difference to the English meaning in brackets,
+like "car (formal)". Your card will then show the brackets instead of naming the other word.
 
 ## Make your own cards
 

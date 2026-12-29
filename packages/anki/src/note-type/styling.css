@@ -74,6 +74,12 @@ code#typeans { font-family: inherit; font-size: 1.1em; }
 .asks-prepositions .prep bdi { display: none; }
 .asks-prepositions .prep::before { content: "?"; font-weight: 600; }
 
+/* The deck's other words for a meaning, after an “also” that the Writing front turns into “not”. */
+
+.other-words { font-size: .9em; opacity: .8; }
+.asks-prepositions .also { display: none; }
+.asks-prepositions .other-words::before { content: ", not"; }
+
 /* Answers */
 
 .answer-pointed { font-size: 1.8em; line-height: 1.3; }
