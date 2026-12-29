@@ -9,7 +9,7 @@ import { filledBlanks } from '@anki-hebrew/card/ai/suggest.ts';
 import type { Example } from '@anki-hebrew/card/examples.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { askForSuggestions } from '#lib/ai/ask.ts';
-import { createAsking } from '#lib/ai/asking.svelte.ts';
+import { createClaudeCall } from '#lib/ai/claude-call.svelte.ts';
 import ClaudeButton from '../ui/ClaudeButton.svelte';
 
 let {
@@ -35,7 +35,7 @@ let {
   suggested: Suggestions;
 } = $props();
 
-const asking = createAsking({ onclaudeoff: (access) => onclaudeoff?.(access) });
+const call = createClaudeCall({ onclaudeoff: (access) => onclaudeoff?.(access) });
 
 async function suggest(): Promise<string | undefined> {
   const asked = JSON.stringify(request);
@@ -63,7 +63,7 @@ async function suggest(): Promise<string | undefined> {
   label="Suggest with Claude"
   title="Claude fills the blank hints and examples. Each one is marked “Suggested” until you edit it."
   {blocker}
-  asking={asking.current}
+  status={call.status}
   failure="Claude couldn't suggest hints and examples."
-  onclick={() => asking.run(suggest)}
+  onclick={() => call.run(suggest)}
 />

@@ -2,20 +2,20 @@ import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import type { Problem } from '#lib/problem.ts';
 import { afterFailure } from './ask.ts';
 
-/** Where one request to Claude stands. */
-export type Asking =
+/** Where one call to Claude stands. */
+export type ClaudeCallStatus =
   | { kind: 'idle' }
   | { kind: 'asking' }
   | { kind: 'answered'; message: string }
   | ({ kind: 'failed' } & Problem);
 
-/** One request to Claude at a time, as a `ClaudeButton` shows it. */
-export function createAsking({ onclaudeoff }: { onclaudeoff: (access: ClaudeAccess) => void }) {
-  let current: Asking = $state.raw({ kind: 'idle' });
+/** One call to Claude at a time, as a `ClaudeButton` shows it. */
+export function createClaudeCall({ onclaudeoff }: { onclaudeoff: (access: ClaudeAccess) => void }) {
+  let status: ClaudeCallStatus = $state.raw({ kind: 'idle' });
 
   return {
-    get current(): Asking {
-      return current;
+    get status(): ClaudeCallStatus {
+      return status;
     },
 
     /**
@@ -23,14 +23,14 @@ export function createAsking({ onclaudeoff }: { onclaudeoff: (access: ClaudeAcce
      * it, if anything. Does nothing while an earlier request runs, since each one costs money.
      */
     async run(request: () => Promise<string | undefined>): Promise<void> {
-      if (current.kind === 'asking') return;
-      current = { kind: 'asking' };
+      if (status.kind === 'asking') return;
+      status = { kind: 'asking' };
       try {
         const message = await request();
-        current = message === undefined ? { kind: 'idle' } : { kind: 'answered', message };
+        status = message === undefined ? { kind: 'idle' } : { kind: 'answered', message };
       } catch (error) {
         const { failed, access } = afterFailure(error);
-        current = failed;
+        status = failed;
         if (access !== undefined) onclaudeoff(access);
       }
     },

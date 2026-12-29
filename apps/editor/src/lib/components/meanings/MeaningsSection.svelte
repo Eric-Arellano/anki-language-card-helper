@@ -14,7 +14,7 @@ import {
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { tick } from 'svelte';
 import { askForMeanings } from '#lib/ai/ask.ts';
-import { createAsking } from '#lib/ai/asking.svelte.ts';
+import { createClaudeCall } from '#lib/ai/claude-call.svelte.ts';
 import ClaudeButton from '../ui/ClaudeButton.svelte';
 import Section from '../ui/Section.svelte';
 import MeaningsInput from './MeaningsInput.svelte';
@@ -36,7 +36,7 @@ let {
   onclaudeoff?: (access: ClaudeAccess) => void;
 } = $props();
 
-const asking = createAsking({ onclaudeoff: (access) => onclaudeoff?.(access) });
+const call = createClaudeCall({ onclaudeoff: (access) => onclaudeoff?.(access) });
 
 async function improve(request: MeaningsRequest): Promise<string> {
   const answer = await askForMeanings(request);
@@ -79,17 +79,16 @@ async function replaceLines(improved: MeaningLine[]) {
 >
   {#snippet actions()}
     {#if claudeRequest !== undefined &&
-      (asking.current.kind === 'asking' ||
-        canImproveMeanings(meanings, claudeRequest.partOfSpeech))}
+      (call.status.kind === 'asking' || canImproveMeanings(meanings, claudeRequest.partOfSpeech))}
       <ClaudeButton
         label="Improve with Claude"
         title={claudeRequest.partOfSpeech === 'verb'
           ? 'Claude shortens the wording, fills in the prepositions, and may add meanings. You choose which ones to keep.'
           : 'Claude shortens the wording. You choose which meanings to keep.'}
         blocker={claudeRequest.word === '' ? 'Type the word first.' : undefined}
-        asking={asking.current}
+        status={call.status}
         failure="Claude couldn't improve the meanings."
-        onclick={() => asking.run(() => improve(claudeRequest))}
+        onclick={() => call.run(() => improve(claudeRequest))}
       />
     {/if}
   {/snippet}
