@@ -190,7 +190,7 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
 - The `partOfSpeech` prop goes, since `word.draft` has it.
 - Keep the first button the same element when Claude turns off, so it doesn't lose focus.
 
-## PR 12: Move the recording's lookup out of its box
+## PR 12 (done): Move the recording's lookup out of its box
 
 - A new `components/media/recording-lookup.svelte.ts` holds what Downloads has for the spelling, how the spelling is
   read aloud, and which find the learner turned down. `AudioInput.svelte` shows it, and takes files.

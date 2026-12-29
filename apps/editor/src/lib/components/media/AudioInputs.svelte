@@ -4,7 +4,6 @@ import { attachmentsChange } from '@anki-hebrew/card/changed-from.ts';
 import type { Recordings } from '@anki-hebrew/card/draft.ts';
 import { recordedFormNamedBy } from '@anki-hebrew/card/forvo-filename.ts';
 import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
-import type { ComponentProps } from 'svelte';
 import {
   boxForStrayRecording,
   draggedKinds,
@@ -12,12 +11,10 @@ import {
   pastedFiles,
   recordedFormAt,
 } from '#lib/media/attach.ts';
+import { type SpelledForm, withoutRecordings } from '#lib/recording-messages.ts';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
 import Row from '../ui/Row.svelte';
 import AudioInput from './AudioInput.svelte';
-
-type Spelled = { unpointed: string; pointed: string };
-type WithoutRecording = ComponentProps<typeof AudioInput>['withoutRecording'];
 
 let {
   audio = $bindable(),
@@ -31,9 +28,9 @@ let {
   held: Recordings | undefined;
   // Whether the learner has Listening cards on for new words.
   listeningOn: boolean;
-  word: Spelled;
+  word: SpelledForm;
   // While the note holds one.
-  verbPast: Spelled | undefined;
+  verbPast: SpelledForm | undefined;
 } = $props();
 
 // The name of the input each form's spelling comes from.
@@ -53,10 +50,7 @@ const labels: Record<RecordedForm, string> = $derived({
   word: verbPast === undefined ? 'Audio' : 'Infinitive audio',
   verbPast: 'Past audio',
 });
-const withoutRecording: Record<RecordedForm, WithoutRecording> = $derived({
-  word: withoutWordRecording(),
-  verbPast: withoutPastRecording(),
-});
+const withoutRecording = $derived(withoutRecordings({ word, verbPast, audio, listeningOn }));
 const boxes: Partial<Record<RecordedForm, AudioInput>> = $state({});
 let refusal: string | undefined = $state.raw();
 let dropLandsOn: RecordedForm | undefined = $state();
@@ -64,51 +58,8 @@ const strayBox = $derived(
   boxForStrayRecording(shownForms.map((form) => ({ form, filled: audio[form] !== undefined }))),
 );
 
-function spellingOf(form: RecordedForm): Spelled {
+function spellingOf(form: RecordedForm): SpelledForm {
   return form === 'word' ? word : (verbPast ?? { unpointed: '', pointed: '' });
-}
-
-// Each card's template falls back to `{{tts}}` while `Audio` is empty: on `Word pointed`, or on a
-// verb's `Answer pointed`, its infinitive and then its past.
-function withoutWordRecording(): WithoutRecording {
-  if (verbPast === undefined) {
-    return word.pointed.trim() === ''
-      ? askForNiqqudOrRecording('word')
-      : { message: 'Without a recording, Anki will read the word aloud.', readAloud: word.pointed };
-  }
-  if (audio.verbPast !== undefined) {
-    return { message: 'Without a recording of the infinitive, Anki will play only the past.' };
-  }
-  if (word.pointed.trim() === '') {
-    return askForNiqqudOrRecording('infinitive');
-  }
-  return verbPast.pointed.trim() === ''
-    ? {
-        message: 'Without a recording, Anki will read the infinitive aloud.',
-        readAloud: word.pointed,
-      }
-    : {
-        message: 'Without recordings, Anki will read the infinitive and the past aloud.',
-        readAloud: `${word.pointed} ${verbPast.pointed}`,
-      };
-}
-
-// Quiet until there is a word to make cards of.
-function askForNiqqudOrRecording(form: 'word' | 'infinitive'): WithoutRecording {
-  if (word.unpointed.trim() === '') return undefined;
-  const gain = listeningOn ? 'get a Listening card too' : `hear the ${form} on your cards`;
-  return { message: `To ${gain}, attach a recording or type the ${form} with niqqud.` };
-}
-
-function withoutPastRecording(): WithoutRecording {
-  if (audio.word !== undefined) {
-    return { message: 'Without a recording of the past, Anki will play only the infinitive.' };
-  }
-  // Without niqqud, the infinitive's box says what to type first. With niqqud on both, it says that
-  // Anki reads the past too.
-  return word.pointed.trim() !== '' && verbPast?.pointed.trim() === ''
-    ? { message: 'Type the past with niqqud, and Anki will read the past aloud too.' }
-    : undefined;
 }
 
 function listed(recording: Attachment | undefined): Attachment[] {
