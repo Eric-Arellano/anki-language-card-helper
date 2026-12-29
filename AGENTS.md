@@ -99,8 +99,11 @@ differ from an agent's defaults:
 - **Use `async`/`await`**, not promise chains.
 - **Don't bind a local that only renames** something already named; inline the access instead. A
   local that names a computed value, or adds meaning, is fine.
-- **Add tests with new behaviour**, through the pure functions where you can. Fixtures are real
-  data, never invented.
+- **Add tests with new behaviour, and test each rule once**, in the cheapest test that can state it.
+  Don't re-test what carries its own guarantee: the standard library, a dependency, or a module of
+  ours with thorough tests. Test that *this* code calls it correctly and handles the edges it
+  exposes. Before you plan or write a test, read `.claude/rules/tests.md`, which says which kind to
+  write. Fixtures are real data, never invented.
 
 ### Comments and docs
 
