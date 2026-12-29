@@ -7,7 +7,7 @@ import {
   isAboutSameWord,
   meaningsRequest,
   withMeaningsImproved,
-} from './meanings.ts';
+} from './improved-meanings.ts';
 import type { MeaningsRequest, SuggestedMeaning } from './requests.ts';
 
 const diber = realEntry('דיבר', 'verb');

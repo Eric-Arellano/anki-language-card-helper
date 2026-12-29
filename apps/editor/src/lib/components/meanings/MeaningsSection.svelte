@@ -3,7 +3,7 @@ import {
   canImproveMeanings,
   isAboutSameWord,
   withMeaningsImproved,
-} from '@anki-hebrew/card/ai/meanings.ts';
+} from '@anki-hebrew/card/ai/improved-meanings.ts';
 import type { MeaningsRequest } from '@anki-hebrew/card/ai/requests.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import {
