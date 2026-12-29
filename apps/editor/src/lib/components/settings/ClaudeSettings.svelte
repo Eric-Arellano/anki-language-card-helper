@@ -33,10 +33,12 @@ const NOT_SAVED_MESSAGES: Record<KeyNotSaved, string> = {
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { onDestroy, onMount } from 'svelte';
 import { checkSavedKey, removeKey, saveKey } from '#lib/api/claude.ts';
-import { describeError, type Problem } from '#lib/problem.ts';
+import { describeFailure, type Failure } from '#lib/problem.ts';
 import { CLAUDE_PAGE_URL } from '#lib/site.ts';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
+import NewTabLink from '../ui/NewTabLink.svelte';
 import Section from '../ui/Section.svelte';
+import Spinner from '../ui/Spinner.svelte';
 
 let {
   access,
@@ -55,8 +57,7 @@ type Outcome =
   | { kind: 'notSaved'; why: KeyNotSaved }
   | { kind: 'replacedAnother' }
   | { kind: 'removed' }
-  // `lead` says what couldn't be done.
-  | { kind: 'failed'; lead: string; problem: Problem };
+  | Failure;
 
 let savedKey: SavedKey = $state('unchecked');
 let outcome: Outcome = $state.raw({ kind: 'none' });
@@ -85,7 +86,7 @@ async function check() {
     if (savedKey !== 'checking') return;
     savedKey = 'unchecked';
     // A save under way still says so, and will say what comes of it.
-    if (!saving) fail("The card helper couldn't check your key.", error);
+    if (!saving) outcome = describeFailure("The card helper couldn't check your key.", error);
   }
 }
 
@@ -106,7 +107,7 @@ async function save(event: SubmitEvent) {
     outcome = { kind: result.replacedAnother ? 'replacedAnother' : 'none' };
     onchange({ kind: 'ready' });
   } catch (error) {
-    fail("The card helper couldn't save your key.", error);
+    outcome = describeFailure("The card helper couldn't save your key.", error);
   }
 }
 
@@ -117,18 +118,14 @@ async function remove() {
     outcome = { kind: 'removed' };
     onchange({ kind: 'noKey' });
   } catch (error) {
-    fail("The card helper couldn't remove your key.", error);
+    outcome = describeFailure("The card helper couldn't remove your key.", error);
   }
-}
-
-function fail(lead: string, error: unknown) {
-  outcome = { kind: 'failed', lead, problem: describeError(error) };
 }
 </script>
 
 {#snippet consoleLink()}
-  <a class="link" href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noreferrer"
-    >Claude Console</a
+  <NewTabLink class="link" href="https://platform.claude.com/keys/api-keys"
+    >Claude Console</NewTabLink
   >
 {/snippet}
 
@@ -141,8 +138,8 @@ function fail(lead: string, error: unknown) {
     <p role="status" class={['max-w-2xl', status.color]}>{status.text}</p>
     <p class="hint">
       To switch keys,
-      <a class="link" href={CLAUDE_PAGE_URL} target="_blank" rel="noreferrer">create a new key</a>,
-      then paste the new key below.
+      <NewTabLink class="link" href={CLAUDE_PAGE_URL}>create a new key</NewTabLink>, then paste the
+      new key below.
     </p>
   {:else}
     <div class="max-w-2xl space-y-2">
@@ -152,9 +149,8 @@ function fail(lead: string, error: unknown) {
       </p>
       <p>
         To turn Claude on, you need a key, which is like a password.
-        <a class="link" href={CLAUDE_PAGE_URL} target="_blank" rel="noreferrer"
-          >See how to get a key</a
-        >. Then paste the key below, and click “Save key”.
+        <NewTabLink class="link" href={CLAUDE_PAGE_URL}>See how to get a key</NewTabLink>. Then
+        paste the key below, and click “Save key”.
       </p>
     </div>
   {/if}
@@ -180,10 +176,7 @@ function fail(lead: string, error: unknown) {
         aria-busy={saving}
       >
         {#if saving}
-          <span
-            class="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
-            aria-hidden="true"
-          ></span>
+          <Spinner class="border-white/30 border-t-white" />
         {/if}
         Save key
       </button>

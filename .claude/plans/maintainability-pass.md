@@ -104,10 +104,10 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
 - `AudioInput.svelte` keeps calling `afterTypingPauses`, since it also looks again when the window gets focus.
 - Unit tests: an equal query in a new object, a newer query while an older one waits, and no query.
 
-## PR 4: Ask Claude in one place
+## PR 4 (done): Ask Claude in one place
 
-- A new `ai/asking.svelte.ts` has `createAsking`, which holds where one request stands: asking, answered with a
-  message, or failed. It also reports when Claude turns off. The `Asking` type moves there from
+- A new `ai/claude-call.svelte.ts` has `createClaudeCall`, which holds where one request stands: asking, answered with a
+  message, or failed. It also reports when Claude turns off. The `ClaudeCallStatus` type moves there from
   `ClaudeButton.svelte`.
 - `SuggestButton.svelte` and `MeaningsSection.svelte` use it. Each keeps its own rule for when an answer comes
   too late, because the two differ.
@@ -116,7 +116,7 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
 - `note-check.svelte.ts` stays apart. It also stops a check that is running and reuses one already paid for.
 - Unit tests: an answer, an answer with a message, a failure, and one that turns Claude off.
 
-## PR 5: Share the page's small pieces
+## PR 5 (done): Share the page's small pieces
 
 - `ui/NewTabLink.svelte` replaces the `target` and `rel` written out for 12 links in seven files.
 - `ui/Spinner.svelte` replaces three, which differ only in color.

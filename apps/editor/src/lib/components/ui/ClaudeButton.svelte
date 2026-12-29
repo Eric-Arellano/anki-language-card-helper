@@ -1,23 +1,14 @@
-<script module lang="ts">
-import type { Problem } from '#lib/problem.ts';
-
-/** Where one request to Claude stands. */
-export type Asking =
-  | { kind: 'idle' }
-  | { kind: 'asking' }
-  | { kind: 'answered'; message: string }
-  | ({ kind: 'failed' } & Problem);
-</script>
-
 <script lang="ts">
+import type { ClaudeCallStatus } from '#lib/ai/claude-call.svelte.ts';
 import ClaudeCost from './ClaudeCost.svelte';
 import CopyDetails from './CopyDetails.svelte';
+import Spinner from './Spinner.svelte';
 
 let {
   label,
   title,
   blocker,
-  asking,
+  status,
   failure,
   onclick,
 }: {
@@ -26,14 +17,14 @@ let {
   title: string;
   // Why there is nothing to ask for yet, which disables the button.
   blocker: string | undefined;
-  asking: Asking;
+  status: ClaudeCallStatus;
   // What Claude couldn't do, as a sentence that the reason follows.
   failure: string;
   onclick: () => void;
 } = $props();
 
 const id = $props.id();
-const busy = $derived(asking.kind === 'asking');
+const busy = $derived(status.kind === 'asking');
 </script>
 
 <!-- In its section's header, so the status line stacks under the button, kept narrow. -->
@@ -48,10 +39,7 @@ const busy = $derived(asking.kind === 'asking');
     {onclick}
   >
     {#if busy}
-      <span
-        class="size-4 animate-spin rounded-full border-2 border-violet-900 border-t-violet-400"
-        aria-hidden="true"
-      ></span>
+      <Spinner class="border-violet-900 border-t-violet-400" />
     {/if}
     {label}
     <ClaudeCost id="{id}-cost" />
@@ -59,15 +47,15 @@ const busy = $derived(asking.kind === 'asking');
   <p id="{id}-status" class="hint sm:text-right" aria-live="polite">
     {#if blocker !== undefined}
       {blocker}
-    {:else if asking.kind === 'asking'}
+    {:else if status.kind === 'asking'}
       Asking Claude…
-    {:else if asking.kind === 'failed'}
-      <span class="text-red-400">{failure} {asking.message}</span>
-      {#if asking.details !== undefined}
-        <CopyDetails details={asking.details} />
+    {:else if status.kind === 'failed'}
+      <span class="text-red-400">{failure} {status.message}</span>
+      {#if status.details !== undefined}
+        <CopyDetails details={status.details} />
       {/if}
-    {:else if asking.kind === 'answered'}
-      {asking.message}
+    {:else if status.kind === 'answered'}
+      {status.message}
     {/if}
   </p>
 </div>

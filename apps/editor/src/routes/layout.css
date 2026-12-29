@@ -87,6 +87,11 @@
   @apply inline-flex items-center rounded-full border border-taupe-600 px-3 py-0.5;
 }
 
+/* A `chip` that is a radio's label, with the radio inside it hidden. */
+@utility choice-chip {
+  @apply cursor-pointer has-checked:border-sky-700 has-checked:bg-sky-700 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-sky-400/40;
+}
+
 /* A `chip` that tags what Claude wrote, in the color of the buttons that ask it. */
 @utility claude-tag {
   @apply border-violet-700 bg-violet-950/40 text-xs text-violet-300;

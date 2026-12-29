@@ -53,9 +53,7 @@ function labelOf(option: T | ''): string {
     >
       <legend class="field-label required-mark mb-1">{legend}</legend>
       {#each options as option (option.value)}
-        <label
-          class="chip cursor-pointer has-checked:border-sky-700 has-checked:bg-sky-700 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-sky-400/40"
-        >
+        <label class="chip choice-chip">
           <input
             type="radio"
             class="sr-only"
