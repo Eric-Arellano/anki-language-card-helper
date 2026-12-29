@@ -7,7 +7,7 @@ import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
 import { vi } from 'vitest';
 import { askForMeanings, askForNoteCheck, askForSuggestions } from '#lib/ai/ask.ts';
 import type { CheckRequest } from '#lib/ai/note-text.ts';
-import { fetchReadings } from '#lib/api/dictionary.ts';
+import { fetchHomographs, fetchReadings } from '#lib/api/dictionary.ts';
 import type { AddonRequest } from './stub-addon.ts';
 
 /** What the editor asked Claude for, in order. */
@@ -26,6 +26,11 @@ export function checkRequests(): CheckRequest[] {
 /** Each word the editor looked up, in order. */
 export function lookedUpWords(): string[] {
   return vi.mocked(lookUp).mock.calls.map(([word]) => word);
+}
+
+/** Each word the editor asked the other readings of, in order. */
+export function homographSearches(): string[] {
+  return vi.mocked(fetchHomographs).mock.calls.map(([{ word }]) => word);
 }
 
 /** Each spelling the editor asked the readings of, in order. */

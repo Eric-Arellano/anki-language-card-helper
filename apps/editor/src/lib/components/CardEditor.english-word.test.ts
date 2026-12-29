@@ -19,7 +19,7 @@ import {
   wholeText,
   wordInput,
 } from './testing/editor-page.ts';
-import { ankiSearches, lookedUpWords } from './testing/requests-made.ts';
+import { ankiSearches, homographSearches, lookedUpWords } from './testing/requests-made.ts';
 import { foundInDictionary } from './testing/stub-addon.ts';
 
 const kelevEntry = realEntry('כלב', 'noun');
@@ -121,6 +121,8 @@ describe('CardEditor', () => {
       ).toBeTruthy();
       expect(screen.queryByText(/doesn't have the same letters/)).toBeNull();
       expect(screen.queryByRole('link', { name: /Forvo/ })).toBeNull();
+      await outlastTypingPause();
+      expect(homographSearches()).toEqual([]);
     });
 
     test('asks for the Hebrew word before Claude can improve the meanings', async () => {

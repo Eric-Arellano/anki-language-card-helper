@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import type { NoteInfo } from '@anki-hebrew/anki/client.ts';
 import { noteInfo } from '@anki-hebrew/anki/testing/real-notes.ts';
-import { screen, waitFor, within } from '@testing-library/svelte';
+import { screen, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
-import { kelevNote, loadedNote } from '#tests/real-notes.ts';
+import { kelevNote } from '#tests/real-notes.ts';
+import { outlastTypingPause } from '#tests/typing-pause.ts';
 import {
   addToDeck,
   chooseNoun,
@@ -18,12 +19,13 @@ import { ankiSearches } from './testing/requests-made.ts';
 
 describe('CardEditor', () => {
   describe('when the word is in the deck', () => {
-    test('warns, naming the note', async () => {
-      await renderConnectedEditor({ foundByWord: [noteInfo('כלב')] });
-      await typeInto(wordInput(), 'כלב');
+    test('warns, naming the note, and lists related words after it', async () => {
+      await renderConnectedEditor({ foundByWord: [noteInfo('בית'), noteInfo('בית ספר')] });
+      await typeInto(wordInput(), 'בית');
       const check = screen.getByRole('region', { name: 'Already in the deck' });
       expect(await within(check).findByText('Already in your deck: edit it instead?')).toBeTruthy();
-      expect(within(check).getByRole('button', { name: /כֶּלֶב/ })).toBeTruthy();
+      expect(within(check).getByRole('button', { name: /בַּיִת.*house/ })).toBeTruthy();
+      expect(within(check).getByText('Related words')).toBeTruthy();
     });
   });
 
@@ -34,6 +36,17 @@ describe('CardEditor', () => {
       const check = screen.getByRole('region', { name: 'Already in the deck' });
       expect(await within(check).findByText('Related words in your deck')).toBeTruthy();
       expect(within(check).queryByText('Already in your deck: edit it instead?')).toBeNull();
+    });
+  });
+
+  describe('when a note has no niqqud', () => {
+    test('names it by its word', async () => {
+      const kelev = noteInfo('כלב');
+      const unpointed = { ...kelev.fields, 'Word pointed': { value: '', order: 1 } };
+      await renderConnectedEditor({ foundByWord: [{ ...kelev, fields: unpointed }] });
+      await typeInto(wordInput(), 'כלב');
+      const check = within(screen.getByRole('region', { name: 'Already in the deck' }));
+      expect(await check.findByRole('button', { name: /^כלב/ })).toBeTruthy();
     });
   });
 
@@ -50,11 +63,14 @@ describe('CardEditor', () => {
     });
   });
 
-  describe('when the word is not in the deck', () => {
-    test('says so quietly', async () => {
-      await renderConnectedEditor();
-      await typeInto(wordInput(), 'דג');
-      expect(await screen.findByText('Not in the deck yet.')).toBeTruthy();
+  describe('when the search fails', () => {
+    test('says so', async () => {
+      await renderConnectedEditor({ foundByWord: new Error('Oops.') });
+      await typeInto(wordInput(), 'כלב');
+      const check = within(screen.getByRole('region', { name: 'Already in the deck' }));
+      expect((await check.findByRole('alert')).textContent).toContain(
+        "The card helper couldn't search your deck for this word.",
+      );
     });
   });
 
@@ -79,20 +95,6 @@ describe('CardEditor', () => {
   });
 
   describe('while editing a note', () => {
-    test('leaves the note out', async () => {
-      await renderConnectedEditor(
-        { foundByWord: [noteInfo('בית'), noteInfo('בית משפט')] },
-        loadedNote('בית'),
-      );
-      const check = screen.getByRole('region', { name: 'Already in the deck' });
-      expect(await within(check).findByText('Related words in your deck')).toBeTruthy();
-      expect(
-        within(check)
-          .getAllByRole('listitem')
-          .map((item) => within(item).getByText('בֵּית מִשְׁפָּט')),
-      ).toHaveLength(1);
-    });
-
     test('lists another note with the spelling as another, not as this one', async () => {
       await renderConnectedEditor(
         { foundByWord: [{ ...noteInfo('כלב'), noteId: 1 }] },
@@ -105,9 +107,11 @@ describe('CardEditor', () => {
 
   describe('when it finds only the note being edited', () => {
     test('says nothing, rather than that the word is not in the deck', async () => {
-      await renderConnectedEditor({ foundByWord: [noteInfo('כלב')] }, kelevNote());
+      const requests = await renderConnectedEditor({ foundByWord: [noteInfo('כלב')] }, kelevNote());
       const check = screen.getByRole('region', { name: 'Already in the deck' });
-      await waitFor(() => expect(check.textContent?.trim()).toBe(''));
+      await outlastTypingPause();
+      expect(ankiSearches(requests)).toContain('"note:Hebrew" "Word:*כלב*"');
+      expect(check.textContent?.trim()).toBe('');
     });
   });
 });
