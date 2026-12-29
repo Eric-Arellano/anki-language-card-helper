@@ -35,6 +35,9 @@ plurals. So "good tables" is שולחנות טובים, not שולחנות טו�
 ![A variant card for שולחן. The front says "good tables" and "Say it in Hebrew". The back answers שֻׁלְחָנוֹת טוֹבִים, "a form of
 שֻׁלְחָן".](../../../assets/showcase/card-variant.png)
 
+You don't have to study every kind. Each word gets a Reading card, and you can [turn off Writing or Listening
+cards](../studying/#choose-which-cards-you-study).
+
 ## A noun's gender
 
 A noun's ending doesn't always tell you the noun's gender. עִיר (city) is feminine without a feminine

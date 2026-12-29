@@ -440,6 +440,14 @@ describe('the page', () => {
       await waitFor(() => expect(whatItWouldDo()).not.toBeNull());
     });
 
+    test('a card type turned off is left out of the word', async () => {
+      const requests = await openSettingsOverDag();
+      await fireEvent.click(screen.getByRole('checkbox', { name: /^Listening/ }));
+      await clickDone();
+
+      expect(await addToDeck(requests)).toMatchObject({ cardTypesToSuspend: ['Listening'] });
+    });
+
     test('a removed key turns Claude off for the word, which never holds the key', async () => {
       await openSettingsOverDag();
       await clickReplaceKey();

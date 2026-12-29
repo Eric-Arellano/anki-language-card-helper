@@ -1,4 +1,5 @@
 <script lang="ts">
+import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { tick, untrack } from 'svelte';
 import type { LoadedNote } from '#lib/api/anki.ts';
@@ -19,6 +20,7 @@ let restoredWord: WordInProgress | undefined = $state.raw(untrack(() => data.res
 // Above the `{#key}`, so once a reply turns Claude off, it stays off for every later card until
 // the learner turns it back on.
 let claude: ClaudeAccess = $derived(data.claude);
+let cardTypesOff: readonly OptionalCardType[] = $derived(data.cardTypesOff);
 
 // While Settings is open, where in the word the learner left off.
 let leftOff: { scrollTop: number; focused: Element | null } | undefined = $state.raw();
@@ -78,6 +80,8 @@ function refuseDragInSettings(event: DragEvent) {
     {claude}
     {startAtClaude}
     onclaudechange={(access) => (claude = access)}
+    {cardTypesOff}
+    oncardtypeschange={(changed) => (cardTypesOff = changed)}
     ondone={closeSettings}
   />
 {/if}
@@ -93,7 +97,7 @@ function refuseDragInSettings(event: DragEvent) {
       openedNote={note}
       {restoredWord}
       {claude}
-      cardTypesOff={data.cardTypesOff}
+      {cardTypesOff}
       onclaudeoff={(off) => (claude = off)}
       onclaudeon={() => (claude = { kind: 'ready' })}
       onsettings={() => openSettings('claude')}
