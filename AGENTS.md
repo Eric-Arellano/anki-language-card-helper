@@ -156,8 +156,10 @@ is a flake: name it in your report, but don't stop to fix it unless asked.
 - **Keep PRs as small and focused as feasible**, for review and for `git bisect`. We squash-merge, so
   a PR can have as many commits as you want. Use "prefactor" PRs that refactor in anticipation of a
   feature without adding it yet.
-- **Keep PR descriptions concise**: why, what changed, and what you tested. Leave out what the diff
-  already shows.
+- **Keep PR descriptions concise, and fit them to the change.** There is no template: a small fix may need
+  only its title, and a complex change may need a longer explanation. Leave out what the diff shows, and
+  don't say that the usual checks passed, since CI runs them. Mention testing only when it tells the
+  reviewer something more.
 - **Before committing, read `git status` and the diff** for secrets, absolute home paths and anything
   from `data/`.
 - **Don't touch CI, or the guardrails in `.claude/settings.json`**, unless that is the task.
