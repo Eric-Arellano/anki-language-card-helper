@@ -174,6 +174,17 @@ function snapshotPart(file: string): Promise<string> {
   return readFile(new URL(`./note-type/${file}`, import.meta.url), 'utf8');
 }
 
+describe('the card templates', () => {
+  // The Reading back repeats its front, so the hint shows there too.
+  test('show the Reading hint only on the Reading card', async () => {
+    const files = CARD_TYPES.flatMap((name) => [`${name}.front.html`, `${name}.back.html`]);
+    const texts = await Promise.all(files.map(snapshotPart));
+    expect(files.filter((_, index) => texts[index]?.includes('{{Reading hint}}'))).toEqual([
+      'Reading.front.html',
+    ]);
+  });
+});
+
 describe("the add-on's copy of the note type", () => {
   // After a change you meant, `pnpm --filter @anki-hebrew/anki test note-type.test -u` rewrites it.
   test('matches note-type.ts and the snapshot of its templates', async () => {

@@ -35,6 +35,9 @@ carry as comments.
 - **A Reading or Listening front doesn't say what to do**, because it always asks for the English.
   *Rejected: “Recall the English”, because it helps once and then sits on every card. The site's page
   on studying says it instead.*
+- **The Reading hint shows only on the Reading card**, whose back repeats it with its front. On the
+  other backs the answer already says which word it is. Its `<bdi>` names no language, because a hint
+  can be in Hebrew or English.
 - **The variant backs always speak their answer**, since a variant never has a recording.
 - **The play button sits inside the pointed answer's line** on every back, so it reads as that
   word's sound, and the Styling sizes it there. The Listening front wraps its button in
