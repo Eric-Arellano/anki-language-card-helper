@@ -7,9 +7,14 @@ import { buildLinkUrl, LINKS, wiktionaryPage } from '#lib/links.ts';
 import { describeError } from '#lib/problem.ts';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
+import EnglishEntries from './EnglishEntries.svelte';
+import EntryChoices from './EntryChoices.svelte';
+import EntryHeadline from './EntryHeadline.svelte';
+import type { WordAnswer } from './word-lookup.svelte.ts';
 
 let {
   word,
+  english,
   verbPast,
   lookup,
   picked,
@@ -19,10 +24,12 @@ let {
   onunpick,
 }: {
   word: string;
+  // The word while it is English.
+  english: string | undefined;
   // The unpointed past for “he”, while the note holds one: a verb's Wiktionary title.
   verbPast: string | undefined;
   // `undefined` while there's nothing to look up; resolves to `undefined` while typing goes on.
-  lookup: Promise<DictionaryLookup | undefined> | undefined;
+  lookup: Promise<WordAnswer | undefined> | undefined;
   picked: EntryPick | undefined;
   // Once Anki holds the word, a pick only fills blanks, so the entries say so.
   editing: boolean;
@@ -41,16 +48,6 @@ function summary({ match, candidates }: DictionaryLookup): string {
 }
 </script>
 
-{#snippet headline(candidate: DictionaryCandidate)}
-  <span class="text-2xl" lang="he" dir="rtl">{candidate.pointed ?? candidate.title}</span>
-  <span class="text-sm text-taupe-400">{candidate.wiktionaryPartOfSpeech}</span>
-  {#if candidate.roots.length > 0}
-    <span class="text-sm text-taupe-400">
-      root <bdi lang="he">{candidate.roots.join(', ')}</bdi>
-    </span>
-  {/if}
-{/snippet}
-
 {#snippet wiktionaryLink(result: DictionaryLookup | undefined)}
   {@const page = wiktionaryPage({
     word,
@@ -67,26 +64,22 @@ function summary({ match, candidates }: DictionaryLookup): string {
 {/snippet}
 
 {#snippet candidateList(candidates: DictionaryCandidate[])}
-  <ul class="grid gap-2 sm:grid-cols-2">
-    {#each candidates as candidate (candidate.id)}
-      <li class="grid">
-        <button
-          type="button"
-          class="grid gap-1 rounded-lg px-4 py-2 text-start"
-          onclick={() => onpick(candidate)}
-        >
-          <span class="flex flex-wrap items-baseline gap-x-3"> {@render headline(candidate)} </span>
-          {#if candidate.definitions[0] !== undefined}
-            <span class="line-clamp-2 text-sm">{candidate.definitions[0]}</span>
-          {/if}
-        </button>
-      </li>
-    {/each}
-  </ul>
+  <EntryChoices
+    entries={candidates.map((candidate) => ({ candidate, definition: candidate.definitions[0] }))}
+    {onpick}
+  />
 {/snippet}
 
 {#snippet lookingUp()}
-  <p class="hint">Looking up <bdi lang="he">{word.trim()}</bdi> on Wiktionary…</p>
+  <p class="hint">
+    Looking up
+    {#if english === undefined}
+      <bdi lang="he">{word.trim()}</bdi>
+    {:else}
+      “{english}”
+    {/if}
+    on Wiktionary…
+  </p>
 {/snippet}
 
 <section aria-label="Dictionary">
@@ -98,7 +91,7 @@ function summary({ match, candidates }: DictionaryLookup): string {
             ? 'Filled in the blanks from Wiktionary:'
             : 'Filled in from Wiktionary:'}
         </span>
-        {@render headline(picked.candidate)}
+        <EntryHeadline candidate={picked.candidate} />
         <span class="ms-auto flex flex-wrap items-center gap-2">
           {@render wiktionaryLink(undefined)}
           <button type="button" class="text-sm" onclick={onunpick}>Undo and choose another</button>
@@ -111,6 +104,13 @@ function summary({ match, candidates }: DictionaryLookup): string {
     {:then result}
       {#if result === undefined}
         {@render lookingUp()}
+      {:else if result.language === 'english'}
+        <EnglishEntries
+          english={word.trim()}
+          exact={result.exact}
+          others={result.others}
+          {onpick}
+        />
       {:else if result.candidates.length === 0}
         <p class="flex flex-wrap items-center gap-2">
           <span class="hint">
@@ -150,10 +150,14 @@ function summary({ match, candidates }: DictionaryLookup): string {
       {/if}
     {:catch error}
       <ErrorMessage
-        lead="The card helper couldn't look this word up in Wiktionary. You can still fill in the word yourself."
+        lead="The card helper couldn't look this word up in Wiktionary. {english === undefined
+          ? 'You can still fill in the word yourself.'
+          : 'You can still type the word in Hebrew, and fill in the rest yourself.'}"
         problem={describeError(error)}
       >
-        {@render wiktionaryLink(undefined)}
+        {#if english === undefined}
+          {@render wiktionaryLink(undefined)}
+        {/if}
       </ErrorMessage>
     {/await}
   {/if}

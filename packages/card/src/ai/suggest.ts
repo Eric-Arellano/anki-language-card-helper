@@ -3,6 +3,7 @@
 import type { FieldKey, FieldValues, PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { CardDraft } from '../draft.ts';
 import { type Example, isBlankExample } from '../examples.ts';
+import { hebrewWord } from '../inputs.ts';
 import { filledMeanings } from '../meanings/filled.ts';
 import { labeledForms } from '../word-forms.ts';
 import { SUGGESTED_HINTS, type Suggestions, type SuggestRequest } from './requests.ts';
@@ -46,7 +47,7 @@ export function suggestRequest(
   partOfSpeech: PartOfSpeech,
 ): SuggestRequest {
   return {
-    word: inputs.word.trim(),
+    word: hebrewWord(inputs).trim(),
     pointed: inputs.wordPointed.trim(),
     partOfSpeech,
     // Another part of speech keeps a preposition only for switching back to a verb.

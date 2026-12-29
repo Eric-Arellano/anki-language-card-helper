@@ -1,5 +1,6 @@
 import type { PartOfSpeech, PlainPartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import { hasInfinitive } from '@anki-hebrew/hebrew/binyan.ts';
+import { hasHebrewLetters, isEnglish } from '@anki-hebrew/hebrew/letters.ts';
 import { formatRoot } from '@anki-hebrew/hebrew/root.ts';
 import {
   completeMeanings,
@@ -25,7 +26,8 @@ import {
   type VerbInputs,
 } from './parts-of-speech/verb.ts';
 
-// The pointed word may be blank, as for slang that Wiktionary lacks.
+// The pointed word may be blank, as for slang that Wiktionary lacks. In a draft, `word` may still be the
+// English that the human typed to look a Hebrew word up by.
 type WordInputs = { word: string; wordPointed: string };
 
 // As `formatRoot` writes it, or blank.
@@ -86,6 +88,11 @@ export const INPUT_NAMES: Readonly<Record<RequiredInput, string>> = {
   root: 'root',
 };
 
+/** The draft's Hebrew word as typed, or blank while it is still English. */
+export function hebrewWord({ word }: Pick<CardInputsDraft, 'word'>): string {
+  return isEnglish(word) ? '' : word;
+}
+
 type Niqqud = 'with' | 'without';
 
 function wordForm({ partOfSpeech, verb }: Pick<CardInputsDraft, 'partOfSpeech' | 'verb'>): string {
@@ -140,10 +147,10 @@ export function requiresPointedWord(draft: CardInputsDraft): boolean {
   return holdsVerbPast(draft) && draft.verb.pastPointed.trim() !== '';
 }
 
-/** The required inputs still blank in `draft`, in the order the editor shows them. */
+/** The required inputs still blank in `draft`, or not yet Hebrew, in the order the editor shows them. */
 export function missingInputs(draft: CardInputsDraft): RequiredInput[] {
   return [
-    ...ifBlank('word', draft.word),
+    ...(hasHebrewLetters(draft.word) ? [] : (['word'] as const)),
     ...ifBlank('meanings', filledMeanings(draft.meanings)[0]?.english),
     ...ifBlank('partOfSpeech', draft.partOfSpeech),
     // A noun's gender sits before the pointed word, and a verb's past, binyan and any root after it.

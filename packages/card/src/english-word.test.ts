@@ -21,6 +21,7 @@ describe('englishSpellings', () => {
     ['police officers', ['police officers', 'to police officers', 'police officer']],
     ['Mom', ['mom', 'mother', 'to mom']],
     ['be', ['be', 'to exist', 'to be']],
+    ['have', ['have', 'something has', 'to have']],
     [' ', []],
   ])('of “%s” are %j', (typed, spellings) => {
     expect(englishSpellings(typed)).toEqual(spellings);
@@ -63,6 +64,8 @@ describe('englishMatches', () => {
     ['shoes', 'נַעַל'],
     ['teeth', 'שֵׁן'],
     ['mom', 'אִמָּא'],
+    ['have', 'יֵשׁ'],
+    ['there are', 'יֵשׁ'],
   ])('finds a word for “%s” by the English Wiktionary uses', async (typed, pointed) => {
     const { exact } = await matchesFor(typed);
     expect(exact.map(([found]) => found)).toEqual([pointed]);
@@ -74,6 +77,13 @@ describe('englishMatches', () => {
         exact: [['דּוֹקְטוֹר', '(colloquial) doctor']],
         others: [['רוֹפֵא', 'medical doctor, physician']],
       });
+    });
+  });
+
+  test('leaves out a root', async () => {
+    expect(await matchesFor('food')).toEqual({
+      exact: [['אֹֽכֶל', '(uncountable) food']],
+      others: [],
     });
   });
 

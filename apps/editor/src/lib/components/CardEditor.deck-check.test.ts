@@ -12,6 +12,7 @@ import {
   input,
   renderConnectedEditor,
   typeInto,
+  wordInput,
 } from './testing/editor-page.ts';
 import { ankiSearches } from './testing/requests-made.ts';
 
@@ -19,7 +20,7 @@ describe('CardEditor', () => {
   describe('when the word is in the deck', () => {
     test('warns, naming the note', async () => {
       await renderConnectedEditor({ foundByWord: [noteInfo('כלב')] });
-      await typeInto(input('Hebrew word, without niqqud'), 'כלב');
+      await typeInto(wordInput(), 'כלב');
       const check = screen.getByRole('region', { name: 'Already in the deck' });
       expect(await within(check).findByText('Already in your deck: edit it instead?')).toBeTruthy();
       expect(within(check).getByRole('button', { name: /כֶּלֶב/ })).toBeTruthy();
@@ -29,7 +30,7 @@ describe('CardEditor', () => {
   describe('when only related notes are in the deck', () => {
     test('lists them without warning', async () => {
       await renderConnectedEditor({ foundByWord: [noteInfo('בית משפט')] });
-      await typeInto(input('Hebrew word, without niqqud'), 'בית');
+      await typeInto(wordInput(), 'בית');
       const check = screen.getByRole('region', { name: 'Already in the deck' });
       expect(await within(check).findByText('Related words in your deck')).toBeTruthy();
       expect(within(check).queryByText('Already in your deck: edit it instead?')).toBeNull();
@@ -39,7 +40,7 @@ describe('CardEditor', () => {
   describe('when notes share the root', () => {
     test('lists them under the root', async () => {
       const requests = await renderConnectedEditor({ foundByRoot: [noteInfo('בית ספר')] });
-      await typeInto(input('Hebrew word, without niqqud'), 'ספר');
+      await typeInto(wordInput(), 'ספר');
       await choosePartOfSpeech('Noun');
       await typeInto(input('Root, like דבר or ד.ב.ר'), 'ס.פ.ר');
       const check = screen.getByRole('region', { name: 'Already in the deck' });
@@ -52,7 +53,7 @@ describe('CardEditor', () => {
   describe('when the word is not in the deck', () => {
     test('says so quietly', async () => {
       await renderConnectedEditor();
-      await typeInto(input('Hebrew word, without niqqud'), 'דג');
+      await typeInto(wordInput(), 'דג');
       expect(await screen.findByText('Not in the deck yet.')).toBeTruthy();
     });
   });

@@ -9,10 +9,10 @@ import {
   choosePartOfSpeech,
   choosePreposition,
   fillInputs,
-  input,
   noteField,
   renderConnectedEditor,
   typeInto,
+  wordInput,
 } from './testing/editor-page.ts';
 import { ankiSearches } from './testing/requests-made.ts';
 
@@ -117,7 +117,7 @@ describe('CardEditor', () => {
       // The stub gives each note it adds this id.
       foundByMeaning.push({ ...noteInfo('אוטו'), noteId: 1 });
       // Another word, so that only its id says that the note is this one.
-      await typeInto(input('Hebrew word, without niqqud'), 'רכב');
+      await typeInto(wordInput(), 'רכב');
       await outlastTypingPause();
       expect((await screen.findAllByText(/also means/)).map((item) => item.textContent)).toEqual([
         expect.stringContaining('מְכוֹנִית'),

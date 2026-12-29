@@ -103,6 +103,12 @@ describe('missingInputs', () => {
     },
   );
 
+  describe.each(['dog', '3'])('while the word is “%s”', (word) => {
+    test('lists the word, which has to be Hebrew', () => {
+      expect(missingInputs({ ...dagDraft, word })).toEqual(['word']);
+    });
+  });
+
   describe('when every input is filled', () => {
     test('lists none', () => {
       expect(missingInputs(dagDraft)).toEqual([]);

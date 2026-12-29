@@ -1,6 +1,7 @@
 import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
+import { isEnglish } from '@anki-hebrew/hebrew/letters.ts';
 import { toDefectiveKey } from '@anki-hebrew/hebrew/normalize.ts';
-import type { CardInputsDraft } from './inputs.ts';
+import { type CardInputsDraft, hebrewWord } from './inputs.ts';
 import { type PrefillChoices, prefillBlanks, prefillDraft } from './prefill.ts';
 
 /** The dictionary entry the inputs were last filled from, and what undoes it. */
@@ -14,13 +15,21 @@ export type EntryPick = {
   filledWord: string;
 };
 
-/** `before` filled from `candidate`: or only its blanks, for a word Anki holds. */
+/**
+ * `before` filled from `candidate`: or only its blanks, for a word Anki holds. English in the word
+ * counts as blank, since it only found the entry.
+ * *Rejected: checking only the meaning typed in English, because then the two languages would follow
+ * different rules.*
+ */
 export function pickEntry(
   before: CardInputsDraft,
   candidate: DictionaryCandidate,
   { onlyBlanks }: { onlyBlanks: boolean },
 ): { inputs: CardInputsDraft; picked: EntryPick } {
-  const { draft, choices } = (onlyBlanks ? prefillBlanks : prefillDraft)(before, candidate);
+  const { draft, choices } = (onlyBlanks ? prefillBlanks : prefillDraft)(
+    { ...before, word: hebrewWord(before) },
+    candidate,
+  );
   return {
     inputs: draft,
     picked: { candidate, onlyBlanks, choices, before, filledWord: draft.word },
@@ -40,7 +49,8 @@ export function inputsForAnotherWord(
 
 // Retyping keeps the entry while the word still spells it, ignoring ו and י, as when `אוירון` is
 // written `אווירון`. Typing into a word the entry left blank, like an infinitive it gives only
-// pointed, keeps it too.
+// pointed, keeps it too, but English there looks up another word.
 function stillSpellsEntry(word: string, filledWord: string): boolean {
+  if (isEnglish(word)) return false;
   return filledWord === '' || toDefectiveKey(word) === toDefectiveKey(filledWord);
 }

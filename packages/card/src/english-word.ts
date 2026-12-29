@@ -1,5 +1,7 @@
 // Which Hebrew words a learner may want by a word they typed in English. They always choose, since
 // even an only match can be the wrong word: “doctor” is a whole sense only of דּוֹקְטוֹר, the title.
+//
+// **Open:** “one” finds אֶחָד but not אַחַת, which counting uses, since Wiktionary files אחת as a form of אחד.
 
 import { englishFit } from '@anki-hebrew/dictionary/english.ts';
 import { senseKeys } from '@anki-hebrew/dictionary/senses.ts';
@@ -25,6 +27,10 @@ const WIKTIONARYS_ENGLISH: Readonly<Record<string, string>> = {
   tv: 'television',
   // היה is “to exist”.
   'to be': 'to exist',
+  // יש is “someone/something has” and “there is or are; there exist(s)”.
+  'to have': 'something has',
+  'there is': 'there exist',
+  'there are': 'there exist',
 };
 
 /**
@@ -67,6 +73,8 @@ export function englishMatches(
   candidates: readonly DictionaryCandidate[],
 ): EnglishMatches {
   const matches = candidates
+    // Wiktionary defines a root as it does a word, but nobody says one.
+    .filter(({ wiktionaryPartOfSpeech }) => wiktionaryPartOfSpeech !== 'root')
     .flatMap((candidate) => bestMatch(spellings, candidate) ?? [])
     .toSorted(compareMatches);
   return {

@@ -12,6 +12,7 @@ import {
   renderEditor,
   saveBar,
   typeInto,
+  wordInput,
 } from './testing/editor-page.ts';
 import { ankiIsSetUp, deckWasRenamed, stubAddon } from './testing/stub-addon.ts';
 
@@ -51,7 +52,7 @@ describe('CardEditor', () => {
         ADDING_WORDS_PAGE_URL,
       );
 
-      await typeInto(input('Hebrew word, without niqqud'), 'ד');
+      await typeInto(wordInput(), 'ד');
       expect(screen.queryByRole('link', { name: GUIDE_LINK })).toBeNull();
     });
 
@@ -84,7 +85,7 @@ describe('CardEditor', () => {
   describe('for a new learner editing a word', () => {
     test('shows no help when they clear the word', async () => {
       await openWith(importedDeck, kelevNote());
-      await typeInto(input('Hebrew word, without niqqud'), '');
+      await typeInto(wordInput(), '');
       expect(screen.queryByRole('link', { name: GUIDE_LINK })).toBeNull();
     });
   });

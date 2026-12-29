@@ -4,6 +4,7 @@ import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import type { UnofferedValues } from '@anki-hebrew/card/from-note.ts';
 import {
   type CardInputsDraft,
+  hebrewWord,
   inputName,
   requiresPointedWord,
   wordLabel,
@@ -38,7 +39,7 @@ let {
 
 // Only a warning, since a correct spelling can fail the comparison.
 const misspellsWord = $derived(
-  inputs.word.trim() !== '' &&
+  hebrewWord(inputs).trim() !== '' &&
     inputs.wordPointed.trim() !== '' &&
     !spellsWord(inputs.wordPointed, inputs.word),
 );

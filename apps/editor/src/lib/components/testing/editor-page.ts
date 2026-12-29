@@ -66,7 +66,7 @@ export function englishMeanings(): string[] {
 
 /** Types a word, `entry`'s title unless `typed` says otherwise, and picks `entry` for it. */
 export async function pickEntry(entry: DictionaryCandidate, typed = entry.title) {
-  await typeInto(input('Hebrew word, without niqqud'), typed);
+  await typeInto(wordInput(), typed);
   await fireEvent.click(
     await dictionarySection().findByRole('button', { name: new RegExp(entry.pointed ?? '') }),
   );
@@ -83,6 +83,13 @@ export async function dropFiles(files: File[], target: Element = document.body) 
 
 export function input(label: string) {
   return screen.getByLabelText(label) as HTMLInputElement;
+}
+
+/** The word's own input, whose label changes once the word has a part of speech, except a verb's or adjective's. */
+export function wordInput() {
+  return screen.getByLabelText(
+    /^(Word, in Hebrew or English|Hebrew word, without niqqud)$/,
+  ) as HTMLInputElement;
 }
 
 // A field's section can share its name, as Comments does. Examples is a fieldset of rows.
@@ -148,7 +155,7 @@ export async function fillInputs({
   pointed: string;
   gloss: string;
 }) {
-  await typeInto(input('Hebrew word, without niqqud'), word);
+  await typeInto(wordInput(), word);
   await typeInto(input('English meaning'), gloss);
   await typeInto(input('Hebrew word, with niqqud'), pointed);
 }

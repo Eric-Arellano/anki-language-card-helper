@@ -31,7 +31,7 @@ export async function openEditor(page: Page): Promise<void> {
 
 export async function typeWordIntoNewCard(page: Page, word: string): Promise<void> {
   await openEditor(page);
-  await page.getByLabel('Hebrew word, without niqqud', { exact: true }).fill(word);
+  await page.getByLabel('Word, in Hebrew or English', { exact: true }).fill(word);
   await waitForDeckSearch(page);
   await waitForWiktionaryLookup(page);
 }

@@ -20,6 +20,7 @@ import {
   renderEditor,
   typeExample,
   typeInto,
+  wordInput,
 } from './testing/editor-page.ts';
 import { ankiIsSetUp, deckWasRenamed, stubAddon } from './testing/stub-addon.ts';
 
@@ -212,7 +213,7 @@ describe('CardEditor', () => {
 
     test('focuses the word', async () => {
       await renderConnectedEditor();
-      expect(document.activeElement).toBe(input('Hebrew word, without niqqud'));
+      expect(document.activeElement).toBe(wordInput());
     });
   });
 
@@ -321,7 +322,7 @@ describe('CardEditor', () => {
   describe('the lookup links', () => {
     test('sit beside what they feed', async () => {
       await renderConnectedEditor();
-      await typeInto(input('Hebrew word, without niqqud'), 'דג');
+      await typeInto(wordInput(), 'דג');
       const grammar = screen.getByRole('region', { name: 'Grammar' });
       expect(within(grammar).getByRole('link', { name: 'Pealim' }).getAttribute('href')).toBe(
         `https://www.pealim.com/search/?q=${encodeURIComponent('דג')}`,
@@ -343,7 +344,7 @@ describe('CardEditor', () => {
       expect(imagesWidget().getByText('the Hebrew').title).toBe(
         'Type the Hebrew word without niqqud first',
       );
-      await typeInto(input('Hebrew word, without niqqud'), 'דג');
+      await typeInto(wordInput(), 'דג');
       expect(imagesWidget().getByRole('link', { name: 'דג' })).toBeTruthy();
       expect(imagesWidget().getByText('the English').title).toBe('Type the meaning first');
     });

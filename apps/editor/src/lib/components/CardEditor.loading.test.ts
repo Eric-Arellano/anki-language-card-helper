@@ -11,6 +11,7 @@ import {
   renderConnectedEditor,
   trackShownFiles,
   wholeText,
+  wordInput,
 } from './testing/editor-page.ts';
 
 // As the fixture holds it, without a part of speech.
@@ -27,7 +28,7 @@ describe('CardEditor', () => {
   describe('with a note loaded', () => {
     test('fills the inputs and fields from it', async () => {
       await renderConnectedEditor({}, kelevNote());
-      expect(input('Hebrew word, without niqqud').value).toBe('כלב');
+      expect(wordInput().value).toBe('כלב');
       expect(input('English meaning').value).toBe('dog');
       expect(input('Hebrew word, with niqqud').value).toBe('כֶּלֶב');
       expect((screen.getByRole('radio', { name: 'Masculine' }) as HTMLInputElement).checked).toBe(
@@ -61,7 +62,7 @@ describe('CardEditor', () => {
 
     test('leaves the focus where it was', async () => {
       await renderConnectedEditor({}, kelev);
-      expect(document.activeElement).not.toBe(input('Hebrew word, without niqqud'));
+      expect(document.activeElement).not.toBe(wordInput());
     });
 
     test('still says what the note lacks', async () => {
