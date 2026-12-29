@@ -18,7 +18,7 @@ that opens the examples is also the one that fills them in.
 - **My deck says little about a learner without Claude.** Of my 115 words, 99% have examples, but I have Claude to write
   them. 96% have an image and 95% a recording, which Claude doesn't add.
 - **Once the Writing hint is gone, about 3 words in 4 have nothing but examples** in “Hints and examples”.
-  `homographsOf` finds another reading for 28 of my words.
+  `homographsOf` finds another reading for 30 of my words.
 - **One section is about half as tall as today's form.** I tried four layouts in a mockup on 2026-12-28, my artifact
   “Word form layouts”. These are its heights below “Grammar” for חתול, in a wide window. The first is the form of that
   day, before “Media” became rows:

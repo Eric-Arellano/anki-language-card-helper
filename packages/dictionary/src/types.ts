@@ -32,6 +32,8 @@ type DictionaryVerb = {
   // For “he”, as the candidate's own `pointed` is the past.
   presents: string[];
   futures: string[];
+  // For “she”.
+  femininePasts: string[];
   // Only a suggestion: the dictionary names one for few verbs, and not always the usual one.
   prepositions: GovernedPreposition[];
 };

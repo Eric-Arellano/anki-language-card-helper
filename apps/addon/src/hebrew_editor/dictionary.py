@@ -13,7 +13,7 @@ from .api_response import AppBug
 # In the add-on's own folder.
 INDEX_FILENAME = "hebrew.sqlite"
 # `INDEX_SCHEMA_VERSION` in `packages/dictionary/src/build.ts`, which a test checks this against.
-SCHEMA_VERSION = "10"
+SCHEMA_VERSION = "11"
 
 
 class IndexReply(TypedDict):

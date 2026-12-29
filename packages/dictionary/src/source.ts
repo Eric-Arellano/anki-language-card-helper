@@ -91,6 +91,8 @@ export type EntryFacts = {
   // A verb's, for “he”. Its past is the entry's `pointed`.
   presents: string[];
   futures: string[];
+  // A verb's past for “she”.
+  femininePasts: string[];
   // From a gloss's `[with לְ־ ‘for’]`, like `לְ־`, `עַל` or `direct`.
   prepositions: string[];
   // As written, pointed or not.
@@ -160,6 +162,12 @@ export function readEntry(json: unknown): SourceEntry | undefined {
       futures: pointedFormsTagged(conjugationForms, [
         'future',
         'masculine',
+        'singular',
+        'third-person',
+      ]),
+      femininePasts: pointedFormsTagged(conjugationForms, [
+        'feminine',
+        'past',
         'singular',
         'third-person',
       ]),

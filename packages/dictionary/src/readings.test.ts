@@ -55,6 +55,31 @@ describe('spellingReadings', () => {
     );
   });
 
+  describe('for a verb’s past for “she”', () => {
+    test.each([
+      ['שאלה', ['שְׁאֵלָה', 'שָׁאֲלָה']],
+      ['ילדה', ['יַלְדָּה', 'יָלְדָה']],
+      // The title, בוש, has a ו that the past for “he”, בֹּשׁ, lacks and this one keeps.
+      ['בושה', ['בּוּשָׁה', 'בּוֹשָׁה']],
+    ])('lists it for %s', async (spelling, readings) => {
+      expect(spellingReadings(await lookupOf(spelling), spelling)).toEqual(readings);
+    });
+
+    test('lists it once with a noun read alike', async () => {
+      expect(spellingReadings(await lookupOf('צרה'), 'צרה')).toEqual(['צָרָה']);
+    });
+
+    test('leaves out one that ktiv male spells with the title’s י', async () => {
+      const lookup = await lookupOf('בהלה');
+      expect(
+        lookup.candidates.flatMap((candidate) =>
+          candidate.partOfSpeech === 'verb' ? candidate.verb.femininePasts : [],
+        ),
+      ).toEqual(['בִּהֲלָה']);
+      expect(spellingReadings(lookup, 'בהלה')).toEqual(['בֶּהָלָה']);
+    });
+  });
+
   describe('for a spelling that only leaves out a title’s ו', () => {
     test('finds none, though the lookup finds the entry', async () => {
       const lookup = await lookupOf('חם');

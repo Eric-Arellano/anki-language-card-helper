@@ -20,6 +20,7 @@ import { foundInDictionary } from './testing/stub-addon.ts';
 const book = realEntry('ספר', 'noun');
 const toCount = realEntry('ספר', 'verb');
 const toEat = realEntry('אכל', 'verb');
+const toAsk = realEntry('שאל', 'verb');
 
 const ASKS_FOR_A_HINT = wholeText('Write a hint, because ספר could also be read as:');
 const TO_COUNT = wholeText('סָפַר, the past tense of “to count”');
@@ -53,6 +54,17 @@ describe('CardEditor', () => {
       await choosePartOfSpeech('Noun');
       expect(
         await screen.findByText(wholeText('אוֹכֵל, the present tense of “to eat”')),
+      ).toBeTruthy();
+    });
+
+    test('lists a verb by its past for “she”', async () => {
+      await renderConnectedEditor({ lookup: foundInDictionary(toAsk) });
+      await fillInputs({ word: 'שאלה', pointed: 'שְׁאֵלָה', gloss: 'question' });
+      await choosePartOfSpeech('Noun');
+      expect(
+        await screen.findByText(
+          wholeText('שָׁאֲלָה, the past tense of “to ask (a question), to query” for “she”'),
+        ),
       ).toBeTruthy();
     });
 

@@ -17,9 +17,11 @@ in `optional-parts-in-one-section.md`.
 
 Measured on 2026-12-28, with `homographsOf` on the local index and on my deck's 115 words (read-only):
 
-- **Wiktionary knows when a hint is needed.** 30 of my words have one. `homographsOf` flags 28, and 27 of those have a
-  hint. The other is אח, “brother” or “alas”.
-- **It flags 1,198 of the 8,839 everyday nouns, adjectives and adverbs that have niqqud.**
+- **Wiktionary knows when a hint is needed.** 30 of my words have one. `homographsOf` flags 30, and 27 of those have a
+  hint. The others are אח, “brother” or “alas”, and שאלה and ילדה, each also a verb's past for “she”.
+- **It flagged 1,198 of the 8,839 everyday nouns, adjectives and adverbs that have niqqud**, before a verb's past for
+  “she” counted. That adds about 100, such as אהבה, עזרה and כתבה, whose drafts read “a noun, not a verb”. The counts
+  below are of the 1,198.
 - **Quoting every other reading gives the answer away for about half of them**: 585 have one that shares the word's root
   or English. A noun and a verb with the same letters usually share a root: גשר, “bridge”, would say “not “to construct
   a bridge””. Where Wiktionary gives both roots for a noun, verb or adjective and a reading of another of those kinds,
@@ -106,8 +108,8 @@ These are the drafts for some of my words:
 - **A word that means the same isn't another reading.** The Reading card asks for the English, so either word is right.
 - **Names and old senses don't count**, by the rule in `packages/card/src/meanings/rare-senses.ts`. So כלב isn't flagged
   for the name Caleb.
-- **Of a verb's forms, the present for “he” counts, and from PR 4 the past for “she”.** A form that everyday spelling
-  writes with another letter doesn't: מְדֻבָּר is מדובר, not מדבר.
+- **Of a verb's forms, the present for “he” and the past for “she” count.** A form that everyday spelling writes with
+  another letter doesn't: מְדֻבָּר is מדובר, not מדבר.
   *Rejected: every form of a verb, because that adds over 500 words, and mostly forms that nobody would read there:
   רכבת, “train”, as “you rode”, or גמד, “dwarf”, as an order to play something down.*
 - **A word without niqqud finds its own entry by its English.** If no entry matches, there is no draft.
@@ -185,35 +187,17 @@ These are the drafts for some of my words:
   answers, both requests at once, one failing while the other lands, and Claude off. Screenshots of the hint, once as
   the draft and once as Claude's phrase.
 
-## PR 4: Notice when a word is also a verb's past for “she”
-
-- This finds שאלה, “question”, which is also “she asked”. A word that the app misses now gets no hint at all. It takes
-  the words that need one up by about 100, such as אהבה, עזרה and כתבה, and adds שאלה and ילדה in my deck. Their hints
-  read “a noun, not a verb”.
-- The index keeps each verb's past for “she”, pointed, as it keeps the presents. `source.ts` takes it from the
-  conjugation table, whose tags are “feminine”, “past”, “singular” and “third-person”.
-- `INDEX_SCHEMA_VERSION` goes up by one, in `build.ts` and in the add-on's `dictionary.py`. The dictionary file doesn't
-  change, so there is nothing to download or upload again.
-- `readingSpelledAs` in `packages/dictionary/src/readings.ts` counts that form, unless everyday spelling writes it with
-  another letter. As well as the checks a present gets, it leaves out a verb whose title has a letter that its own
-  pointed past lacks: בִּהֵל is titled ביהל, so בִּהֲלָה is ביהלה and not בהלה.
-- `OtherReadings.svelte` says whose past it is: “שָׁאֲלָה, the past tense of “to ask” for “she””.
-- The audio box uses the same readings, so it also warns that a recording of שאלה may say שָׁאֲלָה.
-- Tests, on real lines from the dictionary: שאלה, ילדה, בהלה for the letter, צרה, whose two readings share their niqqud,
-  and a word that means the same as the verb. The Python test that both sides agree on the index still passes.
-
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job.
-- PR 1, 3 and 4 change the note type, a scenario or the index, so also `pnpm build`, then `just lint && just check &&
-  just test`.
+- PR 1 and 3 change the note type or a scenario, so also `pnpm build`, then `just lint && just check && just test`.
 - Each PR that changes the site: `pnpm site`, at a phone's width too.
-- Before PR 2 merges, I read the drafts for my 28 words and for 50 others. If more than a few mislead, the rule changes
+- Before PR 2 merges, I read the drafts for my 30 words and for 50 others. If more than a few mislead, the rule changes
   first.
 - After PR 2, in `pnpm sandbox no-claude-key`: ספר gets its hint with no typing, and Cmd+Enter twice adds it.
 - After PR 2, watch my partner add ספר. If he doesn't notice that he can change the hint, that is fine. If he thinks he
   has to, the line under “Reading hint” is wrong.
-- After PR 4, open אח from my deck. Its hint is flagged, and one click fills it in.
+- After PR 2, open אח from my deck. Its hint is flagged, and one click fills it in.
 
 ## Left out
 

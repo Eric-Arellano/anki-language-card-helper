@@ -276,6 +276,7 @@ describe('lookUp', () => {
           infinitives: [{ pointed: 'לְדַבֵּר', unpointed: 'לדבר' }],
           presents: ['מְדַבֵּר'],
           futures: ['יְדַבֵּר'],
+          femininePasts: ['דִּבְּרָה'],
           prepositions: [],
         },
       });
@@ -288,7 +289,9 @@ describe('lookUp', () => {
     });
 
     test('takes no form from a cell holding two spellings', async () => {
-      expect(await candidate('ניגש', 'נִגַּשׁ')).toMatchObject({ verb: { presents: [], futures: [] } });
+      expect(await candidate('ניגש', 'נִגַּשׁ')).toMatchObject({
+        verb: { presents: [], futures: [], femininePasts: [] },
+      });
     });
 
     test('takes the unpointed infinitive the table lists before the pointed one', async () => {

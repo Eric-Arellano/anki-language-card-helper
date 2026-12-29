@@ -41,7 +41,14 @@ function verb(
     ...entryFor([word, pointed], definitions),
     wiktionaryPartOfSpeech: 'verb',
     partOfSpeech: 'verb',
-    verb: { binyan: undefined, infinitives: [], presents: [], futures: [], prepositions },
+    verb: {
+      binyan: undefined,
+      infinitives: [],
+      presents: [],
+      futures: [],
+      femininePasts: [],
+      prepositions,
+    },
   };
   const meanings = withDefinitionsOffered(lines, definitions);
   return {

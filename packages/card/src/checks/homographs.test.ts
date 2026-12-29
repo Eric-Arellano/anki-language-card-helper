@@ -35,7 +35,7 @@ describe('homographsOf', () => {
   test('lists the entries with the same spelling and other niqqud', async () => {
     expect(await homographs('ספר', 'סֵפֶר', 'noun')).toEqual([
       { pointed: 'סַפָּר', partOfSpeech: 'noun', definitions: ['barber'] },
-      { pointed: 'סָפַר', tense: 'past', partOfSpeech: 'verb', definitions: ['to count'] },
+      { pointed: 'סָפַר', form: 'past for he', partOfSpeech: 'verb', definitions: ['to count'] },
       { pointed: 'סְפָר', partOfSpeech: 'noun', definitions: ['border, frontier'] },
     ]);
   });
@@ -164,7 +164,7 @@ describe('homographsOf', () => {
     test('lists the verb by it', async () => {
       expect(await homographs('אוכל', 'אֹכֶל', 'noun', ['food'])).toContainEqual({
         pointed: 'אוֹכֵל',
-        tense: 'present',
+        form: 'present for he',
         partOfSpeech: 'verb',
         definitions: ['to eat', 'to consume, to use up', 'to devour, to eat up'],
       });
@@ -172,6 +172,36 @@ describe('homographsOf', () => {
 
     test('leaves the verb out when the note’s word is read the same', async () => {
       expect(await readings('אוכל', 'אוֹכֵל', 'noun', ['eater'])).not.toContain('אוֹכֵל');
+    });
+  });
+
+  describe('for a verb’s past for “she”', () => {
+    test('lists the verb by it', async () => {
+      expect(await homographs('שאלה', 'שְׁאֵלָה', 'noun', ['question'])).toEqual([
+        {
+          pointed: 'שָׁאֲלָה',
+          form: 'past for she',
+          partOfSpeech: 'verb',
+          definitions: ['to ask (a question), to query', 'to borrow (an item)'],
+        },
+      ]);
+    });
+
+    test('lists a verb read the same as a noun', async () => {
+      expect(await homographs('צרה', 'צָרָה', 'noun', ['trouble'])).toContainEqual({
+        pointed: 'צָרָה',
+        form: 'past for she',
+        partOfSpeech: 'verb',
+        definitions: ['to shape'],
+      });
+    });
+
+    test('leaves out the note’s own verb', async () => {
+      expect(await readings('שאלה', 'שָׁאֲלָה', 'verb')).toEqual(['שְׁאֵלָה']);
+    });
+
+    test('leaves out a verb that means the same as the note', async () => {
+      expect(await homographs('ילדה', 'יַלְדָּה', 'noun', ['to give birth'])).toEqual([]);
     });
   });
 
