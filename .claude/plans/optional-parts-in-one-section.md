@@ -8,7 +8,7 @@ examples” shows a box and its help for hints and examples that a word may neve
 
 This plan makes everything optional one section, “Make your cards better”, with a row for each part. A row is short
 until it is used, and then grows where it is. The Reading hint isn't optional for a word that needs one, and the
-card helper writes it, so it gets a section of its own, above.
+card helper drafts it, so it gets a section of its own, above.
 
 It must not cost a learner who makes many cards. Most of those who add examples have Claude write them, so the button
 that opens the examples is also the one that fills them in.
@@ -60,16 +60,20 @@ that opens the examples is also the one that fills them in.
 
 ### Claude's buttons
 
-- **The meanings and the examples each have a button of their own.** A learner can take one without the other, and a click
-  fills only the part it sits beside. *Rejected: one button that fills in everything, because the examples would be
-  written before the learner chose the meanings, and could show one they then uncheck.*
-- **The examples' button shows only while every example is blank.**
+- **Each part has a button of its own**: the meanings, the Reading hint and the examples. A learner can take one without
+  the other, and a click fills only the part it sits beside.
+  - *Rejected: one button that fills in everything, because the examples would be written before the learner chose the
+    meanings, and could show one they then uncheck. Rejected: one button for the hint and the examples, because it would
+    fill two places on the page.*
+- **A button shows only while Claude has something to write there.** The hint's shows until someone replaces the draft.
+  The examples' shows while every example is blank.
   *Rejected: having Claude write another example or replace its own, because it already writes one for each meaning.*
 - **“Improve with Claude” and “Check and add” stay as they are.**
 
 ### The Reading hint
 
-The card helper writes it, by the rules in `draft-the-reading-hint.md`.
+The card helper drafts it, by the rules in `draft-the-reading-hint.md`. That plan also has what the form says about
+replacing the draft, and the hint's “Improve with Claude” button.
 
 - **It gets a section after “Grammar”, only for a word that needs one.** That is above the line that says what the word
   needs, and after the meanings and the part of speech, because the draft follows from them.
@@ -83,8 +87,8 @@ The card helper writes it, by the rules in `draft-the-reading-hint.md`.
 
 - **The Writing hint goes first.** This plan starts after “Remove the Writing hint” in
   `tell-same-english-words-apart.md`, so no code is written to hide a field that is about to go.
-- **So does “Stop asking Claude for the hint”** in `draft-the-reading-hint.md`. Claude's button then writes only the
-  examples, and there is nothing to split in two.
+- **So does “Let Claude improve the hint”** in `draft-the-reading-hint.md`. It gives the hint its own request and button,
+  so “Suggest with Claude” then writes only the examples.
 
 ## PR 1: Put Claude's button beside the examples
 
@@ -98,7 +102,7 @@ The card helper writes it, by the rules in `draft-the-reading-hint.md`.
 
 ## PR 2: Give the Reading hint a section, only when the word needs one
 
-- `homographsOf`'s answer opens the section, with the hint already written. Without another reading or text,
+- `homographsOf`'s answer opens the section, with the draft already in it. Without another reading or text,
   `waitingFields` in `CardEditor.svelte` holds the field back.
 - The other readings show above the box, since they are why it opened. They are quiet, as the hint is filled in.
 - While a search runs again, the last answer holds, so typing never makes the section come and go.

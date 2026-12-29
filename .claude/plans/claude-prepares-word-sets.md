@@ -83,9 +83,9 @@ editor does.
 
 ### Preparing and finishing
 
-- **Preparing is a second click, on the words still ticked, and shows its cost first.** For each word the
-  app fills in the entry and any Reading hint, then asks Claude for a verb's prepositions and for examples, with
-  the prompts the editor's buttons use. A word that fails says so and can be tried again.
+- **Preparing is a second click, on the words still ticked, and shows its cost first.** For each word the app fills in
+  the entry and drafts any Reading hint. It then asks Claude for a verb's prepositions, for examples, and to improve
+  that hint, with the prompts the editor's buttons use. A word that fails says so and can be tried again.
 - **Claude's check stays where it is, in “Check and add”.** By then the word has everything the learner
   changed. *Rejected: checking while preparing, because the word would be checked and paid for twice.*
 - **Words are added one at a time, from the editor.** *Rejected for now: a button that adds them all,
