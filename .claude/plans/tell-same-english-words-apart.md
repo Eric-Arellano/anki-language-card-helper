@@ -16,7 +16,8 @@ The Writing hint does three jobs, and each has a better answer:
 | Two Hebrew words are both right | “here”: פה or כאן | Once the deck has both | The card names the other word |
 
 So with few words the meaning has to be exact, and with many the deck itself knows which words compete. No AI is needed
-for either, and the Writing hint goes away. The Reading hint is in `hints-and-examples-without-claude.md`.
+for either, and the Writing hint goes away. `optional-parts-in-one-section.md` then lays out the Reading hint and the
+examples again, so this plan goes first.
 
 ### What was established
 
@@ -139,8 +140,8 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
   is deleted there, since a fixture is real data.
 - `find_fields_problem` in the add-on accepts a leftover “Writing hint”, and nothing else it doesn't know. So the card
   helper works before and after the field is deleted.
-- `/he/better-cards/` has one kind of hint. Where the form then puts that hint is open, in
-  `hints-and-examples-without-claude.md`.
+- `/he/better-cards/` has one kind of hint. The Reading hint stays in “Hints and examples” until
+  `optional-parts-in-one-section.md` moves it.
 
 ## PR 5: Say when Hebrew has another word, from our own list
 
@@ -159,7 +160,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - That small extract is what a release ships. `dictionary-source.json`, `just upload-dictionary`, `release.yml`, the
   license text and the README's steps cover it beside the Hebrew file.
 - The index gains a table of the rows where both directions agree, worked out as it is built. `senseKeys` moves to
-  `packages/dictionary/src/senses.ts`, because `dictionary` can't import `card`. `INDEX_SCHEMA_VERSION` becomes 11, in
+  `packages/dictionary/src/senses.ts`, because `dictionary` can't import `card`. `INDEX_SCHEMA_VERSION` goes up by one, in
   `build.ts` and in the add-on's `dictionary.py`.
 - The page asks for them with a word's dictionary entries, in `entries.ts`, `dictionary.py` and
   `testing/local-index.ts`. The other word shows as its Hebrew entry gives it, a verb by its infinitive, and the sense
