@@ -13,16 +13,21 @@ import {
 import { expectScreenshots } from './lib/screenshots.ts';
 import { test } from './lib/test.ts';
 
+type Side = 'front' | 'back';
+
 type Card = {
   // The note's Word, which names it in the sandbox.
   word: string;
   cardType: string;
   // What the learner types into a Writing card's box, which the back compares with Answer.
   typed?: string;
+  // The sides to capture, when not both.
+  sides?: readonly Side[];
 };
 
 // The three samples, each with every card Anki makes for it. They hold no
-// recording, so their cards read the word aloud instead.
+// recording, so their cards read the word aloud instead. Every Listening front looks the same, so
+// only the one of כלב is captured.
 const SAMPLES: Record<string, Card> = {
   'kelev-reading': { word: 'כלב', cardType: 'Reading' },
   'kelev-writing': { word: 'כלב', cardType: 'Writing', typed: 'כלב טוב' },
@@ -30,10 +35,10 @@ const SAMPLES: Record<string, Card> = {
   'kelev-variant-1': { word: 'כלב', cardType: 'Variant 1' },
   'gadol-reading': { word: 'גדול', cardType: 'Reading' },
   'gadol-writing': { word: 'גדול', cardType: 'Writing', typed: 'גדול' },
-  'gadol-listening': { word: 'גדול', cardType: 'Listening' },
+  'gadol-listening': { word: 'גדול', cardType: 'Listening', sides: ['back'] },
   'lalechet-reading': { word: 'ללכת', cardType: 'Reading' },
   'lalechet-writing': { word: 'ללכת', cardType: 'Writing', typed: 'ללכת הלך' },
-  'lalechet-listening': { word: 'ללכת', cardType: 'Listening' },
+  'lalechet-listening': { word: 'ללכת', cardType: 'Listening', sides: ['back'] },
 };
 
 // אמא holds a recording, which its cards play, and pictures.
@@ -41,7 +46,7 @@ const IMA: Record<string, Card> = {
   'ima-reading': { word: 'אמא', cardType: 'Reading' },
   // A slip in agreement, so the back shows what the comparison marks wrong and missing.
   'ima-writing': { word: 'אמא', cardType: 'Writing', typed: 'אמא טוב' },
-  'ima-listening': { word: 'אמא', cardType: 'Listening' },
+  'ima-listening': { word: 'אמא', cardType: 'Listening', sides: ['back'] },
   'ima-variant-1': { word: 'אמא', cardType: 'Variant 1' },
 };
 
@@ -103,13 +108,13 @@ test('fadicha, a noun without niqqud', async ({ page, sandbox }) => {
 });
 
 async function expectCard(page: Page, sandboxUrl: string, name: string, card: Card) {
-  for (const side of ['front', 'back'] as const) {
+  for (const side of card.sides ?? (['front', 'back'] as const)) {
     await openCard(page, sandboxUrl, card, side);
     await expectScreenshots(page, `${name}-${side}`, ['mobile']);
   }
 }
 
-async function openCard(page: Page, sandboxUrl: string, card: Card, side: 'front' | 'back') {
+async function openCard(page: Page, sandboxUrl: string, card: Card, side: Side) {
   const query = new URLSearchParams({
     word: card.word,
     card: card.cardType,

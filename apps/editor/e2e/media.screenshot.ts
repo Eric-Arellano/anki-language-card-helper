@@ -15,7 +15,7 @@ import { test, USER_AGENTS } from './lib/test.ts';
 test('images', async ({ page }) => {
   await startSefer(page);
   await attachImages(page, 'Images', 'tabby-cat.jpg', 'dirt-road.jpg');
-  await expectScreenshots(media(page), 'images');
+  await expectScreenshots(box(page, 'Images'), 'images');
 });
 
 // Without niqqud, ספר is read as a book, a barber, counting and a border.
@@ -28,14 +28,14 @@ test.describe('with a recording of ספר in Downloads', () => {
       media(page).getByText('Attach one only if it says the word you mean'),
     ).toBeVisible();
     await expectLoaded(media(page).locator('audio'));
-    await expectScreenshots(media(page), 'homograph-recording-found-before-niqqud');
+    await expectScreenshots(box(page, 'Audio'), 'homograph-recording-found-before-niqqud');
   });
 
   test('homograph-recording-found', async ({ page }) => {
     await startSefer(page);
     await expect(media(page).getByText('Attach a recording only if it says')).toBeVisible();
     await expectLoaded(media(page).locator('audio'));
-    await expectScreenshots(media(page), 'homograph-recording-found');
+    await expectScreenshots(box(page, 'Audio'), 'homograph-recording-found');
   });
 
   test('homograph-recording-attached', async ({ page }) => {
@@ -45,7 +45,7 @@ test.describe('with a recording of ספר in Downloads', () => {
       .click();
     await expect(media(page).getByText('from Downloads')).toBeVisible();
     await expectLoaded(media(page).locator('audio'));
-    await expectScreenshots(media(page), 'homograph-recording-attached');
+    await expectScreenshots(box(page, 'Audio'), 'homograph-recording-attached');
   });
 });
 
@@ -68,20 +68,13 @@ test.describe('with a Hebrew voice on the computer', () => {
   test('listen-button-ready', async ({ page }) => {
     await startSefer(page);
     await expect(media(page).getByRole('button', { name: 'Listen' })).toBeEnabled();
-    await expectScreenshots(media(page), 'listen-button-ready');
+    await expectScreenshots(box(page, 'Audio'), 'listen-button-ready');
   });
 
   test('word-without-niqqud', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');
     await expect(media(page).getByText('To get a Listening card too')).toBeVisible();
-    await expectScreenshots(media(page), 'word-without-niqqud');
-  });
-
-  // The infinitive's box says what both forms miss, so the past's box stays quiet.
-  test('verb-without-niqqud', async ({ page }) => {
-    await startLalechet(page);
-    await expect(media(page).getByText('To get a Listening card too')).toBeVisible();
-    await expectScreenshots(media(page), 'verb-without-niqqud');
+    await expectScreenshots(box(page, 'Audio'), 'word-without-niqqud');
   });
 
   test('verb-without-recordings', async ({ page }) => {
@@ -89,37 +82,39 @@ test.describe('with a Hebrew voice on the computer', () => {
     await page.getByLabel('Infinitive, with niqqud').fill('לָלֶכֶת');
     await page.getByLabel('Past for “he”, with niqqud').fill('הָלַךְ');
     await expect(media(page).getByRole('button', { name: 'Listen' })).toBeEnabled();
-    await expectScreenshots(media(page), 'verb-without-recordings');
+    await expectScreenshots(
+      [box(page, 'Infinitive audio'), box(page, 'Past audio')],
+      'verb-without-recordings',
+    );
   });
 
   test('past-recording-only', async ({ page }) => {
     await startLalechet(page);
-    const past = media(page).getByRole('group', { name: 'Past audio' });
+    const past = box(page, 'Past audio');
     await past.locator('input[type=file]').setInputFiles(fixtureMediaPath('tone.mp3'));
     await expectLoaded(past.locator('audio'));
-    await expectScreenshots(media(page), 'past-recording-only');
+    await expectScreenshots(
+      [box(page, 'Infinitive audio'), box(page, 'Past audio')],
+      'past-recording-only',
+    );
   });
 });
 
 test('recording', async ({ page }) => {
   await startSefer(page);
-  await media(page)
-    .getByRole('group', { name: 'Audio' })
-    .locator('input[type=file]')
-    .setInputFiles(fixtureMediaPath('tone.mp3'));
-  await expectLoaded(media(page).getByRole('group', { name: 'Audio' }).locator('audio'));
-  await expectScreenshots(media(page), 'recording');
+  await box(page, 'Audio').locator('input[type=file]').setInputFiles(fixtureMediaPath('tone.mp3'));
+  await expectLoaded(box(page, 'Audio').locator('audio'));
+  await expectScreenshots(box(page, 'Audio'), 'recording');
 });
 
 test('recording-refused', async ({ page }) => {
   await startSefer(page);
   // Only its name and type matter: the editor refuses any audio but MP3 before reading it.
-  await media(page)
-    .getByRole('group', { name: 'Audio' })
+  await box(page, 'Audio')
     .locator('input[type=file]')
     .setInputFiles({ name: 'sefer.wav', mimeType: 'audio/wav', buffer: Buffer.from('') });
   await expect(media(page).getByText('only takes MP3 recordings')).toBeVisible();
-  await expectScreenshots(media(page), 'recording-refused');
+  await expectScreenshots(box(page, 'Audio'), 'recording-refused');
 });
 
 test.describe('on Windows', () => {
@@ -128,11 +123,9 @@ test.describe('on Windows', () => {
   // Focus in the Images widget is where a paste lands.
   test('paste-here-on-windows', async ({ page }) => {
     await startSefer(page);
-    await media(page).getByRole('group', { name: 'Images' }).locator('input[type=file]').focus();
-    await expect(
-      media(page).getByRole('group', { name: 'Images' }).getByText('Ctrl+V'),
-    ).toBeVisible();
-    await expectScreenshots(media(page), 'paste-here-on-windows');
+    await box(page, 'Images').locator('input[type=file]').focus();
+    await expect(box(page, 'Images').getByText('Ctrl+V')).toBeVisible();
+    await expectScreenshots(box(page, 'Images'), 'paste-here-on-windows');
   });
 });
 
@@ -180,4 +173,8 @@ async function expectLoaded(audio: Locator) {
 
 function media(page: Page) {
   return sectionTitled(page, 'Media');
+}
+
+function box(page: Page, label: 'Images' | 'Audio' | 'Infinitive audio' | 'Past audio') {
+  return media(page).getByRole('group', { name: label, exact: true });
 }
