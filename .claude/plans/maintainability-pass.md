@@ -179,10 +179,10 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
   goes here.
 - No unit tests of its own, since `CardEditor.saving.test.ts` and `CardEditor.check.test.ts` already cover its rules.
 
-## PR 11: Split what the save bar shows
+## PR 11 (done): Split what the save bar shows
 
-- `save/CheckButton.svelte` is a button that shows what a check costs, and the shortcut where it has one. It
-  replaces four copies of that markup, and the four IDs that tie each button to its cost.
+- `save/SaveBarButton.svelte` is a button that can show what a check costs, the shortcut, or both. It replaces five
+  copies of that markup, and the four IDs that tie each button to its cost.
 - `save/SaveOutcome.svelte` is what the bar says outside a review: what came of a save, what is still needed,
   or what will change.
 - The `partOfSpeech` prop goes, since `word.draft` has it.

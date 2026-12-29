@@ -1,22 +1,16 @@
 <script lang="ts">
 import { cardsAddedBy, type OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import { changedFields } from '@anki-hebrew/anki/changed-fields.ts';
-import { fromAnkiFields, type PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
+import { fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { onDestroy, untrack } from 'svelte';
 import { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
 import type { LoadedNote } from '#lib/api/anki.ts';
-import { fieldLabelNamed } from '#lib/field-labels.ts';
-import { blockerMessage, type SaveBlocker, STILL_NEEDED } from '#lib/save-messages.ts';
-import { shortcutKeys } from '#lib/shortcut.ts';
-import { STUDYING_PAGE_URL } from '#lib/site.ts';
-import ClaudeCost from '../ui/ClaudeCost.svelte';
-import ErrorMessage from '../ui/ErrorMessage.svelte';
-import InputLink from '../ui/InputLink.svelte';
-import NewTabLink from '../ui/NewTabLink.svelte';
-import StartNewWord from '../ui/StartNewWord.svelte';
+import { blockerMessage, type SaveBlocker } from '#lib/save-messages.ts';
 import ClaudeCheck from './ClaudeCheck.svelte';
+import SaveBarButton from './SaveBarButton.svelte';
+import SaveOutcome from './SaveOutcome.svelte';
 import SaveReview from './SaveReview.svelte';
 import { createSaving, type WordToSave } from './saving.svelte.ts';
 
@@ -33,7 +27,6 @@ let {
   claudeReady,
   onclaudeoff,
   draftBlocker,
-  partOfSpeech,
 }: {
   // The word as it is now.
   word: WordToSave;
@@ -60,14 +53,9 @@ let {
   onclaudeoff?: (access: ClaudeAccess) => void;
   // Why the draft can't be saved yet, whatever Anki already holds of it.
   draftBlocker: SaveBlocker | undefined;
-  partOfSpeech: PartOfSpeech | undefined;
 } = $props();
 
-const id = $props.id();
-const checkCostId = `${id}-check-cost`;
-const checkOnlyCostId = `${id}-check-only-cost`;
-const recheckCostId = `${id}-recheck-cost`;
-const recheckOnlyCostId = `${id}-recheck-only-cost`;
+const partOfSpeech = $derived(word.draft.inputs.partOfSpeech);
 
 // Before storing, a new file goes by the name requested, which is all the review shows of it.
 const unstored = $derived(new Map(word.attachments.map(({ filename }) => [filename, filename])));
@@ -130,10 +118,7 @@ const confirmLabel = $derived.by(() => {
   return heldNote === undefined ? 'Add to deck' : 'Save changes';
 });
 
-// The keys `onkeydown` answers, for the button they press.
-const SHORTCUT = 'Meta+Enter Control+Enter';
-const shortcutLabel = shortcutKeys('Enter', navigator.userAgent);
-
+// The Cmd+Enter that `hasShortcut` puts on a button.
 function onkeydown(event: KeyboardEvent) {
   if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return;
   event.preventDefault();
@@ -159,22 +144,9 @@ $effect(() => {
 function focusUnlessOutdated(element: HTMLElement) {
   if (!untrack(() => reviewOutdated)) element.focus();
 }
-
-// Not after an edit made while Anki was saving, since the human is then typing in a field.
-function focusUnlessEdited(element: HTMLElement) {
-  if (!untrack(() => replacesDraft)) element.focus();
-}
 </script>
 
 <svelte:window {onkeydown} />
-
-<!-- Inside the button that Cmd+Enter presses. It stays out of the button's name, as the cost
-     does, and `aria-keyshortcuts` names the keys instead. -->
-{#snippet shortcut()}
-  <kbd aria-hidden="true" class="border-white/30 bg-transparent text-xs text-white/80">
-    {shortcutLabel}
-  </kbd>
-{/snippet}
 
 <section
   bind:offsetHeight={height}
@@ -194,64 +166,47 @@ function focusUnlessEdited(element: HTMLElement) {
       <ClaudeCheck checking={check.checking} outdated={check.outdated} />
     {/if}
     {#if reviewOutdated}
-      <button
-        type="button"
-        class="button-primary"
-        aria-describedby={recheckCostId}
-        aria-keyshortcuts={SHORTCUT}
+      <SaveBarButton
+        label={checkLabel}
+        primary
+        asksClaude
+        hasShortcut
         onclick={() => saving.recheck({ thenConfirm: true })}
-      >
-        {checkLabel}
-        <ClaudeCost id={recheckCostId} />
-        {@render shortcut()}
-      </button>
+      />
     {/if}
     <!-- Focused, so the Cmd+Enter that opened this step is followed by a deliberate second one.
          A disabled button can't take focus, so it is focused once Claude answers. It stays
          mounted while the review is outdated, so an edit doesn't pull focus out of the field. -->
-    <button
-      type="button"
-      class={reviewOutdated ? undefined : 'button-primary'}
+    <SaveBarButton
+      label={confirmLabel}
+      primary={!reviewOutdated}
+      hasShortcut={!reviewOutdated}
       disabled={blocker !== undefined || (claudeIsChecking && !reviewOutdated)}
       title={claudeIsChecking && !reviewOutdated
         ? 'Waiting for Claude to finish checking.'
         : undefined}
-      aria-keyshortcuts={reviewOutdated ? undefined : SHORTCUT}
-      {@attach claudeIsChecking ? undefined : focusUnlessOutdated}
+      onmount={claudeIsChecking ? undefined : focusUnlessOutdated}
       onclick={reviewOutdated ? saving.confirmWithoutCheck : saving.confirm}
-    >
-      {confirmLabel}
-      {#if !reviewOutdated}
-        {@render shortcut()}
-      {/if}
-    </button>
+    />
     {#if reviewOutdated && checksOnly}
-      <button
-        type="button"
-        aria-describedby={recheckOnlyCostId}
+      <SaveBarButton
+        label="Check only"
+        asksClaude
         onclick={() => saving.recheck({ thenConfirm: false })}
-      >
-        Check only
-        <ClaudeCost id={recheckOnlyCostId} />
-      </button>
+      />
     {/if}
     <button type="button" onclick={saving.cancel}>Cancel</button>
   {:else}
-    <button
-      type="button"
-      class={nextWordLeads ? undefined : 'button-primary'}
+    <!-- One button with or without Claude, so it keeps its focus when Claude turns off. -->
+    <SaveBarButton
+      label={claudeReady ? checkLabel : skipCheckLabel}
+      primary={!nextWordLeads}
+      asksClaude={claudeReady}
+      hasShortcut
       disabled={!saving.canReview}
       title={blockerTitle}
-      aria-describedby={claudeReady ? checkCostId : undefined}
-      aria-keyshortcuts={SHORTCUT}
       onclick={() => saving.review({ withClaude: claudeReady })}
-    >
-      {claudeReady ? checkLabel : skipCheckLabel}
-      {#if claudeReady}
-        <ClaudeCost id={checkCostId} />
-      {/if}
-      {@render shortcut()}
-    </button>
+    />
     {#if claudeReady}
       <button
         type="button"
@@ -263,64 +218,25 @@ function focusUnlessEdited(element: HTMLElement) {
       </button>
     {/if}
     {#if checksOnly}
-      <button
-        type="button"
+      <SaveBarButton
+        label="Check only"
+        asksClaude
         disabled={saving.status.kind === 'sending'}
-        aria-describedby={checkOnlyCostId}
         onclick={saving.checkOnly}
-      >
-        Check only
-        <ClaudeCost id={checkOnlyCostId} />
-      </button>
+      />
     {/if}
     {#if saving.status.kind === 'checked' && check.checking !== undefined}
       <ClaudeCheck checking={check.checking} outdated={check.outdated} />
-    {:else if saving.status.kind === 'added' || saving.status.kind === 'saved'}
-      <p>{saving.status.kind === 'added' ? 'Added to the deck.' : 'Saved to Anki.'}</p>
-      <!-- Focused, so Enter is all the next word takes. -->
-      <StartNewWord
-        label="Next word"
-        class={nextWordLeads ? 'button-primary' : undefined}
+    {:else}
+      <SaveOutcome
+        {saving}
+        {blocker}
+        {changes}
+        {hasAddedWord}
+        {nextWordLeads}
         {replacesDraft}
-        onmount={focusUnlessEdited}
-        onstart={onnextcard}
+        {onnextcard}
       />
-      {#if saving.status.kind === 'added' && !hasAddedWord}
-        <p class="basis-full">
-          Ready to study?
-          <NewTabLink class="link" href={STUDYING_PAGE_URL}>See how to study your deck</NewTabLink>.
-        </p>
-      {/if}
-    {:else if saving.status.kind === 'duplicate'}
-      <!-- Not focused, so adding a second note with the same Hebrew always takes a click. -->
-      <p role="alert" class="text-red-400">
-        {saving.status.message}
-        If yours is a different word with the same spelling, click “Add anyway”.
-      </p>
-      <button type="button" onclick={saving.addAnyway}>Add anyway</button>
-    {:else if saving.status.kind === 'stale'}
-      <p role="alert" class="text-red-400">
-        {saving.status.message}
-        Click “Load again” to see Anki's version. Loading replaces your changes here.
-      </p>
-      <button type="button" onclick={saving.loadAgain}>Load again</button>
-    {:else if saving.status.kind === 'failed'}
-      <ErrorMessage lead={saving.status.lead} problem={saving.status.problem} />
-    {:else if blocker?.kind === 'needed'}
-      <p class="text-taupe-400">
-        {STILL_NEEDED}
-        {#each blocker.inputs as { input, name }, index (input)}
-          {index === 0 ? '' : ', '}<InputLink {input} {name} />
-        {/each}
-      </p>
-    {:else if blocker !== undefined}
-      <p class="text-taupe-400">{blockerMessage(blocker)}</p>
-    {:else if heldNote !== undefined && hasChanges}
-      <p class="text-taupe-400">
-        Will change: {Object.keys(changes).map(fieldLabelNamed).join(', ')}
-      </p>
-    {:else if heldNote === undefined && saving.status.kind === 'idle'}
-      <p>Ready to add.</p>
     {/if}
   {/if}
 </section>
