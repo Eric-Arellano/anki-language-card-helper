@@ -5,7 +5,7 @@ import {
   isSamePointedText,
   uniquePointedText,
 } from '@anki-hebrew/hebrew/normalize.ts';
-import type { Form } from './source.ts';
+import type { Form } from './source-line.ts';
 import type { DictionaryInfinitive } from './types.ts';
 
 // A `wv` head template lists each form only pointed; a `dwv` one lists the ktiv male spelling and

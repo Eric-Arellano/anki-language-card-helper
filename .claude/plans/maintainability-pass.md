@@ -260,13 +260,13 @@ The plans add about eight requests.
 - What Anki finds moves to a `testing/stub-anki.ts`, and the functions that read back what was asked to
   `testing/requests-made.ts`.
 
-## PR 20: Split how a Wiktionary line is read
+## PR 20 (done): Split how a Wiktionary line is read
 
 - `packages/dictionary/src/source.ts` keeps `readEntry` and the repair of a spelling. The shape of a line moves to
   `source-line.ts`, which ends the circle between `source.ts` and `source-forms.ts`.
 - Roots move to `source-roots.ts`. That includes choosing between a category's root and a conjugation's, which
-  `writeEntries` in `build.ts` does today between two database writes. It becomes a pure function with tests on real
-  lines.
+  `writeEntries` in `build.ts` did between two database writes. It is now `rootsWithoutRootbox`, a pure function with
+  tests on real lines.
 - `writeEntries` then only writes rows, before `tell-same-english-words-apart.md` adds to it.
 - Build the index before and after, and compare every row. They must be the same, so `INDEX_SCHEMA_VERSION` stays.
 

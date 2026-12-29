@@ -1,23 +1,15 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { readEntry } from './source.ts';
-import { DICTIONARY_FIXTURE } from './testing/dictionary-index.ts';
-
-const lines = readFileSync(DICTIONARY_FIXTURE, 'utf8')
-  .split('\n')
-  .filter((line) => line !== '')
-  .map((line) => JSON.parse(line) as { word: string; pos: string });
+import { fixtureLines, readFixtureLine } from './testing/fixture-entries.ts';
 
 function fixtureLine(word: string, pos: string) {
-  const line = lines.find((other) => other.word === word && other.pos === pos);
+  const line = fixtureLines(word).find((other) => other.pos === pos);
   if (line === undefined) throw new Error(`The fixture has no ${pos} ${word}`);
   return line;
 }
 
 function entry(word: string, pos: string) {
-  const read = readEntry(fixtureLine(word, pos));
-  if (read === undefined) throw new Error(`Couldn't read the ${pos} ${word}`);
-  return read;
+  return readFixtureLine(fixtureLine(word, pos));
 }
 
 describe('readEntry', () => {

@@ -1,68 +1,17 @@
 // Reads one line of kaikki.org's extract of English Wiktionary (wiktextract's JSONL) into what the
 // index keeps of it. `tests/fixtures/kaikki/hebrew.jsonl` holds real lines for every shape below.
-//
-// **Open:** kaikki.org marks this postprocessed file deprecated and "will be removed", as it has
-// since May 2025. The fallback is to filter the 24.8 GB all-language raw extract for
-// `lang_code == "he"`. Compared on one dump, the raw lines are the same entries, with two
-// differences that matter here. A category is a string, not `{ name }`. And a root category
-// that Wiktionary puts on a whole page sits on each line of the page, outside its senses. Here,
-// kaikki.org instead gives it to one entry by a scored guess, marked `"source": "w+disamb"`.
-// Without that guess, the page's root is ambiguous unless its entries share one etymology, so
-// the move would lose about 90 roots.
 
-import {
-  hasNiqqud,
-  toComparisonKey,
-  toLookupKey,
-  uniquePointedText,
-  withoutDirectionControls,
-} from '@anki-hebrew/hebrew/normalize.ts';
-import { formatRoot } from '@anki-hebrew/hebrew/root.ts';
-import { z } from 'zod';
+import { hasNiqqud, toLookupKey, uniquePointedText } from '@anki-hebrew/hebrew/normalize.ts';
 import { infinitives, isWordForm, pointedFormsTagged } from './source-forms.ts';
+import {
+  readLine,
+  stringArg,
+  type Template,
+  templateNamed,
+  withoutControls,
+} from './source-line.ts';
+import { categoryRoots, conjugationRoots, rootboxRoots } from './source-roots.ts';
 import type { DictionaryInfinitive } from './types.ts';
-
-// A word or form, without the direction controls that wrap some of them.
-function withoutControls(text: string): string {
-  return withoutDirectionControls(text).trim();
-}
-
-const hebrewText = z.string().transform(withoutControls);
-
-const templateSchema = z.object({
-  name: z.string(),
-  args: z.record(z.string(), z.unknown()).default({}),
-});
-
-const formSchema = z.object({
-  form: hebrewText,
-  tags: z.array(z.string()).default([]),
-  source: z.string().optional(),
-  links: z.array(z.array(hebrewText)).optional(),
-});
-
-const senseSchema = z.object({
-  glosses: z.array(z.string()).default([]),
-  raw_glosses: z.array(z.string()).optional(),
-  form_of: z.array(z.object({ word: hebrewText })).default([]),
-  alt_of: z.array(z.object({ word: hebrewText })).default([]),
-  categories: z.array(z.object({ name: z.string() })).default([]),
-});
-
-const lineSchema = z.object({
-  word: hebrewText,
-  pos: z.string(),
-  lang_code: z.string(),
-  etymology_number: z.union([z.string(), z.number()]).optional(),
-  forms: z.array(formSchema).default([]),
-  head_templates: z.array(templateSchema).default([]),
-  etymology_templates: z.array(templateSchema).default([]),
-  inflection_templates: z.array(templateSchema).default([]),
-  senses: z.array(senseSchema).default([]),
-});
-
-export type Form = z.infer<typeof formSchema>;
-type Template = z.infer<typeof templateSchema>;
 
 // As the source spells them: codes and prepositions are converted only at lookup, so a change to
 // a conversion needs no rebuild. Forms are pointed.
@@ -115,9 +64,8 @@ export type SourceEntry = {
 
 /** What the index keeps of a parsed line, or `undefined` for one it can't read or not Hebrew. */
 export function readEntry(json: unknown): SourceEntry | undefined {
-  const parsed = lineSchema.safeParse(json);
-  if (!parsed.success || parsed.data.lang_code !== 'he') return undefined;
-  const line = parsed.data;
+  const line = readLine(json);
+  if (line === undefined) return undefined;
 
   // The head template's forms; the inflection table's carry a `source`.
   const spellings = templateSpellings(line.head_templates);
@@ -183,14 +131,7 @@ export function readEntry(json: unknown): SourceEntry | undefined {
         line.senses.flatMap((sense) => sense.alt_of.map((target) => target.word)),
       ),
     },
-    categoryRoots: uniquePointedText(
-      line.senses.flatMap((sense) =>
-        sense.categories.flatMap((category) => {
-          const root = /^Hebrew terms belonging to the root (.+)$/.exec(category.name)?.[1];
-          return root === undefined ? [] : storedRoots([root]);
-        }),
-      ),
-    ),
+    categoryRoots: categoryRoots(line.senses),
     conjugationRoots: conjugationRoots(line.inflection_templates),
     // A possessed form loses its suffix’s niqqud to a key that reads as a word of its own:
     // `חַפָּרָן`, "their (f.) digger", is keyed `חפרן`. A learner rarely types one, so none finds
@@ -251,15 +192,6 @@ function pointedSpelling(canonical: string | undefined, title: string): string |
   return titleThenPointed ? second : undefined;
 }
 
-function templateNamed(templates: readonly Template[], name: string): Template | undefined {
-  return templates.find((template) => template.name === name);
-}
-
-function stringArg(template: Template | undefined, name: string): string | undefined {
-  const value = template?.args[name];
-  return typeof value === 'string' ? value : undefined;
-}
-
 // A form entry's page section is "Noun form", "Verb forms" and the like. The sense of the verb form
 // `פורץ`, "third-person masculine singular present of פָּרַץ", has no `form_of`, so its head template
 // is what marks it.
@@ -268,34 +200,5 @@ function isFormEntry(headTemplates: readonly Template[]): boolean {
     (template) =>
       /(^|\s)forms?$/.test(template.name) ||
       (template.name === 'head' && /(^|\s)forms?$/.test(stringArg(template, '2') ?? '')),
-  );
-}
-
-// `he-rootbox` in the etymology holds the root joined (`שׁ־נ־ה`), and a blend's second one.
-function rootboxRoots(etymologyTemplates: readonly Template[]): string[] {
-  const rootboxes = etymologyTemplates.filter((template) => template.name === 'he-rootbox');
-  return storedRoots(
-    rootboxes.flatMap((template) => [stringArg(template, '1'), stringArg(template, '2')]),
-  );
-}
-
-// `he-conj`'s second argument is the stem it conjugates, which is usually the root (`שׁמשׁ`) but
-// not always: `וצא` for י־צ־א and `בני` for ב־נ־ה. A third argument means the stem is split across
-// them for an irregular conjugation, and the second alone is then only its start, like `ק` for
-// `קיווה`, so it says nothing.
-function conjugationRoots(inflectionTemplates: readonly Template[]): string[] {
-  const conjugation = templateNamed(inflectionTemplates, 'he-conj');
-  return stringArg(conjugation, '3') === undefined
-    ? storedRoots([stringArg(conjugation, '2')])
-    : [];
-}
-
-// A root category may add a sense label: `ע־ב־ר (pregnancy)`.
-function storedRoots(roots: readonly (string | undefined)[]): string[] {
-  return uniquePointedText(
-    roots.flatMap((root) => {
-      const formatted = formatRoot(toComparisonKey((root ?? '').replace(/\s*\(.*\)$/, '')));
-      return formatted === undefined ? [] : [formatted];
-    }),
   );
 }
