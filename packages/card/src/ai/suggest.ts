@@ -4,7 +4,7 @@ import type { FieldKey, FieldValues, PartOfSpeech } from '@anki-hebrew/anki/note
 import type { CardDraft } from '../draft.ts';
 import { type Example, isBlankExample } from '../examples.ts';
 import { filledMeanings } from '../meanings/filled.ts';
-import { labeledForms } from '../parts-of-speech/forms.ts';
+import { labeledForms } from '../word-forms.ts';
 import { SUGGESTED_HINTS, type Suggestions, type SuggestRequest } from './requests.ts';
 
 function isBlankHint(edits: FieldValues, field: FieldKey): boolean {

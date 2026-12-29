@@ -14,8 +14,9 @@ import { composeFields } from './compose.ts';
 import type { CardDraft, MediaDraft, Recordings } from './draft.ts';
 import { examplesToAnkiFieldHtml } from './examples.ts';
 import { completeInputs, holdsVerbPast } from './inputs.ts';
-import { formsOver, wordUsage } from './parts-of-speech/forms.ts';
+import { formsOver } from './parts-of-speech/forms.ts';
 import { VARIANT_PROMPTS } from './variants.ts';
+import { wordUsage } from './word-forms.ts';
 
 type AttachmentsByField = Partial<
   Record<'images' | 'audio' | VariantPrompt, readonly Attachment[]>
