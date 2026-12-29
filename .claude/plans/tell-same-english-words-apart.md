@@ -123,7 +123,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 
 ## PR 3: Have Claude make the meaning exact, not write a Writing hint
 
-- “Suggest with Claude” writes the Reading hint and examples only. What `suggest.ts` says of a good Writing hint moves to
+- “Suggest with Claude” stops writing the Writing hint. What `suggest.ts` says of a good Writing hint moves to
   the rules for a meaning's English in `meaning-rules.ts`, which today allow brackets only to tell a word's own meanings
   apart.
 - `check.ts` asks for brackets where a meaning covers more than the Hebrew does, like “to know” for לדעת, and drops its
