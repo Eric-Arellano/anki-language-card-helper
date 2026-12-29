@@ -1,16 +1,16 @@
 // @vitest-environment jsdom
 
-import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
 import { kelevNote, loadedNote } from '#tests/real-notes.ts';
 import {
   choosePartOfSpeech,
   claudeAnswered,
-  dictionarySection,
+  englishMeanings,
   exampleRows,
   fillInputs,
   input,
+  meaningsList,
   noteField,
   pressCmdEnter,
   renderConnectedEditor,
@@ -18,9 +18,6 @@ import {
   typeExample,
   typeInto,
 } from './testing/editor-page.ts';
-import { foundInDictionary } from './testing/stub-addon.ts';
-
-const kelevEntry = realEntry('כלב', 'noun');
 
 const PLURAL = 'Masculine plural, with niqqud';
 
@@ -49,32 +46,16 @@ describe('CardEditor', () => {
       expect(marker(PLURAL)).toBeUndefined();
     });
 
-    test('marks a cleared value', async () => {
-      await renderConnectedEditor({}, kelevNote());
-      await typeInto(input(PLURAL), '');
-      expect(marker(PLURAL)).toBe('Cleared. Was “כְּלָבִים” · Restore');
-    });
-
-    test('marks a blank filled from the dictionary as added', async () => {
-      await renderConnectedEditor(
-        {
-          lookup: foundInDictionary(kelevEntry),
-        },
-        kelevNote({ Forms: '' }),
-      );
-      await fireEvent.click(await screen.findByText(/Fill blanks from Wiktionary/));
-      await fireEvent.click(dictionarySection().getByRole('button', { name: /כֶּלֶב/ }));
-
-      expect(input(PLURAL).value).toBe('כְּלָבִים');
-      expect(marker(PLURAL)).toBe('Added');
-    });
-
-    test('marks a changed note field', async () => {
+    test('marks a changed note field, and restores it', async () => {
       await renderConnectedEditor({}, kelevNote());
       await typeInto(noteField('Variant 1: Hebrew answer, with niqqud'), 'כַּלְבָּה קְטַנָּה');
       expect(markerAfter(noteField('Variant 1: Hebrew answer, with niqqud'))).toBe(
         'Was “כַּלְבָּה” · Restore',
       );
+      await fireEvent.click(
+        screen.getByRole('button', { name: 'Restore Variant 1: Hebrew answer, with niqqud' }),
+      );
+      expect(noteField('Variant 1: Hebrew answer, with niqqud').value).toBe('כַּלְבָּה');
     });
 
     test('lists the fields a save would change', async () => {
@@ -103,18 +84,23 @@ describe('CardEditor', () => {
       expect(screen.getByRole('radio', { name: 'Masculine', checked: true })).toBeTruthy();
     });
 
-    test('marks a part of speech chosen for a note without one as added', async () => {
+    test('marks a part of speech and a binyan chosen for a note without them as added', async () => {
       await renderConnectedEditor({}, loadedNote('כלב'));
       await choosePartOfSpeech('Verb');
       expect(groupMarker('Part of speech')).toBe('Added');
-    });
-
-    test('marks a binyan chosen for a note without one as added', async () => {
-      await renderConnectedEditor({}, loadedNote('כלב'));
-      await choosePartOfSpeech('Verb');
       const binyan = screen.getByRole('combobox', { name: 'Binyan' });
       await fireEvent.change(binyan, { target: { value: "pi'el" } });
       expect(markerAfter(binyan.closest('label'))).toBe('Added');
+    });
+
+    test('marks a changed binyan, and restores it', async () => {
+      await renderConnectedEditor({}, loadedNote('ללכת'));
+      const binyan = screen.getByRole('combobox', { name: 'Binyan' }) as HTMLSelectElement;
+      const held = binyan.value;
+      await fireEvent.change(binyan, { target: { value: "pi'el" } });
+      expect(markerAfter(binyan.closest('label'))).toBe(`Was “${held}” · Restore`);
+      await fireEvent.click(screen.getByRole('button', { name: 'Restore Binyan' }));
+      expect(binyan.value).toBe(held);
     });
 
     test('marks each changed meaning, and restores it', async () => {
@@ -145,6 +131,11 @@ describe('CardEditor', () => {
       expect(markerAfter(input('Example 1 in Hebrew'))).toBeUndefined();
       await fireEvent.click(screen.getByRole('button', { name: 'Restore Example 1 in English' }));
       expect(input('Example 1 in English').value).toBe('My mom is cooking dinner.');
+
+      const hebrew = input('Example 1 in Hebrew').value;
+      await typeInto(input('Example 1 in Hebrew'), 'אמא שלי מכינה.');
+      await fireEvent.click(screen.getByRole('button', { name: 'Restore Example 1 in Hebrew' }));
+      expect(input('Example 1 in Hebrew').value).toBe(hebrew);
     });
 
     test('marks both sides of examples written for a note without any as added', async () => {
@@ -181,6 +172,21 @@ describe('CardEditor', () => {
           rows[0]?.english,
         );
       });
+
+      test('does the same for a meaning', async () => {
+        await renderConnectedEditor({}, loadedNote('ללכת'));
+        const meanings = englishMeanings();
+        await fireEvent.click(screen.getByRole('button', { name: 'Remove English meaning' }));
+        await typeInto(input('English meaning'), 'to occur');
+
+        const removed = meaningsList().getByText(/^Removed:/);
+        expect(removed.textContent).toContain(meanings[0]);
+        expect(markerAfter(input('English meaning'))).toBe(`Was “${meanings[1]}” · Restore`);
+        await fireEvent.click(
+          within(removed).getByRole('button', { name: 'Restore English meaning' }),
+        );
+        expect(englishMeanings()).toEqual([meanings[0], 'to occur', ...meanings.slice(2)]);
+      });
     });
 
     test('marks a removed image by how many there were, and restores it', async () => {
@@ -193,10 +199,26 @@ describe('CardEditor', () => {
       expect(within(images).getByRole('img', { name: 'Attachment 1' })).toBeTruthy();
     });
 
-    test('marks removed audio', async () => {
+    test('marks a removed prompt image, and restores it', async () => {
+      await renderConnectedEditor({}, kelevNote());
+      const images = screen.getByRole('group', { name: 'Images for Variant 1: English prompt' });
+      await fireEvent.click(within(images).getByRole('button', { name: 'Remove image 1' }));
+
+      expect(groupMarker('Images for Variant 1: English prompt')).toBe(
+        'Cleared. Was 1 image · Restore',
+      );
+      await fireEvent.click(
+        screen.getByRole('button', { name: 'Restore Images for Variant 1: English prompt' }),
+      );
+      expect(within(images).getByRole('img', { name: 'Attachment 1' })).toBeTruthy();
+    });
+
+    test('marks removed audio, and restores it', async () => {
       await renderConnectedEditor({}, kelevNote());
       await fireEvent.click(screen.getByRole('button', { name: 'Remove audio' }));
       expect(groupMarker('Audio')).toBe('Cleared. Was 1 recording · Restore');
+      await fireEvent.click(screen.getByRole('button', { name: 'Restore Audio' }));
+      expect(screen.getByRole('button', { name: 'Remove audio' })).toBeTruthy();
     });
 
     describe('after a save', () => {

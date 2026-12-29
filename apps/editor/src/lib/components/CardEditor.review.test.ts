@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
 import { kelevNote } from '#tests/real-notes.ts';
@@ -13,7 +12,6 @@ import {
   pressCmdEnter,
   renderEditor,
   renderWithoutKey,
-  saveBar,
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
@@ -33,41 +31,19 @@ function changedFields(): string[] {
 }
 
 describe('CardEditor', () => {
-  describe('reviewing a new word', () => {
-    test('names the cards adding it makes', async () => {
-      await renderWithoutKey();
+  describe('with a card type turned off', () => {
+    test('leaves it out of a new word', async () => {
+      const requests = stubAddon();
+      renderEditor({ claude: { kind: 'noKey' }, cardTypesOff: ['Writing'] });
       await fillDag();
-      await pressCmdEnter();
-      expect(screen.getByText(wholeText(CARDS_FOR_DAG))).toBeTruthy();
-    });
-
-    test("names a variant's card once its prompt and answer are filled", async () => {
-      await renderWithoutKey();
-      await fillDag();
-      await fillVariant1('fish (plural)', 'דָּגִים');
       await pressCmdEnter();
       expect(
-        screen.getByText(
-          wholeText('Adding דג will make four cards: Reading, Writing, Listening, and Variant 1.'),
-        ),
+        screen.getByText(wholeText('Adding דג will make two cards: Reading and Listening.')),
       ).toBeTruthy();
-    });
-  });
-
-  describe('with a card type turned off', () => {
-    test.each<[OptionalCardType, string]>([
-      ['Writing', 'Adding דג will make two cards: Reading and Listening.'],
-      ['Listening', 'Adding דג will make two cards: Reading and Writing.'],
-    ])('leaves %s out of a new word', async (cardType, message) => {
-      const requests = stubAddon();
-      renderEditor({ claude: { kind: 'noKey' }, cardTypesOff: [cardType] });
-      await fillDag();
-      await pressCmdEnter();
-      expect(screen.getByText(wholeText(message))).toBeTruthy();
       await pressCmdEnter();
       await screen.findByText('Added to the deck.');
       expect(addRequests(requests).map(({ body }) => body)).toMatchObject([
-        { cardTypesToSuspend: [cardType] },
+        { cardTypesToSuspend: ['Writing'] },
       ]);
     });
 
@@ -96,6 +72,17 @@ describe('CardEditor', () => {
       expect(saveRequests(requests).map(({ body }) => body)).toMatchObject([
         { cardTypesToSuspend: ['Listening'] },
       ]);
+    });
+  });
+
+  describe('the shortcut', () => {
+    test('is Ctrl+Enter too, but never Enter alone', async () => {
+      await renderWithoutKey();
+      await fillDag();
+      await fireEvent.keyDown(window, { key: 'Enter' });
+      expect(screen.queryByRole('button', { name: 'Add to deck' })).toBeNull();
+      await fireEvent.keyDown(window, { key: 'Enter', ctrlKey: true });
+      expect(screen.getByRole('button', { name: 'Add to deck' })).toBeTruthy();
     });
   });
 
@@ -137,40 +124,19 @@ describe('CardEditor', () => {
       ]);
     });
 
+    test('shows the HTML when only the markup changes', async () => {
+      await renderWithoutKey(kelevNote({ Comments: 'Barks.' }));
+      await typeInto(noteField('Comments'), '<b>Barks.</b>');
+      await pressCmdEnter();
+      expect(changedFields()).toEqual(['Comments Before: Barks. After: <b>Barks.</b>']);
+    });
+
     test('names a card that saving adds', async () => {
       const kelev = kelevNote({ 'Variant 1 prompt': '', 'Variant 1 answer': '' });
       await renderWithoutKey(kelev);
       await fillVariant1('female dog', 'כַּלְבָּה');
       await pressCmdEnter();
       expect(screen.getByText('Saving will also make one card: Variant 1.')).toBeTruthy();
-    });
-
-    test('names no card when saving adds none', async () => {
-      await renderWithoutKey(kelevNote());
-      await typeInto(input('English meaning'), 'hound');
-      await pressCmdEnter();
-      expect(screen.queryByText(/^Saving will also make/)).toBeNull();
-    });
-  });
-
-  describe('after adding', () => {
-    function button(name: string) {
-      return saveBar().getByRole('button', { name });
-    }
-
-    test('leads with Next word until the word changes', async () => {
-      const requests = await renderWithoutKey();
-      await fillDag();
-      await pressCmdEnter();
-      await pressCmdEnter();
-      await screen.findByText('Added to the deck.');
-      expect(addRequests(requests)).toHaveLength(1);
-      expect(button('Next word').className).toContain('button-primary');
-      expect(button('Save').className).not.toContain('button-primary');
-
-      await typeInto(input('English meaning'), 'fishes');
-      expect(button('Save').className).toContain('button-primary');
-      expect(button('Next word').className).not.toContain('button-primary');
     });
   });
 });

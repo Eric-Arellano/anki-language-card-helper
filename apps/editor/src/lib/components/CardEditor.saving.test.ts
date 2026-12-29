@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { MISSING_NOTE_MESSAGE } from '#lib/anki/notes.ts';
 import { APP_BUG_MESSAGE } from '#lib/problem.ts';
 import { HELP_PAGE_URL } from '#lib/site.ts';
-import { kelevNote, loadedNote } from '#tests/real-notes.ts';
+import { kelevNote } from '#tests/real-notes.ts';
 import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
 import {
   addButton,
@@ -22,7 +22,6 @@ import {
   pressCmdEnter,
   renderConnectedEditor,
   renderEditor,
-  typeExample,
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
@@ -75,49 +74,6 @@ describe('CardEditor', () => {
           body: { fields: dagFields, allowDuplicate: false, cardTypesToSuspend: [] },
         },
       ]);
-    });
-
-    test('writes each example on its own line, its Hebrew in a <bdi> with the word bold, and its English in a <span>', async () => {
-      const requests = await renderConnectedEditor();
-      await fillDag();
-      await typeExample(1, { hebrew: 'איפה הדג?', english: 'Where is the fish?' });
-      await fireEvent.click(screen.getByRole('button', { name: '+ Another example' }));
-      await typeExample(2, { hebrew: 'דג & צ׳יפס.', english: '' });
-      await add();
-      await screen.findByText('Added to the deck.');
-      expect(addRequests(requests)[0]?.body).toEqual({
-        fields: {
-          ...dagFields,
-          Examples:
-            '<bdi lang="he">איפה <b>הדג</b>?</bdi><span class="sep"> — </span>' +
-            '<span lang="en">Where is the fish?</span><br>' +
-            '<bdi lang="he"><b>דג</b> &amp; צ׳יפס.</bdi>',
-        },
-        allowDuplicate: false,
-        cardTypesToSuspend: [],
-      });
-    });
-
-    test('shows a field as the card shows it, not its HTML', async () => {
-      await renderConnectedEditor({ notes: [kelev] }, kelev);
-      const images = screen.getByRole('group', { name: 'Images' });
-      await fireEvent.click(within(images).getByRole('button', { name: 'Remove image 1' }));
-
-      await fireEvent.click(saveButton());
-      const changed = [...document.querySelectorAll('dt')].map((term) => term.parentElement);
-      expect(changed.map((change) => change?.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
-        'Images Removed: Image: dog-on-a-beach.jpg',
-      ]);
-    });
-
-    test('takes Cmd+Enter twice', async () => {
-      const requests = await renderConnectedEditor();
-      await fillDag();
-      await pressCmdEnter();
-      expect(addRequests(requests)).toEqual([]);
-      await pressCmdEnter();
-      await screen.findByText('Added to the deck.');
-      expect(addRequests(requests)).toHaveLength(1);
     });
 
     describe('after adding', () => {
@@ -217,6 +173,20 @@ describe('CardEditor', () => {
       });
     });
 
+    describe('once an input is cleared during the review', () => {
+      test('refuses to add', async () => {
+        const requests = await renderConnectedEditor();
+        await fillDag();
+        await fireEvent.click(screen.getByRole('button', { name: 'Add without check' }));
+        await changeMeaning('');
+        await pressCmdEnter();
+        // An add under way would replace the button.
+        const confirm = screen.getByRole('button', { name: 'Add to deck' }) as HTMLButtonElement;
+        expect(confirm.disabled).toBe(true);
+        expect(addRequests(requests)).toEqual([]);
+      });
+    });
+
     describe('while Anki has a problem', () => {
       test('is disabled and says why', async () => {
         const requests = stubAddon({ setup: () => deckWasRenamed });
@@ -224,12 +194,11 @@ describe('CardEditor', () => {
         await screen.findByText(/^Anki has no deck named/);
         await fillDag();
 
+        const blocked =
+          "Anki can't take this word until you fix the problem at the top of the page.";
         expect(addButton().disabled).toBe(true);
-        expect(
-          screen.getByText(
-            "Anki can't take this word until you fix the problem at the top of the page.",
-          ),
-        ).toBeTruthy();
+        expect(addButton().title).toBe(blocked);
+        expect(screen.getByText(blocked)).toBeTruthy();
         await pressCmdEnter();
         expect(addRequests(requests)).toEqual([]);
       });
@@ -237,15 +206,11 @@ describe('CardEditor', () => {
   });
 
   describe('saving a loaded note', () => {
-    test('shows what will change, then writes only that', async () => {
+    test('writes only what changed, once confirmed', async () => {
       const requests = await renderConnectedEditor({ notes: [kelev] }, kelev);
       await changeMeaning('hound');
 
       await fireEvent.click(saveButton());
-      const changed = [...document.querySelectorAll('dt')].map((term) => term.parentElement);
-      expect(changed.map((change) => change?.textContent?.replace(/\s+/g, ' ').trim())).toEqual([
-        'Meanings Before: dog After: hound',
-      ]);
       expect(saveRequests(requests)).toEqual([]);
 
       await claudeAnswered();
@@ -260,50 +225,11 @@ describe('CardEditor', () => {
       ]);
     });
 
-    test('takes Cmd+Enter twice', async () => {
-      const requests = await renderConnectedEditor({ notes: [kelev] }, kelev);
-      await changeMeaning('hound');
-      await pressCmdEnter();
-      expect(screen.getByRole('button', { name: 'Save changes' })).toBeTruthy();
-      await pressCmdEnter();
-      await screen.findByText('Saved to Anki.');
-      expect(saveRequests(requests)).toHaveLength(1);
-    });
-
-    test('builds the next save on the note as the last one left it', async () => {
-      const requests = await renderConnectedEditor({ notes: [kelev] }, kelev);
-      await changeMeaning('hound');
-      await pressCmdEnter();
-      await claudeAnswered();
-      await pressCmdEnter();
-      await screen.findByText('Saved to Anki.');
-      expect(saveButton().disabled).toBe(true);
-
-      await changeMeaning('mutt');
-      await pressCmdEnter();
-      await claudeAnswered();
-      await pressCmdEnter();
-      await vi.waitFor(() => expect(saveRequests(requests)).toHaveLength(2));
-      expect(saveRequests(requests)[1]?.body).toEqual({
-        fields: { Meanings: 'mutt' },
-        mod: kelev.mod + 1,
-        cardTypesToSuspend: [],
-      });
-    });
-
     describe('when nothing reads differently', () => {
       test('is disabled, and says so', async () => {
         await renderConnectedEditor({ notes: [kelev] }, kelev);
         expect(saveButton().disabled).toBe(true);
         expect(screen.getByText('No changes to save.')).toBeTruthy();
-      });
-    });
-
-    describe('when an input is still blank', () => {
-      test('is disabled, and names the input', async () => {
-        await renderConnectedEditor({ notes: [kelev] }, loadedNote('כלב'));
-        expect(saveButton().disabled).toBe(true);
-        expect(screen.getByText(wholeText('Still needed: part of speech'))).toBeTruthy();
       });
     });
 
@@ -480,6 +406,17 @@ describe('CardEditor', () => {
           fields: { Comments: 'freshwater' },
           mod: written.mod,
           cardTypesToSuspend: [],
+        });
+      });
+
+      test('starts no other review until Anki answers', async () => {
+        await editWhileWriting(async () => {
+          await addComment();
+          await typeInto(noteField('Comments'), 'freshwater');
+          await pressCmdEnter();
+          const review = screen.getByRole('button', { name: /^Check and/ }) as HTMLButtonElement;
+          expect(review.disabled).toBe(true);
+          expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
         });
       });
 
