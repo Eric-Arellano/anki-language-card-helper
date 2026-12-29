@@ -95,7 +95,10 @@ function readingsOf(candidate: DictionaryCandidate): string[] {
     ...(candidate.pointed === undefined ? [] : [candidate.pointed]),
     ...candidate.alternatives,
     ...(candidate.partOfSpeech === 'verb'
-      ? candidate.verb.infinitives.map(({ pointed }) => pointed)
+      ? [
+          ...candidate.verb.infinitives.map(({ pointed }) => pointed),
+          ...candidate.verb.femininePasts,
+        ]
       : []),
   ];
 }

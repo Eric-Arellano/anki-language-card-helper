@@ -31,15 +31,18 @@ let {
             {/if}
           </p>
           <ul class="list-disc ps-5">
-            {#each homographs as { pointed, tense, definitions }, index (index)}
+            {#each homographs as { pointed, form, definitions }, index (index)}
               <!-- Larger than the text, since only the niqqud tells these words apart. -->
               <li>
                 <bdi lang="he" class="font-hebrew text-xl">{pointed}</bdi>,
-                {#if tense !== undefined}
-                  the {tense} tense of
+                {#if form !== undefined}
+                  the {form === 'present for he' ? 'present' : 'past'} tense of
                 {/if}
                 <!-- The first only, as Wiktionary's entries show when picking one. -->
                 “{definitions[0]}”
+                {#if form === 'past for she'}
+                  for “she”
+                {/if}
               </li>
             {/each}
           </ul>
