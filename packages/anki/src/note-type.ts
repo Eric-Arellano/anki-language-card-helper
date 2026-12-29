@@ -36,43 +36,18 @@ export type PlainPartOfSpeech = Extract<
   'adverb' | 'preposition' | 'phrase' | 'other'
 >;
 
-// An adverb never changes form, so it has no unusual one to quiz.
-const PARTS_OF_SPEECH_WITH_VARIANTS = PARTS_OF_SPEECH.filter(
-  (partOfSpeech) => partOfSpeech !== 'adverb',
-);
-
-// The editor shows fields by what they are for, in this order, rather than in Anki's flat order.
-export const FIELD_GROUPS = [
-  'Grammar',
-  'Hints and examples',
-  'Unusual variants',
-  'Comments',
-] as const;
-
-export type FieldGroup = (typeof FIELD_GROUPS)[number];
-
-// `label` is the editor's name for the field, wherever it names one, because Anki's names are
-// terse. `shownFor` is the parts of speech for which the editor shows the field as a textarea. A shown
-// field needs a group to appear in.
-//
-// The rest is how Anki's own editor shows the field. `description` is its placeholder, on one line
-// that cuts off what doesn't fit. Anki puts it in a quoted CSS string, so a straight double quote
-// would blank it. One that doesn't start with “Optional.” is for a field the card helper requires or
-// fills in.
+// How Anki's own editor shows each field. `description` is its placeholder, on one line that cuts off
+// what doesn't fit. Anki puts it in a quoted CSS string, so a straight double quote would blank it. One
+// that doesn't start with “Optional.” is for a field the card helper requires or fills in.
 // *Rejected: “optional” in the field's name, because the templates and the code use the name.*
 export type Field = {
   name: string;
-  label: string;
   description: string;
   rtl?: boolean;
   collapsed?: boolean;
-} & ({ shownFor: readonly [] } | { shownFor: readonly PartOfSpeech[]; group: FieldGroup });
+};
 
-// A field shown for no part of speech is sent to Anki as composition fills it, which is blank
-// unless it comes from an input:
-// - `Word`, `Word pointed` and `Meanings` are written by the inputs, so a second place to edit
-//   them would only let the two drift apart.
-// - `Images` and `Audio` hold what the human attaches in the editor's Media section.
+// What some of the fields hold:
 // - `Part of speech` is the `PartOfSpeech` value, lowercase as the type spells it, so the app can
 //   tell what kind of word a note is without inferring it from `Gender` and `Binyan`.
 //   *Rejected: a `pos::` tag, because the app reads and drift-checks fields.*
@@ -91,147 +66,95 @@ export type Field = {
 export const FIELDS = {
   word: {
     name: 'Word',
-    label: 'Word, without niqqud',
-    shownFor: [],
     description: 'Without niqqud. For a verb, the infinitive.',
     rtl: true,
   },
   wordPointed: {
     name: 'Word pointed',
-    label: 'Word, with niqqud',
-    shownFor: [],
     description: 'Optional. The same word with niqqud, like כֶּלֶב',
     rtl: true,
   },
   meanings: {
     name: 'Meanings',
-    label: 'Meanings',
-    shownFor: [],
     description: 'In English, like “dog”',
   },
   writingHint: {
     name: 'Writing hint',
-    shownFor: PARTS_OF_SPEECH,
-    group: 'Hints and examples',
-    label: 'Writing hint',
     description: 'Optional. Tells apart Hebrew words that share English',
   },
   readingHint: {
     name: 'Reading hint',
-    shownFor: PARTS_OF_SPEECH,
-    group: 'Hints and examples',
-    label: 'Reading hint',
     description: 'Optional. Tells apart Hebrew words spelled the same',
   },
   images: {
     name: 'Images',
-    label: 'Images',
-    shownFor: [],
     description: 'Optional. Paste a picture of the word.',
   },
   audio: {
     name: 'Audio',
-    label: 'Audio',
-    shownFor: [],
     description: 'Optional. If blank, Anki reads the word aloud.',
   },
   examples: {
     name: 'Examples',
-    shownFor: PARTS_OF_SPEECH,
-    group: 'Hints and examples',
-    label: 'Examples',
     description: 'Optional. A Hebrew sentence, then its English.',
     rtl: true,
   },
   comments: {
     name: 'Comments',
-    shownFor: PARTS_OF_SPEECH,
-    group: 'Comments',
-    label: 'Comments',
     description: 'Optional. Shows only with the answer.',
   },
   variant1Prompt: {
     name: 'Variant 1 prompt',
-    shownFor: PARTS_OF_SPEECH_WITH_VARIANTS,
-    group: 'Unusual variants',
-    label: 'Variant 1: English prompt',
     description: 'Optional. An unusual form, like “good tables”',
   },
   variant1Answer: {
     name: 'Variant 1 answer',
-    shownFor: PARTS_OF_SPEECH_WITH_VARIANTS,
-    group: 'Unusual variants',
-    label: 'Variant 1: Hebrew answer, with niqqud',
     description: 'Optional. That form with niqqud. Blank means no card.',
     rtl: true,
   },
   variant2Prompt: {
     name: 'Variant 2 prompt',
-    shownFor: PARTS_OF_SPEECH_WITH_VARIANTS,
-    group: 'Unusual variants',
-    label: 'Variant 2: English prompt',
     description: 'Optional. A second unusual form, in English',
   },
   variant2Answer: {
     name: 'Variant 2 answer',
-    shownFor: PARTS_OF_SPEECH_WITH_VARIANTS,
-    group: 'Unusual variants',
-    label: 'Variant 2: Hebrew answer, with niqqud',
     description: 'Optional. That form with niqqud. Blank means no card.',
     rtl: true,
   },
   answer: {
     name: 'Answer',
-    label: 'Answer to type, without niqqud',
-    shownFor: [],
     description: 'What you type on the Writing card, like כלב טוב',
     rtl: true,
     collapsed: true,
   },
   answerPointed: {
     name: 'Answer pointed',
-    label: 'Answer to type, with niqqud',
-    shownFor: [],
     description: 'The answer with niqqud, like כֶּלֶב טוֹב',
     rtl: true,
     collapsed: true,
   },
   partOfSpeech: {
     name: 'Part of speech',
-    label: 'Part of speech',
-    shownFor: [],
     description: 'Like noun, verb, or adjective',
     collapsed: true,
   },
   gender: {
     name: 'Gender',
-    label: 'Gender',
-    shownFor: [],
     description: 'For a noun: m, f, or mf',
     collapsed: true,
   },
   forms: {
     name: 'Forms',
-    // A preposition's are typed by hand, only where the human wants them.
-    // *Rejected: a grid filled from Wiktionary's suffix tables, because the deck grows vocabulary
-    // while those endings are grammar learned elsewhere, and most prepositions have no table.*
-    shownFor: ['preposition', 'other'],
-    group: 'Grammar',
-    label: 'Other forms',
     description: 'One per line, like “plural: כְּלָבִים”',
     collapsed: true,
   },
   binyan: {
     name: 'Binyan',
-    label: 'Binyan',
-    shownFor: [],
     description: "For a verb, like pa'al or hitpa'el",
     collapsed: true,
   },
   root: {
     name: 'Root',
-    label: 'Root',
-    shownFor: [],
     description: 'Optional. Like ה־ל־ך',
     collapsed: true,
   },
@@ -272,12 +195,6 @@ export function fieldKeyNamed(name: string): FieldKey | undefined {
   return KEY_BY_NAME.get(name);
 }
 
-/** The editor's name for the field Anki names `name`, or `name` itself for one not in `FIELDS`. */
-export function fieldLabelNamed(name: string): string {
-  const key = fieldKeyNamed(name);
-  return key === undefined ? name : FIELDS[key].label;
-}
-
 // The fields that hold English, which reads left to right even when a line starts with a Hebrew
 // word, as a note on כלב might. The rest hold Hebrew, or an example's Hebrew and its English.
 export const ENGLISH_FIELDS: ReadonlySet<FieldKey> = new Set([
@@ -306,23 +223,4 @@ export function fromAnkiFields(fields: Readonly<Record<string, string>>): FieldV
       return Object.hasOwn(fields, name) ? [[key, fields[name]]] : [];
     }),
   );
-}
-
-type ShownFieldGroup = { group: FieldGroup; fields: FieldKey[] };
-
-/** The fields the editor shows for `partOfSpeech`, by group, each in `liveFieldNames`' order. */
-export function shownFieldGroups(
-  liveFieldNames: readonly string[],
-  partOfSpeech: PartOfSpeech,
-): ShownFieldGroup[] {
-  const shown = liveFieldNames.flatMap((name): [FieldKey, FieldGroup][] => {
-    const key = fieldKeyNamed(name);
-    if (key === undefined) return [];
-    const field: Field = FIELDS[key];
-    return 'group' in field && field.shownFor.includes(partOfSpeech) ? [[key, field.group]] : [];
-  });
-  return FIELD_GROUPS.map((group) => ({
-    group,
-    fields: shown.filter(([, fieldGroup]) => fieldGroup === group).map(([key]) => key),
-  })).filter(({ fields }) => fields.length > 0);
 }

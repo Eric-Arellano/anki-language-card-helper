@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
-import { FIELD_HELP, GROUP_HELP } from '#lib/field-help.ts';
+import { FIELD_HELP, VARIANTS_HELP } from '#lib/field-help.ts';
 import { kelevNote } from '#tests/real-notes.ts';
 import {
   addVariant,
@@ -42,9 +42,7 @@ describe('CardEditor', () => {
       expect(variantButton()?.textContent?.trim()).toBe('+ Add a card for a tricky form');
       await fireEvent.click(variantButton() as HTMLElement);
       expect(document.activeElement).toBe(prompt(1));
-      expect(
-        within(variantsSection() as HTMLElement).getByText(GROUP_HELP['Unusual variants'] ?? ''),
-      ).toBeTruthy();
+      expect(within(variantsSection() as HTMLElement).getByText(VARIANTS_HELP)).toBeTruthy();
       expect(prompt(2)).toBeNull();
 
       expect(variantButton()?.textContent?.trim()).toBe('+ Another variant');

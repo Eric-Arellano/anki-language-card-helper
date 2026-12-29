@@ -5,7 +5,6 @@ from anki.collection import Collection
 
 from hebrew_editor.api_response import ApiResponse
 from hebrew_editor.first_add import has_added_word
-from hebrew_editor.note_type import FIELD_NAMES
 from hebrew_editor_dev.sandbox.collection import Renames, note_type_named, rename
 from hebrew_editor_dev.testing.contract import Ask
 from hebrew_editor_dev.testing.set_up import add, add_basic_card, everything_in, read_setup
@@ -32,7 +31,7 @@ def test_a_deck_with_cards_of_the_learners_own_is_left_alone(
     assert_refuses(collection, ask, THEIR_DECK)
 
     rename(collection, Renames(decks={cards_in.split("::")[0]: "My Hebrew class"}))
-    assert read_setup(ask) == {"fieldOrder": FIELD_NAMES, "makesDeck": True, "hasAddedWord": False}
+    assert read_setup(ask) == {"makesDeck": True, "hasAddedWord": False}
     assert add(ask).status == HTTPStatus.OK
 
 
@@ -86,7 +85,6 @@ def assert_refuses(collection: Collection, ask: Ask, message: str) -> None:
     had_added_word = has_added_word(collection)
 
     assert read_setup(ask) == {
-        "fieldOrder": FIELD_NAMES,
         "makesDeck": False,
         "hasAddedWord": had_added_word,
         "problem": {"message": message},
@@ -133,7 +131,7 @@ def test_setup_lists_each_field_the_app_does_not_know(
     )
 
 
-def test_setup_follows_ankis_field_order(collection: Collection, ask: Ask) -> None:
+def test_setup_takes_the_other_fields_in_any_order(collection: Collection, ask: Ask) -> None:
     add(ask)
     note_type = note_type_named(collection, "Hebrew")
     word, *others = note_type["flds"]
@@ -141,7 +139,6 @@ def test_setup_follows_ankis_field_order(collection: Collection, ask: Ask) -> No
     collection.models.update_dict(note_type)
 
     assert read_setup(ask) == {
-        "fieldOrder": [FIELD_NAMES[0], *reversed(FIELD_NAMES[1:])],
         "makesDeck": False,
         "hasAddedWord": True,
     }
@@ -152,7 +149,6 @@ def test_setup_says_when_word_is_not_the_first_field(collection: Collection, ask
     move_word_to_second_field(collection)
 
     assert read_setup(ask) == {
-        "fieldOrder": FIELD_NAMES,
         "makesDeck": False,
         "hasAddedWord": True,
         "problem": {"message": WORD_NOT_FIRST_MESSAGE},

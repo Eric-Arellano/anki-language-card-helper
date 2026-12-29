@@ -33,7 +33,6 @@ class ProblemOnPage(TypedDict):
 class AnkiSetup(TypedDict):
     """`AnkiSetup` in `apps/editor/src/lib/api/anki.ts`."""
 
-    fieldOrder: list[str]
     # Whether the next add makes the deck, which the page says before the learner clicks.
     makesDeck: bool
     # Whether the learner has added a word here, before which the page shows a new learner's help.
@@ -45,14 +44,11 @@ def read_setup(collection: Collection) -> AnkiSetup:
     problem = find_problem(collection)
     if problem is not None:
         return {
-            "fieldOrder": FIELD_NAMES,
             "makesDeck": False,
             "hasAddedWord": has_added_word(collection),
             "problem": _on_page(problem),
         }
-    note_type = collection.models.by_name(NOTE_TYPE)
     return {
-        "fieldOrder": FIELD_NAMES if note_type is None else field_names(note_type),
         "makesDeck": collection.decks.id_for_name(DECK) is None,
         "hasAddedWord": has_added_word(collection),
     }

@@ -1,13 +1,9 @@
 <script lang="ts">
 import type { CardType } from '@anki-hebrew/anki/card-types.ts';
 import { ankiFieldAsLines } from '@anki-hebrew/anki/media.ts';
-import {
-  DECK,
-  type FieldValues,
-  fieldKeyNamed,
-  fieldLabelNamed,
-} from '@anki-hebrew/anki/note-type.ts';
+import { DECK, type FieldValues, fieldKeyNamed } from '@anki-hebrew/anki/note-type.ts';
 import type { LoadedNote } from '#lib/api/anki.ts';
+import { fieldLabelNamed } from '#lib/field-labels.ts';
 import { cardsNamed } from '#lib/save-messages.ts';
 import FieldLine from '../ui/FieldLine.svelte';
 

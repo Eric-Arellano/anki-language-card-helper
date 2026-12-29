@@ -1,4 +1,4 @@
-import { FIELDS, type FieldKey } from '@anki-hebrew/anki/note-type.ts';
+import { SHOWN_FOR, type ShownField } from '@anki-hebrew/card/shown-fields.ts';
 import { describe, expect, test } from 'vitest';
 import {
   FIELD_HELP,
@@ -12,7 +12,7 @@ import {
 
 describe('FIELD_HELP', () => {
   const helpByPartOfSpeech = Object.entries(FIELD_HELP).flatMap(([key, help]) =>
-    isGuidance(help) ? [] : [[key as FieldKey, help] as const],
+    isGuidance(help) ? [] : [[key as ShownField, help] as const],
   );
   const summaries = Object.values(FIELD_HELP)
     .flatMap((help: FieldHelp): Guidance[] => (isGuidance(help) ? [help] : Object.values(help)))
@@ -30,7 +30,7 @@ describe('FIELD_HELP', () => {
   test.each(helpByPartOfSpeech)(
     'gives %s help for exactly the parts of speech showing it',
     (key, help) => {
-      expect(Object.keys(help).sort()).toEqual([...FIELDS[key].shownFor].sort());
+      expect(Object.keys(help).sort()).toEqual([...SHOWN_FOR[key]].sort());
     },
   );
 });

@@ -9,26 +9,11 @@ import {
   DECK,
   FIELD_NAMES,
   fieldKeyNamed,
-  fieldLabelNamed,
   NOTE_TYPE,
-  shownFieldGroups,
   TAGS,
   toAnkiFields,
 } from './note-type.ts';
 import { parseVersions, STYLING_FILE, VERSIONS_FILE } from './note-type-snapshot.ts';
-
-const hints = {
-  group: 'Hints and examples',
-  fields: ['writingHint', 'readingHint', 'examples'],
-};
-const comments = { group: 'Comments', fields: ['comments'] };
-const variantsAndComments = [
-  {
-    group: 'Unusual variants',
-    fields: ['variant1Prompt', 'variant1Answer', 'variant2Prompt', 'variant2Answer'],
-  },
-  comments,
-];
 
 describe('fieldKeyNamed', () => {
   test('finds the key of a field by its Anki name', () => {
@@ -37,85 +22,6 @@ describe('fieldKeyNamed', () => {
 
   test('finds none for a field note-type.ts does not name', () => {
     expect(fieldKeyNamed('Mnemonic')).toBeUndefined();
-  });
-});
-
-describe('fieldLabelNamed', () => {
-  test("gives the editor's name for a field by its Anki name", () => {
-    expect(fieldLabelNamed('Writing hint')).toBe('Writing hint');
-  });
-
-  test('keeps the Anki name of a field note-type.ts does not name', () => {
-    expect(fieldLabelNamed('Mnemonic')).toBe('Mnemonic');
-  });
-});
-
-describe('shownFieldGroups', () => {
-  describe('for a noun', () => {
-    test('shows none of the fields its inputs write', () => {
-      expect(shownFieldGroups(fieldNames, 'noun')).toEqual([hints, ...variantsAndComments]);
-    });
-  });
-
-  describe('for a verb', () => {
-    test('shows none of the fields its inputs write, nor forms', () => {
-      expect(shownFieldGroups(fieldNames, 'verb')).toEqual([hints, ...variantsAndComments]);
-    });
-  });
-
-  describe('for an adjective', () => {
-    test('shows variants but not forms, which its inputs write', () => {
-      expect(shownFieldGroups(fieldNames, 'adjective')).toEqual([hints, ...variantsAndComments]);
-    });
-  });
-
-  describe('for an adverb', () => {
-    test('shows neither forms nor variants', () => {
-      expect(shownFieldGroups(fieldNames, 'adverb')).toEqual([hints, comments]);
-    });
-  });
-
-  describe('for a preposition', () => {
-    test('shows forms and variants', () => {
-      expect(shownFieldGroups(fieldNames, 'preposition')).toEqual([
-        { group: 'Grammar', fields: ['forms'] },
-        hints,
-        ...variantsAndComments,
-      ]);
-    });
-  });
-
-  describe('for a phrase', () => {
-    test('shows variants but not forms', () => {
-      expect(shownFieldGroups(fieldNames, 'phrase')).toEqual([hints, ...variantsAndComments]);
-    });
-  });
-
-  describe('for any other word', () => {
-    test('shows forms only', () => {
-      expect(shownFieldGroups(fieldNames, 'other')).toEqual([
-        { group: 'Grammar', fields: ['forms'] },
-        hints,
-        ...variantsAndComments,
-      ]);
-    });
-  });
-
-  describe('when Anki orders fields differently', () => {
-    test('keeps its order within a group', () => {
-      expect(shownFieldGroups(['Comments', 'Reading hint', 'Examples'], 'noun')).toEqual([
-        { group: 'Hints and examples', fields: ['readingHint', 'examples'] },
-        { group: 'Comments', fields: ['comments'] },
-      ]);
-    });
-  });
-
-  describe('when Anki has a field note-type.ts does not name', () => {
-    test('leaves it out', () => {
-      expect(shownFieldGroups(['Comments', 'Mnemonic'], 'noun')).toEqual([
-        { group: 'Comments', fields: ['comments'] },
-      ]);
-    });
   });
 });
 

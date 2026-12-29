@@ -1,6 +1,6 @@
 import { changedFields } from '@anki-hebrew/anki/changed-fields.ts';
 import { soundToAnkiField } from '@anki-hebrew/anki/media.ts';
-import { type FieldKey, type PartOfSpeech, shownFieldGroups } from '@anki-hebrew/anki/note-type.ts';
+import type { FieldKey } from '@anki-hebrew/anki/note-type.ts';
 import { realField, realNote } from '@anki-hebrew/anki/testing/real-notes.ts';
 import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebrew.json' with {
   type: 'json',
@@ -10,13 +10,10 @@ import { composeFields } from './compose.ts';
 import { emptyCardDraft, type MediaDraft } from './draft.ts';
 import { draftFromNote } from './from-note.ts';
 import { type CardInputs, type CardInputsDraft, completeInputs, missingInputs } from './inputs.ts';
+import { fieldsShownFor } from './shown-fields.ts';
 import { noteFields, noteToSave } from './to-note.ts';
 
 const blankNote = Object.fromEntries(fieldNames.map((name) => [name, '']));
-
-function shownFields(partOfSpeech: PartOfSpeech): FieldKey[] {
-  return shownFieldGroups(fieldNames, partOfSpeech).flatMap(({ fields }) => fields);
-}
 
 function stored(filename: string) {
   return { kind: 'stored', filename } as const;
@@ -44,7 +41,7 @@ function savedNew(
   return noteFields({
     composed: composeFields(inputs),
     edits,
-    shownFields: shownFields(inputs.partOfSpeech),
+    shownFields: fieldsShownFor(inputs.partOfSpeech),
     withVerbPast: inputs.partOfSpeech === 'verb' && 'pastUnpointed' in inputs.verb,
     media,
   });
