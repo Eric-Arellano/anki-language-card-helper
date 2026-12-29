@@ -3,8 +3,13 @@
 // makes hard, as it does study time. The rest, such as retention, stays in Anki's deck options.
 // The check of Anki's setup is the exception: it offers no choice, only a fix for what is wrong.
 // *Rejected: the deck's name, because the site tells learners to click “Hebrew”.*
+//
+// In order: what is wrong, how the learner studies, and then Claude, which most learners set up once.
+// *Rejected: tabs, or a one-line row that opens each setting, because the page is short enough to show
+// every choice.*
 
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
+import { tick } from 'svelte';
 import { focusOnMount } from '#lib/focus-on-mount.ts';
 import AnkiCheckUp from './AnkiCheckUp.svelte';
 import ClaudeSettings from './ClaudeSettings.svelte';
@@ -12,13 +17,28 @@ import StudyTimeSettings from './StudyTimeSettings.svelte';
 
 let {
   claude,
+  startAtClaude,
   onclaudechange,
   ondone,
 }: {
   claude: ClaudeAccess;
+  // Whether the learner came to set up Claude, rather than to look through every setting.
+  startAtClaude: boolean;
   onclaudechange: (access: ClaudeAccess) => void;
   ondone: () => void;
 } = $props();
+
+let claudeSection: HTMLElement | undefined = $state();
+
+// The sections above Claude show only once Anki answers, and would push Claude back out of view.
+let sectionsToRead = 2;
+async function onread() {
+  sectionsToRead -= 1;
+  if (!startAtClaude || sectionsToRead > 0) return;
+  await tick();
+  claudeSection?.scrollIntoView();
+  claudeSection?.querySelector('input')?.focus({ preventScroll: true });
+}
 </script>
 
 <main class="mx-auto max-w-240 space-y-6 px-4 pt-4 pb-6">
@@ -27,7 +47,9 @@ let {
     <h1 tabindex="-1" class="outline-none" {@attach focusOnMount}>Settings</h1>
     <button type="button" onclick={ondone}>Done</button>
   </header>
-  <ClaudeSettings access={claude} onchange={onclaudechange} />
-  <StudyTimeSettings />
-  <AnkiCheckUp />
+  <AnkiCheckUp {onread} />
+  <StudyTimeSettings {onread} />
+  <div bind:this={claudeSection}>
+    <ClaudeSettings access={claude} onchange={onclaudechange} />
+  </div>
 </main>

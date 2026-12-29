@@ -3,7 +3,7 @@
 import { noteInfo } from '@anki-hebrew/anki/testing/real-notes.ts';
 import { emptyCardDraft } from '@anki-hebrew/card/draft.ts';
 import { draftFromNote } from '@anki-hebrew/card/from-note.ts';
-import { type ClaudeOff, ClaudeOffError } from '@anki-hebrew/claude/client.ts';
+import { type ClaudeAccess, type ClaudeOff, ClaudeOffError } from '@anki-hebrew/claude/client.ts';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { MISSING_NOTE_MESSAGE } from '#lib/anki/notes.ts';
@@ -39,10 +39,14 @@ function keptWord(): WordInProgress | undefined {
   return vi.mocked(keepWordInProgress).mock.lastCall?.[0];
 }
 
-async function renderPage(replies: AddonReplies = {}, restoredWord?: WordInProgress) {
+async function renderPage(
+  replies: AddonReplies = {},
+  restoredWord?: WordInProgress,
+  claude: ClaudeAccess = { kind: 'ready' },
+) {
   const requests = stubAddon(replies);
   render(Page, {
-    data: { claude: { kind: 'ready' }, cardTypesOff: [], restoredWord },
+    data: { claude, cardTypesOff: [], restoredWord },
     params: {},
   });
   return requests;
@@ -346,6 +350,10 @@ describe('the page', () => {
       return requests;
     }
 
+    async function clickReplaceKey() {
+      await fireEvent.click(screen.getByRole('button', { name: 'Replace key' }));
+    }
+
     async function clickDone() {
       await fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     }
@@ -373,6 +381,22 @@ describe('the page', () => {
       await waitFor(() => expect(document.documentElement.scrollTop).toBe(300));
     });
 
+    test('starts at Claude from the line about Claude, once what is above it shows', async () => {
+      const scrolledTo: Element[] = [];
+      Element.prototype.scrollIntoView = function () {
+        scrolledTo.push(this);
+      };
+      await renderPage({}, undefined, { kind: 'noKey' });
+      const header = screen.getByText(/Set up Claude in/);
+      await fireEvent.click(within(header).getByRole('button', { name: 'Settings' }));
+
+      await waitFor(() => expect(document.activeElement).toBe(input('Claude key')));
+      expect(screen.getByRole('region', { name: 'Study time' })).toBeTruthy();
+      expect(scrolledTo.map((element) => element.textContent)).toEqual([
+        expect.stringContaining('Claude is optional.'),
+      ]);
+    });
+
     // `fireEvent` answers false once something prevents the browser's default.
     test.each([
       ['a file from replacing the page', ['Files'], 'heading', true],
@@ -381,6 +405,7 @@ describe('the page', () => {
       ['no text from landing in the key', ['text/plain'], 'key', false],
     ])('stops %s', async (_, types, over, stopped) => {
       await openSettingsOverDag();
+      await clickReplaceKey();
       const target =
         over === 'key' ? input('New key') : screen.getByRole('heading', { name: 'Settings' });
       const dataTransfer = { types, files: [], items: [] };
@@ -417,6 +442,7 @@ describe('the page', () => {
 
     test('a removed key turns Claude off for the word, which never holds the key', async () => {
       await openSettingsOverDag();
+      await clickReplaceKey();
       await typeInto(input('New key'), 'sk-ant-secret');
       await fireEvent.click(screen.getByRole('button', { name: 'Save key' }));
       await screen.findByText('✓ Your key worked, so Claude is on.');

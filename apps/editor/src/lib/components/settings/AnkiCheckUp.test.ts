@@ -22,12 +22,6 @@ function sectionText() {
 }
 
 describe('AnkiCheckUp', () => {
-  test('is one line when nothing needs fixing', async () => {
-    await renderCheckUp();
-    expect(sectionText()?.trim()).toBe('Anki setup ✓ Anki is set up for your cards.');
-    expect(screen.queryByRole('button')).toBeNull();
-  });
-
   test('turns on FSRS, and says it is on once Anki has it', async () => {
     const { reply, send } = heldReply<CheckUp>();
     const requests = await renderCheckUp({ checkUp: () => fsrsIsOff, fix: reply });
@@ -38,7 +32,7 @@ describe('AnkiCheckUp', () => {
     expect(screen.queryByText('✓ FSRS is on.')).toBeNull();
     send(nothingToFix);
     expect(await screen.findByText('✓ FSRS is on.')).toBeTruthy();
-    expect(screen.getByText('✓ Anki is set up for your cards.')).toBeTruthy();
+    expect(screen.queryByText("Anki isn't fully set up for your cards.")).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
     expect(requests.slice(1)).toEqual([
       { method: 'POST', path: '/api/anki/check-up', body: { fix: 'fsrs' } },
@@ -102,11 +96,13 @@ describe('AnkiCheckUp', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(
       /^The card helper couldn't check how Anki is set up\. /,
     );
-    expect(screen.queryByText('✓ Anki is set up for your cards.')).toBeNull();
   });
 
-  test("shows nothing before the learner's first word", async () => {
-    const requests = stubAddon({ checkUp: () => null });
+  test.each([
+    { when: 'nothing needs fixing', answer: nothingToFix },
+    { when: "the learner hasn't added a word", answer: null },
+  ])('shows nothing when $when', async ({ answer }) => {
+    const requests = stubAddon({ checkUp: () => answer });
     const { container } = render(AnkiCheckUp);
     await waitFor(() => expect(requests).toHaveLength(1));
     await new Promise((resolve) => setTimeout(resolve));

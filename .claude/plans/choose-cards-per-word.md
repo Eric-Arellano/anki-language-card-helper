@@ -31,10 +31,11 @@ Tried in throwaway collections, 2026-12-26 and 2026-12-27:
 
 ## Decisions
 
-- **Settings turns Writing and Listening on or off for the whole deck**, in a section of
-  `Settings.svelte`. A setting takes effect when it is changed, with no button that saves them all.
-  Both start on. *Rejected: starting Listening as it was on the newest word, because an imported deck could
-  turn it back on, and because the newest word can't say why its Writing card is off.*
+- **Settings turns Writing and Listening on or off for the whole deck**, in a “Cards” section of
+  `Settings.svelte`, just above “Study time”, because the cards a word makes decide how many words fit in
+  that time. A setting takes effect when it is changed, with no button that saves them all. Both start on.
+  *Rejected: starting Listening as it was on the newest word, because an imported deck could turn it back on,
+  and because the newest word can't say why its Writing card is off.*
 - **Every word gets a Reading card**, and Settings says so. *Rejected: a setting for Reading too. It would look
   more consistent, but it needs a rule that some card stays on.*
 - **The review step has a checkbox for each of the two that Settings has on.** One that is off there isn't
@@ -72,6 +73,7 @@ Tried in throwaway collections, 2026-12-26 and 2026-12-27:
 - `add_note` in `writes.py` takes the card types to suspend, and refuses Reading or a name the note type lacks.
   `save_note` takes them too, for a card that the save itself makes. The cases go in
   `tests/contract/page-writes.json`.
+- “Study time” says “Most words make three cards”, which must follow the two checkboxes.
 - The review names only the cards that will be on.
 - With Listening off, the Audio box says nothing of a Listening card.
 - `AGENTS.md`'s rules say that Settings saves the learner's choice in Anki's config, and that Add to deck and

@@ -45,8 +45,7 @@ If you use Anki on more than one device, first click “Sync” on each one.
    “Old Hebrew”.
 6. Select “Hebrew+”, click “Rename”, and enter “Hebrew”.
 
-Open “Settings” in the card helper. Under “Anki setup”, the card helper no longer says that it can't find
-your words.
+Open “Settings” in the card helper. The card helper no longer says that it can't find your words.
 
 If you sync Anki, click “Sync” on this computer, and choose “Upload to AnkiWeb”. On your other devices, sync
 and choose “Download from AnkiWeb”.

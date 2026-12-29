@@ -21,6 +21,9 @@ import ErrorMessage from '../ui/ErrorMessage.svelte';
 import NewTabLink from '../ui/NewTabLink.svelte';
 import Section from '../ui/Section.svelte';
 
+// Called once Anki has answered, or failed to.
+let { onread }: { onread?: () => void } = $props();
+
 // `null` before the learner's first word, which sets Anki up.
 let checkUp: CheckUp | null = $state.raw(null);
 
@@ -29,12 +32,11 @@ type Outcome = { kind: 'none' } | { kind: 'fixing' } | { kind: 'fixed'; fix: Fix
 let outcome: Outcome = $state.raw({ kind: 'none' });
 
 const fixing = $derived.by(() => outcome.kind === 'fixing');
-const allWell = $derived.by(
-  () =>
-    checkUp !== null &&
-    !checkUp.fsrsIsOff &&
-    checkUp.decksOnDefault.length === 0 &&
-    checkUp.wordsApart.length === 0,
+const problems = $derived.by(() =>
+  checkUp !== null &&
+  (checkUp.fsrsIsOff || checkUp.decksOnDefault.length > 0 || checkUp.wordsApart.length > 0)
+    ? checkUp
+    : null,
 );
 
 // Read each time Settings opens, because the learner may have changed Anki since.
@@ -44,6 +46,7 @@ async function read() {
   } catch (error) {
     outcome = describeFailure("The card helper couldn't check how Anki is set up.", error);
   }
+  onread?.();
 }
 
 onMount(read);
@@ -79,7 +82,8 @@ async function fix(name: Fix) {
   </button>
 {/snippet}
 
-{#if checkUp !== null || outcome.kind === 'failed'}
+<!-- Nothing while Anki is fine, except to say that a click just fixed it. -->
+{#if problems !== null || outcome.kind === 'fixed' || outcome.kind === 'failed'}
   <Section title="Anki setup">
     <!-- First, since the problem that a click fixed is gone from below. -->
     <div class="empty:mb-0" aria-live="polite">
@@ -89,14 +93,12 @@ async function fix(name: Fix) {
         <ErrorMessage lead={outcome.lead} problem={outcome.problem} />
       {/if}
     </div>
-    {#if allWell}
-      <p class="text-green-400">✓ Anki is set up for your cards.</p>
-    {:else if checkUp !== null}
+    {#if problems !== null}
       <p class="flex items-center gap-2 text-amber-300">
         <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-amber-400"></span>
         Anki isn't fully set up for your cards.
       </p>
-      {#if checkUp.fsrsIsOff}
+      {#if problems.fsrsIsOff}
         {#snippet action()}
           {@render fixButton('fsrs', 'Turn on FSRS')}
         {/snippet}
@@ -106,9 +108,9 @@ async function fix(name: Fix) {
           action,
         )}
       {/if}
-      {#if checkUp.decksOnDefault.length > 0}
-        {@const decks = checkUp.decksOnDefault.map((name) => `“${name}”`).join(' and ')}
-        {@const have = checkUp.decksOnDefault.length > 1 ? 'decks have' : 'deck has'}
+      {#if problems.decksOnDefault.length > 0}
+        {@const decks = problems.decksOnDefault.map((name) => `“${name}”`).join(' and ')}
+        {@const have = problems.decksOnDefault.length > 1 ? 'decks have' : 'deck has'}
         {#snippet action()}
           {@render fixButton('deckOptions', "Use the card helper's options")}
         {/snippet}
@@ -118,7 +120,7 @@ async function fix(name: Fix) {
           action,
         )}
       {/if}
-      {#each checkUp.wordsApart as { noteType, words } (noteType)}
+      {#each problems.wordsApart as { noteType, words } (noteType)}
         {#snippet action()}
           <NewTabLink class="link" href={HELP_PAGE_URL}>See how to fix your words</NewTabLink>
         {/snippet}
