@@ -39,20 +39,7 @@ function realFields(word: string, fields: readonly FieldKey[]) {
 const NOUN_FIELDS = ['word', 'wordPointed', 'meanings', 'answer', 'gender', 'root'] as const;
 
 describe('composeFields', () => {
-  describe('for a word that is neither a noun nor a verb', () => {
-    test('fills the word, its pointed form, its definition and its answer', () => {
-      expect(composeFields(dagInputs)).toEqual({
-        word: 'דג',
-        partOfSpeech: 'other',
-        wordPointed: 'דָּג',
-        meanings: 'fish',
-        answer: 'דג',
-        answerPointed: 'דָּג',
-      });
-    });
-  });
-
-  describe.each(['adverb', 'phrase'] as const)(
+  describe.each(['adverb', 'phrase', 'other'] as const)(
     'for a word of part of speech %s',
     (partOfSpeech) => {
       test('answers with the word alone', () => {
@@ -131,23 +118,6 @@ describe('composeFields', () => {
       });
     });
 
-    describe('with only some of its forms', () => {
-      test('leaves the blank ones out', () => {
-        expect(
-          composeFields({
-            ...ledaber,
-            verb: { ...noForms, binyan: "pi'el", present: 'מְדַבֵּר', future: ' ' },
-          }).forms,
-        ).toBe('present: מְדַבֵּר');
-      });
-    });
-
-    describe('with none of its forms', () => {
-      test('leaves them blank', () => {
-        expect(composeFields({ ...ledaber, verb: { ...noForms, binyan: "pi'el" } }).forms).toBe('');
-      });
-    });
-
     describe('without its past', () => {
       test('answers with the pointed infinitive alone', () => {
         expect(
@@ -200,14 +170,6 @@ describe('composeFields', () => {
         root: 'ג־ד־ל',
       });
     });
-
-    describe('with a blank form', () => {
-      test('leaves its line out', () => {
-        expect(
-          adjectiveFields({ feminine: 'גְּדוֹלָה', masculinePlural: ' ', femininePlural: '' }).forms,
-        ).toBe('feminine: גְּדוֹלָה');
-      });
-    });
   });
 
   describe('for the real noun notes', () => {
@@ -246,19 +208,18 @@ describe('composeFields', () => {
   });
 
   describe('for a noun', () => {
-    describe.each([
-      ['f', 'דג טובה', 'טוֹבָה'],
-      ['mf', 'דג טוב', 'טוֹב'],
-    ] as const)('of gender %s', (gender, answer, answerPointed) => {
-      test(`answers ${answer} and labels its plural pl`, () => {
-        expect(composeFields(nounInputs({ pluralOnly: false, gender, plural: 'דָּגִים' }))).toEqual({
+    describe('of feminine gender', () => {
+      test('answers with the feminine טובה, and labels its plural', () => {
+        expect(
+          composeFields(nounInputs({ pluralOnly: false, gender: 'f', plural: 'דָּגִים' })),
+        ).toEqual({
           word: 'דג',
           partOfSpeech: 'noun',
           wordPointed: 'דָּג',
           meanings: 'fish',
-          answer,
-          answerPointed: `דָּג ${answerPointed}`,
-          gender,
+          answer: 'דג טובה',
+          answerPointed: 'דָּג טוֹבָה',
+          gender: 'f',
           forms: 'plural: דָּגִים',
           root: '',
         });
@@ -272,14 +233,6 @@ describe('composeFields', () => {
           wordPointed: ' ',
         });
         expect({ answer, answerPointed }).toEqual({ answer: 'דג טוב', answerPointed: '' });
-      });
-    });
-
-    describe('with a root', () => {
-      test('writes it', () => {
-        expect(composeFields({ ...nounInputs(masculine), root: 'כ־ת־ב' } as CardInputs).root).toBe(
-          'כ־ת־ב',
-        );
       });
     });
 
@@ -325,61 +278,46 @@ describe('composeFields', () => {
         ).toBe('plural: דָּגִים');
       });
     });
-
-    describe('with no forms', () => {
-      test('leaves the forms blank', () => {
-        expect(composeFields(nounInputs(masculine)).forms).toBe('');
-      });
-    });
-  });
-
-  describe('with several meanings', () => {
-    test('numbers them, one per line', () => {
-      expect(
-        composeFields({
-          ...dagInputs,
-          meanings: [{ english: 'fish' }, { english: 'Pisces & co' }],
-        }).meanings,
-      ).toBe('1. fish<br>2. Pisces &amp; co');
-    });
   });
 
   describe('when the inputs need cleaning', () => {
     test('trims them and escapes HTML', () => {
       expect(
         composeFields({
-          word: ' דג ',
+          word: ' דג & co ',
           partOfSpeech: 'other',
           meanings: [{ english: 'fish & chips' }],
-          wordPointed: ' דָּג ',
+          wordPointed: ' דָּג & co ',
         }),
       ).toEqual({
-        word: 'דג',
+        word: 'דג &amp; co',
         partOfSpeech: 'other',
-        wordPointed: 'דָּג',
+        wordPointed: 'דָּג &amp; co',
         meanings: 'fish &amp; chips',
-        answer: 'דג',
-        answerPointed: 'דָּג',
+        answer: 'דג &amp; co',
+        answerPointed: 'דָּג &amp; co',
       });
     });
 
-    test('trims and escapes a noun’s forms', () => {
-      expect(
-        composeFields({
-          word: 'דג',
-          partOfSpeech: 'noun',
-          meanings: [{ english: 'fish & chips' }],
-          wordPointed: 'דָּג',
-          root: '',
-          noun: {
-            pluralOnly: false,
-            gender: 'm',
-            plural: ' <b> ',
-            feminine: ' דָּגָה ',
-            femininePlural: '',
-          },
-        }).forms,
-      ).toBe('feminine: דָּגָה<br>masculine plural: &lt;b&gt;');
+    test('escapes a verb’s past', () => {
+      const { answer, answerPointed } = composeFields({
+        word: 'לדבר',
+        wordPointed: 'לְדַבֵּר',
+        meanings: [{ english: 'to speak' }],
+        partOfSpeech: 'verb',
+        root: '',
+        verb: {
+          binyan: "pi'el",
+          pastPointed: 'דִּבֵּר & co',
+          pastUnpointed: 'דיבר & co',
+          present: '',
+          future: '',
+        },
+      });
+      expect({ answer, answerPointed }).toEqual({
+        answer: 'לדבר דיבר &amp; co',
+        answerPointed: 'לְדַבֵּר דִּבֵּר &amp; co',
+      });
     });
   });
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { answerTov, pluralVariantAnswers } from './tov.ts';
+import { answerTov, pluralVariantAnswers, pointedAnswerTov } from './tov.ts';
 
 describe('pluralVariantAnswers', () => {
   test.each([
@@ -30,5 +30,16 @@ describe('answerTov', () => {
     ] as const)('answers %s with %s', (gender, tov) => {
       expect(answerTov({ gender, pluralOnly: true })).toBe(tov);
     });
+  });
+});
+
+describe('pointedAnswerTov', () => {
+  test.each([
+    [{ gender: 'm', pluralOnly: false }, 'טוֹב'],
+    [{ gender: 'f', pluralOnly: false }, 'טוֹבָה'],
+    [{ gender: 'm', pluralOnly: true }, 'טוֹבִים'],
+    [{ gender: 'f', pluralOnly: true }, 'טוֹבוֹת'],
+  ] as const)('answers %o with %s', (noun, tov) => {
+    expect(pointedAnswerTov(noun)).toBe(tov);
   });
 });

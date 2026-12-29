@@ -2,6 +2,18 @@ import { realField } from '@anki-hebrew/anki/testing/real-notes.ts';
 import { describe, expect, test } from 'vitest';
 import { type FormLine, formsByLabel, formsHtml, formsOver } from './forms.ts';
 
+describe('formsHtml', () => {
+  test('writes each form on a line, trimmed and escaped, leaving out the blank', () => {
+    expect(
+      formsHtml([
+        ['feminine', ' דָּגָה '],
+        ['masculine plural', ' '],
+        ['feminine plural', '<b>'],
+      ]),
+    ).toBe('feminine: דָּגָה<br>feminine plural: &lt;b&gt;');
+  });
+});
+
 describe('formsByLabel', () => {
   test('reads what formsHtml writes', () => {
     const lines: FormLine[] = [

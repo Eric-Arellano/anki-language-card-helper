@@ -105,7 +105,7 @@ About 2,200 lines.
   `other-readings-without-a-hint` in `hints-and-examples.screenshot.ts`, with one of their `-with-a-hint` images for each
   hint. They are now all that shows when a notice turns amber.
 
-## PR 4: Parts of speech
+## PR 4 (done): Parts of speech
 
 About 2,500 lines.
 
@@ -113,6 +113,10 @@ About 2,500 lines.
   `parts-of-speech/` and `checks/plural-hints`.
 - **Look first at**: `CardEditor.parts-of-speech`, whose tests type a word and compare the note that is sent. `compose`
   and `inputs` already test most of those notes. One for each part of speech shows that its inputs are connected.
+- **For PR 5**: “once the plural hint fills one”, in `CardEditor.variants`, repeats what the tests of an irregular plural
+  in `CardEditor.parts-of-speech` do.
+- **A trap for PR 6**: a select keeps showing what was chosen even when the choice never reaches the word. So check a
+  preposition in the note that is sent, not in its select.
 
 ## PR 5: The form, the page and Settings
 

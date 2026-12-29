@@ -7,6 +7,7 @@ import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
 import { kelevNote, loadedNote } from '#tests/real-notes.ts';
 import {
+  addButton,
   addToDeck,
   addVariant,
   chooseNoun,
@@ -20,20 +21,20 @@ import {
   renderConnectedEditor,
   typeInto,
   wholeText,
-  wordInput,
 } from './testing/editor-page.ts';
 
 const OFFERS_VARIANT = '+ Add a card for a tricky form';
 
 describe('CardEditor', () => {
   describe('a noun', () => {
-    test('sends its answer, gender and forms', async () => {
+    test('sends its answer, gender, root and forms', async () => {
       const requests = await renderConnectedEditor();
       await fillInputs({ word: 'כלב', pointed: 'כֶּלֶב', gloss: 'dog' });
       await chooseNoun('Masculine');
       await typeInto(input('Masculine plural, with niqqud'), 'כְּלָבִים');
       await typeInto(input('Feminine singular, with niqqud'), 'כַּלְבָּה');
       await typeInto(input('Feminine plural, with niqqud'), 'כְּלָבוֹת');
+      await typeInto(input('Root, like דבר or ד.ב.ר'), 'כלב');
 
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
@@ -47,6 +48,7 @@ describe('CardEditor', () => {
           'Answer pointed': 'כֶּלֶב טוֹב',
           'Part of speech': 'noun',
           Gender: 'm',
+          Root: 'כ־ל־ב',
           Forms: 'feminine: כַּלְבָּה<br>masculine plural: כְּלָבִים<br>feminine plural: כְּלָבוֹת',
         },
       });
@@ -66,66 +68,27 @@ describe('CardEditor', () => {
       ).toEqual([false, false, false, false, false]);
     });
 
-    test('sends its root', async () => {
-      const requests = await renderConnectedEditor();
-      await fillInputs({ word: 'כתובת', pointed: 'כְּתֹבֶת', gloss: 'address' });
-      await chooseNoun('Feminine');
-      await typeInto(input('Root, like דבר or ד.ב.ר'), 'כתב');
-
-      expect(await addToDeck(requests)).toMatchObject({ fields: { Root: 'כ־ת־ב' } });
-    });
-
     describe('of feminine gender', () => {
-      test('asks only for its plural, and sends no counterpart typed under masculine', async () => {
+      test('asks only for its plural', async () => {
         const requests = await renderConnectedEditor();
         await fillInputs({ word: 'שנה', pointed: 'שָׁנָה', gloss: 'year' });
-        await chooseNoun('Masculine');
-        await typeInto(input('Feminine singular, with niqqud'), 'שָׁנָה');
         await chooseNoun('Feminine');
         expect(screen.queryByLabelText('Feminine singular, with niqqud')).toBeNull();
         await typeInto(input('Plural, with niqqud'), 'שָׁנִים');
 
-        expect(await addToDeck(requests)).toEqual({
-          allowDuplicate: false,
-          cardTypesToSuspend: [],
-          fields: {
-            ...Object.fromEntries(fieldNames.map((name) => [name, ''])),
-            Word: 'שנה',
-            'Word pointed': 'שָׁנָה',
-            Meanings: 'year',
-            Answer: 'שנה טובה',
-            'Answer pointed': 'שָׁנָה טוֹבָה',
-            'Part of speech': 'noun',
-            Gender: 'f',
-            Forms: 'plural: שָׁנִים',
-          },
+        expect(await addToDeck(requests)).toMatchObject({
+          fields: { Gender: 'f', Forms: 'plural: שָׁנִים' },
         });
       });
     });
 
     describe('that is only plural', () => {
-      test('asks for no forms, and answers in the plural', async () => {
-        const requests = await renderConnectedEditor();
-        await fillInputs({ word: 'מים', pointed: 'מַיִם', gloss: 'water' });
+      test('asks for no forms', async () => {
+        await renderConnectedEditor();
         await chooseNoun('Masculine');
-        await typeInto(input('Masculine plural, with niqqud'), 'מַיִם');
+        expect(input('Masculine plural, with niqqud')).toBeTruthy();
         await fireEvent.click(screen.getByRole('checkbox', { name: /Only plural/ }));
-        expect(screen.queryByLabelText(/plural, with niqqud/i)).toBeNull();
-
-        expect(await addToDeck(requests)).toEqual({
-          allowDuplicate: false,
-          cardTypesToSuspend: [],
-          fields: {
-            ...Object.fromEntries(fieldNames.map((name) => [name, ''])),
-            Word: 'מים',
-            'Word pointed': 'מַיִם',
-            Meanings: 'water',
-            Answer: 'מים טובים',
-            'Answer pointed': 'מַיִם טוֹבִים',
-            'Part of speech': 'noun',
-            Gender: 'm',
-          },
-        });
+        expect(screen.queryByLabelText(/(plural|singular), with niqqud/i)).toBeNull();
       });
     });
 
@@ -161,11 +124,19 @@ describe('CardEditor', () => {
       await fillVerb("pi'el", 'ד.ב.ר', 'דיבר');
       await choosePreposition('to speak', 'עִם');
       expect(input('Infinitive, with niqqud').required).toBe(false);
+      expect(
+        [
+          'Past for “he”, with niqqud',
+          'Present for “he”, with niqqud',
+          'Future for “he”, with niqqud',
+        ].map((label) => input(label).required),
+      ).toEqual([false, false, false]);
       await typeInto(input('Past for “he”, with niqqud'), 'דִּבֵּר');
       expect(input('Infinitive, with niqqud').required).toBe(true);
       await typeInto(input('Present for “he”, with niqqud'), 'מְדַבֵּר');
       await typeInto(input('Future for “he”, with niqqud'), 'יְדַבֵּר');
       expect(screen.getByText(/Saved as/).textContent?.trim()).toBe('Saved as ד־ב־ר.');
+      expect(screen.queryByText(/doesn't have the same letters/)).toBeNull();
 
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
@@ -181,36 +152,6 @@ describe('CardEditor', () => {
           Binyan: "pi'el",
           Root: 'ד־ב־ר',
           Forms: 'present: מְדַבֵּר<br>future: יְדַבֵּר',
-        },
-      });
-    });
-
-    test('sends each meaning with its own preposition, None, or neither while “Not sure”', async () => {
-      const requests = await renderConnectedEditor();
-      await fillInputs({ word: 'לדבר', pointed: 'לְדַבֵּר', gloss: 'to talk with' });
-      await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
-      await typeInto(input('English meaning 2'), 'to talk about');
-      await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
-      await typeInto(input('English meaning 3'), 'to speak');
-      await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
-      await typeInto(input('English meaning 4'), 'to say');
-      await fillVerb("pi'el", '', 'דיבר');
-      for (const [meaning, preposition] of [
-        ['to talk with', 'עִם'],
-        ['to talk about', 'עַל'],
-        ['to speak', 'None'],
-      ] as const) {
-        await choosePreposition(meaning, preposition);
-      }
-
-      expect(await addToDeck(requests)).toMatchObject({
-        fields: {
-          Meanings:
-            '1. to talk with <span class="prep"><bdi lang="he">עִם</bdi></span>' +
-            '<br>2. to talk about <span class="prep"><bdi lang="he">עַל</bdi></span>' +
-            '<br>3. to speak<span class="no-prep"></span>' +
-            '<br>4. to say',
-          Answer: 'לדבר דיבר',
         },
       });
     });
@@ -247,6 +188,16 @@ describe('CardEditor', () => {
       });
     });
 
+    test('sends no preposition once “Not sure” clears it', async () => {
+      const requests = await renderConnectedEditor();
+      await fillInputs({ word: 'לדבר', pointed: 'לְדַבֵּר', gloss: 'to speak' });
+      await fillVerb("pi'el", '', 'דיבר');
+      await choosePreposition('to speak', 'עִם');
+      await choosePreposition('to speak', 'Not sure');
+
+      expect(await addToDeck(requests)).toMatchObject({ fields: { Meanings: 'to speak' } });
+    });
+
     test('starts with nothing chosen, and needs its past and binyan', async () => {
       await renderConnectedEditor();
       await fillInputs({ word: 'לראות', pointed: 'לִרְאוֹת', gloss: 'to see' });
@@ -258,8 +209,8 @@ describe('CardEditor', () => {
     });
 
     describe('with a past that doesn’t spell the pointed past', () => {
-      test('warns, and still sends it', async () => {
-        const requests = await renderConnectedEditor();
+      test('warns, but still lets it be added', async () => {
+        await renderConnectedEditor();
         await fillInputs({ word: 'להגיד', pointed: 'לְהַגִּיד', gloss: 'to say' });
         await fillVerb("hif'il", '', 'אמר');
         await choosePreposition('to say', 'אֶת');
@@ -267,37 +218,18 @@ describe('CardEditor', () => {
         expect(screen.getByText(/doesn't have the same letters/).textContent).toBe(
           "The past without niqqud doesn't have the same letters as הִגִּיד.",
         );
-
-        expect(await addToDeck(requests)).toMatchObject({
-          fields: { Answer: 'להגיד אמר' },
-        });
+        expect(addButton().disabled).toBe(false);
       });
     });
 
     describe("in pu'al, which has no infinitive", () => {
-      test('asks for the past in place of the infinitive, and answers with it alone', async () => {
-        const requests = await renderConnectedEditor();
+      test('asks for the past in place of the infinitive', async () => {
+        await renderConnectedEditor();
         await fillInputs({ word: 'דובר', pointed: 'דֻּבַּר', gloss: 'to be spoken' });
         await fillVerb("pu'al", '');
-        await choosePreposition('to be spoken', 'None');
         expect(input('Past for “he”, with niqqud').value).toBe('דֻּבַּר');
         expect(input('Past for “he”, without niqqud').value).toBe('דובר');
         expect(screen.queryByLabelText('Infinitive, with niqqud')).toBeNull();
-
-        expect(await addToDeck(requests)).toMatchObject({
-          fields: { Word: 'דובר', Answer: 'דובר', 'Answer pointed': 'דֻּבַּר' },
-        });
-      });
-    });
-
-    describe('with a blank root', () => {
-      test('sends it blank', async () => {
-        const requests = await renderConnectedEditor();
-        await fillInputs({ word: 'לדבר', pointed: 'לְדַבֵּר', gloss: 'to speak' });
-        await fillVerb("pi'el", '', 'דיבר');
-        await choosePreposition('to speak', 'עִם');
-
-        expect(await addToDeck(requests)).toMatchObject({ fields: { Root: '' } });
       });
     });
 
@@ -314,7 +246,7 @@ describe('CardEditor', () => {
   });
 
   describe('an adjective', () => {
-    test('sends its word and composed forms, and requires none of them', async () => {
+    test('sends its word, root and forms, and requires none of them', async () => {
       const requests = await renderConnectedEditor();
       await fillInputs({ word: 'גדול', pointed: 'גָּדוֹל', gloss: 'big' });
       await choosePartOfSpeech('Adjective');
@@ -329,6 +261,7 @@ describe('CardEditor', () => {
       await typeInto(input('Feminine singular, with niqqud'), 'גְּדוֹלָה');
       await typeInto(input('Masculine plural, with niqqud'), 'גְּדוֹלִים');
       await typeInto(input('Feminine plural, with niqqud'), 'גְּדוֹלוֹת');
+      await typeInto(input('Root, like דבר or ד.ב.ר'), 'גדל');
 
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
@@ -341,44 +274,9 @@ describe('CardEditor', () => {
           Answer: 'גדול',
           'Answer pointed': 'גָּדוֹל',
           'Part of speech': 'adjective',
+          Root: 'ג־ד־ל',
           Forms: 'feminine: גְּדוֹלָה<br>masculine plural: גְּדוֹלִים<br>feminine plural: גְּדוֹלוֹת',
         },
-      });
-    });
-
-    test('sends its root', async () => {
-      const requests = await renderConnectedEditor();
-      await fillInputs({ word: 'גדול', pointed: 'גָּדוֹל', gloss: 'big' });
-      await choosePartOfSpeech('Adjective');
-      await typeInto(input('Root, like דבר or ד.ב.ר'), 'גדל');
-
-      expect(await addToDeck(requests)).toMatchObject({ fields: { Root: 'ג־ד־ל' } });
-    });
-
-    describe('with a root that is not only letters', () => {
-      test('still needs the root', async () => {
-        await renderConnectedEditor();
-        await fillInputs({ word: 'גדול', pointed: 'גָּדוֹל', gloss: 'big' });
-        await choosePartOfSpeech('Adjective');
-        await typeInto(input('Root, like דבר or ד.ב.ר'), 'gdl');
-        expect(screen.getByText(wholeText('Still needed: root'))).toBeTruthy();
-      });
-    });
-
-    test('asks for variants', async () => {
-      await renderConnectedEditor();
-      await choosePartOfSpeech('Adjective');
-      expect(screen.getByRole('button', { name: OFFERS_VARIANT })).toBeTruthy();
-    });
-
-    describe('after switching away and back', () => {
-      test('keeps its inputs', async () => {
-        await renderConnectedEditor();
-        await choosePartOfSpeech('Adjective');
-        await typeInto(input('Feminine singular, with niqqud'), 'גְּדוֹלָה');
-        await choosePartOfSpeech('Other');
-        await choosePartOfSpeech('Adjective');
-        expect(input('Feminine singular, with niqqud').value).toBe('גְּדוֹלָה');
       });
     });
   });
@@ -404,19 +302,6 @@ describe('CardEditor', () => {
           'Answer pointed': 'מַהֵר',
           'Part of speech': 'adverb',
         },
-      });
-    });
-
-    describe('after variants were typed under another part of speech', () => {
-      test('sends them blank', async () => {
-        const requests = await renderConnectedEditor();
-        await fillInputs({ word: 'מהר', pointed: 'מַהֵר', gloss: 'quickly' });
-        await choosePartOfSpeech('Other');
-        await addVariant();
-        await typeInto(noteField('Variant 1: English prompt'), 'quick');
-        await choosePartOfSpeech('Adverb');
-
-        expect(await addToDeck(requests)).toMatchObject({ fields: { 'Variant 1 prompt': '' } });
       });
     });
   });
@@ -446,16 +331,6 @@ describe('CardEditor', () => {
           'Variant 1 prompt': 'with me',
           'Variant 1 answer': 'אִתִּי',
         },
-      });
-    });
-
-    test('answers without a trailing maqaf', async () => {
-      const requests = await renderConnectedEditor();
-      await fillInputs({ word: 'חוץ מ־', pointed: 'חוּץ מִ־', gloss: 'except for' });
-      await choosePartOfSpeech('Preposition');
-
-      expect(await addToDeck(requests)).toMatchObject({
-        fields: { Word: 'חוץ מ־', Answer: 'חוץ מ', 'Part of speech': 'preposition' },
       });
     });
   });
@@ -535,6 +410,21 @@ describe('CardEditor', () => {
       });
     });
 
+    describe('of a noun of both genders', () => {
+      test('offers an answer in each', async () => {
+        await renderConnectedEditor();
+        await fillInputs({ word: 'עיר', pointed: 'עִיר', gloss: 'city' });
+        await chooseNoun('Both');
+        await typeInto(input('Plural, with niqqud'), 'עָרִים');
+
+        const hint = within(screen.getByRole('region', { name: 'Irregular plural' }));
+        expect(hint.getAllByRole('button').map((button) => button.textContent?.trim())).toEqual([
+          'Use עָרִים טוֹבִים as Variant 1',
+          'Use עָרִים טוֹבוֹת as Variant 1',
+        ]);
+      });
+    });
+
     describe('once both variants hold other answers', () => {
       test('says so, and offers nothing', async () => {
         await renderConnectedEditor();
@@ -549,16 +439,6 @@ describe('CardEditor', () => {
         const hint = screen.getByRole('region', { name: 'Irregular plural' });
         expect(hint.textContent).toContain('Both variants are in use.');
         expect(within(hint).queryByRole('button')).toBeNull();
-      });
-    });
-
-    describe('for a regular plural', () => {
-      test('offers nothing', async () => {
-        await renderConnectedEditor();
-        await fillInputs({ word: 'כלב', pointed: 'כֶּלֶב', gloss: 'dog' });
-        await chooseNoun('Masculine');
-        await typeInto(input('Masculine plural, with niqqud'), 'כְּלָבִים');
-        expect(screen.queryByRole('region', { name: 'Irregular plural' })).toBeNull();
       });
     });
   });
@@ -582,16 +462,6 @@ describe('CardEditor', () => {
       test('says nothing', async () => {
         await renderConnectedEditor({}, kelevNote());
         expect(screen.queryByText(/doesn't have the same letters/)).toBeNull();
-      });
-    });
-
-    describe('when a new note is mistyped', () => {
-      test('warns', async () => {
-        await renderConnectedEditor();
-        await typeInto(wordInput(), 'דג');
-        await choosePartOfSpeech('Other');
-        await typeInto(input('Hebrew word, with niqqud'), 'דָּד');
-        expect(screen.getByText(/doesn't have the same letters/)).toBeTruthy();
       });
     });
   });
