@@ -36,7 +36,7 @@ describe('CardEditor', () => {
 
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
-        suspend: [],
+        cardTypesToSuspend: [],
         fields: {
           ...Object.fromEntries(fieldNames.map((name) => [name, ''])),
           Word: 'כלב',
@@ -86,7 +86,7 @@ describe('CardEditor', () => {
 
         expect(await addToDeck(requests)).toEqual({
           allowDuplicate: false,
-          suspend: [],
+          cardTypesToSuspend: [],
           fields: {
             ...Object.fromEntries(fieldNames.map((name) => [name, ''])),
             Word: 'שנה',
@@ -113,7 +113,7 @@ describe('CardEditor', () => {
 
         expect(await addToDeck(requests)).toEqual({
           allowDuplicate: false,
-          suspend: [],
+          cardTypesToSuspend: [],
           fields: {
             ...Object.fromEntries(fieldNames.map((name) => [name, ''])),
             Word: 'מים',
@@ -168,7 +168,7 @@ describe('CardEditor', () => {
 
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
-        suspend: [],
+        cardTypesToSuspend: [],
         fields: {
           ...Object.fromEntries(fieldNames.map((name) => [name, ''])),
           Word: 'לדבר',
@@ -331,7 +331,7 @@ describe('CardEditor', () => {
 
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
-        suspend: [],
+        cardTypesToSuspend: [],
         fields: {
           ...Object.fromEntries(fieldNames.map((name) => [name, ''])),
           Word: 'גדול',
@@ -393,7 +393,7 @@ describe('CardEditor', () => {
 
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
-        suspend: [],
+        cardTypesToSuspend: [],
         fields: {
           ...Object.fromEntries(fieldNames.map((name) => [name, ''])),
           Word: 'מהר',
@@ -432,7 +432,7 @@ describe('CardEditor', () => {
 
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
-        suspend: [],
+        cardTypesToSuspend: [],
         fields: {
           ...Object.fromEntries(fieldNames.map((name) => [name, ''])),
           Word: 'עם',
@@ -471,7 +471,7 @@ describe('CardEditor', () => {
 
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
-        suspend: [],
+        cardTypesToSuspend: [],
         fields: {
           ...Object.fromEntries(fieldNames.map((name) => [name, ''])),
           Word: 'ברוך הבא',

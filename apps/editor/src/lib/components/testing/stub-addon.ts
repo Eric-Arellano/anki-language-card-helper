@@ -65,11 +65,15 @@ export const deckWasRenamed: AnkiSetup = {
 
 export type AddonRequest = { method: string; path: string; body: unknown };
 
-type SaveBody = { fields: Record<string, string>; mod: number; suspend: OptionalCardType[] };
+type SaveBody = {
+  fields: Record<string, string>;
+  mod: number;
+  cardTypesToSuspend: OptionalCardType[];
+};
 type AddBody = {
   fields: Record<string, string>;
   allowDuplicate: boolean;
-  suspend: OptionalCardType[];
+  cardTypesToSuspend: OptionalCardType[];
 };
 
 // The id and `mod` are made up: the stub's notes never meet a real one.

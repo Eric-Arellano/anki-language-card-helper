@@ -73,7 +73,7 @@ describe('CardEditor', () => {
         {
           method: 'POST',
           path: '/api/anki/notes',
-          body: { fields: dagFields, allowDuplicate: false, suspend: [] },
+          body: { fields: dagFields, allowDuplicate: false, cardTypesToSuspend: [] },
         },
       ]);
     });
@@ -95,7 +95,7 @@ describe('CardEditor', () => {
             '<bdi lang="he"><b>דג</b> &amp; צ׳יפס.</bdi>',
         },
         allowDuplicate: false,
-        suspend: [],
+        cardTypesToSuspend: [],
       });
     });
 
@@ -139,7 +139,7 @@ describe('CardEditor', () => {
           {
             method: 'POST',
             path: '/api/anki/notes/1',
-            body: { fields: { Meanings: 'carp' }, mod: 1, suspend: [] },
+            body: { fields: { Meanings: 'carp' }, mod: 1, cardTypesToSuspend: [] },
           },
         ]);
       });
@@ -175,8 +175,8 @@ describe('CardEditor', () => {
         await fireEvent.click(screen.getByRole('button', { name: 'Add anyway' }));
         await screen.findByText('Added to the deck.');
         expect(addRequests(requests).map(({ body }) => body)).toEqual([
-          { fields: dagFields, allowDuplicate: false, suspend: [] },
-          { fields: dagFields, allowDuplicate: true, suspend: [] },
+          { fields: dagFields, allowDuplicate: false, cardTypesToSuspend: [] },
+          { fields: dagFields, allowDuplicate: true, cardTypesToSuspend: [] },
         ]);
       });
     });
@@ -256,7 +256,7 @@ describe('CardEditor', () => {
         {
           method: 'POST',
           path: `/api/anki/notes/${kelev.noteId}`,
-          body: { fields: { Meanings: 'hound' }, mod: kelev.mod, suspend: [] },
+          body: { fields: { Meanings: 'hound' }, mod: kelev.mod, cardTypesToSuspend: [] },
         },
       ]);
     });
@@ -288,7 +288,7 @@ describe('CardEditor', () => {
       expect(saveRequests(requests)[1]?.body).toEqual({
         fields: { Meanings: 'mutt' },
         mod: kelev.mod + 1,
-        suspend: [],
+        cardTypesToSuspend: [],
       });
     });
 
@@ -460,7 +460,7 @@ describe('CardEditor', () => {
         expect(saveRequests(requests).at(-1)?.body).toEqual({
           fields: { Comments: 'freshwater' },
           mod: written.mod,
-          suspend: [],
+          cardTypesToSuspend: [],
         });
       });
 

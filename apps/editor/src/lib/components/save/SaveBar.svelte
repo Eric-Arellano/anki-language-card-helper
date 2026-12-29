@@ -189,11 +189,11 @@ function isConflict(error: unknown): boolean {
 async function add({ allowDuplicate }: { allowDuplicate: boolean }) {
   if (heldNote !== undefined || blocker !== undefined) return;
   const { draft, attachments, fieldsWith } = word;
-  const suspend = cardTypesToSuspend;
+  const options = { allowDuplicate, cardTypesToSuspend };
   saving = { kind: 'sending' };
   try {
     const storedAs = await storeAttachments(attachments);
-    onsaved?.(await addNote(fieldsWith(storedAs), { allowDuplicate, suspend }), draft);
+    onsaved?.(await addNote(fieldsWith(storedAs), options), draft);
     saving = { kind: 'added' };
   } catch (error) {
     const problem = describeError(error);
@@ -207,12 +207,12 @@ async function save() {
   if (heldNote === undefined || blocker !== undefined) return;
   const note = heldNote;
   const { draft, attachments, fieldsWith } = word;
-  const suspend = cardTypesToSuspend;
+  const options = { cardTypesToSuspend };
   saving = { kind: 'sending' };
   try {
     const storedAs = await storeAttachments(attachments);
     const changed = changedFields(note.fields, fieldsWith(storedAs));
-    onsaved?.(await saveNote(note, changed, { suspend }), draft);
+    onsaved?.(await saveNote(note, changed, options), draft);
     saving = { kind: 'saved' };
   } catch (error) {
     const problem = describeError(error);

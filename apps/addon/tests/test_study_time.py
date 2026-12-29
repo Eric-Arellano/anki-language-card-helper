@@ -64,7 +64,7 @@ def add_words(ask: Ask, count: int) -> None:
     for number in range(count):
         # Each makes a Reading and a Writing card.
         fields = {"Word": f"דג {number}", "Meanings": "fish"}
-        body = {"fields": fields, "allowDuplicate": False, "suspend": []}
+        body = {"fields": fields, "allowDuplicate": False, "cardTypesToSuspend": []}
         assert ask("POST", "/api/anki/notes", json.dumps(body).encode()).status == HTTPStatus.OK
 
 

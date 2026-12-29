@@ -93,7 +93,7 @@ def test_answer_message_tells_what_adding_a_note_changed(page: Page) -> None:
     page.ask(
         "POST",
         "/api/anki/notes",
-        json.dumps({"fields": {"Word": "דג"}, "allowDuplicate": False, "suspend": []}),
+        json.dumps({"fields": {"Word": "דג"}, "allowDuplicate": False, "cardTypesToSuspend": []}),
     )
 
     assert page.replies["/api/anki/notes"]["status"] == 200
@@ -113,7 +113,9 @@ def test_a_failure_to_tell_anki_leaves_the_page_its_answer(
         page.ask(
             "POST",
             "/api/anki/notes",
-            json.dumps({"fields": {"Word": "דג"}, "allowDuplicate": False, "suspend": []}),
+            json.dumps(
+                {"fields": {"Word": "דג"}, "allowDuplicate": False, "cardTypesToSuspend": []}
+            ),
         )
 
     assert page.replies["/api/anki/notes"]["status"] == 200

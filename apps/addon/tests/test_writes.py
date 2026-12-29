@@ -92,7 +92,9 @@ def test_add_note_puts_its_cards_in_the_deck(collection: Collection, ask: Ask) -
     for template in note_type["tmpls"]:
         template["did"] = None
     collection.models.update_dict(note_type)
-    body = json.dumps({"fields": {"Word": "דג"}, "allowDuplicate": False, "suspend": []}).encode()
+    body = json.dumps(
+        {"fields": {"Word": "דג"}, "allowDuplicate": False, "cardTypesToSuspend": []}
+    ).encode()
 
     response = ask("POST", "/api/anki/notes", body)
 
@@ -110,7 +112,9 @@ def test_save_note_refuses_a_note_of_another_type(collection: Collection, ask: A
     deck_id = collection.decks.id_for_name("Hebrew")
     assert deck_id is not None
     collection.add_note(note, deck_id)
-    body = json.dumps({"fields": {"Word": "חתול"}, "mod": note.mod, "suspend": []}).encode()
+    body = json.dumps(
+        {"fields": {"Word": "חתול"}, "mod": note.mod, "cardTypesToSuspend": []}
+    ).encode()
 
     response = ask("POST", f"/api/anki/notes/{note.id}", body)
 
@@ -121,7 +125,9 @@ POINTED_DAG = {"Word": "דג", "Word pointed": "דָּג", "Meanings": "fish"}
 
 
 def add(ask: Ask, fields: dict[str, str], suspend: list[str]) -> NoteId:
-    body = json.dumps({"fields": fields, "allowDuplicate": False, "suspend": suspend}).encode()
+    body = json.dumps(
+        {"fields": fields, "allowDuplicate": False, "cardTypesToSuspend": suspend}
+    ).encode()
     response = ask("POST", "/api/anki/notes", body)
     assert response.status == HTTPStatus.OK
     assert isinstance(response.body, dict)
@@ -132,7 +138,7 @@ def save(
     collection: Collection, ask: Ask, note_id: NoteId, fields: dict[str, str], suspend: list[str]
 ) -> ApiResponse:
     mod = collection.get_note(note_id).mod
-    body = json.dumps({"fields": fields, "mod": mod, "suspend": suspend}).encode()
+    body = json.dumps({"fields": fields, "mod": mod, "cardTypesToSuspend": suspend}).encode()
     return ask("POST", f"/api/anki/notes/{note_id}", body)
 
 
@@ -194,14 +200,25 @@ def test_a_later_save_leaves_a_suspended_card_suspended(collection: Collection, 
     assert suspended_by_card_type(collection, note_id)["Listening"]
 
 
-ADD_DAG = ("/api/anki/notes", {"fields": {"Word": "דג"}, "allowDuplicate": False, "suspend": []})
+ADD_DAG = (
+    "/api/anki/notes",
+    {"fields": {"Word": "דג"}, "allowDuplicate": False, "cardTypesToSuspend": []},
+)
 ADD_DAG_WITH_COMMENTS = (
     "/api/anki/notes",
-    {"fields": {"Word": "דג", "Comments": "swims"}, "allowDuplicate": False, "suspend": []},
+    {
+        "fields": {"Word": "דג", "Comments": "swims"},
+        "allowDuplicate": False,
+        "cardTypesToSuspend": [],
+    },
 )
 SAVE_KELEV_WITH_COMMENTS = (
     f"/api/anki/notes/{KELEV['noteId']}",
-    {"fields": {"Meanings": "hound", "Comments": "barks"}, "mod": KELEV["mod"], "suspend": []},
+    {
+        "fields": {"Meanings": "hound", "Comments": "barks"},
+        "mod": KELEV["mod"],
+        "cardTypesToSuspend": [],
+    },
 )
 
 

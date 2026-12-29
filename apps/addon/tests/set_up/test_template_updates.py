@@ -143,7 +143,7 @@ def test_a_later_word_after_importing_a_newer_note_type_goes_in_the_right_decks(
     sender_folder.mkdir()
     sender = empty_collection(sender_folder)
     package = tmp_path / "Hebrew.apkg"
-    add_note(sender, {"fields": DAG, "allowDuplicate": False, "suspend": []})
+    add_note(sender, {"fields": DAG, "allowDuplicate": False, "cardTypesToSuspend": []})
     export_deck(sender, package)
     import_package(collection, package)
     add(ask, KELEV)

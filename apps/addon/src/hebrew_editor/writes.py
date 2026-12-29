@@ -128,12 +128,12 @@ def _check_add_request(body: object) -> AddRequest:
         case {
             "fields": fields,
             "allowDuplicate": bool(allow_duplicate),
-            "suspend": suspend,
+            "cardTypesToSuspend": card_types_to_suspend,
             **rest,
-        } if not rest and _is_text_by_name(fields) and _is_list_of_text(suspend):
+        } if not rest and _is_text_by_name(fields) and _is_list_of_text(card_types_to_suspend):
             _refuse_unknown_fields(fields)
-            refuse_required_card_types(suspend)
-            return AddRequest(fields, allow_duplicate, suspend)
+            refuse_required_card_types(card_types_to_suspend)
+            return AddRequest(fields, allow_duplicate, card_types_to_suspend)
         case _:
             raise AppBug(
                 HTTPStatus.BAD_REQUEST,
@@ -148,19 +148,19 @@ def _check_save_request(body: object) -> SaveRequest:
         case {
             "fields": fields,
             "mod": int() | float() as mod,
-            "suspend": suspend,
+            "cardTypesToSuspend": card_types_to_suspend,
             **rest,
         } if (
             not rest
             and _is_text_by_name(fields)
             and not isinstance(mod, bool)
-            and _is_list_of_text(suspend)
+            and _is_list_of_text(card_types_to_suspend)
         ):
             _refuse_unknown_fields(fields)
-            refuse_required_card_types(suspend)
+            refuse_required_card_types(card_types_to_suspend)
             if not fields:
                 raise AppBug(HTTPStatus.BAD_REQUEST, "No fields to save")
-            return SaveRequest(fields, mod, suspend)
+            return SaveRequest(fields, mod, card_types_to_suspend)
         case _:
             raise AppBug(
                 HTTPStatus.BAD_REQUEST,
