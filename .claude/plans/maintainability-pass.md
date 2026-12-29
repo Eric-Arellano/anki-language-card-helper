@@ -221,7 +221,7 @@ Moves only. Its header says it is the one intake for media, but it does two more
   fits, and `ai/improved-meanings.ts`, on turning the answer into lines. Its test splits the same way.
 - Only the prompt's file is then still called `meanings.ts`, of the two today.
 
-## PR 16: Give deck options a module of their own
+## PR 16 (done in #455): Give deck options a module of their own
 
 - A new `deck_options.py` has how a deck gets a preset, its daily limits, and how FSRS turns on:
   - from `set_up.py`: `Preset`, `give_preset`, `turn_on_fsrs` and their helpers;

@@ -5,7 +5,6 @@ exported deck leaves them out, and importing our deck again keeps them.
 *Rejected: changing the limits in a deck's preset, because another deck may share the preset.*
 """
 
-from dataclasses import dataclass
 from http import HTTPStatus
 from typing import Literal, TypedDict
 
@@ -13,20 +12,9 @@ from anki.collection import Collection
 from anki.decks import DeckDict
 
 from .api_response import ApiResponse, AppBug, LearnerFacingError
+from .deck_options import REVIEWS_PER_NEW_CARD, DailyLimits, limits_in_use
 from .note_type import DECK, WRITING_DECK
 from .setup_check import find_problem, has_words
-
-# The least that Anki advises. Anki shows no new cards on a day that reaches the review limit, so
-# after a week away, a learner catches up before they meet new cards.
-# *Rejected: no limit on reviews, because a backlog is what makes people quit, and because 5 new
-# cards a day would take 14 minutes by the end of a year.*
-REVIEWS_PER_NEW_CARD = 10
-
-
-@dataclass(frozen=True)
-class DailyLimits:
-    new_cards: int
-    reviews: int
 
 
 def _limits(*, new_cards: int, new_writing_cards: int) -> dict[str, DailyLimits]:
@@ -87,7 +75,7 @@ def read_study_time(collection: Collection) -> StudyTimeOnPage | None:
     decks = _our_decks(collection)
     if DECK not in decks:
         return None
-    in_use = {name: _limits_in_use(collection, deck) for name, deck in decks.items()}
+    in_use = {name: limits_in_use(collection, deck) for name, deck in decks.items()}
     minutes = next(
         (
             minutes
@@ -145,16 +133,6 @@ def _our_decks(collection: Collection) -> dict[str, DeckDict]:
         # The learner may have deleted “Writing”. A filtered deck has no daily limits.
         if deck is not None and not collection.decks.is_filtered(deck["id"])
     }
-
-
-def _limits_in_use(collection: Collection, deck: DeckDict) -> DailyLimits:
-    """The deck's limits on an ordinary day: its own, or else its preset's."""
-    preset = collection.decks.config_dict_for_deck_id(deck["id"])
-    new_cards, reviews = deck["newLimit"], deck["reviewLimit"]
-    return DailyLimits(
-        new_cards=preset["new"]["perDay"] if new_cards is None else new_cards,
-        reviews=preset["rev"]["perDay"] if reviews is None else reviews,
-    )
 
 
 def _on_page(limits: DailyLimits) -> LimitsOnPage:

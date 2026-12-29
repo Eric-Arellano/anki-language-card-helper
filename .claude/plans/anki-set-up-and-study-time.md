@@ -47,9 +47,9 @@ Tried in throwaway collections on Anki 26.9, 2026-12-28:
 
 - A section that says “Anki is set up for your cards.”, or lists what is wrong, with one “Fix” button:
   - FSRS is off, and the learner never chose that;
-  - a deck of ours is on Anki's Default preset. `_give_preset` with `keeps_limits` fixes it, but puts our
+  - a deck of ours is on Anki's Default preset. `give_preset` with `keeps_limits` fixes it, but puts our
     numbers in place of Anki's own 20 new cards and 200 reviews. So where the deck has no limits of its own, the
-    fix first gives it the ones in use, as `_limits_in_use` in `study_time.py` reads them.
+    fix first gives it the ones in use, as `limits_in_use` in `deck_options.py` reads them.
 - It also says when imported words are in a note type of their own, such as “Hebrew+”, and links to the site's
   help page, which gains a section on it.
 - Tests: each problem alone, all well, FSRS chosen off, and that the fix is one Undo and changes no limit,
