@@ -46,12 +46,13 @@ function canBeFixedInConsole(off: ClaudeOff): boolean {
         use another key, open <LinkButton onclick={onsettings}>Settings</LinkButton>.
       {:else if access.kind === 'noCredit'}
         Claude is off because the Anthropic account is out of credit. Adding and saving still work.
-        <NewTabLink href="https://platform.claude.com/settings/billing">Add credit</NewTabLink>,
-        then click “Turn on Claude”.
+        <NewTabLink class="link" href="https://platform.claude.com/settings/billing"
+          >Add credit</NewTabLink
+        >, then click “Turn on Claude”.
       {:else if access.limit === 'own'}
         Claude is off because the Anthropic account reached its spend limit. Adding and saving still
         work.
-        <NewTabLink href="https://platform.claude.com/settings/spend-limits"
+        <NewTabLink class="link" href="https://platform.claude.com/settings/spend-limits"
           >Raise the limit</NewTabLink
         >, then click “Turn on Claude”.
       {:else if access.limit === 'tier'}
