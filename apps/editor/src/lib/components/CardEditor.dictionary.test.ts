@@ -25,7 +25,8 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { ankiSearches, foundInDictionary, lookedUpWords } from './testing/stub-addon.ts';
+import { ankiSearches, lookedUpWords } from './testing/requests-made.ts';
+import { foundInDictionary } from './testing/stub-addon.ts';
 
 const kelevEntry = realEntry('כלב', 'noun');
 const amarEntry = realEntry('אמר', 'verb');

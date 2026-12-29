@@ -9,7 +9,8 @@ import type { ComponentProps } from 'svelte';
 import { vi } from 'vitest';
 import type { LoadedNote } from '#lib/api/anki.ts';
 import CardEditor from '../CardEditor.svelte';
-import { type AddonReplies, type AddonRequest, addRequests, stubAddon } from './stub-addon.ts';
+import { addRequests } from './requests-made.ts';
+import { type AddonReplies, type AddonRequest, stubAddon } from './stub-addon.ts';
 
 /** What the add-on answers for an editor that finds Anki set up. */
 export type ConnectedReplies = Omit<AddonReplies, 'setup'>;

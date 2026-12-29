@@ -14,7 +14,7 @@ import {
   renderConnectedEditor,
   typeInto,
 } from './testing/editor-page.ts';
-import { ankiSearches } from './testing/stub-addon.ts';
+import { ankiSearches } from './testing/requests-made.ts';
 
 describe('CardEditor', () => {
   describe('for the writing hint', () => {

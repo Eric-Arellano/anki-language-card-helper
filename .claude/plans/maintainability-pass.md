@@ -255,7 +255,7 @@ The plans add about eight requests.
 - `choose-cards-per-word.md` and `tell-same-english-words-apart.md` each add to what a save sends. They add a field to
   the dataclass, with its check. Update the names there.
 
-## PR 19: Answer from a table in the stub add-on
+## PR 19 (done): Answer from a table in the stub add-on
 
 - `stub-addon.ts` answers the editor's component tests through a chain of `if`s. It becomes a table by method and
   path, in the order of `api.py`, so a new request is one more line.
