@@ -21,7 +21,8 @@ import {
   renderEditor,
   typeInto,
 } from './testing/editor-page.ts';
-import { mediaRequests, stubAddon } from './testing/stub-addon.ts';
+import { mediaRequests } from './testing/requests-made.ts';
+import { stubAddon } from './testing/stub-addon.ts';
 
 const FILENAME = 'pronunciation_he_דג.mp3';
 const mp3 = new File(['mp3 bytes'], FILENAME, { type: 'audio/mpeg' });

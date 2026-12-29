@@ -18,12 +18,8 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import {
-  foundInDictionary,
-  heldReply,
-  meaningsRequests,
-  throwClaudeDeclined,
-} from './testing/stub-addon.ts';
+import { meaningsRequests } from './testing/requests-made.ts';
+import { foundInDictionary, heldReply, throwClaudeDeclined } from './testing/stub-addon.ts';
 
 const amarEntry = realEntry('אמר', 'verb');
 const yashavEntry = realEntry('ישב', 'verb');

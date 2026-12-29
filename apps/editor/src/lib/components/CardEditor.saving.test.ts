@@ -25,14 +25,12 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
+import { addRequests, mediaRequests, saveRequests } from './testing/requests-made.ts';
 import {
   type AddonReplies,
   type AddonRequest,
-  addRequests,
   deckWasRenamed,
   heldReply,
-  mediaRequests,
-  saveRequests,
   stubAddon,
 } from './testing/stub-addon.ts';
 
