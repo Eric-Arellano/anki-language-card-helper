@@ -19,7 +19,7 @@ export type Pickup =
 
 type Readings = { spelling: string; pointed: string[] };
 
-/** Looks whenever `spelling` changes, and drops a recording that was found for another spelling. */
+/** Looks whenever `spelling` changes, and drops what was found for another spelling. */
 export function createRecordingLookup({
   spelling,
   pointed,
@@ -56,6 +56,9 @@ export function createRecordingLookup({
     untrack(() => {
       const foundFor = spellingFoundFor(audio());
       if (foundFor !== undefined && foundFor !== current) setAudio(undefined);
+      // Attaching one now would mark it as found for the new spelling. A message about Downloads
+      // stays, so it doesn't flicker as the learner types.
+      if (pickup?.kind === 'choices') pickup = undefined;
       lookUp();
     });
   });
