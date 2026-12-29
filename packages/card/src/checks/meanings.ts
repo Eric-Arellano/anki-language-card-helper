@@ -3,39 +3,71 @@
 //
 // Meanings are compared sense by sense, and a sense as a whole: `to walk, go` lists two senses,
 // and `car (formal register)` is a car. The deck writes meanings freely, so this reads the ways
-// its old notes do: `to speak / to talk`, `"here is"`, `interjection: correct`.
+// its old notes do, like `to speak / to talk`, `"here is"` and `interjection: correct`, and the ways
+// Wiktionary does, like `Finite: having an end.`.
 // *Rejected: sharing any one English word, because every `to …` verb would share `to`, and
 // `to make up` isn't `to make`.*
 
-// What a meaning adds about a sense: `car (formal)`, `car [formal]` or `car - formal`. A dash needs
-// spaces around it, unlike the one in `T-shirt`, and its aside stops where the next sense starts.
-const ASIDES = /\(([^)]*)\)|\[([^\]]*)\]|(?<=\S)\s+[-–—]\s+([^,;/]*)/g;
+// What a meaning adds about a sense: `car (formal)`, `car [formal]` or `car - formal`. Wiktionary
+// nests parentheses, one level deep. A dash needs spaces around it, unlike the one in `T-shirt`, and
+// its aside stops where the next sense starts.
+const ASIDES = /\(((?:[^()]|\([^()]*\))*)\)|\[([^\]]*)\]|(?<=\S)\s+[-–—]\s+([^,;/]*)/g;
+
+// Listed, because any other word before a colon is the sense itself, as in `carpenter: person
+// skilled at carpentry`. The colon can also follow only an aside, as in `(historical): pioneer`.
+const LABEL =
+  /^(noun|verb|adjective|adverb|pronoun|preposition|conjunction|interjection|phrase)?\s*:/i;
+
+// Not the colon in `12:00`.
+const EXPLANATION = /:(\s.*)?$/s;
+
+// The `to` of `to go`, not of `to me` or `to the left`.
+const INFINITIVE = /^to (?!(the|an?|this|that|me|you|him|her|it|us|them|where|whom)\b)/i;
+
+// Only between single words, as in `a road or street`. In `a broke or penniless person`, `broke`
+// isn't a sense by itself.
+const TWO_WORDS = /^((?:(?:to|an?|the) )?\S+) or ((?:(?:to|an?|the) )?\S+)$/i;
 
 type Sense = { text: string; key: string };
 
 function sensesOf(meaning: string): Sense[] {
-  return meaning
+  const texts = meaning
     .replace(ASIDES, ' ')
     .replace(/["“”]/g, '')
-    .replace(/^[a-z]+:/i, '')
-    .split(/[,;/]/)
-    .map((sense) => {
-      const text = sense.replace(/\s+/g, ' ').trim();
-      const key = text
-        .toLowerCase()
-        .replace(/[.!?]+$/, '')
-        .replace(/^(a|an|the) /, '');
-      return { text, key };
-    })
-    .filter((sense) => sense.key !== '');
+    .trim()
+    .replace(LABEL, '')
+    .replace(EXPLANATION, '')
+    .split(/[,;/](?:\s*or\s)?/)
+    .map(tidySpaces)
+    .flatMap((sense) => TWO_WORDS.exec(sense)?.slice(1) ?? [sense])
+    .filter((sense) => keyOf(sense) !== '');
+  const listsVerbs = INFINITIVE.test(texts[0] ?? '');
+  return texts
+    .map((text) => (listsVerbs && !/^to /i.test(text) ? `to ${text}` : text))
+    .map((text) => ({ text, key: keyOf(text) }));
 }
 
-/** Each sense the meanings list, lowercase and without an article, once. */
+// An aside leaves a space before the stop in `To know (a fact).`
+function tidySpaces(sense: string): string {
+  return sense
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/ (?=[.!?]+$)/, '');
+}
+
+function keyOf(sense: string): string {
+  return sense
+    .toLowerCase()
+    .replace(/[.!?]+$/, '')
+    .replace(/^(a|an|the) /, '');
+}
+
+/** Each sense the meanings list, lowercase and without an article, once. A verb's has its `to`. */
 export function senseKeys(meanings: readonly string[]): string[] {
   return [...new Set(meanings.flatMap(sensesOf).map((sense) => sense.key))];
 }
 
-/** The senses of `ours` that `theirs` lists too, as `ours` writes them. */
+/** The senses of `ours` that `theirs` lists too, as `ours` writes them, each verb with its `to`. */
 export function sharedSenses(ours: readonly string[], theirs: readonly string[]): string[] {
   const theirKeys = senseKeys(theirs);
   return ours
@@ -62,7 +94,9 @@ function asidesBesideSense(meanings: readonly string[], key: string): string[] {
  * as `car (formal)` does beside `car` or `car (slang)`. Only a human can say if it is enough.
  */
 export function asidesTellApart(ours: readonly string[], theirs: readonly string[]): boolean {
-  return senseKeys(sharedSenses(ours, theirs)).every((key) => {
+  const theirKeys = senseKeys(theirs);
+  const sharedKeys = senseKeys(ours).filter((key) => theirKeys.includes(key));
+  return sharedKeys.every((key) => {
     const theirAsides = asidesBesideSense(theirs, key);
     return asidesBesideSense(ours, key).some((aside) => !theirAsides.includes(aside));
   });
