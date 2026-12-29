@@ -606,7 +606,7 @@ def test_a_save_before_the_first_add_leaves_an_imported_decks_options(
 ) -> None:
     import_deck(collection, tmp_path)
 
-    assert save(collection, ask, {"Notes": "swims"}).status == HTTPStatus.OK
+    assert save(collection, ask, {"Comments": "swims"}).status == HTTPStatus.OK
 
     assert preset_of(collection, "Hebrew")["name"] == "Default"
 
