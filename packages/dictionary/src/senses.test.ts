@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { asidesTellApart, senseKeys, sharedSenses } from './meanings.ts';
+import { asidesTellApart, senseKeys, sharedSenses } from './senses.ts';
 
 // The meanings are as notes in the deck or Wiktionary's definitions write them.
 describe('senseKeys', () => {

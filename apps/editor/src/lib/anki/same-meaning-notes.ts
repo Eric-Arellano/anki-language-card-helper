@@ -5,8 +5,8 @@ import {
   searchByNoteType,
   searchForAny,
 } from '@anki-hebrew/anki/search.ts';
-import { asidesTellApart, senseKeys, sharedSenses } from '@anki-hebrew/card/checks/meanings.ts';
 import { meaningsFromHtml } from '@anki-hebrew/card/meanings/html.ts';
+import { asidesTellApart, senseKeys, sharedSenses } from '@anki-hebrew/dictionary/senses.ts';
 import { toComparisonKey } from '@anki-hebrew/hebrew/normalize.ts';
 import { fieldHtml, fieldText } from '#lib/anki/notes.ts';
 
