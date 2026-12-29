@@ -84,9 +84,14 @@ export async function choosePartOfSpeech(page: Page, label: string): Promise<voi
     .click();
 }
 
-/** Shows the next variant's fields, which a new word hides behind a button. */
+/** Shows the first variant's fields, which wait behind a button until a word uses them. */
 export async function addVariant(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /^\+ (Add a|Another) variant$/ }).click();
+  await page.getByRole('button', { name: '+ Add a card for an unusual form' }).click();
+}
+
+/** Shows Comments, which waits behind a button until a word has one. */
+export async function addComment(page: Page): Promise<void> {
+  await page.getByRole('button', { name: '+ Add a comment to the answer' }).click();
 }
 
 export async function typeEnglishMeaning(page: Page, meaning: string, index = 0): Promise<void> {
@@ -120,6 +125,7 @@ export async function plantKelevFaults(page: Page): Promise<void> {
   await page.getByLabel('Writing hint').fill('a כלב, the animal that barks');
   await page.getByLabel('Example 1 in Hebrew').fill('הכלב שלי גדולה ונחמדה.');
   await page.getByLabel('Example 1 in English').fill('My dog is big and nice.');
+  await addComment(page);
   await page.getByRole('textbox', { name: 'Comments', exact: true }).fill('כלב is feminine.');
 }
 

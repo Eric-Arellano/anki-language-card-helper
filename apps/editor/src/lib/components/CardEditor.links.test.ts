@@ -72,7 +72,10 @@ describe('CardEditor', () => {
     };
 
     async function checkKelev() {
-      await renderConnectedEditor({ check: () => findings }, kelevNote());
+      await renderConnectedEditor(
+        { check: () => findings },
+        kelevNote({ Comments: 'כלב is feminine.' }),
+      );
       await fireEvent.click(saveBar().getByRole('button', { name: /^Check only/ }));
       await saveBar().findByText('Claude found these. Fix what you agree with:');
     }

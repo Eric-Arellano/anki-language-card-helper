@@ -236,7 +236,12 @@ export function addButton() {
   return screen.getByRole('button', { name: 'Check and add' }) as HTMLButtonElement;
 }
 
-/** Shows the next variant's fields, which a new word hides behind a button. */
+/** Shows the first variant's fields, which wait behind a button until a word uses them. */
 export async function addVariant() {
-  await fireEvent.click(screen.getByRole('button', { name: /^\+ (Add a|Another) variant$/ }));
+  await fireEvent.click(screen.getByRole('button', { name: '+ Add a card for an unusual form' }));
+}
+
+/** Shows Comments, which waits behind a button until a word has one. */
+export async function addComment() {
+  await fireEvent.click(screen.getByRole('button', { name: '+ Add a comment to the answer' }));
 }

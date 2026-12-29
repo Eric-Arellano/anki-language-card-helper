@@ -24,18 +24,27 @@ describe('CardEditor', () => {
     }
 
     function variantButton() {
-      return screen.queryByRole('button', { name: /^\+ (Add a|Another) variant$/ });
+      return screen.queryByRole('button', {
+        name: /^\+ (Add a card for an unusual form|Another variant)$/,
+      });
+    }
+
+    function variantsSection() {
+      return screen.queryByRole('region', { name: 'Unusual variants' });
     }
 
     test('wait behind a button each, which shows one and moves to it', async () => {
       await renderConnectedEditor();
       await fillDag();
-      expect(screen.getByText(GROUP_HELP['Unusual variants'] ?? '')).toBeTruthy();
+      expect(variantsSection()).toBeNull();
       expect(prompt(1)).toBeNull();
 
-      expect(variantButton()?.textContent?.trim()).toBe('+ Add a variant');
+      expect(variantButton()?.textContent?.trim()).toBe('+ Add a card for an unusual form');
       await fireEvent.click(variantButton() as HTMLElement);
       expect(document.activeElement).toBe(prompt(1));
+      expect(
+        within(variantsSection() as HTMLElement).getByText(GROUP_HELP['Unusual variants'] ?? ''),
+      ).toBeTruthy();
       expect(prompt(2)).toBeNull();
 
       expect(variantButton()?.textContent?.trim()).toBe('+ Another variant');
@@ -75,7 +84,7 @@ describe('CardEditor', () => {
           kelevNote({ 'Variant 1 prompt': '', 'Variant 1 answer': '' }),
         );
         expect(prompt(1)).toBeNull();
-        expect(variantButton()?.textContent?.trim()).toBe('+ Add a variant');
+        expect(variantButton()?.textContent?.trim()).toBe('+ Add a card for an unusual form');
       });
     });
 

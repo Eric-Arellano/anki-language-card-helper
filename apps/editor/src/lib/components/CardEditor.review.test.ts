@@ -4,6 +4,7 @@ import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
 import { kelevNote } from '#tests/real-notes.ts';
 import {
+  addComment,
   addVariant,
   CARDS_FOR_DAG,
   fillDag,
@@ -123,6 +124,7 @@ describe('CardEditor', () => {
       await typeInto(input('English meaning'), 'hound');
       const images = screen.getByRole('group', { name: 'Images' });
       await fireEvent.click(within(images).getByRole('button', { name: 'Remove image 1' }));
+      await addComment();
       await typeInto(noteField('Comments'), 'Barks.');
       await pressCmdEnter();
       expect(changedFields()).toEqual([

@@ -17,7 +17,8 @@ import { ankiIsSetUp, deckWasRenamed, stubAddon } from './testing/stub-addon.ts'
 
 const GUIDE_LINK = 'See how to add a word';
 const STUDYING_LINK = 'See how to study your deck';
-const READY = 'Ready to add. Everything else is optional.';
+const READY = 'Ready to add.';
+const REQUIRED_PART_ENDS = "That's all a word needs. The rest makes its cards better.";
 
 const importedDeck: AnkiSetup = { ...ankiIsSetUp, hasAddedWord: false };
 const emptyAnki: AnkiSetup = { ...importedDeck, makesDeck: true };
@@ -84,6 +85,19 @@ describe('CardEditor', () => {
       await openWith(importedDeck, kelevNote());
       await typeInto(input('Hebrew word, without niqqud'), '');
       expect(screen.queryByRole('link', { name: GUIDE_LINK })).toBeNull();
+    });
+  });
+
+  describe('where the required part ends', () => {
+    test('says so for a new word', async () => {
+      await openWith(ankiIsSetUp);
+      const media = screen.getByRole('region', { name: 'Media' });
+      expect(media.previousElementSibling?.textContent).toBe(REQUIRED_PART_ENDS);
+    });
+
+    test('says nothing for a word in the deck', async () => {
+      await openWith(ankiIsSetUp, kelevNote());
+      expect(screen.queryByText(REQUIRED_PART_ENDS)).toBeNull();
     });
   });
 

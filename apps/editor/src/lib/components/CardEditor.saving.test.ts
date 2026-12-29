@@ -11,6 +11,7 @@ import { kelevNote, loadedNote } from '#tests/real-notes.ts';
 import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
 import {
   addButton,
+  addComment,
   claudeAnswered,
   dropFiles,
   fillDag,
@@ -414,6 +415,7 @@ describe('CardEditor', () => {
       await confirm(confirmLabel);
       await vi.waitFor(() => expect(mediaRequests(requests)).toHaveLength(1));
 
+      await addComment();
       await typeInto(noteField('Comments'), 'freshwater');
       // Under the name asked for, since another would itself be a change to save.
       send(Response.json({ filename: fileSent(requests) }));
@@ -449,9 +451,10 @@ describe('CardEditor', () => {
       }
 
       test('stays a change, which the next save writes alone', async () => {
-        const requests = await editWhileWriting(() =>
-          typeInto(noteField('Comments'), 'freshwater'),
-        );
+        const requests = await editWhileWriting(async () => {
+          await addComment();
+          await typeInto(noteField('Comments'), 'freshwater');
+        });
         await confirm('Save changes');
         await screen.findByText('Saved to Anki.');
         expect(saveRequests(requests).at(-1)?.body).toEqual({
@@ -463,7 +466,7 @@ describe('CardEditor', () => {
 
       test('keeps the cursor in its field', async () => {
         await editWhileWriting(async () => {
-          noteField('Comments').focus();
+          await addComment();
           await typeInto(noteField('Comments'), 'freshwater');
         });
         expect(document.activeElement).toBe(noteField('Comments'));

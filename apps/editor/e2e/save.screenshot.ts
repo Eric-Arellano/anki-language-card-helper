@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import {
+  addComment,
   addVariant,
   attachImages,
   openNoteFromDeck,
@@ -136,11 +137,12 @@ test.describe('with Claude off', () => {
     await expectScreenshots(saveBar(page), 'ready-without-claude');
   });
 
-  // The sample גדול has a hint for remembering, and no notes, variant or image.
+  // The sample גדול has a hint for remembering, and no comment, variant or image.
   test('review-changes-each-kind', async ({ page }) => {
     await openNoteFromDeck(page, 'גדול');
     await typeEnglishMeaning(page, 'big');
     await page.getByLabel('Writing hint').fill('');
+    await addComment(page);
     await page
       .getByRole('textbox', { name: 'Comments', exact: true })
       .fill('Comes after the noun it describes.');
