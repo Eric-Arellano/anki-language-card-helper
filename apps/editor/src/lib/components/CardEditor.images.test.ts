@@ -54,14 +54,6 @@ function fileInput() {
 describe('CardEditor', () => {
   describe('attaching an image', () => {
     describe('by pasting', () => {
-      test('shows it, wherever the focus was', async () => {
-        await renderConnectedEditor();
-        await pasteImage(input('English meaning'));
-        expect((await screen.findByRole('img', { name: 'Attachment 1' })).getAttribute('src')).toBe(
-          'blob:preview',
-        );
-      });
-
       test('keeps the image out of a text field', async () => {
         await renderConnectedEditor();
         const event = new Event('paste', { bubbles: true, cancelable: true });
@@ -82,15 +74,6 @@ describe('CardEditor', () => {
         input('English meaning').dispatchEvent(event);
         expect(event.defaultPrevented).toBe(false);
       });
-
-      test('keeps one copy of an image pasted twice', async () => {
-        await renderConnectedEditor();
-        await pasteImage();
-        await screen.findByRole('img');
-        await pasteImage();
-        await new Promise((resolve) => setTimeout(resolve));
-        expect(thumbnails()).toHaveLength(1);
-      });
     });
 
     describe('by dropping', () => {
@@ -105,7 +88,9 @@ describe('CardEditor', () => {
         await fireEvent.drop(document.body, {
           dataTransfer: { ...emptyTransfer, types: ['text/uri-list'] },
         });
-        expect(screen.getByRole('alert').textContent).toContain('Copy the image');
+        expect(screen.getByRole('alert').textContent).toBe(
+          'The page you dragged from sent only a link, not the image. Copy the image, then paste it here.',
+        );
         expect(thumbnails()).toEqual([]);
       });
 
@@ -162,16 +147,18 @@ describe('CardEditor', () => {
     });
   });
 
-  describe('without an image', () => {
-    test('adds, with Images blank', async () => {
-      const requests = await renderConnectedEditor();
-      await fillDag();
-      expect(await addToDeck(requests)).toMatchObject({ fields: { Images: '' } });
+  describe('attaching to a note that has an image', () => {
+    test('keeps that one first', async () => {
+      await renderConnectedEditor({}, kelevNote({ Images: '<img src="dog-on-a-beach.jpg">' }));
+      const held = await imagesWidget().findByRole('img');
+      await dropFiles([png]);
+      const added = await imagesWidget().findByRole('img', { name: 'Attachment 2' });
+      expect(imagesWidget().getAllByRole('img')).toEqual([held, added]);
     });
   });
 
   describe('removing an image', () => {
-    test('drops it from the note and frees its preview', async () => {
+    test('drops it from the note', async () => {
       const requests = await renderConnectedEditor();
       await fillDag();
       await pasteImage();
@@ -179,7 +166,6 @@ describe('CardEditor', () => {
 
       await fireEvent.click(screen.getByRole('button', { name: 'Remove image 1' }));
       expect(thumbnails()).toEqual([]);
-      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:preview');
 
       expect(await addToDeck(requests)).toMatchObject({ fields: { Images: '' } });
       expect(mediaRequests(requests)).toEqual([]);
@@ -262,14 +248,6 @@ describe('CardEditor', () => {
       return requests;
     }
 
-    test('takes a paste while the focus is in the prompt', async () => {
-      await renderWithVariants();
-      noteField('Variant 1: English prompt').focus();
-      await pasteImage(noteField('Variant 1: English prompt'));
-      expect(await imagesWidget(VARIANT_1_IMAGES).findByRole('img')).toBeTruthy();
-      expect(imagesWidget().queryAllByRole('img')).toEqual([]);
-    });
-
     test('takes a paste after a click anywhere in its block', async () => {
       await renderWithVariants();
       const block = noteField('Variant 1: English prompt').closest('[data-image-field]');
@@ -284,7 +262,7 @@ describe('CardEditor', () => {
       noteField('Comments').focus();
       await pasteImage(noteField('Comments'));
       expect(await imagesWidget().findByRole('img')).toBeTruthy();
-      expect(imagesWidget(VARIANT_1_IMAGES).queryAllByRole('img')).toEqual([]);
+      expect(createImageBitmap).toHaveBeenCalledOnce();
     });
 
     test('shows the paste keys only in the widget a paste will go to', async () => {
@@ -306,7 +284,7 @@ describe('CardEditor', () => {
       await renderWithVariants();
       await dropFiles([png], noteField('Variant 1: English prompt'));
       expect(await imagesWidget(VARIANT_1_IMAGES).findByRole('img')).toBeTruthy();
-      expect(imagesWidget().queryAllByRole('img')).toEqual([]);
+      expect(createImageBitmap).toHaveBeenCalledOnce();
     });
 
     describe('without an answer', () => {

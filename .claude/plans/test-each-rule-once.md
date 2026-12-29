@@ -59,7 +59,7 @@ Measured on 2026-12-29, at #473.
 - **What that gives up**: nothing but the review would notice a sentence deleted by accident, since the evals cost money
   and don't run in CI. *Rejected: quoting the wording in tests, because they fail on every reword, right or wrong.*
 
-## PR 1: Recordings and images
+## PR 1 (done): Recordings and images
 
 The clearest overlap. About 2,200 lines.
 
@@ -72,6 +72,10 @@ The clearest overlap. About 2,200 lines.
     `forvo-filename`.
   - Two waits of 50 real milliseconds in `CardEditor.forvo`, to see that nothing happens.
 - **Keep**: an unreadable Downloads folder and a recording gone before it is read, which only `CardEditor.forvo` covers.
+- **Left for PR 11**: three tests still look for a CSS class, because no image shows the state: which box a dragged file
+  lights up, in `CardEditor.audio` and `.images`, and the pulse while the voice speaks, in `.computer-voice`.
+- **A trap for the other PRs**: a component test can pass for the wrong reason. Dropping `הלך.mp3` on “Past audio”
+  passed with the box broken, because the file's name also sends it there. So break the rule for tests that stay, too.
 
 ## PR 2: Saving, changes and Claude's check
 

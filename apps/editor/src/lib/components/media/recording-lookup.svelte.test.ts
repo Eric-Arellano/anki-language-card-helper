@@ -55,6 +55,10 @@ function lookupOf(typed: { spelling: string; pointed?: string }, attached?: Atta
       spelling = next;
       flushSync();
     },
+    setAttached(next: Attachment) {
+      audio = next;
+      flushSync();
+    },
     typePointed(next: string) {
       pointed = next;
       flushSync();
@@ -114,6 +118,15 @@ describe('createRecordingLookup', () => {
     });
   });
 
+  describe('with a found recording from before the window closed', () => {
+    test('keeps it for its own spelling, though Downloads has it no more', async () => {
+      const found: Attachment = { ...mine, foundFor: 'דג' };
+      const { attached } = lookupOf({ spelling: 'דג' }, found);
+      await outlastPause();
+      expect(attached()).toBe(found);
+    });
+  });
+
   describe('with several downloads', () => {
     test('offers each, and attaches the one picked', async () => {
       downloadsOf.mockResolvedValue({ kind: 'found', downloads: [DAG_AGAIN, DAG] });
@@ -165,6 +178,19 @@ describe('createRecordingLookup', () => {
     });
   });
 
+  describe('when a stored recording comes back after its removal', () => {
+    test('no longer says what to listen for', async () => {
+      readingsOf.mockResolvedValue(SEFER_READINGS);
+      const stored: Attachment = { kind: 'stored', filename: SEFER.storeAs };
+      const { lookup, setAttached } = lookupOf({ spelling: 'ספר', pointed: 'סֵפֶר' }, stored);
+      lookup.remove();
+      await outlastPause();
+      expect(lookup.caution).toBeDefined();
+      setAttached(stored);
+      expect(lookup.caution).toBeUndefined();
+    });
+  });
+
   describe('when asked to look again', () => {
     test('finds a new download, without asking for the readings again', async () => {
       const { lookup, attached } = lookupOf({ spelling: 'דג' });
@@ -192,6 +218,19 @@ describe('createRecordingLookup', () => {
       expect(fileOf).not.toHaveBeenCalled();
       expect(attached()).toBeUndefined();
       expect(lookup.pickup).toBeUndefined();
+    });
+
+    test('ignores a recording found for the spelling before', async () => {
+      downloadsOf.mockResolvedValueOnce({ kind: 'found', downloads: [DAG] });
+      const file = Promise.withResolvers<File>();
+      fileOf.mockReturnValueOnce(file.promise);
+      const { attached, typeSpelling } = lookupOf({ spelling: 'דג' });
+      await outlastPause();
+      expect(fileOf).toHaveBeenCalledOnce();
+      typeSpelling('דגל');
+      file.resolve(new File([], DAG.storeAs));
+      await outlastPause();
+      expect(attached()).toBeUndefined();
     });
 
     test.each([

@@ -52,8 +52,6 @@ describe('recordedFormNamedBy', () => {
   test.each([
     ['pronunciation_he_ללכת.mp3', 'word'],
     ['pronunciation_he_הלך.mp3', 'verbPast'],
-    ['pronunciation_he_הלך (1).mp3', 'verbPast'],
-    ['pronunciation_he_הָלַךְ.mp3', 'verbPast'],
   ])('names the form %s spells', (filename, form) => {
     expect(recordedFormNamedBy(filename, spellings)).toBe(form);
   });

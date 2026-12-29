@@ -80,6 +80,13 @@ describe('withoutRecordings', () => {
         },
       },
     ],
+    [
+      'a recording of only the past',
+      { ...verb, audio: { word: undefined, verbPast: recording } },
+      {
+        word: { message: 'Without a recording of the infinitive, Anki will play only the past.' },
+      },
+    ],
   ])('for a verb with %s', (_, recordable, expected) => {
     // The box of a form that has a recording doesn't show its message.
     const { word, verbPast } = withoutRecordings(recordable);
