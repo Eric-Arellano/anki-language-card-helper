@@ -8,6 +8,7 @@ import base64
 import inspect
 import unicodedata
 from collections.abc import Callable, Mapping
+from http import HTTPStatus
 from pathlib import Path
 from typing import TypedDict
 
@@ -15,6 +16,8 @@ from anki.collection import Collection
 from anki.errors import NotFoundError
 from anki.models import NotetypeDict
 from anki.notes import NoteId
+
+from .api_response import AppBug
 
 
 class Refusal(Exception):
@@ -33,6 +36,13 @@ class NoteInfo(TypedDict):
     # Seconds since the epoch.
     mod: int
     fields: dict[str, FieldInfo]
+
+
+class ReadReply(TypedDict):
+    """AnkiConnect's envelope, so a refusal is its `error` rather than an HTTP error."""
+
+    result: object
+    error: str | None
 
 
 def version(collection: Collection) -> int:
@@ -98,6 +108,22 @@ READ_ACTIONS: Mapping[str, Callable[..., object]] = {
     "notesInfo": notes_info,
     "retrieveMediaFile": retrieve_media_file,
 }
+
+
+def answer(collection: Collection, request: object) -> ReadReply:
+    match request:
+        case {"action": str(action_name), **rest} if rest.keys() <= {"params"}:
+            pass
+        case _:
+            raise AppBug(HTTPStatus.BAD_REQUEST, "The body must be { action, params }")
+    if action_name not in READ_ACTIONS:
+        raise AppBug(HTTPStatus.FORBIDDEN, f"{action_name} is not a read this app may ask Anki for")
+
+    try:
+        return {"result": read(collection, action_name, rest.get("params")), "error": None}
+    # Any failure goes in `error`, such as a search Anki can't parse.
+    except Exception as error:
+        return {"result": None, "error": str(error)}
 
 
 def read(collection: Collection, action_name: str, params: object) -> object:

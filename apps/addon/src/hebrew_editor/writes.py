@@ -36,6 +36,10 @@ class LoadedNote(TypedDict):
     fields: dict[str, str]
 
 
+class StoredMedia(TypedDict):
+    filename: str
+
+
 def add_note(collection: Collection, request: object) -> ApiResponse:
     match request:
         case {
@@ -149,7 +153,7 @@ def save_note(collection: Collection, note_id_in_path: str, request: object) -> 
     return _answer_with_note(collection, note.id, changes)
 
 
-def store_media(collection: Collection, request: object) -> ApiResponse:
+def store_media(collection: Collection, request: object) -> StoredMedia:
     match request:
         case {"filename": str(filename), "data": str(data), **rest} if (
             not rest and STORABLE_FILENAME.fullmatch(filename) and _is_base64(data)
@@ -162,7 +166,7 @@ def store_media(collection: Collection, request: object) -> ApiResponse:
             )
     # With the name taken by different bytes, Anki stores these under a new name.
     stored_filename = collection.media.write_data(filename, base64.b64decode(data))
-    return ApiResponse(HTTPStatus.OK, {"filename": stored_filename})
+    return {"filename": stored_filename}
 
 
 def _is_text_by_name(fields: object) -> TypeGuard[dict[str, str]]:

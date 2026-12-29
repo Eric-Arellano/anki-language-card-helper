@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Literal, TypedDict
 
 from .anthropic_api import AnthropicUnreachable, ask_anthropic
+from .api_response import AppBug
 from .replace_file import replace_file
 
 logger = logging.getLogger(__name__)
@@ -92,8 +93,13 @@ def save_key(private_folder: Path, key: str) -> None:
     replace_file(private_folder / KEY_FILENAME, key)
 
 
-def check_then_save_key(private_folder: Path, pasted: str) -> KeySaved | KeyNotSaved:
-    """Save the key in `pasted` once Anthropic accepts it."""
+def check_then_save_key(private_folder: Path, request: object) -> KeySaved | KeyNotSaved:
+    """Save the key that the learner pasted once Anthropic accepts it."""
+    match request:
+        case {"key": str(pasted), **rest} if not rest:
+            pass
+        case _:
+            raise AppBug(HTTPStatus.BAD_REQUEST, "The body must be { key }")
     key = parse_key(pasted)
     if key is None:
         return {"kind": "notAKey"}

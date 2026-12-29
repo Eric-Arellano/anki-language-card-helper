@@ -47,11 +47,18 @@ class AppBug(Exception):
         self.details = details
 
 
-def answer_or_error(answer: Callable[[], ApiResponse]) -> ApiResponse:
-    """What `answer` returns, or the response that tells the page why it failed. An error of any
-    other kind is a bug too."""
+def answer_or_error(answer: Callable[[], object]) -> ApiResponse:
+    """The response that `answer` gives, or the one that tells the page why it failed.
+
+    `answer` may return just the value for the page, which goes as OK, or an `ApiResponse` when the
+    response needs headers, a change to the collection or another status. It raises
+    `LearnerFacingError` or `AppBug` to refuse the request. An error of any other kind is a bug too.
+    """
     try:
-        response = answer()
+        answered = answer()
+        response = (
+            answered if isinstance(answered, ApiResponse) else ApiResponse(HTTPStatus.OK, answered)
+        )
         # Encoded here, so a body that JSON can't hold is a failure the page hears of.
         _ = response.content
         return response
