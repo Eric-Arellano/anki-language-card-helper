@@ -15,7 +15,7 @@ import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/diction
 import { vi } from 'vitest';
 import { askForMeanings, askForNoteCheck, askForSuggestions } from '#lib/ai/ask.ts';
 import type { CheckRequest, NoteCheck } from '#lib/ai/check.ts';
-import type { AnkiSetup, LoadedNote } from '#lib/api/anki.ts';
+import type { AnkiSetup, LoadedNote, StudyTime } from '#lib/api/anki.ts';
 import type { KeyCheck, SaveKeyResult } from '#lib/api/claude.ts';
 import { fetchHomographs, fetchReadings } from '#lib/api/dictionary.ts';
 import type { AddonError } from '#lib/api/http.ts';
@@ -47,6 +47,15 @@ export const ankiIsSetUp: AnkiSetup = {
   fieldOrder: FIELD_NAMES,
   makesDeck: false,
   hasAddedWord: true,
+};
+
+/** A new learner's study time, with fewer choices than the add-on gives. */
+export const tenMinutesADay: StudyTime = {
+  choices: [
+    { minutes: 5, newCards: 3, reviews: 30 },
+    { minutes: 10, newCards: 5, reviews: 50 },
+  ],
+  inUse: { kind: 'choice', minutes: 10 },
 };
 
 export const deckWasRenamed: AnkiSetup = {
@@ -109,6 +118,9 @@ export type AddonReplies = {
   suggest?: (request: SuggestRequest) => Suggestions | Promise<Suggestions>;
   improveMeanings?: (request: MeaningsRequest) => MeaningSuggestions | Promise<MeaningSuggestions>;
   check?: (request: CheckRequest, signal?: AbortSignal) => NoteCheck | Promise<NoteCheck>;
+  studyTime?: () => StudyTime | null | Response;
+  // By default, Anki takes the choice.
+  chooseStudyTime?: (body: { minutes: number }) => Response | Promise<Response>;
   // By default, Anthropic accepts any key.
   checkKey?: () => KeyCheck | null | Response | Promise<KeyCheck | Response>;
   saveKey?: (body: { key: string }) => SaveKeyResult | Response | Promise<SaveKeyResult>;
@@ -131,6 +143,8 @@ export function stubAddon({
   suggest = () => ({}),
   improveMeanings = () => ({ meanings: [] }),
   check = () => ({ findings: [] }),
+  studyTime = () => tenMinutesADay,
+  chooseStudyTime = () => Response.json(null),
   checkKey = () => 'accepted',
   saveKey = () => ({ kind: 'saved', replacedAnother: false }),
 }: AddonReplies = {}) {
@@ -189,6 +203,11 @@ export function stubAddon({
       return init?.method === 'POST' ? saveNote(note, body) : Response.json(note);
     }
     if (input === '/api/anki/media') return storeMedia(body);
+    if (input === '/api/anki/study-time') {
+      if (init?.method === 'POST') return chooseStudyTime(body);
+      const answer = studyTime();
+      return answer instanceof Response ? answer : Response.json(answer);
+    }
     if (input === '/api/claude/key') {
       if (init?.method === 'DELETE') return Response.json(null);
       const answer = await (init?.method === 'POST' ? saveKey(body) : checkKey());

@@ -98,6 +98,7 @@ def preset_of(collection: Collection, deck: str) -> dict:
         "name": preset["name"],
         "retention": pytest.approx(preset["desiredRetention"]),
         "newCardsADay": preset["new"]["perDay"],
+        "reviewsADay": preset["rev"]["perDay"],
         "burySiblings": (preset["new"]["bury"], preset["rev"]["bury"]),
     }
 
@@ -138,13 +139,15 @@ def test_first_word_makes_the_decks_and_puts_each_card_in_its_own(
     assert preset_of(collection, "Hebrew") == {
         "name": "Hebrew",
         "retention": 0.9,
-        "newCardsADay": 20,
+        "newCardsADay": 5,
+        "reviewsADay": 50,
         "burySiblings": (True, True),
     }
     assert preset_of(collection, "Hebrew::Writing") == {
         "name": "Hebrew Writing",
         "retention": 0.85,
-        "newCardsADay": 4,
+        "newCardsADay": 1,
+        "reviewsADay": 10,
         "burySiblings": (True, True),
     }
     deck = collection.decks.by_name("Hebrew")
@@ -517,13 +520,15 @@ def test_the_first_add_gives_our_options_to_a_deck_imported_without_presets(
     assert preset_of(collection, "Hebrew") == {
         "name": "Hebrew",
         "retention": 0.9,
-        "newCardsADay": 20,
+        "newCardsADay": 5,
+        "reviewsADay": 50,
         "burySiblings": (True, True),
     }
     assert preset_of(collection, "Hebrew::Writing") == {
         "name": "Hebrew Writing",
         "retention": 0.85,
-        "newCardsADay": 4,
+        "newCardsADay": 1,
+        "reviewsADay": 10,
         "burySiblings": (True, True),
     }
     assert collection.get_config("fsrs") is True
@@ -559,20 +564,38 @@ def test_the_first_add_keeps_a_preset_the_learner_chose_for_an_imported_deck(
     assert preset_of(collection, "Hebrew::Writing")["name"] == "Hebrew Writing"
 
 
-def test_the_first_add_keeps_daily_limits_the_learner_set_on_the_default_preset(
-    collection: Collection, ask: Ask, tmp_path: Path
+@pytest.mark.parametrize(
+    ("new_cards", "reviews", "limits", "writing_limits"),
+    [
+        # Anki's own are 20 and 200, which the learner left alone where a case has them.
+        (7, 90, (7, 90), (7, 90)),
+        (7, 200, (7, 70), (7, 70)),
+        (20, 90, (5, 90), (1, 90)),
+        (0, 200, (0, 50), (0, 10)),
+    ],
+)
+def test_the_first_add_keeps_daily_limits_the_learner_changed_on_the_default_preset(
+    collection: Collection,
+    ask: Ask,
+    tmp_path: Path,
+    new_cards: int,
+    reviews: int,
+    limits: tuple[int, int],
+    writing_limits: tuple[int, int],
 ) -> None:
     import_deck(collection, tmp_path)
     default = collection.decks.config_dict_for_deck_id(deck_id(collection, "Hebrew"))
-    default["new"]["perDay"] = 5
-    default["rev"]["perDay"] = 50
+    default["new"]["perDay"] = new_cards
+    default["rev"]["perDay"] = reviews
     collection.decks.update_config(default)
 
     add(ask, KELEV)
 
-    for deck, name in [("Hebrew", "Hebrew"), ("Hebrew::Writing", "Hebrew Writing")]:
-        preset = collection.decks.config_dict_for_deck_id(deck_id(collection, deck))
-        assert (preset["name"], preset["new"]["perDay"], preset["rev"]["perDay"]) == (name, 5, 50)
+    presets = [preset_of(collection, deck) for deck in ("Hebrew", "Hebrew::Writing")]
+    assert [(each["name"], each["newCardsADay"], each["reviewsADay"]) for each in presets] == [
+        ("Hebrew", *limits),
+        ("Hebrew Writing", *writing_limits),
+    ]
 
 
 def test_the_first_add_keeps_the_options_of_an_imported_deck_with_the_learners_own_cards(

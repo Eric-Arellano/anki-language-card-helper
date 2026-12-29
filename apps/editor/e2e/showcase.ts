@@ -184,6 +184,20 @@ test.describe('the guide to other words', () => {
   });
 });
 
+// The page on studying, where a learner changes how long they study each day.
+test.describe('the guide to studying', () => {
+  test.use({ deviceScaleFactor: 2 });
+
+  test('studying-study-time', async ({ page }) => {
+    await openEditor(page);
+    await openSettings(page);
+    const studyTime = sectionTitled(page, 'Study time');
+    await expect(studyTime).toBeVisible();
+    await fitWindowToPage(page, HALF);
+    await saveBetween(studyTime, studyTime, 'studying-study-time');
+  });
+});
+
 // The page on recordings. The scenario's Downloads folder holds one of ספר.
 test.describe('the guide to recordings', () => {
   test.use({ anki: { scenario: 'forvo-sefer' }, deviceScaleFactor: 2 });

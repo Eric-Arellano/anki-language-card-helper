@@ -42,12 +42,11 @@ from .note_type import (
     NOTE_TYPE,
     PART_VERSIONS,
     STYLING,
+    WRITING_DECK,
 )
 from .setup_check import find_problem, has_words
+from .study_time import REVIEWS_PER_NEW_CARD, STARTING_LIMITS, DailyLimits
 
-# Where a card type asks the learner to recall the Hebrew, which is harder at every interval than
-# recognizing it, so the deck has a retention and a daily limit of its own.
-WRITING_DECK = f"{DECK}::Writing"
 RECOGNITION_CARD_TYPES = ("Reading", "Listening")
 
 
@@ -57,13 +56,15 @@ class Preset:
 
     name: str
     desired_retention: float
-    new_cards_a_day: int
+    limits: DailyLimits
 
 
 PRESETS = {
-    DECK: Preset("Hebrew", desired_retention=0.9, new_cards_a_day=20),
+    DECK: Preset("Hebrew", desired_retention=0.9, limits=STARTING_LIMITS[DECK]),
     # 85% makes the gaps between reviews nearly twice as long as 90% does.
-    WRITING_DECK: Preset("Hebrew Writing", desired_retention=0.85, new_cards_a_day=4),
+    WRITING_DECK: Preset(
+        "Hebrew Writing", desired_retention=0.85, limits=STARTING_LIMITS[WRITING_DECK]
+    ),
 }
 
 
@@ -156,21 +157,40 @@ def _give_preset(
     )
     if config is None:
         config = options.defaults
-        anki_new_cards_a_day = config.config.new_per_day
+        anki_limits = _limits_of(config)
         # What has Anki add it.
         config.id = 0
         config.name = preset.name
         config.config.desired_retention = preset.desired_retention
-        config.config.new_per_day = preset.new_cards_a_day
-        if keeps_limits:
-            in_use = _config_in_use(options).config
-            config.config.reviews_per_day = in_use.reviews_per_day
-            if in_use.new_per_day != anki_new_cards_a_day:
-                config.config.new_per_day = in_use.new_per_day
+        limits = (
+            _keep_changed_limits(_limits_of(_config_in_use(options)), anki_limits, preset.limits)
+            if keeps_limits
+            else preset.limits
+        )
+        config.config.new_per_day = limits.new_cards
+        config.config.reviews_per_day = limits.reviews
         # So a new word brings one card on its first day, and the others on later days.
         config.config.bury_new = True
         config.config.bury_reviews = True
     _update_options(collection, deck_id, options, config, fsrs=options.fsrs)
+
+
+def _keep_changed_limits(
+    in_use: DailyLimits, anki_limits: DailyLimits, ours: DailyLimits
+) -> DailyLimits:
+    """Our limits, except where the learner changed Anki's."""
+    new_cards = ours.new_cards if in_use.new_cards == anki_limits.new_cards else in_use.new_cards
+    return DailyLimits(
+        new_cards,
+        # Enough for the new cards, which Anki would otherwise hold back, and never none.
+        reviews=max(new_cards * REVIEWS_PER_NEW_CARD, ours.reviews)
+        if in_use.reviews == anki_limits.reviews
+        else in_use.reviews,
+    )
+
+
+def _limits_of(config: DeckConfig) -> DailyLimits:
+    return DailyLimits(config.config.new_per_day, config.config.reviews_per_day)
 
 
 def _config_in_use(options: DeckConfigsForUpdate) -> DeckConfig:
