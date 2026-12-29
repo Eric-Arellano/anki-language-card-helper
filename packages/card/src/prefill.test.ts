@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { draftFromNote } from './from-note.ts';
 import { type CardInputsDraft, emptyInputsDraft } from './inputs.ts';
 import type { OfferedLine } from './meanings/line.ts';
-import { prefillBlanks, prefillDraft } from './prefill.ts';
+import { NO_CHOICES, prefillBlanks, prefillDraft } from './prefill.ts';
 
 const kelev = realEntry('כלב', 'noun');
 const shulchan = realEntry('שולחן', 'noun');
@@ -51,7 +51,7 @@ describe('prefillDraft', () => {
           verb: typed.verb,
           adjective: typed.adjective,
         },
-        choices: {},
+        choices: NO_CHOICES,
       });
     });
 
@@ -59,7 +59,7 @@ describe('prefillDraft', () => {
       test('leaves the plural blank and offers both', () => {
         const { draft, choices } = prefillDraft(typed, realEntry('כנף', 'noun'));
         expect(draft.noun.plural).toBe('');
-        expect(choices).toEqual({ plural: ['כְּנָפוֹת', 'כְּנָפַיִם'] });
+        expect(choices).toEqual({ ...NO_CHOICES, noun: { plural: ['כְּנָפוֹת', 'כְּנָפַיִם'] } });
       });
     });
 
@@ -73,7 +73,7 @@ describe('prefillDraft', () => {
       test('leaves the root blank and offers both', () => {
         const { draft, choices } = prefillDraft(typed, realEntry('רמקול', 'noun'));
         expect(draft.root).toBe('');
-        expect(choices).toEqual({ root: ['ק־ו־ל', 'ר־ו־ם'] });
+        expect(choices).toEqual({ ...NO_CHOICES, root: ['ק־ו־ל', 'ר־ו־ם'] });
       });
     });
 
@@ -121,7 +121,10 @@ describe('prefillDraft', () => {
           noun: { ...kelev.noun, feminineSingulars, femininePlurals },
         });
         expect([draft.noun.feminine, draft.noun.femininePlural]).toEqual(['', '']);
-        expect(choices).toEqual({ feminine: feminineSingulars, femininePlural: femininePlurals });
+        expect(choices).toEqual({
+          ...NO_CHOICES,
+          noun: { feminine: feminineSingulars, femininePlural: femininePlurals },
+        });
       });
     });
 
@@ -154,7 +157,7 @@ describe('prefillDraft', () => {
             future: 'יְדַבֵּר',
           },
         },
-        choices: {},
+        choices: NO_CHOICES,
       });
     });
 
@@ -197,7 +200,7 @@ describe('prefillDraft', () => {
               future: 'יְדֻבַּר',
             },
           },
-          choices: {},
+          choices: NO_CHOICES,
         });
       });
     });
@@ -233,7 +236,7 @@ describe('prefillDraft', () => {
           verb: { ...diber.verb, presents, futures },
         });
         expect(draft.verb).toMatchObject({ present: '', future: '' });
-        expect(choices).toEqual({ present: presents, future: futures });
+        expect(choices).toEqual({ ...NO_CHOICES, verb: { present: presents, future: futures } });
       });
     });
 
@@ -252,7 +255,7 @@ describe('prefillDraft', () => {
       test('leaves the root blank and offers both', () => {
         const { draft, choices } = prefillDraft(typed, { ...diber, roots: ['ד־ב־ר', 'ד־ב־ב'] });
         expect(draft.root).toBe('');
-        expect(choices).toEqual({ root: ['ד־ב־ר', 'ד־ב־ב'] });
+        expect(choices).toEqual({ ...NO_CHOICES, root: ['ד־ב־ר', 'ד־ב־ב'] });
       });
     });
   });
@@ -273,7 +276,7 @@ describe('prefillDraft', () => {
             femininePlural: 'גְּדוֹלוֹת',
           },
         },
-        choices: {},
+        choices: NO_CHOICES,
       });
     });
 
@@ -281,7 +284,10 @@ describe('prefillDraft', () => {
       test('leaves that form blank and offers both', () => {
         const { draft, choices } = prefillDraft(typed, realEntry('ישראלי', 'adjective'));
         expect(draft.adjective.masculinePlural).toBe('');
-        expect(choices).toEqual({ masculinePlural: ['יִשְׂרְאֵלִים', 'יִשְׂרְאֵלִיִּים'] });
+        expect(choices).toEqual({
+          ...NO_CHOICES,
+          adjective: { masculinePlural: ['יִשְׂרְאֵלִים', 'יִשְׂרְאֵלִיִּים'] },
+        });
       });
     });
 
@@ -290,7 +296,7 @@ describe('prefillDraft', () => {
         const roots = ['ג־ד־ל', 'ג־ד־ד'];
         const { draft, choices } = prefillDraft(typed, { ...gadol, roots });
         expect(draft.root).toBe('');
-        expect(choices).toEqual({ root: roots });
+        expect(choices).toEqual({ ...NO_CHOICES, root: roots });
       });
     });
 
@@ -352,7 +358,7 @@ describe('prefillDraft', () => {
           }),
         ).toEqual({
           draft: { ...typed, word: title, wordPointed: pointed, partOfSpeech },
-          choices: {},
+          choices: NO_CHOICES,
         });
       },
     );
@@ -368,7 +374,7 @@ describe('prefillBlanks', () => {
     const blankPlural = { ...held, noun: { ...held.noun, plural: '' } };
     expect(prefillBlanks(blankPlural, kelev)).toEqual({
       draft: { ...held, partOfSpeech: 'noun', meanings },
-      choices: {},
+      choices: NO_CHOICES,
     });
   });
 
@@ -376,7 +382,7 @@ describe('prefillBlanks', () => {
     const oldFormat = { ...held, wordPointed: '(ms) כֶּלֶב', root: 'כ־ל־ב' };
     expect(prefillBlanks(oldFormat, kelev)).toEqual({
       draft: { ...oldFormat, partOfSpeech: 'noun', meanings },
-      choices: { wordPointed: ['כֶּלֶב'] },
+      choices: { ...NO_CHOICES, wordPointed: ['כֶּלֶב'] },
     });
   });
 
@@ -389,7 +395,20 @@ describe('prefillBlanks', () => {
     };
     expect(prefillBlanks(note, kelev)).toEqual({
       draft: { ...note, meanings },
-      choices: { word: ['כלב'], partOfSpeech: ['noun'], gender: ['m'] },
+      choices: { ...NO_CHOICES, word: ['כלב'], partOfSpeech: ['noun'], noun: { gender: ['m'] } },
+    });
+  });
+
+  test("offers a noun's forms as a noun's only, to a note that is an adjective", () => {
+    const note = {
+      ...held,
+      partOfSpeech: 'adjective' as const,
+      noun: { ...held.noun, feminine: 'גְּדוֹלָה' },
+      adjective: { ...held.adjective, feminine: 'גְּדוֹלָה' },
+    };
+    expect(prefillBlanks(note, kelev)).toEqual({
+      draft: { ...note, meanings },
+      choices: { ...NO_CHOICES, partOfSpeech: ['noun'], noun: { feminine: ['כַּלְבָּה'] } },
     });
   });
 
@@ -417,7 +436,7 @@ describe('prefillBlanks', () => {
         noun: { ...kelev.noun, plurals },
       });
       expect(draft.noun.plural).toBe('כְּלָבִים');
-      expect(choices).toEqual({ plural: plurals });
+      expect(choices).toEqual({ ...NO_CHOICES, noun: { plural: plurals } });
     });
   });
 
@@ -430,14 +449,14 @@ describe('prefillBlanks', () => {
     ])('fills the infinitive’s %s where the note leaves it blank', (_, blank) => {
       const { draft, choices } = prefillBlanks(blank, diber);
       expect([draft.word, draft.wordPointed]).toEqual(['לדבר', 'לְדַבֵּר']);
-      expect(choices).toEqual({});
+      expect(choices).toEqual(NO_CHOICES);
     });
 
     test('keeps another infinitive, offering the entry’s', () => {
       const other = { ...note, word: 'לומר', wordPointed: 'לוֹמַר' };
       const { draft, choices } = prefillBlanks(other, diber);
       expect([draft.word, draft.wordPointed]).toEqual(['לומר', 'לוֹמַר']);
-      expect(choices).toEqual({ infinitives: diber.verb.infinitives });
+      expect(choices).toEqual({ ...NO_CHOICES, infinitives: diber.verb.infinitives });
     });
   });
 
@@ -446,7 +465,7 @@ describe('prefillBlanks', () => {
       const past = { ...emptyInputsDraft(), word: 'דיבר', wordPointed: 'דִּבֵּר' };
       const { draft, choices } = prefillBlanks(past, diber);
       expect([draft.word, draft.wordPointed, draft.verb.past]).toEqual(['דיבר', 'דִּבֵּר', 'דִּבֵּר']);
-      expect(choices).toEqual({ infinitives: diber.verb.infinitives });
+      expect(choices).toEqual({ ...NO_CHOICES, infinitives: diber.verb.infinitives });
     });
 
     test("keeps the note's past, offering the entry's", () => {
@@ -457,7 +476,7 @@ describe('prefillBlanks', () => {
       };
       const { draft, choices } = prefillBlanks(note, diber);
       expect(draft.verb.unpointedPast).toBe('אמר');
-      expect(choices.unpointedPast).toEqual(['דיבר']);
+      expect(choices.verb.unpointedPast).toEqual(['דיבר']);
     });
 
     test("keeps the note's binyan, offering the entry's", () => {
@@ -468,7 +487,7 @@ describe('prefillBlanks', () => {
       };
       const { draft, choices } = prefillBlanks(note, diber);
       expect(draft.verb.binyan).toBe("pa'al");
-      expect(choices.binyan).toEqual(["pi'el"]);
+      expect(choices.verb.binyan).toEqual(["pi'el"]);
     });
   });
   describe("in pu'al", () => {
@@ -476,7 +495,7 @@ describe('prefillBlanks', () => {
       const note = { ...emptyInputsDraft(), word: 'דבר', wordPointed: 'דֻּבַּר' };
       const { draft, choices } = prefillBlanks(note, realEntry('דובר', 'verb'));
       expect([draft.word, draft.wordPointed]).toEqual(['דבר', 'דֻּבַּר']);
-      expect(choices).toEqual({ word: ['דובר'] });
+      expect(choices).toEqual({ ...NO_CHOICES, word: ['דובר'] });
     });
   });
 });
