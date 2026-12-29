@@ -10,6 +10,8 @@ The app already knows what the word is not. So it drafts the hint itself, as “
 every word that needs one. The draft is good enough to keep, and nobody has to write anything. A learner who wants a
 better hint can write one, or have Claude turn the draft into a Hebrew phrase.
 
+The Reading card shows a hint in Hebrew or English, and no other card shows it.
+
 `tell-same-english-words-apart.md` is about two Hebrew words with the same English. Where the hint shows on the page is
 in `optional-parts-in-one-section.md`.
 
@@ -116,24 +118,7 @@ These are the drafts for some of my words:
 - **An obscure reading counts too**, such as “marten” for דלק, because Wiktionary doesn't say how common a word is. This
   matters less now that nobody has to write the hint.
 
-### On the cards
-
-- **The hint shows only on the Reading card.** The backs of the Writing and Listening cards drop it, because it says
-  nothing once the answer is showing. The Reading back repeats its front, so the hint stays there.
-
-## PR 1: Show the hint only on the Reading card, in either language
-
-- `Reading.front.html` drops `lang="he"` from the hint, since a hint can now be in either language. `.reading-hint`
-  already takes its direction from its text. `Writing.back.html` and `Listening.back.html` drop the hint.
-- I edit the three in Anki, and then `pnpm snapshot-note-type` records them. `set_up.py` brings other learners' cards up
-  to date the next time they add or save a word.
-- In `note-type.ts`, the field's `description` becomes “Optional. Says which word it is, if the spelling is unclear”. It
-  loses `rtl`, which only sets how Anki's own editor shows the field.
-- `tell-same-english-words-apart.md` changes the Writing back too, so whichever lands second takes its snapshot after
-  the first.
-- Look at a Hebrew hint and an English one on a real card, in Anki and on a phone.
-
-## PR 2: Draft the hint
+## PR 1: Draft the hint
 
 - A pure `packages/card/src/reading-hint.ts` writes the draft from `homographsOf`'s answer, the word's part of speech
   and the parts of speech of its own entries. It isn't in `checks/`, whose files never fill a field. `homographsOf`
@@ -152,7 +137,7 @@ These are the drafts for some of my words:
   part of speech, as today, with why it works: “For “book”, write “קראתי ספר”, which doesn't fit “barber”. Don't
   translate the word, because the English is the answer.”
 - “Suggest with Claude” treats a hint that is the draft as blank, and so does `suggestBlocker`. Claude's phrase then
-  still replaces it, as it fills a blank one today, until PR 3 gives the hint its own button.
+  still replaces it, as it fills a blank one today, until PR 2 gives the hint its own button.
 - `/he/cards/`, `/he/better-cards/` and `/he/adding-words/` say that the card helper drafts this hint.
   `/he/better-cards/` shows how to write a better one. Run `refresh-showcase`, whose cards type קראתי ספר today.
 - Tests, on real entries: each row of the table above, verbs as the word and as the reading, a word that is itself two
@@ -161,7 +146,7 @@ These are the drafts for some of my words:
   word from Anki with and without a hint, a search still running, and one that failed. Screenshots of
   `hints-and-examples` and `save`.
 
-## PR 3: Let Claude improve the hint
+## PR 2: Let Claude improve the hint
 
 - The hint gets a request of its own, with its own prompt, answer schema and guards. Only this one looks up the other
   readings, and it doesn't wait for a verb's prepositions. `suggest.ts`, `SUGGESTED_HINTS` and `suggestBlocker` drop the
@@ -190,14 +175,15 @@ These are the drafts for some of my words:
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job.
-- PR 1 and 3 change the note type or a scenario, so also `pnpm build`, then `just lint && just check && just test`.
+- PR 2 changes a scenario, so also `pnpm build`, then `just lint && just check && just test`.
 - Each PR that changes the site: `pnpm site`, at a phone's width too.
-- Before PR 2 merges, I read the drafts for my 30 words and for 50 others. If more than a few mislead, the rule changes
+- Before PR 1 merges, I read the drafts for my 30 words and for 50 others. If more than a few mislead, the rule changes
   first.
-- After PR 2, in `pnpm sandbox no-claude-key`: ספר gets its hint with no typing, and Cmd+Enter twice adds it.
-- After PR 2, watch my partner add ספר. If he doesn't notice that he can change the hint, that is fine. If he thinks he
+- After PR 1, in `pnpm sandbox no-claude-key`: ספר gets its hint with no typing, and Cmd+Enter twice adds it.
+- After PR 1, watch my partner add ספר. If he doesn't notice that he can change the hint, that is fine. If he thinks he
   has to, the line under “Reading hint” is wrong.
-- After PR 2, open אח from my deck. Its hint is flagged, and one click fills it in.
+- After PR 1, open אח from my deck. Its hint is flagged, and one click fills it in.
+- After PR 1, look at a drafted hint on a Reading card on my phone.
 
 ## Left out
 

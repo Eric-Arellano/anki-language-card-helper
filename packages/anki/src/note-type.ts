@@ -121,8 +121,7 @@ export const FIELDS = {
     shownFor: PARTS_OF_SPEECH,
     group: 'Hints and examples',
     label: 'Reading hint',
-    description: 'Optional. A Hebrew phrase, if the spelling is unclear',
-    rtl: true,
+    description: 'Optional. Tells apart Hebrew words spelled the same',
   },
   images: {
     name: 'Images',

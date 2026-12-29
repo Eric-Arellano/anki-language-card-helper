@@ -29,8 +29,8 @@
     },
     {
       "name": "Reading hint",
-      "description": "Optional. A Hebrew phrase, if the spelling is unclear",
-      "rtl": true,
+      "description": "Optional. Tells apart Hebrew words spelled the same",
+      "rtl": false,
       "collapsed": false
     },
     {
@@ -127,18 +127,18 @@
   "templates": [
     {
       "name": "Reading",
-      "qfmt": "<div class=\"word-to-read\" dir=\"rtl\" lang=\"he\">{{Word}}</div>\n{{#Reading hint}}<div class=\"reading-hint\">Hint: <bdi lang=\"he\">{{Reading hint}}</bdi></div>{{/Reading hint}}\n",
+      "qfmt": "<div class=\"word-to-read\" dir=\"rtl\" lang=\"he\">{{Word}}</div>\n{{#Reading hint}}<div class=\"reading-hint\">Hint: <bdi>{{Reading hint}}</bdi></div>{{/Reading hint}}\n",
       "afmt": "{{FrontSide}}\n\n<hr id=\"answer\">\n\n{{#Meanings}}<div class=\"meanings\">{{Meanings}}</div>{{/Meanings}}\n\n<div class=\"answer-pointed\" data-gender=\"{{text:Gender}}\" dir=\"rtl\" lang=\"he\">{{Answer pointed}}{{^Answer pointed}}{{Word pointed}}{{^Word pointed}}{{Answer}}{{/Word pointed}}{{/Answer pointed}} {{Audio}}{{^Audio}}{{#Binyan}}{{#Answer pointed}}{{tts he_IL voices=Apple_Carmit_(Enhanced):Answer pointed}}{{/Answer pointed}}{{^Answer pointed}}{{#Word pointed}}{{tts he_IL voices=Apple_Carmit_(Enhanced):Word pointed}}{{/Word pointed}}{{/Answer pointed}}{{/Binyan}}{{^Binyan}}{{#Word pointed}}{{tts he_IL voices=Apple_Carmit_(Enhanced):Word pointed}}{{/Word pointed}}{{/Binyan}}{{/Audio}}</div>\n{{#Gender}}<div class=\"gender\" data-gender=\"{{text:Gender}}\"></div>{{/Gender}}\n{{#Forms}}<div class=\"forms\">{{Forms}}</div>{{/Forms}}\n{{#Binyan}}<div class=\"binyan-and-root\">{{Binyan}}{{#Root}} · <span dir=\"rtl\" lang=\"he\">{{Root}}</span>{{/Root}}</div>{{/Binyan}}\n{{^Binyan}}{{#Root}}<div class=\"binyan-and-root\">root: <span dir=\"rtl\" lang=\"he\">{{Root}}</span></div>{{/Root}}{{/Binyan}}\n\n{{#Images}}<div class=\"pictures\">{{Images}}</div>{{/Images}}\n{{#Examples}}<div class=\"examples\">{{Examples}}</div>{{/Examples}}\n{{#Comments}}<div class=\"notes\">Note: {{Comments}}</div>{{/Comments}}\n"
     },
     {
       "name": "Writing",
       "qfmt": "{{#Meanings}}<div class=\"meanings asks-prepositions\">{{Meanings}}</div>{{/Meanings}}\n{{#Writing hint}}<div class=\"writing-hint\">Hint: <bdi>{{Writing hint}}</bdi></div>{{/Writing hint}}\n{{#Images}}<div class=\"pictures\">{{Images}}</div>{{/Images}}\n\n<div class=\"what-to-type\" data-part-of-speech=\"{{text:Part of speech}}\" data-binyan=\"{{text:Binyan}}\"></div>\n<div dir=\"rtl\" lang=\"he\">{{type:Answer}}</div>\n",
-      "afmt": "{{#Meanings}}<div class=\"meanings\">{{Meanings}}</div>{{/Meanings}}\n{{#Writing hint}}<div class=\"writing-hint\">Hint: <bdi>{{Writing hint}}</bdi></div>{{/Writing hint}}\n<div dir=\"rtl\" lang=\"he\">{{type:Answer}}</div>\n\n<hr id=\"answer\">\n\n<div class=\"answer-pointed\" data-gender=\"{{text:Gender}}\" dir=\"rtl\" lang=\"he\">{{Answer pointed}}{{^Answer pointed}}{{Word pointed}}{{^Word pointed}}{{Answer}}{{/Word pointed}}{{/Answer pointed}} {{Audio}}{{^Audio}}{{#Binyan}}{{#Answer pointed}}{{tts he_IL voices=Apple_Carmit_(Enhanced):Answer pointed}}{{/Answer pointed}}{{^Answer pointed}}{{#Word pointed}}{{tts he_IL voices=Apple_Carmit_(Enhanced):Word pointed}}{{/Word pointed}}{{/Answer pointed}}{{/Binyan}}{{^Binyan}}{{#Word pointed}}{{tts he_IL voices=Apple_Carmit_(Enhanced):Word pointed}}{{/Word pointed}}{{/Binyan}}{{/Audio}}</div>\n{{#Gender}}<div class=\"gender\" data-gender=\"{{text:Gender}}\"></div>{{/Gender}}\n{{#Forms}}<div class=\"forms\">{{Forms}}</div>{{/Forms}}\n{{#Binyan}}<div class=\"binyan-and-root\">{{Binyan}}{{#Root}} · <span dir=\"rtl\" lang=\"he\">{{Root}}</span>{{/Root}}</div>{{/Binyan}}\n{{^Binyan}}{{#Root}}<div class=\"binyan-and-root\">root: <span dir=\"rtl\" lang=\"he\">{{Root}}</span></div>{{/Root}}{{/Binyan}}\n\n{{#Images}}<div class=\"pictures\">{{Images}}</div>{{/Images}}\n{{#Reading hint}}<div class=\"reading-hint\">Hint: <bdi lang=\"he\">{{Reading hint}}</bdi></div>{{/Reading hint}}\n{{#Examples}}<div class=\"examples\">{{Examples}}</div>{{/Examples}}\n{{#Comments}}<div class=\"notes\">Note: {{Comments}}</div>{{/Comments}}\n"
+      "afmt": "{{#Meanings}}<div class=\"meanings\">{{Meanings}}</div>{{/Meanings}}\n{{#Writing hint}}<div class=\"writing-hint\">Hint: <bdi>{{Writing hint}}</bdi></div>{{/Writing hint}}\n<div dir=\"rtl\" lang=\"he\">{{type:Answer}}</div>\n\n<hr id=\"answer\">\n\n<div class=\"answer-pointed\" data-gender=\"{{text:Gender}}\" dir=\"rtl\" lang=\"he\">{{Answer pointed}}{{^Answer pointed}}{{Word pointed}}{{^Word pointed}}{{Answer}}{{/Word pointed}}{{/Answer pointed}} {{Audio}}{{^Audio}}{{#Binyan}}{{#Answer pointed}}{{tts he_IL voices=Apple_Carmit_(Enhanced):Answer pointed}}{{/Answer pointed}}{{^Answer pointed}}{{#Word pointed}}{{tts he_IL voices=Apple_Carmit_(Enhanced):Word pointed}}{{/Word pointed}}{{/Answer pointed}}{{/Binyan}}{{^Binyan}}{{#Word pointed}}{{tts he_IL voices=Apple_Carmit_(Enhanced):Word pointed}}{{/Word pointed}}{{/Binyan}}{{/Audio}}</div>\n{{#Gender}}<div class=\"gender\" data-gender=\"{{text:Gender}}\"></div>{{/Gender}}\n{{#Forms}}<div class=\"forms\">{{Forms}}</div>{{/Forms}}\n{{#Binyan}}<div class=\"binyan-and-root\">{{Binyan}}{{#Root}} · <span dir=\"rtl\" lang=\"he\">{{Root}}</span>{{/Root}}</div>{{/Binyan}}\n{{^Binyan}}{{#Root}}<div class=\"binyan-and-root\">root: <span dir=\"rtl\" lang=\"he\">{{Root}}</span></div>{{/Root}}{{/Binyan}}\n\n{{#Images}}<div class=\"pictures\">{{Images}}</div>{{/Images}}\n{{#Examples}}<div class=\"examples\">{{Examples}}</div>{{/Examples}}\n{{#Comments}}<div class=\"notes\">Note: {{Comments}}</div>{{/Comments}}\n"
     },
     {
       "name": "Listening",
       "qfmt": "<div class=\"listening-prompt\">{{Audio}}{{^Audio}}{{#Binyan}}{{#Answer pointed}}{{tts he_IL voices=Apple_Carmit_(Enhanced):Answer pointed}}{{/Answer pointed}}{{^Answer pointed}}{{tts he_IL voices=Apple_Carmit_(Enhanced):Word pointed}}{{/Answer pointed}}{{/Binyan}}{{^Binyan}}{{tts he_IL voices=Apple_Carmit_(Enhanced):Word pointed}}{{/Binyan}}{{/Audio}}</div>",
-      "afmt": "{{FrontSide}}\n\n<hr id=\"answer\">\n\n{{#Meanings}}<div class=\"meanings\">{{Meanings}}</div>{{/Meanings}}\n\n<div class=\"answer-pointed\" data-gender=\"{{text:Gender}}\" dir=\"rtl\" lang=\"he\">{{Answer pointed}}{{^Answer pointed}}{{Word pointed}}{{/Answer pointed}}</div>\n<div class=\"answer-unpointed\" data-gender=\"{{text:Gender}}\" dir=\"rtl\" lang=\"he\">{{Answer}}</div>\n{{#Gender}}<div class=\"gender\" data-gender=\"{{text:Gender}}\"></div>{{/Gender}}\n{{#Forms}}<div class=\"forms\">{{Forms}}</div>{{/Forms}}\n{{#Binyan}}<div class=\"binyan-and-root\">{{Binyan}}{{#Root}} · <span dir=\"rtl\" lang=\"he\">{{Root}}</span>{{/Root}}</div>{{/Binyan}}\n{{^Binyan}}{{#Root}}<div class=\"binyan-and-root\">root: <span dir=\"rtl\" lang=\"he\">{{Root}}</span></div>{{/Root}}{{/Binyan}}\n\n{{#Images}}<div class=\"pictures\">{{Images}}</div>{{/Images}}\n{{#Reading hint}}<div class=\"reading-hint\">Hint: <bdi lang=\"he\">{{Reading hint}}</bdi></div>{{/Reading hint}}\n{{#Examples}}<div class=\"examples\">{{Examples}}</div>{{/Examples}}\n{{#Comments}}<div class=\"notes\">Note: {{Comments}}</div>{{/Comments}}\n"
+      "afmt": "{{FrontSide}}\n\n<hr id=\"answer\">\n\n{{#Meanings}}<div class=\"meanings\">{{Meanings}}</div>{{/Meanings}}\n\n<div class=\"answer-pointed\" data-gender=\"{{text:Gender}}\" dir=\"rtl\" lang=\"he\">{{Answer pointed}}{{^Answer pointed}}{{Word pointed}}{{/Answer pointed}}</div>\n<div class=\"answer-unpointed\" data-gender=\"{{text:Gender}}\" dir=\"rtl\" lang=\"he\">{{Answer}}</div>\n{{#Gender}}<div class=\"gender\" data-gender=\"{{text:Gender}}\"></div>{{/Gender}}\n{{#Forms}}<div class=\"forms\">{{Forms}}</div>{{/Forms}}\n{{#Binyan}}<div class=\"binyan-and-root\">{{Binyan}}{{#Root}} · <span dir=\"rtl\" lang=\"he\">{{Root}}</span>{{/Root}}</div>{{/Binyan}}\n{{^Binyan}}{{#Root}}<div class=\"binyan-and-root\">root: <span dir=\"rtl\" lang=\"he\">{{Root}}</span></div>{{/Root}}{{/Binyan}}\n\n{{#Images}}<div class=\"pictures\">{{Images}}</div>{{/Images}}\n{{#Examples}}<div class=\"examples\">{{Examples}}</div>{{/Examples}}\n{{#Comments}}<div class=\"notes\">Note: {{Comments}}</div>{{/Comments}}\n"
     },
     {
       "name": "Variant 1",
@@ -158,7 +158,8 @@
       "214355cab4bfb3a3e0ea3b8be51048d6d55e384d89d5db0118e985ffbf6e3ee3",
       "96920157e16958d0dba6eaa84bb44d68fdb435a59df11ecbf37f035fe8d90833",
       "d135a6d44c0e7e6403facd74c33729e4ebece6998e1438f4436094f9a14ccc07",
-      "f61d9028006c45336683951397b11447a077e98fd6cfb2734d99a2c97bea5310"
+      "f61d9028006c45336683951397b11447a077e98fd6cfb2734d99a2c97bea5310",
+      "7aaf7fe90bd1d8f72d00a9104398ae9192a6077bbf5aa7dcc21d9780f26adbcb"
     ],
     "Listening.front.html": [
       "98a47ef2706d01991e59f537177942df0efdd2b4fd9232503f31a0c65bf0c5e8",
@@ -190,7 +191,8 @@
       "956e914201faffd7bbf925f864901dac9dd90e4ae9c17cb9079714a2c5d37993",
       "20ea159a94feb6429b2141d2ad6a058b7f45b9373c8936a9784d298c678fc3b1",
       "1a220dcf40404eff35532a9d390727f66c719c656258ace74335c28cda4c19a8",
-      "24f9e6acfaf88602c611414cd36adca6bc02dd3a98f00f73bbc4845dedc5c019"
+      "24f9e6acfaf88602c611414cd36adca6bc02dd3a98f00f73bbc4845dedc5c019",
+      "73bdcf9b100e4cc054eb02cf139985c7cc97564b7f3551a0adb5761b12ff82bf"
     ],
     "styling.css": [
       "12568d92d4a267f29615ad0a9283f83f82ce11dab3e13cb2b04a0b30e2b6791e",
@@ -227,7 +229,8 @@
       "61fb893d810351c7e60d4b2749a6102fb901ff81c7c37e5849bd585d0c8eeada",
       "ff0e7236121e7766855f2ad8f2bb8c38d6e84b5d896e95ab552cd54625b26b31",
       "2ae9ac717544053218e5b13a43f6756c0f83156aeddedcbd8989c35851a7458f",
-      "8ce360c4c126fe124a0ce69e139fbcc33c0b29bac324ed4cbd99b19286f5fbcb"
+      "8ce360c4c126fe124a0ce69e139fbcc33c0b29bac324ed4cbd99b19286f5fbcb",
+      "c940447509bb1e83eb78e45604a3b47b978a8f69edc5d677d1c9520a8490fe85"
     ],
     "Writing.front.html": [
       "75ca85e1fc6ea4f7dbcd6fa6f2613b77fc244d1ac3d0086855072d22272fbb5a"
