@@ -3,12 +3,8 @@ import type { Attachment, RecordedForm } from '@anki-hebrew/card/attachments.ts'
 import type { ForvoDownload } from '@anki-hebrew/card/forvo-filename.ts';
 import { tick } from 'svelte';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
-import {
-  audioAttachment,
-  isAudio,
-  playingForvoDownload,
-  showingAttachment,
-} from '#lib/media/attach.ts';
+import { audioAttachment, isAudio } from '#lib/media/attach.ts';
+import { playingForvoDownload, showingAttachment } from '#lib/media/show.ts';
 import type { WithoutRecording } from '#lib/recording-messages.ts';
 import { RECORDINGS_PAGE_URL } from '#lib/site.ts';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
