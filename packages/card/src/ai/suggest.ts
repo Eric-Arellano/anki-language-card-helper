@@ -76,22 +76,9 @@ export function filledBlanks(
 }
 
 // Until the human edits what Claude wrote, so it's clear what hasn't been read yet.
-export function isUnreadSuggestion(
-  field: FieldKey,
-  suggested: Suggestions,
-  edits: FieldValues,
-  examples: readonly Example[],
+export function isUnreadSuggestion<Value extends string | readonly Example[]>(
+  suggestion: Value | undefined,
+  current: Value | undefined,
 ): boolean {
-  switch (field) {
-    case 'examples':
-      return (
-        suggested.examples !== undefined &&
-        JSON.stringify(suggested.examples) === JSON.stringify(examples)
-      );
-    case 'writingHint':
-    case 'readingHint':
-      return suggested[field] !== undefined && suggested[field] === edits[field];
-    default:
-      return false;
-  }
+  return suggestion !== undefined && JSON.stringify(suggestion) === JSON.stringify(current);
 }

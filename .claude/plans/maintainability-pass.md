@@ -135,14 +135,14 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
 - Until PR 8, `OPTIONAL_SECTIONS` in `CardEditor` lists each section's fields.
 - The add-on no longer tells the page the order of the fields in the learner's Anki, for the reason in “Decisions”.
 
-## PR 7: Give each field a component of its own
+## PR 7 (done): Give each field a component of its own
 
 - `fields/Field.svelte` is the frame they share: the label, “Suggested”, the help, and the IDs that tie them to the
   input. `fields/TextField.svelte` is the frame around a textarea.
 - `WritingHint.svelte` and `ReadingHint.svelte` each add the list under their box, `Examples.svelte` has the rows of
   examples, and `Variant.svelte` has a prompt, its images and its answer. The rest are plain text fields.
-- `FieldGroup.svelte` goes. Its grid stays around the fields of a section, so that two textareas side by side still
-  line up.
+- `FieldGroup.svelte` goes. Its grid stays around the fields of a section, as `fields/FieldGrid.svelte`, so that two
+  textareas side by side still line up.
 - “Remove the Writing hint” in `tell-same-english-words-apart.md` then deletes one file here.
 
 ## PR 8: Give each optional part a section of its own

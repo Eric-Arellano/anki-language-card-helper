@@ -25,7 +25,9 @@ A directory under `src/lib/` says what its files may touch, so put a module wher
   `api/anki.ts`'s `readOnlyAnki`.
 - `ai/` is what the browser asks Claude and makes of the answers, through the add-on's pass-through.
 - `components/` is grouped by the section of the editor a component renders, with `ui/` for
-  widgets no section owns. A section of one component stays beside `CardEditor`.
+  widgets no section owns. A section of one component stays beside `CardEditor`. A field that does
+  more than hold text gets a component of its own in `fields/`, built on `Field` or `TextField`,
+  rather than a branch in either, so that removing the field deletes a file.
 - The top-level `*.ts` files are pure editor copy and config with no narrower home, which the
   prompts in `ai/` may read too (`field-help.ts`).
 

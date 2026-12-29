@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
-import type { FieldKey, PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
+import type { FieldKey } from '@anki-hebrew/anki/note-type.ts';
 import { meaningsRequest } from '@anki-hebrew/card/ai/meanings.ts';
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
 import { suggestBlocker, suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
@@ -34,8 +34,13 @@ import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import { describeError } from '#lib/problem.ts';
 import type { SaveBlocker } from '#lib/save-messages.ts';
 import { searchAfterTyping } from '#lib/search-after-typing.svelte.ts';
-import FieldGroup from './fields/FieldGroup.svelte';
+import Examples from './fields/Examples.svelte';
+import FieldGrid from './fields/FieldGrid.svelte';
+import ReadingHint from './fields/ReadingHint.svelte';
 import SuggestButton from './fields/SuggestButton.svelte';
+import TextField from './fields/TextField.svelte';
+import Variant from './fields/Variant.svelte';
+import WritingHint from './fields/WritingHint.svelte';
 import GrammarInputs from './grammar/GrammarInputs.svelte';
 import Header from './header/Header.svelte';
 import MeaningsSection from './meanings/MeaningsSection.svelte';
@@ -331,7 +336,15 @@ $effect(() => keepWordInProgress(wordInProgress));
       onedit={setEdit}
     />
     {#if draft.inputs.partOfSpeech !== undefined && shownFields.includes('forms')}
-      {@render fieldGroup(['forms'], draft.inputs.partOfSpeech, 'Grammar')}
+      <FieldGrid>
+        <TextField
+          field="forms"
+          partOfSpeech={draft.inputs.partOfSpeech}
+          edits={draft.edits}
+          held={held?.edits}
+          onedit={setEdit}
+        />
+      </FieldGrid>
     {/if}
   </Section>
 
@@ -352,28 +365,6 @@ $effect(() => keepWordInProgress(wordInProgress));
       ? { unpointed: draft.inputs.verb.pastUnpointed, pointed: draft.inputs.verb.pastPointed }
       : undefined}
   />
-
-  {#snippet fieldGroup(fields: readonly FieldKey[], partOfSpeech: PartOfSpeech, title: string)}
-    <FieldGroup
-      {fields}
-      {title}
-      {partOfSpeech}
-      edits={draft.edits}
-      {held}
-      word={draft.inputs.word.trim()}
-      bind:examples={draft.examples}
-      examplesWithoutWord={examplesWithoutWord({
-        examples: draft.examples,
-        inputs: draft.inputs,
-        formsField: draft.edits.forms ?? '',
-      })}
-      sameMeaningSearch={sameMeaningSearch.current}
-      homographSearch={homographSearch.current}
-      {suggested}
-      onedit={setEdit}
-      bind:promptImages={draft.media.promptImages}
-    />
-  {/snippet}
 
   {#if draft.inputs.partOfSpeech !== undefined}
     {@const partOfSpeech = draft.inputs.partOfSpeech}
@@ -397,7 +388,59 @@ $effect(() => keepWordInProgress(wordInProgress));
           description={help}
           actions={title === 'Hints and examples' && claudeReady ? suggest : undefined}
         >
-          {@render fieldGroup(shown, partOfSpeech, title)}
+          <FieldGrid>
+            {#if title === 'Hints and examples'}
+              <WritingHint
+                {partOfSpeech}
+                edits={draft.edits}
+                held={held?.edits}
+                suggestion={suggested.writingHint}
+                sameMeaningSearch={sameMeaningSearch.current}
+                onedit={setEdit}
+              />
+              <ReadingHint
+                {partOfSpeech}
+                edits={draft.edits}
+                held={held?.edits}
+                suggestion={suggested.readingHint}
+                word={draft.inputs.word.trim()}
+                homographSearch={homographSearch.current}
+                onedit={setEdit}
+              />
+              <Examples
+                bind:examples={draft.examples}
+                {partOfSpeech}
+                held={held?.examples}
+                suggestion={suggested.examples}
+                word={draft.inputs.word.trim()}
+                withoutWord={examplesWithoutWord({
+                  examples: draft.examples,
+                  inputs: draft.inputs,
+                  formsField: draft.edits.forms ?? '',
+                })}
+              />
+            {:else if title === 'Unusual variants'}
+              {#each VARIANT_PROMPTS.slice(0, variantsShown) as prompt (prompt)}
+                <Variant
+                  {prompt}
+                  {partOfSpeech}
+                  edits={draft.edits}
+                  {held}
+                  bind:images={draft.media.promptImages[prompt]}
+                  onedit={setEdit}
+                />
+              {/each}
+            {:else}
+              <TextField
+                field="comments"
+                {partOfSpeech}
+                edits={draft.edits}
+                held={held?.edits}
+                onedit={setEdit}
+                namedByTitle
+              />
+            {/if}
+          </FieldGrid>
           {#if waiting}
             <button type="button" class="text-sm" onclick={showVariant}>+ Another variant</button>
           {/if}
