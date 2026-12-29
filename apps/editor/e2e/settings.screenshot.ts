@@ -21,11 +21,16 @@ function studyTimeSection(page: Page) {
   return sectionTitled(page, 'Study time');
 }
 
+function ankiSetupSection(page: Page) {
+  return sectionTitled(page, 'Anki setup');
+}
+
 async function openEditorSettings(page: Page) {
   await openEditor(page);
   await openSettings(page);
   // Which shows once the add-on answers.
   await expect(studyTimeSection(page)).toBeVisible();
+  await expect(ankiSetupSection(page)).toBeVisible();
 }
 
 async function pasteAndSave(page: Page) {
@@ -72,6 +77,26 @@ test('study-time-not-saved', async ({ page }) => {
   await expect(error).toBeVisible();
   // With the buttons beside it.
   await expectScreenshots(error.locator('..'), 'study-time-not-saved');
+});
+
+test('anki-setup-problems', async ({ page }) => {
+  const problems = {
+    fsrsIsOff: true,
+    decksOnDefault: ['Hebrew', 'Writing'],
+    wordsApart: [{ noteType: 'Hebrew+', words: 120 }],
+  };
+  await page.route('**/api/anki/check-up', (route) =>
+    route.request().method() === 'GET'
+      ? route.fulfill({ json: problems })
+      : route.fulfill({ json: { ...problems, decksOnDefault: [] } }),
+  );
+  await openEditorSettings(page);
+  await expectScreenshots(ankiSetupSection(page), 'anki-setup-problems');
+  await ankiSetupSection(page)
+    .getByRole('button', { name: "Use the card helper's options" })
+    .click();
+  await expect(ankiSetupSection(page).getByText("card helper's options are on")).toBeVisible();
+  await expectScreenshots(ankiSetupSection(page), 'anki-setup-one-fixed');
 });
 
 test('checking-key', async ({ page }) => {

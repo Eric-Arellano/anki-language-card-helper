@@ -9,12 +9,11 @@ from http import HTTPStatus
 from typing import Literal, TypedDict
 
 from anki.collection import Collection
-from anki.decks import DeckDict
 
 from .api_response import ApiResponse, AppBug, LearnerFacingError
 from .deck_options import REVIEWS_PER_NEW_CARD, DailyLimits, limits_in_use
 from .note_type import DECK, WRITING_DECK
-from .setup_check import find_problem, has_words
+from .setup_check import find_problem, our_decks
 
 
 def _limits(*, new_cards: int, new_writing_cards: int) -> dict[str, DailyLimits]:
@@ -40,6 +39,8 @@ STUDY_TIMES = {
     20: _limits(new_cards=10, new_writing_cards=2),
 }
 # *Rejected: starting on 15 minutes, because a shared deck always has new cards waiting.*
+# *Rejected: using the learner's own seconds per card once they have enough reviews, because what a
+# choice means would change over time. The site says to choose a shorter time if one is too long.*
 STARTING_LIMITS = STUDY_TIMES[10]
 
 
@@ -72,7 +73,7 @@ class StudyTimeOnPage(TypedDict):
 
 def read_study_time(collection: Collection) -> StudyTimeOnPage | None:
     """The choices, and which one Anki follows, or `None` before there is a deck to study."""
-    decks = _our_decks(collection)
+    decks = our_decks(collection)
     if DECK not in decks:
         return None
     in_use = {name: limits_in_use(collection, deck) for name, deck in decks.items()}
@@ -101,7 +102,7 @@ def choose_study_time(collection: Collection, request: object) -> ApiResponse:
             pass
         case _:
             raise AppBug(HTTPStatus.BAD_REQUEST, "The body must be { minutes }, one of the choices")
-    decks = _our_decks(collection)
+    decks = our_decks(collection)
     if DECK not in decks:
         # Which changed since the page read them.
         problem = find_problem(collection)
@@ -120,19 +121,6 @@ def choose_study_time(collection: Collection, request: object) -> ApiResponse:
             deck | {"newLimit": limits.new_cards, "reviewLimit": limits.reviews}
         )
     return ApiResponse(HTTPStatus.OK, None, changes=collection.merge_undo_entries(undo_entry))
-
-
-def _our_decks(collection: Collection) -> dict[str, DeckDict]:
-    """Our decks, by name. Empty when “Hebrew” is a deck of the learner's own."""
-    if find_problem(collection) is not None or not has_words(collection):
-        return {}
-    decks = {name: collection.decks.by_name(name) for name in (DECK, WRITING_DECK)}
-    return {
-        name: deck
-        for name, deck in decks.items()
-        # The learner may have deleted “Writing”. A filtered deck has no daily limits.
-        if deck is not None and not collection.decks.is_filtered(deck["id"])
-    }
 
 
 def _on_page(limits: DailyLimits) -> LimitsOnPage:

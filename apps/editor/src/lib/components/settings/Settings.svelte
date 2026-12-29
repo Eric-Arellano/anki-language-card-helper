@@ -1,10 +1,12 @@
 <script lang="ts">
 // A setting is a choice the learner makes once for every word, and that Anki either has no place for or
 // makes hard, as it does study time. The rest, such as retention, stays in Anki's deck options.
+// The check of Anki's setup is the exception: it offers no choice, only a fix for what is wrong.
 // *Rejected: the deck's name, because the site tells learners to click “Hebrew”.*
 
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { focusOnMount } from '#lib/focus-on-mount.ts';
+import AnkiCheckUp from './AnkiCheckUp.svelte';
 import ClaudeSettings from './ClaudeSettings.svelte';
 import StudyTimeSettings from './StudyTimeSettings.svelte';
 
@@ -27,4 +29,5 @@ let {
   </header>
   <ClaudeSettings access={claude} onchange={onclaudechange} />
   <StudyTimeSettings />
+  <AnkiCheckUp />
 </main>

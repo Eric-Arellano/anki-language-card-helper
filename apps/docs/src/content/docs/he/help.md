@@ -21,6 +21,36 @@ these steps:
 - **You don't see “Hebrew card helper” at the top of Anki.** Close Anki, and open it again. If it still
   isn't there, your Anki is probably too old. [Install the newest Anki](../get-started/#install-anki).
 
+## If the card helper can't find some of your words
+
+You may have made a word before you [added a deck someone sent you](../sharing/#add-a-deck-someone-sent-you).
+Anki then files their words apart from yours, under the name “Hebrew+”. You can still study them, but the
+card helper can't find or edit them.
+
+To fix this, move your own words to “Hebrew+”, and then give “Hebrew+” the name “Hebrew”. You'll keep your
+progress. Don't move their words to “Hebrew” instead, or Anki will file apart the next words they send you.
+
+If you use Anki on more than one device, first click “Sync” on each one.
+
+1. In Anki, click “Browse”. Type `note:Hebrew` in the search box, and press Enter. Anki lists the cards of
+   your own words.
+2. Choose Edit › Select All. Then open the Notes menu, and click “Change Note Type…”.
+3. At the top of the window, click the second “Hebrew”, and choose “Hebrew+”.
+
+   ![Anki's window for changing note types. At the top, an arrow points from “Hebrew” to “Hebrew+”, which
+   is chosen from an open list. “Save” is beside it.](../../../assets/help/change-note-type.png)
+
+4. Click “Save”. If Anki warns you about a one-way sync, click “Yes”.
+5. Choose Notes › Manage Note Types. Select “Hebrew”, which now has 0 notes. Click “Rename”, and enter
+   “Old Hebrew”.
+6. Select “Hebrew+”, click “Rename”, and enter “Hebrew”.
+
+Open “Settings” in the card helper. Under “Anki setup”, the card helper no longer says that it can't find
+your words.
+
+If you sync Anki, click “Sync” on this computer, and choose “Upload to AnkiWeb”. On your other devices, sync
+and choose “Download from AnkiWeb”.
+
 ## Update the card helper
 
 Anki won't tell you when there's a new version of the card helper. To get the newest one, follow the steps

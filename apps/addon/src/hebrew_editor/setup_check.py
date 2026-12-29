@@ -6,10 +6,11 @@ from dataclasses import dataclass
 from typing import NotRequired, TypedDict
 
 from anki.collection import Collection
+from anki.decks import DeckDict
 from anki.models import NotetypeDict
 
 from .first_add import has_added_word
-from .note_type import DECK, FIELD_NAMES, NOTE_TYPE
+from .note_type import DECK, FIELD_NAMES, NOTE_TYPE, WRITING_DECK
 
 MANAGE_NOTE_TYPES = "Tools › Manage Note Types"
 
@@ -57,10 +58,10 @@ def read_setup(collection: Collection) -> AnkiSetup:
 def find_problem(collection: Collection) -> SetupProblem | None:
     note_type = collection.models.by_name(NOTE_TYPE)
     if note_type is None:
-        renamed = next(filter(_has_our_fields, collection.models.all()), None)
+        renamed = next(filter(has_our_fields, collection.models.all()), None)
         if renamed is not None:
             return _renamed_note_type(renamed["name"])
-    elif not _has_our_fields(note_type):
+    elif not has_our_fields(note_type):
         return THEIR_NOTE_TYPE
     elif note_type["name"] != NOTE_TYPE:
         # Anki finds “hebrew” too, but `writes.py` then wouldn't know the word it added.
@@ -94,6 +95,19 @@ def find_problem(collection: Collection) -> SetupProblem | None:
 def has_words(collection: Collection) -> bool:
     note_type = collection.models.by_name(NOTE_TYPE)
     return note_type is not None and collection.models.use_count(note_type) > 0
+
+
+def our_decks(collection: Collection) -> dict[str, DeckDict]:
+    """Our decks, by name. Empty when “Hebrew” is a deck of the learner's own."""
+    if find_problem(collection) is not None or not has_words(collection):
+        return {}
+    decks = {name: collection.decks.by_name(name) for name in (DECK, WRITING_DECK)}
+    return {
+        name: deck
+        for name, deck in decks.items()
+        # The learner may have deleted “Writing”. A filtered deck has no options.
+        if deck is not None and not collection.decks.is_filtered(deck["id"])
+    }
 
 
 def field_names(note_type: NotetypeDict) -> list[str]:
@@ -156,7 +170,7 @@ def _renamed_note_type(name: str) -> SetupProblem:
     )
 
 
-def _has_our_fields(note_type: NotetypeDict) -> bool:
+def has_our_fields(note_type: NotetypeDict) -> bool:
     # Most of them, since the learner may have renamed one. No other note type comes close.
     ours = set(FIELD_NAMES).intersection(field_names(note_type))
     return len(ours) > len(FIELD_NAMES) / 2

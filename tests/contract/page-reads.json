@@ -155,6 +155,14 @@
       }
     },
     {
+      "name": "says that nothing about Anki needs fixing",
+      "request": { "method": "GET", "path": "/api/anki/check-up" },
+      "expectedAnswer": {
+        "status": 200,
+        "body": { "fsrsIsOff": false, "decksOnDefault": [], "wordsApart": [] }
+      }
+    },
+    {
       "name": "says Claude is off without a key",
       "request": { "method": "GET", "path": "/api/claude/access" },
       "expectedAnswer": { "status": 200, "body": { "kind": "noKey" } }
