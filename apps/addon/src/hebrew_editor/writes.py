@@ -4,6 +4,7 @@ spec.
 """
 
 import re
+from dataclasses import dataclass
 from http import HTTPStatus
 from typing import TypedDict, TypeGuard
 
@@ -32,27 +33,27 @@ class LoadedNote(TypedDict):
     fields: dict[str, str]
 
 
-def add_note(collection: Collection, request: object) -> ApiResponse:
-    match request:
-        case {
-            "fields": fields,
-            "allowDuplicate": bool(allow_duplicate),
-            "suspend": suspend,
-            **rest,
-        } if not rest and _is_text_by_name(fields) and _is_list_of_text(suspend):
-            pass
-        case _:
-            raise AppBug(
-                HTTPStatus.BAD_REQUEST,
-                "The body must hold fields, mapping field names to text, whether to allow a "
-                "duplicate, and the card types to suspend",
-            )
-    _refuse_unknown_fields(fields)
-    refuse_required_card_types(suspend)
+@dataclass(frozen=True)
+class AddRequest:
+    fields: dict[str, str]
+    allow_duplicate: bool
+    card_types_to_suspend: list[str]
 
+
+@dataclass(frozen=True)
+class SaveRequest:
+    # Only the fields to change.
+    fields: dict[str, str]
+    # The note's `mod` when the page loaded it.
+    mod: float
+    card_types_to_suspend: list[str]
+
+
+def add_note(collection: Collection, body: object) -> ApiResponse:
+    request = _check_add_request(body)
     # Before `set_up`, so refusing a blank word leaves Anki as it was. Anki's own check below needs
     # the note type that `set_up` makes.
-    if fields.get(FIELD_NAMES[0], "").strip() == "":
+    if request.fields.get(FIELD_NAMES[0], "").strip() == "":
         raise LearnerFacingError(HTTPStatus.BAD_REQUEST, NO_WORD)
 
     is_first_add = not has_added_word(collection)
@@ -62,14 +63,14 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
     assert note_type is not None and deck_id is not None
 
     note = collection.new_note(note_type)
-    _set_fields(note, fields)
+    _set_fields(note, request.fields)
     note.tags = list(TAGS)
     # Anki's own check: the first field, against notes of the same note type.
     match note.fields_check():
         # Such as a word of nothing but formatting.
         case NoteFieldsCheckResult.EMPTY:
             raise LearnerFacingError(HTTPStatus.BAD_REQUEST, NO_WORD)
-        case NoteFieldsCheckResult.DUPLICATE if not allow_duplicate:
+        case NoteFieldsCheckResult.DUPLICATE if not request.allow_duplicate:
             raise LearnerFacingError(
                 HTTPStatus.CONFLICT, "Your deck already has a word with this Hebrew."
             )
@@ -85,16 +86,64 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
     undo_entry = undo_entry or collection.undo_status().last_step
     if is_first_add:
         note_added_word(collection)
-    suspend_card_types(collection, note.cards(), suspend)
+    suspend_card_types(collection, note.cards(), request.card_types_to_suspend)
     # One Undo takes back the word and everything done for it, and Anki's windows hear of a new deck
     # too.
     changes = collection.merge_undo_entries(undo_entry)
     return _answer_with_note(collection, note.id, changes)
 
 
-def save_note(collection: Collection, note_id_in_path: str, request: object) -> ApiResponse:
+def save_note(collection: Collection, note_id_in_path: str, body: object) -> ApiResponse:
     note_id = _parse_note_id(note_id_in_path)
-    match request:
+    request = _check_save_request(body)
+
+    note = _get_note(collection, note_id)
+    # Before `mod`, since loading the note again wouldn't bring back a field it lacks.
+    problem = find_fields_problem(note.keys())
+    if problem is not None:
+        raise LearnerFacingError(HTTPStatus.SERVICE_UNAVAILABLE, problem.message)
+    _set_fields(note, request.fields)
+    # So an edit made in Anki, or synced in, since the page loaded the note is never overwritten.
+    # Reviewing a card leaves `mod` alone.
+    if note.mod != request.mod:
+        raise LearnerFacingError(
+            HTTPStatus.CONFLICT, "This word changed in Anki since you opened it here."
+        )
+
+    card_ids_before = note.card_ids()
+    undo_entry = set_up(collection, collection.tr.actions_update_note(), is_first_add=False)
+    changes = collection.update_note(note)
+    update_step = collection.undo_status().last_step
+    # Never a card the word already had, which the learner may be studying.
+    cards_made = [card for card in note.cards() if card.id not in card_ids_before]
+    if suspend_card_types(collection, cards_made, request.card_types_to_suspend):
+        undo_entry = undo_entry or update_step
+    if undo_entry is not None:
+        changes = collection.merge_undo_entries(undo_entry)
+    return _answer_with_note(collection, note.id, changes)
+
+
+def _check_add_request(body: object) -> AddRequest:
+    match body:
+        case {
+            "fields": fields,
+            "allowDuplicate": bool(allow_duplicate),
+            "suspend": suspend,
+            **rest,
+        } if not rest and _is_text_by_name(fields) and _is_list_of_text(suspend):
+            _refuse_unknown_fields(fields)
+            refuse_required_card_types(suspend)
+            return AddRequest(fields, allow_duplicate, suspend)
+        case _:
+            raise AppBug(
+                HTTPStatus.BAD_REQUEST,
+                "The body must hold fields, mapping field names to text, whether to allow a "
+                "duplicate, and the card types to suspend",
+            )
+
+
+def _check_save_request(body: object) -> SaveRequest:
+    match body:
         # Python counts a bool as an int.
         case {
             "fields": fields,
@@ -107,42 +156,17 @@ def save_note(collection: Collection, note_id_in_path: str, request: object) -> 
             and not isinstance(mod, bool)
             and _is_list_of_text(suspend)
         ):
-            pass
+            _refuse_unknown_fields(fields)
+            refuse_required_card_types(suspend)
+            if not fields:
+                raise AppBug(HTTPStatus.BAD_REQUEST, "No fields to save")
+            return SaveRequest(fields, mod, suspend)
         case _:
             raise AppBug(
                 HTTPStatus.BAD_REQUEST,
                 "The body must hold fields, mapping field names to text, the mod the note loaded "
                 "with, and the card types to suspend",
             )
-    _refuse_unknown_fields(fields)
-    refuse_required_card_types(suspend)
-    if not fields:
-        raise AppBug(HTTPStatus.BAD_REQUEST, "No fields to save")
-
-    note = _get_note(collection, note_id)
-    # Before `mod`, since loading the note again wouldn't bring back a field it lacks.
-    problem = find_fields_problem(note.keys())
-    if problem is not None:
-        raise LearnerFacingError(HTTPStatus.SERVICE_UNAVAILABLE, problem.message)
-    _set_fields(note, fields)
-    # So an edit made in Anki, or synced in, since the page loaded the note is never overwritten.
-    # Reviewing a card leaves `mod` alone.
-    if note.mod != mod:
-        raise LearnerFacingError(
-            HTTPStatus.CONFLICT, "This word changed in Anki since you opened it here."
-        )
-
-    card_ids_before = note.card_ids()
-    undo_entry = set_up(collection, collection.tr.actions_update_note(), is_first_add=False)
-    changes = collection.update_note(note)
-    update_step = collection.undo_status().last_step
-    # Never a card the word already had, which the learner may be studying.
-    cards_made = [card for card in note.cards() if card.id not in card_ids_before]
-    if suspend_card_types(collection, cards_made, suspend):
-        undo_entry = undo_entry or update_step
-    if undo_entry is not None:
-        changes = collection.merge_undo_entries(undo_entry)
-    return _answer_with_note(collection, note.id, changes)
 
 
 def _is_text_by_name(fields: object) -> TypeGuard[dict[str, str]]:
