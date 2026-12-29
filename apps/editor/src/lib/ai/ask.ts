@@ -17,8 +17,9 @@ import {
 import { fetchFromAnki, isInsideAnki } from '#lib/api/bridge.ts';
 import { fetchHomographs } from '#lib/api/dictionary.ts';
 import { describeError, type Problem } from '#lib/problem.ts';
-import { type CheckRequest, checkNote, fieldTexts, type NoteCheck } from './check.ts';
+import { checkNote, type NoteCheck } from './check.ts';
 import { suggestMeanings } from './meanings.ts';
+import { type CheckRequest, fieldTexts } from './note-text.ts';
 import { suggest } from './suggest.ts';
 
 // The add-on's pass-through, `claude_pass_through.py`, which holds the key.

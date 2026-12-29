@@ -160,8 +160,8 @@ These are the drafts for some of my words:
   When there is nothing to change, the button says “Claude had nothing better than the draft.”
 - Each request keeps its own progress, failure and “You made changes while Claude was answering”, and both can run at
   once. When the answer lands and the button goes away, the focus moves to the hint, if the button had it.
-- `check.ts` leaves out a hint that is the draft, so Claude never argues with it. It still reads any other. Its rule
-  changes to allow English that doesn't translate the word.
+- `note-text.ts` leaves out a hint that is the draft, so Claude never argues with it. It still reads any other. The
+  rule in `check-prompt.ts` changes to allow English that doesn't translate the word.
 - `pnpm eval` gains one for the hint, and `suggest` loses its Reading hint cases. The new one has ספר, דלק, זמר and פה,
   and a word whose readings are close enough that no phrase may work. `check` gains an English hint that should pass and
   one that translates the word. `suggest-sefer.json` becomes two recorded replies. **All of these cost money, so ask me
