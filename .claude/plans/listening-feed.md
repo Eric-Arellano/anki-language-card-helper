@@ -288,7 +288,7 @@ If Chirp fails at Hebrew, try Azure, though it has only one voice per gender.
 - Sentence cards mined from episodes. They need an editor flow, since only Add to deck may add a
   note, and they cost review time within my daily budget.
 - Make an episode in the card helper, as a third tab beside “Word” and “Word sets”
-  (`claude-prepares-word-sets.md`), once episodes have proved worth it to me. Publishing the podcast would stay
+  (`word-sets.md`), once episodes have proved worth it to me. Publishing the podcast would stay
   here. Three things stand in the way:
   - the voices need a Google Cloud key, which is harder to get than a Claude key, and `AGENTS.md` lets the app
     reach only Anthropic;
