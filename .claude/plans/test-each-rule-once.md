@@ -1,7 +1,7 @@
 # Test each rule once
 
-**Order**: PR 1 first, then PRs 2 to 10 in parallel, then PR 11. PRs 2 to 10 share few files. Before a feature changes an
-area, do that area's PR.
+**Order**: PRs 1 to 10 in parallel, since they share few files, then PR 11. Before a feature changes an area, do that
+area's PR.
 
 ## Context
 
@@ -61,7 +61,7 @@ Measured on 2026-12-29, at #473.
 
 ## PR 1: Recordings and images
 
-First, since it has the clearest overlap, and will show whether the method works. About 2,200 lines.
+The clearest overlap. About 2,200 lines.
 
 - **Tests**: `CardEditor.audio`, `.forvo`, `.images` and `.computer-voice`, with `recording-lookup`,
   `recording-messages`, everything in `lib/media/`, and in `card` `forvo-filename` and `checks/recording`.
