@@ -5,6 +5,9 @@ import { describeFailure, type Failure } from '#lib/problem.ts';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
 import Section from '../ui/Section.svelte';
 
+// Called once Anki has answered, or failed to.
+let { onread }: { onread?: () => void } = $props();
+
 // `null` before there is a deck to study, when a newcomer couldn't yet say how long to spend on it.
 let studyTime: StudyTime | null = $state.raw(null);
 
@@ -29,6 +32,7 @@ async function read() {
   } catch (error) {
     outcome = describeFailure("The card helper couldn't read your study time from Anki.", error);
   }
+  onread?.();
 }
 
 onMount(read);
@@ -90,7 +94,7 @@ function countCards(count: number, kind: string): string {
         </p>
       </div>
     {/if}
-    <div class="text-sm" aria-live="polite">
+    <div class="text-sm empty:-mt-4" aria-live="polite">
       {#if outcome.kind === 'saved'}
         <p class="text-green-400">✓ Saved in Anki.</p>
       {:else if outcome.kind === 'failed'}

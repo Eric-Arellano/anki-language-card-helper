@@ -3,7 +3,6 @@ import { fireEvent, screen } from '@testing-library/svelte';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import {
   audioWidget,
-  dropFiles,
   fillInputs,
   fillVerb,
   input,
@@ -75,8 +74,10 @@ describe('CardEditor', () => {
       ]);
     });
 
-    test('says a word that takes no niqqud, as Anki will', async () => {
+    test('waits for Hebrew letters, though not for niqqud, as Anki does', async () => {
       await renderConnectedEditor();
+      await typeInto(input('Hebrew word, with niqqud'), 'dag');
+      expect(listenButton()?.disabled).toBe(true);
       await typeInto(input('Hebrew word, with niqqud'), 'צה״ל');
       await pressListen();
       expect(synthesis.spoken.map(({ text }) => text)).toEqual(['צה״ל']);
@@ -116,17 +117,6 @@ describe('CardEditor', () => {
       synthesis.voices = [CARMIT];
       synthesis.dispatchEvent(new Event('voiceschanged'));
       expect(await screen.findByRole('button', { name: 'Listen' })).toBeTruthy();
-    });
-  });
-
-  describe('with a recording attached', () => {
-    test('offers only the recording, which Anki plays instead', async () => {
-      await renderConnectedEditor();
-      await typeInto(input('Hebrew word, with niqqud'), 'דָּג');
-      await dropFiles([new File(['mp3'], 'dag.mp3', { type: 'audio/mpeg' })]);
-      expect(listenButton()).toBeNull();
-      await fireEvent.click(screen.getByRole('button', { name: 'Remove audio' }));
-      expect(listenButton()).not.toBeNull();
     });
   });
 

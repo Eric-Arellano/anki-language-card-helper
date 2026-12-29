@@ -15,7 +15,7 @@ import { vi } from 'vitest';
 import { askForMeanings, askForNoteCheck, askForSuggestions } from '#lib/ai/ask.ts';
 import type { NoteCheck } from '#lib/ai/check.ts';
 import type { CheckRequest } from '#lib/ai/note-text.ts';
-import type { AnkiSetup, LoadedNote, StudyTime } from '#lib/api/anki.ts';
+import type { AnkiSetup, CheckUp, Fix, LoadedNote, StudyTime } from '#lib/api/anki.ts';
 import type { KeyCheck, SaveKeyResult } from '#lib/api/claude.ts';
 import { fetchHomographs, fetchReadings } from '#lib/api/dictionary.ts';
 import type { AddonError } from '#lib/api/http.ts';
@@ -60,6 +60,9 @@ export const tenMinutesADay: StudyTime = {
   ],
   inUse: { kind: 'choice', minutes: 10 },
 };
+
+/** What the add-on answers when nothing about the rest of Anki needs fixing. */
+export const nothingToFix: CheckUp = { fsrsIsOff: false, decksOnDefault: [], wordsApart: [] };
 
 export const deckWasRenamed: AnkiSetup = {
   ...ankiIsSetUp,
@@ -136,6 +139,9 @@ export type AddonReplies = {
   studyTime?: () => StudyTime | null | Response;
   // By default, Anki takes the choice.
   chooseStudyTime?: (body: { minutes: number }) => Response | Promise<Response>;
+  // By default, there is nothing to fix.
+  checkUp?: () => CheckUp | null | Response;
+  fix?: (body: { fix: Fix }) => CheckUp | null | Response | Promise<CheckUp | Response>;
   // By default, Anthropic accepts any key.
   checkKey?: () => KeyCheck | null | Response | Promise<KeyCheck | Response>;
   saveKey?: (body: { key: string }) => SaveKeyResult | Response | Promise<SaveKeyResult>;
@@ -161,6 +167,8 @@ export function stubAddon({
   check = () => ({ findings: [] }),
   studyTime = () => tenMinutesADay,
   chooseStudyTime = () => Response.json(null),
+  checkUp = () => nothingToFix,
+  fix = () => nothingToFix,
   checkKey = () => 'accepted',
   saveKey = () => ({ kind: 'saved', replacedAnother: false }),
 }: AddonReplies = {}) {
@@ -224,6 +232,8 @@ export function stubAddon({
       'POST /api/anki/media': () => storeMedia(body),
       'GET /api/anki/study-time': studyTime,
       'POST /api/anki/study-time': () => chooseStudyTime(body),
+      'GET /api/anki/check-up': checkUp,
+      'POST /api/anki/check-up': () => fix(body),
       'GET /api/claude/key': checkKey,
       'POST /api/claude/key': () => saveKey(body),
       'DELETE /api/claude/key': () => null,

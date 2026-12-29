@@ -37,7 +37,8 @@ alone. Restructure, don't rewrite: move and retitle sections, but keep their pro
 
 - **PRs nested or labeled differently** (`### PR 1` under a `## The app changes` heading, `## Step
   2`, `### A. …`, an execution-order list) → each becomes a top-level `## PR N: <title>` in landing
-  order, which replaces any execution-order list.
+  order, which replaces any execution-order list. If the plan says that some can land in parallel, that
+  goes in an `**Order**` line under the title.
 - **Background spread across sections** (`## Product`, `## Facts established`, `## Architecture`)
   → `### ` subsections of `## Context`. Settled choices go under `## Decisions`.
 - **No `## Context`** → lift the plan's own opening into one. Don't write rationale the plan

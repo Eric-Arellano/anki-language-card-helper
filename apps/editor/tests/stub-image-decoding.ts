@@ -13,7 +13,10 @@ export function stubImageDecoding(
   };
   const canvases: HTMLCanvasElement[] = [];
 
-  vi.stubGlobal('createImageBitmap', async () => ({ width, height, close: () => {} }));
+  vi.stubGlobal(
+    'createImageBitmap',
+    vi.fn(async () => ({ width, height, close: () => {} })),
+  );
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
     this: HTMLCanvasElement,
   ) {

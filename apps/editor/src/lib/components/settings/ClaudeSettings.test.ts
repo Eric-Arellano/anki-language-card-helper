@@ -26,6 +26,10 @@ function saveButton() {
   return screen.getByRole('button', { name: 'Save key' }) as HTMLButtonElement;
 }
 
+async function openReplaceForm() {
+  await fireEvent.click(screen.getByRole('button', { name: 'Replace key' }));
+}
+
 async function pasteAndSave(key: string) {
   await fireEvent.input(keyInput(), { target: { value: key } });
   await fireEvent.click(saveButton());
@@ -41,7 +45,7 @@ describe('ClaudeSettings', () => {
       expect(requests).toEqual([]);
     });
 
-    test('saves the one pasted, turns Claude on, and empties the input', async () => {
+    test('saves the one pasted, turns Claude on, and closes the form', async () => {
       const { requests, onchange } = renderSettings({ kind: 'noKey' });
       await pasteAndSave('sk-ant-new');
       expect(await screen.findByText('✓ Your key worked, so Claude is on.')).toBeTruthy();
@@ -49,7 +53,7 @@ describe('ClaudeSettings', () => {
         { method: 'POST', path: '/api/claude/key', body: { key: 'sk-ant-new' } },
       ]);
       expect(onchange.mock.calls).toEqual([[{ kind: 'ready' }]]);
-      expect(keyInput().value).toBe('');
+      expect(screen.queryByLabelText('New key')).toBeNull();
       expect(screen.queryByText(/delete your old key/)).toBeNull();
     });
 
@@ -80,6 +84,27 @@ describe('ClaudeSettings', () => {
       expect(screen.getByRole('status').textContent).toBe('Checking your key…');
       await waitFor(() => expect(screen.getByRole('status').textContent).toBe(status));
       expect(onchange.mock.calls).toEqual(changes.map((change) => [change]));
+    });
+
+    test('that works keeps the form for another behind a button', async () => {
+      renderSettings({ kind: 'ready' }, { saveKey: () => ({ kind: 'notAKey' }) });
+      await screen.findByText('✓ Your key works.');
+      expect(screen.queryByLabelText('New key')).toBeNull();
+
+      await openReplaceForm();
+      expect(document.activeElement).toBe(keyInput());
+      await pasteAndSave('sk-ant-mistyped');
+      await screen.findByText(/What you pasted isn't a key/);
+
+      await fireEvent.click(screen.getByRole('button', { name: 'Replace key' }));
+      expect(screen.queryByLabelText('New key')).toBeNull();
+      expect(screen.queryByText(/What you pasted isn't a key/)).toBeNull();
+    });
+
+    test('that Anthropic refused shows the form for another', async () => {
+      renderSettings({ kind: 'ready' }, { checkKey: () => 'refused' });
+      expect(await screen.findByLabelText('New key')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Replace key' })).toBeNull();
     });
 
     test('that works again turns Claude back on', async () => {
@@ -116,6 +141,7 @@ describe('ClaudeSettings', () => {
         { kind: 'ready' },
         { checkKey: () => check.reply(undefined), saveKey: save.reply },
       );
+      await openReplaceForm();
       await pasteAndSave('sk-ant-another');
       check.send(Response.json({ details: 'OSError' }, { status: 500 }));
       await waitFor(() =>
@@ -130,6 +156,7 @@ describe('ClaudeSettings', () => {
         { kind: 'ready' },
         { saveKey: () => ({ kind: 'saved', replacedAnother: true }) },
       );
+      await openReplaceForm();
       await pasteAndSave('sk-ant-another');
       expect(await screen.findByText(/You can now delete your old key/)).toBeTruthy();
     });
@@ -141,6 +168,7 @@ describe('ClaudeSettings', () => {
       ['unclear', "Anthropic couldn't check the key you pasted."],
     ])('keeps it when the one pasted is %s', async (kind, message) => {
       const { onchange } = renderSettings({ kind: 'ready' }, { saveKey: () => ({ kind }) });
+      await openReplaceForm();
       await pasteAndSave('sk-ant-mistyped');
       expect(await screen.findByText(message, { exact: false })).toBeTruthy();
       expect(keyInput().value).toBe('sk-ant-mistyped');

@@ -268,11 +268,14 @@ test.describe('with no Claude key', () => {
   test('settings-claude-key', async ({ page }) => {
     await openEditor(page);
     await openSettings(page);
-    // From the top bar, whose “Settings” the learner has to find, to the end of Claude's section.
+    await expect(sectionTitled(page, 'Study time')).toBeVisible();
+    // The top bar, whose “Settings” the learner has to find, with Claude's section scrolled up to it.
     await page.setViewportSize(HALF);
-    const claude = await sectionTitled(page, 'Claude').boundingBox();
-    if (!claude) throw new Error('Settings has no section for Claude');
-    await page.setViewportSize({ ...HALF, height: Math.ceil(claude.y + claude.height) + 16 });
+    const claude = sectionTitled(page, 'Claude');
+    const { height } = (await claude.boundingBox()) ?? {};
+    if (height === undefined) throw new Error('Settings has no section for Claude');
+    await page.setViewportSize({ ...HALF, height: Math.ceil(height) + 56 + 16 });
+    await claude.evaluate((section) => section.scrollIntoView());
     await savePicture(page, 'settings-claude-key');
   });
 });

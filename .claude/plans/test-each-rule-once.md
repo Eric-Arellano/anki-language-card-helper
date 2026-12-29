@@ -1,5 +1,8 @@
 # Test each rule once
 
+**Order**: PRs 1 to 10 in parallel, since they share few files, then PR 11. Before a feature changes an area, do that
+area's PR.
+
 ## Context
 
 Many rules are tested twice: once beside the code that holds them, and again by rendering the whole editor. This plan
@@ -56,9 +59,9 @@ Measured on 2026-12-29, at #473.
 - **What that gives up**: nothing but the review would notice a sentence deleted by accident, since the evals cost money
   and don't run in CI. *Rejected: quoting the wording in tests, because they fail on every reword, right or wrong.*
 
-## PR 1: Recordings and images
+## PR 1 (done): Recordings and images
 
-First, since it has the clearest overlap, and will show whether the method works. About 2,200 lines.
+The clearest overlap. About 2,200 lines.
 
 - **Tests**: `CardEditor.audio`, `.forvo`, `.images` and `.computer-voice`, with `recording-lookup`,
   `recording-messages`, everything in `lib/media/`, and in `card` `forvo-filename` and `checks/recording`.
@@ -69,6 +72,10 @@ First, since it has the clearest overlap, and will show whether the method works
     `forvo-filename`.
   - Two waits of 50 real milliseconds in `CardEditor.forvo`, to see that nothing happens.
 - **Keep**: an unreadable Downloads folder and a recording gone before it is read, which only `CardEditor.forvo` covers.
+- **Left for PR 11**: three tests still look for a CSS class, because no image shows the state: which box a dragged file
+  lights up, in `CardEditor.audio` and `.images`, and the pulse while the voice speaks, in `.computer-voice`.
+- **A trap for the other PRs**: a component test can pass for the wrong reason. Dropping `הלך.mp3` on “Past audio”
+  passed with the box broken, because the file's name also sends it there. So break the rule for tests that stay, too.
 
 ## PR 2: Saving, changes and Claude's check
 
@@ -173,8 +180,3 @@ About 2,300 lines. Start as in PR 8.
 - PRs 1 to 5 and 11: also CI's Screenshots job, with no image changed by PRs 1 to 5.
 - Every PR: its description lists each test removed, the rule broken to prove it, and the test that failed. It gives the
   number of tests and their time, before and after.
-
-## Order
-
-PR 1 comes first. The rest share few files, so they can go in any order or in parallel, except that PR 11 is last.
-Before a feature changes an area, do that area's PR.

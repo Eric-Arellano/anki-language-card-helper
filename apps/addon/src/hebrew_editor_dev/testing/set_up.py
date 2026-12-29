@@ -13,7 +13,12 @@ from anki.decks import DeckId
 
 from hebrew_editor.api_response import ApiResponse
 from hebrew_editor.first_add import has_added_word
-from hebrew_editor_dev.sandbox.collection import note_type_named
+from hebrew_editor.writes import add_note
+from hebrew_editor_dev.sandbox.collection import (
+    empty_collection,
+    import_package,
+    note_type_named,
+)
 from hebrew_editor_dev.testing.contract import Ask
 
 # With a variant, so the word makes a card of each kind.
@@ -116,3 +121,15 @@ def export_deck(collection: Collection, package: Path, *, with_presets: bool = F
         ),
         limit=DeckIdLimit(deck_id(collection, "Hebrew")),
     )
+
+
+def import_deck(collection: Collection, tmp_path: Path, *, with_presets: bool = False) -> None:
+    """Imports the deck of a learner whose only word is דג."""
+    sender_folder = tmp_path / "sender"
+    sender_folder.mkdir()
+    sender = empty_collection(sender_folder)
+    add_note(sender, {"fields": DAG, "allowDuplicate": False, "cardTypesToSuspend": []})
+    package = tmp_path / "Hebrew.apkg"
+    export_deck(sender, package, with_presets=with_presets)
+    sender.close()
+    import_package(collection, package, with_presets=with_presets)

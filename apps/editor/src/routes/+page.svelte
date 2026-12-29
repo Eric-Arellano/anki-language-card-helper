@@ -22,6 +22,7 @@ let claude: ClaudeAccess = $derived(data.claude);
 
 // While Settings is open, where in the word the learner left off.
 let leftOff: { scrollTop: number; focused: Element | null } | undefined = $state.raw();
+let startAtClaude = $state(false);
 const settingsOpen = $derived(leftOff !== undefined);
 
 function start(next: LoadedNote | undefined) {
@@ -30,8 +31,9 @@ function start(next: LoadedNote | undefined) {
   card += 1;
 }
 
-async function openSettings() {
+async function openSettings(at: 'top' | 'claude') {
   if (settingsOpen) return;
+  startAtClaude = at === 'claude';
   const { documentElement, activeElement } = document;
   leftOff = { scrollTop: documentElement.scrollTop, focused: activeElement };
   await tick();
@@ -69,10 +71,15 @@ function refuseDragInSettings(event: DragEvent) {
   ondropcapture={refuseDragInSettings}
 />
 
-<TopBar {settingsOpen} onsettings={openSettings} />
+<TopBar {settingsOpen} onsettings={() => openSettings('top')} />
 
 {#if settingsOpen}
-  <Settings {claude} onclaudechange={(access) => (claude = access)} ondone={closeSettings} />
+  <Settings
+    {claude}
+    {startAtClaude}
+    onclaudechange={(access) => (claude = access)}
+    ondone={closeSettings}
+  />
 {/if}
 
 <!-- Hidden rather than unmounted, so Settings loses neither the word nor a check or save under way. -->
@@ -89,7 +96,7 @@ function refuseDragInSettings(event: DragEvent) {
       cardTypesOff={data.cardTypesOff}
       onclaudeoff={(off) => (claude = off)}
       onclaudeon={() => (claude = { kind: 'ready' })}
-      onsettings={openSettings}
+      onsettings={() => openSettings('claude')}
       onnextcard={() => start(undefined)}
       onopennote={start}
     />

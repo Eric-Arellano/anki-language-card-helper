@@ -35,13 +35,15 @@ This tool talks to my real Anki collection, spends my money on Claude, and is pu
   Styling that someone edited, nor a deck, a preset or a schedule that the learner already has. Its one
   exception is a learner's first add after importing our deck: it moves that deck off Anki's Default
   preset to ours, and can turn on FSRS when every review in Anki is of our cards.
-  In Settings, choosing a study time sets the daily limits of our two decks, in `study_time.py`, and
-  never a preset or another deck.
+  In Settings, `check_up.py` offers the learner both repairs later, and turns on FSRS even when they
+  study other decks. Neither changes how many cards a day they see. Choosing a study time there sets the
+  daily limits of our two decks, in `study_time.py`, and never a preset or another deck.
   Nothing here deletes a note.
 - **Ask before changing my real Anki**: before calling `storeMediaFile`, running `just install-addon`,
-  or, in a running app, clicking Add to deck or Save changes or choosing a study time. The sandbox
-  holds nothing of mine, so under `pnpm sandbox` or `just sandbox-anki` any of them needs no asking. To
-  try `just install-addon` itself, point `ANKI_BASE` at a scratch folder.
+  or, in a running app, clicking Add to deck or Save changes, choosing a study time, or clicking
+  a fix under “Anki setup”. The sandbox holds nothing of mine, so under `pnpm sandbox` or
+  `just sandbox-anki` any of them needs no asking. To try `just install-addon` itself, point `ANKI_BASE`
+  at a scratch folder.
 
 ### Network, money and secrets
 
@@ -149,10 +151,17 @@ is a flake: name it in your report, but don't stop to fix it unless asked.
 - **`.claude/plans/` holds a plan per multi-step feature in flight**, named for its feature. `ls` it
   before starting a change, and read a plan only when its name covers what you were asked to do. A
   plan is where the work was headed, not a spec: where the code has since moved on, the code wins, so
-  say so rather than follow the plan into a design it already abandoned.
+  say so rather than follow the plan into a design it already abandoned. Improve on its design where
+  you see a better way, and say in the PR what you changed.
+- **A PR that does a step of a plan also updates the plan.** Run `/plan-advance` before you open the PR,
+  without being asked.
 - **Keep PRs as small and focused as feasible**, for review and for `git bisect`. We squash-merge, so
   a PR can have as many commits as you want. Use "prefactor" PRs that refactor in anticipation of a
   feature without adding it yet.
+- **Keep PR descriptions concise, and fit them to the change.** There is no template: a small fix may need
+  only its title, and a complex change may need a longer explanation. Leave out what the diff shows, and
+  don't say that the usual checks passed, since CI runs them. Mention testing only when it tells the
+  reviewer something more.
 - **Before committing, read `git status` and the diff** for secrets, absolute home paths and anything
   from `data/`.
 - **Don't touch CI, or the guardrails in `.claude/settings.json`**, unless that is the task.
