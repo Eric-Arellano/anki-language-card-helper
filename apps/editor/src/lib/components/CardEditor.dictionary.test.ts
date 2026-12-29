@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 
+import { emptyCardDraft } from '@anki-hebrew/card/draft.ts';
+import { pickEntry as pickCandidate } from '@anki-hebrew/card/entry-pick.ts';
 import { composeAdjectiveFields } from '@anki-hebrew/card/parts-of-speech/adjective.ts';
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebrew.json' with {
@@ -22,11 +24,12 @@ import {
   input,
   pickEntry,
   renderConnectedEditor,
+  renderEditor,
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
 import { ankiSearches, lookedUpWords } from './testing/requests-made.ts';
-import { foundInDictionary } from './testing/stub-addon.ts';
+import { foundInDictionary, stubAddon } from './testing/stub-addon.ts';
 
 const kelevEntry = realEntry('כלב', 'noun');
 const amarEntry = realEntry('אמר', 'verb');
@@ -223,6 +226,19 @@ describe('CardEditor', () => {
       expect(screen.getByText('Filled in from Wiktionary:')).toBeTruthy();
       expect(input('Hebrew word, with niqqud').value).toBe('שֻׁלְחָן');
       expect(lookedUpWords()).toEqual(['שולחנות']);
+    });
+  });
+
+  describe('for a word restored with its entry picked', () => {
+    test('still shows the entry, which can be undone', async () => {
+      stubAddon({ lookup: foundInDictionary(kelevEntry) });
+      const draft = emptyCardDraft();
+      const { inputs, picked } = pickCandidate({ ...draft.inputs, word: 'כלבים' }, kelevEntry, {
+        onlyBlanks: false,
+      });
+      renderEditor({ restoredWord: { draft: { ...draft, inputs }, picked } });
+      await fireEvent.click(screen.getByRole('button', { name: 'Undo and choose another' }));
+      expect(input('Hebrew word, without niqqud').value).toBe('כלבים');
     });
   });
 

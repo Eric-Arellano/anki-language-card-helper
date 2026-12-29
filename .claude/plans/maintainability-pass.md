@@ -166,7 +166,7 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
 - `word/WordSection.svelte` shows it. Meanings, Grammar and the hints read the pick from the module.
 - `CardEditor.svelte` comes to about 450 lines. PRs 6 to 8 take out more.
 - `type-words-in-english.md` then changes how the module looks a word up, not the editor. Update the names there.
-- Unit tests: a pick and its undo, another word typed after a pick, a spelling that still fits, and English letters.
+- No unit tests of its own, since `CardEditor.dictionary.test.ts` already covers its rules.
 
 ## PR 10: Move saving out of the save bar
 
