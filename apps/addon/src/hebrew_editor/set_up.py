@@ -25,15 +25,14 @@ Anki would ask the learner for a full sync.
 """
 
 import hashlib
-from dataclasses import dataclass
 from http import HTTPStatus
 
 from anki.collection import Collection
-from anki.deck_config_pb2 import DeckConfig
-from anki.decks import DEFAULT_DECK_CONF_ID, DeckConfigsForUpdate, DeckId, UpdateDeckConfigs
+from anki.decks import DEFAULT_DECK_CONF_ID, DeckId
 from anki.models import NotetypeDict
 
 from .api_response import LearnerFacingError
+from .deck_options import Preset, give_preset, turn_on_fsrs
 from .note_type import (
     CARD_TEMPLATES,
     DECK,
@@ -45,18 +44,9 @@ from .note_type import (
     WRITING_DECK,
 )
 from .setup_check import find_problem, has_words
-from .study_time import REVIEWS_PER_NEW_CARD, STARTING_LIMITS, DailyLimits
+from .study_time import STARTING_LIMITS
 
 RECOGNITION_CARD_TYPES = ("Reading", "Listening")
-
-
-@dataclass(frozen=True)
-class Preset:
-    """A deck's options, where they differ from Anki's defaults."""
-
-    name: str
-    desired_retention: float
-    limits: DailyLimits
 
 
 PRESETS = {
@@ -89,7 +79,7 @@ def set_up(collection: Collection, undo_name: str, *, is_first_add: bool) -> int
 
     undo_entry = collection.add_custom_undo_entry(undo_name)
     for name, deck_id in decks_to_repair.items():
-        _give_preset(collection, deck_id, PRESETS[name], keeps_limits=True)
+        give_preset(collection, deck_id, PRESETS[name], keeps_limits=True)
     if needs_decks:
         deck_id_by_card_type = _find_or_make_decks(collection)
         if updated is None:
@@ -98,7 +88,7 @@ def set_up(collection: Collection, undo_name: str, *, is_first_add: bool) -> int
             for template in _templates_with_lost_deck(collection, updated):
                 template["did"] = deck_id_by_card_type[template["name"]]
     if turns_on_fsrs:
-        _turn_on_fsrs(collection)
+        turn_on_fsrs(collection)
     # In one step, since a new front can make cards, which need the repaired overrides.
     if updated is not None and updated != note_type:
         collection.models.update_dict(updated)
@@ -126,7 +116,7 @@ def _find_or_make_deck(collection: Collection, name: str, description: str = "")
     # Anki would fold the deck, and hide the subdeck in it from the learner.
     deck.common.study_collapsed = False
     deck_id = DeckId(collection.decks.add_deck(deck).id)
-    _give_preset(collection, deck_id, PRESETS[name])
+    give_preset(collection, deck_id, PRESETS[name])
     return deck_id
 
 
@@ -144,85 +134,6 @@ def _our_decks_on_default(collection: Collection) -> dict[str, DeckId]:
         and not collection.decks.is_filtered(deck_id)
         and collection.decks.config_dict_for_deck_id(deck_id)["id"] == DEFAULT_DECK_CONF_ID
     }
-
-
-def _give_preset(
-    collection: Collection, deck_id: DeckId, preset: Preset, *, keeps_limits: bool = False
-) -> None:
-    """Put the deck on the preset, made first if there is none. With `keeps_limits`, a new preset
-    has the daily limits that the learner changed in the deck's present one."""
-    options = collection.decks.get_deck_configs_for_update(deck_id)
-    config = next(
-        (entry.config for entry in options.all_config if entry.config.name == preset.name), None
-    )
-    if config is None:
-        config = options.defaults
-        anki_limits = _limits_of(config)
-        # What has Anki add it.
-        config.id = 0
-        config.name = preset.name
-        config.config.desired_retention = preset.desired_retention
-        limits = (
-            _keep_changed_limits(_limits_of(_config_in_use(options)), anki_limits, preset.limits)
-            if keeps_limits
-            else preset.limits
-        )
-        config.config.new_per_day = limits.new_cards
-        config.config.reviews_per_day = limits.reviews
-        # So a new word brings one card on its first day, and the others on later days.
-        config.config.bury_new = True
-        config.config.bury_reviews = True
-    _update_options(collection, deck_id, options, config, fsrs=options.fsrs)
-
-
-def _keep_changed_limits(
-    in_use: DailyLimits, anki_limits: DailyLimits, ours: DailyLimits
-) -> DailyLimits:
-    """Our limits, except where the learner changed Anki's."""
-    new_cards = ours.new_cards if in_use.new_cards == anki_limits.new_cards else in_use.new_cards
-    return DailyLimits(
-        new_cards,
-        # Enough for the new cards, which Anki would otherwise hold back, and never none.
-        reviews=max(new_cards * REVIEWS_PER_NEW_CARD, ours.reviews)
-        if in_use.reviews == anki_limits.reviews
-        else in_use.reviews,
-    )
-
-
-def _limits_of(config: DeckConfig) -> DailyLimits:
-    return DailyLimits(config.config.new_per_day, config.config.reviews_per_day)
-
-
-def _config_in_use(options: DeckConfigsForUpdate) -> DeckConfig:
-    return next(
-        entry.config
-        for entry in options.all_config
-        if entry.config.id == options.current_deck.config_id
-    )
-
-
-def _update_options(
-    collection: Collection,
-    deck_id: DeckId,
-    options: DeckConfigsForUpdate,
-    config: DeckConfig,
-    *,
-    fsrs: bool,
-) -> None:
-    # What the Options window calls. `decks.add_config` would clear the learner's Undo history.
-    collection.decks.update_deck_configs(
-        UpdateDeckConfigs(
-            target_deck_id=deck_id,
-            configs=[config],
-            # The rest belongs to the whole collection, and goes back as it was.
-            card_state_customizer=options.card_state_customizer,
-            limits=options.current_deck.limits,
-            new_cards_ignore_review_limit=options.new_cards_ignore_review_limit,
-            apply_all_parent_limits=options.apply_all_parent_limits,
-            fsrs=fsrs,
-            fsrs_health_check=options.fsrs_health_check,
-        )
-    )
 
 
 def _make_note_type(collection: Collection, deck_id_by_card_type: dict[str, DeckId]) -> None:
@@ -296,12 +207,3 @@ def _can_turn_on_fsrs(collection: Collection) -> bool:
             select cards.id from cards join notes on notes.id = cards.nid where notes.mid = ?))""",
         collection.models.id_for_name(NOTE_TYPE) or 0,
     )
-
-
-def _turn_on_fsrs(collection: Collection) -> None:
-    """Turn on Anki's newer scheduler as the Options window does, which also works out the memory of
-    each card already studied. Due dates stay."""
-    deck_id = collection.decks.id_for_name(DECK)
-    assert deck_id is not None
-    options = collection.decks.get_deck_configs_for_update(deck_id)
-    _update_options(collection, deck_id, options, _config_in_use(options), fsrs=True)
