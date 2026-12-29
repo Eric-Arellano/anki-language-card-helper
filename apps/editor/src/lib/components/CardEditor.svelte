@@ -11,6 +11,7 @@ import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
 import { suggestBlocker, suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import { examplesWithoutWord } from '@anki-hebrew/card/checks/examples.ts';
+import type { SpelledWord } from '@anki-hebrew/card/checks/homographs.ts';
 import {
   type CardDraft,
   changedBeyondWord,
@@ -48,8 +49,8 @@ import { inputId } from '#lib/input-ids.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import { describeError } from '#lib/problem.ts';
 import type { SaveBlocker } from '#lib/save-messages.ts';
+import { searchAfterTyping } from '#lib/search-after-typing.svelte.ts';
 import { ADDING_WORDS_PAGE_URL } from '#lib/site.ts';
-import { afterTypingPauses } from '#lib/typing-pause.ts';
 import FieldGroup from './fields/FieldGroup.svelte';
 import SuggestButton from './fields/SuggestButton.svelte';
 import GrammarInputs from './grammar/GrammarInputs.svelte';
@@ -159,19 +160,13 @@ const draftBlocker = $derived.by((): SaveBlocker | undefined => {
 const needsHebrewLetters = $derived(
   hasLatinLetters(draft.inputs.word) && !hasHebrewLetters(draft.inputs.word),
 );
-// Once an entry is picked, the word it filled in isn't looked up again.
-const lookupWord = $derived(
-  picked === undefined && !needsHebrewLetters ? draft.inputs.word.trim() : '',
-);
-// `{#await}` shows only the latest promise, so an older lookup's reply never lands.
-const lookup = $derived(
-  lookupWord === ''
-    ? undefined
-    : afterTypingPauses(
-        lookupWord,
-        () => lookupWord,
-        () => lookUp(lookupWord, dictionaryIndex),
-      ),
+const lookup = searchAfterTyping(
+  () => {
+    // Once an entry is picked, the word it filled in isn't looked up again.
+    if (picked !== undefined || needsHebrewLetters) return undefined;
+    return draft.inputs.word.trim() || undefined;
+  },
+  (word) => lookUp(word, dictionaryIndex),
 );
 const choices = $derived(picked?.choices ?? NO_CHOICES);
 // A verb's every meaning can take a preposition. The dictionary names them for few verbs, and for the
@@ -186,45 +181,21 @@ const prepositions = $derived(
 );
 const deckWords = $derived([draft.inputs.word, ...(picked ? [picked.candidate.title] : [])]);
 const meanings = $derived(filledMeanings(draft.inputs.meanings).map(({ english }) => english));
-const sameMeaningQuery = $derived(JSON.stringify([meanings, deckWords]));
-// `meanings` is a new array whenever any meaning changes, its preposition included, so the search
-// reads only these two synchronously, which change only when the search would.
-const hasMeaning = $derived(meanings.length > 0);
-const sameMeaningSearch = $derived(
-  !hasMeaning
-    ? undefined
-    : afterTypingPauses(
-        sameMeaningQuery,
-        () => sameMeaningQuery,
-        async () =>
-          // The word's own note would otherwise be listed, once its word is retyped.
-          (await findSameMeaningNotes(readOnlyAnki, meanings, deckWords)).filter(
-            (found) => found.noteId !== inAnki?.note.noteId,
-          ),
-      ),
+const sameMeaningSearch = searchAfterTyping(
+  () => (meanings.length === 0 ? undefined : { meanings, words: deckWords }),
+  async ({ meanings, words }) =>
+    // The word's own note would otherwise be listed, once its word is retyped.
+    (await findSameMeaningNotes(readOnlyAnki, meanings, words)).filter(
+      (found) => found.noteId !== inAnki?.note.noteId,
+    ),
 );
 // Looked up apart from `lookup`, which stops once an entry is picked.
-const spelledWord = $derived(
-  draft.inputs.partOfSpeech === undefined || needsHebrewLetters || draft.inputs.word.trim() === ''
-    ? undefined
-    : {
-        word: draft.inputs.word.trim(),
-        pointed: draft.inputs.wordPointed,
-        partOfSpeech: draft.inputs.partOfSpeech,
-        meanings,
-      },
-);
-const homographQuery = $derived(spelledWord && JSON.stringify(spelledWord));
-// Reads only the query synchronously, as `sameMeaningSearch` does.
-const homographSearch = $derived(
-  homographQuery === undefined
-    ? undefined
-    : afterTypingPauses(
-        homographQuery,
-        () => homographQuery,
-        async () => (spelledWord === undefined ? [] : fetchHomographs(spelledWord)),
-      ),
-);
+const homographSearch = searchAfterTyping((): SpelledWord | undefined => {
+  const { partOfSpeech, wordPointed: pointed } = draft.inputs;
+  const word = draft.inputs.word.trim();
+  if (partOfSpeech === undefined || needsHebrewLetters || word === '') return undefined;
+  return { word, pointed, partOfSpeech, meanings };
+}, fetchHomographs);
 // A new word's spelling alone is cheap to type again, but one retyped in a note is an edit.
 const replacesDraft = $derived(
   inAnki === undefined ? changedBeyondWord(blankDraft, draft) : hasChanged(inAnki.draft, draft),
@@ -406,7 +377,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     <DictionaryEntries
       word={draft.inputs.word}
       verbPast={withVerbPast ? draft.inputs.verb.pastUnpointed : undefined}
-      {lookup}
+      lookup={lookup.current}
       {picked}
       editing={inAnki !== undefined}
       startsOpen={start.inputs.partOfSpeech === undefined}
@@ -494,8 +465,8 @@ $effect(() => keepWordInProgress(wordInProgress));
         inputs: draft.inputs,
         formsField: draft.edits.forms ?? '',
       })}
-      {sameMeaningSearch}
-      {homographSearch}
+      sameMeaningSearch={sameMeaningSearch.current}
+      homographSearch={homographSearch.current}
       {suggested}
       onedit={setEdit}
       bind:promptImages={draft.media.promptImages}
