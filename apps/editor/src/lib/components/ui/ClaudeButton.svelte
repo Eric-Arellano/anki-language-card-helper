@@ -2,6 +2,7 @@
 import type { ClaudeCallStatus } from '#lib/ai/claude-call.svelte.ts';
 import ClaudeCost from './ClaudeCost.svelte';
 import CopyDetails from './CopyDetails.svelte';
+import Spinner from './Spinner.svelte';
 
 let {
   label,
@@ -38,10 +39,7 @@ const busy = $derived(status.kind === 'asking');
     {onclick}
   >
     {#if busy}
-      <span
-        class="size-4 animate-spin rounded-full border-2 border-violet-900 border-t-violet-400"
-        aria-hidden="true"
-      ></span>
+      <Spinner class="border-violet-900 border-t-violet-400" />
     {/if}
     {label}
     <ClaudeCost id="{id}-cost" />

@@ -1,4 +1,6 @@
 <script lang="ts">
+import NewTabLink from './NewTabLink.svelte';
+
 let {
   label,
   url,
@@ -45,12 +47,7 @@ let {
     {@render externalIcon()}
   </span>
 {:else}
-  <a
-    class="group inline-flex items-center gap-1 text-sky-400"
-    href={url}
-    target="_blank"
-    rel="noreferrer"
-  >
+  <NewTabLink class="group inline-flex items-center gap-1 text-sky-400" href={url}>
     <span
       class="underline decoration-sky-400/40 underline-offset-4 group-hover:decoration-sky-400"
       {lang}
@@ -60,5 +57,5 @@ let {
       <span class="text-sm text-taupe-400">· {note}</span>
     {/if}
     {@render externalIcon()}
-  </a>
+  </NewTabLink>
 {/if}

@@ -60,6 +60,7 @@ import MediaSection from './media/MediaSection.svelte';
 import PartOfSpeechInput from './PartOfSpeechInput.svelte';
 import SaveBar from './save/SaveBar.svelte';
 import ExternalLink from './ui/ExternalLink.svelte';
+import NewTabLink from './ui/NewTabLink.svelte';
 import Section from './ui/Section.svelte';
 import TextInput from './ui/TextInput.svelte';
 import DeckCheck from './word/DeckCheck.svelte';
@@ -359,9 +360,7 @@ $effect(() => keepWordInProgress(wordInProgress));
           Type a Hebrew word you want to learn, like <bdi lang="he">כלב</bdi>. Wiktionary, a free
           dictionary, will fill in most of the rest.
         </p>
-        <a class="link" href={ADDING_WORDS_PAGE_URL} target="_blank" rel="noreferrer"
-          >See how to add a word</a
-        >
+        <NewTabLink class="link" href={ADDING_WORDS_PAGE_URL}>See how to add a word</NewTabLink>
       </div>
     {/if}
     {#if needsHebrewLetters}
@@ -520,15 +519,10 @@ $effect(() => keepWordInProgress(wordInProgress));
   <!-- CC BY-SA asks for this wherever the entries are shown. Once here, not beside each entry. -->
   <footer>
     <p class="hint">
-      <a class="link" href="https://en.wiktionary.org/" target="_blank" rel="noreferrer"
-        >Wiktionary</a
-      >’s contributors wrote the dictionary. The card helper adapts the dictionary under the
-      <a
-        class="link"
-        href="https://creativecommons.org/licenses/by-sa/4.0/"
-        target="_blank"
-        rel="noreferrer"
-        >CC BY-SA 4.0</a
+      <NewTabLink class="link" href="https://en.wiktionary.org/">Wiktionary</NewTabLink>’s
+      contributors wrote the dictionary. The card helper adapts the dictionary under the
+      <NewTabLink class="link" href="https://creativecommons.org/licenses/by-sa/4.0/"
+        >CC BY-SA 4.0</NewTabLink
       >
       license.
     </p>
