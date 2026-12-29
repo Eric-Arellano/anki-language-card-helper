@@ -24,7 +24,7 @@ import ImagesInput from '../media/ImagesInput.svelte';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
 import Guidance from '../ui/Guidance.svelte';
-import ExamplesInput from './ExamplesInput.svelte';
+import Examples from './Examples.svelte';
 import OtherReadings from './OtherReadings.svelte';
 import SameMeaningNotes from './SameMeaningNotes.svelte';
 
@@ -119,7 +119,7 @@ function lacksAnswer(prompt: VariantPrompt) {
       {/if}
       <div class="space-y-2 sm:row-start-3">
         {#if field === 'examples'}
-          <ExamplesInput
+          <Examples
             bind:examples
             held={held?.examples}
             labelledBy="label-{field}"
