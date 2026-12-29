@@ -130,7 +130,7 @@ These are the drafts for some of my words:
 - `OtherReadings.svelte` still lists the readings with their niqqud, under “ספר could also be read as:”. It is quiet
   while there is a hint, and amber while there isn't, with a button: “Use “a noun, not “barber” or “border”””. Once the
   hint isn't the draft, the list says “Make sure your hint doesn't also fit:”, as it does today.
-- `SaveBar.svelte` names a missing hint as it names any other missing input. It says so when it is waiting for the
+- `SaveOutcome.svelte` names a missing hint as it names any other missing input. It says so when it is waiting for the
   search.
 - `field-help.ts` has the line from “Replacing the draft” as the help for a word with another reading. Any other word
   keeps today's help, until `optional-parts-in-one-section.md` hides the field for it. The fold gives a phrase for each

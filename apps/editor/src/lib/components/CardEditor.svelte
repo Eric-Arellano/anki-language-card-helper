@@ -487,6 +487,5 @@ $effect(() => keepWordInProgress(wordInProgress));
     {claudeReady}
     {onclaudeoff}
     {draftBlocker}
-    partOfSpeech={draft.inputs.partOfSpeech}
   />
 </main>

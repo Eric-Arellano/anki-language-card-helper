@@ -68,7 +68,7 @@ he had just made.
 
 ## PR 3: Show the cards of a word just added
 
-- `SaveBar.svelte` shows the fold beside “Added to the deck.”, with PR 2's tabs and frames. The request takes the
+- `SaveOutcome.svelte` shows the fold beside “Added to the deck.”, with PR 2's tabs and frames. The request takes the
   note's ID in place of fields. It isn't shown after saving an edit, which the learner has seen before.
 - A card that is off, by a setting or a checkbox, isn't among them.
 - The home page's step “Add the word to your deck” shows these cards, with a picture from `pnpm showcase`.

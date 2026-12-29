@@ -4,17 +4,21 @@ import { describe, expect, test } from 'vitest';
 import { CLAUDE_CALL_COST } from '#lib/claude-cost.ts';
 import { kelevNote } from '#tests/real-notes.ts';
 import {
+  addButton,
   CARDS_FOR_DAG,
   choosePartOfSpeech,
+  descriptions,
   fillDag,
   fillInputs,
   input,
   pressCmdEnter,
+  renderEditor,
   renderWithoutKey,
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
 import { checkRequests, meaningsRequests, suggestRequests } from './testing/requests-made.ts';
+import { stubAddon } from './testing/stub-addon.ts';
 
 function claudeRequests() {
   return [...suggestRequests(), ...meaningsRequests(), ...checkRequests()];
@@ -71,6 +75,21 @@ describe('CardEditor', () => {
       await pressCmdEnter();
       await screen.findByText('Saved to Anki.');
       expect(claudeRequests()).toEqual([]);
+    });
+  });
+
+  describe('when Claude turns off', () => {
+    test("keeps the focus on the save bar's first button", async () => {
+      stubAddon();
+      const { rerender } = renderEditor();
+      await fillDag();
+      const button = addButton();
+      button.focus();
+
+      await rerender({ claude: { kind: 'noCredit' } });
+      expect(document.activeElement).toBe(button);
+      expect(screen.getByRole('button', { name: 'Add' })).toBe(button);
+      expect(descriptions(button)).toEqual([]);
     });
   });
 });
