@@ -15,7 +15,7 @@ const recording = {
   filename: 'pronunciation_he_דג.mp3',
   blob: new Blob(['mp3']),
 } as const;
-const found = { ...recording, foundInDownloads: true } as const;
+const found = { ...recording, foundFor: 'דג' } as const;
 
 function dagDraft(images: Attachment[]): CardDraft {
   const empty = emptyCardDraft();

@@ -61,9 +61,6 @@ let pickup:
   | undefined = $state.raw();
 // Each way the spelling is read aloud: a recording may say any of them.
 let readings: Readings | undefined = $state.raw();
-// The spelling the attached audio was found in Downloads for. It is that spelling's recording, so
-// another spelling drops it.
-let foundFor: string | undefined;
 // The spelling whose found recording the human removed. Its downloads become choices rather than
 // attaching themselves again.
 let declinedFor: string | undefined;
@@ -73,6 +70,7 @@ let pickedFor: string | undefined = $state.raw();
 let box: HTMLFieldSetElement;
 
 const currentSpelling = $derived(spelling.trim());
+const foundFor = $derived(audio?.kind === 'new' ? audio.foundFor : undefined);
 const caution = $derived(
   readings?.spelling === currentSpelling ? recordingCaution(readings.pointed, pointed) : undefined,
 );
@@ -143,8 +141,7 @@ async function attachDownload(download: ForvoDownload, forSpelling: string) {
     const file = await fetchForvoDownload(download);
     if (!stillLacks(forSpelling)) return;
     const attachment = audioAttachment(file);
-    audio = attachment && { ...attachment, foundInDownloads: true };
-    foundFor = forSpelling;
+    audio = attachment && { ...attachment, foundFor: forSpelling };
     pickup = undefined;
     refusal = undefined;
   } catch (error) {
@@ -157,7 +154,6 @@ $effect(() => {
   untrack(() => {
     if (foundFor !== undefined && foundFor !== current) {
       audio = undefined;
-      foundFor = undefined;
     }
     lookUpSpelling();
   });
@@ -178,7 +174,6 @@ async function keepFocus() {
 async function remove() {
   if (foundFor !== undefined) declinedFor = foundFor;
   audio = undefined;
-  foundFor = undefined;
   lookUpSpelling();
   await keepFocus();
 }
@@ -195,7 +190,6 @@ export function attach(files: readonly File[]): boolean {
   } else {
     refusal = undefined;
     audio = attachment;
-    foundFor = undefined;
     pickedFor = undefined;
     pickup = undefined;
   }
@@ -229,7 +223,7 @@ async function onchange(event: Event & { currentTarget: HTMLInputElement }) {
       ></audio>
       <span>{audio.filename}</span>
       <!-- Said, since a download the human forgot about would otherwise attach unexplained. -->
-      {#if audio.kind === 'new' && audio.foundInDownloads}
+      {#if foundFor !== undefined}
         <span class="hint">from Downloads</span>
       {/if}
       <button

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { emptyCardDraft } from '@anki-hebrew/card/draft.ts';
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { outlastTypingPause } from '#tests/typing-pause.ts';
@@ -12,10 +13,16 @@ import {
   fillVerb,
   input,
   renderConnectedEditor,
+  renderEditor,
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { type AddonReplies, mediaRequests, spellingsRead } from './testing/stub-addon.ts';
+import {
+  type AddonReplies,
+  mediaRequests,
+  spellingsRead,
+  stubAddon,
+} from './testing/stub-addon.ts';
 
 const DAG = 'pronunciation_he_דג.mp3';
 const DAG_AGAIN = 'pronunciation_he_דג (1).mp3';
@@ -243,6 +250,42 @@ describe('CardEditor', () => {
         await renderConnectedEditor({ forvoFilenames: () => [DAG] });
         await fillDag();
         await attachedName();
+        await fireEvent.click(audioWidget().getByRole('button', { name: 'Remove audio' }));
+
+        expect(await audioWidget().findByRole('button', { name: `Attach ${DAG}` })).toBeTruthy();
+        expect(audioWidget().queryByLabelText('Recording')).toBeNull();
+      });
+    });
+
+    describe('when a closed window left a found recording', () => {
+      function restoreDag() {
+        stubAddon({ forvoFilenames: () => [DAG] });
+        const draft = emptyCardDraft();
+        draft.inputs.word = 'דג';
+        draft.media.audio.word = {
+          kind: 'new',
+          filename: DAG,
+          blob: new Blob(['mp3 bytes'], { type: 'audio/mpeg' }),
+          foundFor: 'דג',
+        };
+        renderEditor({ restoredWord: { draft, picked: undefined } });
+      }
+
+      test('keeps it for its own word', async () => {
+        restoreDag();
+        await outlastTypingPause();
+        expect(await attachedName()).toBe(DAG);
+        expect(audioWidget().getByText('from Downloads')).toBeTruthy();
+      });
+
+      test('drops it for another word', async () => {
+        restoreDag();
+        await typeInto(input('Hebrew word, without niqqud'), 'דגל');
+        expect(audioWidget().queryByLabelText('Recording')).toBeNull();
+      });
+
+      test('offers it once removed, instead of attaching it again', async () => {
+        restoreDag();
         await fireEvent.click(audioWidget().getByRole('button', { name: 'Remove audio' }));
 
         expect(await audioWidget().findByRole('button', { name: `Attach ${DAG}` })).toBeTruthy();
