@@ -12,13 +12,15 @@ let {
   held,
   heldRoot,
   choices,
+  rootChoices,
   children,
 }: {
   adjective: AdjectiveInputs;
   root: string;
   held: Held<AdjectiveInputs>;
   heldRoot: string | undefined;
-  choices: PrefillChoices;
+  choices: PrefillChoices['adjective'];
+  rootChoices: PrefillChoices['root'];
   children: Snippet;
 } = $props();
 </script>
@@ -51,6 +53,6 @@ let {
       held={held?.femininePlural}
       bind:value={adjective.femininePlural}
     />
-    <RootInput choices={choices.root} held={heldRoot} bind:root />
+    <RootInput choices={rootChoices} held={heldRoot} bind:root />
   </div>
 </fieldset>

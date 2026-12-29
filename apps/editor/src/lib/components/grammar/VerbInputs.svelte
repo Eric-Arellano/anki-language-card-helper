@@ -19,6 +19,7 @@ let {
   held,
   heldRoot,
   choices,
+  rootChoices,
   unoffered,
   children,
 }: {
@@ -26,7 +27,8 @@ let {
   root: string;
   held: Held<VerbDraft>;
   heldRoot: string | undefined;
-  choices: PrefillChoices;
+  choices: PrefillChoices['verb'];
+  rootChoices: PrefillChoices['root'];
   unoffered: UnofferedValues;
   children: Snippet;
 } = $props();
@@ -128,6 +130,6 @@ function setBinyan(value: Binyan | '') {
         <UnofferedValue id={binyanErrorId} value={shownUnofferedBinyan} list="Binyan" />
       {/if}
     </div>
-    <RootInput choices={choices.root} held={heldRoot} bind:root />
+    <RootInput choices={rootChoices} held={heldRoot} bind:root />
   </div>
 </fieldset>
