@@ -20,7 +20,12 @@ def card_types_off(collection: Collection) -> list[str]:
     return [name for name in OPTIONAL_CARD_TYPES if name in saved]
 
 
-def turn_card_type(collection: Collection, card_type: str, *, on: bool) -> None:
+def turn_card_type(collection: Collection, request: object) -> None:
+    match request:
+        case {"cardType": str(card_type), "on": bool(on), **rest} if not rest:
+            pass
+        case _:
+            raise AppBug(HTTPStatus.BAD_REQUEST, "The body must be { cardType, on }")
     refuse_required_card_types([card_type])
     others = [name for name in card_types_off(collection) if name != card_type]
     # Not undoable, so Undo in Anki still takes back the learner's last word or review.

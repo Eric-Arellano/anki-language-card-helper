@@ -232,7 +232,7 @@ Moves only. Its header says it is the one intake for media, but it does two more
 - `anki-set-up-and-study-time.md` needs both `_give_preset` and `_limits_in_use`, which are private to two modules
   today. Update the names there.
 
-## PR 17: Check each request where it is answered
+## PR 17 (done): Check each request where it is answered
 
 The plans add about eight requests.
 

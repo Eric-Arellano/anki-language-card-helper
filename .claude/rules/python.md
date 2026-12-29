@@ -20,6 +20,8 @@ specific to TypeScript and Svelte.
 - **What works on a collection takes a `Collection`**, never Anki's running app, so the add-on can
   hand it `mw.col`. What only the sandbox needs, such as making a collection or serving HTTP,
   goes in `hebrew_editor_dev/sandbox/`.
+- **The module that does the work checks its request**, and refuses one of another shape with
+  `AppBug`. `api.py` only routes, so a new request is one more `case` there.
 - **`anki` and `aqt` are pinned to the version my Anki runs.** Bump both with Anki, not on their own.
 - **In `hebrew_editor`, only `gui/` imports `aqt`**, so everything else runs without Qt.
 - **Tests read the repo's fixtures** (`tests/fixtures/` at the root), which are real data, and

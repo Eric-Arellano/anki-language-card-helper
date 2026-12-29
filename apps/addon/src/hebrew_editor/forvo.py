@@ -11,8 +11,9 @@ import sys
 from http import HTTPStatus
 from pathlib import Path
 from typing import Literal, TypedDict
+from urllib.parse import parse_qs
 
-from .api_response import LearnerFacingError
+from .api_response import ApiResponse, AppBug, LearnerFacingError
 
 # What `FORVO_FILENAME` in `packages/card/src/forvo-filename.ts` matches. The page reads the
 # word in the name.
@@ -35,6 +36,15 @@ def list_downloads(downloads: Path) -> ForvoFilenames | UnreadableDownloads:
         return {"kind": "listed", "filenames": _forvo_filenames(downloads)}
     except (PermissionError, FileNotFoundError) as error:
         return {"kind": "unreadable", "message": _why_unreadable(error)}
+
+
+def answer_download(downloads: Path, query: str) -> ApiResponse:
+    """The recording that the URL's `query` names."""
+    filename = parse_qs(query).get("filename", [None])[0]
+    if filename is None:
+        raise AppBug(HTTPStatus.BAD_REQUEST, "filename is required")
+    content = read_download(downloads, filename)
+    return ApiResponse(HTTPStatus.OK, content, headers={"content-type": "audio/mpeg"})
 
 
 def read_download(downloads: Path, filename: str) -> bytes:
