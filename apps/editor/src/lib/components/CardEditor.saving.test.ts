@@ -320,7 +320,7 @@ describe('CardEditor', () => {
             ),
         });
         const onopennote = vi.fn();
-        renderEditor({ note: kelev, onopennote });
+        renderEditor({ openedNote: kelev, onopennote });
         await changeMeaning('hound');
         await pressCmdEnter();
         await claudeAnswered();

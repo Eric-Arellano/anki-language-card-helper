@@ -25,7 +25,7 @@ export async function renderConnectedEditor(
   claude: ClaudeAccess = { kind: 'ready' },
 ) {
   const requests = stubAddon(replies);
-  renderEditor({ note, claude });
+  renderEditor({ openedNote: note, claude });
   return requests;
 }
 

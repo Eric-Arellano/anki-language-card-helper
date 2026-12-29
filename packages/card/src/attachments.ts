@@ -5,9 +5,9 @@ export type NewAttachment = {
   kind: 'new';
   filename: string;
   blob: Blob;
-  // A recording found in Downloads for the spelling typed. It is found again the same way, so
-  // dropping it loses nothing the human did.
-  foundInDownloads?: true;
+  // The spelling a recording was found in Downloads for. It is that spelling's recording, so another
+  // spelling drops it. It is found again the same way, so that loses nothing the human did.
+  foundFor?: string;
 };
 
 /** A file already in Anki's media folder, under the name Anki stored it as. */

@@ -5,9 +5,11 @@ import { describe, expect, test, vi } from 'vitest';
 import { loadedNote } from '#tests/real-notes.ts';
 import { outlastTypingPause } from '#tests/typing-pause.ts';
 import {
+  addToDeck,
   choosePartOfSpeech,
   choosePreposition,
   fillInputs,
+  input,
   noteField,
   renderConnectedEditor,
   typeInto,
@@ -101,6 +103,22 @@ describe('CardEditor', () => {
         oto,
       );
       await choosePartOfSpeech('Other');
+      expect((await screen.findAllByText(/also means/)).map((item) => item.textContent)).toEqual([
+        expect.stringContaining('מְכוֹנִית'),
+      ]);
+    });
+
+    test('leaves out the word once it is added', async () => {
+      const foundByMeaning = [mechonit];
+      const requests = await renderConnectedEditor({ foundByMeaning });
+      await fillOto();
+      await addToDeck(requests);
+
+      // The stub gives each note it adds this id.
+      foundByMeaning.push({ ...noteInfo('אוטו'), noteId: 1 });
+      // Another word, so that only its id says that the note is this one.
+      await typeInto(input('Hebrew word, without niqqud'), 'רכב');
+      await outlastTypingPause();
       expect((await screen.findAllByText(/also means/)).map((item) => item.textContent)).toEqual([
         expect.stringContaining('מְכוֹנִית'),
       ]);

@@ -82,7 +82,9 @@ function copyValue(value: unknown): unknown {
 function withoutFoundAudio(start: Recordings, now: Recordings): Recordings {
   function kept(form: RecordedForm) {
     const recording = now[form];
-    return start[form] === undefined && recording?.kind === 'new' && recording.foundInDownloads
+    return start[form] === undefined &&
+      recording?.kind === 'new' &&
+      recording.foundFor !== undefined
       ? undefined
       : recording;
   }

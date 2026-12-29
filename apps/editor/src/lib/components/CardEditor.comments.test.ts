@@ -46,7 +46,7 @@ describe('CardEditor', () => {
         const draft = emptyCardDraft();
         draft.inputs.partOfSpeech = 'noun';
         renderEditor({
-          note: kelevNote({ Comments: 'Barks.' }),
+          openedNote: kelevNote({ Comments: 'Barks.' }),
           restoredWord: { draft, picked: undefined },
         });
         expect(noteField('Comments').value).toBe('');
