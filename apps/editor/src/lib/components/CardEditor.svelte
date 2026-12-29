@@ -57,7 +57,6 @@ import GrammarInputs from './grammar/GrammarInputs.svelte';
 import Header from './header/Header.svelte';
 import MeaningsSection from './meanings/MeaningsSection.svelte';
 import MediaSection from './media/MediaSection.svelte';
-import PartOfSpeechInput from './PartOfSpeechInput.svelte';
 import SaveBar from './save/SaveBar.svelte';
 import ExternalLink from './ui/ExternalLink.svelte';
 import Section from './ui/Section.svelte';
@@ -65,6 +64,7 @@ import TextInput from './ui/TextInput.svelte';
 import DeckCheck from './word/DeckCheck.svelte';
 import DictionaryEntries from './word/DictionaryEntries.svelte';
 import InfinitiveChoices from './word/InfinitiveChoices.svelte';
+import PartOfSpeechInput from './word/PartOfSpeechInput.svelte';
 
 let {
   openedNote,
