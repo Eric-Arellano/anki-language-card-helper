@@ -151,8 +151,8 @@ describe('prefillDraft', () => {
           root: 'ד־ב־ר',
           verb: {
             binyan: "pi'el",
-            past: 'דִּבֵּר',
-            unpointedPast: 'דיבר',
+            pastPointed: 'דִּבֵּר',
+            pastUnpointed: 'דיבר',
             present: 'מְדַבֵּר',
             future: 'יְדַבֵּר',
           },
@@ -178,7 +178,7 @@ describe('prefillDraft', () => {
           ...diber,
           verb: { ...diber.verb, infinitives: [] },
         });
-        expect([draft.word, draft.wordPointed, draft.verb.unpointedPast]).toEqual(['', '', 'דיבר']);
+        expect([draft.word, draft.wordPointed, draft.verb.pastUnpointed]).toEqual(['', '', 'דיבר']);
       });
     });
 
@@ -194,8 +194,8 @@ describe('prefillDraft', () => {
             root: 'ד־ב־ר',
             verb: {
               binyan: "pu'al",
-              past: 'דֻּבַּר',
-              unpointedPast: '',
+              pastPointed: 'דֻּבַּר',
+              pastUnpointed: '',
               present: 'מְדֻבָּר',
               future: 'יְדֻבַּר',
             },
@@ -247,7 +247,7 @@ describe('prefillDraft', () => {
           pointed: undefined,
           verb: { ...diber.verb, presents: [], futures: [] },
         });
-        expect(draft.verb).toMatchObject({ past: '', present: '', future: '' });
+        expect(draft.verb).toMatchObject({ pastPointed: '', present: '', future: '' });
       });
     });
 
@@ -464,7 +464,11 @@ describe('prefillBlanks', () => {
     test('keeps the word, and offers the infinitive', () => {
       const past = { ...emptyInputsDraft(), word: 'דיבר', wordPointed: 'דִּבֵּר' };
       const { draft, choices } = prefillBlanks(past, diber);
-      expect([draft.word, draft.wordPointed, draft.verb.past]).toEqual(['דיבר', 'דִּבֵּר', 'דִּבֵּר']);
+      expect([draft.word, draft.wordPointed, draft.verb.pastPointed]).toEqual([
+        'דיבר',
+        'דִּבֵּר',
+        'דִּבֵּר',
+      ]);
       expect(choices).toEqual({ ...NO_CHOICES, infinitives: diber.verb.infinitives });
     });
 
@@ -472,11 +476,11 @@ describe('prefillBlanks', () => {
       const note = {
         ...emptyInputsDraft(),
         word: 'לדבר',
-        verb: { ...emptyInputsDraft().verb, unpointedPast: 'אמר' },
+        verb: { ...emptyInputsDraft().verb, pastUnpointed: 'אמר' },
       };
       const { draft, choices } = prefillBlanks(note, diber);
-      expect(draft.verb.unpointedPast).toBe('אמר');
-      expect(choices.verb.unpointedPast).toEqual(['דיבר']);
+      expect(draft.verb.pastUnpointed).toBe('אמר');
+      expect(choices.verb.pastUnpointed).toEqual(['דיבר']);
     });
 
     test("keeps the note's binyan, offering the entry's", () => {

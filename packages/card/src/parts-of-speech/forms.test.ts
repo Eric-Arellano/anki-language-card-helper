@@ -75,7 +75,7 @@ describe('labeledForms', () => {
       ...blank,
       partOfSpeech,
       noun: { ...blank.noun, plural: 'כְּלָבִים', feminine: ' כַּלְבָּה ', femininePlural: 'כְּלָבוֹת' },
-      verb: { ...blank.verb, past: 'הָלַךְ', present: 'הוֹלֵךְ', future: 'יֵלֵךְ' },
+      verb: { ...blank.verb, pastPointed: 'הָלַךְ', present: 'הוֹלֵךְ', future: 'יֵלֵךְ' },
       adjective: { feminine: 'גְּדוֹלָה', masculinePlural: 'גְּדוֹלִים', femininePlural: 'גְּדוֹלוֹת' },
     };
   }

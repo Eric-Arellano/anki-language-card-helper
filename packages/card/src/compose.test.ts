@@ -96,7 +96,7 @@ describe('composeFields', () => {
   });
 
   describe('for a verb', () => {
-    const noForms = { past: '', unpointedPast: 'דיבר', present: '', future: '' };
+    const noForms = { pastPointed: '', pastUnpointed: 'דיבר', present: '', future: '' };
     const ledaber = {
       word: 'לדבר',
       wordPointed: 'לְדַבֵּר',
@@ -112,8 +112,8 @@ describe('composeFields', () => {
           root: 'ד־ב־ר',
           verb: {
             binyan: "pi'el",
-            past: 'דִּבֵּר',
-            unpointedPast: ' דיבר ',
+            pastPointed: 'דִּבֵּר',
+            pastUnpointed: ' דיבר ',
             present: 'מְדַבֵּר',
             future: 'יְדַבֵּר',
           },
@@ -151,7 +151,7 @@ describe('composeFields', () => {
     describe('without its past', () => {
       test('answers with the pointed infinitive alone', () => {
         expect(
-          composeFields({ ...ledaber, verb: { ...noForms, binyan: "pi'el", past: ' ' } })
+          composeFields({ ...ledaber, verb: { ...noForms, binyan: "pi'el", pastPointed: ' ' } })
             .answerPointed,
         ).toBe('לְדַבֵּר');
       });

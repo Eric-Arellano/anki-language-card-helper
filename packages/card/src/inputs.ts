@@ -69,7 +69,7 @@ export type RequiredInput =
   | 'meanings'
   | 'partOfSpeech'
   | 'gender'
-  | 'unpointedPast'
+  | 'pastUnpointed'
   | 'binyan'
   | 'root';
 
@@ -80,7 +80,7 @@ export const INPUT_NAMES: Readonly<Record<RequiredInput, string>> = {
   partOfSpeech: 'part of speech',
   gender: 'gender',
   wordPointed: 'Hebrew word with niqqud',
-  unpointedPast: 'past for “he” without niqqud',
+  pastUnpointed: 'past for “he” without niqqud',
   binyan: 'binyan',
   root: 'root',
 };
@@ -133,9 +133,9 @@ export function draftRoot({ partOfSpeech, root }: CardInputsDraft): string | und
 
 // The past comes before the binyan in the editor's row of forms, and is there only while the
 // binyan has an infinitive to go beside.
-function missingVerbInputs({ binyan, unpointedPast }: VerbDraft): RequiredInput[] {
+function missingVerbInputs({ binyan, pastUnpointed }: VerbDraft): RequiredInput[] {
   return [
-    ...(hasInfinitive(binyan) ? ifBlank('unpointedPast', unpointedPast) : []),
+    ...(hasInfinitive(binyan) ? ifBlank('pastUnpointed', pastUnpointed) : []),
     ...ifBlank('binyan', binyan),
   ];
 }
@@ -145,7 +145,7 @@ function missingVerbInputs({ binyan, unpointedPast }: VerbDraft): RequiredInput[
  * its pointed infinitive, so a past typed with niqqud would otherwise be lost.
  */
 export function requiresPointedWord(draft: CardInputsDraft): boolean {
-  return holdsVerbPast(draft) && draft.verb.past.trim() !== '';
+  return holdsVerbPast(draft) && draft.verb.pastPointed.trim() !== '';
 }
 
 /** The required inputs still blank in `draft`, in the order the editor shows them. */
