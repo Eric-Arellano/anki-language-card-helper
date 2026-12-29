@@ -17,7 +17,8 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { addRequests, ankiIsSetUp, saveRequests, stubAddon } from './testing/stub-addon.ts';
+import { addRequests, saveRequests } from './testing/requests-made.ts';
+import { ankiIsSetUp, stubAddon } from './testing/stub-addon.ts';
 
 async function fillVariant1(prompt: string, answer: string) {
   await addVariant();
@@ -66,7 +67,7 @@ describe('CardEditor', () => {
       await pressCmdEnter();
       await screen.findByText('Added to the deck.');
       expect(addRequests(requests).map(({ body }) => body)).toMatchObject([
-        { suspend: [cardType] },
+        { cardTypesToSuspend: [cardType] },
       ]);
     });
 
@@ -78,7 +79,9 @@ describe('CardEditor', () => {
       await pressCmdEnter();
       await pressCmdEnter();
       await screen.findByText('Added to the deck.');
-      expect(addRequests(requests).map(({ body }) => body)).toMatchObject([{ suspend: [] }]);
+      expect(addRequests(requests).map(({ body }) => body)).toMatchObject([
+        { cardTypesToSuspend: [] },
+      ]);
     });
 
     test('leaves it out of an edit that makes the card', async () => {
@@ -91,7 +94,7 @@ describe('CardEditor', () => {
       await pressCmdEnter();
       await screen.findByText('Saved to Anki.');
       expect(saveRequests(requests).map(({ body }) => body)).toMatchObject([
-        { suspend: ['Listening'] },
+        { cardTypesToSuspend: ['Listening'] },
       ]);
     });
   });

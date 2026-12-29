@@ -21,12 +21,8 @@ import {
   pressCmdEnter,
   typeInto,
 } from '#lib/components/testing/editor-page.ts';
-import {
-  type AddonReplies,
-  addRequests,
-  heldReply,
-  stubAddon,
-} from '#lib/components/testing/stub-addon.ts';
+import { addRequests } from '#lib/components/testing/requests-made.ts';
+import { type AddonReplies, heldReply, stubAddon } from '#lib/components/testing/stub-addon.ts';
 import { ADDING_WORDS_PAGE_URL } from '#lib/site.ts';
 import { loadedNote } from '#tests/real-notes.ts';
 import { stubImageDecoding } from '#tests/stub-image-decoding.ts';

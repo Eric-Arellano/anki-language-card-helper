@@ -17,12 +17,8 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import {
-  type AddonReplies,
-  mediaRequests,
-  spellingsRead,
-  stubAddon,
-} from './testing/stub-addon.ts';
+import { mediaRequests, spellingsRead } from './testing/requests-made.ts';
+import { type AddonReplies, stubAddon } from './testing/stub-addon.ts';
 
 const DAG = 'pronunciation_he_דג.mp3';
 const DAG_AGAIN = 'pronunciation_he_דג (1).mp3';

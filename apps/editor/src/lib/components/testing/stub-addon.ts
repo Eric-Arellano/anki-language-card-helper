@@ -1,7 +1,6 @@
 import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
-import type { NoteInfo, ReadAction } from '@anki-hebrew/anki/client.ts';
-import { FIELD_NAMES, NOTE_TYPE } from '@anki-hebrew/anki/note-type.ts';
-import type { FakeActionHandlers } from '@anki-hebrew/anki/testing/fake-anki.ts';
+import type { NoteInfo } from '@anki-hebrew/anki/client.ts';
+import { FIELD_NAMES } from '@anki-hebrew/anki/note-type.ts';
 import type {
   MeaningSuggestions,
   MeaningsRequest,
@@ -19,6 +18,7 @@ import type { AnkiSetup, LoadedNote, StudyTime } from '#lib/api/anki.ts';
 import type { KeyCheck, SaveKeyResult } from '#lib/api/claude.ts';
 import { fetchHomographs, fetchReadings } from '#lib/api/dictionary.ts';
 import type { AddonError } from '#lib/api/http.ts';
+import { answerRead } from './stub-anki.ts';
 
 // Each test says what a lookup answers, rather than which rows the index holds, since a test may
 // change a real entry to reach a case. `lookUp`'s own tests read the index.
@@ -65,11 +65,15 @@ export const deckWasRenamed: AnkiSetup = {
 
 export type AddonRequest = { method: string; path: string; body: unknown };
 
-type SaveBody = { fields: Record<string, string>; mod: number; suspend: OptionalCardType[] };
+type SaveBody = {
+  fields: Record<string, string>;
+  mod: number;
+  cardTypesToSuspend: OptionalCardType[];
+};
 type AddBody = {
   fields: Record<string, string>;
   allowDuplicate: boolean;
-  suspend: OptionalCardType[];
+  cardTypesToSuspend: OptionalCardType[];
 };
 
 // The id and `mod` are made up: the stub's notes never meet a real one.
@@ -79,6 +83,12 @@ function addedNote({ fields }: AddBody): Response {
 
 function savedNote(held: LoadedNote, { fields }: SaveBody): Response {
   return Response.json({ ...held, mod: held.mod + 1, fields: { ...held.fields, ...fields } });
+}
+
+function forvoListing(filenames: readonly string[] | { unreadable: string }) {
+  return 'unreadable' in filenames
+    ? { kind: 'unreadable', message: filenames.unreadable }
+    : { kind: 'listed', filenames };
 }
 
 const notInDictionary: DictionaryLookup = {
@@ -150,6 +160,17 @@ export function stubAddon({
 }: AddonReplies = {}) {
   const requests: AddonRequest[] = [];
   const held = [...notes];
+  async function addAndHold(body: AddBody): Promise<Response> {
+    const response = await addNote(body);
+    if (response.ok) held.push(await response.clone().json());
+    return response;
+  }
+  function saveHeld(path: string, body: SaveBody): Response | Promise<Response> {
+    const note = held.find(({ noteId }) => path === `/api/anki/notes/${noteId}`);
+    return note === undefined
+      ? Response.json({ details: 'Anki has no Hebrew note' }, { status: 404 })
+      : saveNote(note, body);
+  }
   vi.mocked(lookUp)
     .mockReset()
     .mockImplementation(async () => {
@@ -179,166 +200,32 @@ export function stubAddon({
     .mockImplementation(async (request, signal) => check(request, signal));
   vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
     const body = init?.body === undefined ? undefined : JSON.parse(String(init.body));
-    requests.push({ method: init?.method ?? 'GET', path: input, body });
-    if (input === '/api/anki/read') {
-      return answerAsReadRoute(
-        ankiHolding({ held, foundByWord, foundByRoot, foundByMeaning }),
-        body,
-      );
-    }
-    if (input === '/api/anki/setup') {
-      const answer = setup();
-      return answer instanceof Response ? answer : Response.json(answer);
-    }
-    if (input === '/api/anki/notes') {
-      const response = await addNote(body);
-      if (response.ok) held.push(await response.clone().json());
-      return response;
-    }
-    if (input.startsWith('/api/anki/notes/')) {
-      const note = held.find(({ noteId }) => input === `/api/anki/notes/${noteId}`);
-      if (note === undefined) {
-        return Response.json({ details: 'Anki has no Hebrew note' }, { status: 404 });
-      }
-      return init?.method === 'POST' ? saveNote(note, body) : Response.json(note);
-    }
-    if (input === '/api/anki/media') return storeMedia(body);
-    if (input === '/api/anki/study-time') {
-      if (init?.method === 'POST') return chooseStudyTime(body);
-      const answer = studyTime();
-      return answer instanceof Response ? answer : Response.json(answer);
-    }
-    if (input === '/api/claude/key') {
-      if (init?.method === 'DELETE') return Response.json(null);
-      const answer = await (init?.method === 'POST' ? saveKey(body) : checkKey());
-      return answer instanceof Response ? answer : Response.json(answer);
-    }
-    const url = new URL(input, 'http://127.0.0.1');
-    if (url.pathname === '/api/forvo/downloads') {
-      const listing = forvoFilenames();
-      return Response.json(
-        'unreadable' in listing
-          ? { kind: 'unreadable', message: listing.unreadable }
-          : { kind: 'listed', filenames: listing },
-      );
-    }
-    if (url.pathname === '/api/forvo/downloads/file') {
-      return forvoFile(url.searchParams.get('filename') ?? '');
-    }
-    return new Response(null, { status: 404 });
+    const method = init?.method ?? 'GET';
+    requests.push({ method, path: input, body });
+    const { pathname, searchParams } = new URL(input, 'http://127.0.0.1');
+    // In the order of `route` in the add-on's `api.py`.
+    const answers: Record<string, () => unknown> = {
+      'GET /api/anki/setup': setup,
+      'POST /api/anki/read': () =>
+        answerRead({ held, foundByWord, foundByRoot, foundByMeaning }, body),
+      'POST /api/anki/notes': () => addAndHold(body),
+      'POST /api/anki/media': () => storeMedia(body),
+      'GET /api/anki/study-time': studyTime,
+      'POST /api/anki/study-time': () => chooseStudyTime(body),
+      'GET /api/claude/key': checkKey,
+      'POST /api/claude/key': () => saveKey(body),
+      'DELETE /api/claude/key': () => null,
+      'GET /api/forvo/downloads': () => forvoListing(forvoFilenames()),
+      'GET /api/forvo/downloads/file': () => forvoFile(searchParams.get('filename') ?? ''),
+      'POST /api/anki/notes/:id': () => saveHeld(pathname, body),
+    };
+    const path = pathname.replace(/^(\/api\/anki\/notes)\/[^/]+$/, '$1/:id');
+    const answer = answers[`${method} ${path}`];
+    if (answer === undefined) return new Response(null, { status: 404 });
+    const answered = await answer();
+    return answered instanceof Response ? answered : Response.json(answered);
   });
   return requests;
-}
-
-// As Anki's `notesInfo` answers for a note the editor loaded.
-function asNoteInfo({ noteId, mod, fields }: LoadedNote): NoteInfo {
-  return {
-    noteId,
-    mod,
-    modelName: NOTE_TYPE,
-    fields: Object.fromEntries(
-      Object.entries(fields).map(([name, value]) => [
-        name,
-        { value, order: FIELD_NAMES.indexOf(name) },
-      ]),
-    ),
-  };
-}
-
-function noteIds(notes: readonly { noteId: number }[]): number[] {
-  return notes.map(({ noteId }) => noteId);
-}
-
-// An Anki whose searches find what the test says, by the field each searches. A search by id finds
-// only the notes Anki holds, so a note can be found by its word and gone by the time it opens.
-function ankiHolding({
-  held,
-  foundByWord,
-  foundByRoot,
-  foundByMeaning,
-}: {
-  held: readonly LoadedNote[];
-  foundByWord: readonly NoteInfo[];
-  foundByRoot: readonly NoteInfo[];
-  foundByMeaning: readonly NoteInfo[];
-}): FakeActionHandlers {
-  return {
-    findNotes: ({ query }) => {
-      const byId = query.match(/\bnid:(\d+)/);
-      if (byId !== null) return noteIds(held).filter((noteId) => noteId === Number(byId[1]));
-      if (query.includes('"Word:')) return noteIds(foundByWord);
-      if (query.includes('"Root:')) return noteIds(foundByRoot);
-      if (query.includes('"Meanings:')) return noteIds(foundByMeaning);
-      throw new Error(`the stub's Anki can't search ${query}`);
-    },
-    notesInfo: ({ notes: requestedIds }) => {
-      const all = [...held.map(asNoteInfo), ...foundByWord, ...foundByRoot, ...foundByMeaning];
-      return requestedIds.flatMap((noteId) => all.find((note) => note.noteId === noteId) ?? []);
-    },
-    // Each file's bytes are its name, so a test can tell which file an element shows.
-    retrieveMediaFile: ({ filename }) => Buffer.from(filename).toString('base64'),
-  };
-}
-
-// As `/api/anki/read` does, in Anki's own envelope.
-function answerAsReadRoute(
-  handlers: FakeActionHandlers,
-  { action, params }: { action: keyof FakeActionHandlers; params: unknown },
-): Response {
-  const handler = handlers[action] as ((params: unknown) => unknown) | undefined;
-  if (handler === undefined) throw new Error(`the stub's Anki has no ${action}`);
-  return Response.json({ result: handler(params), error: null });
-}
-
-/** What the editor asked Claude for, in order. */
-export function suggestRequests(): SuggestRequest[] {
-  return vi.mocked(askForSuggestions).mock.calls.map(([request]) => request);
-}
-
-export function meaningsRequests(): MeaningsRequest[] {
-  return vi.mocked(askForMeanings).mock.calls.map(([request]) => request);
-}
-
-export function checkRequests(): CheckRequest[] {
-  return vi.mocked(askForNoteCheck).mock.calls.map(([request]) => request);
-}
-
-/** Each word the editor looked up, in order. */
-export function lookedUpWords(): string[] {
-  return vi.mocked(lookUp).mock.calls.map(([word]) => word);
-}
-
-/** Each spelling the editor asked the readings of, in order. */
-export function spellingsRead(): string[] {
-  return vi.mocked(fetchReadings).mock.calls.map(([spelling]) => spelling);
-}
-
-/** The params of each read of `action` the editor asked Anki for, in order. */
-export function ankiReads(requests: AddonRequest[], action: ReadAction): unknown[] {
-  return requests
-    .filter((request) => request.path === '/api/anki/read')
-    .map((request) => request.body as { action: string; params: unknown })
-    .filter((body) => body.action === action)
-    .map((body) => body.params);
-}
-
-/** The searches the editor asked Anki for, in order. */
-export function ankiSearches(requests: AddonRequest[]): string[] {
-  return ankiReads(requests, 'findNotes').map((params) => (params as { query: string }).query);
-}
-
-export function mediaRequests(requests: AddonRequest[]) {
-  return requests.filter((request) => request.path === '/api/anki/media');
-}
-
-export function saveRequests(requests: AddonRequest[]) {
-  return requests.filter(
-    (request) => request.method === 'POST' && request.path.startsWith('/api/anki/notes/'),
-  );
-}
-
-export function addRequests(requests: AddonRequest[]) {
-  return requests.filter((request) => request.path === '/api/anki/notes');
 }
 
 /** Claude declining, as `AddonReplies`' answers from Claude may. */

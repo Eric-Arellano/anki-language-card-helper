@@ -28,7 +28,9 @@ KELEV = {"Word": "כלב", "Word pointed": "כֶּלֶב"}
 
 
 def add(ask: Ask, fields: dict[str, str] = DAG) -> ApiResponse:
-    body = json.dumps({"fields": fields, "allowDuplicate": False, "suspend": []}).encode()
+    body = json.dumps(
+        {"fields": fields, "allowDuplicate": False, "cardTypesToSuspend": []}
+    ).encode()
     return ask("POST", "/api/anki/notes", body)
 
 
@@ -36,7 +38,7 @@ def save(collection: Collection, ask: Ask, fields: dict[str, str]) -> ApiRespons
     """Saves the only word."""
     [note_id] = collection.find_notes("note:Hebrew")
     body = json.dumps(
-        {"fields": fields, "mod": collection.get_note(note_id).mod, "suspend": []}
+        {"fields": fields, "mod": collection.get_note(note_id).mod, "cardTypesToSuspend": []}
     ).encode()
     return ask("POST", f"/api/anki/notes/{note_id}", body)
 

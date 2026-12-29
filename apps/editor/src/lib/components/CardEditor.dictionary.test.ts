@@ -25,7 +25,8 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { ankiSearches, foundInDictionary, lookedUpWords } from './testing/stub-addon.ts';
+import { ankiSearches, lookedUpWords } from './testing/requests-made.ts';
+import { foundInDictionary } from './testing/stub-addon.ts';
 
 const kelevEntry = realEntry('כלב', 'noun');
 const amarEntry = realEntry('אמר', 'verb');
@@ -47,7 +48,7 @@ describe('CardEditor', () => {
     }
     expect(await addToDeck(requests)).toEqual({
       allowDuplicate: false,
-      suspend: [],
+      cardTypesToSuspend: [],
       fields: {
         ...Object.fromEntries(fieldNames.map((name) => [name, ''])),
         Word: 'כלב',

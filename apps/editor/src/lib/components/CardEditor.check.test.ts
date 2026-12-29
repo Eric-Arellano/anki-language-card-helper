@@ -24,14 +24,8 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import {
-  type AddonReplies,
-  addRequests,
-  checkRequests,
-  heldReply,
-  saveRequests,
-  throwClaudeDeclined,
-} from './testing/stub-addon.ts';
+import { addRequests, checkRequests, saveRequests } from './testing/requests-made.ts';
+import { type AddonReplies, heldReply, throwClaudeDeclined } from './testing/stub-addon.ts';
 
 const wrongGender: NoteCheck = {
   findings: [

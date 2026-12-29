@@ -14,7 +14,7 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { checkRequests, meaningsRequests, suggestRequests } from './testing/stub-addon.ts';
+import { checkRequests, meaningsRequests, suggestRequests } from './testing/requests-made.ts';
 
 function claudeRequests() {
   return [...suggestRequests(), ...meaningsRequests(), ...checkRequests()];
