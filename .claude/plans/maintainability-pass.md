@@ -159,14 +159,14 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
 - Unit tests for what the comment promises: a field shows once it holds text, stays once emptied, and shows
   if Anki holds it. A component test checks that each section's fields come in the order of `FIELDS`.
 
-## PR 9: Move the word's lookup out of `CardEditor`
+## PR 9 (done): Move the word's lookup out of `CardEditor`
 
 - A new `word/word-lookup.svelte.ts` holds what the word is looked up by, the answer, the picked entry and its
   choices. It has `pick`, `unpick` and `retype`, and the words to search the deck for.
 - `word/WordSection.svelte` shows it. Meanings, Grammar and the hints read the pick from the module.
-- `CardEditor.svelte` should come to about 300 lines: the draft, what Anki has, and one tag per section.
+- `CardEditor.svelte` comes to about 450 lines. PRs 6 to 8 take out more.
 - `type-words-in-english.md` then changes how the module looks a word up, not the editor. Update the names there.
-- Unit tests: a pick and its undo, another word typed after a pick, a spelling that still fits, and English letters.
+- No unit tests of its own, since `CardEditor.dictionary.test.ts` already covers its rules.
 
 ## PR 10: Move saving out of the save bar
 
