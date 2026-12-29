@@ -1,11 +1,14 @@
 import { textToAnkiFieldHtml } from '@anki-hebrew/anki/html.ts';
 import type { FieldValues } from '@anki-hebrew/anki/note-type.ts';
+import type { DictionaryCandidate, DictionaryInfinitive } from '@anki-hebrew/dictionary/types.ts';
 import {
   type Binyan,
   type BinyanWithInfinitive,
   hasInfinitive,
 } from '@anki-hebrew/hebrew/binyan.ts';
-import { type FormsByLabel, formsHtml } from './forms.ts';
+import { isSamePointedText, toDefectiveKey } from '@anki-hebrew/hebrew/normalize.ts';
+import { type Choices, choicesAmong, onlyValue } from './entry-values.ts';
+import { type FormsByLabel, formsHtml, type LabeledForm } from './forms.ts';
 
 // The forms for “he”, there to see beside the infinitive. They are pointed, as the human copies
 // them from a dictionary, and any may be blank. The past is quizzed, so it is in the answers
@@ -33,6 +36,81 @@ export type VerbDraft = VerbForms & {
 
 export function emptyVerbDraft(): VerbDraft {
   return { binyan: undefined, pastPointed: '', pastUnpointed: '', present: '', future: '' };
+}
+
+type VerbEntry = Extract<DictionaryCandidate, { partOfSpeech: 'verb' }>;
+
+/** A verb's inputs from its dictionary entry, with the choices where it gives several values. */
+export function verbFromEntry(
+  { title, pointed = '', verb: entry }: VerbEntry,
+  typedWord: string,
+): {
+  word: string;
+  wordPointed: string;
+  verb: VerbDraft;
+  choices: Choices<VerbDraft>;
+  infinitives: DictionaryInfinitive[] | undefined;
+} {
+  const { binyan, infinitives, presents, futures } = entry;
+  const verb = {
+    binyan,
+    pastPointed: pointed,
+    present: onlyValue(presents),
+    future: onlyValue(futures),
+  };
+  const choices = { present: choicesAmong(presents), future: choicesAmong(futures) };
+  // The deck's verbs go by their infinitive, while the dictionary's go by the past 3ms, which
+  // the note quizzes beside it: the past can't predict the infinitive, `הָלַךְ` → `לָלֶכֶת`,
+  // nor the infinitive the past. The infinitive is what “to speak” asks for and what follows
+  // “I want”. A pu'al or huf'al has none, so it goes by its past, as a noun goes by its title.
+  // *Rejected: the past 3ms as the word, because over a quarter share their spelling with
+  // another entry, like `כתב` with the noun, where under 1% of infinitives do.*
+  if (!hasInfinitive(binyan)) {
+    return {
+      word: title,
+      wordPointed: pointed,
+      verb: { ...verb, pastUnpointed: '' },
+      choices,
+      infinitives: undefined,
+    };
+  }
+  const infinitive = infinitives.length === 1 ? infinitives[0] : undefined;
+  return {
+    word: infinitive === undefined ? '' : unpointedInfinitive(infinitive, typedWord),
+    wordPointed: infinitive?.pointed ?? '',
+    // The title is the dictionary's own spelling of the past.
+    verb: { ...verb, pastUnpointed: title },
+    choices,
+    infinitives: choicesAmong(infinitives),
+  };
+}
+
+// The human's spelling stands in for one the dictionary lacks, so long as it is this infinitive.
+function unpointedInfinitive({ pointed, unpointed }: DictionaryInfinitive, typed: string): string {
+  if (unpointed !== undefined) return unpointed;
+  return toDefectiveKey(typed) === toDefectiveKey(pointed) ? typed.trim() : '';
+}
+
+/** The infinitives to offer beside `held`, the pointed one that a note being edited holds. */
+export function infinitiveChoices(
+  held: string,
+  infinitives: readonly DictionaryInfinitive[],
+): DictionaryInfinitive[] | undefined {
+  const differs =
+    held.trim() !== '' && infinitives.some(({ pointed }) => !isSamePointedText(held, pointed));
+  return differs ? [...infinitives] : choicesAmong(infinitives);
+}
+
+// The past comes before the binyan in the editor's row of forms, and is there only while the
+// binyan has an infinitive to go beside.
+export function missingVerbInputs({
+  binyan,
+  pastUnpointed,
+}: VerbDraft): ('pastUnpointed' | 'binyan')[] {
+  return [
+    ...(hasInfinitive(binyan) && pastUnpointed.trim() === '' ? (['pastUnpointed'] as const) : []),
+    ...(binyan === undefined ? (['binyan'] as const) : []),
+  ];
 }
 
 export function completeVerb({
@@ -98,4 +176,12 @@ export function verbDraftFrom({
     present: forms.get('present') ?? '',
     future: forms.get('future') ?? '',
   };
+}
+
+export function labeledVerbForms({ pastPointed, present, future }: VerbDraft): LabeledForm[] {
+  return [
+    { label: 'past (he)', form: pastPointed },
+    { label: 'present (he)', form: present },
+    { label: 'future (he)', form: future },
+  ];
 }
