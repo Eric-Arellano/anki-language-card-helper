@@ -1,7 +1,7 @@
 import { AiError } from '@anki-hebrew/claude/client.ts';
 import { describe, expect, test } from 'vitest';
 import { AddonError } from '#lib/api/http.ts';
-import { APP_BUG_MESSAGE, describeError, LearnerFacingError } from './problem.ts';
+import { APP_BUG_MESSAGE, describeError, describeFailure, LearnerFacingError } from './problem.ts';
 
 describe('describeError', () => {
   test.each([
@@ -17,5 +17,14 @@ describe('describeError', () => {
       message: APP_BUG_MESSAGE,
       details: 'TypeError: not a function',
     });
+  });
+});
+
+test('describeFailure says what could not be done, and why', () => {
+  const error = new LearnerFacingError('Anki no longer has this word.');
+  expect(describeFailure("Anki couldn't add this word.", error)).toEqual({
+    kind: 'failed',
+    lead: "Anki couldn't add this word.",
+    problem: { message: 'Anki no longer has this word.' },
   });
 });

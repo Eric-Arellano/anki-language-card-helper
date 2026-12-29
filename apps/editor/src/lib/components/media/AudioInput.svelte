@@ -17,6 +17,7 @@ import { RECORDINGS_PAGE_URL } from '#lib/site.ts';
 import { afterTypingPauses } from '#lib/typing-pause.ts';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
+import NewTabLink from '../ui/NewTabLink.svelte';
 import FileSlot from './FileSlot.svelte';
 import ListenButton from './ListenButton.svelte';
 import RecordingCaution from './RecordingCaution.svelte';
@@ -286,8 +287,8 @@ async function onchange(event: Event & { currentTarget: HTMLInputElement }) {
           />
           <!-- Once for a verb's two boxes. Whoever has downloads to choose from knows how already. -->
           {#if form === 'word' && pickup?.kind !== 'choices'}
-            <a class="link text-sm" href={RECORDINGS_PAGE_URL} target="_blank" rel="noreferrer"
-              >How to get a recording</a
+            <NewTabLink class="link text-sm" href={RECORDINGS_PAGE_URL}
+              >How to get a recording</NewTabLink
             >
           {/if}
         </div>

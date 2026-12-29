@@ -9,6 +9,7 @@ import {
 import type { LoadedNote } from '#lib/api/anki.ts';
 import { inputId } from '#lib/input-ids.ts';
 import { ADDING_WORDS_PAGE_URL } from '#lib/site.ts';
+import NewTabLink from '../ui/NewTabLink.svelte';
 import Section from '../ui/Section.svelte';
 import TextInput from '../ui/TextInput.svelte';
 import DeckCheck from './DeckCheck.svelte';
@@ -77,9 +78,7 @@ const infinitives = $derived(lookup.choices.infinitives);
         Type a Hebrew word you want to learn, like <bdi lang="he">כלב</bdi>. Wiktionary, a free
         dictionary, will fill in most of the rest.
       </p>
-      <a class="link" href={ADDING_WORDS_PAGE_URL} target="_blank" rel="noreferrer"
-        >See how to add a word</a
-      >
+      <NewTabLink class="link" href={ADDING_WORDS_PAGE_URL}>See how to add a word</NewTabLink>
     </div>
   {/if}
   {#if lookup.needsHebrewLetters}

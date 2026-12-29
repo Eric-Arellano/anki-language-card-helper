@@ -46,6 +46,7 @@ import MeaningsSection from './meanings/MeaningsSection.svelte';
 import MediaSection from './media/MediaSection.svelte';
 import SaveBar from './save/SaveBar.svelte';
 import ExternalLink from './ui/ExternalLink.svelte';
+import NewTabLink from './ui/NewTabLink.svelte';
 import Section from './ui/Section.svelte';
 import WordSection from './word/WordSection.svelte';
 import { createWordLookup } from './word/word-lookup.svelte.ts';
@@ -414,15 +415,10 @@ $effect(() => keepWordInProgress(wordInProgress));
   <!-- CC BY-SA asks for this wherever the entries are shown. Once here, not beside each entry. -->
   <footer>
     <p class="hint">
-      <a class="link" href="https://en.wiktionary.org/" target="_blank" rel="noreferrer"
-        >Wiktionary</a
-      >’s contributors wrote the dictionary. The card helper adapts the dictionary under the
-      <a
-        class="link"
-        href="https://creativecommons.org/licenses/by-sa/4.0/"
-        target="_blank"
-        rel="noreferrer"
-        >CC BY-SA 4.0</a
+      <NewTabLink class="link" href="https://en.wiktionary.org/">Wiktionary</NewTabLink>’s
+      contributors wrote the dictionary. The card helper adapts the dictionary under the
+      <NewTabLink class="link" href="https://creativecommons.org/licenses/by-sa/4.0/"
+        >CC BY-SA 4.0</NewTabLink
       >
       license.
     </p>

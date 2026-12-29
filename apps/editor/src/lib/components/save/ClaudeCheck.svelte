@@ -4,6 +4,7 @@ import type { Checking } from '#lib/ai/note-check.svelte.ts';
 import CopyDetails from '../ui/CopyDetails.svelte';
 import FieldLine from '../ui/FieldLine.svelte';
 import InputLink from '../ui/InputLink.svelte';
+import Spinner from '../ui/Spinner.svelte';
 
 let {
   checking,
@@ -26,10 +27,7 @@ let {
   {/if}
   {#if checking.kind === 'checking'}
     <p class="hint flex items-center gap-2">
-      <span
-        class="size-4 animate-spin rounded-full border-2 border-taupe-600 border-t-violet-400"
-        aria-hidden="true"
-      ></span>
+      <Spinner class="border-taupe-600 border-t-violet-400" />
       Claude is checking this word…
     </p>
   {:else if checking.kind === 'failed'}

@@ -116,7 +116,7 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
 - `note-check.svelte.ts` stays apart. It also stops a check that is running and reuses one already paid for.
 - Unit tests: an answer, an answer with a message, a failure, and one that turns Claude off.
 
-## PR 5: Share the page's small pieces
+## PR 5 (done): Share the page's small pieces
 
 - `ui/NewTabLink.svelte` replaces the `target` and `rel` written out for 12 links in seven files.
 - `ui/Spinner.svelte` replaces three, which differ only in color.
