@@ -30,7 +30,7 @@ describe('facesOf', () => {
     });
   });
 
-  // The words here and the answers `showcase-cards.ts` typed are written apart, so check they agree.
+  // The words here and the answers `showcase-try-cards.ts` typed are written apart, so check they agree.
   test('shows the card Anki marked for the answer its button names', () => {
     const typed = faces
       .map((face) => ({ id: face.id, typed: typedAnswer(face.card) }))
