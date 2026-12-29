@@ -52,11 +52,11 @@ describe('fieldTexts', () => {
     expect(
       fieldTexts({
         ...kelev,
-        fields: { ...kelev.fields, notes: 'a pet', answer: 'כלב טוב' },
+        fields: { ...kelev.fields, comments: 'a pet', answer: 'כלב טוב' },
       }),
     ).toEqual({
       ...fieldTexts(kelev),
-      notes: 'a pet',
+      comments: 'a pet',
     });
   });
 
@@ -151,7 +151,7 @@ describe('checkPrompt', () => {
     expect(schema.safeParse(answer([{ ...finding, field: 'Gender' }])).success).toBe(true);
     expect(schema.safeParse(answer([{ ...finding, field: 'Examples' }])).success).toBe(true);
     expect(schema.safeParse(answer([{ ...finding, field: 'Word pointed' }])).success).toBe(false);
-    expect(schema.safeParse(answer([{ ...finding, field: 'Notes' }])).success).toBe(true);
+    expect(schema.safeParse(answer([{ ...finding, field: 'Comments' }])).success).toBe(true);
     expect(schema.safeParse(answer([{ ...finding, field: 'Meanings' }])).success).toBe(true);
     expect(schema.safeParse(answer([{ ...finding, field: 'Root' }])).success).toBe(false);
   });
@@ -290,7 +290,7 @@ describe('checkNote', () => {
           '<span lang="en">My dog is big and nice.</span><br>' +
           '<bdi lang="he">יש ל<b>כלב</b> שלנו הרבה אנרגיה.</bdi><span class="sep"> — </span>' +
           '<span lang="en">Our dog has a lot of energy.</span>',
-        notes: 'כלב is feminine in spoken Hebrew.',
+        comments: 'כלב is feminine in spoken Hebrew.',
       },
     };
     const { create } = fakeClaude(checkKelevPlanted);
@@ -308,7 +308,7 @@ describe('checkNote', () => {
           rewrite: 'הכלב שלי גדול ונחמד. — My dog is big and nice.',
         },
         {
-          field: 'notes',
+          field: 'comments',
           problem: 'The note is wrong: כלב is masculine, and the female dog is כלבה.',
           rewrite: 'כלב is masculine; a female dog is כלבה.',
         },

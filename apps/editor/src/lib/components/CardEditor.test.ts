@@ -89,7 +89,7 @@ describe('CardEditor', () => {
       test('are not shown', async () => {
         await renderConnectedEditor();
         await fillInputs({ word: 'דג', pointed: 'דָּג', gloss: 'fish' });
-        expect(screen.queryByLabelText('Notes', { selector: 'textarea' })).toBeNull();
+        expect(screen.queryByLabelText('Comments', { selector: 'textarea' })).toBeNull();
       });
     });
 
@@ -97,7 +97,7 @@ describe('CardEditor', () => {
       test('are shown, even while another input is blank', async () => {
         await renderConnectedEditor();
         await choosePartOfSpeech('Other');
-        expect(noteField('Notes')).toBeTruthy();
+        expect(noteField('Comments')).toBeTruthy();
       });
     });
 
@@ -119,11 +119,11 @@ describe('CardEditor', () => {
       expect(fold?.querySelector('summary')?.textContent).toBe('For example');
     });
 
-    describe('for the notes', () => {
+    describe('for the comments', () => {
       test('give only a folded example', async () => {
         await renderConnectedEditor();
         await choosePartOfSpeech('Other');
-        expect(noteField('Notes').getAttribute('aria-describedby')).toBeNull();
+        expect(noteField('Comments').getAttribute('aria-describedby')).toBeNull();
       });
     });
 
@@ -140,10 +140,10 @@ describe('CardEditor', () => {
     test('send each new line as a line break', async () => {
       const requests = await renderConnectedEditor();
       await fillDag();
-      await typeInto(noteField('Notes'), 'first\nsecond');
+      await typeInto(noteField('Comments'), 'first\nsecond');
 
       expect(await addToDeck(requests)).toMatchObject({
-        fields: { Notes: 'first<br>second' },
+        fields: { Comments: 'first<br>second' },
       });
     });
 
@@ -248,7 +248,7 @@ describe('CardEditor', () => {
         'Media',
         'Hints and examples',
         'Unusual variants',
-        'Notes',
+        'Comments',
       ]);
     });
 
@@ -279,7 +279,7 @@ describe('CardEditor', () => {
       expect(shownFieldIds()).toContain('field-forms');
       await choosePartOfSpeech('Verb');
       expect(shownFieldIds()).not.toContain('field-forms');
-      expect(shownFieldIds()).toContain('field-notes');
+      expect(shownFieldIds()).toContain('field-comments');
     });
 
     describe('when a field is hidden after being edited', () => {

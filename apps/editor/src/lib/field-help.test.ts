@@ -45,7 +45,7 @@ describe('fieldDisplay', () => {
 
   describe('for a field with one help for every part of speech', () => {
     test('gives it that help', () => {
-      expect(fieldDisplay('notes', 'noun').help).toBe(FIELD_HELP.notes);
+      expect(fieldDisplay('comments', 'noun').help).toBe(FIELD_HELP.comments);
     });
   });
 

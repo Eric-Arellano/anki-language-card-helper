@@ -279,8 +279,8 @@ describe('CardEditor', () => {
 
     test('leaves a paste from anywhere else to Images', async () => {
       await renderWithVariants();
-      noteField('Notes').focus();
-      await pasteImage(noteField('Notes'));
+      noteField('Comments').focus();
+      await pasteImage(noteField('Comments'));
       expect(await imagesWidget().findByRole('img')).toBeTruthy();
       expect(imagesWidget(VARIANT_1_IMAGES).queryAllByRole('img')).toEqual([]);
     });
@@ -291,7 +291,7 @@ describe('CardEditor', () => {
         const keys = imagesWidget(label).getByText(/V$/, { selector: 'kbd' });
         return getComputedStyle(keys).visibility === 'visible';
       }
-      noteField('Notes').focus();
+      noteField('Comments').focus();
       await waitFor(() => expect(showsPasteKeys()).toBe(true));
       expect(showsPasteKeys(VARIANT_1_IMAGES)).toBe(false);
       noteField('Variant 1: English prompt').focus();

@@ -120,7 +120,7 @@ export async function plantKelevFaults(page: Page): Promise<void> {
   await page.getByLabel('Writing hint').fill('a כלב, the animal that barks');
   await page.getByLabel('Example 1 in Hebrew').fill('הכלב שלי גדולה ונחמדה.');
   await page.getByLabel('Example 1 in English').fill('My dog is big and nice.');
-  await page.getByRole('textbox', { name: 'Notes', exact: true }).fill('כלב is feminine.');
+  await page.getByRole('textbox', { name: 'Comments', exact: true }).fill('כלב is feminine.');
 }
 
 // Asked as the recorded reply was: לִשְׁמֹר, with the line “to keep, guard”.

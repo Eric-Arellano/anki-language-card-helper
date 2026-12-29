@@ -358,7 +358,7 @@ def test_a_later_write_updates_older_templates_and_styling(
     assert texts_in(collection) != CURRENT_TEXTS
     before, schema_before = everything_in(collection), schema_time(collection)
 
-    response = add(ask, KELEV) if write == "add" else save(collection, ask, {"Notes": "swims"})
+    response = add(ask, KELEV) if write == "add" else save(collection, ask, {"Comments": "swims"})
 
     assert response.status == HTTPStatus.OK
     assert response.changes is not None and response.changes.note and response.changes.notetype
@@ -637,24 +637,24 @@ def assert_refuses(collection: Collection, ask: Ask, message: str) -> None:
 
 def test_setup_names_a_renamed_field_on_both_sides(collection: Collection, ask: Ask) -> None:
     add(ask)
-    rename(collection, Renames(fields={"Notes": "Comments"}))
+    rename(collection, Renames(fields={"Comments": "Notes"}))
 
     assert read_setup(ask)["problem"] == {
-        "message": "Anki's “Hebrew” note type has no field named “Notes”. It also has a field "
-        "named “Comments” that the card helper doesn't know. If you renamed a field, rename that "
+        "message": "Anki's “Hebrew” note type has no field named “Comments”. It also has a field "
+        "named “Notes” that the card helper doesn't know. If you renamed a field, rename that "
         "field back in Anki. Choose “Tools › Manage Note Types”, select “Hebrew”, and click "
         "“Fields”. If you didn't rename a field, click “Get help”.",
         "details": "packages/anki/src/note-type.ts and the Hebrew note type disagree on fields "
-        "(missing from Anki: Notes; not in note-type.ts: Comments)",
+        "(missing from Anki: Comments; not in note-type.ts: Notes)",
     }
 
 
 @pytest.mark.parametrize(
     ("added", "named"),
     [
-        (["Comments"], "a field named “Comments”"),
-        (["Comments", "Tags"], "fields named “Comments” and “Tags”"),
-        (["Comments", "Tags", "Source"], "fields named “Comments”, “Tags”, and “Source”"),
+        (["Notes"], "a field named “Notes”"),
+        (["Notes", "Tags"], "fields named “Notes” and “Tags”"),
+        (["Notes", "Tags", "Source"], "fields named “Notes”, “Tags”, and “Source”"),
     ],
 )
 def test_setup_lists_each_field_the_app_does_not_know(

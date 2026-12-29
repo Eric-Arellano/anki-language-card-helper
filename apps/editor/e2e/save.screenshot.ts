@@ -142,7 +142,7 @@ test.describe('with Claude off', () => {
     await typeEnglishMeaning(page, 'big');
     await page.getByLabel('Writing hint').fill('');
     await page
-      .getByRole('textbox', { name: 'Notes', exact: true })
+      .getByRole('textbox', { name: 'Comments', exact: true })
       .fill('Comes after the noun it describes.');
     await addVariant(page);
     await page.getByRole('textbox', { name: 'Variant 1: English prompt' }).fill('big (feminine)');

@@ -45,7 +45,7 @@ let {
 }: {
   // One group's.
   fields: readonly FieldKey[];
-  // The section's, which names a field alone in its section, such as Notes, so that field's label
+  // The section's, which names a field alone in its section, such as Comments, so that field's label
   // is for screen readers only, and the field spans the section.
   title: string;
   partOfSpeech: PartOfSpeech;

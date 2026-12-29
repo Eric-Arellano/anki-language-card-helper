@@ -20,11 +20,11 @@ const planted: CheckCase = {
       examples:
         '<bdi lang="he">ה<b>כלב</b> שלי גדולה ונחמדה.</bdi><span class="sep"> — </span>' +
         '<span lang="en">My dog is big and nice.</span>',
-      notes: 'כלב is feminine in spoken Hebrew.',
+      comments: 'כלב is feminine in spoken Hebrew.',
     },
   },
   homographs: [],
-  faults: ['writingHint', 'examples', 'notes'],
+  faults: ['writingHint', 'examples', 'comments'],
 };
 
 async function problemsWith(faults: FieldKey[]): Promise<string[]> {
@@ -45,7 +45,7 @@ describe('gradeCheck', () => {
 
   test('names a finding beyond the planted ones', async () => {
     expect(await problemsWith(['writingHint', 'examples'])).toEqual([
-      'ALSO kelev: notes: The note is wrong: כלב is masculine, and the female dog is כלבה.',
+      'ALSO kelev: comments: The note is wrong: כלב is masculine, and the female dog is כלבה.',
     ]);
   });
 
@@ -54,7 +54,7 @@ describe('gradeCheck', () => {
     expect(problems.map((problem) => problem.split(':', 2).join(':'))).toEqual([
       'FALSE ALARM kelev: writingHint',
       'FALSE ALARM kelev: examples',
-      'FALSE ALARM kelev: notes',
+      'FALSE ALARM kelev: comments',
     ]);
   });
 });

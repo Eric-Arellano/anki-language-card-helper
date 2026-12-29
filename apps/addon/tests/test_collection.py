@@ -127,11 +127,11 @@ def test_seed_notes_refuses_a_field_the_note_type_lacks(collection: Collection) 
     note_type = collection.models.by_name("Hebrew")
     assert note_type is not None
     collection.models.rename_field(
-        note_type, collection.models.field_map(note_type)["Notes"][1], "Comments"
+        note_type, collection.models.field_map(note_type)["Comments"][1], "Notes"
     )
     collection.models.update_dict(note_type)
 
-    with pytest.raises(ValueError, match=r"Hebrew has no field \['Notes'\]"):
+    with pytest.raises(ValueError, match=r"Hebrew has no field \['Comments'\]"):
         seed_notes(collection, "notes-info-bayit.json")
 
 
@@ -154,7 +154,7 @@ def test_edit_notes_refuses_what_the_collection_lacks(
     [
         (Renames(decks={"Ivrit": "Hebrew class"}), "no deck Ivrit"),
         (Renames(note_types={"Ivrit": "Hebrew vocabulary"}), "no note type Ivrit"),
-        (Renames(fields={"Comments": "Notes"}), "Hebrew has no field Comments"),
+        (Renames(fields={"Notes": "Comments"}), "Hebrew has no field Notes"),
     ],
 )
 def test_rename_refuses_what_the_collection_lacks(

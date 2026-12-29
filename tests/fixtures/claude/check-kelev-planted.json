@@ -6,7 +6,7 @@
   "content": [
     {
       "type": "text",
-      "text": "{\"findings\":[{\"field\":\"Writing hint\",\"problem\":\"The hint contains the answer word כלב itself, giving it away.\",\"rewrite\":\"the animal that barks\"},{\"field\":\"Examples\",\"problem\":\"The adjectives are feminine (גדולה ונחמדה) but כלב is masculine, so they must agree as masculine.\",\"rewrite\":\"הכלב שלי גדול ונחמד. — My dog is big and nice.\"},{\"field\":\"Notes\",\"problem\":\"The note is wrong: כלב is masculine, and the female dog is כלבה.\",\"rewrite\":\"כלב is masculine; a female dog is כלבה.\"}]}"
+      "text": "{\"findings\":[{\"field\":\"Writing hint\",\"problem\":\"The hint contains the answer word כלב itself, giving it away.\",\"rewrite\":\"the animal that barks\"},{\"field\":\"Examples\",\"problem\":\"The adjectives are feminine (גדולה ונחמדה) but כלב is masculine, so they must agree as masculine.\",\"rewrite\":\"הכלב שלי גדול ונחמד. — My dog is big and nice.\"},{\"field\":\"Comments\",\"problem\":\"The note is wrong: כלב is masculine, and the female dog is כלבה.\",\"rewrite\":\"כלב is masculine; a female dog is כלבה.\"}]}"
     }
   ],
   "container": null,

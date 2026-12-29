@@ -123,12 +123,12 @@ describe('CardEditor', () => {
       await typeInto(input('English meaning'), 'hound');
       const images = screen.getByRole('group', { name: 'Images' });
       await fireEvent.click(within(images).getByRole('button', { name: 'Remove image 1' }));
-      await typeInto(noteField('Notes'), 'Barks.');
+      await typeInto(noteField('Comments'), 'Barks.');
       await pressCmdEnter();
       expect(changedFields()).toEqual([
         'Meanings Before: dog After: hound',
         'Images Removed: Image: dog-on-a-beach.jpg',
-        'Notes Added: Barks.',
+        'Comments Added: Barks.',
       ]);
     });
 

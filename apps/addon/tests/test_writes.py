@@ -189,19 +189,19 @@ def test_save_note_suspends_only_a_card_the_save_makes(collection: Collection, a
 def test_a_later_save_leaves_a_suspended_card_suspended(collection: Collection, ask: Ask) -> None:
     note_id = add(ask, POINTED_DAG, ["Listening"])
 
-    save(collection, ask, note_id, {"Notes": "swims"}, suspend=[])
+    save(collection, ask, note_id, {"Comments": "swims"}, suspend=[])
 
     assert suspended_by_card_type(collection, note_id)["Listening"]
 
 
 ADD_DAG = ("/api/anki/notes", {"fields": {"Word": "דג"}, "allowDuplicate": False, "suspend": []})
-ADD_DAG_WITH_NOTES = (
+ADD_DAG_WITH_COMMENTS = (
     "/api/anki/notes",
-    {"fields": {"Word": "דג", "Notes": "swims"}, "allowDuplicate": False, "suspend": []},
+    {"fields": {"Word": "דג", "Comments": "swims"}, "allowDuplicate": False, "suspend": []},
 )
-SAVE_KELEV_WITH_NOTES = (
+SAVE_KELEV_WITH_COMMENTS = (
     f"/api/anki/notes/{KELEV['noteId']}",
-    {"fields": {"Meanings": "hound", "Notes": "barks"}, "mod": KELEV["mod"], "suspend": []},
+    {"fields": {"Meanings": "hound", "Comments": "barks"}, "mod": KELEV["mod"], "suspend": []},
 )
 
 
@@ -223,14 +223,14 @@ SAVE_KELEV_WITH_NOTES = (
         ),
         *(
             (
-                Renames(fields={"Notes": "Comments"}),
+                Renames(fields={"Comments": "Notes"}),
                 write,
-                "Anki's “Hebrew” note type has no field named “Notes”. It also has a field named "
-                "“Comments” that the card helper doesn't know. If you renamed a field, rename that "
-                "field back in Anki. Choose “Tools › Manage Note Types”, select "
+                "Anki's “Hebrew” note type has no field named “Comments”. It also has a field "
+                "named “Notes” that the card helper doesn't know. If you renamed a field, rename "
+                "that field back in Anki. Choose “Tools › Manage Note Types”, select "
                 "“Hebrew”, and click “Fields”.",
             )
-            for write in (ADD_DAG_WITH_NOTES, SAVE_KELEV_WITH_NOTES)
+            for write in (ADD_DAG_WITH_COMMENTS, SAVE_KELEV_WITH_COMMENTS)
         ),
     ],
     ids=["add-without-deck", "add-without-note-type", "add-without-field", "save-without-field"],
@@ -252,7 +252,7 @@ def test_a_write_names_what_was_renamed_in_anki_and_changes_nothing(
     ("write", "anki_function"),
     [
         (ADD_DAG, "add_note"),
-        (SAVE_KELEV_WITH_NOTES, "update_note"),
+        (SAVE_KELEV_WITH_COMMENTS, "update_note"),
         (("/api/anki/media", {"filename": "dag.jpg", "data": "AA=="}), "media.write_data"),
     ],
     ids=["add", "save", "media"],

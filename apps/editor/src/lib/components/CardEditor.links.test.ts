@@ -67,7 +67,7 @@ describe('CardEditor', () => {
     const findings: NoteCheck = {
       findings: [
         { field: 'gender', problem: 'כלב is masculine.' },
-        { field: 'notes', problem: 'The note contradicts the gender.' },
+        { field: 'comments', problem: 'The note contradicts the gender.' },
       ],
     };
 
@@ -79,8 +79,8 @@ describe('CardEditor', () => {
 
     test('moves to its textarea when clicked', async () => {
       await checkKelev();
-      await clickName('Notes');
-      expect(document.activeElement).toBe(noteField('Notes'));
+      await clickName('Comments');
+      expect(document.activeElement).toBe(noteField('Comments'));
     });
 
     test('moves to the chosen chip when clicked', async () => {

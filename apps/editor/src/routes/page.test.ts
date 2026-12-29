@@ -95,14 +95,14 @@ describe('the page', () => {
     async function addNote() {
       const requests = await renderPage();
       await fillDag();
-      await typeInto(noteField('Notes'), 'freshwater');
+      await typeInto(noteField('Comments'), 'freshwater');
       await addToDeck(requests);
     }
 
     test('keeps the note, in case it needs fixing and saving again', async () => {
       await addNote();
       expect(input('Hebrew word, without niqqud').value).toBe('דג');
-      expect(noteField('Notes').value).toBe('freshwater');
+      expect(noteField('Comments').value).toBe('freshwater');
     });
 
     test('focuses Next word, so Enter is all it takes', async () => {
@@ -117,7 +117,7 @@ describe('the page', () => {
 
         expect(input('Hebrew word, without niqqud').value).toBe('');
         expect(input('English meaning').value).toBe('');
-        expect(screen.queryByLabelText('Notes', { selector: 'textarea' })).toBeNull();
+        expect(screen.queryByLabelText('Comments', { selector: 'textarea' })).toBeNull();
         expect(screen.queryByText('Added to the deck.')).toBeNull();
         expect(screen.getByText('Fill in the starred fields.')).toBeTruthy();
         expect(document.activeElement).toBe(input('Hebrew word, without niqqud'));
@@ -126,8 +126,8 @@ describe('the page', () => {
       test.each([
         [
           'a field',
-          () => typeInto(noteField('Notes'), 'saltwater'),
-          () => noteField('Notes'),
+          () => typeInto(noteField('Comments'), 'saltwater'),
+          () => noteField('Comments'),
           'saltwater',
         ],
         [
@@ -445,10 +445,10 @@ describe('the page', () => {
       const requests = await renderPage();
       await fillDag();
       await addToDeck(requests);
-      await typeInto(noteField('Notes'), 'freshwater');
+      await typeInto(noteField('Comments'), 'freshwater');
       expect(keptWord()).toMatchObject({
         note: { noteId: 1 },
-        draft: { edits: { notes: 'freshwater' } },
+        draft: { edits: { comments: 'freshwater' } },
       });
     });
 
@@ -460,12 +460,12 @@ describe('the page', () => {
       await claudeAnswered();
       await fireEvent.click(screen.getByRole('button', { name: 'Add to deck' }));
       await waitFor(() => expect(addRequests(requests)).toHaveLength(1));
-      await typeInto(noteField('Notes'), 'freshwater');
+      await typeInto(noteField('Comments'), 'freshwater');
       send(Response.json({ noteId: 1, mod: 1, fields: {} }));
       await screen.findByText('Added to the deck.');
       expect(keptWord()).toMatchObject({
         note: { noteId: 1 },
-        draft: { edits: { notes: 'freshwater' } },
+        draft: { edits: { comments: 'freshwater' } },
       });
     });
 

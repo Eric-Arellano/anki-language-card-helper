@@ -125,15 +125,15 @@ def test_seed_scenario_edits_a_note_then_renames_its_field(collection: Collectio
     scenario = parse_scenario(
         "edited",
         {
-            "edit": [{"id": KELEV, "fields": {"Gender": "masculine", "Notes": "barks"}}],
-            "rename": {"fields": {"Notes": "Comments"}},
+            "edit": [{"id": KELEV, "fields": {"Gender": "masculine", "Comments": "barks"}}],
+            "rename": {"fields": {"Comments": "Notes"}},
         },
     )
 
     seed_scenario(collection, scenario)
 
     note = collection.get_note(NoteId(KELEV))
-    assert (note["Gender"], note["Comments"], note["Word"]) == ("masculine", "barks", "כלב")
+    assert (note["Gender"], note["Notes"], note["Word"]) == ("masculine", "barks", "כלב")
 
 
 def test_seed_scenario_renames_after_seeding_the_notes(collection: Collection) -> None:
@@ -144,7 +144,7 @@ def test_seed_scenario_renames_after_seeding_the_notes(collection: Collection) -
             "rename": {
                 "decks": {"Hebrew": "Ivrit"},
                 "noteTypes": {"Hebrew": "Ivrit"},
-                "fields": {"Notes": "Comments"},
+                "fields": {"Comments": "Notes"},
             },
         },
     )
@@ -157,5 +157,5 @@ def test_seed_scenario_renames_after_seeding_the_notes(collection: Collection) -
     note_type = collection.models.by_name("Ivrit")
     assert note_type is not None
     field_names = [field["name"] for field in note_type["flds"]]
-    assert "Comments" in field_names
-    assert "Notes" not in field_names
+    assert "Notes" in field_names
+    assert "Comments" not in field_names

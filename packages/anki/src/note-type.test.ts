@@ -21,13 +21,13 @@ const hints = {
   group: 'Hints and examples',
   fields: ['writingHint', 'readingHint', 'examples'],
 };
-const notes = { group: 'Notes', fields: ['notes'] };
-const variantsAndNotes = [
+const comments = { group: 'Comments', fields: ['comments'] };
+const variantsAndComments = [
   {
     group: 'Unusual variants',
     fields: ['variant1Prompt', 'variant1Answer', 'variant2Prompt', 'variant2Answer'],
   },
-  notes,
+  comments,
 ];
 
 describe('fieldKeyNamed', () => {
@@ -53,25 +53,25 @@ describe('fieldLabelNamed', () => {
 describe('shownFieldGroups', () => {
   describe('for a noun', () => {
     test('shows none of the fields its inputs write', () => {
-      expect(shownFieldGroups(fieldNames, 'noun')).toEqual([hints, ...variantsAndNotes]);
+      expect(shownFieldGroups(fieldNames, 'noun')).toEqual([hints, ...variantsAndComments]);
     });
   });
 
   describe('for a verb', () => {
     test('shows none of the fields its inputs write, nor forms', () => {
-      expect(shownFieldGroups(fieldNames, 'verb')).toEqual([hints, ...variantsAndNotes]);
+      expect(shownFieldGroups(fieldNames, 'verb')).toEqual([hints, ...variantsAndComments]);
     });
   });
 
   describe('for an adjective', () => {
     test('shows variants but not forms, which its inputs write', () => {
-      expect(shownFieldGroups(fieldNames, 'adjective')).toEqual([hints, ...variantsAndNotes]);
+      expect(shownFieldGroups(fieldNames, 'adjective')).toEqual([hints, ...variantsAndComments]);
     });
   });
 
   describe('for an adverb', () => {
     test('shows neither forms nor variants', () => {
-      expect(shownFieldGroups(fieldNames, 'adverb')).toEqual([hints, notes]);
+      expect(shownFieldGroups(fieldNames, 'adverb')).toEqual([hints, comments]);
     });
   });
 
@@ -80,14 +80,14 @@ describe('shownFieldGroups', () => {
       expect(shownFieldGroups(fieldNames, 'preposition')).toEqual([
         { group: 'Grammar', fields: ['forms'] },
         hints,
-        ...variantsAndNotes,
+        ...variantsAndComments,
       ]);
     });
   });
 
   describe('for a phrase', () => {
     test('shows variants but not forms', () => {
-      expect(shownFieldGroups(fieldNames, 'phrase')).toEqual([hints, ...variantsAndNotes]);
+      expect(shownFieldGroups(fieldNames, 'phrase')).toEqual([hints, ...variantsAndComments]);
     });
   });
 
@@ -96,24 +96,24 @@ describe('shownFieldGroups', () => {
       expect(shownFieldGroups(fieldNames, 'other')).toEqual([
         { group: 'Grammar', fields: ['forms'] },
         hints,
-        ...variantsAndNotes,
+        ...variantsAndComments,
       ]);
     });
   });
 
   describe('when Anki orders fields differently', () => {
     test('keeps its order within a group', () => {
-      expect(shownFieldGroups(['Notes', 'Reading hint', 'Examples'], 'noun')).toEqual([
+      expect(shownFieldGroups(['Comments', 'Reading hint', 'Examples'], 'noun')).toEqual([
         { group: 'Hints and examples', fields: ['readingHint', 'examples'] },
-        { group: 'Notes', fields: ['notes'] },
+        { group: 'Comments', fields: ['comments'] },
       ]);
     });
   });
 
   describe('when Anki has a field note-type.ts does not name', () => {
     test('leaves it out', () => {
-      expect(shownFieldGroups(['Notes', 'Comments'], 'noun')).toEqual([
-        { group: 'Notes', fields: ['notes'] },
+      expect(shownFieldGroups(['Comments', 'Mnemonic'], 'noun')).toEqual([
+        { group: 'Comments', fields: ['comments'] },
       ]);
     });
   });

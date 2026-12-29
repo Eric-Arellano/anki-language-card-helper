@@ -50,7 +50,7 @@ const SENT_FIELDS = [
   'variant2Prompt',
   'variant2Answer',
   'examples',
-  'notes',
+  'comments',
 ] as const satisfies readonly FieldKey[];
 
 // What a finding may name: the fields the human or Claude wrote, and the two a contradiction in the
@@ -67,7 +67,7 @@ const JUDGED_FIELDS = [
   'variant2Prompt',
   'variant2Answer',
   'examples',
-  'notes',
+  'comments',
 ] as const satisfies readonly FieldKey[];
 
 type JudgedField = (typeof JUDGED_FIELDS)[number];
@@ -200,7 +200,7 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
       'agrees with it, and after a verb its past for “he”, which the card asking for the Hebrew ' +
       'also asks for.\n' +
       '- The Examples show under the answer, each Hebrew sentence with its English under it.\n' +
-      '- The Notes show under the answer too.\n' +
+      '- The Comments show under the answer too.\n' +
       (isVerb ? VERB_STUDY : '') +
       'The word, its niqqud, Gender, Binyan, Root and Forms come from Wiktionary. The learner ' +
       'chose each of the Meanings, whose wording may be their own, Wiktionary’s or Claude’s. ' +
@@ -210,7 +210,7 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
       `- Reading hint: ${guidanceText(FIELD_HELP.readingHint[partOfSpeech])}\n` +
       `- Variants: ${GROUP_HELP['Unusual variants']}\n` +
       `- Examples: ${guidanceText(FIELD_HELP.examples[partOfSpeech])}\n` +
-      `- Notes: ${guidanceText(FIELD_HELP.notes)}`,
+      `- Comments: ${guidanceText(FIELD_HELP.comments)}`,
 
     ...(isVerb ? [VERB_PREPOSITIONS] : []),
 
@@ -239,7 +239,7 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
       '- A variant whose answer doesn’t answer its prompt.\n' +
       '- A Gender or Binyan that an example contradicts, like an adjective agreeing as if the ' +
       'noun were the other gender. Report it under the field you think is wrong.\n' +
-      '- A note that is wrong about the word, its usage or its spelling.',
+      '- A comment that is wrong about the word, its usage or its spelling.',
 
     'Leave these alone:\n' +
       '- Niqqud. It comes from Wiktionary, so never comment on it, nor on where it is missing.\n' +

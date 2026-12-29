@@ -118,7 +118,7 @@ describe('CardEditor', () => {
       const rewrite = 'דג is masculine.';
       await renderWithClaude({
         check: () => ({
-          findings: [{ field: 'notes', problem: 'The gender is wrong.', rewrite }],
+          findings: [{ field: 'comments', problem: 'The gender is wrong.', rewrite }],
         }),
       });
       await fillDagReady();

@@ -195,8 +195,8 @@ export const FIELD_HELP = {
     }),
     other: TRAIN_EXAMPLES,
   },
-  // Notes show only under the answer, so they may name the word and the words it competes with.
-  notes: {
+  // Comments show only under the answer, so they may name the word and the words it competes with.
+  comments: {
     example:
       '“אֲנוּ is a formal word for ‘we’” for אנחנו, or “homophone with קרה (to happen)” for ' +
       'קרא.',

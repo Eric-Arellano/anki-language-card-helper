@@ -81,7 +81,7 @@ describe('draftFromNote', () => {
           variant1Answer: 'כַּלְבָּה',
           variant2Prompt: '',
           variant2Answer: '',
-          notes: '',
+          comments: '',
         },
         examples: emptyCardDraft().examples,
         media: {
@@ -265,7 +265,11 @@ describe('draftFromNote', () => {
     test.each(everyPartOfSpeech)(
       'saves a $partOfSpeech it wrote, loaded again, unchanged',
       (inputs) => {
-        const held = savedNew(inputs, { ...prompt, forms: 'f: x', notes: 'note' }, everyMedia);
+        const held = savedNew(
+          inputs,
+          { ...prompt, forms: 'f: x', comments: 'comment' },
+          everyMedia,
+        );
         expect(changedFields(held, saved(held))).toEqual({});
       },
     );
