@@ -6,6 +6,7 @@ import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
 import {
   audioAttachment,
   boxForStrayRecording,
+  draggedKinds,
   encodeImages,
   imageFieldAt,
   isAudio,
@@ -166,6 +167,25 @@ describe('showingAttachment', () => {
       await new Promise((resolve) => setTimeout(resolve));
       expect(URL.createObjectURL).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('draggedKinds', () => {
+  const image = { kind: 'file', type: 'image/png' };
+  const recording = { kind: 'file', type: 'audio/mpeg' };
+  const untyped = { kind: 'file', type: '' };
+  const link = { kind: 'string', type: 'text/uri-list' };
+
+  test.each([
+    ['an image', [image], { audio: false, images: true }],
+    ['a recording', [recording], { audio: true, images: false }],
+    ['both', [image, recording], { audio: true, images: true }],
+    ['a file of no known type', [untyped], { audio: false, images: true }],
+    ['a link', [link], { audio: false, images: true }],
+    ['what the browser says nothing about', [], { audio: false, images: true }],
+  ])('tells the boxes for %s', (_, items, kinds) => {
+    const event = Object.assign(new Event('dragover'), { dataTransfer: { items } });
+    expect(draggedKinds(event as unknown as DragEvent)).toEqual(kinds);
   });
 });
 

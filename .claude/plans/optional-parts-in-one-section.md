@@ -3,9 +3,8 @@
 ## Context
 
 My partner found the word form a lot to face. Variants and comments now wait behind buttons, and
-`tell-same-english-words-apart.md` removes the Writing hint. What is left below “Grammar” is still long: Media takes two
-or three lines for each empty box, and “Hints and examples” shows a box and its help for hints and examples that a word
-may never get.
+`tell-same-english-words-apart.md` removes the Writing hint. What is left below “Grammar” is still long: “Hints and
+examples” shows a box and its help for hints and examples that a word may never get.
 
 This plan makes everything optional one section, “Make your cards better”, with a row for each part. A row is short
 until it is used, and then grows where it is. The Reading hint isn't optional for a word that needs one, so it gets a
@@ -21,28 +20,28 @@ that opens the examples is also the one that fills them in.
 - **Once the Writing hint is gone, about 3 words in 4 have nothing but examples** in “Hints and examples”.
   `homographsOf` finds another reading for 28 of my words.
 - **One section is about half as tall as today's form.** I tried four layouts in a mockup on 2026-12-28, my artifact
-  “Word form layouts”. These are its heights below “Grammar” for חתול, in a wide window:
+  “Word form layouts”. These are its heights below “Grammar” for חתול, in a wide window. The first is the form of that
+  day, before “Media” became rows:
 
   | Layout | Empty | With an image, a recording and two examples |
   | --- | --- | --- |
-  | As it is now | 836 px | 942 px |
+  | As it was | 836 px | 942 px |
   | Examples in the row of buttons | 366 px | 614 px |
   | One section of rows | 392 px | 565 px |
   | A section for examples | 465 px | 614 px |
-
-- **Media shrinks without favoring a site.** With one line for each empty box, it goes from 308 to 225 px empty, and
-  from 365 to 220 px filled.
 
 ## Decisions
 
 ### The section
 
 - **Everything optional is a row of one section**: Images, Audio, Examples, then any variant or comment in use, and last
-  the buttons for what isn't. A name stands beside its row, or above it in a narrow window. A verb has a row for each
-  recording.
+  the buttons for what isn't. A verb has a row for each recording.
   - *Rejected: examples in the row of buttons at the bottom, because a new section then appears once they are used, and
     nothing on the page says “Examples” until then. Rejected: a section for examples alone, because it is taller and
     gains nothing else.*
+- **Each part is a `components/ui/Row.svelte`**, as Images and Audio already are inside “Media”. It puts the name beside
+  its row, or above it where the row is narrow. A recording's row, its name included, takes the drops for that recording,
+  so it keeps its `data-recorded-form`.
 - **Images and recordings always show.** They do the most for a card, and an image needs a place to paste.
   *Rejected: hiding the recording because Anki reads the word aloud, because nearly every word would need the click.*
 - **An empty Images or Audio row leads with what works for any file**: paste, drop or choose. The searches and Forvo come
@@ -92,26 +91,10 @@ that opens the examples is also the one that fills them in.
 ### Order
 
 - **The Writing hint goes first.** This plan starts after “Remove the Writing hint” in
-  `tell-same-english-words-apart.md`, so no code is written to hide a field that is about to go. PR 1 and PR 3
-  don't touch the Writing hint, so they can land before that.
+  `tell-same-english-words-apart.md`, so no code is written to hide a field that is about to go. PR 2
+  doesn't touch the Writing hint, so it can land before that.
 
-## PR 1: Make an empty image or recording box one line
-
-- Images and Audio become rows inside “Media”, from one row component in `components/ui/` that PR 5 uses too.
-- An empty Images row says “Paste or drop any image”, then has “Choose files”, then “or search for” and the links. An
-  empty Audio row says “Paste or drop any MP3”, then has “Choose file”, then “or get one from” Forvo and the link to the
-  site's page on recordings. Under it, one line still says what Anki does without a recording.
-- An image already added is smaller, with “Add another” beside it.
-- What pastes and drops do doesn't change. The whole page still takes them, and the box that will get the file lights up.
-  The paste keys still show only while a paste would land there.
-- Everything else that the audio box says keeps its place under the row: recordings found in Downloads, a caution about
-  another reading, a refusal and an error. The marks for a changed field stay too.
-- A variant's images use the same component, so they shrink as well.
-- `/he/better-cards/` and `/he/recordings/` quote these labels in their steps and in their pictures' alt text. Run
-  `refresh-showcase`.
-- Tests: the existing ones for pastes and drops still pass. Screenshots of `media`, with a verb at a phone's width.
-
-## PR 2: Ask Claude for the hint and the examples apart
+## PR 1: Ask Claude for the hint and the examples apart
 
 - `suggest.ts` splits into two requests, each with its own prompt, answer schema and guards. Only the hint's looks up
   the other readings, and only the examples' sends the word's forms.
@@ -126,7 +109,7 @@ that opens the examples is also the one that fills them in.
   hint now takes one more. Measure `CLAUDE_CALL_COST` again from the evals.
 - Tests: each button alone, both at once, one failing while the other lands, and a verb without its prepositions.
 
-## PR 3: Notice when a word is also a verb's past for “she”
+## PR 2: Notice when a word is also a verb's past for “she”
 
 - The index keeps each verb's past for “she”, pointed, as it keeps the presents. `source.ts` takes it from the
   conjugation table, whose tags are “feminine”, “past”, “singular” and “third-person”.
@@ -141,7 +124,7 @@ that opens the examples is also the one that fills them in.
 - Tests, on real lines from the dictionary: שאלה, ילדה, בהלה for the letter, צרה, whose two readings share their niqqud,
   and a word that means the same as the verb. The Python test that both sides agree on the index still passes.
 
-## PR 4: Give the Reading hint a section, only when the word needs one
+## PR 3: Give the Reading hint a section, only when the word needs one
 
 - `homographsOf`'s answer opens the section in amber. Without a flag or text, `waitingFields` in `CardEditor.svelte`
   holds the field back.
@@ -154,7 +137,7 @@ that opens the examples is also the one that fills them in.
 - Tests: flagged, not flagged, a flag that goes away, one that goes after the learner typed, text from Claude, and
   a held word with a hint that isn't flagged. The screenshots of `hints-and-examples` split in two.
 
-## PR 5: Make the optional parts one section
+## PR 4: Make the optional parts one section
 
 - “Media”, “Examples”, “Unusual variants”, “Comments” and the row of buttons become “Make your cards better”.
 - Before there is a part of speech, the section has only Images and Audio, as “Media” does today, because the other
@@ -172,12 +155,12 @@ that opens the examples is also the one that fills them in.
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job.
-- PR 2, 3 and 4 change the scenarios, the index or the note type's groups, so also `pnpm build`, then
+- PR 1, 2 and 3 change the scenarios, the index or the note type's groups, so also `pnpm build`, then
   `just lint && just check && just test`.
 - Each PR that changes the site: `pnpm site`, at a phone's width too.
-- After PR 1, in `pnpm sandbox`, paste an image copied from an AI's page, drop one from the desktop, and drop two
+- In `pnpm sandbox`, paste an image copied from an AI's page, drop one from the desktop, and drop two
   recordings on a verb.
-- After PR 5, in `pnpm sandbox no-claude-key`: כלב shows no hint and no example box, ספר opens the hint in amber, and
+- After PR 4, in `pnpm sandbox no-claude-key`: כלב shows no hint and no example box, ספר opens the hint in amber, and
   Cmd+Enter twice adds either one.
-- After PR 5, in `pnpm sandbox new-learner`, watch someone who has never seen the card helper add a word with a picture,
+- After PR 4, in `pnpm sandbox new-learner`, watch someone who has never seen the card helper add a word with a picture,
   without my help. If they miss the images or the examples, the rows are too quiet.

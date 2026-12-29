@@ -8,6 +8,7 @@ import type { VariantPrompt } from '@anki-hebrew/anki/note-type.ts';
 import type { Attachment } from '@anki-hebrew/card/attachments.ts';
 import type { Snippet } from 'svelte';
 import {
+  draggedKinds,
   encodeImages,
   imageFieldAt,
   isAudio,
@@ -18,6 +19,7 @@ import {
   wouldLeavePage,
 } from '#lib/media/attach.ts';
 import { shortcutKeys } from '#lib/shortcut.ts';
+import FileSlot from './FileSlot.svelte';
 
 let {
   images = $bindable(),
@@ -26,7 +28,7 @@ let {
   links,
 }: {
   images: Attachment[];
-  // Names the widget for screen readers, since every copy shows "Images".
+  // Names the widget for screen readers.
   label: string;
   // The variant prompt these images follow, whose block, marked `data-image-field`, aims pastes and
   // drops here. Without one, these are the word's `Images`, which take whatever no block claims.
@@ -75,8 +77,10 @@ function claimsDrag(event: DragEvent) {
 }
 
 function ondragover(event: DragEvent) {
-  dropLandsHere = claimsDrag(event);
-  if (dropLandsHere) event.preventDefault();
+  const claimed = claimsDrag(event);
+  // Every drag, a recording's too, since `AudioInputs` leaves this to the images.
+  if (claimed) event.preventDefault();
+  dropLandsHere = claimed && draggedKinds(event).images;
 }
 
 function ondragleave(event: DragEvent) {
@@ -111,56 +115,42 @@ const pasteKeys = shortcutKeys('V', navigator.userAgent);
 
 <svelte:window {onpaste} onfocusin={followFocus} {onfocusout} {ondragover} {ondragleave} {ondrop} />
 
-<fieldset
-  aria-label={label}
-  class={[
-    'space-y-2 rounded-lg border border-dashed p-3',
-    dropLandsHere ? 'border-sky-400 bg-sky-950/40' : 'border-taupe-700 bg-taupe-950/40',
-  ]}
-  {@attach followFocus}
->
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-    <span>Images</span>
-    <span class="hint">Search for</span>
-    {@render links()}
+<fieldset aria-label={label} class="min-w-0 space-y-2" {@attach followFocus}>
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+    {#if images.length > 0}
+      <ul class="flex flex-wrap gap-2">
+        <!-- Keyed by identity, not filename: Anki's own editor can leave one image twice in a field,
+             and a loaded note keeps it, so the next save changes nothing the human didn't. -->
+        {#each images as image, index (image)}
+          <li class="relative">
+            <img
+              class="h-18 rounded-md border border-taupe-700"
+              alt="Attachment {index + 1}"
+              {@attach showingAttachment(image)}
+            >
+            <button
+              type="button"
+              class="absolute top-1 right-1 h-6 w-6 p-0 leading-none"
+              aria-label="Remove image {index + 1}"
+              onclick={() => (images = images.toSpliced(index, 1))}
+            >
+              ×
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+    <FileSlot pickerLabel="Choose files" accept="image/*" multiple {onchange} {dropLandsHere}>
+      <span>{images.length > 0 ? 'Add another' : 'Paste or drop any image'}</span>
+      <!-- Hidden in place, because pressing the mouse on “Choose files” can move the focus here, and
+           a button that shifted then would miss the click. -->
+      <kbd style:visibility={pasteLandsHere ? undefined : 'hidden'}>{pasteKeys}</kbd>
+    </FileSlot>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span class="hint">or search for</span>
+      {@render links()}
+    </div>
   </div>
-  <div class="flex flex-wrap items-center gap-2">
-    <span class="hint">Copy an image, and paste it here</span>
-    <!-- Hidden in place, because pressing the mouse on “Choose files” can move the focus here, and a
-         button that shifted then would miss the click. -->
-    <kbd style:visibility={pasteLandsHere ? undefined : 'hidden'}>{pasteKeys}</kbd>
-    <span class="flex items-center gap-2">
-      <span class="hint">or</span>
-      <label class="text-sm has-focus-visible:ring-2">
-        Choose files
-        <input class="sr-only" type="file" accept="image/*" multiple {onchange}>
-      </label>
-    </span>
-  </div>
-
-  {#if images.length > 0}
-    <ul class="flex flex-wrap gap-2">
-      <!-- Keyed by identity, not filename: Anki's own editor can leave one image twice in a field,
-           and a loaded note keeps it, so the next save changes nothing the human didn't. -->
-      {#each images as image, index (image)}
-        <li class="relative">
-          <img
-            class="h-24 rounded-md border border-taupe-700"
-            alt="Attachment {index + 1}"
-            {@attach showingAttachment(image)}
-          >
-          <button
-            type="button"
-            class="absolute top-1 right-1 h-6 w-6 p-0 leading-none"
-            aria-label="Remove image {index + 1}"
-            onclick={() => (images = images.toSpliced(index, 1))}
-          >
-            ×
-          </button>
-        </li>
-      {/each}
-    </ul>
-  {/if}
 
   {#if refusal !== undefined}
     <p role="alert" class="text-red-400">{refusal}</p>
