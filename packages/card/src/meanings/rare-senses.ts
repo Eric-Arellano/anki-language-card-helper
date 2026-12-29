@@ -4,7 +4,7 @@
 const OLDER_HEBREW = /\b(biblical|hapax legomenon|medieval|mishnaic|rabbinic|talmud(ic)?)\b/i;
 const SELDOM_SAID = /\b(archaic|dated|flowery|literary|obsolete|poetic|rare|uncommon)\b/i;
 
-function isRareSense(english: string): boolean {
+export function isRareSense(english: string): boolean {
   const label = /^\(([^)]*)\)/.exec(english)?.[1] ?? '';
   return SELDOM_SAID.test(label) || (OLDER_HEBREW.test(label) && !/modern israeli/i.test(label));
 }

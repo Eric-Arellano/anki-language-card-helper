@@ -41,6 +41,18 @@ function pluralWord(word: string): string {
   return `${word}s`;
 }
 
+/** What `word` may be the plural of, by its spelling alone: `shoes` → `shoe`, `cities` → `citie`, `city`. */
+export function englishSingulars(word: string): string[] {
+  const irregular = Object.keys(IRREGULAR).filter((singular) => IRREGULAR[singular] === word);
+  const regular = [
+    word.replace(/s$/, ''),
+    word.replace(/es$/, ''),
+    word.replace(/ies$/, 'y'),
+    word.replace(/men$/, 'man'),
+  ].filter((singular) => singular !== '' && pluralWord(singular) === word);
+  return [...new Set([...irregular, ...regular])].filter((singular) => singular !== word);
+}
+
 // The last word of a noun phrase is its head, except before “of”: “piece of cake”.
 function pluralPhrase(phrase: string): string {
   const words = phrase.replace(/^(a|an|the) /i, '').split(' ');

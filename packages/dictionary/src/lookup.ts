@@ -19,6 +19,9 @@ import type { DictionaryLookup } from './types.ts';
 // the data must not loop.
 const MAX_TARGET_DEPTH = 3;
 
+// A form shared by many words, like a common possessive, shouldn't list them all.
+const MAX_CANDIDATES = 12;
+
 /**
  * The lemmas `word` may be: those with a spelling whose key is `word`'s, following a plural or
  * another form to its lemma; else, labelled possible, those whose defective key is `word`'s.
@@ -33,7 +36,11 @@ export async function lookUp(word: string, queryEntries: QueryEntries): Promise<
 
   const exact = await lemmasOf(queryEntries, entriesWithKey(rows, 'key', key));
   if (exact.length > 0) {
-    return { titleHasEntry, match: 'exact', candidates: await toCandidates(queryEntries, exact) };
+    return {
+      titleHasEntry,
+      match: 'exact',
+      candidates: await toCandidates(queryEntries, exact.slice(0, MAX_CANDIDATES)),
+    };
   }
   const defectiveKey = toDefectiveKey(word);
   const defectiveRows = await rowsFiledUnder(queryEntries, 'defective_key', [defectiveKey]);
@@ -44,7 +51,7 @@ export async function lookUp(word: string, queryEntries: QueryEntries): Promise<
   return {
     titleHasEntry,
     match: 'possible',
-    candidates: await toCandidates(queryEntries, possible),
+    candidates: await toCandidates(queryEntries, possible.slice(0, MAX_CANDIDATES)),
   };
 }
 
