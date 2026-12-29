@@ -96,6 +96,17 @@ export function isOffered(line: MeaningLine): line is OfferedLine {
   return line.key !== undefined;
 }
 
+// A typed line stands for a definition it holds word for word, which the list doesn't offer again.
+export function standsForAny(line: MeaningLine, definitions: readonly string[]): boolean {
+  return isOffered(line)
+    ? definitions.some((definition) => line.definitions.includes(definition))
+    : holdsAny(line, definitions);
+}
+
+export function holdsAny(line: MeaningLine, definitions: readonly string[]): boolean {
+  return definitions.some((definition) => holdsEnglish(line, definition));
+}
+
 /** The lines on the card: each one typed or checked. A blank one counts, as a row to type in. */
 export function linesOnCard(lines: readonly MeaningLine[]): MeaningLine[] {
   return lines.filter((line) => !isOffered(line) || line.checked);
