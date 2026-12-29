@@ -5,6 +5,7 @@ import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebre
 };
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { MISSING_NOTE_MESSAGE } from '#lib/anki/notes.ts';
 import { APP_BUG_MESSAGE } from '#lib/problem.ts';
 import { HELP_PAGE_URL } from '#lib/site.ts';
 import { kelevNote, loadedNote } from '#tests/real-notes.ts';
@@ -307,8 +308,9 @@ describe('CardEditor', () => {
     });
 
     describe('when the note changed in Anki since it loaded', () => {
-      test('offers to load it again', async () => {
-        const inAnki = { ...kelev, mod: kelev.mod + 1 };
+      const inAnki = { ...kelev, mod: kelev.mod + 1 };
+
+      async function saveStale() {
         stubAddon({
           notes: [inAnki],
           saveNote: () =>
@@ -323,13 +325,32 @@ describe('CardEditor', () => {
         await pressCmdEnter();
         await claudeAnswered();
         await pressCmdEnter();
+        const bar = within(screen.getByRole('region', { name: 'Save' }));
+        await bar.findByRole('button', { name: 'Load again' });
+        return { bar, onopennote };
+      }
 
-        const bar = screen.getByRole('region', { name: 'Save' });
-        expect((await within(bar).findByRole('alert')).textContent).toContain(
+      test('offers to load it again', async () => {
+        const { bar, onopennote } = await saveStale();
+        expect(bar.getByRole('alert').textContent).toContain(
           'This word changed in Anki since you opened it here.',
         );
-        await fireEvent.click(within(bar).getByRole('button', { name: 'Load again' }));
+        await fireEvent.click(bar.getByRole('button', { name: 'Load again' }));
         await vi.waitFor(() => expect(onopennote).toHaveBeenCalledWith(inAnki));
+      });
+
+      test('says so when loading it again fails, and keeps the edit', async () => {
+        const { bar, onopennote } = await saveStale();
+        // The learner deletes the word in Anki.
+        stubAddon();
+        await fireEvent.click(bar.getByRole('button', { name: 'Load again' }));
+        await vi.waitFor(() =>
+          expect(bar.getByRole('alert').textContent).toBe(
+            `The card helper couldn't load this word again. ${MISSING_NOTE_MESSAGE}`,
+          ),
+        );
+        expect(onopennote).not.toHaveBeenCalled();
+        expect(input('English meaning').value).toBe('hound');
       });
     });
 
