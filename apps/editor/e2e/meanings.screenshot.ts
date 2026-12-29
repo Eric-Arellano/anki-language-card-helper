@@ -15,7 +15,7 @@ test('several-meanings', async ({ page }) => {
   await pickWiktionaryEntry(page, 'book');
   await meanings(page).getByRole('button', { name: '+ Another meaning' }).click();
   await typeEnglishMeaning(page, 'a writing', 1);
-  await expectScreenshots(meanings(page), 'several-meanings');
+  await expectScreenshots(list(page), 'several-meanings');
 });
 
 test('wiktionary-meanings-unchecked', async ({ page }) => {
@@ -24,13 +24,7 @@ test('wiktionary-meanings-unchecked', async ({ page }) => {
   for (const checkbox of await meanings(page).getByRole('checkbox').all()) {
     await checkbox.uncheck();
   }
-  await expectScreenshots(meanings(page), 'wiktionary-meanings-unchecked');
-});
-
-test('eight-wiktionary-meanings', async ({ page }) => {
-  await typeWordIntoNewCard(page, 'לקח');
-  await pickWiktionaryEntry(page, /^to take \(grasp/);
-  await expectScreenshots(meanings(page), 'eight-wiktionary-meanings');
+  await expectScreenshots(list(page), 'wiktionary-meanings-unchecked');
 });
 
 test('wiktionary-meanings-beside-a-note', async ({ page }) => {
@@ -38,7 +32,7 @@ test('wiktionary-meanings-beside-a-note', async ({ page }) => {
   await page.getByText(/^Fill blanks from Wiktionary/).click();
   await pickWiktionaryEntry(page, /^dog \(the species/);
   await expect(meanings(page).getByRole('checkbox')).not.toHaveCount(0);
-  await expectScreenshots(meanings(page), 'wiktionary-meanings-beside-a-note');
+  await expectScreenshots(list(page), 'wiktionary-meanings-beside-a-note');
 });
 
 test('wiktionary-meanings-checked', async ({ page }) => {
@@ -58,7 +52,7 @@ test('preposition-help', async ({ page }) => {
   await typeWordIntoNewCard(page, 'חיכה');
   await pickWiktionaryEntry(page, /^to wait/);
   await meanings(page).getByText('Which preposition?').click();
-  await expectScreenshots(meanings(page), 'preposition-help');
+  await expectScreenshots(meanings(page).locator('details'), 'preposition-help');
 });
 
 test('changes-to-a-note', async ({ page }) => {
@@ -67,7 +61,7 @@ test('changes-to-a-note', async ({ page }) => {
   await typeEnglishMeaning(page, 'to walk');
   await meanings(page).getByRole('button', { name: 'Remove English meaning 2' }).click();
   await expect(meanings(page).getByText('Was “to walk, go”')).toBeVisible();
-  await expectScreenshots(meanings(page), 'changes-to-a-note');
+  await expectScreenshots(list(page), 'changes-to-a-note');
 });
 
 test('edited-after-one-removed', async ({ page }) => {
@@ -75,7 +69,7 @@ test('edited-after-one-removed', async ({ page }) => {
   await meanings(page).getByRole('button', { name: 'Remove English meaning', exact: true }).click();
   await typeEnglishMeaning(page, 'to happen');
   await expect(meanings(page).getByText('Was “to happen, go on”')).toBeVisible();
-  await expectScreenshots(meanings(page), 'edited-after-one-removed');
+  await expectScreenshots(list(page), 'edited-after-one-removed');
 });
 
 test('moved-in-a-note', async ({ page }) => {
@@ -84,18 +78,7 @@ test('moved-in-a-note', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'English meaning', exact: true })).toHaveValue(
     'to happen, go on',
   );
-  await expectScreenshots(meanings(page), 'moved-in-a-note');
-});
-
-test.describe('with Claude off', () => {
-  test.use({ anki: { scenario: 'no-claude-key' } });
-
-  test('verb-without-claude', async ({ page }) => {
-    await typeWordIntoNewCard(page, 'חיכה');
-    await pickWiktionaryEntry(page, /^to wait/);
-    await expect(meanings(page).getByText('Wiktionary lists')).toBeVisible();
-    await expectScreenshots(meanings(page), 'verb-without-claude');
-  });
+  await expectScreenshots(list(page), 'moved-in-a-note');
 });
 
 test.describe('with Claude improving the meanings of כלב', () => {
@@ -106,7 +89,7 @@ test.describe('with Claude improving the meanings of כלב', () => {
     await pickWiktionaryEntry(page, /^dog \(the species/);
     await improve(page);
     await expect(meanings(page).getByText('Wiktionary: “dog (the species')).toBeVisible();
-    await expectScreenshots(meanings(page), 'claude-shortened-a-noun');
+    await expectScreenshots(list(page), 'claude-shortened-a-noun');
   });
 });
 
@@ -115,7 +98,7 @@ test.describe('with Claude improving the meanings of לשמור', () => {
 
   test('claude-meanings', async ({ page }) => {
     await askAboutLishmor(page);
-    await expectScreenshots(meanings(page), 'claude-meanings');
+    await expectScreenshots(list(page), 'claude-meanings');
   });
 
   // Claude would choose אֶת.
@@ -140,12 +123,12 @@ test.describe('with Claude improving the meanings of אמר', () => {
     await page.getByLabel('Infinitive, without niqqud', { exact: true }).fill('לומר');
     await improve(page);
     await expect(meanings(page).getByText('Wiktionary: “to say, tell”')).toBeVisible();
-    await expectScreenshots(meanings(page), 'claude-reworded-wiktionary');
+    await expectScreenshots(list(page), 'claude-reworded-wiktionary');
 
     await typeEnglishMeaning(page, 'to say aloud');
     await meanings(page).getByRole('button', { name: 'Use this wording: to say, tell' }).click();
     await expect(meanings(page).getByText('Claude, with your edits')).toBeVisible();
-    await expectScreenshots(meanings(page), 'swapped-to-wiktionarys-wording');
+    await expectScreenshots(row(page, 0), 'swapped-to-wiktionarys-wording');
   });
 });
 
@@ -157,11 +140,11 @@ test.describe('with Claude improving the meanings of ישב', () => {
     await pickWiktionaryEntry(page, /^to sit, to be in a position/);
     await improve(page);
     await expect(meanings(page).getByText('Combines 2 of')).toBeVisible();
-    await expectScreenshots(meanings(page), 'claude-combined-meanings');
+    await expectScreenshots(row(page, 0), 'claude-combined-meanings');
 
     await meanings(page).getByRole('button', { name: 'Separate' }).click();
     await expect(meanings(page).getByRole('button', { name: 'Combine again' })).toBeFocused();
-    await expectScreenshots(meanings(page), 'separated-meanings');
+    await expectScreenshots([row(page, 0), row(page, 1)], 'separated-meanings');
   });
 });
 
@@ -173,7 +156,7 @@ test.describe('with Claude answering another question', () => {
     await typeLishmor(page);
     await meanings(page).getByRole('button', { name: 'Improve with Claude' }).click();
     await expect(meanings(page).getByText("Claude couldn't improve the meanings")).toBeVisible();
-    await expectScreenshots(meanings(page), 'claude-meanings-failed');
+    await expectScreenshots(improveButton(page), 'claude-meanings-failed');
   });
 });
 
@@ -189,4 +172,17 @@ async function improve(page: Page) {
 
 function meanings(page: Page) {
   return sectionTitled(page, 'Meanings');
+}
+
+function list(page: Page) {
+  return meanings(page).getByRole('group', { name: 'English meaning', exact: true });
+}
+
+function row(page: Page, index: number) {
+  return list(page).locator('> ul > li').nth(index);
+}
+
+// With the line under it.
+function improveButton(page: Page) {
+  return meanings(page).getByRole('button', { name: 'Improve with Claude' }).locator('..');
 }

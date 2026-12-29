@@ -5,8 +5,15 @@ import type { Recordings } from '@anki-hebrew/card/draft.ts';
 import { recordedFormNamedBy } from '@anki-hebrew/card/forvo-filename.ts';
 import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
 import type { ComponentProps } from 'svelte';
-import { boxForStrayRecording, isAudio, pastedFiles, recordedFormAt } from '#lib/media/attach.ts';
+import {
+  boxForStrayRecording,
+  draggedKinds,
+  isAudio,
+  pastedFiles,
+  recordedFormAt,
+} from '#lib/media/attach.ts';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
+import Row from '../ui/Row.svelte';
 import AudioInput from './AudioInput.svelte';
 
 type Spelled = { unpointed: string; pointed: string };
@@ -52,6 +59,10 @@ const withoutRecording: Record<RecordedForm, WithoutRecording> = $derived({
 });
 const boxes: Partial<Record<RecordedForm, AudioInput>> = $state({});
 let refusal: string | undefined = $state.raw();
+let dropLandsOn: RecordedForm | undefined = $state();
+const strayBox = $derived(
+  boxForStrayRecording(shownForms.map((form) => ({ form, filled: audio[form] !== undefined }))),
+);
 
 function spellingOf(form: RecordedForm): Spelled {
   return form === 'word' ? word : (verbPast ?? { unpointed: '', pointed: '' });
@@ -125,10 +136,7 @@ function attach(target: EventTarget | null, files: readonly File[]): boolean {
     }
     return true;
   }
-  const form = boxForStrayRecording(
-    shownForms.map((shown) => ({ form: shown, filled: audio[shown] !== undefined })),
-  );
-  if (form === undefined) {
+  if (strayBox === undefined) {
     // Only two boxes leave it a guess: both empty, or both full.
     refusal =
       audio.word === undefined
@@ -136,7 +144,7 @@ function attach(target: EventTarget | null, files: readonly File[]): boolean {
         : 'Both recordings are attached. Drop the new recording on the one it replaces.';
     return true;
   }
-  place(form, recordings);
+  place(strayBox, recordings);
   return true;
 }
 
@@ -149,33 +157,48 @@ function onpaste(event: ClipboardEvent) {
   if (attach(event.target, pastedFiles(event.clipboardData))) event.preventDefault();
 }
 
+// Lights no box where the recording's name, which only the drop gives, will choose between two.
+function ondragover(event: DragEvent) {
+  dropLandsOn = draggedKinds(event).audio ? (recordedFormAt(event.target) ?? strayBox) : undefined;
+}
+
+function ondragleave(event: DragEvent) {
+  if (event.relatedTarget === null) dropLandsOn = undefined;
+}
+
 function ondrop(event: DragEvent) {
+  dropLandsOn = undefined;
   if (attach(event.target, [...(event.dataTransfer?.files ?? [])])) event.preventDefault();
 }
 </script>
 
-<svelte:window {onpaste} {ondrop} />
+<svelte:window {onpaste} {ondragover} {ondragleave} {ondrop} />
 
 {#each shownForms as form (form)}
   {@const label = labels[form]}
   {@const { unpointed, pointed } = spellingOf(form)}
-  <ChangedFrom
-    {label}
-    change={attachmentsChange(held && listed(held[form]), listed(audio[form]), 'recording')}
-    quoted={false}
-    onrestore={() => (audio[form] = held?.[form])}
-  >
-    <AudioInput
-      bind:this={boxes[form]}
-      bind:audio={audio[form]}
-      {form}
+  <!-- The name counts as the box too, since a refusal says to drop on it. It takes focus on a click,
+       which aims a paste. -->
+  <Row name={label} data-recorded-form={form} tabindex={-1}>
+    <ChangedFrom
       {label}
-      spelling={unpointed}
-      {pointed}
-      spellingInput={SPELLING_INPUTS[form]}
-      withoutRecording={withoutRecording[form]}
-    />
-  </ChangedFrom>
+      change={attachmentsChange(held && listed(held[form]), listed(audio[form]), 'recording')}
+      quoted={false}
+      onrestore={() => (audio[form] = held?.[form])}
+    >
+      <AudioInput
+        bind:this={boxes[form]}
+        bind:audio={audio[form]}
+        {form}
+        {label}
+        spelling={unpointed}
+        {pointed}
+        spellingInput={SPELLING_INPUTS[form]}
+        withoutRecording={withoutRecording[form]}
+        dropLandsHere={dropLandsOn === form}
+      />
+    </ChangedFrom>
+  </Row>
 {/each}
 
 {#if refusal !== undefined}

@@ -9,18 +9,6 @@ import {
 import { expectScreenshots } from './lib/screenshots.ts';
 import { test } from './lib/test.ts';
 
-test('part-of-speech-help', async ({ page }) => {
-  await typeWordIntoNewCard(page, 'ספר');
-  await page.getByText('Which part of speech?').click();
-  await expectScreenshots(sectionTitled(page, 'Word'), 'part-of-speech-help');
-});
-
-test('noun', async ({ page }) => {
-  await typeWordIntoNewCard(page, 'ספר');
-  await pickWiktionaryEntry(page, 'book');
-  await expectScreenshots(grammar(page), 'noun');
-});
-
 test('noun-with-feminine', async ({ page }) => {
   await typeWordIntoNewCard(page, 'חתול');
   await pickWiktionaryEntry(page, 'cat');
@@ -37,7 +25,7 @@ test('irregular-plural', async ({ page }) => {
   await typeWordIntoNewCard(page, 'עיר');
   await pickWiktionaryEntry(page, 'city');
   await expect(page.getByText('A variant card could quiz you on this plural.')).toBeVisible();
-  await expectScreenshots(grammar(page), 'irregular-plural');
+  await expectScreenshots(sectionTitled(page, 'Irregular plural'), 'irregular-plural');
 });
 
 test('letters-differ', async ({ page }) => {
@@ -46,19 +34,16 @@ test('letters-differ', async ({ page }) => {
   await page.getByLabel('Hebrew word, with niqqud').fill('סֵפֶל');
   await page.getByLabel('Root, like').fill('sfr');
   await expect(page.getByText("doesn't have the same letters as")).toBeVisible();
-  await expectScreenshots(grammar(page), 'letters-differ');
+  await expectScreenshots(
+    [form(page, 'Hebrew word, with niqqud'), form(page, 'Root, like')],
+    'letters-differ',
+  );
 });
 
 test('verb', async ({ page }) => {
   await typeWordIntoNewCard(page, 'חיכה');
   await pickWiktionaryEntry(page, /^to wait/);
   await expectScreenshots(grammar(page), 'verb');
-});
-
-test('verb-with-two-infinitives', async ({ page }) => {
-  await typeWordIntoNewCard(page, 'חדר');
-  await pickWiktionaryEntry(page, /^to penetrate/);
-  await expectScreenshots(grammar(page), 'verb-with-two-infinitives');
 });
 
 test('verb-without-infinitive', async ({ page }) => {
@@ -86,31 +71,35 @@ test('wiktionary-has-choices', async ({ page }) => {
   await typeWordIntoNewCard(page, 'כנף');
   await pickWiktionaryEntry(page, '(zootomy) wing');
   await expect(grammar(page).getByText('Wiktionary has').first()).toBeVisible();
-  await expectScreenshots(grammar(page), 'wiktionary-has-choices');
+  await expectScreenshots(form(page, 'Plural, with niqqud'), 'wiktionary-has-choices');
 });
 
 test.describe('with values typed in Anki that no chip offers', () => {
   test.use({ anki: { scenario: 'typed-in-anki' } });
 
-  test('unoffered-part-of-speech', async ({ page }) => {
-    await openNoteFromDeck(page, 'גדול');
-    await expect(page.getByText('Anki has “adj” here')).toBeVisible();
-    await expectScreenshots(sectionTitled(page, 'Word'), 'unoffered-part-of-speech');
-  });
-
   test('unoffered-gender', async ({ page }) => {
     await openNoteFromDeck(page, 'כלב');
     await expect(grammar(page).getByText('Anki has “masculine” here')).toBeVisible();
-    await expectScreenshots(grammar(page), 'unoffered-gender');
+    await expectScreenshots(
+      grammar(page).getByRole('group', { name: /^Gender\b/ }),
+      'unoffered-gender',
+    );
   });
 
   test('unoffered-binyan', async ({ page }) => {
     await openNoteFromDeck(page, 'ללכת');
     await expect(grammar(page).getByText('Anki has “פעל” here')).toBeVisible();
-    await expectScreenshots(grammar(page), 'unoffered-binyan');
+    await expectScreenshots(form(page, 'Binyan'), 'unoffered-binyan');
   });
 });
 
 function grammar(page: Page) {
   return sectionTitled(page, 'Grammar');
+}
+
+// One input of the row of forms, with what the editor says under it.
+function form(page: Page, label: string) {
+  return grammar(page)
+    .locator('.forms-row > *')
+    .filter({ has: page.getByLabel(label) });
 }

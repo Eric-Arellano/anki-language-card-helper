@@ -234,7 +234,7 @@ test.describe('the guide to extras', () => {
     await attachImages(page, 'Images', 'tabby-cat.jpg');
     await fitWindowToPage(page, NARROW);
     const images = page.getByRole('group', { name: 'Images', exact: true });
-    await saveBetween(images, images, 'extras-picture');
+    await saveBetween(page.getByText('Images', { exact: true }), images, 'extras-picture');
   });
 
   test('extras-hint', async ({ page }) => {
@@ -402,7 +402,7 @@ async function saveAudio(page: Page, name: string) {
       .poll(() => audio.evaluate((element: HTMLAudioElement) => element.readyState))
       .toBeGreaterThan(0);
   }
-  await saveBetween(audioBox(page), audioBox(page), name);
+  await saveBetween(page.getByText('Audio', { exact: true }), audioBox(page), name);
 }
 
 // As far as the last look at which cards ספר will make.

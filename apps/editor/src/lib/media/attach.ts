@@ -25,6 +25,18 @@ export function wouldLeavePage({ dataTransfer, target }: DragEvent): boolean {
   return types.includes('Files') || (types.includes('text/uri-list') && !isTextField(target));
 }
 
+/**
+ * Which boxes the files being dragged are for. Before the drop, a browser gives at most their types and
+ * never their names, so files of no known type count as images.
+ */
+export function draggedKinds({ dataTransfer }: DragEvent): { audio: boolean; images: boolean } {
+  const types = [...(dataTransfer?.items ?? [])]
+    .filter((item) => item.kind === 'file')
+    .map((item) => item.type);
+  const audio = types.filter((type) => type.startsWith('audio/'));
+  return { audio: audio.length > 0, images: types.length === 0 || audio.length < types.length };
+}
+
 function isTextField(target: EventTarget | null): boolean {
   return target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
 }
