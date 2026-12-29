@@ -16,6 +16,7 @@ correctly: agents pick a plan by its filename alone.
 **One shape, which `/plan-advance` edits by heading:** `# Title`, `## Context`, `## Decisions`,
 then a top-level `## PR N: <title>` for each PR in landing order, each able to land alone, then
 `## Verification`. Anything else, such as steps for me to do or follow-ups, gets its own `##`
-section after the PRs. One feature per file: a plan that would hold several becomes several
-plans. Name another plan's PR by its title, never its number, since `/plan-advance` renumbers
-what's left.
+section after the PRs. A PR that lists tests says which rule each one is for, and which existing tests it
+replaces, as `.claude/rules/tests.md` § Which test owns a rule decides. One feature per file: a
+plan that would hold several becomes several plans. Name another plan's PR by its title, never its
+number, since `/plan-advance` renumbers what's left.
