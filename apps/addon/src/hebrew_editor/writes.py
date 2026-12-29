@@ -59,7 +59,8 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
     if fields.get(FIELD_NAMES[0], "").strip() == "":
         raise LearnerFacingError(HTTPStatus.BAD_REQUEST, NO_WORD)
 
-    undo_entry = set_up(collection, collection.tr.actions_add_note())
+    is_first_add = not has_added_word(collection)
+    undo_entry = set_up(collection, collection.tr.actions_add_note(), is_first_add=is_first_add)
     note_type = collection.models.by_name(NOTE_TYPE)
     deck_id = collection.decks.id_for_name(DECK)
     assert note_type is not None and deck_id is not None
@@ -86,7 +87,7 @@ def add_note(collection: Collection, request: object) -> ApiResponse:
     collection.add_note(note, deck_id)
     # Often `set_up` had nothing to do, so the word's own entry holds the rest.
     undo_entry = undo_entry or collection.undo_status().last_step
-    if not has_added_word(collection):
+    if is_first_add:
         note_added_word(collection)
     _suspend_card_types(collection, note.cards(), suspend)
     # One Undo takes back the word and everything done for it, and Anki's windows hear of a new deck
@@ -136,7 +137,7 @@ def save_note(collection: Collection, note_id_in_path: str, request: object) -> 
         )
 
     card_ids_before = note.card_ids()
-    undo_entry = set_up(collection, collection.tr.actions_update_note())
+    undo_entry = set_up(collection, collection.tr.actions_update_note(), is_first_add=False)
     changes = collection.update_note(note)
     update_step = collection.undo_status().last_step
     # Never a card the word already had, which the learner may be studying.
