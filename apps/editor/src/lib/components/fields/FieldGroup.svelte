@@ -13,6 +13,7 @@ import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
 import { isUnreadSuggestion } from '@anki-hebrew/card/ai/suggest.ts';
 import type { Attachment } from '@anki-hebrew/card/attachments.ts';
 import { attachmentsChange, type Held, textChange } from '@anki-hebrew/card/changed-from.ts';
+import { readingHintHasEnglish } from '@anki-hebrew/card/checks/hints.ts';
 import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import type { Example } from '@anki-hebrew/card/examples.ts';
@@ -79,8 +80,14 @@ function lacksAnswer(prompt: VariantPrompt) {
     {@const prompt = isVariantPrompt(field) ? field : undefined}
     {@const namedByTitle = fields.length === 1 && label === title}
     {@const unread = isUnreadSuggestion(field, suggested, edits, examples)}
+    {@const hintHasEnglish =
+      field === 'readingHint' && readingHintHasEnglish(edits.readingHint ?? '')}
     {@const describedBy =
-      [help !== undefined && `help-${field}`, unread && `suggested-${field}`]
+      [
+        help !== undefined && `help-${field}`,
+        unread && `suggested-${field}`,
+        hintHasEnglish && 'reading-hint-has-english',
+      ]
         .filter(Boolean)
         .join(' ') || undefined}
     <!-- A paste or drop in a variant prompt's block goes to that prompt's images. A block takes
@@ -183,6 +190,11 @@ function lacksAnswer(prompt: VariantPrompt) {
             hintBlank={(edits.writingHint ?? '').trim() === ''}
           />
         {:else if field === 'readingHint'}
+          {#if hintHasEnglish}
+            <p id="reading-hint-has-english" class="hint text-amber-400" aria-live="polite">
+              Write the “Reading hint” in Hebrew only. English could give away the answer.
+            </p>
+          {/if}
           <OtherReadings
             {word}
             search={homographSearch}

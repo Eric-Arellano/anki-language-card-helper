@@ -118,6 +118,13 @@ test('other-readings-with-a-hint', async ({ page }) => {
   await expectScreenshots(hints(page), 'other-readings-with-a-hint');
 });
 
+test('reading-hint-in-english', async ({ page }) => {
+  await startSefer(page);
+  await hints(page).getByLabel('Reading hint').fill('I read a book');
+  await expect(hints(page).getByText('in Hebrew only. English could')).toBeVisible();
+  await expectScreenshots(hints(page), 'reading-hint-in-english');
+});
+
 test.describe('with מכונית and אוטו, two words for “car”', () => {
   test.use({ anki: { scenario: 'same-meaning' } });
 

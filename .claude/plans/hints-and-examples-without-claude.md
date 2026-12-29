@@ -20,7 +20,7 @@ The Writing hint, and everything about two Hebrew words with the same English, i
 | Reading hint | Flagged, with the other readings | The flag is repeated in the review | Writing the phrase |
 | Examples | A warning when one lacks the word | A link to Tatoeba | Choosing or writing one |
 | A verb's prepositions | Wiktionary names them for 104 of 2,281 verbs | A link to Pealim | Matching each to a meaning |
-| The check before adding | Nothing checks the hint | A Reading hint in English | Whether the Hebrew is right |
+| The check before adding | A Reading hint in English is flagged | The same | Whether the Hebrew is right |
 | Shorter meanings | Edit by hand | The same | Everything |
 
 ### What was established
@@ -39,12 +39,12 @@ Measured on 2026-12-27 and 28, on my deck's 115 words (read-only) and the local 
 ### When the app speaks up
 
 - **The app flags and never writes a hint.** Any written by rule would be a guess.
-- **Amber means that one is probably needed.** Once there is a hint, the message is a quiet reminder of what to tell
-  apart. With nothing to tell apart, it says nothing.
+- **Amber means that a hint is probably needed, or that the one written has English in it.** Once there is a hint, the
+  list of other readings is a quiet reminder of what to tell apart. With nothing to tell apart, there is no list.
 - **A flagged hint is never required.** *Rejected: requiring one, or a click on “Skip the hint”, because without Claude
   it would stop a learner on about one word in four, by the hardest thing on the page to write.*
-- **The review step repeats an amber flag, only when adding a word**, because Cmd+Enter skips the rest of the page. It
-  never blocks.
+- **The review step repeats the flag for a missing hint, only when adding a word**, because Cmd+Enter skips the rest of
+  the page. It never blocks.
 
 ### What counts as another reading
 
@@ -67,17 +67,12 @@ Measured on 2026-12-27 and 28, on my deck's 115 words (read-only) and the local 
 
 ## PR 1: Repeat the flag in the review step
 
-- `SaveReview.svelte` adds a line for an amber flag, linked with `InputLink`: “ספר could also be read as סַפָּר or
+- `SaveReview.svelte` adds a line for a missing hint, linked with `InputLink`: “ספר could also be read as סַפָּר or
   סָפַר. Write a “Reading hint” to say which word you mean.”
 - It shows nothing while editing a word, while a search is running, or after one failed. Two presses of
   Cmd+Enter still add the word.
 
-## PR 2: Say when a Reading hint is in English
-
-- `packages/card/src/checks/hints.ts`, pure: a Reading hint can't contain English (`hasLatinLetters`), which would give
-  its answer away. It shows in amber under the field. None of my 30 trips it.
-
-## PR 3: Link to Tatoeba and Pealim
+## PR 2: Link to Tatoeba and Pealim
 
 - `LINKS` in `apps/editor/src/lib/links.ts` gains Tatoeba:
   `https://tatoeba.org/en/sentences/search?from=heb&to=eng&query=…`. Its link goes in the Examples row, once

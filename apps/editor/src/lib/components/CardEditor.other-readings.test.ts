@@ -40,6 +40,29 @@ describe('CardEditor', () => {
       expect(screen.queryByText(ASKS_FOR_A_HINT)).toBeNull();
     });
 
+    test('asks for Hebrew only while the hint has English', async () => {
+      await renderConnectedEditor();
+      await choosePartOfSpeech('Noun');
+      const hint = noteField('Reading hint');
+      const flag = /Write the “Reading hint” in Hebrew only/;
+      expect(screen.queryByText(flag)).toBeNull();
+
+      await typeInto(hint, 'קראתי book');
+      expect(screen.getByText(flag).closest('.text-amber-400')).toBeTruthy();
+      expect(hint.getAttribute('aria-describedby')).toContain(screen.getByText(flag).id);
+
+      await typeInto(hint, 'קראתי ספר');
+      expect(screen.queryByText(flag)).toBeNull();
+      expect(hint.getAttribute('aria-describedby')).not.toContain('reading-hint-has-english');
+    });
+
+    test('accepts English in the writing hint', async () => {
+      await renderConnectedEditor();
+      await choosePartOfSpeech('Noun');
+      await typeInto(noteField('Writing hint'), 'something you read');
+      expect(screen.queryByText(/Write the “Reading hint” in Hebrew only/)).toBeNull();
+    });
+
     test('names no tense for a word that is not a verb', async () => {
       await renderConnectedEditor({ lookup: foundInDictionary(book, toCount) });
       await fillInputs({ word: 'ספר', pointed: 'סָפַר', gloss: 'to count' });
