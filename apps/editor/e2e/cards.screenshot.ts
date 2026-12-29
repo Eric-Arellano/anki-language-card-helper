@@ -3,6 +3,7 @@
 // and a picture shrinks, apart from one front: its picture's size is all that a wider card changes.
 import { expect, type Page } from '@playwright/test';
 import {
+  addToDeck,
   choosePartOfSpeech,
   pickWiktionaryEntry,
   saveBar,
@@ -79,9 +80,7 @@ test('ruach-writing-back, a noun of both genders', async ({ page, sandbox }) => 
   await typeEnglishMeaning(page, 'wind');
   const meanings = sectionTitled(page, 'Meanings');
   for (const other of (await meanings.getByRole('checkbox').all()).slice(1)) await other.uncheck();
-  await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
-  await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
-  await expect(saveBar(page).getByText('Added to the deck.')).toBeVisible();
+  await addToDeck(page);
 
   const card = { word: 'רוח', cardType: 'Writing', typed: 'רוח טובה' };
   await openCard(page, sandbox.url, card, 'back');

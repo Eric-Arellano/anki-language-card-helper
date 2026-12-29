@@ -99,6 +99,13 @@ export async function typeEnglishMeaning(page: Page, meaning: string, index = 0)
   await page.getByRole('textbox', { name: label, exact: true }).fill(meaning);
 }
 
+/** Adds the word that is ready, without asking Claude to check it. */
+export async function addToDeck(page: Page): Promise<void> {
+  await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
+  await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
+  await expect(saveBar(page).getByText('Added to the deck.')).toBeVisible();
+}
+
 /** A picture or recording from `tests/fixtures/media/`, which are ours to publish. */
 export function fixtureMediaPath(filename: string): string {
   return fileURLToPath(new URL(`../../../../tests/fixtures/media/${filename}`, import.meta.url));

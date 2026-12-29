@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import {
   addComment,
+  addToDeck,
   addVariant,
   attachImages,
   openNoteFromDeck,
@@ -51,17 +52,13 @@ test.describe('with nothing set up in Anki', () => {
 
 test('added', async ({ page }) => {
   await finishSefer(page);
-  await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
-  await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
-  await expect(saveBar(page).getByText('Added to the deck.')).toBeVisible();
+  await addToDeck(page);
   await expectScreenshots(saveBar(page), 'added');
 });
 
 test('next-word-after-an-edit', async ({ page }) => {
   await finishSefer(page);
-  await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
-  await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
-  await expect(saveBar(page).getByText('Added to the deck.')).toBeVisible();
+  await addToDeck(page);
   await typeEnglishMeaning(page, 'book, volume');
   await saveBar(page).getByRole('button', { name: 'Next word' }).click();
   await expect(saveBar(page).getByRole('button', { name: 'Replace and start' })).toBeVisible();
