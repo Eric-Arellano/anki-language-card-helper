@@ -3,8 +3,9 @@ import { AiError, ClaudeOffError } from '@anki-hebrew/claude/client.ts';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { kelevNote } from '#tests/real-notes.ts';
 import { askForNoteCheck } from './ask.ts';
-import type { CheckRequest, NoteCheck } from './check.ts';
+import type { NoteCheck } from './check.ts';
 import { createNoteCheck } from './note-check.svelte.ts';
+import type { CheckRequest } from './note-text.ts';
 
 // `ask.ts`'s own tests ask through the pass-through.
 vi.mock('./ask.ts', async (importOriginal) => ({

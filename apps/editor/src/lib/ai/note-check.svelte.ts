@@ -6,7 +6,8 @@
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import type { Problem } from '#lib/problem.ts';
 import { afterFailure, askForNoteCheck } from './ask.ts';
-import type { CheckRequest, Finding } from './check.ts';
+import type { Finding } from './check.ts';
+import type { CheckRequest } from './note-text.ts';
 
 export type Checking =
   | { kind: 'checking' }

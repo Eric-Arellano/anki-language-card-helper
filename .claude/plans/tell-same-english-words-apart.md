@@ -96,7 +96,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 
 - `packages/card/src/checks/` gains a pure function that uses `senses.ts` in `packages/dictionary`: for each of a word's
   meanings, which of the deck's words to name. `meanings/html.ts` writes and reads them after the preposition, and
-  `fieldTexts` in `check.ts` leaves them out of what Claude gets.
+  `fieldTexts` in `note-text.ts` leaves them out of what Claude gets.
 - The Styling turns “also” into “not” on the Writing front. I edit it in Anki, and then `pnpm snapshot-note-type`.
 - `SameMeaningNotes.svelte` moves under the meaning it is about, and is never amber: “Your deck has another word for
   “car”: אוטו. This word's Writing card will say “not אוטו”. To learn the difference too, write it in brackets, like
@@ -123,11 +123,11 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 
 ## PR 3: Have Claude make the meaning exact, not write a Writing hint
 
-- “Suggest with Claude” stops writing the Writing hint. What `suggest.ts` says of a good Writing hint moves to
+- “Suggest with Claude” stops writing the Writing hint. What `suggest-writing-hint.ts` says of a good one moves to
   the rules for a meaning's English in `meaning-rules.ts`, which today allow brackets only to tell a word's own meanings
   apart.
-- `check.ts` asks for brackets where a meaning covers more than the Hebrew does, like “to know” for לדעת, and drops its
-  rules for the Writing hint.
+- `check-prompt.ts` asks for brackets where a meaning covers more than the Hebrew does, like “to know” for לדעת, and
+  drops its rules for the Writing hint.
 - The evals' Writing hint cases move from `suggest` to `meanings`, with new ones for לדעת, for זקן, and for כאן, which
   should get no brackets. `suggest-sefer.json` and `check-kelev-planted.json` are recorded again. **Both cost money, so
   ask me first.**

@@ -204,7 +204,7 @@ Moves only. Its header says it is the one intake for media, but it does two more
 - `media/show.ts` takes pointing an `<img>` or `<audio>` at an attachment or a download.
 - `media/drop-target.ts` takes which box a paste or a drop is for.
 
-## PR 14: Write each of Claude's prompts in parts
+## PR 14 (done): Write each of Claude's prompts in parts
 
 - `ai/suggest.ts` asks for three fields in one request, and the plans take two of them out. So the examples, the
   Writing hint and the Reading hint each get a file with what the prompt says of the field, its part of the answer, and

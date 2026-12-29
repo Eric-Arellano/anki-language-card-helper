@@ -6,7 +6,7 @@ import type { MeaningsRequest, SuggestRequest } from '@anki-hebrew/card/ai/reque
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
 import { vi } from 'vitest';
 import { askForMeanings, askForNoteCheck, askForSuggestions } from '#lib/ai/ask.ts';
-import type { CheckRequest } from '#lib/ai/check.ts';
+import type { CheckRequest } from '#lib/ai/note-text.ts';
 import { fetchReadings } from '#lib/api/dictionary.ts';
 import type { AddonRequest } from './stub-addon.ts';
 

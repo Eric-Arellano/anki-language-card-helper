@@ -8,7 +8,7 @@ import type { FieldKey, FieldValues } from '@anki-hebrew/anki/note-type.ts';
 import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
 import { meaningsToAnkiFieldHtml } from '@anki-hebrew/card/meanings/html.ts';
 import type { Meaning, PrepositionChoice } from '@anki-hebrew/card/meanings/line.ts';
-import type { CheckRequest } from '#lib/ai/check.ts';
+import type { CheckRequest } from '#lib/ai/note-text.ts';
 import { SEFER_HOMOGRAPHS } from '../homographs.ts';
 
 /** A note to review, and the fields a right review faults: none when the note is clean. */
