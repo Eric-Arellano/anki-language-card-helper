@@ -130,6 +130,14 @@ describe('sensesAsWritten', () => {
     expect(sensesAsWritten('Libyan')).toEqual(['Libyan']);
     expect(sensesAsWritten('A garden.')).toEqual(['garden']);
   });
+
+  test('writes a verb’s “to” in lowercase', () => {
+    // For סופר.
+    expect(sensesAsWritten('(of a story) To be told, to be recounted.')).toEqual([
+      'to be told',
+      'to be recounted',
+    ]);
+  });
 });
 
 // Wiktionary's definitions.

@@ -43,7 +43,7 @@ export function homographsOf(lookup: DictionaryLookup, note: SpelledWord): Homog
       : note.pointed;
   if (ownReading === undefined) return NOTHING_FOUND;
 
-  const own = ownEntries(candidates, ownReading, note.partOfSpeech);
+  const own = ownEntries(candidates, ownReading, note);
   const key = toLookupKey(note.word);
   const homographs = candidates.flatMap((candidate) => {
     const reading = readingSpelledAs(candidate, key);
@@ -71,23 +71,26 @@ export function homographsOf(lookup: DictionaryLookup, note: SpelledWord): Homog
 // way, and its own entry would then be listed as a word to tell it apart from. Two words can
 // share a reading, like פָּרָה, “cow” and “to be fruitful”, so the part of speech picks the
 // note's own among them, unless none has it: the note may file the word under another part of
-// speech than Wiktionary does. Its own word is every entry under that one's etymology, since
-// Wiktionary files one word as two parts of speech too, like תָּדִיר, “frequent” and
-// “frequently”.
+// speech than Wiktionary does. Two can share that too, like גֶּזֶר, “carrot” and “shred”, so
+// the English picks among those, unless none has it: the note may word it another way. Its own
+// word is every entry under that one's etymology, since Wiktionary files one word as two parts of
+// speech too, like תָּדִיר, “frequent” and “frequently”.
 function ownEntries(
   candidates: readonly DictionaryCandidate[],
   ownReading: string,
-  partOfSpeech: PartOfSpeech,
+  note: SpelledWord,
 ): DictionaryCandidate[] {
   const sameReading = candidates.filter((candidate) =>
     readingsOf(candidate).some((reading) => isSameReading(reading, ownReading)),
   );
   const samePartOfSpeech = sameReading.filter(
-    (candidate) => candidate.partOfSpeech === partOfSpeech,
+    (candidate) => candidate.partOfSpeech === note.partOfSpeech,
   );
   if (samePartOfSpeech.length === 0) return sameReading;
+  const sameMeaning = samePartOfSpeech.filter((candidate) => meansTheSame(candidate, note));
+  const picked = sameMeaning.length === 0 ? samePartOfSpeech : sameMeaning;
   return sameReading.filter((candidate) =>
-    samePartOfSpeech.some(
+    picked.some(
       (mine) =>
         mine.title === candidate.title && mine.etymologyNumber === candidate.etymologyNumber,
     ),

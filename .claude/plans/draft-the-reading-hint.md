@@ -65,8 +65,9 @@ These are the drafts for some of my words:
   not a noun”, and Wiktionary's particles and interjections have no name that a learner would use.
 - **The part of speech rules out a reading only if the word itself is never that.** Wiktionary files one word as two
   parts of speech, so if the word is a noun and an adjective, “a noun” doesn't rule out another adjective.
-- **A quoted reading is its first everyday sense of 30 characters or fewer**, without its article, brackets or final
-  stop. A sense that contains Hebrew is passed over. If none fits, the first sense is used whole.
+- **A quoted reading is the first sense of an everyday definition, of 30 characters or fewer**, without its article,
+  brackets or final stop. A sense that contains Hebrew is passed over. If none fits, the first sense is used whole.
+  *Rejected: a later sense of a long definition, because it can be a fragment: “in case of a lay-off”, for גמל.*
 - **Every reading that must be quoted is quoted.** *Rejected: stopping at three, because the card would then be unclear
   again, and only 6 words have more.*
 - **A related word is still quoted when nothing else tells the two apart.** A card with two right answers is worse than
@@ -108,6 +109,8 @@ These are the drafts for some of my words:
 ### Which readings count
 
 - **A word that means the same isn't another reading.** The Reading card asks for the English, so either word is right.
+- **A word with the same niqqud and part of speech counts too**, like גזר, “carrot” and “shred”. The note's English
+  says which one is its own. When it matches neither, neither is listed.
 - **Names, prefixes, suffixes and old senses don't count**, by the rule in
   `packages/card/src/meanings/rare-senses.ts`. So כלב isn't flagged for the name Caleb.
 - **Of a verb's forms, the present for “he” and the past for “she” count.** A form that everyday spelling writes with

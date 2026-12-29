@@ -3,6 +3,7 @@
 
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import { sensesAsWritten } from '@anki-hebrew/dictionary/senses.ts';
+import { hasHebrewLetters } from '@anki-hebrew/hebrew/letters.ts';
 import type { Homograph, HomographSearch } from './checks/homographs.ts';
 
 // Long enough for nearly every sense, and short enough to read at a glance on a phone.
@@ -49,12 +50,16 @@ export function draftReadingHint(
   return ruledOut.length === 0 ? not : `${ownName}, ${not}`;
 }
 
+// The first sense of a definition, since a later one can be cut from the middle of a sentence:
+// “an accumulated fund for a pension or retirement, or in case of a lay-off”.
 function quoteFrom(definitions: readonly string[]): string {
-  const senses = definitions.flatMap(sensesAsWritten);
-  const short = senses.find(
-    (sense) => sense.length <= MAX_QUOTE_LENGTH && !/\p{Script=Hebrew}/u.test(sense),
+  const senses = definitions.map(sensesAsWritten);
+  const firsts = senses.flatMap((each) => each.slice(0, 1));
+  const short = firsts.find(
+    (sense) => sense.length <= MAX_QUOTE_LENGTH && !hasHebrewLetters(sense),
   );
-  return short ?? senses[0] ?? definitions.join('; ');
+  const readable = [...firsts, ...senses.flat()].find((sense) => !hasHebrewLetters(sense));
+  return short ?? readable ?? firsts[0] ?? definitions.join('; ');
 }
 
 function listWithOr(items: readonly string[]): string {

@@ -88,6 +88,22 @@ describe('homographsOf', () => {
     });
   });
 
+  describe('when two words of its part of speech are pointed alike', () => {
+    // “Trouble” and “co-wife”, both nouns.
+    test('lists the one that the note’s English isn’t', async () => {
+      const coWife = expect.objectContaining({
+        definitions: ['co-wife, rival-wife, vexer'],
+      });
+      expect(await homographs('צרה', 'צָרָה', 'noun', ['trouble'])).toContainEqual(coWife);
+      expect(await homographs('צרה', 'צָרָה', 'noun', ['co-wife'])).not.toContainEqual(coWife);
+    });
+
+    test('lists neither when the note’s English is neither', async () => {
+      const found = await homographs('צרה', 'צָרָה', 'noun', ['hardship']);
+      expect(found.map(({ partOfSpeech }) => partOfSpeech)).not.toContain('noun');
+    });
+  });
+
   describe('when another entry has an alternative spelling like the note’s word', () => {
     test('lists it by that spelling', async () => {
       expect(await homographs('פרה', 'פָּרָה', 'noun')).toContainEqual({

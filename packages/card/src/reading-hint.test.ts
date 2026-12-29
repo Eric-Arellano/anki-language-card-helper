@@ -199,19 +199,38 @@ describe('draftReadingHint', () => {
       expect(draftReadingHint('verb', beLegislated)).toBe('not “to legislate”');
     });
 
-    test('passes over a sense that is too long', () => {
-      // עושק, “oppression”.
-      const oppression = search(
+    test('passes over a definition that starts with too long a sense', () => {
+      // שוק, “calf”.
+      const calf = search(
         ['noun'],
         [
           {
-            pointed: 'עוֹשֵׁק',
+            pointed: 'שׁוּק',
             partOfSpeech: 'noun',
-            definitions: ['a person who exploits or oppresses, an exploiter'],
+            definitions: ['market in the broad sense of the word', 'souq, street market'],
           },
         ],
       );
-      expect(draftReadingHint('noun', oppression)).toBe('not “exploiter”');
+      expect(draftReadingHint('noun', calf)).toBe('not “souq”');
+    });
+
+    test('quotes a long sense whole, not the short end of its sentence', () => {
+      // גמל, “camel”.
+      const camel = search(
+        ['noun'],
+        [
+          {
+            pointed: 'גֶּמֶל',
+            partOfSpeech: 'noun',
+            definitions: [
+              'an accumulated fund for a pension or retirement, or in case of a lay-off',
+            ],
+          },
+        ],
+      );
+      expect(draftReadingHint('noun', camel)).toBe(
+        'not “accumulated fund for a pension or retirement”',
+      );
     });
 
     test('passes over a sense with Hebrew in it, and quotes the first whole if none fits', () => {
