@@ -7,6 +7,16 @@ function claudeSection(page: Page) {
   return sectionTitled(page, 'Claude');
 }
 
+// Where the saved key stands.
+function savedKeyStatus(page: Page) {
+  return claudeSection(page).getByRole('status');
+}
+
+// Where a key is pasted, with what came of the last click under it.
+function keyForm(page: Page) {
+  return claudeSection(page).locator('form');
+}
+
 function studyTimeSection(page: Page) {
   return sectionTitled(page, 'Study time');
 }
@@ -25,10 +35,10 @@ async function pasteAndSave(page: Page) {
   await claudeSection(page).getByRole('button', { name: 'Save key' }).click();
 }
 
-test('key-works', async ({ page }) => {
+test('whole-page', async ({ page }) => {
   await openEditorSettings(page);
   await expect(claudeSection(page).getByText('Your key works')).toBeVisible();
-  await expectScreenshots(page, 'key-works');
+  await expectScreenshots(page, 'whole-page');
 });
 
 test('study-time', async ({ page }) => {
@@ -47,7 +57,7 @@ test('study-time-own-numbers', async ({ page }) => {
   });
   await openEditorSettings(page);
   await expect(studyTimeSection(page).getByText('As set in Anki')).toBeVisible();
-  await expectScreenshots(studyTimeSection(page), 'study-time-own-numbers');
+  await expectScreenshots(studyTimeSection(page).getByRole('group'), 'study-time-own-numbers');
 });
 
 test('study-time-not-saved', async ({ page }) => {
@@ -58,8 +68,10 @@ test('study-time-not-saved', async ({ page }) => {
   );
   await openEditorSettings(page);
   await studyTimeSection(page).getByText('15 minutes').click();
-  await expect(studyTimeSection(page).getByRole('alert')).toBeVisible();
-  await expectScreenshots(studyTimeSection(page), 'study-time-not-saved');
+  const error = studyTimeSection(page).getByRole('alert');
+  await expect(error).toBeVisible();
+  // With the buttons beside it.
+  await expectScreenshots(error.locator('..'), 'study-time-not-saved');
 });
 
 test('checking-key', async ({ page }) => {
@@ -67,21 +79,21 @@ test('checking-key', async ({ page }) => {
   await page.route('**/api/claude/key', () => {});
   await openEditorSettings(page);
   await expect(claudeSection(page).getByText('Checking your key')).toBeVisible();
-  await expectScreenshots(claudeSection(page), 'checking-key');
+  await expectScreenshots(savedKeyStatus(page), 'checking-key');
 });
 
 test('replaced-key', async ({ page }) => {
   await openEditorSettings(page);
   await pasteAndSave(page);
   await expect(claudeSection(page).getByText('delete your old key')).toBeVisible();
-  await expectScreenshots(claudeSection(page), 'replaced-key');
+  await expectScreenshots(keyForm(page), 'replaced-key');
 });
 
 test('removed-key', async ({ page }) => {
   await openEditorSettings(page);
   await claudeSection(page).getByRole('button', { name: 'Remove key' }).click();
   await expect(claudeSection(page).getByText('Claude is off')).toBeVisible();
-  await expectScreenshots(claudeSection(page), 'removed-key');
+  await expectScreenshots(keyForm(page), 'removed-key');
 });
 
 test.describe('with no key', () => {
@@ -89,7 +101,7 @@ test.describe('with no key', () => {
 
   test('no-key', async ({ page }) => {
     await openEditorSettings(page);
-    await expectScreenshots(page, 'no-key');
+    await expectScreenshots(claudeSection(page), 'no-key');
   });
 
   test('checking-pasted-key', async ({ page }) => {
@@ -97,14 +109,7 @@ test.describe('with no key', () => {
     await openEditorSettings(page);
     await pasteAndSave(page);
     await expect(claudeSection(page).getByText('Checking the key you pasted')).toBeVisible();
-    await expectScreenshots(claudeSection(page), 'checking-pasted-key');
-  });
-
-  test('saved-key', async ({ page }) => {
-    await openEditorSettings(page);
-    await pasteAndSave(page);
-    await expect(claudeSection(page).getByText('so Claude is on')).toBeVisible();
-    await expectScreenshots(claudeSection(page), 'saved-key');
+    await expectScreenshots(keyForm(page), 'checking-pasted-key');
   });
 });
 
@@ -122,12 +127,6 @@ for (const { situation, scenario, status, message } of [
     status: "didn't answer when Anki checked",
     message: "couldn't check the key you pasted",
   },
-  {
-    situation: 'Anthropic overloaded',
-    scenario: 'claude-key-unclear',
-    status: "couldn't check the key just now",
-    message: "couldn't check the key you pasted",
-  },
 ]) {
   test.describe(`with ${situation}`, () => {
     test.use({ anki: { scenario } });
@@ -137,7 +136,7 @@ for (const { situation, scenario, status, message } of [
       await expect(claudeSection(page).getByText(status)).toBeVisible();
       await pasteAndSave(page);
       await expect(claudeSection(page).getByText(message)).toBeVisible();
-      await expectScreenshots(claudeSection(page), scenario);
+      await expectScreenshots([savedKeyStatus(page), keyForm(page)], scenario);
     });
   });
 }

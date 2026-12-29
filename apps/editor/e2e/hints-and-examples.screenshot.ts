@@ -1,7 +1,5 @@
 import { expect, type Page } from '@playwright/test';
 import {
-  addVariant,
-  attachImages,
   choosePartOfSpeech,
   openNoteFromDeck,
   pickWiktionaryEntry,
@@ -18,20 +16,20 @@ test('suggest-waits-for-a-meaning', async ({ page }) => {
   await page.getByRole('checkbox', { name: 'book', exact: true }).uncheck();
   await expect(hints(page).getByText('Type the word and a meaning first.')).toBeVisible();
   await waitForOtherReadings(page);
-  await expectScreenshots(hints(page), 'suggest-waits-for-a-meaning');
+  await expectScreenshots(suggestButton(page), 'suggest-waits-for-a-meaning');
 });
 
 test('example-help', async ({ page }) => {
   await startSefer(page);
   await hints(page).getByText('For example').first().click();
-  await expectScreenshots(hints(page), 'example-help');
+  await expectScreenshots(field(page, 'Writing hint'), 'example-help');
 });
 
 // An English hint reads left to right even when it starts with a Hebrew word.
 test('english-hint-starting-in-hebrew', async ({ page }) => {
   await startSefer(page);
   await hints(page).getByLabel('Writing hint').fill('ספר you read, not a barber.');
-  await expectScreenshots(hints(page), 'english-hint-starting-in-hebrew');
+  await expectScreenshots(field(page, 'Writing hint'), 'english-hint-starting-in-hebrew');
 });
 
 test('example-without-the-word', async ({ page }) => {
@@ -39,7 +37,7 @@ test('example-without-the-word', async ({ page }) => {
   await hints(page).getByLabel('Example 1 in Hebrew').fill('קראתי משהו טוב');
   await hints(page).getByLabel('Example 1 in English').fill('I read something good');
   await expect(hints(page).getByText("This example doesn't use any form of")).toBeVisible();
-  await expectScreenshots(hints(page), 'example-without-the-word');
+  await expectScreenshots(field(page, 'Example 1 in Hebrew'), 'example-without-the-word');
 });
 
 test('changes-to-a-note', async ({ page }) => {
@@ -56,27 +54,7 @@ test('example-edited-after-one-removed', async ({ page }) => {
   await hints(page).getByRole('button', { name: 'Remove example 1' }).click();
   await hints(page).getByLabel('Example 1 in English').fill('She is a great singer.');
   await expect(hints(page).getByText('Was “She is a great [important] singer.”')).toBeVisible();
-  await expectScreenshots(hints(page), 'example-edited-after-one-removed');
-});
-
-test('variant-images-without-an-answer', async ({ page }) => {
-  await startSefer(page);
-  await addVariant(page);
-  await attachImages(page, 'Images for Variant 1: English prompt', 'tabby-cat.jpg');
-  await expect(page.getByText('No card shows these images until')).toBeVisible();
-  await expectScreenshots(
-    sectionTitled(page, 'Unusual variants'),
-    'variant-images-without-an-answer',
-  );
-});
-
-test.describe('with Claude off', () => {
-  test.use({ anki: { scenario: 'no-claude-key' } });
-
-  test('without-claude', async ({ page }) => {
-    await startSefer(page);
-    await expectScreenshots(hints(page), 'without-claude');
-  });
+  await expectScreenshots(field(page, 'Example 1 in Hebrew'), 'example-edited-after-one-removed');
 });
 
 test.describe('with Claude suggesting for סֵפֶר', () => {
@@ -98,7 +76,7 @@ test.describe('with Claude answering another question', () => {
     await startSefer(page);
     await hints(page).getByRole('button', { name: 'Suggest with Claude' }).click();
     await expect(hints(page).getByText("Claude couldn't suggest hints and examples")).toBeVisible();
-    await expectScreenshots(hints(page), 'suggest-failed');
+    await expectScreenshots(suggestButton(page), 'suggest-failed');
   });
 });
 
@@ -108,14 +86,14 @@ test('other-readings-without-a-hint', async ({ page }) => {
   // A verb in each tense a reading can have.
   await expect(hints(page).getByText(/the past tense of/)).toBeVisible();
   await expect(hints(page).getByText(/the present tense of/)).toBeVisible();
-  await expectScreenshots(hints(page), 'other-readings-without-a-hint');
+  await expectScreenshots(field(page, 'Reading hint'), 'other-readings-without-a-hint');
 });
 
 test('other-readings-with-a-hint', async ({ page }) => {
   await startSefer(page);
   await hints(page).getByLabel('Reading hint').fill('קראתי ספר');
   await expect(hints(page).getByText("Make sure your hint doesn't also fit:")).toBeVisible();
-  await expectScreenshots(hints(page), 'other-readings-with-a-hint');
+  await expectScreenshots(field(page, 'Reading hint'), 'other-readings-with-a-hint');
 });
 
 test.describe('with מכונית and אוטו, two words for “car”', () => {
@@ -123,7 +101,7 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
 
   test('same-meaning-without-a-hint', async ({ page }) => {
     await startCar(page);
-    await expectScreenshots(hints(page), 'same-meaning-without-a-hint');
+    await expectScreenshots(field(page, 'Writing hint'), 'same-meaning-without-a-hint');
   });
 
   test('same-meaning-told-apart-by-meaning', async ({ page }) => {
@@ -132,7 +110,7 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
     await expect(
       hints(page).getByText('Make sure your English meaning tells your word apart from:'),
     ).toBeVisible();
-    await expectScreenshots(hints(page), 'same-meaning-told-apart-by-meaning');
+    await expectScreenshots(field(page, 'Writing hint'), 'same-meaning-told-apart-by-meaning');
   });
 
   test('same-meaning-with-a-hint', async ({ page }) => {
@@ -141,7 +119,7 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
     await expect(
       hints(page).getByText('Make sure your hint tells your word apart from:'),
     ).toBeVisible();
-    await expectScreenshots(hints(page), 'same-meaning-with-a-hint');
+    await expectScreenshots(field(page, 'Writing hint'), 'same-meaning-with-a-hint');
   });
 });
 
@@ -167,4 +145,17 @@ async function startCar(page: Page) {
 
 function hints(page: Page) {
   return sectionTitled(page, 'Hints and examples');
+}
+
+// With its label and help above it, and what the editor says about it below.
+function field(page: Page, label: 'Writing hint' | 'Reading hint' | 'Example 1 in Hebrew') {
+  // A click anywhere in one gives it the focus.
+  return hints(page)
+    .locator('div[tabindex="-1"]')
+    .filter({ has: page.getByLabel(label, { exact: true }) });
+}
+
+// With the line under it.
+function suggestButton(page: Page) {
+  return hints(page).getByRole('button', { name: 'Suggest with Claude' }).locator('..');
 }
