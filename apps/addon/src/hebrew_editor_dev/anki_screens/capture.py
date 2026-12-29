@@ -94,7 +94,7 @@ def steps() -> list[Callable[[], None]]:
         dialog = ExportDialog(mw, did=hebrew)
         dialog.frm.includeSched.setChecked(False)
         dialog.frm.includeMedia.setChecked(True)
-        dialog.frm.include_deck_configs.setChecked(True)
+        dialog.frm.include_deck_configs.setChecked(False)
 
     def save_export() -> None:
         dialog = window_titled("Export")
@@ -103,7 +103,7 @@ def steps() -> list[Callable[[], None]]:
 
     def open_import() -> None:
         package = Path(mw.pm.base) / "Hebrew.apkg"
-        options = ExportAnkiPackageOptions(with_deck_configs=True, with_media=True)
+        options = ExportAnkiPackageOptions(with_media=True)
         mw.col.export_anki_package(
             out_path=str(package), options=options, limit=DeckIdLimit(hebrew)
         )
@@ -113,10 +113,7 @@ def steps() -> list[Callable[[], None]]:
         # As `/he/sharing/` says to, with the fold open that hides “Update notes”.
         dialog = window_titled("Import")
         assert isinstance(dialog, ImportDialog) and dialog.web
-        dialog.web.eval(
-            "document.querySelector('details').open = true;"
-            "document.querySelectorAll('input[type=checkbox]')[1].click();"
-        )
+        dialog.web.eval("document.querySelector('details').open = true;")
 
     def save_import() -> None:
         dialog = window_titled("Import")

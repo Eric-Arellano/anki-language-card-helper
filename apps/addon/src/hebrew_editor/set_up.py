@@ -2,8 +2,14 @@
 options, and FSRS. A later add or save makes a deck again if the learner deleted it, and brings the
 card templates and the Styling up to date.
 
-Nothing here changes a deck or a preset that is already there. In a note type that is there, it
-changes only a Deck Override that names no deck, and a template or Styling that nobody edited.
+A learner who imported a deck already has the note type and the decks, but not always our options,
+and never FSRS, which doesn't travel with a deck. So their first add turns FSRS on, and gives our
+options to an imported deck that is on Anki's Default preset. Any other preset stays, since we can't
+tell whether they chose it.
+
+Nothing else here changes a deck that is already there, and nothing changes a preset that is. In a
+note type that is there, it changes only a Deck Override that names no deck, and a template or
+Styling that nobody edited.
 
 The learner is never asked about any of it.
 *Rejected: a “Set up Anki” button, because it asks a newcomer about things they don't know yet.*
@@ -11,6 +17,8 @@ The learner is never asked about any of it.
 *Rejected: sample words, because the learner would have to delete them.*
 *Rejected: a notice before updating a template, because it asks about something the learner may not
 understand, and the word the app composes needs the card that shows it.*
+*Rejected: an “Add a shared deck” button, because it is a new way to change notes, and a learner can
+import a deck without it.*
 
 Every call here is one Undo can take back, and none changes the collection's schema, after which
 Anki would ask the learner for a full sync.
@@ -21,7 +29,8 @@ from dataclasses import dataclass
 from http import HTTPStatus
 
 from anki.collection import Collection
-from anki.decks import DeckId, UpdateDeckConfigs
+from anki.deck_config_pb2 import DeckConfig
+from anki.decks import DEFAULT_DECK_CONF_ID, DeckConfigsForUpdate, DeckId, UpdateDeckConfigs
 from anki.models import NotetypeDict
 
 from .api_response import LearnerFacingError
@@ -51,7 +60,14 @@ class Preset:
     new_cards_a_day: int
 
 
-def set_up(collection: Collection, undo_name: str) -> int | None:
+PRESETS = {
+    DECK: Preset("Hebrew", desired_retention=0.9, new_cards_a_day=20),
+    # 85% makes the gaps between reviews nearly twice as long as 90% does.
+    WRITING_DECK: Preset("Hebrew Writing", desired_retention=0.85, new_cards_a_day=4),
+}
+
+
+def set_up(collection: Collection, undo_name: str, *, is_first_add: bool) -> int | None:
     """Make or update what the coming write needs. Returns the Undo entry that holds it, named
     `undo_name`, for the write to join, or `None` when there was nothing to do."""
     problem = find_problem(collection)
@@ -64,10 +80,15 @@ def set_up(collection: Collection, undo_name: str) -> int | None:
         or not has_words(collection)
         or bool(_templates_with_lost_deck(collection, updated))
     )
-    if not needs_decks and updated == note_type:
+    is_first_add_after_import = is_first_add and has_words(collection)
+    decks_to_repair = _our_decks_on_default(collection) if is_first_add_after_import else {}
+    turns_on_fsrs = (needs_decks or is_first_add_after_import) and _can_turn_on_fsrs(collection)
+    if not (needs_decks or decks_to_repair or turns_on_fsrs) and updated == note_type:
         return None
 
     undo_entry = collection.add_custom_undo_entry(undo_name)
+    for name, deck_id in decks_to_repair.items():
+        _give_preset(collection, deck_id, PRESETS[name], keeps_limits=True)
     if needs_decks:
         deck_id_by_card_type = _find_or_make_decks(collection)
         if updated is None:
@@ -75,6 +96,7 @@ def set_up(collection: Collection, undo_name: str) -> int | None:
         else:
             for template in _templates_with_lost_deck(collection, updated):
                 template["did"] = deck_id_by_card_type[template["name"]]
+    if turns_on_fsrs:
         _turn_on_fsrs(collection)
     # In one step, since a new front can make cards, which need the repaired overrides.
     if updated is not None and updated != note_type:
@@ -85,27 +107,15 @@ def set_up(collection: Collection, undo_name: str) -> int | None:
 
 def _find_or_make_decks(collection: Collection) -> dict[str, DeckId]:
     """The deck each of our card types goes in."""
-    deck_id = _find_or_make_deck(
-        collection,
-        DECK,
-        Preset("Hebrew", desired_retention=0.9, new_cards_a_day=20),
-        description=DECK_DESCRIPTION,
-    )
-    # 85% makes the gaps between reviews nearly twice as long as 90% does.
-    writing_deck_id = _find_or_make_deck(
-        collection,
-        WRITING_DECK,
-        Preset("Hebrew Writing", desired_retention=0.85, new_cards_a_day=4),
-    )
+    deck_id = _find_or_make_deck(collection, DECK, description=DECK_DESCRIPTION)
+    writing_deck_id = _find_or_make_deck(collection, WRITING_DECK)
     return {
         template["name"]: deck_id if template["name"] in RECOGNITION_CARD_TYPES else writing_deck_id
         for template in CARD_TEMPLATES
     }
 
 
-def _find_or_make_deck(
-    collection: Collection, name: str, preset: Preset, description: str = ""
-) -> DeckId:
+def _find_or_make_deck(collection: Collection, name: str, description: str = "") -> DeckId:
     existing_id = collection.decks.id_for_name(name)
     if existing_id is not None:
         return existing_id
@@ -115,25 +125,70 @@ def _find_or_make_deck(
     # Anki would fold the deck, and hide the subdeck in it from the learner.
     deck.common.study_collapsed = False
     deck_id = DeckId(collection.decks.add_deck(deck).id)
-    _give_preset(collection, deck_id, preset)
+    _give_preset(collection, deck_id, PRESETS[name])
     return deck_id
 
 
-def _give_preset(collection: Collection, deck_id: DeckId, preset: Preset) -> None:
+def _our_decks_on_default(collection: Collection) -> dict[str, DeckId]:
+    """Our decks on Anki's Default preset, by name. None when the learner's own cards share them,
+    since those would change too."""
+    if collection.find_cards(f'"deck:{DECK}" -"note:{NOTE_TYPE}"'):
+        return {}
+    ids = {name: collection.decks.id_for_name(name) for name in PRESETS}
+    return {
+        name: deck_id
+        for name, deck_id in ids.items()
+        if deck_id is not None
+        # A filtered deck has no preset.
+        and not collection.decks.is_filtered(deck_id)
+        and collection.decks.config_dict_for_deck_id(deck_id)["id"] == DEFAULT_DECK_CONF_ID
+    }
+
+
+def _give_preset(
+    collection: Collection, deck_id: DeckId, preset: Preset, *, keeps_limits: bool = False
+) -> None:
+    """Put the deck on the preset, made first if there is none. With `keeps_limits`, a new preset
+    has the daily limits that the learner changed in the deck's present one."""
     options = collection.decks.get_deck_configs_for_update(deck_id)
     config = next(
         (entry.config for entry in options.all_config if entry.config.name == preset.name), None
     )
     if config is None:
         config = options.defaults
+        anki_new_cards_a_day = config.config.new_per_day
         # What has Anki add it.
         config.id = 0
         config.name = preset.name
         config.config.desired_retention = preset.desired_retention
         config.config.new_per_day = preset.new_cards_a_day
+        if keeps_limits:
+            in_use = _config_in_use(options).config
+            config.config.reviews_per_day = in_use.reviews_per_day
+            if in_use.new_per_day != anki_new_cards_a_day:
+                config.config.new_per_day = in_use.new_per_day
         # So a new word brings one card on its first day, and the others on later days.
         config.config.bury_new = True
         config.config.bury_reviews = True
+    _update_options(collection, deck_id, options, config, fsrs=options.fsrs)
+
+
+def _config_in_use(options: DeckConfigsForUpdate) -> DeckConfig:
+    return next(
+        entry.config
+        for entry in options.all_config
+        if entry.config.id == options.current_deck.config_id
+    )
+
+
+def _update_options(
+    collection: Collection,
+    deck_id: DeckId,
+    options: DeckConfigsForUpdate,
+    config: DeckConfig,
+    *,
+    fsrs: bool,
+) -> None:
     # What the Options window calls. `decks.add_config` would clear the learner's Undo history.
     collection.decks.update_deck_configs(
         UpdateDeckConfigs(
@@ -144,7 +199,7 @@ def _give_preset(collection: Collection, deck_id: DeckId, preset: Preset) -> Non
             limits=options.current_deck.limits,
             new_cards_ignore_review_limit=options.new_cards_ignore_review_limit,
             apply_all_parent_limits=options.apply_all_parent_limits,
-            fsrs=options.fsrs,
+            fsrs=fsrs,
             fsrs_health_check=options.fsrs_health_check,
         )
     )
@@ -210,9 +265,23 @@ def _templates_with_lost_deck(collection: Collection, note_type: NotetypeDict) -
     ]
 
 
-def _turn_on_fsrs(collection: Collection) -> None:
-    """Turn on Anki's newer scheduler, unless the learner chose one or has a schedule to disturb."""
+def _can_turn_on_fsrs(collection: Collection) -> bool:
+    """Whether the learner never chose a scheduler, and has studied no cards but ours."""
+    if collection.get_config("fsrs") is not None:
+        return False
     assert collection.db is not None
-    has_reviews = collection.db.scalar("select exists(select 1 from revlog)")
-    if collection.get_config("fsrs") is None and not has_reviews:
-        collection.set_config("fsrs", True, undoable=True)
+    # A review of a deleted card counts as someone else's, since nothing says whose it was.
+    return not collection.db.scalar(
+        """select exists(select 1 from revlog where cid not in (
+            select cards.id from cards join notes on notes.id = cards.nid where notes.mid = ?))""",
+        collection.models.id_for_name(NOTE_TYPE) or 0,
+    )
+
+
+def _turn_on_fsrs(collection: Collection) -> None:
+    """Turn on Anki's newer scheduler as the Options window does, which also works out the memory of
+    each card already studied. Due dates stay."""
+    deck_id = collection.decks.id_for_name(DECK)
+    assert deck_id is not None
+    options = collection.decks.get_deck_configs_for_update(deck_id)
+    _update_options(collection, deck_id, options, _config_in_use(options), fsrs=True)

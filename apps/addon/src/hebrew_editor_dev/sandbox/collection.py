@@ -32,7 +32,7 @@ def sample_collection(folder: Path) -> Collection:
     every picture fixture. The learner has added words before, so the page shows no help for a new
     one."""
     collection = empty_collection(folder)
-    set_up(collection, undo_name="Set up")
+    set_up(collection, undo_name="Set up", is_first_add=True)
     seed_notes(collection, SAMPLES)
     note_added_word(collection)
     return collection
@@ -51,12 +51,11 @@ def empty_collection(folder: Path) -> Collection:
     return collection
 
 
-def import_package(collection: Collection, package: Path) -> None:
+def import_package(collection: Collection, package: Path, *, with_presets: bool = False) -> None:
     collection.import_anki_package(
         ImportAnkiPackageRequest(
             package_path=str(package),
-            # With their presets, as `/he/sharing/` tells a learner to import a deck.
-            options=ImportAnkiPackageOptions(with_deck_configs=True),
+            options=ImportAnkiPackageOptions(with_deck_configs=with_presets),
         )
     )
     # As Anki's own windows do after an import, or Python would keep reading the old note types.
