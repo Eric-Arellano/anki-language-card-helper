@@ -13,6 +13,8 @@
 // its aside stops where the next sense starts.
 const ASIDES = /\(((?:[^()]|\([^()]*\))*)\)|\[([^\]]*)\]|(?<=\S)\s+[-–—]\s+([^,;/]*)/g;
 
+const LEADING_ASIDES = new RegExp(`^\\s*(?:(?:${ASIDES.source})\\s*)+`);
+
 // Listed, because any other word before a colon is the sense itself, as in `carpenter: person
 // skilled at carpentry`. The colon can also follow only an aside, as in `(historical): pioneer`.
 const LABEL =
@@ -65,6 +67,27 @@ function keyOf(sense: string): string {
 /** Each sense the meanings list, lowercase and without an article, once. A verb's has its `to`. */
 export function senseKeys(meanings: readonly string[]): string[] {
   return [...new Set(meanings.flatMap(sensesOf).map((sense) => sense.key))];
+}
+
+// Few enough words to be another way to say the sense, as in `hard (difficult)`, not an explanation of
+// it, as in `year (the time it takes for the Earth to …)`.
+const MAX_WORDS_IN_SYNONYM = 2;
+
+/**
+ * What a definition mentions beside its senses, as keys like theirs: the last word of a longer sense,
+ * as in `medical doctor`, and a short aside, as in `hard (difficult)`. An aside that starts the
+ * definition is a label, like `(colloquial)`.
+ */
+export function mentionedKeys(definition: string): string[] {
+  const senses = senseKeys([definition]);
+  const lastWords = senses.flatMap((key) => {
+    const words = key.replace(INFINITIVE, '').split(' ');
+    return words.length > 1 ? words.slice(-1) : [];
+  });
+  const asides = senseKeys(asidesOf(definition.replace(LEADING_ASIDES, ''))).filter(
+    (key) => key.split(' ').length <= MAX_WORDS_IN_SYNONYM,
+  );
+  return [...new Set([...lastWords, ...asides])].filter((key) => !senses.includes(key));
 }
 
 /** The senses of `ours` that `theirs` lists too, as `ours` writes them, each verb with its `to`. */

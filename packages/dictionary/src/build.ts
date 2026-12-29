@@ -4,16 +4,20 @@ import { createReadStream, existsSync, renameSync, rmSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { DatabaseSync } from 'node:sqlite';
 import { toDefectiveKey, toLookupKey } from '@anki-hebrew/hebrew/normalize.ts';
+import { englishKeysOf } from './english.ts';
 import type { DictionaryPaths } from './paths.ts';
 import { readEntry, type SourceEntry } from './source.ts';
 
 // Bump it whenever the index's tables or what goes in them changes, so an index built by older
 // code is refused rather than misread. That includes a change to how `packages/hebrew` builds a key
-// (`toLookupKey`, `toDefectiveKey`) or a root (`formatRoot`), whose output the index stores.
-export const INDEX_SCHEMA_VERSION = '11';
+// (`toLookupKey`, `toDefectiveKey`) or a root (`formatRoot`), or to which English `english.ts` files
+// an entry under, whose output the index stores.
+export const INDEX_SCHEMA_VERSION = '12';
 
 // `keys` files each entry under every spelling that should find it, twice: by its lookup key,
-// and by its defective key for when ktiv male and ktiv haser disagree.
+// and by its defective key for when ktiv male and ktiv haser disagree. A lemma is also filed under the
+// English of its definitions, with a blank defective key. No English key equals a Hebrew one, so one
+// table holds both.
 const SCHEMA = `
   CREATE TABLE entries (
     id INTEGER PRIMARY KEY,
@@ -110,6 +114,11 @@ async function writeEntries(db: DatabaseSync, source: string): Promise<BuildSumm
     for (const key of new Set(entry.keyForms.map(toLookupKey))) {
       if (key === '') continue;
       insertKey.run(key, toDefectiveKey(key), id, key === titleKey ? 1 : 0);
+    }
+    if (entry.isLemma) {
+      for (const key of new Set(entry.facts.glosses.flatMap(englishKeysOf))) {
+        insertKey.run(key, '', id, 0);
+      }
     }
 
     const section = sectionOf(entry);

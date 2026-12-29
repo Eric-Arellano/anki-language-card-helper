@@ -1,6 +1,6 @@
 # Dictionary fixtures
 
-`hebrew.jsonl` is 106 lines copied unchanged, in their original order, from kaikki.org's
+`hebrew.jsonl` is 117 lines copied unchanged, in their original order, from kaikki.org's
 [Hebrew extract](https://kaikki.org/dictionary/Hebrew/) of English Wiktionary
 (`kaikki.org-dictionary-Hebrew.jsonl`, extracted on 2026-10-25 from the 2026-10-01 dump). Because it
 has the real file's format, the index can be built from it as if it were the real file.
@@ -56,6 +56,9 @@ It holds every entry with these titles, except where a word is given:
   spelled like a noun. צר (only the verb צָר) and צרה: one pointed like the noun too. ביהל and בהלה:
   one spelled like the noun only without its י. בוש (only the verb בֹּשׁ) and בושה: a title with a ו
   that the past for “he” lacks and the past for “she” keeps.
+- אחות, דוקטור and רופא (only the noun), גן (only גַּן, “garden”) and גינה (only גִּנָּה, “garden”), ידע
+  (only the verb יָדַע), נעל (only נַעַל, “shoe”), שן, אמא, קשה, צרפת: words to find by their English. Theirs
+  is a later sense, part of a longer one, a rare sense, a name, or an aside.
 
 ## License
 

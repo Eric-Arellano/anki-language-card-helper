@@ -50,7 +50,7 @@ function toEntry(row: IndexRow): Entry {
 }
 
 /** Each entry `rows` hold once, in the order of its first row. */
-function uniqueEntries(rows: readonly IndexRow[]): Entry[] {
+export function uniqueEntries(rows: readonly IndexRow[]): Entry[] {
   return rows
     .filter((row, index) => rows.findIndex((other) => other.id === row.id) === index)
     .map(toEntry);

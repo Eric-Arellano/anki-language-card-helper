@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { englishPlural } from './english-plural.ts';
+import { englishPlural, englishSingulars } from './english-plural.ts';
 
 describe('englishPlural', () => {
   test.each([
@@ -31,5 +31,22 @@ describe('englishPlural', () => {
     test('leaves the note alone', () => {
       expect(englishPlural('car (formal register)')).toBe('cars (formal register)');
     });
+  });
+});
+
+describe('englishSingulars', () => {
+  test.each<[string, string[]]>([
+    ['shoes', ['shoe']],
+    ['teeth', ['tooth']],
+    ['women', ['woman']],
+    ['policemen', ['policeman']],
+    // “citie” and “buse” are no words, so they find nothing.
+    ['cities', ['citie', 'city']],
+    ['buses', ['buse', 'bus']],
+    ['glass', []],
+    ['fish', []],
+    ['dog', []],
+  ])('of %s are %j', (word, singulars) => {
+    expect(englishSingulars(word)).toEqual(singulars);
   });
 });

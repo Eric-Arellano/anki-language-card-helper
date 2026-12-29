@@ -3,10 +3,10 @@
 
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import { readingSpelledAs, type SpelledReading } from '@anki-hebrew/dictionary/readings.ts';
+import { sharedSenses } from '@anki-hebrew/dictionary/senses.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { isSameReading, toLookupKey } from '@anki-hebrew/hebrew/normalize.ts';
 import { everydayMeanings } from '../meanings/rare-senses.ts';
-import { sharedSenses } from './meanings.ts';
 
 /** `pointed` may be blank. `meanings` are the note's, in English. */
 export type SpelledWord = {

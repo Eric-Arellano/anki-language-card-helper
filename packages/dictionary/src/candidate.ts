@@ -15,9 +15,6 @@ import {
 } from './entries.ts';
 import type { DictionaryCandidate } from './types.ts';
 
-// A form shared by many words, like a common possessive, shouldn't list them all.
-const MAX_CANDIDATES = 12;
-
 // `counterpartRows` are the index's rows for the lemmas' feminines.
 function toCandidate(counterpartRows: readonly IndexRow[], lemma: Entry): DictionaryCandidate {
   const { facts } = lemma;
@@ -91,15 +88,14 @@ export async function toCandidates(
   queryEntries: QueryEntries,
   lemmas: readonly Entry[],
 ): Promise<DictionaryCandidate[]> {
-  const shown = lemmas.slice(0, MAX_CANDIDATES);
   const counterpartRows = await rowsFiledUnder(
     queryEntries,
     'key',
-    shown
+    lemmas
       .filter((lemma) => partOfSpeechOf(lemma.pos) === 'noun' && lemma.pointed !== null)
       .flatMap((lemma) => lemma.facts.feminines.map(toLookupKey)),
   );
-  return shown.map((lemma) => toCandidate(counterpartRows, lemma));
+  return lemmas.map((lemma) => toCandidate(counterpartRows, lemma));
 }
 
 // A masculine noun almost never lists its feminine counterpart's plural: that is on the

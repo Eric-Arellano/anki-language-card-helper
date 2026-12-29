@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { asidesTellApart, senseKeys, sharedSenses } from './meanings.ts';
+import { asidesTellApart, mentionedKeys, senseKeys, sharedSenses } from './senses.ts';
 
 // The meanings are as notes in the deck or Wiktionary's definitions write them.
 describe('senseKeys', () => {
@@ -115,6 +115,22 @@ describe('senseKeys', () => {
     test('lists nothing', () => {
       expect(senseKeys(['', ' ', '()'])).toEqual([]);
     });
+  });
+});
+
+// Wiktionary's definitions.
+describe('mentionedKeys', () => {
+  test.each<[string, string[]]>([
+    // For רופא, קשה, שנה, אמר, התלבש, גן and דוקטור.
+    ['medical doctor, physician', ['doctor']],
+    ['hard (difficult)', ['difficult']],
+    ['year (the time it takes for the Earth to complete one revolution)', []],
+    ['to say, tell', []],
+    ['to get dressed', ['dressed']],
+    ['(dated or formal) A garden.', []],
+    ['(colloquial) doctor', []],
+  ])('of “%s” are %j', (definition, expected) => {
+    expect(mentionedKeys(definition)).toEqual(expected);
   });
 });
 
