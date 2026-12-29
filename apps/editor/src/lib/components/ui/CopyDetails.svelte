@@ -1,5 +1,6 @@
 <script lang="ts">
 import { HELP_PAGE_URL } from '#lib/site.ts';
+import NewTabLink from './NewTabLink.svelte';
 
 let {
   details,
@@ -34,4 +35,4 @@ async function copy() {
   </button>
 {/if}
 <!-- The help page says how to report the problem, so the link goes wherever the details do. -->
-<a class="link shrink-0 text-sm" href={HELP_PAGE_URL} target="_blank" rel="noreferrer">Get help</a>
+<NewTabLink class="link shrink-0 text-sm" href={HELP_PAGE_URL}>Get help</NewTabLink>

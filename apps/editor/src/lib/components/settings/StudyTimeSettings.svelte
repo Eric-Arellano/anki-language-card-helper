@@ -1,18 +1,15 @@
 <script lang="ts">
 import { onMount } from 'svelte';
 import { chooseStudyTime, fetchStudyTime, type StudyTime } from '#lib/api/anki.ts';
-import { describeError, type Problem } from '#lib/problem.ts';
+import { describeFailure, type Failure } from '#lib/problem.ts';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
 import Section from '../ui/Section.svelte';
 
 // `null` before there is a deck to study, when a newcomer couldn't yet say how long to spend on it.
 let studyTime: StudyTime | null = $state.raw(null);
 
-// What came of the last click. `lead` says what couldn't be done.
-type Outcome =
-  | { kind: 'none' }
-  | { kind: 'saved' }
-  | { kind: 'failed'; lead: string; problem: Problem };
+// What came of the last click.
+type Outcome = { kind: 'none' } | { kind: 'saved' } | Failure;
 let outcome: Outcome = $state.raw({ kind: 'none' });
 
 const id = $props.id();
@@ -30,7 +27,7 @@ async function read() {
   try {
     studyTime = await fetchStudyTime();
   } catch (error) {
-    fail("The card helper couldn't read your study time from Anki.", error);
+    outcome = describeFailure("The card helper couldn't read your study time from Anki.", error);
   }
 }
 
@@ -47,12 +44,8 @@ async function choose(minutes: number) {
     outcome = { kind: 'saved' };
   } catch (error) {
     studyTime = before;
-    fail("The card helper couldn't change your study time.", error);
+    outcome = describeFailure("The card helper couldn't change your study time.", error);
   }
-}
-
-function fail(lead: string, error: unknown) {
-  outcome = { kind: 'failed', lead, problem: describeError(error) };
 }
 
 function countCards(count: number, kind: string): string {
@@ -61,9 +54,7 @@ function countCards(count: number, kind: string): string {
 </script>
 
 {#snippet chip(label: string, value: number | undefined)}
-  <label
-    class="chip cursor-pointer has-checked:border-sky-700 has-checked:bg-sky-700 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-sky-400/40"
-  >
+  <label class="chip choice-chip">
     <input
       type="radio"
       class="sr-only"

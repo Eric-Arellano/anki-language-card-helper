@@ -10,13 +10,14 @@ import { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
 import { addNote, type LoadedNote, saveNote } from '#lib/api/anki.ts';
 import { AddonError } from '#lib/api/http.ts';
 import { storeAttachments } from '#lib/media/store-attachments.ts';
-import { describeError, type Problem } from '#lib/problem.ts';
+import { describeError, describeFailure, type Failure } from '#lib/problem.ts';
 import { blockerMessage, type SaveBlocker, STILL_NEEDED } from '#lib/save-messages.ts';
 import { shortcutKeys } from '#lib/shortcut.ts';
 import { STUDYING_PAGE_URL } from '#lib/site.ts';
 import ClaudeCost from '../ui/ClaudeCost.svelte';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
 import InputLink from '../ui/InputLink.svelte';
+import NewTabLink from '../ui/NewTabLink.svelte';
 import StartNewWord from '../ui/StartNewWord.svelte';
 import ClaudeCheck from './ClaudeCheck.svelte';
 import SaveReview from './SaveReview.svelte';
@@ -75,8 +76,7 @@ type Saving =
   | { kind: 'saved' }
   | { kind: 'duplicate'; message: string }
   | { kind: 'stale'; message: string }
-  // `lead` says what couldn't be done.
-  | { kind: 'failed'; lead: string; problem: Problem };
+  | Failure;
 
 let saving: Saving = $state.raw({ kind: 'idle' });
 
@@ -196,10 +196,9 @@ async function add({ allowDuplicate }: { allowDuplicate: boolean }) {
     onsaved?.(await addNote(fieldsWith(storedAs), options), draft);
     saving = { kind: 'added' };
   } catch (error) {
-    const problem = describeError(error);
     saving = isConflict(error)
-      ? { kind: 'duplicate', message: problem.message }
-      : { kind: 'failed', lead: "Anki couldn't add this word.", problem };
+      ? { kind: 'duplicate', message: describeError(error).message }
+      : describeFailure("Anki couldn't add this word.", error);
   }
 }
 
@@ -215,10 +214,9 @@ async function save() {
     onsaved?.(await saveNote(note, changed, options), draft);
     saving = { kind: 'saved' };
   } catch (error) {
-    const problem = describeError(error);
     saving = isConflict(error)
-      ? { kind: 'stale', message: problem.message }
-      : { kind: 'failed', lead: "Anki couldn't save your changes.", problem };
+      ? { kind: 'stale', message: describeError(error).message }
+      : describeFailure("Anki couldn't save your changes.", error);
   }
 }
 
@@ -226,11 +224,7 @@ async function loadAgain() {
   try {
     await onloadagain?.();
   } catch (error) {
-    saving = {
-      kind: 'failed',
-      lead: "The card helper couldn't load this word again.",
-      problem: describeError(error),
-    };
+    saving = describeFailure("The card helper couldn't load this word again.", error);
   }
 }
 
@@ -400,9 +394,7 @@ function focusUnlessEdited(element: HTMLElement) {
       {#if saving.kind === 'added' && !hasAddedWord}
         <p class="basis-full">
           Ready to study?
-          <a class="link" href={STUDYING_PAGE_URL} target="_blank" rel="noreferrer"
-            >See how to study your deck</a
-          >.
+          <NewTabLink class="link" href={STUDYING_PAGE_URL}>See how to study your deck</NewTabLink>.
         </p>
       {/if}
     {:else if saving.kind === 'duplicate'}
