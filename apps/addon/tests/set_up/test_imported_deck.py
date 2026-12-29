@@ -5,18 +5,15 @@ import pytest
 from anki.collection import Collection
 from anki.decks import DEFAULT_DECK_CONF_ID
 
-from hebrew_editor.writes import add_note
-from hebrew_editor_dev.sandbox.collection import empty_collection, import_package
 from hebrew_editor_dev.testing.contract import Ask
 from hebrew_editor_dev.testing.set_up import (
-    DAG,
     KELEV,
     add,
     add_basic_card,
     answer,
     deck_id,
     everything_in,
-    export_deck,
+    import_deck,
     preset_of,
     read_setup,
     save,
@@ -215,15 +212,3 @@ def test_the_first_add_after_an_import_leaves_fsrs_off_when_the_learner_turned_i
 
     assert collection.get_config("fsrs") is False
     assert preset_of(collection, "Hebrew")["name"] == "Hebrew"
-
-
-def import_deck(collection: Collection, tmp_path: Path, *, with_presets: bool = False) -> None:
-    """Imports the deck of a learner whose only word is דג."""
-    sender_folder = tmp_path / "sender"
-    sender_folder.mkdir()
-    sender = empty_collection(sender_folder)
-    add_note(sender, {"fields": DAG, "allowDuplicate": False, "cardTypesToSuspend": []})
-    package = tmp_path / "Hebrew.apkg"
-    export_deck(sender, package, with_presets=with_presets)
-    sender.close()
-    import_package(collection, package, with_presets=with_presets)

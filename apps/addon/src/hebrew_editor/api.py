@@ -16,6 +16,7 @@ from . import anki_reads, dictionary, forvo, writes
 from .addon_files import AddonFiles
 from .api_response import ApiResponse, AppBug
 from .card_types import card_types_off, turn_card_type
+from .check_up import fix, read_check_up
 from .claude_key import (
     check_saved_key,
     check_then_save_key,
@@ -76,6 +77,10 @@ def route(files: AddonFiles, request: ApiRequest) -> OnMainThread | InBackground
             return OnMainThread(read_study_time)
         case "POST", "/api/anki/study-time":
             return OnMainThread(lambda collection: choose_study_time(collection, _parse_json(body)))
+        case "GET", "/api/anki/check-up":
+            return OnMainThread(read_check_up)
+        case "POST", "/api/anki/check-up":
+            return OnMainThread(lambda collection: fix(collection, _parse_json(body)))
         case "GET", "/api/draft":
             return OnMainThread(
                 lambda collection: read_draft(draft_file(files.private_folder, collection))

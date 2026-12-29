@@ -72,7 +72,7 @@ def set_up(collection: Collection, undo_name: str, *, is_first_add: bool) -> int
         or bool(_templates_with_lost_deck(collection, updated))
     )
     is_first_add_after_import = is_first_add and has_words(collection)
-    decks_to_repair = _our_decks_on_default(collection) if is_first_add_after_import else {}
+    decks_to_repair = our_decks_on_default(collection) if is_first_add_after_import else {}
     turns_on_fsrs = (needs_decks or is_first_add_after_import) and _can_turn_on_fsrs(collection)
     if not (needs_decks or decks_to_repair or turns_on_fsrs) and updated == note_type:
         return None
@@ -120,7 +120,7 @@ def _find_or_make_deck(collection: Collection, name: str, description: str = "")
     return deck_id
 
 
-def _our_decks_on_default(collection: Collection) -> dict[str, DeckId]:
+def our_decks_on_default(collection: Collection) -> dict[str, DeckId]:
     """Our decks on Anki's Default preset, by name. None when the learner's own cards share them,
     since those would change too."""
     if collection.find_cards(f'"deck:{DECK}" -"note:{NOTE_TYPE}"'):
