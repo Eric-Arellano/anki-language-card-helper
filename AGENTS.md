@@ -149,10 +149,15 @@ is a flake: name it in your report, but don't stop to fix it unless asked.
 - **`.claude/plans/` holds a plan per multi-step feature in flight**, named for its feature. `ls` it
   before starting a change, and read a plan only when its name covers what you were asked to do. A
   plan is where the work was headed, not a spec: where the code has since moved on, the code wins, so
-  say so rather than follow the plan into a design it already abandoned.
+  say so rather than follow the plan into a design it already abandoned. Improve on its design where
+  you see a better way, and say in the PR what you changed.
+- **A PR that does a step of a plan also updates the plan.** Run `/plan-advance` before you open the PR,
+  without being asked.
 - **Keep PRs as small and focused as feasible**, for review and for `git bisect`. We squash-merge, so
   a PR can have as many commits as you want. Use "prefactor" PRs that refactor in anticipation of a
   feature without adding it yet.
+- **Keep PR descriptions concise**: why, what changed, and what you tested. Leave out what the diff
+  already shows.
 - **Before committing, read `git status` and the diff** for secrets, absolute home paths and anything
   from `data/`.
 - **Don't touch CI, or the guardrails in `.claude/settings.json`**, unless that is the task.

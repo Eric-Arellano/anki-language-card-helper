@@ -1,5 +1,8 @@
 # Test each rule once
 
+**Order**: PR 1 first, then PRs 2 to 10 in parallel, then PR 11. PRs 2 to 10 share few files. Before a feature changes an
+area, do that area's PR.
+
 ## Context
 
 Many rules are tested twice: once beside the code that holds them, and again by rendering the whole editor. This plan
@@ -173,8 +176,3 @@ About 2,300 lines. Start as in PR 8.
 - PRs 1 to 5 and 11: also CI's Screenshots job, with no image changed by PRs 1 to 5.
 - Every PR: its description lists each test removed, the rule broken to prove it, and the test that failed. It gives the
   number of tests and their time, before and after.
-
-## Order
-
-PR 1 comes first. The rest share few files, so they can go in any order or in parallel, except that PR 11 is last.
-Before a feature changes an area, do that area's PR.
