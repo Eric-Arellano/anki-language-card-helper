@@ -19,8 +19,9 @@ let {
 <!-- The native input stays, for the keyboard and screen readers, but draws only the box; the check
      mark is drawn over it. -->
 <!-- biome-ignore lint/a11y/noLabelWithoutControl: The input is inside, and Biome can't read a label that's a snippet. -->
-<label class="flex w-fit cursor-pointer items-center gap-2">
-  <span class="relative grid shrink-0 place-items-center">
+<label class="flex w-fit cursor-pointer items-start gap-2">
+  <!-- Beside the first line of a label that has several. -->
+  <span class={['relative grid shrink-0 place-items-center', !labelHidden && 'mt-0.5']}>
     <input
       {id}
       type="checkbox"

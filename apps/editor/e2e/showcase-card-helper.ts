@@ -195,6 +195,8 @@ test.describe('the guide to studying', () => {
     await cards.getByLabel('Listening').uncheck();
     await expect(cards.getByText('Saved in Anki')).toBeVisible();
     await fitWindowToPage(page, HALF);
+    // Or the pointer lands on “Writing” once the window narrows, and lights it up.
+    await page.mouse.move(0, 0);
     await saveBetween(cards, cards, 'studying-cards');
   });
 });

@@ -16,7 +16,8 @@ whether your device has a better one](../voice/).
 with niqqud, in blue for masculine, a play button that reads it aloud, its other forms, and a small
 photo of a dog.](../../../assets/showcase/card-reading.png)
 
-**Writing** shows the English. You type the Hebrew, and Anki marks any mistakes.
+**Writing** shows the English. You type the Hebrew, and Anki marks any mistakes. Coming up with
+the Hebrew yourself also helps you speak.
 
 ![A Writing card for כלב. The front shows "dog", a photo, and "Type the noun and the
 matching form of טוב" over a text box. The back shows כלב טוב typed correctly, then כֶּלֶב טוֹב

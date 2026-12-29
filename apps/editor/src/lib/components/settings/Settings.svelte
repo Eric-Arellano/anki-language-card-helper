@@ -54,7 +54,7 @@ async function onread() {
     <button type="button" onclick={ondone}>Done</button>
   </header>
   <AnkiCheckUp {onread} />
-  <!-- Above the study time, which counts new cards, so the learner first sees how many a word makes. -->
+  <!-- Above the study time, which counts cards, so the learner first sees what a card is. -->
   <CardTypeSettings {cardTypesOff} onchange={oncardtypeschange} />
   <StudyTimeSettings {onread} />
   <div bind:this={claudeSection}>

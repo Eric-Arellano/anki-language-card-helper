@@ -2,7 +2,7 @@
 import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 
 const DESCRIPTIONS: Record<OptionalCardType, string> = {
-  Writing: 'You see the English and type the Hebrew.',
+  Writing: 'You see the English and type the Hebrew, which also helps you speak.',
   Listening: 'You hear the Hebrew and recall the English.',
 };
 </script>
@@ -11,7 +11,6 @@ const DESCRIPTIONS: Record<OptionalCardType, string> = {
 import { OPTIONAL_CARD_TYPES } from '@anki-hebrew/anki/card-types.ts';
 import { turnCardType } from '#lib/api/anki.ts';
 import { describeFailure, type Failure } from '#lib/problem.ts';
-import { cardsNamed } from '#lib/save-messages.ts';
 import Checkbox from '../ui/Checkbox.svelte';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
 import Section from '../ui/Section.svelte';
@@ -27,10 +26,6 @@ let {
 // What came of the last click.
 type Outcome = { kind: 'none' } | { kind: 'saved' } | Failure;
 let outcome: Outcome = $state.raw({ kind: 'none' });
-
-const cardTypesOn = $derived(
-  OPTIONAL_CARD_TYPES.filter((cardType) => !cardTypesOff.includes(cardType)),
-);
 
 function show(cardType: OptionalCardType, on: boolean) {
   const others = cardTypesOff.filter((each) => each !== cardType);
@@ -52,26 +47,24 @@ async function turn(cardType: OptionalCardType, on: boolean) {
 </script>
 
 <Section title="Cards">
+  <p class="max-w-2xl">
+    Each card quizzes you on a word in a different way. Every word gets a Reading card, where you
+    see the Hebrew and recall the English.
+  </p>
   <fieldset class="space-y-2">
-    <legend class="field-label mb-1">Which cards do you want besides Reading?</legend>
+    <legend class="field-label mb-1">Which other cards do you want for new words?</legend>
     {#each OPTIONAL_CARD_TYPES as cardType (cardType)}
       {#snippet label()}
-        <span class="mr-2">{cardType}</span>
-        <span class="hint inline-block">{DESCRIPTIONS[cardType]}</span>
+        {cardType}
+        <span class="hint block">{DESCRIPTIONS[cardType]}</span>
       {/snippet}
       <Checkbox
         {label}
-        bind:checked={() => cardTypesOn.includes(cardType), (on) => turn(cardType, on)}
+        bind:checked={() => !cardTypesOff.includes(cardType), (on) => turn(cardType, on)}
       />
     {/each}
   </fieldset>
-  <div class="max-w-2xl space-y-2">
-    <p aria-live="polite">Most new words will make {cardsNamed(['Reading', ...cardTypesOn])}.</p>
-    <p class="hint">
-      Every word gets a Reading card, which shows the Hebrew and asks for the English. Words already
-      in your deck will keep their cards.
-    </p>
-  </div>
+  <p class="hint">Words already in your deck will keep their cards.</p>
   <div class="text-sm empty:-mt-4" aria-live="polite">
     {#if outcome.kind === 'saved'}
       <p class="text-green-400">✓ Saved in Anki.</p>

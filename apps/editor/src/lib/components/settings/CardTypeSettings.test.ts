@@ -32,9 +32,6 @@ describe('CardTypeSettings', () => {
     expect(choices()).toEqual({ Writing: true, Listening: true });
     await fireEvent.click(checkbox('Listening'));
     expect(choices()).toEqual({ Writing: true, Listening: false });
-    expect(
-      screen.getByText('Most new words will make two cards: Reading and Writing.'),
-    ).toBeTruthy();
     expect(screen.queryByText('✓ Saved in Anki.')).toBeNull();
     send(Response.json(null));
     expect(await screen.findByText('✓ Saved in Anki.')).toBeTruthy();
