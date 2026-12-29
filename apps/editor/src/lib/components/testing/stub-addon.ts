@@ -1,5 +1,4 @@
 import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
-import type { NoteInfo } from '@anki-hebrew/anki/client.ts';
 import type {
   MeaningSuggestions,
   MeaningsRequest,
@@ -19,7 +18,7 @@ import type { AnkiSetup, CheckUp, Fix, LoadedNote, StudyTime } from '#lib/api/an
 import type { KeyCheck, SaveKeyResult } from '#lib/api/claude.ts';
 import { fetchHomographs, fetchReadings } from '#lib/api/dictionary.ts';
 import type { AddonError } from '#lib/api/http.ts';
-import { answerRead } from './stub-anki.ts';
+import { answerRead, type Found } from './stub-anki.ts';
 
 // Each test says what a lookup answers, rather than which rows the index holds, since a test may
 // change a real entry to reach a case. `lookUp`'s own tests read the index.
@@ -112,10 +111,11 @@ export function foundInDictionary(...candidates: DictionaryCandidate[]): Diction
 export type AddonReplies = {
   // Whether Anki can take a word, which by default it can.
   setup?: () => AnkiSetup | Response;
-  // The notes Anki's search for the word, the root or the English finds. Each defaults to none.
-  foundByWord?: readonly NoteInfo[];
-  foundByRoot?: readonly NoteInfo[];
-  foundByMeaning?: readonly NoteInfo[];
+  // The notes Anki's search for the word, the root or the English finds, or the error it fails with.
+  // Each defaults to none.
+  foundByWord?: Found;
+  foundByRoot?: Found;
+  foundByMeaning?: Found;
   // The notes Anki holds, by id, joined by each one added; any other id answers 404.
   notes?: readonly LoadedNote[];
   // By default, a save writes its fields over the note and bumps its `mod`.

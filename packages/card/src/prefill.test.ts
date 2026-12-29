@@ -235,7 +235,13 @@ describe('prefillDraft', () => {
           ...diber,
           verb: { ...diber.verb, presents, futures },
         });
-        expect(draft.verb).toMatchObject({ present: '', future: '' });
+        expect(draft.verb).toEqual({
+          binyan: "pi'el",
+          pastPointed: 'דִּבֵּר',
+          pastUnpointed: 'דיבר',
+          present: '',
+          future: '',
+        });
         expect(choices).toEqual({ ...NO_CHOICES, verb: { present: presents, future: futures } });
       });
     });
@@ -247,7 +253,13 @@ describe('prefillDraft', () => {
           pointed: undefined,
           verb: { ...diber.verb, presents: [], futures: [] },
         });
-        expect(draft.verb).toMatchObject({ pastPointed: '', present: '', future: '' });
+        expect(draft.verb).toEqual({
+          binyan: "pi'el",
+          pastPointed: '',
+          pastUnpointed: 'דיבר',
+          present: '',
+          future: '',
+        });
       });
     });
 
@@ -371,7 +383,7 @@ describe('prefillBlanks', () => {
   const meanings = [...held.meanings, ...kelev.definitions.map(offered)];
 
   test('fills only what the note leaves blank', () => {
-    const blankPlural = { ...held, noun: { ...held.noun, plural: '' } };
+    const blankPlural = { ...held, noun: { ...held.noun, plural: ' ' } };
     expect(prefillBlanks(blankPlural, kelev)).toEqual({
       draft: { ...held, partOfSpeech: 'noun', meanings },
       choices: NO_CHOICES,
@@ -383,6 +395,20 @@ describe('prefillBlanks', () => {
     expect(prefillBlanks(oldFormat, kelev)).toEqual({
       draft: { ...oldFormat, partOfSpeech: 'noun', meanings },
       choices: { ...NO_CHOICES, wordPointed: ['כֶּלֶב'] },
+    });
+  });
+
+  test('offers nothing for niqqud that differs only before NFC', () => {
+    // כֶּלֶב with its dagesh before its segol, the order NFC reverses.
+    const unnormalized = { ...held, wordPointed: 'כ\u05BC\u05B6ל\u05B6ב' };
+    expect(unnormalized.wordPointed).not.toBe('כֶּלֶב');
+    expect(prefillBlanks(unnormalized, kelev).choices).toEqual(NO_CHOICES);
+  });
+
+  describe('for a noun that is only plural', () => {
+    test('checks only plural with the gender, where the note has none', () => {
+      const { noun } = prefillBlanks(emptyInputsDraft(), realEntry('מים', 'noun')).draft;
+      expect([noun.gender, noun.pluralOnly]).toEqual(['m', true]);
     });
   });
 
@@ -472,28 +498,18 @@ describe('prefillBlanks', () => {
       expect(choices).toEqual({ ...NO_CHOICES, infinitives: diber.verb.infinitives });
     });
 
-    test("keeps the note's past, offering the entry's", () => {
+    test("keeps the note's past and binyan, offering the entry's", () => {
       const note = {
         ...emptyInputsDraft(),
         word: 'לדבר',
-        verb: { ...emptyInputsDraft().verb, pastUnpointed: 'אמר' },
+        verb: { ...emptyInputsDraft().verb, pastUnpointed: 'אמר', binyan: "pa'al" as const },
       };
       const { draft, choices } = prefillBlanks(note, diber);
-      expect(draft.verb.pastUnpointed).toBe('אמר');
-      expect(choices.verb.pastUnpointed).toEqual(['דיבר']);
-    });
-
-    test("keeps the note's binyan, offering the entry's", () => {
-      const note = {
-        ...emptyInputsDraft(),
-        word: 'לדבר',
-        verb: { ...emptyInputsDraft().verb, binyan: "pa'al" as const },
-      };
-      const { draft, choices } = prefillBlanks(note, diber);
-      expect(draft.verb.binyan).toBe("pa'al");
-      expect(choices.verb.binyan).toEqual(["pi'el"]);
+      expect([draft.verb.pastUnpointed, draft.verb.binyan]).toEqual(['אמר', "pa'al"]);
+      expect(choices.verb).toEqual({ pastUnpointed: ['דיבר'], binyan: ["pi'el"] });
     });
   });
+
   describe("in pu'al", () => {
     test("keeps the note's word, offering the entry's past as the word", () => {
       const note = { ...emptyInputsDraft(), word: 'דבר', wordPointed: 'דֻּבַּר' };

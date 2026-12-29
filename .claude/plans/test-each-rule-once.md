@@ -91,7 +91,7 @@ About 2,200 lines.
 - **For PR 11**: keep `added`, `next-word-after-an-edit` and `ready-without-claude` in `save.screenshot.ts`. They are now
   all that shows which button of the save bar leads.
 
-## PR 3: The word and what is found for it
+## PR 3 (done): The word and what is found for it
 
 About 2,200 lines.
 
@@ -101,6 +101,9 @@ About 2,200 lines.
   - `CardEditor.dictionary`: five tests of filling only the blanks of a word being edited, beside `entry-pick` and
     `prefill`.
   - Checks for `text-amber-400` in `CardEditor.same-meaning`.
+- **For PR 11**: keep `same-meaning-without-a-hint`, `same-meaning-told-apart-by-meaning` and
+  `other-readings-without-a-hint` in `hints-and-examples.screenshot.ts`, with one of their `-with-a-hint` images for each
+  hint. They are now all that shows when a notice turns amber.
 
 ## PR 4: Parts of speech
 
