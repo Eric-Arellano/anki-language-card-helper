@@ -62,9 +62,9 @@ that opens the examples is also the one that fills them in.
 
 - **Each part has a button of its own**: the meanings, the Reading hint and the examples. A learner can take one without
   the other, and a click fills only the part it sits beside.
-  - *Rejected: one button that fills in everything, because the examples would be written before the learner chose the
-    meanings, and could show one they then uncheck. Rejected: one button for the hint and the examples, because it would
-    fill two places on the page.*
+  - *Rejected: one button for the hint and the examples, because it would fill two places on the page.*
+- **One more button will do all of it in order**, for a learner who wants everything. “Fill in the rest with Claude, in the
+  form” in `word-sets.md` adds it above “Make your cards better”, after this plan. The buttons here stay beside it.
 - **A button shows only while Claude has something to write there.** The hint's shows until someone replaces the draft.
   The examples' shows while every example is blank.
   *Rejected: having Claude write another example or replace its own, because it already writes one for each meaning.*
