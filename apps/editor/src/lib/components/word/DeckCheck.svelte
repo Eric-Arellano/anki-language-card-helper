@@ -7,7 +7,7 @@ import {
 import { openNote } from '#lib/anki/notes.ts';
 import { type LoadedNote, readOnlyAnki } from '#lib/api/anki.ts';
 import { describeError, type Problem } from '#lib/problem.ts';
-import { afterTypingPauses } from '#lib/typing-pause.ts';
+import { searchAfterTyping } from '#lib/search-after-typing.svelte.ts';
 import ConfirmReplace from '../ui/ConfirmReplace.svelte';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
 import FieldLine from '../ui/FieldLine.svelte';
@@ -33,17 +33,10 @@ let {
 } = $props();
 
 const searchedWords = $derived(words.map((word) => word.trim()).filter((word) => word !== ''));
-// A root alone searches nothing, since `findExistingNotes` needs a word.
-const query = $derived(searchedWords.length === 0 ? '' : [...searchedWords, root ?? ''].join('\n'));
-// `{#await}` shows only the latest promise, so an older search's reply never lands.
-const search = $derived(
-  query === ''
-    ? undefined
-    : afterTypingPauses(
-        query,
-        () => query,
-        async () => withoutOwnNote(await findExistingNotes(readOnlyAnki, searchedWords, root)),
-      ),
+const search = searchAfterTyping(
+  // A root alone searches nothing, since `findExistingNotes` needs a word.
+  () => (searchedWords.length === 0 ? undefined : { words: searchedWords, root }),
+  async ({ words, root }) => withoutOwnNote(await findExistingNotes(readOnlyAnki, words, root)),
 );
 // Starts again whenever `replacesDraft` changes, as `StartNewWord`'s question does.
 let confirming = $derived.by((): ExistingNote | undefined => {
@@ -132,10 +125,10 @@ async function open(note: ExistingNote) {
 {/snippet}
 
 <section aria-label="Already in the deck">
-  {#if search !== undefined}
+  {#if search.current !== undefined}
     <!-- Silent while searching and while typing goes on, since Wiktionary's lookup below shows
          the same wait. -->
-    {#await search then notes}
+    {#await search.current then notes}
       {#if notes !== undefined && foundNone(notes)}
         <!-- Once the word is in the deck, this found only its own note. -->
         {#if ownNoteId === undefined}

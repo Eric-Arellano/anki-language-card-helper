@@ -93,7 +93,7 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
   no import cycle.
 - The comment on why a verb goes by its infinitive moves to `verb.ts`.
 
-## PR 3: Search once typing pauses, in one place
+## PR 3 (done): Search once typing pauses, in one place
 
 - A new `lib/search-after-typing.svelte.ts` has `searchAfterTyping(query, ask)`. It calls `ask` with the query
   once typing pauses, searches again only when the query's value changes, and searches nothing for
