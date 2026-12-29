@@ -117,6 +117,8 @@ These are the drafts for some of my words:
   another letter doesn't: מְדֻבָּר is מדובר, not מדבר.
   *Rejected: every form of a verb, because that adds over 500 words, and mostly forms that nobody would read there:
   רכבת, “train”, as “you rode”, or גמד, “dwarf”, as an order to play something down.*
+- **A vulgar reading counts, and is quoted like any other**, as for כוס, “cup”. Learners are adults, and it is useful to
+  know. *Rejected: leaving it out, because the hint would then not cover every reading.*
 - **A word without niqqud finds its own entry by its English.** If no entry matches, there is no draft.
 - **An obscure reading counts too**, such as “marten” for דלק, because Wiktionary doesn't say how common a word is. This
   matters less now that nobody has to write the hint.
