@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 
 import { fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
+import { type ClaudeAccess, ClaudeOffError } from '@anki-hebrew/claude/client.ts';
 import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebrew.json' with {
   type: 'json',
 };
 import { fireEvent, screen, within } from '@testing-library/svelte';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import type { NoteCheck } from '#lib/ai/check.ts';
 import type { LoadedNote } from '#lib/api/anki.ts';
 import { CLAUDE_CALL_COST } from '#lib/claude-cost.ts';
@@ -19,13 +20,19 @@ import {
   input,
   pressCmdEnter,
   renderConnectedEditor,
+  renderEditor,
   saveBar,
   typeExample,
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
 import { addRequests, checkRequests, saveRequests } from './testing/requests-made.ts';
-import { type AddonReplies, heldReply, throwClaudeDeclined } from './testing/stub-addon.ts';
+import {
+  type AddonReplies,
+  heldReply,
+  stubAddon,
+  throwClaudeDeclined,
+} from './testing/stub-addon.ts';
 
 const wrongGender: NoteCheck = {
   findings: [
@@ -59,12 +66,6 @@ describe('CardEditor', () => {
         CLAUDE_CALL_COST,
       ]);
       expect(descriptions(screen.getByRole('button', { name: 'Add without check' }))).toEqual([]);
-    });
-
-    test('offers no Check only, since Check and add stops at the review', async () => {
-      await renderWithClaude();
-      await fillDagReady();
-      expect(screen.queryByRole('button', { name: 'Check only' })).toBeNull();
     });
 
     test('reviews it on the first Cmd+Enter, sending its fields, and adds on the second', async () => {
@@ -142,6 +143,32 @@ describe('CardEditor', () => {
         await screen.findByText('Added to the deck.');
         expect(addRequests(requests)).toHaveLength(1);
       });
+
+      test('offers the details of what may be a bug', async () => {
+        await renderWithClaude({
+          check: () => {
+            throw new Error('Claude answered with no findings');
+          },
+        });
+        await fillDagReady();
+        await pressCmdEnter();
+        expect(await screen.findByRole('button', { name: 'Copy details' })).toBeTruthy();
+      });
+
+      test('says that Claude is off, once it is', async () => {
+        const access: ClaudeAccess = { kind: 'noCredit' };
+        stubAddon({
+          check: () => {
+            throw new ClaudeOffError(access);
+          },
+        });
+        const onclaudeoff = vi.fn();
+        renderEditor({ onclaudeoff });
+        await fillDagReady();
+        await pressCmdEnter();
+        await claudeAnswered();
+        expect(onclaudeoff).toHaveBeenCalledExactlyOnceWith(access);
+      });
     });
 
     describe('before Claude answers', () => {
@@ -160,9 +187,22 @@ describe('CardEditor', () => {
         send(wrongGender);
         await within(checkSection()).findByText(/should be גדול/);
         expect(addToDeck.disabled).toBe(false);
+        expect(document.activeElement).toBe(addToDeck);
         await pressCmdEnter();
         await screen.findByText('Added to the deck.');
         expect(addRequests(requests)).toHaveLength(1);
+      });
+    });
+
+    describe('when the editor closes', () => {
+      test('abandons the check', async () => {
+        const { reply: check, signal } = heldReply<NoteCheck>();
+        stubAddon({ check });
+        const { unmount } = renderEditor();
+        await fillDagReady();
+        await pressCmdEnter();
+        unmount();
+        expect(signal()?.aborted).toBe(true);
       });
     });
 
@@ -222,15 +262,6 @@ describe('CardEditor', () => {
         .map((button) => button.textContent?.replace(/\s+/g, ' ').trim());
     }
 
-    test('offers nothing new while the note is as Claude checked it', async () => {
-      await renderWithClaude();
-      await fillDagReady();
-      await pressCmdEnter();
-      await within(checkSection()).findByText(/should be גדול/);
-      expect(buttonNames()).toEqual(['Add to deck ⌘↵', 'Cancel']);
-      expect(screen.queryByText(OUTDATED)).toBeNull();
-    });
-
     test("keeps Claude's findings, saying they are outdated, and offers the bar's choices", async () => {
       await reviewThenFix();
       expect(within(checkSection()).getByText(OUTDATED)).toBeTruthy();
@@ -278,11 +309,15 @@ describe('CardEditor', () => {
         const { reply, send } = heldReply<NoteCheck>();
         const requests = await reviewThenFix(reply);
         await pressCmdEnter();
+        input('Example 1 in English').focus();
         await typeExample(1, { hebrew: 'הדג הגדול.', english: 'The big fish.' });
+        expect(within(checkSection()).queryByText(OUTDATED)).toBeNull();
         send({ findings: [] });
         await claudeAnswered();
         expect(addRequests(requests)).toEqual([]);
         expect(within(checkSection()).getByText(OUTDATED)).toBeTruthy();
+        // The confirming button takes the focus only while the answer still holds.
+        expect(document.activeElement).toBe(input('Example 1 in English'));
       });
     });
 
@@ -337,30 +372,20 @@ describe('CardEditor', () => {
       });
     });
 
-    test('offers no check when the review skipped it', async () => {
+    test('offers no check when the review skipped it, even after an earlier one', async () => {
       await renderWithClaude();
       await fillDagReady();
+      await pressCmdEnter();
+      await within(checkSection()).findByText(/should be גדול/);
+      await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
       await fireEvent.click(screen.getByRole('button', { name: 'Add without check' }));
+      expect(screen.queryByRole('region', { name: "Claude's check" })).toBeNull();
       await typeExample(1, { hebrew: 'הדג גדול.', english: 'The fish is big.' });
       expect(buttonNames()).toEqual(['Add to deck ⌘↵', 'Cancel']);
     });
   });
 
   describe('skipping the check', () => {
-    test('reviews a new note without asking Claude, and adds on confirming', async () => {
-      const requests = await renderWithClaude();
-      await fillDagReady();
-      await fireEvent.click(screen.getByRole('button', { name: 'Add without check' }));
-      expect(screen.getByText(wholeText(CARDS_FOR_DAG))).toBeTruthy();
-      expect(screen.queryByRole('region', { name: "Claude's check" })).toBeNull();
-      expect(addRequests(requests)).toEqual([]);
-
-      await fireEvent.click(screen.getByRole('button', { name: 'Add to deck' }));
-      await screen.findByText('Added to the deck.');
-      expect(addRequests(requests)).toHaveLength(1);
-      expect(checkRequests()).toEqual([]);
-    });
-
     test('saves an edit on confirming, without asking Claude', async () => {
       const requests = await renderWithClaude({ notes: [kelevNote()] }, kelevNote());
       await screen.findByRole('button', { name: 'Suggest with Claude' });
@@ -376,7 +401,7 @@ describe('CardEditor', () => {
       expect(checkRequests()).toEqual([]);
     });
 
-    test('hides an earlier check, and abandons one still running', async () => {
+    test('abandons a check still running', async () => {
       const { reply: check, signal } = heldReply<NoteCheck>();
       await renderWithClaude({ check, notes: [kelevNote()] }, kelevNote());
       await screen.findByRole('button', { name: 'Suggest with Claude' });
@@ -384,7 +409,6 @@ describe('CardEditor', () => {
       await fireEvent.click(screen.getByRole('button', { name: 'Check only' }));
       await fireEvent.click(screen.getByRole('button', { name: 'Save without check' }));
       expect(signal()?.aborted).toBe(true);
-      expect(screen.queryByRole('region', { name: "Claude's check" })).toBeNull();
       expect(
         (screen.getByRole('button', { name: 'Save changes' }) as HTMLButtonElement).disabled,
       ).toBe(false);
@@ -411,34 +435,7 @@ describe('CardEditor', () => {
       expect(saveRequests(requests)).toEqual([]);
     });
 
-    describe('when nothing changed since the last check', () => {
-      test('shows the last answer rather than asking again', async () => {
-        await renderWithClaude({ notes: [kelevNote()] }, kelevNote());
-        await screen.findByRole('button', { name: 'Suggest with Claude' });
-        await fireEvent.click(checkOnly());
-        await within(checkSection()).findByText(/should be גדול/);
-        await fireEvent.click(checkOnly());
-        await within(checkSection()).findByText(/should be גדול/);
-        expect(checkRequests()).toHaveLength(1);
-      });
-
-      test('reviews with the last answer, and saves without waiting', async () => {
-        const requests = await renderWithClaude({ notes: [kelevNote()] }, kelevNote());
-        await screen.findByRole('button', { name: 'Suggest with Claude' });
-        await typeInto(input('English meaning'), 'hound');
-        await fireEvent.click(checkOnly());
-        await within(checkSection()).findByText(/should be גדול/);
-        await pressCmdEnter();
-        expect(screen.getByText('Saving will change these fields in Anki:')).toBeTruthy();
-        expect(within(checkSection()).getByText(/should be גדול/)).toBeTruthy();
-        await pressCmdEnter();
-        await screen.findByText('Saved to Anki.');
-        expect(saveRequests(requests)).toHaveLength(1);
-        expect(checkRequests()).toHaveLength(1);
-      });
-    });
-
-    test('asks again once a field changes', async () => {
+    test('says the answer is outdated once a field changes', async () => {
       await renderWithClaude({ notes: [kelevNote()] }, kelevNote());
       await screen.findByRole('button', { name: 'Suggest with Claude' });
       await fireEvent.click(checkOnly());
@@ -447,26 +444,6 @@ describe('CardEditor', () => {
       expect(
         within(checkSection()).getByText('You changed this word after Claude checked it.'),
       ).toBeTruthy();
-      await fireEvent.click(checkOnly());
-      await within(checkSection()).findByText(/should be גדול/);
-      expect(checkRequests()).toHaveLength(2);
-    });
-
-    test('asks again after a check fails', async () => {
-      let replies = 0;
-      await renderWithClaude(
-        {
-          check: () => (++replies === 1 ? throwClaudeDeclined() : wrongGender),
-          notes: [kelevNote()],
-        },
-        kelevNote(),
-      );
-      await screen.findByRole('button', { name: 'Suggest with Claude' });
-      await fireEvent.click(checkOnly());
-      await screen.findByText("Claude couldn't check this word. Claude declined to answer.");
-      await fireEvent.click(checkOnly());
-      await within(checkSection()).findByText(/should be גדול/);
-      expect(checkRequests()).toHaveLength(2);
     });
   });
 });

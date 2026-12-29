@@ -41,6 +41,7 @@ describe('cardsMadeBy', () => {
       ['its answer', { variant1Answer: '' }],
       ['its prompt', { variant1Prompt: '' }],
       ['all but a line break in its answer', { variant1Answer: ' <br> ' }],
+      ['all but an empty line in its answer', { variant1Answer: '<div><br></div>' }],
     ])('makes no variant card without %s', (_, blanked) => {
       expect(cardsMadeBy({ ...kelev, ...blanked })).toEqual(['Reading', 'Writing', 'Listening']);
     });

@@ -77,7 +77,7 @@ The clearest overlap. About 2,200 lines.
 - **A trap for the other PRs**: a component test can pass for the wrong reason. Dropping `הלך.mp3` on “Past audio”
   passed with the box broken, because the file's name also sends it there. So break the rule for tests that stay, too.
 
-## PR 2: Saving, changes and Claude's check
+## PR 2 (done): Saving, changes and Claude's check
 
 About 2,200 lines.
 
@@ -88,6 +88,8 @@ About 2,200 lines.
     also in `note-check`.
   - `CardEditor.changes`: five of its tests fail when one line of `changed-from` breaks.
   - Checks for `button-primary` in `.review` and `.no-claude`.
+- **For PR 11**: keep `added`, `next-word-after-an-edit` and `ready-without-claude` in `save.screenshot.ts`. They are now
+  all that shows which button of the save bar leads.
 
 ## PR 3: The word and what is found for it
 
