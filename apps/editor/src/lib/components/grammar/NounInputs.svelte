@@ -23,6 +23,7 @@ let {
   held,
   heldRoot,
   choices,
+  rootChoices,
   unoffered,
   children,
 }: {
@@ -30,7 +31,8 @@ let {
   root: string;
   held: Held<NounDraft>;
   heldRoot: string | undefined;
-  choices: PrefillChoices;
+  choices: PrefillChoices['noun'];
+  rootChoices: PrefillChoices['root'];
   unoffered: UnofferedValues;
   children: Snippet;
 } = $props();
@@ -81,6 +83,6 @@ let {
         bind:value={noun.femininePlural}
       />
     {/if}
-    <RootInput choices={choices.root} held={heldRoot} bind:root />
+    <RootInput choices={rootChoices} held={heldRoot} bind:root />
   </div>
 </fieldset>

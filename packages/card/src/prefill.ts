@@ -6,33 +6,29 @@
 //
 // Meanings gain a line for each of the entry's definitions, for the human to choose from.
 
-import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { DictionaryCandidate, DictionaryInfinitive } from '@anki-hebrew/dictionary/types.ts';
-import { type Binyan, hasInfinitive } from '@anki-hebrew/hebrew/binyan.ts';
-import type { Gender } from '@anki-hebrew/hebrew/gender.ts';
+import { hasInfinitive } from '@anki-hebrew/hebrew/binyan.ts';
 import { isSamePointedText, toDefectiveKey } from '@anki-hebrew/hebrew/normalize.ts';
 import type { CardInputsDraft } from './inputs.ts';
 import { withDefinitionsOffered } from './meanings/edit-list.ts';
 
-// Each list holds two or more values, except where `prefillBlanks` offers the one value a note
-// already holds differently.
-export type PrefillChoices = {
+type Choices<Inputs> = { [Key in keyof Inputs]?: NonNullable<Inputs[Key]>[] };
+
+// Shaped like the inputs, so that a part of speech is never offered another's forms. Each list holds
+// two or more values, except where `prefillBlanks` offers the one value a note already holds
+// differently.
+export type PrefillChoices = Choices<
+  Pick<CardInputsDraft, 'word' | 'wordPointed' | 'partOfSpeech' | 'root'>
+> & {
+  // Each fills both `word` and `wordPointed`.
   infinitives?: DictionaryInfinitive[];
-  word?: string[];
-  wordPointed?: string[];
-  partOfSpeech?: PartOfSpeech[];
-  gender?: Gender[];
-  binyan?: Binyan[];
-  past?: string[];
-  unpointedPast?: string[];
-  plural?: string[];
-  feminine?: string[];
-  masculinePlural?: string[];
-  femininePlural?: string[];
-  present?: string[];
-  future?: string[];
-  root?: string[];
+  // A gender comes with its `pluralOnly`, which is never offered alone.
+  noun: Choices<Omit<CardInputsDraft['noun'], 'pluralOnly'>>;
+  verb: Choices<CardInputsDraft['verb']>;
+  adjective: Choices<CardInputsDraft['adjective']>;
 };
+
+export const NO_CHOICES: PrefillChoices = { noun: {}, verb: {}, adjective: {} };
 
 export function prefillDraft(
   draft: CardInputsDraft,
@@ -67,10 +63,13 @@ function prefillForms(
           },
         },
         choices: {
-          plural: choicesAmong(plurals),
-          feminine: choicesAmong(feminineSingulars),
-          femininePlural: choicesAmong(femininePlurals),
+          ...NO_CHOICES,
           root: choicesAmong(candidate.roots),
+          noun: {
+            plural: choicesAmong(plurals),
+            feminine: choicesAmong(feminineSingulars),
+            femininePlural: choicesAmong(femininePlurals),
+          },
         },
       };
     }
@@ -88,10 +87,10 @@ function prefillForms(
         present: onlyValue(presents),
         future: onlyValue(futures),
       };
-      const formChoices = {
-        present: choicesAmong(presents),
-        future: choicesAmong(futures),
+      const choices: PrefillChoices = {
+        ...NO_CHOICES,
         root: choicesAmong(candidate.roots),
+        verb: { present: choicesAmong(presents), future: choicesAmong(futures) },
       };
       if (!hasInfinitive(binyan)) {
         return {
@@ -102,7 +101,7 @@ function prefillForms(
             root: onlyValue(candidate.roots),
             verb: { ...verbForms, unpointedPast: '' },
           },
-          choices: formChoices,
+          choices,
         };
       }
       const infinitive = infinitives.length === 1 ? infinitives[0] : undefined;
@@ -116,7 +115,7 @@ function prefillForms(
           // The title is the dictionary's own spelling of the past.
           verb: { ...verbForms, unpointedPast: candidate.title },
         },
-        choices: { infinitives: choicesAmong(infinitives), ...formChoices },
+        choices: { ...choices, infinitives: choicesAmong(infinitives) },
       };
     }
     case 'adjective': {
@@ -134,10 +133,13 @@ function prefillForms(
           },
         },
         choices: {
-          feminine: choicesAmong(feminineSingulars),
-          masculinePlural: choicesAmong(masculinePlurals),
-          femininePlural: choicesAmong(femininePlurals),
+          ...NO_CHOICES,
           root: choicesAmong(candidate.roots),
+          adjective: {
+            feminine: choicesAmong(feminineSingulars),
+            masculinePlural: choicesAmong(masculinePlurals),
+            femininePlural: choicesAmong(femininePlurals),
+          },
         },
       };
     }
@@ -145,7 +147,10 @@ function prefillForms(
     case 'preposition':
     case 'phrase':
     case 'other':
-      return { draft: { ...draft, ...word, partOfSpeech: candidate.partOfSpeech }, choices: {} };
+      return {
+        draft: { ...draft, ...word, partOfSpeech: candidate.partOfSpeech },
+        choices: NO_CHOICES,
+      };
   }
 }
 
@@ -158,90 +163,71 @@ export function prefillBlanks(
   candidate: DictionaryCandidate,
 ): { draft: CardInputsDraft; choices: PrefillChoices } {
   const { draft: filled, choices } = prefillDraft(draft, candidate);
-  const offered: PrefillChoices = { ...choices };
-
-  function keep<K extends OfferedKey>(
-    key: K,
-    held: OfferedValue<K> | undefined,
-    fill: OfferedValue<K> | undefined,
-  ): OfferedValue<K> | undefined {
-    if (isBlank(held)) return fill;
-    if (offered[key] === undefined && !isBlank(fill) && !isSamePointedText(held, fill)) {
-      offered[key] = [fill] as PrefillChoices[K];
-    }
-    return held;
-  }
-
-  const byInfinitive = candidate.partOfSpeech === 'verb' && hasInfinitive(candidate.verb.binyan);
-  const keepsGender = draft.noun.gender !== undefined;
-  const next: CardInputsDraft = {
-    ...filled,
-    // A verb's word and pointed word are its infinitive, which is offered as a pair, unless it has
-    // none.
-    word:
-      byInfinitive && !isBlank(draft.word)
-        ? draft.word
-        : (keep('word', draft.word, filled.word) ?? ''),
-    wordPointed: byInfinitive
-      ? keepInfinitive(draft.wordPointed, filled.wordPointed, candidate.verb.infinitives, offered)
-      : (keep('wordPointed', draft.wordPointed, filled.wordPointed) ?? ''),
-    partOfSpeech: keep('partOfSpeech', draft.partOfSpeech, filled.partOfSpeech),
-    root: keep('root', draft.root, filled.root) ?? '',
-    noun: {
-      gender: keep('gender', draft.noun.gender, filled.noun.gender),
-      pluralOnly: keepsGender ? draft.noun.pluralOnly : filled.noun.pluralOnly,
-      plural: keep('plural', draft.noun.plural, filled.noun.plural) ?? '',
-      feminine: keep('feminine', draft.noun.feminine, filled.noun.feminine) ?? '',
-      femininePlural:
-        keep('femininePlural', draft.noun.femininePlural, filled.noun.femininePlural) ?? '',
+  const { word, wordPointed, partOfSpeech, root } = filled;
+  const shared = fillBlanks(draft, { word, wordPointed, partOfSpeech, root }, choices);
+  const { pluralOnly, ...nounInputs } = filled.noun;
+  const noun = fillBlanks(draft.noun, nounInputs, choices.noun);
+  const verb = fillBlanks(draft.verb, filled.verb, choices.verb);
+  const adjective = fillBlanks(draft.adjective, filled.adjective, choices.adjective);
+  return {
+    draft: {
+      ...filled,
+      ...shared.inputs,
+      noun: {
+        ...noun.inputs,
+        pluralOnly: draft.noun.gender === undefined ? pluralOnly : draft.noun.pluralOnly,
+      },
+      verb: verb.inputs,
+      adjective: adjective.inputs,
     },
-    verb: {
-      ...filled.verb,
-      binyan: keep('binyan', draft.verb.binyan, filled.verb.binyan),
-      past: keep('past', draft.verb.past, filled.verb.past) ?? '',
-      unpointedPast:
-        keep('unpointedPast', draft.verb.unpointedPast, filled.verb.unpointedPast) ?? '',
-      present: keep('present', draft.verb.present, filled.verb.present) ?? '',
-      future: keep('future', draft.verb.future, filled.verb.future) ?? '',
-    },
-    adjective: {
-      feminine: keep('feminine', draft.adjective.feminine, filled.adjective.feminine) ?? '',
-      masculinePlural:
-        keep(
-          'masculinePlural',
-          draft.adjective.masculinePlural,
-          filled.adjective.masculinePlural,
-        ) ?? '',
-      femininePlural:
-        keep('femininePlural', draft.adjective.femininePlural, filled.adjective.femininePlural) ??
-        '',
+    choices: {
+      ...shared.choices,
+      // A verb's word and pointed word are its infinitive, which is offered as a pair, unless it has
+      // none.
+      ...(candidate.partOfSpeech === 'verb' &&
+        hasInfinitive(candidate.verb.binyan) && {
+          word: undefined,
+          wordPointed: undefined,
+          infinitives: infinitiveChoices(draft.wordPointed, candidate.verb.infinitives),
+        }),
+      noun: noun.choices,
+      verb: verb.choices,
+      adjective: adjective.choices,
     },
   };
-  return { draft: next, choices: offered };
 }
 
-type OfferedKey = Exclude<keyof PrefillChoices, 'infinitives'>;
-type OfferedValue<K extends OfferedKey> = NonNullable<PrefillChoices[K]>[number];
+// `filled`, except that an input that `held` fills keeps its value, and offers the one in `filled`
+// where the two differ.
+function fillBlanks<Inputs extends Record<string, string | undefined>>(
+  held: NoInfer<Inputs>,
+  filled: Inputs,
+  choices: Choices<NoInfer<Inputs>>,
+): { inputs: Inputs; choices: Choices<Inputs> } {
+  const kept = Object.keys(filled).filter((key) => !isBlank(held[key]));
+  const differing = kept.filter(
+    (key) =>
+      choices[key] === undefined &&
+      !isBlank(filled[key]) &&
+      !isSamePointedText(held[key] ?? '', filled[key] ?? ''),
+  );
+  return {
+    inputs: { ...filled, ...Object.fromEntries(kept.map((key) => [key, held[key]])) },
+    choices: { ...choices, ...Object.fromEntries(differing.map((key) => [key, [filled[key]]])) },
+  };
+}
 
-function isBlank(value: string | undefined): value is undefined | '' {
+function isBlank(value: string | undefined): boolean {
   return value === undefined || value.trim() === '';
 }
 
-function keepInfinitive(
+function infinitiveChoices(
   held: string,
-  fill: string,
   infinitives: readonly DictionaryInfinitive[],
-  offered: PrefillChoices,
-): string {
-  if (isBlank(held)) return fill;
-  if (
-    offered.infinitives === undefined &&
-    infinitives.length === 1 &&
-    !infinitives.some((infinitive) => isSamePointedText(held, infinitive.pointed))
-  ) {
-    offered.infinitives = [...infinitives];
-  }
-  return held;
+): DictionaryInfinitive[] | undefined {
+  const differs =
+    !isBlank(held) && infinitives.some(({ pointed }) => !isSamePointedText(held, pointed));
+  return differs ? [...infinitives] : choicesAmong(infinitives);
 }
 
 // The human's spelling stands in for one the dictionary lacks, so long as it is this infinitive.

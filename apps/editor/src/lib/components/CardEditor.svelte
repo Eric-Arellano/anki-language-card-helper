@@ -30,6 +30,7 @@ import {
   wordLabel,
 } from '@anki-hebrew/card/inputs.ts';
 import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
+import { NO_CHOICES } from '@anki-hebrew/card/prefill.ts';
 import { noteToSave } from '@anki-hebrew/card/to-note.ts';
 import { VARIANT_PROMPTS, variantFields, variantsUsed } from '@anki-hebrew/card/variants.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
@@ -172,7 +173,7 @@ const lookup = $derived(
         () => lookUp(lookupWord, dictionaryIndex),
       ),
 );
-const choices = $derived(picked?.choices ?? {});
+const choices = $derived(picked?.choices ?? NO_CHOICES);
 // A verb's every meaning can take a preposition. The dictionary names them for few verbs, and for the
 // entry, not for a meaning.
 const prepositions = $derived(

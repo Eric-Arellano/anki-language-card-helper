@@ -22,35 +22,33 @@ Read on 2026-12-29, at #444.
   | --- | --- | --- |
   | `CardEditor.svelte` | 448 lines, December 24 | 573 |
   | `SaveBar.svelte` | 382 lines, December 24 | 440 |
+  | `set_up.py` | never split, 168 on December 26 | 307 |
 
 - **One generic component draws every field.** `FieldGroup.svelte` takes 13 props and has a branch for each field
   that differs. The plans make every field differ: one goes, one gets a draft and a section, and one gets Claude's
   button.
-- **A loose data model has caused a bug**, which I reproduced in a test, since deleted:
-  - **An adjective is offered a noun's forms.** `PrefillChoices` has one `feminine` for both. Pick the noun כלב
-    while editing an adjective, and כַּלְבָּה is offered as the adjective's feminine.
 
 ### What to land before each feature
 
 | Feature | PRs |
 | --- | --- |
-| Type words in English | 4, 10 |
-| Draft the Reading hint | 4, 5, 7–9, 11, 12, 15 |
-| Tell same English words apart | 7, 8, 15, 18, 20 |
-| Choose cards per word, and preview them | 11, 12, 17–19 |
-| Put a word's optional parts in one section | 5, 7–9, 13 |
-| Word sets | 5, 10, 11, 15, 16, 17, 19 |
-| Check Anki's set-up in Settings | 17 |
+| Type words in English | 3, 9 |
+| Draft the Reading hint | 3, 4, 6–8, 10, 11, 14 |
+| Tell same English words apart | 6, 7, 14, 18, 20 |
+| Choose cards per word, and preview them | 10, 11, 17–19 |
+| Put a word's optional parts in one section | 4, 6–8, 12 |
+| Word sets | 4, 9, 10, 14, 15, 17, 19 |
+| Check Anki's set-up in Settings | 16, 17 |
 
-PRs 1 to 14 mostly share files, so they land in order. The rest are four sets that can go at any time, or in another
-session: 15 and 16, 17 to 19, 20, and 21. The one overlap is PR 7, which edits the stub that PR 19 rewrites.
+PRs 1 to 13 mostly share files, so they land in order. The rest are three sets that can go at any time, or in another
+session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the stub that PR 19 rewrites.
 
 ## Decisions
 
 ### What may change
 
-- **Only PRs 1 and 7 change what the app does**, each only as it says. In every other PR, the existing
-  tests change only in their imports, names and files, and no screenshot changes.
+- **Only PR 6 changes what the app does**, and only as it says. In every other PR, the existing tests change only in
+  their imports, names and files, and no screenshot changes.
 - **Within a section, fields keep the order of our note type**, which is their order in Anki too. A test holds the two
   together.
 - **Moving a field by hand in Anki no longer moves it in the card helper.** Today it does, within its section, and
@@ -65,43 +63,35 @@ session: 15 and 16, 17 to 19, 20, and 21. The one overlap is PR 7, which edits t
   file.
 - **State with rules of its own gets a `.svelte.ts` module** beside the component that uses it, tested without
   rendering the editor, as `ai/note-check.svelte.ts` is. `CardEditor` only wires sections together.
-- **PRs 8 and 9 put those two rules in `.claude/rules/editor.md`**, so that the files don't grow back.
+- **PRs 7 and 8 put those two rules in `.claude/rules/editor.md`**, so that the files don't grow back.
 - **Moves and renames go in a commit of their own, with `git mv`**, so the review shows only what changed.
 - **A PR that moves something another plan names updates that plan too.** Each PR below says which.
 
 ### What this reopens
 
 - **The Word section leaves `CardEditor`.** On December 14 it stayed, because the pick feeds Meanings, Grammar and
-  the hints, so a component would mostly pass props through. In PR 10 a module holds the pick, and the
+  the hints, so a component would mostly pass props through. In PR 9 a module holds the pick, and the
   other sections read it there.
 - **`prefill.ts`, `source.ts` and `ai/meanings.ts` in `card` are split after all.** The TypeScript pass said that
   each does one thing. But each has parts that change for different reasons: the rules of each part of speech, a word's
   root and its spelling, and what Claude is asked and what its answer does.
 
-## PR 1: Offer each part of speech only its own choices
-
-- `PrefillChoices` takes the shape of the inputs: the word's own choices, then `noun`, `verb` and `adjective`,
-  each typed from that part's inputs. An adjective then can't be given a noun's forms.
-- `prefillBlanks` names about 15 inputs by hand. One function over an object's keys replaces them. The gender
-  with “plural only”, and the infinitive with its niqqud, fill in as pairs, so they keep rules of their own.
-- `NounInputs`, `VerbInputs` and `AdjectiveInputs` each take only their own choices.
-- Tests: a noun's entry picked for an adjective, and the same word then switched to a noun, which offers them.
-
-## PR 2: Say which spelling of the past is which
+## PR 1: Say which spelling of the past is which
 
 - A verb's `past` holds the spelling with niqqud, while a word's plain `word` holds the one without. So `past`
   becomes `pastPointed`, like `wordPointed` and `answerPointed`, in the inputs, the draft and the choices.
 - `unpointedPast` keeps its name. *Rejected: calling it `past`, to match `word`, because the name would then
   mean the opposite of what it means today, and a missed use would still typecheck.*
 
-## PR 3: Give each part of speech one file
+## PR 2: Give each part of speech one file
 
 - `noun.ts`, `verb.ts` and `adjective.ts` in `parts-of-speech/` already compose a part's fields and read them back.
   Each also takes how a dictionary entry fills the part in, what is still missing, and how its forms are labelled.
 - `prefill.ts`, `inputs.ts`, `compose.ts` and `forms.ts` keep one `switch` each, which only calls these.
+  `prefill.ts` also keeps `fillBlanks`, which every part shares.
 - The comment on why a verb goes by its infinitive moves to `verb.ts`.
 
-## PR 4: Search once typing pauses, in one place
+## PR 3: Search once typing pauses, in one place
 
 - A new `lib/search-after-typing.svelte.ts` has `searchAfterTyping(query, ask)`. It calls `ask` with the query
   once typing pauses, searches again only when the query's value changes, and searches nothing for
@@ -112,7 +102,7 @@ session: 15 and 16, 17 to 19, 20, and 21. The one overlap is PR 7, which edits t
 - `AudioInput.svelte` keeps calling `afterTypingPauses`, since it also looks again when the window gets focus.
 - Unit tests: an equal query in a new object, a newer query while an older one waits, and no query.
 
-## PR 5: Ask Claude in one place
+## PR 4: Ask Claude in one place
 
 - A new `ai/asking.svelte.ts` has `createAsking`, which holds where one request stands: asking, answered with a
   message, or failed. It also reports when Claude turns off. The `Asking` type moves there from
@@ -124,28 +114,28 @@ session: 15 and 16, 17 to 19, 20, and 21. The one overlap is PR 7, which edits t
 - `note-check.svelte.ts` stays apart. It also stops a check that is running and reuses one already paid for.
 - Unit tests: an answer, an answer with a message, a failure, and one that turns Claude off.
 
-## PR 6: Share the page's small pieces
+## PR 5: Share the page's small pieces
 
-- `ui/NewTabLink.svelte` replaces the `target` and `rel` written out for ten links in seven files.
+- `ui/NewTabLink.svelte` replaces the `target` and `rel` written out for 12 links in seven files.
 - `ui/Spinner.svelte` replaces three, which differ only in color.
 - `problem.ts` gains `Failure`, what couldn't be done and why, with the function that makes one. The save bar,
   Claude's settings and the study time each declare that shape, and two of them repeat the function.
 - The choice that looks like a chip, in `ChoiceChips.svelte` and `StudyTimeSettings.svelte`, becomes one class
   beside `chip`.
 
-## PR 7: Separate the editor's fields from Anki's
+## PR 6: Separate the editor's fields from Anki's
 
 - `FIELDS` in `packages/anki/src/note-type.ts` keeps what Anki knows: each field's name, description, direction and
   whether it is collapsed.
 - `packages/card/src/shown-fields.ts` says which fields each part of speech shows, in the order of `FIELDS`.
   `to-note.ts`, `from-note.ts` and the editor read it.
 - `lib/field-labels.ts` in the editor has the labels, since nothing else shows them.
-- `group`, `FIELD_GROUPS` and `shownFieldGroups` go. Until PR 9, `CardEditor` lists each section's fields itself.
+- `group`, `FIELD_GROUPS` and `shownFieldGroups` go. Until PR 8, `CardEditor` lists each section's fields itself.
 - `fieldOrder` goes from the add-on's `setup_check.py`, from the page and from `tests/contract/page-reads.json`, for the
   reason in “Decisions”.
 - Update `optional-parts-in-one-section.md`, which names `FIELD_GROUPS`.
 
-## PR 8: Give each field a component of its own
+## PR 7: Give each field a component of its own
 
 - `fields/Field.svelte` is the frame they share: the label, “Suggested”, the help, and the IDs that tie them to the
   input. `fields/TextField.svelte` is the frame around a textarea.
@@ -155,7 +145,7 @@ session: 15 and 16, 17 to 19, 20, and 21. The one overlap is PR 7, which edits t
   line up.
 - “Remove the Writing hint” in `tell-same-english-words-apart.md` then deletes one file here.
 
-## PR 9: Give each optional part a section of its own
+## PR 8: Give each optional part a section of its own
 
 - `HintsAndExamples.svelte`, `UnusualVariants.svelte` and `Comments.svelte` in `fields/` replace the loop over groups in
   `CardEditor`, with its two snippets.
@@ -167,7 +157,7 @@ session: 15 and 16, 17 to 19, 20, and 21. The one overlap is PR 7, which edits t
 - Unit tests for what the comment promises: a field shows once it holds text, stays once emptied, and shows
   if Anki holds it. A component test checks that each section's fields come in the order of `FIELDS`.
 
-## PR 10: Move the word's lookup out of `CardEditor`
+## PR 9: Move the word's lookup out of `CardEditor`
 
 - A new `word/word-lookup.svelte.ts` holds what the word is looked up by, the answer, the picked entry and its
   choices. It has `pick`, `unpick` and `retype`, and the words to search the deck for.
@@ -176,7 +166,7 @@ session: 15 and 16, 17 to 19, 20, and 21. The one overlap is PR 7, which edits t
 - `type-words-in-english.md` then changes how the module looks a word up, not the editor. Update the names there.
 - Unit tests: a pick and its undo, another word typed after a pick, a spelling that still fits, and English letters.
 
-## PR 11: Move saving out of the save bar
+## PR 10: Move saving out of the save bar
 
 - A new `save/saving.svelte.ts` holds where a save stands, and what moves it on: review, check only, confirm, add, save
   and load again. `Saving` stays one union.
@@ -189,7 +179,7 @@ session: 15 and 16, 17 to 19, 20, and 21. The one overlap is PR 7, which edits t
   goes here.
 - Unit tests: a duplicate, a word changed in Anki, a failure, an edit while Anki saves, and a check that finds nothing.
 
-## PR 12: Split what the save bar shows
+## PR 11: Split what the save bar shows
 
 - `save/CheckButton.svelte` is a button that shows what a check costs, and the shortcut where it has one. It
   replaces four copies of that markup, and the four IDs that tie each button to its cost.
@@ -198,7 +188,7 @@ session: 15 and 16, 17 to 19, 20, and 21. The one overlap is PR 7, which edits t
 - The `partOfSpeech` prop goes, since `word.draft` has it.
 - Keep the first button the same element when Claude turns off, so it doesn't lose focus.
 
-## PR 13: Move the recording's lookup out of its box
+## PR 12: Move the recording's lookup out of its box
 
 - A new `components/media/recording-lookup.svelte.ts` holds what Downloads has for the spelling, how the spelling is
   read aloud, and which find the learner turned down. `AudioInput.svelte` shows it, and takes files.
@@ -206,7 +196,7 @@ session: 15 and 16, 17 to 19, 20, and 21. The one overlap is PR 7, which edits t
   `AudioInputs.svelte` to a pure `lib/recording-messages.ts`.
 - Unit tests: one download and several, a spelling with two readings, an answer that comes too late, and each message.
 
-## PR 14: Split `attach.ts` by subject
+## PR 13: Split `attach.ts` by subject
 
 Moves only. Its header says it is the one intake for media, but it does two more things.
 
@@ -214,7 +204,7 @@ Moves only. Its header says it is the one intake for media, but it does two more
 - `media/show.ts` takes pointing an `<img>` or `<audio>` at an attachment or a download.
 - `media/drop-target.ts` takes which box a paste or a drop is for.
 
-## PR 15: Write each of Claude's prompts in parts
+## PR 14: Write each of Claude's prompts in parts
 
 - `ai/suggest.ts` asks for three fields in one request, and the plans take two of them out. So the examples, the
   Writing hint and the Reading hint each get a file with what the prompt says of the field, its part of the answer, and
@@ -225,11 +215,22 @@ Moves only. Its header says it is the one intake for media, but it does two more
   after, and the two must be identical. That way no eval has to run, and it costs nothing.
 - Update `tell-same-english-words-apart.md`, `draft-the-reading-hint.md` and `word-sets.md`, which name both files.
 
-## PR 16: Split asking for meanings from using the answer
+## PR 15: Split asking for meanings from using the answer
 
 - `packages/card/src/ai/meanings.ts` becomes `ai/meanings-request.ts`, on what to ask and whether an answer still
   fits, and `ai/improved-meanings.ts`, on turning the answer into lines. Its test splits the same way.
 - Only the prompt's file is then still called `meanings.ts`, of the two today.
+
+## PR 16 (done in #455): Give deck options a module of their own
+
+- A new `deck_options.py` has how a deck gets a preset, its daily limits, and how FSRS turns on:
+  - from `set_up.py`: `Preset`, `give_preset`, `turn_on_fsrs` and their helpers;
+  - from `study_time.py`: `DailyLimits`, `REVIEWS_PER_NEW_CARD` and `limits_in_use`.
+- `set_up.py` keeps what to do and when, including `PRESETS` and the promises in its docstring, and comes to
+  about 200 lines. `study_time.py` keeps the choices.
+- `deck_options.py` imports neither of them, so there is no import cycle.
+- `anki-set-up-and-study-time.md` needs both `_give_preset` and `_limits_in_use`, which are private to two modules
+  today. Update the names there.
 
 ## PR 17: Check each request where it is answered
 
@@ -269,26 +270,17 @@ The plans add about eight requests.
 - `writeEntries` then only writes rows, before `tell-same-english-words-apart.md` adds to it.
 - Build the index before and after, and compare every row. They must be the same, so `INDEX_SCHEMA_VERSION` stays.
 
-## PR 21: Split the showcase by where its pictures go
-
-- `e2e/showcase.ts` is 504 lines, and nearly every plan adds a picture. It splits into the card helper's pictures and
-  the cards', and `lib/site-pictures.ts` has how one is taken and where it is saved, which `showcase-cards.ts`
-  repeats.
-- `showcase-cards.ts` becomes `showcase-try-cards.ts`, after the `try-cards.json` that it writes, since “cards” would
-  now mean two things. Update the `refresh-showcase` skill.
-- `pnpm showcase` takes the same pictures under the same names.
-
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job.
-- PRs 7, 17, 18 and 20: also `pnpm build`, then `just lint && just check && just test`.
-- PR 1: see each new test fail before the fix.
+- PRs 6, 16, 17, 18 and 20: also `pnpm build`, then `just lint && just check && just test`.
 - In `just sandbox-anki`, Claude is real and costs money, so add each word with “Add without check”.
-- PRs 8 to 10, in `pnpm sandbox claude-suggest-sefer`: make a noun, a verb and an adverb with only the keyboard, and
+- PRs 7 to 9, in `pnpm sandbox claude-suggest-sefer`: make a noun, a verb and an adverb with only the keyboard, and
   undo a pick after Claude has suggested something.
-- PRs 11 and 12, in `pnpm sandbox`: add a word, change it and save, check only, add one that is already in the deck, and
+- PRs 10 and 11, in `pnpm sandbox`: add a word, change it and save, check only, add one that is already in the deck, and
   do it all with the keyboard.
-- PR 13, in `just sandbox-anki`: download a recording in another tab, and come back to the card helper.
+- PR 12, in `just sandbox-anki`: download a recording in another tab, and come back to the card helper.
+- PR 16, in `just sandbox-anki`: add a first word, and look at both decks' options in Anki.
 - PR 18, in `just sandbox-anki`: add a word with Listening off, and take it back with one Undo.
 
 ## Left out
