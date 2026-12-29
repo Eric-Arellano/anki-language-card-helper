@@ -198,7 +198,7 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
   `AudioInputs.svelte` to a pure `lib/recording-messages.ts`.
 - Unit tests: one download and several, a spelling with two readings, an answer that comes too late, and each message.
 
-## PR 13: Split `attach.ts` by subject
+## PR 13 (done): Split `attach.ts` by subject
 
 Moves only. Its header says it is the one intake for media, but it does two more things.
 

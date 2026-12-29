@@ -4,13 +4,8 @@ import { attachmentsChange } from '@anki-hebrew/card/changed-from.ts';
 import type { Recordings } from '@anki-hebrew/card/draft.ts';
 import { recordedFormNamedBy } from '@anki-hebrew/card/forvo-filename.ts';
 import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
-import {
-  boxForStrayRecording,
-  draggedKinds,
-  isAudio,
-  pastedFiles,
-  recordedFormAt,
-} from '#lib/media/attach.ts';
+import { isAudio, pastedFiles } from '#lib/media/attach.ts';
+import { boxForStrayRecording, draggedKinds, recordedFormAt } from '#lib/media/drop-target.ts';
 import { type SpelledForm, withoutRecordings } from '#lib/recording-messages.ts';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
 import Row from '../ui/Row.svelte';

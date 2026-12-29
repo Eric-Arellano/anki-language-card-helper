@@ -7,17 +7,9 @@
 import type { VariantPrompt } from '@anki-hebrew/anki/note-type.ts';
 import type { Attachment } from '@anki-hebrew/card/attachments.ts';
 import type { Snippet } from 'svelte';
-import {
-  draggedKinds,
-  encodeImages,
-  imageFieldAt,
-  isAudio,
-  isImage,
-  pastedFiles,
-  showingAttachment,
-  withAttached,
-  wouldLeavePage,
-} from '#lib/media/attach.ts';
+import { encodeImages, isAudio, isImage, pastedFiles, withAttached } from '#lib/media/attach.ts';
+import { draggedKinds, imageFieldAt, wouldLeavePage } from '#lib/media/drop-target.ts';
+import { showingAttachment } from '#lib/media/show.ts';
 import { shortcutKeys } from '#lib/shortcut.ts';
 import FileSlot from './FileSlot.svelte';
 

@@ -6,7 +6,7 @@ import type { WordInProgress } from '#lib/api/draft.ts';
 import CardEditor from '#lib/components/CardEditor.svelte';
 import Settings from '#lib/components/settings/Settings.svelte';
 import TopBar from '#lib/components/TopBar.svelte';
-import { wouldLeavePage } from '#lib/media/attach.ts';
+import { wouldLeavePage } from '#lib/media/drop-target.ts';
 import type { PageProps } from './$types';
 
 let { data }: PageProps = $props();
