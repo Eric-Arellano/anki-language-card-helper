@@ -10,8 +10,7 @@ can't know that ספר is also “barber” if nobody tells them, and often the 
 what else a learner can use without Claude. Writing the hint stays the learner's job, or Claude's.
 
 The Writing hint, and everything about two Hebrew words with the same English, is in
-`tell-same-english-words-apart.md`. The two plans can land in either order. The rest of the form is in
-`simpler-word-form.md`.
+`tell-same-english-words-apart.md`. The two plans can land in either order.
 
 ### What needs Claude
 
@@ -42,7 +41,7 @@ Measured on 2026-12-27 and 28, on my deck's 115 words (read-only) and the local 
 - **Amber means that one is probably needed.** Once there is a hint, the message is a quiet reminder of what to tell
   apart. With nothing to tell apart, it says nothing.
 - **The Reading hint waits behind a button, and opens itself when it is flagged**, by the rule in
-  `simpler-word-form.md`.
+  `writing-for-learners.md`. A blank one that nobody opened goes away with its flag.
 - **A flagged hint is never required.** *Rejected: requiring one, or a click on “Skip the hint”, because without Claude
   it would stop a learner on about one word in four, by the hardest thing on the page to write.*
 - **The review step repeats an amber flag, only when adding a word**, because Cmd+Enter skips the rest of the page. It
@@ -70,8 +69,8 @@ Measured on 2026-12-27 and 28, on my deck's 115 words (read-only) and the local 
 
 ## PR 1: Open the Reading hint only when the word needs one
 
-- `homographsOf`'s answer opens the box in amber. Without a flag, “Hints and examples” shows the examples and “+ Add a
-  reading hint”.
+- `homographsOf`'s answer opens the box in amber. Without a flag, “Hints and examples” shows only the examples, and “+ Add
+  a hint to the Hebrew” joins the row of buttons in `CardEditor.svelte`, whose `waitingFields` holds the box back.
 - The other readings show above the box, since they are why it opened.
 - While a search runs again, the last answer holds, so typing never makes the box come and go.
 - `/he/better-cards/` says when the box opens. Its picture is of ספר, which opens it.
@@ -113,3 +112,14 @@ Measured on 2026-12-27 and 28, on my deck's 115 words (read-only) and the local 
 - **Shortening long definitions without Claude.** 2,147 of 16,217 run over 60 characters, and the one for כלב runs
   over 100. It would be the next gap to close for a learner without Claude.
 - **A verb's other forms as readings**, such as שאלה, “she asked”, which needs the index to keep each form's niqqud.
+
+## Open
+
+- **Open:** whether to lay the form out again once this plan and `tell-same-english-words-apart.md` land. With no Writing
+  hint, and a Reading hint only when a word needs one, “Hints and examples” will hold only examples for most words.
+  - The Reading hint could move to “Word”, beside the spelling that has two readings, as the notice about another word
+    for “car” moves under its meaning. Then what a word needs or probably needs would all come before the line “That's
+    all a word needs. The rest makes its cards better.” Against it, the hardest thing to write would come early.
+  - That line avoids calling the rest optional, because an amber hint isn't quite. Reword or move it with the layout.
+  - Before deciding, watch someone who has never seen the card helper add a word with a picture, in
+    `pnpm sandbox new-learner` and without my help.
