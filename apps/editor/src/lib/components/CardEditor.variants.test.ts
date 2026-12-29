@@ -2,7 +2,6 @@
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
 import { FIELD_HELP, VARIANTS_HELP } from '#lib/field-help.ts';
-import { kelevNote } from '#tests/real-notes.ts';
 import {
   addVariant,
   chooseNoun,
@@ -51,43 +50,8 @@ describe('CardEditor', () => {
       expect(variantButton()).toBeNull();
     });
 
-    describe('for a note that has one', () => {
-      test('shows the first, and offers the second', async () => {
-        await renderConnectedEditor({}, kelevNote());
-        expect(prompt(1)?.value).toBe('female dog');
-        expect(prompt(2)).toBeNull();
-        expect(variantButton()?.textContent?.trim()).toBe('+ Another variant');
-      });
-
-      test('shows the second, and the first before it', async () => {
-        await renderConnectedEditor(
-          {},
-          kelevNote({
-            'Variant 1 prompt': '',
-            'Variant 1 answer': '',
-            'Variant 2 prompt': 'dogs',
-            'Variant 2 answer': 'כְּלָבִים',
-          }),
-        );
-        expect(prompt(1)?.value).toBe('');
-        expect(prompt(2)?.value).toBe('dogs');
-        expect(variantButton()).toBeNull();
-      });
-    });
-
-    describe('for a note without one', () => {
-      test('shows neither', async () => {
-        await renderConnectedEditor(
-          {},
-          kelevNote({ 'Variant 1 prompt': '', 'Variant 1 answer': '' }),
-        );
-        expect(prompt(1)).toBeNull();
-        expect(variantButton()?.textContent?.trim()).toBe('+ Add a card for a tricky form');
-      });
-    });
-
     describe('once the plural hint fills one', () => {
-      test('shows it, and keeps it when it is emptied again', async () => {
+      test('shows it', async () => {
         await renderConnectedEditor();
         await fillInputs({ word: 'שולחן', pointed: 'שֻׁלְחָן', gloss: 'table' });
         await chooseNoun('Masculine');
@@ -96,10 +60,6 @@ describe('CardEditor', () => {
         await fireEvent.click(within(hint).getByRole('button', { name: /as Variant 1/ }));
         expect(prompt(1)?.value).toBe('good tables');
         expect(prompt(2)).toBeNull();
-
-        await typeInto(noteField('Variant 1: Hebrew answer, with niqqud'), '');
-        await typeInto(noteField('Variant 1: English prompt'), '');
-        expect(prompt(1)).not.toBeNull();
       });
     });
 

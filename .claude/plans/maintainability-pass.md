@@ -145,7 +145,7 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
   textareas side by side still line up.
 - “Remove the Writing hint” in `tell-same-english-words-apart.md` then deletes one file here.
 
-## PR 8: Give each optional part a section of its own
+## PR 8 (done): Give each optional part a section of its own
 
 - `HintsAndExamples.svelte`, `UnusualVariants.svelte` and `Comments.svelte` in `fields/` replace the loop over groups in
   `CardEditor`, with its two snippets.

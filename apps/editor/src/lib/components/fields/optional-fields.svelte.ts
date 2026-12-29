@@ -1,0 +1,72 @@
+// Which of the fields that most words leave blank show: each variant and the comments wait behind a
+// button. Whatever writes into one shows it for good: a held note, typing, or the plural hint.
+// Emptying it again never pulls a field out from under the cursor.
+
+import type { FieldKey, VariantPrompt } from '@anki-hebrew/anki/note-type.ts';
+import type { CardDraft } from '@anki-hebrew/card/draft.ts';
+import { fieldsShownFor } from '@anki-hebrew/card/shown-fields.ts';
+import { VARIANT_PROMPTS, variantsUsed } from '@anki-hebrew/card/variants.ts';
+import { tick } from 'svelte';
+import { inputId } from '#lib/input-ids.ts';
+
+export type OptionalFields = ReturnType<typeof createOptionalFields>;
+
+/** The optional fields of `draft`, which must be a state proxy, since `setEdit` writes into it. */
+export function createOptionalFields({
+  draft,
+  inAnki,
+}: {
+  draft: CardDraft;
+  // The opened note's own draft. A field that Anki holds shows even where the restored draft emptied
+  // it, so the learner sees what a save would remove.
+  inAnki: CardDraft | undefined;
+}) {
+  const atStart = inAnki === undefined ? [draft] : [draft, inAnki];
+  let variantsShown = $state(Math.max(...atStart.map(variantsUsed)));
+  let commentsShown = $state(atStart.some(({ edits }) => (edits.comments ?? '').trim() !== ''));
+
+  const usableVariants = $derived.by(() => {
+    const fields: readonly FieldKey[] = fieldsShownFor(draft.inputs.partOfSpeech);
+    return VARIANT_PROMPTS.filter((prompt) => fields.includes(prompt));
+  });
+
+  return {
+    /** The prompt of each variant that shows. */
+    get variants(): VariantPrompt[] {
+      return usableVariants.slice(0, variantsShown);
+    },
+
+    get variantWaits(): boolean {
+      return variantsShown < usableVariants.length;
+    },
+
+    get commentsShown(): boolean {
+      return commentsShown;
+    },
+
+    /** Shows the next variant, and moves to it. */
+    async showVariant(): Promise<void> {
+      const prompt = usableVariants[variantsShown];
+      if (prompt === undefined) return;
+      variantsShown += 1;
+      await focusField(prompt);
+    },
+
+    /** Shows the comments, and moves to them. */
+    async showComments(): Promise<void> {
+      commentsShown = true;
+      await focusField('comments');
+    },
+
+    /** Writes any field's text. Every edit goes through here, so that filling a variant shows it. */
+    setEdit(field: FieldKey, value: string): void {
+      draft.edits[field] = value;
+      variantsShown = Math.max(variantsShown, variantsUsed(draft));
+    },
+  };
+}
+
+async function focusField(field: FieldKey) {
+  await tick();
+  document.getElementById(inputId(field))?.focus();
+}

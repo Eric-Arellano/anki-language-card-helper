@@ -103,10 +103,10 @@ replacing the draft, and the hint's “Improve with Claude” button.
 ## PR 2: Give the Reading hint a section, only when the word needs one
 
 - `homographsOf`'s answer opens the section, with the draft already in it. Without another reading or text,
-  `waitingFields` in `CardEditor.svelte` holds the field back.
+  `fields/optional-fields.svelte.ts` holds the field back.
 - The other readings show above the box, since they are why it opened. They are quiet, as the hint is filled in.
 - While a search runs again, the last answer holds, so typing never makes the section come and go.
-- In `OPTIONAL_SECTIONS` in `CardEditor.svelte`, “Hints and examples” becomes “Reading hint” and “Examples”.
+- `fields/HintsAndExamples.svelte` splits into a section for “Reading hint” and one for “Examples”.
 - `writing-for-learners.md` says that a field most words leave blank waits behind a button. The Reading hint becomes the
   exception, because the app knows which words need one.
 - `/he/better-cards/` says when the section opens. Its picture is of ספר, which opens it.
@@ -118,8 +118,8 @@ replacing the draft, and the hint's “Improve with Claude” button.
 - “Media”, “Examples”, “Unusual variants”, “Comments” and the row of buttons become “Make your cards better”.
 - Before there is a part of speech, the section has only Images and Audio, as “Media” does today, because the other
   rows' help and requests depend on it.
-- The examples open and stay open as `variantsShown` does for variants. One that Anki holds shows even where the restored
-  draft emptied it. The row's header then has Claude's button, until an example has text.
+- The examples open and stay open as variants do, in `fields/optional-fields.svelte.ts`. One that Anki holds
+  shows even where the restored draft emptied it. The row's header then has Claude's button, until an example has text.
 - The line above becomes “Your word needs only the parts above.”
 - `writing-for-learners.md` lists examples among the fields that always show. That changes to images and recordings, with
   the reason: the button that opens the examples also fills them in.
