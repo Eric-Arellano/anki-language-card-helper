@@ -15,7 +15,7 @@ export type DictionaryNoun = {
   femininePlurals: string[];
 };
 
-type DictionaryAdjective = {
+export type DictionaryAdjective = {
   feminineSingulars: string[];
   masculinePlurals: string[];
   femininePlurals: string[];

@@ -8,11 +8,13 @@
 
 import type { DictionaryCandidate, DictionaryInfinitive } from '@anki-hebrew/dictionary/types.ts';
 import { hasInfinitive } from '@anki-hebrew/hebrew/binyan.ts';
-import { isSamePointedText, toDefectiveKey } from '@anki-hebrew/hebrew/normalize.ts';
+import { isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
 import type { CardInputsDraft } from './inputs.ts';
 import { withDefinitionsOffered } from './meanings/edit-list.ts';
-
-type Choices<Inputs> = { [Key in keyof Inputs]?: NonNullable<Inputs[Key]>[] };
+import { adjectiveFromEntry } from './parts-of-speech/adjective.ts';
+import { type Choices, choicesAmong, onlyValue } from './parts-of-speech/entry-values.ts';
+import { type NounChoices, nounFromEntry } from './parts-of-speech/noun.ts';
+import { infinitiveChoices, verbFromEntry } from './parts-of-speech/verb.ts';
 
 // Shaped like the inputs, so that a part of speech is never offered another's forms. Each list holds
 // two or more values, except where `prefillBlanks` offers the one value a note already holds
@@ -22,8 +24,7 @@ export type PrefillChoices = Choices<
 > & {
   // Each fills both `word` and `wordPointed`.
   infinitives?: DictionaryInfinitive[];
-  // A gender comes with its `pluralOnly`, which is never offered alone.
-  noun: Choices<Omit<CardInputsDraft['noun'], 'pluralOnly'>>;
+  noun: NounChoices;
   verb: Choices<CardInputsDraft['verb']>;
   adjective: Choices<CardInputsDraft['adjective']>;
 };
@@ -43,114 +44,38 @@ function prefillForms(
   draft: CardInputsDraft,
   candidate: DictionaryCandidate,
 ): { draft: CardInputsDraft; choices: PrefillChoices } {
+  const { partOfSpeech } = candidate;
   // The page title is the dictionary's own unpointed spelling, so `ערים` typed becomes `עיר`.
   const word = { word: candidate.title, wordPointed: candidate.pointed ?? '' };
-  switch (candidate.partOfSpeech) {
+  const root = onlyValue(candidate.roots);
+  const sharedChoices = { ...NO_CHOICES, root: choicesAmong(candidate.roots) };
+  switch (partOfSpeech) {
     case 'noun': {
-      const { gender, plurals, feminineSingulars, femininePlurals } = candidate.noun;
+      const { noun, choices } = nounFromEntry(candidate.noun);
       return {
-        draft: {
-          ...draft,
-          ...word,
-          partOfSpeech: 'noun',
-          root: onlyValue(candidate.roots),
-          noun: {
-            gender: gender?.gender,
-            pluralOnly: gender?.pluralOnly ?? false,
-            plural: onlyValue(plurals),
-            feminine: onlyValue(feminineSingulars),
-            femininePlural: onlyValue(femininePlurals),
-          },
-        },
-        choices: {
-          ...NO_CHOICES,
-          root: choicesAmong(candidate.roots),
-          noun: {
-            plural: choicesAmong(plurals),
-            feminine: choicesAmong(feminineSingulars),
-            femininePlural: choicesAmong(femininePlurals),
-          },
-        },
+        draft: { ...draft, ...word, partOfSpeech, root, noun },
+        choices: { ...sharedChoices, noun: choices },
       };
     }
     case 'verb': {
-      // The deck's verbs go by their infinitive, while the dictionary's go by the past 3ms, which
-      // the note quizzes beside it: the past can't predict the infinitive, `הָלַךְ` → `לָלֶכֶת`,
-      // nor the infinitive the past. The infinitive is what “to speak” asks for and what follows
-      // “I want”. A pu'al or huf'al has none, so it goes by its past, as a noun goes by its title.
-      // *Rejected: the past 3ms as the word, because over a quarter share their spelling with
-      // another entry, like `כתב` with the noun, where under 1% of infinitives do.*
-      const { binyan, infinitives, presents, futures } = candidate.verb;
-      const verbForms = {
-        binyan,
-        pastPointed: candidate.pointed ?? '',
-        present: onlyValue(presents),
-        future: onlyValue(futures),
-      };
-      const choices: PrefillChoices = {
-        ...NO_CHOICES,
-        root: choicesAmong(candidate.roots),
-        verb: { present: choicesAmong(presents), future: choicesAmong(futures) },
-      };
-      if (!hasInfinitive(binyan)) {
-        return {
-          draft: {
-            ...draft,
-            ...word,
-            partOfSpeech: 'verb',
-            root: onlyValue(candidate.roots),
-            verb: { ...verbForms, pastUnpointed: '' },
-          },
-          choices,
-        };
-      }
-      const infinitive = infinitives.length === 1 ? infinitives[0] : undefined;
+      const { choices, infinitives, ...inputs } = verbFromEntry(candidate, draft.word);
       return {
-        draft: {
-          ...draft,
-          word: infinitive === undefined ? '' : unpointedInfinitive(infinitive, draft.word),
-          wordPointed: infinitive?.pointed ?? '',
-          partOfSpeech: 'verb',
-          root: onlyValue(candidate.roots),
-          // The title is the dictionary's own spelling of the past.
-          verb: { ...verbForms, pastUnpointed: candidate.title },
-        },
-        choices: { ...choices, infinitives: choicesAmong(infinitives) },
+        draft: { ...draft, ...inputs, partOfSpeech, root },
+        choices: { ...sharedChoices, infinitives, verb: choices },
       };
     }
     case 'adjective': {
-      const { feminineSingulars, masculinePlurals, femininePlurals } = candidate.adjective;
+      const { adjective, choices } = adjectiveFromEntry(candidate.adjective);
       return {
-        draft: {
-          ...draft,
-          ...word,
-          partOfSpeech: 'adjective',
-          root: onlyValue(candidate.roots),
-          adjective: {
-            feminine: onlyValue(feminineSingulars),
-            masculinePlural: onlyValue(masculinePlurals),
-            femininePlural: onlyValue(femininePlurals),
-          },
-        },
-        choices: {
-          ...NO_CHOICES,
-          root: choicesAmong(candidate.roots),
-          adjective: {
-            feminine: choicesAmong(feminineSingulars),
-            masculinePlural: choicesAmong(masculinePlurals),
-            femininePlural: choicesAmong(femininePlurals),
-          },
-        },
+        draft: { ...draft, ...word, partOfSpeech, root, adjective },
+        choices: { ...sharedChoices, adjective: choices },
       };
     }
     case 'adverb':
     case 'preposition':
     case 'phrase':
     case 'other':
-      return {
-        draft: { ...draft, ...word, partOfSpeech: candidate.partOfSpeech },
-        choices: NO_CHOICES,
-      };
+      return { draft: { ...draft, ...word, partOfSpeech }, choices: NO_CHOICES };
   }
 }
 
@@ -219,27 +144,4 @@ function fillBlanks<Inputs extends Record<string, string | undefined>>(
 
 function isBlank(value: string | undefined): boolean {
   return value === undefined || value.trim() === '';
-}
-
-function infinitiveChoices(
-  held: string,
-  infinitives: readonly DictionaryInfinitive[],
-): DictionaryInfinitive[] | undefined {
-  const differs =
-    !isBlank(held) && infinitives.some(({ pointed }) => !isSamePointedText(held, pointed));
-  return differs ? [...infinitives] : choicesAmong(infinitives);
-}
-
-// The human's spelling stands in for one the dictionary lacks, so long as it is this infinitive.
-function unpointedInfinitive({ pointed, unpointed }: DictionaryInfinitive, typed: string): string {
-  if (unpointed !== undefined) return unpointed;
-  return toDefectiveKey(typed) === toDefectiveKey(pointed) ? typed.trim() : '';
-}
-
-function onlyValue(values: readonly string[]): string {
-  return values.length === 1 ? (values[0] ?? '') : '';
-}
-
-function choicesAmong<T>(values: readonly T[]): T[] | undefined {
-  return values.length > 1 ? [...values] : undefined;
 }

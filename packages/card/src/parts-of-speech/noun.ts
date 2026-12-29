@@ -1,6 +1,8 @@
 import type { FieldValues } from '@anki-hebrew/anki/note-type.ts';
+import type { DictionaryNoun } from '@anki-hebrew/dictionary/types.ts';
 import type { Gender } from '@anki-hebrew/hebrew/gender.ts';
-import { type FormLine, type FormsByLabel, formsHtml } from './forms.ts';
+import { type Choices, choicesAmong, onlyValue } from './entry-values.ts';
+import { type FormLine, type FormsByLabel, formsHtml, type LabeledForm } from './forms.ts';
 import { answerTov, isPluralTov, pointedAnswerTov } from './tov.ts';
 
 // The forms are pointed, as the human copies them from a dictionary, and any may be blank. A noun
@@ -21,8 +23,34 @@ export type NounDraft = {
   femininePlural: string;
 };
 
+// A gender comes with its `pluralOnly`, which is never offered alone.
+export type NounChoices = Choices<Omit<NounDraft, 'pluralOnly'>>;
+
 export function emptyNounDraft(): NounDraft {
   return { gender: undefined, pluralOnly: false, plural: '', feminine: '', femininePlural: '' };
+}
+
+/** A noun's inputs from its dictionary entry, with the choices where it gives several values. */
+export function nounFromEntry({
+  gender,
+  plurals,
+  feminineSingulars,
+  femininePlurals,
+}: DictionaryNoun): { noun: NounDraft; choices: NounChoices } {
+  return {
+    noun: {
+      gender: gender?.gender,
+      pluralOnly: gender?.pluralOnly ?? false,
+      plural: onlyValue(plurals),
+      feminine: onlyValue(feminineSingulars),
+      femininePlural: onlyValue(femininePlurals),
+    },
+    choices: {
+      plural: choicesAmong(plurals),
+      feminine: choicesAmong(feminineSingulars),
+      femininePlural: choicesAmong(femininePlurals),
+    },
+  };
 }
 
 export function missingNounInputs({ gender }: NounDraft): 'gender'[] {
@@ -77,6 +105,14 @@ export function nounDraftFrom({
     feminine: forms.get('feminine') ?? '',
     femininePlural: forms.get('feminine plural') ?? '',
   };
+}
+
+export function labeledNounForms({ plural, feminine, femininePlural }: NounDraft): LabeledForm[] {
+  return [
+    { label: 'plural', form: plural },
+    { label: 'feminine', form: feminine },
+    { label: 'feminine plural', form: femininePlural },
+  ];
 }
 
 // The plural alone, as דג has, or all three forms once a masculine noun has a feminine counterpart,

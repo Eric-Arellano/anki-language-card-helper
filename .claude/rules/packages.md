@@ -16,7 +16,8 @@ Imports point one way: `hebrew`, `anki` and `claude` import none of ours, `dicti
   settings.
 - `card` turns the editor's inputs into fields and back, and fills them from the dictionary and
   from Claude's answers. It is pure like `hebrew`.
-  - `parts-of-speech/` holds a part of speech's own inputs.
+  - `parts-of-speech/` holds a part of speech's own inputs, and each rule that differs by part of
+    speech. The `switch` that picks between them stays outside, in the file for its subject.
   - `meanings/` holds the list of meanings.
   - `ai/` holds what Claude is asked and how its answers fill the inputs.
   - `checks/` holds what only advises the human, never filling a field.

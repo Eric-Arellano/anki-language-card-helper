@@ -1,5 +1,7 @@
 import type { FieldValues } from '@anki-hebrew/anki/note-type.ts';
-import { type FormsByLabel, formsHtml } from './forms.ts';
+import type { DictionaryAdjective } from '@anki-hebrew/dictionary/types.ts';
+import { type Choices, choicesAmong, onlyValue } from './entry-values.ts';
+import { type FormsByLabel, formsHtml, type LabeledForm } from './forms.ts';
 
 // The forms are pointed, as the human copies them from a dictionary, and any may be blank.
 export type AdjectiveInputs = {
@@ -10,6 +12,26 @@ export type AdjectiveInputs = {
 
 export function emptyAdjectiveInputs(): AdjectiveInputs {
   return { feminine: '', masculinePlural: '', femininePlural: '' };
+}
+
+/** An adjective's inputs from its dictionary entry, with the choices where it gives several values. */
+export function adjectiveFromEntry({
+  feminineSingulars,
+  masculinePlurals,
+  femininePlurals,
+}: DictionaryAdjective): { adjective: AdjectiveInputs; choices: Choices<AdjectiveInputs> } {
+  return {
+    adjective: {
+      feminine: onlyValue(feminineSingulars),
+      masculinePlural: onlyValue(masculinePlurals),
+      femininePlural: onlyValue(femininePlurals),
+    },
+    choices: {
+      feminine: choicesAmong(feminineSingulars),
+      masculinePlural: choicesAmong(masculinePlurals),
+      femininePlural: choicesAmong(femininePlurals),
+    },
+  };
 }
 
 /** The fields an adjective's inputs write, given `word` as Anki field HTML. */
@@ -31,4 +53,16 @@ export function adjectiveInputsFrom(forms: FormsByLabel): AdjectiveInputs {
     masculinePlural: forms.get('masculine plural') ?? '',
     femininePlural: forms.get('feminine plural') ?? '',
   };
+}
+
+export function labeledAdjectiveForms({
+  feminine,
+  masculinePlural,
+  femininePlural,
+}: AdjectiveInputs): LabeledForm[] {
+  return [
+    { label: 'feminine', form: feminine },
+    { label: 'masculine plural', form: masculinePlural },
+    { label: 'feminine plural', form: femininePlural },
+  ];
 }

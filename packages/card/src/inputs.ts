@@ -20,6 +20,7 @@ import {
 import {
   completeVerb,
   emptyVerbDraft,
+  missingVerbInputs,
   type VerbDraft,
   type VerbInputs,
 } from './parts-of-speech/verb.ts';
@@ -129,15 +130,6 @@ function showsRoot(partOfSpeech: PartOfSpeech | undefined): boolean {
 /** The root `draft` will save, as `formatRoot` writes it, or `undefined` while it has none. */
 export function draftRoot({ partOfSpeech, root }: CardInputsDraft): string | undefined {
   return showsRoot(partOfSpeech) ? formatRoot(root) : undefined;
-}
-
-// The past comes before the binyan in the editor's row of forms, and is there only while the
-// binyan has an infinitive to go beside.
-function missingVerbInputs({ binyan, pastUnpointed }: VerbDraft): RequiredInput[] {
-  return [
-    ...(hasInfinitive(binyan) ? ifBlank('pastUnpointed', pastUnpointed) : []),
-    ...ifBlank('binyan', binyan),
-  ];
 }
 
 /**

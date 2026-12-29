@@ -83,12 +83,14 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
 - `unpointedPast` becomes `pastUnpointed`, to match. *Rejected: calling it `past`, to match `word`, because the name would then
   mean the opposite of what it means today, and a missed use would still typecheck.*
 
-## PR 2: Give each part of speech one file
+## PR 2 (done): Give each part of speech one file
 
 - `noun.ts`, `verb.ts` and `adjective.ts` in `parts-of-speech/` already compose a part's fields and read them back.
   Each also takes how a dictionary entry fills the part in, what is still missing, and how its forms are labelled.
-- `prefill.ts`, `inputs.ts`, `compose.ts` and `forms.ts` keep one `switch` each, which only calls these.
+- `prefill.ts`, `inputs.ts`, `compose.ts` and a new `word-forms.ts` keep one `switch` each, which only calls these.
   `prefill.ts` also keeps `fillBlanks`, which every part shares.
+- `word-forms.ts` takes `labeledForms` and `wordUsage` from `forms.ts`, which the three files import, so that there is
+  no import cycle.
 - The comment on why a verb goes by its infinitive moves to `verb.ts`.
 
 ## PR 3: Search once typing pauses, in one place
