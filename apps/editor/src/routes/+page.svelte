@@ -83,7 +83,7 @@ function refuseDragInSettings(event: DragEvent) {
        once, as its starting draft. -->
   {#key card}
     <CardEditor
-      {note}
+      openedNote={note}
       {restoredWord}
       {claude}
       cardTypesOff={data.cardTypesOff}

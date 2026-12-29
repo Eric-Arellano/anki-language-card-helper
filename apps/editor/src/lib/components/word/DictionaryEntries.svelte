@@ -1,4 +1,5 @@
 <script lang="ts">
+import type { EntryPick } from '@anki-hebrew/card/entry-pick.ts';
 import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { untrack } from 'svelte';
@@ -22,8 +23,8 @@ let {
   verbPast: string | undefined;
   // `undefined` while there's nothing to look up; resolves to `undefined` while typing goes on.
   lookup: Promise<DictionaryLookup | undefined> | undefined;
-  picked: DictionaryCandidate | undefined;
-  // While editing, a pick only fills blanks, so the entries say so.
+  picked: EntryPick | undefined;
+  // Once Anki holds the word, a pick only fills blanks, so the entries say so.
   editing: boolean;
   // While editing, whether the entries show before the human asks for them.
   startsOpen: boolean;
@@ -51,7 +52,12 @@ function summary({ match, candidates }: DictionaryLookup): string {
 {/snippet}
 
 {#snippet wiktionaryLink(result: DictionaryLookup | undefined)}
-  {@const page = wiktionaryPage({ word, verbPast, picked, lookup: result })}
+  {@const page = wiktionaryPage({
+    word,
+    verbPast,
+    picked: picked?.candidate,
+    lookup: result,
+  })}
   <ExternalLink
     label={LINKS.wiktionary.label}
     url={buildLinkUrl(LINKS.wiktionary, page.title)}
@@ -88,9 +94,11 @@ function summary({ match, candidates }: DictionaryLookup): string {
     <div class="space-y-2 rounded-lg border border-sky-800 bg-sky-950/40 px-4 py-3">
       <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span class="text-sm text-taupe-400">
-          {editing ? 'Filled in the blanks from Wiktionary:' : 'Filled in from Wiktionary:'}
+          {picked.onlyBlanks
+            ? 'Filled in the blanks from Wiktionary:'
+            : 'Filled in from Wiktionary:'}
         </span>
-        {@render headline(picked)}
+        {@render headline(picked.candidate)}
         <span class="ms-auto flex flex-wrap items-center gap-2">
           {@render wiktionaryLink(undefined)}
           <button type="button" class="text-sm" onclick={onunpick}>Undo and choose another</button>

@@ -9,6 +9,7 @@ import {
 import { meaningsRequest } from '@anki-hebrew/card/ai/meanings.ts';
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
 import { suggestBlocker, suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
+import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import { examplesWithoutWord } from '@anki-hebrew/card/checks/examples.ts';
 import {
   type CardDraft,
@@ -19,7 +20,7 @@ import {
   isUntouched,
 } from '@anki-hebrew/card/draft.ts';
 import { type EntryPick, inputsForAnotherWord, pickEntry } from '@anki-hebrew/card/entry-pick.ts';
-import { draftFromNote, type NoteDraft } from '@anki-hebrew/card/from-note.ts';
+import { draftFromNote, type UnofferedValues } from '@anki-hebrew/card/from-note.ts';
 import {
   draftRoot,
   holdsVerbPast,
@@ -64,7 +65,7 @@ import DictionaryEntries from './word/DictionaryEntries.svelte';
 import InfinitiveChoices from './word/InfinitiveChoices.svelte';
 
 let {
-  note,
+  openedNote,
   restoredWord,
   claude,
   cardTypesOff,
@@ -74,10 +75,11 @@ let {
   onnextcard,
   onopennote,
 }: {
-  // The note this editor edits, or `undefined` for a new one. Read once, since the page remounts
-  // the editor for each card.
-  note?: LoadedNote;
-  // What the last window left unfinished of `note`, or of a new word. Read once too.
+  // The note this editor opened with, or `undefined` for a new word. Once that word is added,
+  // `inAnki` holds its note and this stays `undefined`. Read once, since the page remounts the
+  // editor for each card.
+  openedNote?: LoadedNote;
+  // What the last window left unfinished of `openedNote`, or of a new word. Read once too.
   restoredWord?: Omit<WordInProgress, 'note'>;
   claude: ClaudeAccess;
   // The card types the learner turned off for new words.
@@ -91,24 +93,26 @@ let {
   onopennote?: (note: LoadedNote) => void;
 } = $props();
 
-function draftInAnki(): NoteDraft {
-  return note === undefined ? { ...emptyCardDraft(), unoffered: {} } : draftFromNote(note.fields);
+type InAnki = { note: LoadedNote; draft: CardDraft };
+
+function readOpenedNote(): { opened: InAnki | undefined; unoffered: UnofferedValues } {
+  if (openedNote === undefined) return { opened: undefined, unoffered: {} };
+  const { unoffered, ...draft } = draftFromNote(openedNote.fields);
+  return { opened: { note: openedNote, draft }, unoffered };
 }
 
-const { unoffered, ...inAnki } = draftInAnki();
-const start = untrack(() => restoredWord?.draft) ?? inAnki;
-const editedWord =
-  untrack(() => note) === undefined ? undefined : inAnki.inputs.wordPointed || inAnki.inputs.word;
+const { opened, unoffered } = readOpenedNote();
+const blankDraft = emptyCardDraft();
+const start = untrack(() => restoredWord?.draft) ?? opened?.draft ?? blankDraft;
+const editedWord = opened && (opened.draft.inputs.wordPointed || opened.draft.inputs.word);
 const pageTitle = `${editedWord === undefined ? 'New word' : `Editing ${editedWord}`} · Hebrew card helper`;
-// The note as Anki last answered with it: as loaded, then as each save left it.
-let heldNote: LoadedNote | undefined = $state.raw(untrack(() => note));
+// The note as Anki last answered with it, and the draft it was made from: as loaded, then as each
+// add or save left it. `undefined` until a new word is added.
+let inAnki: InAnki | undefined = $state.raw(opened);
 // A state proxy never writes back to `start`, so it stays what the editor began with.
 let draft: CardDraft = $state(start);
-// The draft as Anki last held it, which changes are marked against: as loaded, then as each save
-// left it, so the markers clear after a save.
-let baseline: CardDraft = $state.raw(inAnki);
-// Only while there is a note in Anki to differ from.
-const marked = $derived(heldNote === undefined ? undefined : baseline);
+// What each change is marked against.
+const held: Held<CardDraft> = $derived(inAnki?.draft);
 // Until the human undoes the pick or types another word.
 let picked: EntryPick | undefined = $state.raw(untrack(() => restoredWord?.picked));
 // Until Anki answers, and if it can't, the learner counts as having added a word, so the help for a
@@ -136,7 +140,7 @@ const withVerbPast = $derived(holdsVerbPast(draft.inputs));
 // save under way still writes only what was reviewed.
 const wordToSave = $derived.by(() => {
   const copy = copyDraft(draft);
-  return { draft: copy, ...noteToSave(copy, heldNote?.fields) };
+  return { draft: copy, ...noteToSave(copy, inAnki?.note.fields) };
 });
 const draftBlocker = $derived.by((): SaveBlocker | undefined => {
   if (ankiSetup.problem !== undefined) return { kind: 'setupProblem' };
@@ -192,9 +196,9 @@ const sameMeaningSearch = $derived(
         sameMeaningQuery,
         () => sameMeaningQuery,
         async () =>
-          // The note being edited, with its word retyped, would otherwise list itself.
+          // The word's own note would otherwise be listed, once its word is retyped.
           (await findSameMeaningNotes(readOnlyAnki, meanings, deckWords)).filter(
-            (found) => found.noteId !== note?.noteId,
+            (found) => found.noteId !== inAnki?.note.noteId,
           ),
       ),
 );
@@ -222,11 +226,11 @@ const homographSearch = $derived(
 );
 // A new word's spelling alone is cheap to type again, but one retyped in a note is an edit.
 const replacesDraft = $derived(
-  heldNote === undefined ? changedBeyondWord(baseline, draft) : hasChanged(baseline, draft),
+  inAnki === undefined ? changedBeyondWord(blankDraft, draft) : hasChanged(inAnki.draft, draft),
 );
 // Not while Anki has a problem, since the header then says what to do first.
 const showsFirstWordHelp = $derived(
-  note === undefined &&
+  openedNote === undefined &&
     !ankiSetup.hasAddedWord &&
     ankiSetup.problem === undefined &&
     draft.inputs.word.trim() === '',
@@ -234,13 +238,15 @@ const showsFirstWordHelp = $derived(
 const claudeReady = $derived(claude.kind === 'ready');
 // What closing the window would lose, or `undefined` once Anki holds it all.
 const wordInProgress: WordInProgress | undefined = $derived(
-  hasChanged(baseline, draft) ? { note: heldNote, draft: wordToSave.draft, picked } : undefined,
+  hasChanged(inAnki?.draft ?? blankDraft, draft)
+    ? { note: inAnki?.note, draft: wordToSave.draft, picked }
+    : undefined,
 );
 
-// While editing, a pick fills only what the note leaves blank, rather than starting a new one.
+// Once Anki holds the word, a pick fills only what the draft leaves blank.
 function pick(candidate: DictionaryCandidate) {
   const filled = pickEntry($state.snapshot(draft.inputs), candidate, {
-    editing: note !== undefined,
+    onlyBlanks: inAnki !== undefined,
   });
   draft.inputs = filled.inputs;
   picked = filled.picked;
@@ -264,9 +270,11 @@ function retype() {
 // shows it for good: a held note, typing, or the plural hint, the last two through `setEdit`.
 // Emptying it again never pulls a field out from under the cursor. One that Anki holds shows even
 // where the restored draft emptied it, so the learner sees what a save would remove.
-let variantsShown = $state(Math.max(variantsUsed(start), variantsUsed(inAnki)));
+let variantsShown = $state(
+  Math.max(variantsUsed(start), variantsUsed(opened?.draft ?? blankDraft)),
+);
 let commentsShown = $state(
-  [start, inAnki].some(({ edits }) => (edits.comments ?? '').trim() !== ''),
+  [start, opened?.draft].some((each) => (each?.edits.comments ?? '').trim() !== ''),
 );
 const waitingFields: readonly FieldKey[] = $derived([
   ...VARIANT_PROMPTS.slice(variantsShown).flatMap(variantFields),
@@ -306,12 +314,11 @@ function setEdit(field: FieldKey, value: string) {
 }
 
 function saved(note: LoadedNote, savedDraft: CardDraft) {
-  heldNote = note;
-  baseline = savedDraft;
+  inAnki = { note, draft: savedDraft };
 }
 
 async function loadAgain() {
-  if (heldNote !== undefined) onopennote?.(await openNote(readOnlyAnki, heldNote.noteId));
+  if (inAnki !== undefined) onopennote?.(await openNote(readOnlyAnki, inAnki.note.noteId));
 }
 
 async function checkSetup() {
@@ -357,9 +364,9 @@ $effect(() => keepWordInProgress(wordInProgress));
           id={inputId('word')}
           label={wordLabel(draft.inputs, 'without')}
           lang="he"
-          takesFocus={note === undefined}
+          takesFocus={openedNote === undefined}
           choices={choices.word}
-          held={marked?.inputs.word}
+          held={held?.inputs.word}
           bind:value={draft.inputs.word}
           oninput={retype}
         />
@@ -391,7 +398,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     <DeckCheck
       words={needsHebrewLetters ? [] : deckWords}
       root={draftRoot(draft.inputs)}
-      editingNoteId={note?.noteId}
+      ownNoteId={inAnki?.note.noteId}
       {replacesDraft}
       onopen={(opened) => onopennote?.(opened)}
     />
@@ -399,8 +406,8 @@ $effect(() => keepWordInProgress(wordInProgress));
       word={draft.inputs.word}
       verbPast={withVerbPast ? draft.inputs.verb.unpointedPast : undefined}
       {lookup}
-      picked={picked?.candidate}
-      editing={note !== undefined}
+      {picked}
+      editing={inAnki !== undefined}
       startsOpen={start.inputs.partOfSpeech === undefined}
       onpick={pick}
       onunpick={unpick}
@@ -408,7 +415,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     <!-- In the Word section, under Wiktionary's entries, since picking one chooses it. -->
     <PartOfSpeechInput
       bind:partOfSpeech={draft.inputs.partOfSpeech}
-      held={marked && (marked.inputs.partOfSpeech ?? '')}
+      held={held && (held.inputs.partOfSpeech ?? '')}
       offered={choices.partOfSpeech}
       unoffered={unoffered.partOfSpeech}
     />
@@ -416,7 +423,7 @@ $effect(() => keepWordInProgress(wordInProgress));
 
   <MeaningsSection
     bind:meanings={draft.inputs.meanings}
-    held={marked?.inputs.meanings}
+    held={held?.inputs.meanings}
     {prepositions}
     claudeRequest={draft.inputs.partOfSpeech !== undefined && claudeReady
       ? meaningsRequest(
@@ -442,7 +449,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     {/snippet}
     <GrammarInputs
       bind:inputs={draft.inputs}
-      held={marked?.inputs}
+      held={held?.inputs}
       {choices}
       {unoffered}
       edits={draft.edits}
@@ -455,7 +462,7 @@ $effect(() => keepWordInProgress(wordInProgress));
   </Section>
 
   <!-- Not “the rest is optional”, since some words do need a hint. -->
-  {#if note === undefined}
+  {#if openedNote === undefined}
     <p class="hint">
       Your word needs only the parts above. Each section below makes its cards better.
     </p>
@@ -463,7 +470,7 @@ $effect(() => keepWordInProgress(wordInProgress));
 
   <MediaSection
     bind:media={draft.media}
-    held={marked?.media}
+    held={held?.media}
     listeningOn={!cardTypesOff.includes('Listening')}
     {meanings}
     word={{ unpointed: draft.inputs.word, pointed: draft.inputs.wordPointed }}
@@ -478,7 +485,7 @@ $effect(() => keepWordInProgress(wordInProgress));
       {title}
       {partOfSpeech}
       edits={draft.edits}
-      held={marked}
+      {held}
       word={draft.inputs.word.trim()}
       bind:examples={draft.examples}
       examplesWithoutWord={examplesWithoutWord({
@@ -559,7 +566,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     word={wordToSave}
     {replacesDraft}
     {onnextcard}
-    {heldNote}
+    heldNote={inAnki?.note}
     {cardTypesOff}
     makesDeck={ankiSetup.makesDeck}
     hasAddedWord={ankiSetup.hasAddedWord}

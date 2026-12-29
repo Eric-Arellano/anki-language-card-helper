@@ -6,20 +6,25 @@ import { type PrefillChoices, prefillBlanks, prefillDraft } from './prefill.ts';
 /** The dictionary entry the inputs were last filled from, and what undoes it. */
 export type EntryPick = {
   candidate: DictionaryCandidate;
+  // Whether it kept every input already filled in.
+  onlyBlanks: boolean;
   choices: PrefillChoices;
   // Meanings too, since one entry's definitions are wrong for another.
   before: CardInputsDraft;
   filledWord: string;
 };
 
-/** `before` filled from `candidate`: only its blanks while `editing` a note. */
+/** `before` filled from `candidate`: or only its blanks, for a word Anki holds. */
 export function pickEntry(
   before: CardInputsDraft,
   candidate: DictionaryCandidate,
-  { editing }: { editing: boolean },
+  { onlyBlanks }: { onlyBlanks: boolean },
 ): { inputs: CardInputsDraft; picked: EntryPick } {
-  const { draft, choices } = (editing ? prefillBlanks : prefillDraft)(before, candidate);
-  return { inputs: draft, picked: { candidate, choices, before, filledWord: draft.word } };
+  const { draft, choices } = (onlyBlanks ? prefillBlanks : prefillDraft)(before, candidate);
+  return {
+    inputs: draft,
+    picked: { candidate, onlyBlanks, choices, before, filledWord: draft.word },
+  };
 }
 
 /**
