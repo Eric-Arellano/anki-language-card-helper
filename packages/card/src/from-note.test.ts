@@ -45,7 +45,7 @@ function savedNew(
     composed: composeFields(inputs),
     edits,
     shownFields: shownFields(inputs.partOfSpeech),
-    withVerbPast: inputs.partOfSpeech === 'verb' && 'unpointedPast' in inputs.verb,
+    withVerbPast: inputs.partOfSpeech === 'verb' && 'pastUnpointed' in inputs.verb,
     media,
   });
 }
@@ -230,8 +230,8 @@ describe('draftFromNote', () => {
         meanings: verbDefinitions,
         verb: {
           binyan: "pi'el",
-          past: 'דִּבֵּר',
-          unpointedPast: 'דיבר',
+          pastPointed: 'דִּבֵּר',
+          pastUnpointed: 'דיבר',
           present: 'מְדַבֵּר',
           future: '',
         },
@@ -241,7 +241,7 @@ describe('draftFromNote', () => {
         partOfSpeech: 'verb',
         root: '',
         meanings: [{ english: 'to go', preposition: 'none' }],
-        verb: { binyan: "pa'al", past: '', unpointedPast: 'הלך', present: '', future: 'x' },
+        verb: { binyan: "pa'al", pastPointed: '', pastUnpointed: 'הלך', present: '', future: 'x' },
       },
       {
         ...word,
@@ -277,7 +277,7 @@ describe('draftFromNote', () => {
     // The one that has a past with niqqud can't go without its word's.
     test.each(
       everyPartOfSpeech.filter(
-        (inputs) => !('verb' in inputs && 'past' in inputs.verb && inputs.verb.past),
+        (inputs) => !('verb' in inputs && 'pastPointed' in inputs.verb && inputs.verb.pastPointed),
       ),
     )('saves a $partOfSpeech without niqqud, loaded again, unchanged', (inputs) => {
       const held = savedNew({ ...inputs, wordPointed: '' }, {}, everyMedia);
@@ -328,14 +328,14 @@ describe('draftFromNote', () => {
     });
 
     test('leaves both pasts blank, since its answers predate them', () => {
-      const { past, unpointedPast } = draftFromNote(held).inputs.verb;
-      expect({ past, unpointedPast }).toEqual({ past: '', unpointedPast: '' });
+      const { pastPointed, pastUnpointed } = draftFromNote(held).inputs.verb;
+      expect({ pastPointed, pastUnpointed }).toEqual({ pastPointed: '', pastUnpointed: '' });
     });
 
     test('saves it again with its past moved out of Forms and into the answers', () => {
       const withPast = saved(held, (inputs) => ({
         ...inputs,
-        verb: { ...inputs.verb, past: 'הָלַךְ', unpointedPast: 'הלך' },
+        verb: { ...inputs.verb, pastPointed: 'הָלַךְ', pastUnpointed: 'הלך' },
       }));
       expect(changedFields(held, withPast)).toEqual({
         Answer: 'ללכת הלך',
@@ -350,7 +350,7 @@ describe('draftFromNote', () => {
     const unnormalizedPast = 'ד\u05bc\u05b4בֵּר';
 
     test('reads each from its answer, the pointed one as the note spells it', () => {
-      const { past, unpointedPast } = draftFromNote({
+      const { pastPointed, pastUnpointed } = draftFromNote({
         ...blankNote,
         Word: 'לדבר',
         'Word pointed': 'לְדַבֵּר'.normalize('NFD'),
@@ -358,7 +358,10 @@ describe('draftFromNote', () => {
         'Answer pointed': `לְדַבֵּר ${unnormalizedPast}`,
         'Part of speech': 'verb',
       }).inputs.verb;
-      expect({ past, unpointedPast }).toEqual({ past: unnormalizedPast, unpointedPast: 'דיבר' });
+      expect({ pastPointed, pastUnpointed }).toEqual({
+        pastPointed: unnormalizedPast,
+        pastUnpointed: 'דיבר',
+      });
     });
   });
 
@@ -383,7 +386,7 @@ describe('draftFromNote', () => {
     test('saves another edit with its meanings as they were', () => {
       const withPast = saved(held, (inputs) => ({
         ...inputs,
-        verb: { ...inputs.verb, past: 'חִכָּה', unpointedPast: 'חיכה' },
+        verb: { ...inputs.verb, pastPointed: 'חִכָּה', pastUnpointed: 'חיכה' },
       }));
       expect(changedFields(held, withPast)).toEqual({
         Answer: 'לחכות חיכה',

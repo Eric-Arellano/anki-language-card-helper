@@ -136,8 +136,8 @@ export function draftFromNote(ankiFields: Readonly<Record<string, string>>): Not
       forms,
       // Only a verb's answers hold a past, where a noun's hold its `טוב`.
       ...(chips.partOfSpeech.value === 'verb'
-        ? { past: afterWord(wordPointed, text('answerPointed')), unpointedPast: ending }
-        : { past: undefined, unpointedPast: undefined }),
+        ? { pastPointed: afterWord(wordPointed, text('answerPointed')), pastUnpointed: ending }
+        : { pastPointed: undefined, pastUnpointed: undefined }),
     }),
     adjective: adjectiveInputsFrom(forms),
   };
@@ -161,7 +161,7 @@ export function draftFromNote(ankiFields: Readonly<Record<string, string>>): Not
       },
       audio: recordingsFrom(soundsInAnkiField(html('audio')), {
         word,
-        verbPast: holdsVerbPast(inputs) ? inputs.verb.unpointedPast : undefined,
+        verbPast: holdsVerbPast(inputs) ? inputs.verb.pastUnpointed : undefined,
       }),
     },
     unoffered: Object.fromEntries(

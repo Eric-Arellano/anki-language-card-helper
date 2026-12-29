@@ -36,9 +36,9 @@ let {
 const binyanErrorId = $props.id();
 // Only a warning, since a correct spelling can fail the comparison.
 const misspellsPast = $derived(
-  verb.unpointedPast.trim() !== '' &&
-    verb.past.trim() !== '' &&
-    !spellsWord(verb.past, verb.unpointedPast),
+  verb.pastUnpointed.trim() !== '' &&
+    verb.pastPointed.trim() !== '' &&
+    !spellsWord(verb.pastPointed, verb.pastUnpointed),
 );
 const shownUnofferedBinyan = $derived(verb.binyan === undefined ? unoffered.binyan : undefined);
 
@@ -58,23 +58,23 @@ function setBinyan(value: Binyan | '') {
         label="Past for “he”, with niqqud"
         lang="he"
         required={false}
-        choices={choices.past}
-        held={held?.past}
-        bind:value={verb.past}
+        choices={choices.pastPointed}
+        held={held?.pastPointed}
+        bind:value={verb.pastPointed}
       />
       <div class="grid content-start gap-1">
         <TextInput
-          id={inputId('unpointedPast')}
+          id={inputId('pastUnpointed')}
           label="Past for “he”, without niqqud"
           lang="he"
-          choices={choices.unpointedPast}
-          held={held?.unpointedPast}
-          bind:value={verb.unpointedPast}
+          choices={choices.pastUnpointed}
+          held={held?.pastUnpointed}
+          bind:value={verb.pastUnpointed}
         />
         {#if misspellsPast}
           <p class="text-sm text-amber-400" aria-live="polite">
             The past without niqqud doesn't have the same letters as
-            <bdi lang="he">{verb.past.trim()}</bdi>.
+            <bdi lang="he">{verb.pastPointed.trim()}</bdi>.
           </p>
         {/if}
       </div>

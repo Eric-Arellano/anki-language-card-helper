@@ -39,7 +39,7 @@ let {
 // The name of the input each form's spelling comes from.
 const SPELLING_INPUTS: Record<RecordedForm, string> = {
   word: INPUT_NAMES.word,
-  verbPast: INPUT_NAMES.unpointedPast,
+  verbPast: INPUT_NAMES.pastUnpointed,
 };
 
 const shownForms: RecordedForm[] = $derived(

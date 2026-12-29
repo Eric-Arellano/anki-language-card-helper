@@ -83,7 +83,7 @@ function prefillForms(
       const { binyan, infinitives, presents, futures } = candidate.verb;
       const verbForms = {
         binyan,
-        past: candidate.pointed ?? '',
+        pastPointed: candidate.pointed ?? '',
         present: onlyValue(presents),
         future: onlyValue(futures),
       };
@@ -99,7 +99,7 @@ function prefillForms(
             ...word,
             partOfSpeech: 'verb',
             root: onlyValue(candidate.roots),
-            verb: { ...verbForms, unpointedPast: '' },
+            verb: { ...verbForms, pastUnpointed: '' },
           },
           choices,
         };
@@ -113,7 +113,7 @@ function prefillForms(
           partOfSpeech: 'verb',
           root: onlyValue(candidate.roots),
           // The title is the dictionary's own spelling of the past.
-          verb: { ...verbForms, unpointedPast: candidate.title },
+          verb: { ...verbForms, pastUnpointed: candidate.title },
         },
         choices: { ...choices, infinitives: choicesAmong(infinitives) },
       };

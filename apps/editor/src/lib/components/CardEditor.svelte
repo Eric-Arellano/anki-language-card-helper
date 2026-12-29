@@ -405,7 +405,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     />
     <DictionaryEntries
       word={draft.inputs.word}
-      verbPast={withVerbPast ? draft.inputs.verb.unpointedPast : undefined}
+      verbPast={withVerbPast ? draft.inputs.verb.pastUnpointed : undefined}
       {lookup}
       {picked}
       editing={inAnki !== undefined}
@@ -476,7 +476,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     {meanings}
     word={{ unpointed: draft.inputs.word, pointed: draft.inputs.wordPointed }}
     verbPast={withVerbPast
-      ? { unpointed: draft.inputs.verb.unpointedPast, pointed: draft.inputs.verb.past }
+      ? { unpointed: draft.inputs.verb.pastUnpointed, pointed: draft.inputs.verb.pastPointed }
       : undefined}
   />
 

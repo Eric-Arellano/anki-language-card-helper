@@ -21,28 +21,30 @@ type VerbForms = { present: string; future: string };
 // `דיבר`. A verb without an infinitive goes by its past, so it has no second one.
 export type VerbInputs = VerbForms &
   (
-    | { binyan: BinyanWithInfinitive; past: string; unpointedPast: string }
+    | { binyan: BinyanWithInfinitive; pastPointed: string; pastUnpointed: string }
     | { binyan: Exclude<Binyan, BinyanWithInfinitive> }
   );
 
 export type VerbDraft = VerbForms & {
   binyan: Binyan | undefined;
-  past: string;
-  unpointedPast: string;
+  pastPointed: string;
+  pastUnpointed: string;
 };
 
 export function emptyVerbDraft(): VerbDraft {
-  return { binyan: undefined, past: '', unpointedPast: '', present: '', future: '' };
+  return { binyan: undefined, pastPointed: '', pastUnpointed: '', present: '', future: '' };
 }
 
 export function completeVerb({
   binyan,
-  past,
-  unpointedPast,
+  pastPointed,
+  pastUnpointed,
   ...forms
 }: VerbDraft): VerbInputs | undefined {
   if (binyan === undefined) return undefined;
-  return hasInfinitive(binyan) ? { ...forms, binyan, past, unpointedPast } : { ...forms, binyan };
+  return hasInfinitive(binyan)
+    ? { ...forms, binyan, pastPointed, pastUnpointed }
+    : { ...forms, binyan };
 }
 
 // The infinitive, then the past, as `ללכת הלך`: neither predicts the other. Each meaning's
@@ -61,10 +63,10 @@ export function composeVerbFields(
   verb: VerbInputs,
 ): FieldValues {
   return {
-    ...('unpointedPast' in verb
+    ...('pastUnpointed' in verb
       ? {
-          answer: withPast(word, verb.unpointedPast),
-          answerPointed: withPast(wordPointed, verb.past),
+          answer: withPast(word, verb.pastUnpointed),
+          answerPointed: withPast(wordPointed, verb.pastPointed),
         }
       : { answer: word, answerPointed: wordPointed }),
     binyan: verb.binyan,
@@ -76,23 +78,23 @@ export function composeVerbFields(
 }
 
 /**
- * A verb's inputs from the fields `composeVerbFields` wrote, where `past` and `unpointedPast` are
- * what its answers hold after the word.
+ * A verb's inputs from the fields `composeVerbFields` wrote, where `pastPointed` and
+ * `pastUnpointed` are what its answers hold after the word.
  */
 export function verbDraftFrom({
   binyan,
   forms,
-  past,
-  unpointedPast,
+  pastPointed,
+  pastUnpointed,
 }: Pick<VerbDraft, 'binyan'> & {
   forms: FormsByLabel;
-  past: string | undefined;
-  unpointedPast: string | undefined;
+  pastPointed: string | undefined;
+  pastUnpointed: string | undefined;
 }): VerbDraft {
   return {
     binyan,
-    past: past ?? '',
-    unpointedPast: unpointedPast ?? '',
+    pastPointed: pastPointed ?? '',
+    pastUnpointed: pastUnpointed ?? '',
     present: forms.get('present') ?? '',
     future: forms.get('future') ?? '',
   };

@@ -21,8 +21,8 @@ const noun: NounDraft = {
 
 const verb: VerbDraft = {
   binyan: "pi'el",
-  past: 'דִּבֵּר',
-  unpointedPast: 'דיבר',
+  pastPointed: 'דִּבֵּר',
+  pastUnpointed: 'דיבר',
   present: 'מְדַבֵּר',
   future: 'יְדַבֵּר',
 };
@@ -133,9 +133,9 @@ describe('missingInputs', () => {
           meanings: [{ english: 'to speak' }],
           wordPointed: '',
           root: '',
-          verb: { ...verb, past: ' ', unpointedPast: ' ', binyan: undefined },
+          verb: { ...verb, pastPointed: ' ', pastUnpointed: ' ', binyan: undefined },
         }),
-      ).toEqual(['unpointedPast', 'binyan']);
+      ).toEqual(['pastUnpointed', 'binyan']);
     });
 
     test('requires the pointed word first once its past has niqqud', () => {
@@ -143,9 +143,9 @@ describe('missingInputs', () => {
         missingInputs({
           ...ledaberDraft,
           wordPointed: ' ',
-          verb: { ...verb, unpointedPast: '', binyan: undefined },
+          verb: { ...verb, pastUnpointed: '', binyan: undefined },
         }),
-      ).toEqual(['wordPointed', 'unpointedPast', 'binyan']);
+      ).toEqual(['wordPointed', 'pastUnpointed', 'binyan']);
     });
 
     test('ignores a pointed past left over from a binyan with an infinitive', () => {
@@ -156,7 +156,7 @@ describe('missingInputs', () => {
 
     test("doesn't require a past for a binyan without an infinitive", () => {
       expect(
-        missingInputs({ ...ledaberDraft, verb: { ...verb, binyan: "pu'al", unpointedPast: '' } }),
+        missingInputs({ ...ledaberDraft, verb: { ...verb, binyan: "pu'al", pastUnpointed: '' } }),
       ).toEqual([]);
     });
   });
@@ -303,15 +303,18 @@ describe('completeInputs', () => {
   describe('for a verb with blank forms', () => {
     test('needs none of them', () => {
       expect(
-        completeInputs({ ...ledaberDraft, verb: { ...verb, past: '', present: '', future: '' } }),
-      ).toMatchObject({ verb: { past: '', present: '', future: '' } });
+        completeInputs({
+          ...ledaberDraft,
+          verb: { ...verb, pastPointed: '', present: '', future: '' },
+        }),
+      ).toMatchObject({ verb: { pastPointed: '', present: '', future: '' } });
     });
   });
 
   describe('for a verb while its past without niqqud is blank', () => {
     test('returns nothing', () => {
       expect(
-        completeInputs({ ...ledaberDraft, verb: { ...verb, unpointedPast: '' } }),
+        completeInputs({ ...ledaberDraft, verb: { ...verb, pastUnpointed: '' } }),
       ).toBeUndefined();
     });
   });
@@ -322,7 +325,7 @@ describe('completeInputs', () => {
         ...ledaberDraft,
         word: 'דובר',
         wordPointed: 'דֻּבַּר',
-        verb: { ...verb, binyan: "pu'al" as const, past: 'דֻּבַּר', present: '', future: '' },
+        verb: { ...verb, binyan: "pu'al" as const, pastPointed: 'דֻּבַּר', present: '', future: '' },
       };
       expect(completeInputs(dubar)).toEqual({
         word: 'דובר',

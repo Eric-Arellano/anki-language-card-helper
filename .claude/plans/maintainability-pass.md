@@ -76,11 +76,11 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
   each does one thing. But each has parts that change for different reasons: the rules of each part of speech, a word's
   root and its spelling, and what Claude is asked and what its answer does.
 
-## PR 1: Say which spelling of the past is which
+## PR 1 (done): Say which spelling of the past is which
 
 - A verb's `past` holds the spelling with niqqud, while a word's plain `word` holds the one without. So `past`
   becomes `pastPointed`, like `wordPointed` and `answerPointed`, in the inputs, the draft and the choices.
-- `unpointedPast` keeps its name. *Rejected: calling it `past`, to match `word`, because the name would then
+- `unpointedPast` becomes `pastUnpointed`, to match. *Rejected: calling it `past`, to match `word`, because the name would then
   mean the opposite of what it means today, and a missed use would still typecheck.*
 
 ## PR 2: Give each part of speech one file

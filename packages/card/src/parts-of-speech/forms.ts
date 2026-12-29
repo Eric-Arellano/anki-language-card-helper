@@ -96,7 +96,7 @@ function allLabeledForms(inputs: CardInputsDraft, formsField: string): LabeledFo
       });
     case 'verb':
       return labeled({
-        'past (he)': inputs.verb.past,
+        'past (he)': inputs.verb.pastPointed,
         'present (he)': inputs.verb.present,
         'future (he)': inputs.verb.future,
       });
