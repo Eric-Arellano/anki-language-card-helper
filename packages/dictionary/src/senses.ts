@@ -58,10 +58,21 @@ function tidySpaces(sense: string): string {
 }
 
 function keyOf(sense: string): string {
-  return sense
-    .toLowerCase()
-    .replace(/[.!?]+$/, '')
-    .replace(/^(a|an|the) /, '');
+  return withoutArticleOrStop(sense).toLowerCase();
+}
+
+function withoutArticleOrStop(sense: string): string {
+  return sense.replace(/[.!?]+$/, '').replace(/^(a|an|the) /i, '');
+}
+
+/**
+ * Each sense a definition lists, as `senseKeys` gives it but with its capitals, as in `Libyan`. A
+ * verb's `to` has none, though many definitions start with `To`.
+ */
+export function sensesAsWritten(definition: string): string[] {
+  return sensesOf(definition).map(({ text }) =>
+    withoutArticleOrStop(text).replace(INFINITIVE, 'to '),
+  );
 }
 
 /** Each sense the meanings list, lowercase and without an article, once. A verb's has its `to`. */

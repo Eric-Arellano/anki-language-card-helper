@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { asidesTellApart, mentionedKeys, senseKeys, sharedSenses } from './senses.ts';
+import {
+  asidesTellApart,
+  mentionedKeys,
+  senseKeys,
+  sensesAsWritten,
+  sharedSenses,
+} from './senses.ts';
 
 // The meanings are as notes in the deck or Wiktionary's definitions write them.
 describe('senseKeys', () => {
@@ -115,6 +121,22 @@ describe('senseKeys', () => {
     test('lists nothing', () => {
       expect(senseKeys(['', ' ', '()'])).toEqual([]);
     });
+  });
+});
+
+describe('sensesAsWritten', () => {
+  test('keeps the capitals, but no article or final stop', () => {
+    // For לובי and גן.
+    expect(sensesAsWritten('Libyan')).toEqual(['Libyan']);
+    expect(sensesAsWritten('A garden.')).toEqual(['garden']);
+  });
+
+  test('writes a verb’s “to” in lowercase', () => {
+    // For סופר.
+    expect(sensesAsWritten('(of a story) To be told, to be recounted.')).toEqual([
+      'to be told',
+      'to be recounted',
+    ]);
   });
 });
 

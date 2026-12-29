@@ -65,8 +65,9 @@ These are the drafts for some of my words:
   not a noun”, and Wiktionary's particles and interjections have no name that a learner would use.
 - **The part of speech rules out a reading only if the word itself is never that.** Wiktionary files one word as two
   parts of speech, so if the word is a noun and an adjective, “a noun” doesn't rule out another adjective.
-- **A quoted reading is its first everyday sense of 30 characters or fewer**, without its article, brackets or final
-  stop. A sense that contains Hebrew is passed over. If none fits, the first sense is used whole.
+- **A quoted reading is the first sense of an everyday definition, of 30 characters or fewer**, without its article,
+  brackets or final stop. A sense that contains Hebrew is passed over. If none fits, the first sense is used whole.
+  *Rejected: a later sense of a long definition, because it can be a fragment: “in case of a lay-off”, for גמל.*
 - **Every reading that must be quoted is quoted.** *Rejected: stopping at three, because the card would then be unclear
   again, and only 6 words have more.*
 - **A related word is still quoted when nothing else tells the two apart.** A card with two right answers is worse than
@@ -108,23 +109,24 @@ These are the drafts for some of my words:
 ### Which readings count
 
 - **A word that means the same isn't another reading.** The Reading card asks for the English, so either word is right.
-- **Names and old senses don't count**, by the rule in `packages/card/src/meanings/rare-senses.ts`. So כלב isn't flagged
-  for the name Caleb.
+- **A word with the same niqqud and part of speech counts too**, like גזר, “carrot” and “shred”. The note's English
+  says which one is its own. When it matches neither, neither is listed.
+- **Names, prefixes, suffixes and old senses don't count**, by the rule in
+  `packages/card/src/meanings/rare-senses.ts`. So כלב isn't flagged for the name Caleb.
 - **Of a verb's forms, the present for “he” and the past for “she” count.** A form that everyday spelling writes with
   another letter doesn't: מְדֻבָּר is מדובר, not מדבר.
   *Rejected: every form of a verb, because that adds over 500 words, and mostly forms that nobody would read there:
   רכבת, “train”, as “you rode”, or גמד, “dwarf”, as an order to play something down.*
+- **A vulgar reading counts, and is quoted like any other**, as for כוס, “cup”. Learners are adults, and it is useful to
+  know. *Rejected: leaving it out, because the hint would then not cover every reading.*
 - **A word without niqqud finds its own entry by its English.** If no entry matches, there is no draft.
 - **An obscure reading counts too**, such as “marten” for דלק, because Wiktionary doesn't say how common a word is. This
   matters less now that nobody has to write the hint.
 
-## PR 1: Draft the hint
+## PR 1: Fill in the draft
 
-- A pure `packages/card/src/reading-hint.ts` writes the draft from `homographsOf`'s answer, the word's part of speech
-  and the parts of speech of its own entries. It isn't in `checks/`, whose files never fill a field. `homographsOf`
-  returns the last of these too, since only it knows which entries are the word's own.
-- `packages/dictionary/src/senses.ts` gains a function that gives a definition's senses as they are written,
-  since `senseKeys` lowercases “Libyan”.
+- `draftReadingHint` in `packages/card/src/reading-hint.ts` writes the draft from all that `homographsOf` answers.
+  `fetchHomographs` passes on only its `homographs` today, so it has to give the word's own parts of speech too.
 - `CardEditor.svelte` puts the draft in a new word's blank hint, and replaces it when the search answers again. While a
   search runs again, the last draft holds. A hint that the learner cleared stays blank.
 - `OtherReadings.svelte` still lists the readings with their niqqud, under “ספר could also be read as:”. It is quiet
@@ -140,11 +142,9 @@ These are the drafts for some of my words:
   still replaces it, as it fills a blank one today, until PR 2 gives the hint its own button.
 - `/he/cards/`, `/he/better-cards/` and `/he/adding-words/` say that the card helper drafts this hint.
   `/he/better-cards/` shows how to write a better one. Run `refresh-showcase`, whose cards type קראתי ספר today.
-- Tests, on real entries: each row of the table above, verbs as the word and as the reading, a word that is itself two
-  parts of speech, a sense with Hebrew in it, one that is too long, and four readings. In the editor: a draft that
-  follows a changed meaning, one that was edited, cleared or put back, one that Claude replaced, a restored draft, a
-  word from Anki with and without a hint, a search still running, and one that failed. Screenshots of
-  `hints-and-examples` and `save`.
+- Tests, in the editor, since `reading-hint.test.ts` has what the draft says: a draft that follows a changed meaning,
+  one that was edited, cleared or put back, one that Claude replaced, a restored draft, a word from Anki with and
+  without a hint, a search still running, and one that failed. Screenshots of `hints-and-examples` and `save`.
 
 ## PR 2: Let Claude improve the hint
 
