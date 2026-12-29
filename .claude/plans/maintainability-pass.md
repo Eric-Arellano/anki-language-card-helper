@@ -44,8 +44,8 @@ Read on 2026-12-29, at #444.
 | Word sets | 5, 10, 11, 15, 16, 19, 21 |
 | Check Anki's set-up in Settings | 17–19 |
 
-PRs 1 to 14 mostly share files, so they land in order. The rest are four sets that can go at any time, or in another
-session: 15 and 16, 17 to 21, 22, and 23. The one overlap is PR 7, which edits tests that PR 17 moves and the stub that
+PRs 1 to 14 mostly share files, so they land in order. The rest are three sets that can go at any time, or in another
+session: 15 and 16, 17 to 21, and 22. The one overlap is PR 7, which edits tests that PR 17 moves and the stub that
 PR 21 rewrites.
 
 ## Decisions
@@ -129,7 +129,7 @@ PR 21 rewrites.
 
 ## PR 6: Share the page's small pieces
 
-- `ui/NewTabLink.svelte` replaces the `target` and `rel` written out for ten links in seven files.
+- `ui/NewTabLink.svelte` replaces the `target` and `rel` written out for 12 links in seven files.
 - `ui/Spinner.svelte` replaces three, which differ only in color.
 - `problem.ts` gains `Failure`, what couldn't be done and why, with the function that makes one. The save bar,
   Claude's settings and the study time each declare that shape, and two of them repeat the function.
@@ -290,15 +290,6 @@ The plans add about eight requests.
   lines.
 - `writeEntries` then only writes rows, before `tell-same-english-words-apart.md` adds to it.
 - Build the index before and after, and compare every row. They must be the same, so `INDEX_SCHEMA_VERSION` stays.
-
-## PR 23: Split the showcase by where its pictures go
-
-- `e2e/showcase.ts` is 504 lines, and nearly every plan adds a picture. It splits into the card helper's pictures and
-  the cards', and `lib/site-pictures.ts` has how one is taken and where it is saved, which `showcase-cards.ts`
-  repeats.
-- `showcase-cards.ts` becomes `showcase-try-cards.ts`, after the `try-cards.json` that it writes, since “cards” would
-  now mean two things. Update the `refresh-showcase` skill.
-- `pnpm showcase` takes the same pictures under the same names.
 
 ## Verification
 
