@@ -106,7 +106,7 @@ replacing the draft, and the hint's “Improve with Claude” button.
   `waitingFields` in `CardEditor.svelte` holds the field back.
 - The other readings show above the box, since they are why it opened. They are quiet, as the hint is filled in.
 - While a search runs again, the last answer holds, so typing never makes the section come and go.
-- In `FIELD_GROUPS`, “Hints and examples” becomes “Reading hint” and “Examples”.
+- In `OPTIONAL_SECTIONS` in `CardEditor.svelte`, “Hints and examples” becomes “Reading hint” and “Examples”.
 - `writing-for-learners.md` says that a field most words leave blank waits behind a button. The Reading hint becomes the
   exception, because the app knows which words need one.
 - `/he/better-cards/` says when the section opens. Its picture is of ספר, which opens it.
@@ -131,8 +131,6 @@ replacing the draft, and the hint's “Improve with Claude” button.
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job.
-- PR 2 changes the note type's groups, so also `pnpm build`, then
-  `just lint && just check && just test`.
 - Each PR that changes the site: `pnpm site`, at a phone's width too.
 - In `pnpm sandbox`, paste an image copied from an AI's page, drop one from the desktop, and drop two
   recordings on a verb.

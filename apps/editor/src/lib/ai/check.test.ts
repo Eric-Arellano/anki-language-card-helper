@@ -6,7 +6,7 @@ import checkKelevPlanted from '@anki-hebrew/tests/fixtures/claude/check-kelev-pl
   type: 'json',
 };
 import { describe, expect, test } from 'vitest';
-import { FIELD_HELP, GROUP_HELP, guidanceText } from '#lib/field-help.ts';
+import { FIELD_HELP, guidanceText, VARIANTS_HELP } from '#lib/field-help.ts';
 import { type CheckRequest, checkNote, checkPrompt, fieldTexts, toNoteCheck } from './check.ts';
 import { PREPOSITION_RULES } from './verb-prepositions.ts';
 
@@ -103,7 +103,7 @@ describe('checkPrompt', () => {
     expect(system).toContain(guidanceText(FIELD_HELP.examples.verb));
     expect(system).toContain(guidanceText(FIELD_HELP.writingHint.verb));
     expect(system).toContain(guidanceText(FIELD_HELP.readingHint.verb));
-    expect(system).toContain(GROUP_HELP['Unusual variants']);
+    expect(system).toContain(VARIANTS_HELP);
   });
 
   describe('when the note is a verb', () => {

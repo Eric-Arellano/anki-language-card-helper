@@ -1,7 +1,7 @@
 <script lang="ts">
 import { cardsAddedBy, type OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import { changedFields } from '@anki-hebrew/anki/changed-fields.ts';
-import { fieldLabelNamed, fromAnkiFields, type PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
+import { fromAnkiFields, type PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import type { NoteToSave } from '@anki-hebrew/card/to-note.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
@@ -9,6 +9,7 @@ import { onDestroy, untrack } from 'svelte';
 import { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
 import { addNote, type LoadedNote, saveNote } from '#lib/api/anki.ts';
 import { AddonError } from '#lib/api/http.ts';
+import { fieldLabelNamed } from '#lib/field-labels.ts';
 import { storeAttachments } from '#lib/media/store-attachments.ts';
 import { describeError, describeFailure, type Failure } from '#lib/problem.ts';
 import { blockerMessage, type SaveBlocker, STILL_NEEDED } from '#lib/save-messages.ts';

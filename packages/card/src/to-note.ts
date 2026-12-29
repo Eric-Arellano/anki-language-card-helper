@@ -1,11 +1,9 @@
 import { textareaToAnkiFieldHtml } from '@anki-hebrew/anki/html.ts';
 import { imagesToAnkiFieldHtml, soundToAnkiField } from '@anki-hebrew/anki/media.ts';
 import {
-  FIELD_NAMES,
   FIELDS,
   type FieldKey,
   type FieldValues,
-  shownFieldGroups,
   toAnkiFields,
   type VariantPrompt,
 } from '@anki-hebrew/anki/note-type.ts';
@@ -15,6 +13,7 @@ import type { CardDraft, MediaDraft, Recordings } from './draft.ts';
 import { examplesToAnkiFieldHtml } from './examples.ts';
 import { completeInputs, holdsVerbPast } from './inputs.ts';
 import { formsOver } from './parts-of-speech/forms.ts';
+import { fieldsShownFor } from './shown-fields.ts';
 import { VARIANT_PROMPTS } from './variants.ts';
 import { wordUsage } from './word-forms.ts';
 
@@ -127,10 +126,7 @@ export function noteToSave(
   const completed = completeInputs(inputs);
   const composed = completed === undefined ? {} : composeFields(completed);
   const shown: MediaShown = {
-    shownFields:
-      inputs.partOfSpeech === undefined
-        ? []
-        : shownFieldGroups(FIELD_NAMES, inputs.partOfSpeech).flatMap(({ fields }) => fields),
+    shownFields: fieldsShownFor(inputs.partOfSpeech),
     withVerbPast: holdsVerbPast(inputs),
   };
   const parts = {
