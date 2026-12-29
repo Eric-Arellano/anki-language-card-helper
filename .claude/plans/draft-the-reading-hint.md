@@ -108,8 +108,8 @@ These are the drafts for some of my words:
 ### Which readings count
 
 - **A word that means the same isn't another reading.** The Reading card asks for the English, so either word is right.
-- **Names and old senses don't count**, by the rule in `packages/card/src/meanings/rare-senses.ts`. So כלב isn't flagged
-  for the name Caleb.
+- **Names, prefixes, suffixes and old senses don't count**, by the rule in
+  `packages/card/src/meanings/rare-senses.ts`. So כלב isn't flagged for the name Caleb.
 - **Of a verb's forms, the present for “he” and the past for “she” count.** A form that everyday spelling writes with
   another letter doesn't: מְדֻבָּר is מדובר, not מדבר.
   *Rejected: every form of a verb, because that adds over 500 words, and mostly forms that nobody would read there:
@@ -117,8 +117,6 @@ These are the drafts for some of my words:
 - **A word without niqqud finds its own entry by its English.** If no entry matches, there is no draft.
 - **An obscure reading counts too**, such as “marten” for דלק, because Wiktionary doesn't say how common a word is. This
   matters less now that nobody has to write the hint.
-- **Open:** whether a prefix or suffix counts. Today it does, for 7 words, so ים, “sea”, is told apart from the plural
-  ending ־ִים with “not “For all or nearly all verbs””.
 
 ## PR 1: Fill in the draft
 

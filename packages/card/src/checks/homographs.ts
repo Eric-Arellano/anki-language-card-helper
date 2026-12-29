@@ -18,6 +18,10 @@ export type SpelledWord = {
 
 export type Homograph = SpelledReading & { partOfSpeech: PartOfSpeech; definitions: string[] };
 
+// Wiktionary's labels for what isn't another reading. Nobody reads a bare word as a prefix or suffix,
+// like `ים`, “sea”, as the plural `־ִים`.
+const NEVER_A_READING = ['name', 'prefix', 'suffix'];
+
 export type HomographSearch = {
   // Wiktionary's, for the note's own word, which it may file as several.
   ownPartsOfSpeech: PartOfSpeech[];
@@ -47,7 +51,7 @@ export function homographsOf(lookup: DictionaryLookup, note: SpelledWord): Homog
     if (
       reading === undefined ||
       definitions.length === 0 ||
-      candidate.wiktionaryPartOfSpeech === 'name' ||
+      NEVER_A_READING.includes(candidate.wiktionaryPartOfSpeech) ||
       own.includes(candidate) ||
       // The Reading card asks for the English, so either word would be a right answer.
       meansTheSame(candidate, note) ||

@@ -165,6 +165,15 @@ describe('homographsOf', () => {
     });
   });
 
+  describe('when another entry is a suffix', () => {
+    test('leaves it out', async () => {
+      expect((await lookupOf('ים')).candidates).toContainEqual(
+        expect.objectContaining({ pointed: '־ִים', wiktionaryPartOfSpeech: 'suffix' }),
+      );
+      expect(await homographs('ים', 'יָם', 'noun')).toEqual([]);
+    });
+  });
+
   describe('for a verb’s present', () => {
     test('lists the verb by it', async () => {
       expect(await homographs('אוכל', 'אֹכֶל', 'noun', ['food'])).toContainEqual({

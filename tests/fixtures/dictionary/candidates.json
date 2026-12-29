@@ -23,7 +23,7 @@
     }
   },
   {
-    "id": 56,
+    "id": 57,
     "title": "שולחן",
     "pointed": "שֻׁלְחָן",
     "wiktionaryPartOfSpeech": "noun",
@@ -42,7 +42,7 @@
     }
   },
   {
-    "id": 6,
+    "id": 7,
     "title": "מים",
     "pointed": "מַיִם",
     "wiktionaryPartOfSpeech": "noun",
@@ -61,7 +61,7 @@
     }
   },
   {
-    "id": 17,
+    "id": 18,
     "title": "כנף",
     "pointed": "כָּנָף",
     "wiktionaryPartOfSpeech": "noun",
@@ -80,7 +80,7 @@
     }
   },
   {
-    "id": 110,
+    "id": 112,
     "title": "רמקול",
     "pointed": "רַמְקוֹל",
     "wiktionaryPartOfSpeech": "noun",
@@ -99,7 +99,7 @@
     }
   },
   {
-    "id": 61,
+    "id": 62,
     "title": "דיבר",
     "pointed": "דִּבֵּר",
     "wiktionaryPartOfSpeech": "verb",
@@ -122,7 +122,7 @@
     }
   },
   {
-    "id": 82,
+    "id": 84,
     "title": "דובר",
     "pointed": "דֻּבַּר",
     "wiktionaryPartOfSpeech": "verb",
@@ -141,7 +141,7 @@
     }
   },
   {
-    "id": 19,
+    "id": 20,
     "title": "חדר",
     "pointed": "חָדַר",
     "wiktionaryPartOfSpeech": "verb",
@@ -169,7 +169,7 @@
     }
   },
   {
-    "id": 71,
+    "id": 72,
     "title": "טייל",
     "pointed": "טִיֵּל",
     "wiktionaryPartOfSpeech": "verb",
@@ -194,7 +194,7 @@
     }
   },
   {
-    "id": 16,
+    "id": 17,
     "title": "אמר",
     "pointed": "אָמַר",
     "wiktionaryPartOfSpeech": "verb",
@@ -221,7 +221,7 @@
     }
   },
   {
-    "id": 73,
+    "id": 74,
     "title": "ישב",
     "pointed": "יָשַׁב",
     "wiktionaryPartOfSpeech": "verb",
@@ -249,7 +249,7 @@
     }
   },
   {
-    "id": 100,
+    "id": 102,
     "title": "חיכה",
     "pointed": "חִכָּה",
     "wiktionaryPartOfSpeech": "verb",
@@ -272,7 +272,7 @@
     }
   },
   {
-    "id": 4,
+    "id": 5,
     "title": "הלך",
     "pointed": "הָלַךְ",
     "wiktionaryPartOfSpeech": "verb",
@@ -301,7 +301,7 @@
     }
   },
   {
-    "id": 40,
+    "id": 41,
     "title": "גדול",
     "pointed": "גָּדוֹל",
     "wiktionaryPartOfSpeech": "adj",
@@ -316,7 +316,7 @@
     }
   },
   {
-    "id": 42,
+    "id": 43,
     "title": "ישראלי",
     "pointed": "יִשְׂרְאֵלִי",
     "wiktionaryPartOfSpeech": "adj",
@@ -335,7 +335,7 @@
     }
   },
   {
-    "id": 32,
+    "id": 33,
     "title": "ספר",
     "pointed": "סֵפֶר",
     "wiktionaryPartOfSpeech": "noun",
@@ -355,7 +355,7 @@
     }
   },
   {
-    "id": 34,
+    "id": 35,
     "title": "ספר",
     "pointed": "סָפַר",
     "wiktionaryPartOfSpeech": "verb",
@@ -379,7 +379,7 @@
     }
   },
   {
-    "id": 23,
+    "id": 24,
     "title": "אכל",
     "pointed": "אָכַל",
     "wiktionaryPartOfSpeech": "verb",
@@ -402,7 +402,7 @@
     }
   },
   {
-    "id": 74,
+    "id": 76,
     "title": "שאל",
     "pointed": "שָׁאַל",
     "wiktionaryPartOfSpeech": "verb",
