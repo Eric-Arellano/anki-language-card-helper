@@ -13,8 +13,9 @@ import {
 } from '@anki-hebrew/card/meanings/line.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { tick } from 'svelte';
-import { afterFailure, askForMeanings } from '#lib/ai/ask.ts';
-import ClaudeButton, { type Asking } from '../ui/ClaudeButton.svelte';
+import { askForMeanings } from '#lib/ai/ask.ts';
+import { createAsking } from '#lib/ai/asking.svelte.ts';
+import ClaudeButton from '../ui/ClaudeButton.svelte';
 import Section from '../ui/Section.svelte';
 import MeaningsInput from './MeaningsInput.svelte';
 import PrepositionHelp from './PrepositionHelp.svelte';
@@ -35,34 +36,22 @@ let {
   onclaudeoff?: (access: ClaudeAccess) => void;
 } = $props();
 
-let asking: Asking = $state.raw({ kind: 'idle' });
+const asking = createAsking({ onclaudeoff: (access) => onclaudeoff?.(access) });
 
-async function improve(request: MeaningsRequest) {
-  asking = { kind: 'asking' };
-  try {
-    const answer = await askForMeanings(request);
-    if (claudeRequest === undefined || !isAboutSameWord(request, claudeRequest)) {
-      asking = {
-        kind: 'answered',
-        message:
-          'You changed the word while Claude was answering. ' +
-          'Click “Improve with Claude” to ask about the new one.',
-      };
-      return;
-    }
-    await replaceLines(withMeaningsImproved(meanings, request, answer.meanings));
-    // Seen only while the button still shows, since it goes once Claude has nothing left to do.
-    asking = {
-      kind: 'answered',
-      message:
-        'Claude left a meaning without a preposition. ' +
-        'Click “Improve with Claude” to ask again, or leave “Not sure”.',
-    };
-  } catch (error) {
-    const { failed, access } = afterFailure(error);
-    asking = failed;
-    if (access !== undefined) onclaudeoff?.(access);
+async function improve(request: MeaningsRequest): Promise<string> {
+  const answer = await askForMeanings(request);
+  if (claudeRequest === undefined || !isAboutSameWord(request, claudeRequest)) {
+    return (
+      'You changed the word while Claude was answering. ' +
+      'Click “Improve with Claude” to ask about the new one.'
+    );
   }
+  await replaceLines(withMeaningsImproved(meanings, request, answer.meanings));
+  // Seen only while the button still shows, since it goes once Claude has nothing left to do.
+  return (
+    'Claude left a meaning without a preposition. ' +
+    'Click “Improve with Claude” to ask again, or leave “Not sure”.'
+  );
 }
 
 // The learner may be typing in the list when Claude answers. A typed line is keyed by its object, so
@@ -90,16 +79,17 @@ async function replaceLines(improved: MeaningLine[]) {
 >
   {#snippet actions()}
     {#if claudeRequest !== undefined &&
-      (asking.kind === 'asking' || canImproveMeanings(meanings, claudeRequest.partOfSpeech))}
+      (asking.current.kind === 'asking' ||
+        canImproveMeanings(meanings, claudeRequest.partOfSpeech))}
       <ClaudeButton
         label="Improve with Claude"
         title={claudeRequest.partOfSpeech === 'verb'
           ? 'Claude shortens the wording, fills in the prepositions, and may add meanings. You choose which ones to keep.'
           : 'Claude shortens the wording. You choose which meanings to keep.'}
         blocker={claudeRequest.word === '' ? 'Type the word first.' : undefined}
-        {asking}
+        asking={asking.current}
         failure="Claude couldn't improve the meanings."
-        onclick={() => improve(claudeRequest)}
+        onclick={() => asking.run(() => improve(claudeRequest))}
       />
     {/if}
   {/snippet}

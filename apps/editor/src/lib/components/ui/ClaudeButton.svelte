@@ -1,15 +1,5 @@
-<script module lang="ts">
-import type { Problem } from '#lib/problem.ts';
-
-/** Where one request to Claude stands. */
-export type Asking =
-  | { kind: 'idle' }
-  | { kind: 'asking' }
-  | { kind: 'answered'; message: string }
-  | ({ kind: 'failed' } & Problem);
-</script>
-
 <script lang="ts">
+import type { Asking } from '#lib/ai/asking.svelte.ts';
 import ClaudeCost from './ClaudeCost.svelte';
 import CopyDetails from './CopyDetails.svelte';
 
