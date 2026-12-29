@@ -1,4 +1,4 @@
-// What “Improve with Claude” asks about a word's meanings, and how the answer improves the list.
+// How Claude's answer to “Improve with Claude” improves the list of a word's meanings.
 //
 // Claude edits the list, and the learner chooses from it. So an answer never takes a definition out
 // of the list, or changes what the learner typed, checked or unchecked. A line Claude adds starts
@@ -10,10 +10,7 @@
 // *Rejected: swapping the learner's row for Claude's, and giving it back on unchecking, because the
 // rule takes a page to explain.*
 
-import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
-import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
 import { isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
-import { filledMeanings } from '../meanings/filled.ts';
 import {
   holdsEnglish,
   isBlankMeaning,
@@ -25,78 +22,10 @@ import {
   type OtherWording,
   type PrepositionChoice,
   type PrepositionNote,
+  standsForAny,
 } from '../meanings/line.ts';
 import { startingMeanings } from '../meanings/rare-senses.ts';
-import type { DefinitionAsked, MeaningsRequest, SuggestedMeaning } from './requests.ts';
-
-/**
- * Whether Claude has something to do for `lines`: a definition it hasn't been asked about or, for a
- * verb, a meaning on the card with no preposition.
- */
-export function canImproveMeanings(
-  lines: readonly MeaningLine[],
-  partOfSpeech: PartOfSpeech,
-): boolean {
-  return (
-    lines.some((line) => isOffered(line) && line.claude === undefined) ||
-    (partOfSpeech === 'verb' &&
-      filledMeanings(lines).some(({ preposition }) => preposition === undefined))
-  );
-}
-
-export function meaningsRequest(
-  {
-    partOfSpeech,
-    word,
-    pointed,
-    meanings: lines,
-  }: {
-    partOfSpeech: PartOfSpeech;
-    word: string;
-    pointed: string;
-    meanings: readonly MeaningLine[];
-  },
-  pickedEntry: DictionaryCandidate | undefined,
-): MeaningsRequest {
-  const isVerb = partOfSpeech === 'verb';
-  // A line keeps the preposition chosen while the word was a verb, which Claude would only puzzle at.
-  const meanings = isVerb ? lines : lines.map(({ preposition: _, ...line }) => line);
-  // Every definition the editor lists, whatever the entry's part of speech.
-  const definitions = pickedEntry?.definitions ?? [];
-  const worded = linesOnCard(meanings).filter(
-    (line) => !isBlankMeaning(line) && (line.claude !== undefined || !holdsAny(line, definitions)),
-  );
-  const unanswered = meanings.filter((line) => line.claude === undefined && !worded.includes(line));
-  return {
-    partOfSpeech,
-    word: word.trim(),
-    pointed: pointed.trim(),
-    meanings: filledMeanings(worded),
-    dictionaryDefinitions: definitions.map((definition) => definitionAsked(definition, unanswered)),
-    dictionaryPrepositions:
-      isVerb && pickedEntry?.partOfSpeech === 'verb' ? pickedEntry.verb.prepositions : [],
-  };
-}
-
-function definitionAsked(english: string, unanswered: readonly MeaningLine[]): DefinitionAsked {
-  const line = unanswered.find((each) => standsForAny(each, [english]));
-  if (line === undefined) return { english, isCovered: true };
-  const { preposition } = line;
-  return { english, isCovered: false, ...(preposition && { preposition }) };
-}
-
-/** Whether an answer to `asked` still fits, the word and its picked entry being the same. */
-export function isAboutSameWord(asked: MeaningsRequest, now: MeaningsRequest): boolean {
-  return (
-    asked.word === now.word &&
-    asked.partOfSpeech === now.partOfSpeech &&
-    JSON.stringify(definitionsIn(asked)) === JSON.stringify(definitionsIn(now))
-  );
-}
-
-function definitionsIn({ dictionaryDefinitions }: MeaningsRequest): string[] {
-  return dictionaryDefinitions.map(({ english }) => english);
-}
+import type { MeaningsRequest, SuggestedMeaning } from './requests.ts';
 
 // One of Claude's meanings, with the line it is about: the learner's it came from, or a definition's.
 // A meaning Claude added is about none.
@@ -181,17 +110,6 @@ function lineAsked(
   const alikeNow = linesOnCard(lines).filter((line) => holdsEnglish(line, row.english));
   const alikeAsked = asked.meanings.filter((other) => holdsEnglish(other, row.english));
   return alikeNow.length === alikeAsked.length ? alikeNow[alikeAsked.indexOf(row)] : undefined;
-}
-
-// A typed line stands for a definition it holds word for word, which the list doesn't offer again.
-function standsForAny(line: MeaningLine, definitions: readonly string[]): boolean {
-  return isOffered(line)
-    ? definitions.some((definition) => line.definitions.includes(definition))
-    : holdsAny(line, definitions);
-}
-
-function holdsAny(line: MeaningLine, definitions: readonly string[]): boolean {
-  return definitions.some((definition) => holdsEnglish(line, definition));
 }
 
 function isUsed(each: Placed, placed: readonly Placed[], lines: readonly MeaningLine[]): boolean {

@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import type { FieldKey } from '@anki-hebrew/anki/note-type.ts';
-import { meaningsRequest } from '@anki-hebrew/card/ai/meanings.ts';
+import { meaningsRequest } from '@anki-hebrew/card/ai/meanings-request.ts';
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import type { SpelledWord } from '@anki-hebrew/card/checks/homographs.ts';

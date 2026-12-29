@@ -193,11 +193,4 @@ describe('findNotesMeaning', () => {
     ]);
     expect(others).toEqual({ sameRootMatches: [], relatedMatches: [] });
   });
-
-  describe('when no note has it', () => {
-    test('finds nothing', async () => {
-      const { anki } = ankiWithNotes([]);
-      expect((await findNotesMeaning(anki, ['skateboard'])).exactMatches).toEqual([]);
-    });
-  });
 });

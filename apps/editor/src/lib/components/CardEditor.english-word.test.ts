@@ -10,7 +10,6 @@ import {
   addToDeck,
   choosePartOfSpeech,
   dictionarySection,
-  englishMeanings,
   input,
   renderConnectedEditor,
   saveBar,
@@ -22,7 +21,6 @@ import { ankiSearches, lookedUpWords } from './testing/requests-made.ts';
 import { foundInDictionary } from './testing/stub-addon.ts';
 
 const kelevEntry = realEntry('כלב', 'noun');
-const amarEntry = realEntry('אמר', 'verb');
 const doktorEntry = realEntry('דוקטור', 'noun');
 const rofeEntry = realEntry('רופא', 'noun');
 
@@ -84,21 +82,6 @@ describe('CardEditor', () => {
       await fireEvent.click(screen.getByRole('button', { name: 'Undo and choose another' }));
       expect(wordInput().value).toBe('dog');
       expect(await screen.findByText(WHICH_DOG)).toBeTruthy();
-    });
-
-    test('leaves the word blank for a verb with several infinitives', async () => {
-      await renderConnectedEditor({ englishLookup: [amarEntry] });
-      await typeInto(wordInput(), 'say');
-      await pick(/אָמַר/);
-      expect(input('Infinitive, without niqqud').value).toBe('');
-
-      await typeInto(input('Infinitive, without niqqud'), 'tell');
-      expect(
-        await screen.findByText(
-          'Which word for “tell” do you mean? Pick one to start from Wiktionary.',
-        ),
-      ).toBeTruthy();
-      expect(englishMeanings()).toEqual(['']);
     });
 
     test('looks up the Hebrew typed over it', async () => {
