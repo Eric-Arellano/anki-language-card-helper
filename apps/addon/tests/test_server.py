@@ -119,7 +119,9 @@ def test_server_refuses_a_reset_to_a_scenario_that_is_not_a_name(sandbox_url: st
 def test_server_adds_a_note_for_the_page(sandbox_url: str) -> None:
     status, note = post(
         sandbox_url + "/api/anki/notes",
-        json.dumps({"fields": {"Word": "דג"}, "allowDuplicate": False, "suspend": []}).encode(),
+        json.dumps(
+            {"fields": {"Word": "דג"}, "allowDuplicate": False, "cardTypesToSuspend": []}
+        ).encode(),
     )
 
     assert status == 200

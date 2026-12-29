@@ -222,7 +222,7 @@ def import_deck(collection: Collection, tmp_path: Path, *, with_presets: bool = 
     sender_folder = tmp_path / "sender"
     sender_folder.mkdir()
     sender = empty_collection(sender_folder)
-    add_note(sender, {"fields": DAG, "allowDuplicate": False, "suspend": []})
+    add_note(sender, {"fields": DAG, "allowDuplicate": False, "cardTypesToSuspend": []})
     package = tmp_path / "Hebrew.apkg"
     export_deck(sender, package, with_presets=with_presets)
     sender.close()

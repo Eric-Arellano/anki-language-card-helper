@@ -63,26 +63,33 @@ export type LoadedNote = { noteId: number; mod: number; fields: Record<string, s
 /**
  * Writes `fields`, keyed by Anki field name, to the note as `held` loaded it, and answers with the
  * note as Anki now holds it. Of the cards the save makes, Anki suspends those of the types in
- * `suspend`. An `AddonError` with status 409 means the note changed in Anki since.
+ * `cardTypesToSuspend`. An `AddonError` with status 409 means the note changed in Anki since.
  */
 export function saveNote(
   held: LoadedNote,
   fields: Record<string, string>,
-  { suspend }: { suspend: readonly OptionalCardType[] },
+  { cardTypesToSuspend }: { cardTypesToSuspend: readonly OptionalCardType[] },
 ): Promise<LoadedNote> {
-  return postJsonForReply(`/api/anki/notes/${held.noteId}`, { fields, mod: held.mod, suspend });
+  return postJsonForReply(`/api/anki/notes/${held.noteId}`, {
+    fields,
+    mod: held.mod,
+    cardTypesToSuspend,
+  });
 }
 
 /**
  * Adds a note with `fields`, keyed by Anki field name, and answers with it as Anki holds it.
- * Anki suspends its cards of the types in `suspend`. An `AddonError` with status 409 means Anki holds
- * a note with the same `Word`, which only `allowDuplicate` lets through.
+ * Anki suspends its cards of the types in `cardTypesToSuspend`. An `AddonError` with status 409 means
+ * Anki holds a note with the same `Word`, which only `allowDuplicate` lets through.
  */
 export function addNote(
   fields: Record<string, string>,
-  { allowDuplicate, suspend }: { allowDuplicate: boolean; suspend: readonly OptionalCardType[] },
+  {
+    allowDuplicate,
+    cardTypesToSuspend,
+  }: { allowDuplicate: boolean; cardTypesToSuspend: readonly OptionalCardType[] },
 ): Promise<LoadedNote> {
-  return postJsonForReply('/api/anki/notes', { fields, allowDuplicate, suspend });
+  return postJsonForReply('/api/anki/notes', { fields, allowDuplicate, cardTypesToSuspend });
 }
 
 /** Stores a file in Anki's media folder, and answers with the name Anki used, not the one asked. */

@@ -34,7 +34,7 @@ ADD_DAG = bridge_message(
     "add",
     "POST",
     "/api/anki/notes",
-    json.dumps({"fields": {"Word": "דג"}, "allowDuplicate": False, "suspend": []}),
+    json.dumps({"fields": {"Word": "דג"}, "allowDuplicate": False, "cardTypesToSuspend": []}),
 )
 
 

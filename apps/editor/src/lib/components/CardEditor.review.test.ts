@@ -67,7 +67,7 @@ describe('CardEditor', () => {
       await pressCmdEnter();
       await screen.findByText('Added to the deck.');
       expect(addRequests(requests).map(({ body }) => body)).toMatchObject([
-        { suspend: [cardType] },
+        { cardTypesToSuspend: [cardType] },
       ]);
     });
 
@@ -79,7 +79,9 @@ describe('CardEditor', () => {
       await pressCmdEnter();
       await pressCmdEnter();
       await screen.findByText('Added to the deck.');
-      expect(addRequests(requests).map(({ body }) => body)).toMatchObject([{ suspend: [] }]);
+      expect(addRequests(requests).map(({ body }) => body)).toMatchObject([
+        { cardTypesToSuspend: [] },
+      ]);
     });
 
     test('leaves it out of an edit that makes the card', async () => {
@@ -92,7 +94,7 @@ describe('CardEditor', () => {
       await pressCmdEnter();
       await screen.findByText('Saved to Anki.');
       expect(saveRequests(requests).map(({ body }) => body)).toMatchObject([
-        { suspend: ['Listening'] },
+        { cardTypesToSuspend: ['Listening'] },
       ]);
     });
   });

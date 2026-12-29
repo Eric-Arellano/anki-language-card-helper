@@ -246,7 +246,7 @@ The plans add about eight requests.
   do. So `card_types.py`, `claude_key.py`, `forvo.py` and `anki_reads.py` take theirs from `api.py`.
 - `.claude/rules/python.md` gains that rule.
 
-## PR 18: Keep `writes.py` to notes
+## PR 18 (done): Keep `writes.py` to notes
 
 - `AddRequest` and `SaveRequest` are dataclasses, each made by the function that checks a request's body. `add_note` and
   `save_note` then start with a request that is known to be sound. Today each opens with that check, and much of it is
