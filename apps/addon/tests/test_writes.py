@@ -249,11 +249,15 @@ def test_a_write_names_what_was_renamed_in_anki_and_changes_nothing(
 
 
 @pytest.mark.parametrize(
-    ("write", "anki_function"),
+    ("write", "anki_function", "module"),
     [
-        (ADD_DAG, "add_note"),
-        (SAVE_KELEV_WITH_COMMENTS, "update_note"),
-        (("/api/anki/media", {"filename": "dag.jpg", "data": "AA=="}), "media.write_data"),
+        (ADD_DAG, "add_note", "writes.py"),
+        (SAVE_KELEV_WITH_COMMENTS, "update_note", "writes.py"),
+        (
+            ("/api/anki/media", {"filename": "dag.jpg", "data": "AA=="}),
+            "media.write_data",
+            "media.py",
+        ),
     ],
     ids=["add", "save", "media"],
 )
@@ -263,6 +267,7 @@ def test_a_write_anki_fails_says_where_without_naming_a_path(
     monkeypatch: pytest.MonkeyPatch,
     write: tuple[str, dict],
     anki_function: str,
+    module: str,
 ) -> None:
     media_folder = collection.media.dir()
 
@@ -279,7 +284,8 @@ def test_a_write_anki_fails_says_where_without_naming_a_path(
     assert isinstance(response.body, dict)
     details = response.body["details"]
     assert details.startswith("OSError at ")
-    assert "writes.py:" in details
+    # With the space, so this file's own name doesn't count.
+    assert f" {module}:" in details
     assert media_folder not in details
 
 

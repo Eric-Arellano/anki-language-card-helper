@@ -25,6 +25,7 @@ from .claude_key import (
 )
 from .claude_pass_through import forward_to_anthropic
 from .draft import draft_file, read_draft, write_draft
+from .media import store_media
 from .setup_check import read_setup
 from .study_time import choose_study_time, read_study_time
 
@@ -66,9 +67,7 @@ def route(files: AddonFiles, request: ApiRequest) -> OnMainThread | InBackground
         case "POST", "/api/anki/notes":
             return OnMainThread(lambda collection: writes.add_note(collection, _parse_json(body)))
         case "POST", "/api/anki/media":
-            return OnMainThread(
-                lambda collection: writes.store_media(collection, _parse_json(body))
-            )
+            return OnMainThread(lambda collection: store_media(collection, _parse_json(body)))
         case "GET", "/api/anki/card-types-off":
             return OnMainThread(card_types_off)
         case "POST", "/api/anki/card-types-off":
