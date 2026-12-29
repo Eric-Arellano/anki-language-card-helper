@@ -127,6 +127,15 @@ describe('createRecordingLookup', () => {
       expect(attached()).toEqual(foundAudio(DAG_AGAIN, 'דג'));
       expect(lookup.pickup).toBeUndefined();
     });
+
+    test('stops offering them as soon as the spelling changes', async () => {
+      downloadsOf.mockResolvedValue({ kind: 'found', downloads: [DAG_AGAIN, DAG] });
+      const { lookup, typeSpelling } = lookupOf({ spelling: 'דג' });
+      await outlastPause();
+      expect(lookup.pickup).toEqual({ kind: 'choices', downloads: [DAG_AGAIN, DAG] });
+      typeSpelling('דגל');
+      expect(lookup.pickup).toBeUndefined();
+    });
   });
 
   describe('for a spelling with several readings', () => {

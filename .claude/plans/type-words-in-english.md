@@ -60,7 +60,7 @@ so no fluent speaker has checked them.
 
 ## PR 1: Type a word in English
 
-- In `CardEditor.svelte`, `needsHebrewLetters` chooses the lookup instead of stopping it. “Undo and choose another”
+- In `word/word-lookup.svelte.ts`, `needsHebrewLetters` chooses the lookup instead of stopping it. “Undo and choose another”
   brings back the English.
 - Until there is a part of speech, the box is labelled “Word, in Hebrew or English”, and its direction follows the text.
 - `exact` from `englishMatches` all show, and `others` go below them, the first four and then “Show more”.
