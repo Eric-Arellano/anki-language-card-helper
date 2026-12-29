@@ -23,7 +23,6 @@ Read on 2026-12-29, at #444.
   | `CardEditor.svelte` | 448 lines, December 24 | 573 |
   | `SaveBar.svelte` | 382 lines, December 24 | 440 |
   | `set_up.py` | never split, 168 on December 26 | 307 |
-  | `test_set_up.py` | never split, 85 on December 26 | 914 |
 
 - **One generic component draws every field.** `FieldGroup.svelte` takes 13 props and has a branch for each field
   that differs. The plans make every field differ: one goes, one gets a draft and a section, and one gets Claude's
@@ -35,15 +34,14 @@ Read on 2026-12-29, at #444.
 | --- | --- |
 | Type words in English | 3, 9 |
 | Draft the Reading hint | 3, 4, 6–8, 10, 11, 14 |
-| Tell same English words apart | 6, 7, 14, 19, 21 |
-| Choose cards per word, and preview them | 10, 11, 18–20 |
+| Tell same English words apart | 6, 7, 14, 18, 20 |
+| Choose cards per word, and preview them | 10, 11, 17–19 |
 | Put a word's optional parts in one section | 4, 6–8, 12 |
-| Word sets | 4, 9, 10, 14, 15, 18, 20 |
-| Check Anki's set-up in Settings | 16–18 |
+| Word sets | 4, 9, 10, 14, 15, 17, 19 |
+| Check Anki's set-up in Settings | 16, 17 |
 
 PRs 1 to 13 mostly share files, so they land in order. The rest are four sets that can go at any time, or in another
-session: 14 and 15, 16 to 20, 21, and 22. The one overlap is PR 6, which edits tests that PR 16 moves and the stub that
-PR 20 rewrites.
+session: 14 and 15, 16 to 19, 20, and 21. The one overlap is PR 6, which edits the stub that PR 19 rewrites.
 
 ## Decisions
 
@@ -223,15 +221,7 @@ Moves only. Its header says it is the one intake for media, but it does two more
   fits, and `ai/improved-meanings.ts`, on turning the answer into lines. Its test splits the same way.
 - Only the prompt's file is then still called `meanings.ts`, of the two today.
 
-## PR 16: Split the tests of `set_up.py`
-
-Moves only, before PR 17 changes the code.
-
-- `test_set_up.py` keeps the first word and the decks made again. Three files take the rest:
-  `test_template_updates.py`, `test_imported_deck.py` with FSRS, and `test_setup_check.py`.
-- What they share goes in `hebrew_editor_dev/testing/`, since test files can't import each other.
-
-## PR 17: Give deck options a module of their own
+## PR 16: Give deck options a module of their own
 
 - A new `deck_options.py` has how a deck gets a preset, its daily limits, and how FSRS turns on:
   - from `set_up.py`: `Preset`, `give_preset`, `turn_on_fsrs` and their helpers;
@@ -242,7 +232,7 @@ Moves only, before PR 17 changes the code.
 - `anki-set-up-and-study-time.md` needs both `_give_preset` and `_limits_in_use`, which are private to two modules
   today. Update the names there.
 
-## PR 18: Check each request where it is answered
+## PR 17: Check each request where it is answered
 
 The plans add about eight requests.
 
@@ -254,7 +244,7 @@ The plans add about eight requests.
   do. So `card_types.py`, `claude_key.py`, `forvo.py` and `anki_reads.py` take theirs from `api.py`.
 - `.claude/rules/python.md` gains that rule.
 
-## PR 19: Keep `writes.py` to notes
+## PR 18: Keep `writes.py` to notes
 
 - `AddRequest` and `SaveRequest` are dataclasses, each made by the function that checks a request's body. `add_note` and
   `save_note` then start with a request that is known to be sound. Today each opens with that check, and much of it is
@@ -263,14 +253,14 @@ The plans add about eight requests.
 - `choose-cards-per-word.md` and `tell-same-english-words-apart.md` each add to what a save sends. They add a field to
   the dataclass, with its check. Update the names there.
 
-## PR 20: Answer from a table in the stub add-on
+## PR 19: Answer from a table in the stub add-on
 
 - `stub-addon.ts` answers the editor's component tests through a chain of `if`s. It becomes a table by method and
   path, in the order of `api.py`, so a new request is one more line.
 - What Anki finds moves to a `testing/stub-anki.ts`, and the functions that read back what was asked to
   `testing/requests-made.ts`.
 
-## PR 21: Split how a Wiktionary line is read
+## PR 20: Split how a Wiktionary line is read
 
 - `packages/dictionary/src/source.ts` keeps `readEntry` and the repair of a spelling. The shape of a line moves to
   `source-line.ts`, which ends the circle between `source.ts` and `source-forms.ts`.
@@ -280,7 +270,7 @@ The plans add about eight requests.
 - `writeEntries` then only writes rows, before `tell-same-english-words-apart.md` adds to it.
 - Build the index before and after, and compare every row. They must be the same, so `INDEX_SCHEMA_VERSION` stays.
 
-## PR 22: Split the showcase by where its pictures go
+## PR 21: Split the showcase by where its pictures go
 
 - `e2e/showcase.ts` is 504 lines, and nearly every plan adds a picture. It splits into the card helper's pictures and
   the cards', and `lib/site-pictures.ts` has how one is taken and where it is saved, which `showcase-cards.ts`
@@ -292,16 +282,15 @@ The plans add about eight requests.
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job.
-- PRs 6, 16, 17, 18, 19 and 21: also `pnpm build`, then `just lint && just check && just test`. PR 16 has the same
-  number of tests before and after.
+- PRs 6, 16, 17, 18 and 20: also `pnpm build`, then `just lint && just check && just test`.
 - In `just sandbox-anki`, Claude is real and costs money, so add each word with “Add without check”.
 - PRs 7 to 9, in `pnpm sandbox claude-suggest-sefer`: make a noun, a verb and an adverb with only the keyboard, and
   undo a pick after Claude has suggested something.
 - PRs 10 and 11, in `pnpm sandbox`: add a word, change it and save, check only, add one that is already in the deck, and
   do it all with the keyboard.
 - PR 12, in `just sandbox-anki`: download a recording in another tab, and come back to the card helper.
-- PR 17, in `just sandbox-anki`: add a first word, and look at both decks' options in Anki.
-- PR 19, in `just sandbox-anki`: add a word with Listening off, and take it back with one Undo.
+- PR 16, in `just sandbox-anki`: add a first word, and look at both decks' options in Anki.
+- PR 18, in `just sandbox-anki`: add a word with Listening off, and take it back with one Undo.
 
 ## Left out
 
