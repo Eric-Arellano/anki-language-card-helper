@@ -17,6 +17,7 @@ import { RECORDINGS_PAGE_URL } from '#lib/site.ts';
 import { afterTypingPauses } from '#lib/typing-pause.ts';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
+import FileSlot from './FileSlot.svelte';
 import ListenButton from './ListenButton.svelte';
 import RecordingCaution from './RecordingCaution.svelte';
 
@@ -28,6 +29,7 @@ let {
   pointed,
   spellingInput,
   withoutRecording,
+  dropLandsHere,
 }: {
   audio: Attachment | undefined;
   form: RecordedForm;
@@ -41,6 +43,8 @@ let {
   // What the box says Anki does while it is empty, if anything, and what its “Listen” button says,
   // if it has one.
   withoutRecording: { message: string; readAloud?: string } | undefined;
+  // Whether a recording being dragged would land here.
+  dropLandsHere: boolean;
 } = $props();
 
 const uid = $props.id();
@@ -212,16 +216,14 @@ async function onchange(event: Event & { currentTarget: HTMLInputElement }) {
   bind:this={box}
   tabindex="-1"
   aria-label={label}
-  data-recorded-form={form}
-  class="min-w-0 space-y-2 rounded-lg border border-dashed border-taupe-700 bg-taupe-950/40 p-3"
+  class={['min-w-0 space-y-2 rounded-lg', audio !== undefined && dropLandsHere && 'bg-sky-950/40']}
 >
   <div class="flex flex-wrap items-center gap-2">
-    <span>{label}</span>
     {#if audio !== undefined}
       <!-- biome-ignore lint/a11y/useMediaCaption: A pronunciation is one word, named beside it. -->
       <audio
         controls
-        class="max-w-full"
+        class="h-9 max-w-full"
         aria-label="Recording"
         {@attach showingAttachment(audio)}
       ></audio>
@@ -257,7 +259,7 @@ async function onchange(event: Event & { currentTarget: HTMLInputElement }) {
                 <!-- biome-ignore lint/a11y/useMediaCaption: A pronunciation is one word, named beside it. -->
                 <audio
                   controls
-                  class="max-w-full"
+                  class="h-9 max-w-full"
                   preload="none"
                   {@attach playingForvoDownload(filename)}
                 ></audio>
@@ -277,31 +279,25 @@ async function onchange(event: Event & { currentTarget: HTMLInputElement }) {
       {/if}
       <!-- Only while the box is empty, since a download attaches itself only then. To replace a
       recording, the learner removes it first. -->
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="hint">
-          {pickup?.kind === 'choices' ? 'Or get another from' : 'Get a recording from'}
-        </span>
-        <ExternalLink
-          label={LINKS.forvo.label}
-          url={buildLinkUrl(LINKS.forvo, spelling)}
-          blankInput={spellingInput}
-        />
-        <label class="text-sm has-focus-visible:ring-2">
-          Choose file
-          <input class="sr-only" type="file" accept=".mp3,audio/mpeg" {onchange}>
-        </label>
-        {#if pickup?.kind !== 'choices'}
-          <span class="hint">or paste or drop an MP3</span>
-        {/if}
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <FileSlot pickerLabel="Choose file" accept=".mp3,audio/mpeg" {onchange} {dropLandsHere}>
+          <span>Paste or drop {pickup?.kind === 'choices' ? 'another' : 'any'} MP3</span>
+        </FileSlot>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="hint">or get one from</span>
+          <ExternalLink
+            label={LINKS.forvo.label}
+            url={buildLinkUrl(LINKS.forvo, spelling)}
+            blankInput={spellingInput}
+          />
+          <!-- Once for a verb's two boxes. Whoever has downloads to choose from knows how already. -->
+          {#if form === 'word' && pickup?.kind !== 'choices'}
+            <a class="link text-sm" href={RECORDINGS_PAGE_URL} target="_blank" rel="noreferrer"
+              >How to get a recording</a
+            >
+          {/if}
+        </div>
       </div>
-      <!-- Once for a verb's two boxes. Whoever has downloads to choose from knows how already. -->
-      {#if form === 'word' && pickup?.kind !== 'choices'}
-        <p class="w-full text-sm">
-          <a class="link" href={RECORDINGS_PAGE_URL} target="_blank" rel="noreferrer"
-            >How to get a recording</a
-          >
-        </p>
-      {/if}
     {/if}
   </div>
 

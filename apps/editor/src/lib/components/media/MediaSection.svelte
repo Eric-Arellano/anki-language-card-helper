@@ -6,6 +6,7 @@ import type { ComponentProps } from 'svelte';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
+import Row from '../ui/Row.svelte';
 import Section from '../ui/Section.svelte';
 import AudioInputs from './AudioInputs.svelte';
 import ImagesInput from './ImagesInput.svelte';
@@ -34,34 +35,36 @@ let {
 </script>
 
 <Section title="Media">
-  <div class="space-y-2">
-    <ChangedFrom
-      label="Images"
-      change={attachmentsChange(held?.images, media.images, 'image')}
-      quoted={false}
-      onrestore={() => {
-        if (held !== undefined) media.images = [...held.images];
-      }}
-    >
-      <ImagesInput label="Images" bind:images={media.images}>
-        <!-- A card usually has one image per meaning, so each meaning gets its own search. -->
-        {#snippet links()}
-          {#each meanings.length === 0 ? [''] : meanings as meaning, index (index)}
+  <div>
+    <Row name="Images">
+      <ChangedFrom
+        label="Images"
+        change={attachmentsChange(held?.images, media.images, 'image')}
+        quoted={false}
+        onrestore={() => {
+          if (held !== undefined) media.images = [...held.images];
+        }}
+      >
+        <ImagesInput label="Images" bind:images={media.images}>
+          <!-- A card usually has one image per meaning, so each meaning gets its own search. -->
+          {#snippet links()}
+            {#each meanings.length === 0 ? [''] : meanings as meaning, index (index)}
+              <ExternalLink
+                label={meaning || LINKS['images-en'].label}
+                url={buildLinkUrl(LINKS['images-en'], meaning)}
+                blankInput="meaning"
+              />
+            {/each}
             <ExternalLink
-              label={meaning || LINKS['images-en'].label}
-              url={buildLinkUrl(LINKS['images-en'], meaning)}
-              blankInput="meaning"
+              label={word.unpointed.trim() || LINKS['images-he'].label}
+              url={buildLinkUrl(LINKS['images-he'], word.unpointed)}
+              blankInput={INPUT_NAMES.word}
+              lang="he"
             />
-          {/each}
-          <ExternalLink
-            label={word.unpointed.trim() || LINKS['images-he'].label}
-            url={buildLinkUrl(LINKS['images-he'], word.unpointed)}
-            blankInput={INPUT_NAMES.word}
-            lang="he"
-          />
-        {/snippet}
-      </ImagesInput>
-    </ChangedFrom>
+          {/snippet}
+        </ImagesInput>
+      </ChangedFrom>
+    </Row>
     <AudioInputs bind:audio={media.audio} held={held?.audio} {listeningOn} {word} {verbPast} />
   </div>
 </Section>

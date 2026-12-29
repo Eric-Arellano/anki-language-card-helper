@@ -7,7 +7,7 @@ type Link = {
 };
 
 // Each is shown beside what it feeds. An image search is labelled by the text it searches, after
-// "Search for", so its own label shows only while that text is blank.
+// “or search for”, so its own label shows only while that text is blank.
 export const LINKS = {
   wiktionary: {
     label: 'Wiktionary',
