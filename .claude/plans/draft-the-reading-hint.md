@@ -123,8 +123,8 @@ These are the drafts for some of my words:
 - A pure `packages/card/src/reading-hint.ts` writes the draft from `homographsOf`'s answer, the word's part of speech
   and the parts of speech of its own entries. It isn't in `checks/`, whose files never fill a field. `homographsOf`
   returns the last of these too, since only it knows which entries are the word's own.
-- `checks/meanings.ts` gains a function that gives a definition's senses as they are written, since `senseKeys`
-  lowercases “Libyan”.
+- `packages/dictionary/src/senses.ts` gains a function that gives a definition's senses as they are written,
+  since `senseKeys` lowercases “Libyan”.
 - `CardEditor.svelte` puts the draft in a new word's blank hint, and replaces it when the search answers again. While a
   search runs again, the last draft holds. A hint that the learner cleared stays blank.
 - `OtherReadings.svelte` still lists the readings with their niqqud, under “ספר could also be read as:”. It is quiet

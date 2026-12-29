@@ -94,9 +94,9 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 
 ## PR 1: Name the other word on the card
 
-- `packages/card/src/checks/meanings.ts` gains a pure function: for each of a word's meanings, which of the deck's words
-  to name. `meanings/html.ts` writes and reads them after the preposition, and `fieldTexts` in `check.ts` leaves them
-  out of what Claude gets.
+- `packages/card/src/checks/` gains a pure function that uses `senses.ts` in `packages/dictionary`: for each of a word's
+  meanings, which of the deck's words to name. `meanings/html.ts` writes and reads them after the preposition, and
+  `fieldTexts` in `check.ts` leaves them out of what Claude gets.
 - The Styling turns “also” into “not” on the Writing front. I edit it in Anki, and then `pnpm snapshot-note-type`.
 - `SameMeaningNotes.svelte` moves under the meaning it is about, and is never amber: “Your deck has another word for
   “car”: אוטו. This word's Writing card will say “not אוטו”. To learn the difference too, write it in brackets, like
@@ -159,9 +159,8 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
   each row of a translation table that has Hebrew: the English word, its part of speech, the sense, and the Hebrew words.
 - That small extract is what a release ships. `dictionary-source.json`, `just upload-dictionary`, `release.yml`, the
   license text and the README's steps cover it beside the Hebrew file.
-- The index gains a table of the rows where both directions agree, worked out as it is built. `senseKeys` moves to
-  `packages/dictionary/src/senses.ts`, because `dictionary` can't import `card`. `INDEX_SCHEMA_VERSION` goes up by one, in
-  `build.ts` and in the add-on's `dictionary.py`.
+- The index gains a table of the rows where both directions agree, worked out as it is built, by `senseKeys`.
+  `INDEX_SCHEMA_VERSION` goes up by one, in `build.ts` and in the add-on's `dictionary.py`.
 - The page asks for them with a word's dictionary entries, in `entries.ts`, `dictionary.py` and
   `testing/local-index.ts`. The other word shows as its Hebrew entry gives it, a verb by its infinitive, and the sense
   is quoted: “Hebrew has another word for “to know”: להכיר, “be acquainted or familiar with”.”
