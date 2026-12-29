@@ -24,8 +24,11 @@ describe('examplesWithoutWord', () => {
     ).toEqual([2]);
   });
 
-  describe.each([' ', 'train'])('while the word is “%s”', (word) => {
-    test('gives none, until there is a Hebrew word', () => {
+  describe('before there is a Hebrew word to look for', () => {
+    test.each([
+      ['the word is blank', ' '],
+      ['the word is still the English typed to look it up', 'train'],
+    ])('gives none while %s', (_, word) => {
       expect(
         examplesWithoutWord({
           examples: [{ hebrew: 'האוטובוס מאחר', english: 'the bus is late' }],
