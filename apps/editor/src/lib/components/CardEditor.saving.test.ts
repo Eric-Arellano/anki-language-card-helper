@@ -25,6 +25,7 @@ import {
   typeExample,
   typeInto,
   wholeText,
+  wordInput,
 } from './testing/editor-page.ts';
 import { addRequests, mediaRequests, saveRequests } from './testing/requests-made.ts';
 import {
@@ -209,7 +210,7 @@ describe('CardEditor', () => {
     describe('while an input is blank', () => {
       test('is disabled and says what is still needed', async () => {
         await renderConnectedEditor();
-        await typeInto(input('Hebrew word, without niqqud'), 'דג');
+        await typeInto(wordInput(), 'דג');
         expect(addButton().disabled).toBe(true);
         expect(
           screen.getByText(wholeText('Still needed: English meaning, part of speech')),

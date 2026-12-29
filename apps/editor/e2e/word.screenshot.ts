@@ -17,7 +17,7 @@ test.describe('with nothing set up in Anki', () => {
 
   test('first-word', async ({ page }) => {
     await openEditor(page);
-    await expect(wordSection(page).getByText(/^Type a Hebrew word you want/)).toBeVisible();
+    await expect(wordSection(page).getByText(/^Type a word you want to learn/)).toBeVisible();
     await expectScreenshots(wordSection(page), 'first-word');
   });
 });
@@ -57,12 +57,22 @@ test('no-entry', async ({ page }) => {
   await expectScreenshots(sectionTitled(page, 'Dictionary'), 'no-entry');
 });
 
-test('english-letters', async ({ page }) => {
-  // No search runs, so `typeWordIntoNewCard` would wait for an answer that never comes.
+test('english-word', async ({ page }) => {
+  // The samples hold כלב.
+  await typeWordIntoNewCard(page, 'dog');
+  await expect(page.getByText('Which word for “dog” do you mean?')).toBeVisible();
+  await expectScreenshots(wordSection(page), 'english-word');
+});
+
+test('english-word-with-less-exact-matches', async ({ page }) => {
+  // The deck has no word for it, which nothing on the page says, so `typeWordIntoNewCard` would wait.
   await openEditor(page);
-  await page.getByLabel('Hebrew word, without niqqud', { exact: true }).fill('kelev');
-  await expect(page.getByText('Type the word in Hebrew letters')).toBeVisible();
-  await expectScreenshots(page.getByText('Type the word in Hebrew letters'), 'english-letters');
+  await page.getByLabel('Word, in Hebrew or English', { exact: true }).fill('doctor');
+  await expect(page.getByText('Less exact matches')).toBeVisible();
+  await expectScreenshots(
+    sectionTitled(page, 'Dictionary'),
+    'english-word-with-less-exact-matches',
+  );
 });
 
 test('entry-picked', async ({ page }) => {

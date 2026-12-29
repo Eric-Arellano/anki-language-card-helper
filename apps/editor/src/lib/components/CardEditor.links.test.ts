@@ -11,6 +11,7 @@ import {
   renderConnectedEditor,
   saveBar,
   typeInto,
+  wordInput,
 } from './testing/editor-page.ts';
 
 beforeEach(() => {
@@ -39,7 +40,7 @@ describe('CardEditor', () => {
         await typeInto(input('English meaning'), 'fish');
 
         await clickName('Hebrew word without niqqud');
-        expect(document.activeElement).toBe(input('Hebrew word, without niqqud'));
+        expect(document.activeElement).toBe(wordInput());
         expect(scroll).toHaveBeenCalledWith({ block: 'center' });
       });
 
@@ -56,7 +57,7 @@ describe('CardEditor', () => {
 
       test('moves to the first meaning', async () => {
         await renderConnectedEditor();
-        await typeInto(input('Hebrew word, without niqqud'), 'ללכת');
+        await typeInto(wordInput(), 'ללכת');
         await clickName('English meaning');
         expect(document.activeElement).toBe(input('English meaning'));
       });

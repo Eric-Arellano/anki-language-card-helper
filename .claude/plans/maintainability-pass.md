@@ -32,7 +32,6 @@ Read on 2026-12-29, at #444.
 
 | Feature | PRs |
 | --- | --- |
-| Type words in English | 3, 9 |
 | Draft the Reading hint | 3, 4, 6–8, 10, 11, 14 |
 | Tell same English words apart | 6, 7, 14, 18, 20 |
 | Choose cards per word, and preview them | 10, 11, 17–19 |
@@ -163,7 +162,6 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
   choices. It has `pick`, `unpick` and `retype`, and the words to search the deck for.
 - `word/WordSection.svelte` shows it. Meanings, Grammar and the hints read the pick from the module.
 - `CardEditor.svelte` comes to about 450 lines. PRs 6 to 8 take out more.
-- `type-words-in-english.md` then changes how the module looks a word up, not the editor. Update the names there.
 - No unit tests of its own, since `CardEditor.dictionary.test.ts` already covers its rules.
 
 ## PR 10 (done): Move saving out of the save bar

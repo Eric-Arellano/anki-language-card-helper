@@ -9,6 +9,7 @@ import {
 } from '@anki-hebrew/anki/search.ts';
 import { toComparisonKey } from '@anki-hebrew/hebrew/normalize.ts';
 import { fieldHtml, fieldText } from '#lib/anki/notes.ts';
+import { notesSharingMeaning } from '#lib/anki/same-meaning-notes.ts';
 
 // As plain text, for a reader choosing which note to open. `partOfSpeech` is as the note holds it,
 // often blank in old notes.
@@ -30,18 +31,22 @@ export type ExistingNotes = {
 
 const NONE: ExistingNotes = { exactMatches: [], sameRootMatches: [], relatedMatches: [] };
 
-function partition(
-  notes: readonly NoteInfo[],
-  comparisonKeys: readonly string[],
-  sameRootNoteIds: readonly number[],
-): ExistingNotes {
-  const existingNotes = notes.map((note) => ({
+function existingNote(note: NoteInfo): ExistingNote {
+  return {
     noteId: note.noteId,
     word: fieldText(note, FIELDS.word),
     wordPointed: fieldText(note, FIELDS.wordPointed),
     partOfSpeech: fieldText(note, FIELDS.partOfSpeech),
     meanings: ankiFieldAsLines(fieldHtml(note, FIELDS.meanings)),
-  }));
+  };
+}
+
+function partition(
+  notes: readonly NoteInfo[],
+  comparisonKeys: readonly string[],
+  sameRootNoteIds: readonly number[],
+): ExistingNotes {
+  const existingNotes = notes.map(existingNote);
   const exactMatches = existingNotes.filter((note) =>
     comparisonKeys.includes(toComparisonKey(note.word)),
   );
@@ -78,4 +83,15 @@ export async function findExistingNotes(
   if (noteIds.length === 0) return NONE;
 
   return partition(await anki('notesInfo', { notes: noteIds }), comparisonKeys, sameRootNoteIds);
+}
+
+/** The notes with any of `english` as a whole sense, each of them an exact match. */
+export async function findNotesMeaning(
+  anki: AnkiReadClient,
+  english: readonly string[],
+): Promise<ExistingNotes> {
+  return {
+    ...NONE,
+    exactMatches: (await notesSharingMeaning(anki, english)).map(existingNote),
+  };
 }

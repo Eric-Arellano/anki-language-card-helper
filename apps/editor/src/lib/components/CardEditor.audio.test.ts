@@ -20,6 +20,7 @@ import {
   renderConnectedEditor,
   renderEditor,
   typeInto,
+  wordInput,
 } from './testing/editor-page.ts';
 import { mediaRequests } from './testing/requests-made.ts';
 import { stubAddon } from './testing/stub-addon.ts';
@@ -165,7 +166,7 @@ describe('CardEditor', () => {
     test('says what niqqud or a recording brings, without a Listening card', async () => {
       stubAddon();
       renderEditor({ cardTypesOff: ['Listening'] });
-      await typeInto(input('Hebrew word, without niqqud'), 'דג');
+      await typeInto(wordInput(), 'דג');
       expect(
         audioWidget().getByText(
           'To hear the word on your cards, attach a recording or type the word with niqqud.',

@@ -10,3 +10,8 @@ export function hasHebrewLetters(text: string): boolean {
 export function hasLatinLetters(text: string): boolean {
   return LATIN_LETTER.test(text);
 }
+
+/** Whether `text` is in Latin letters alone, so that Hebrew with an English word in it isn't. */
+export function isEnglish(text: string): boolean {
+  return hasLatinLetters(text) && !hasHebrewLetters(text);
+}

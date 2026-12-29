@@ -9,6 +9,7 @@ import {
   input,
   renderConnectedEditor,
   typeInto,
+  wordInput,
 } from './testing/editor-page.ts';
 
 const CARMIT = { name: 'Carmit', lang: 'he-IL', localService: true } as SpeechSynthesisVoice;
@@ -64,7 +65,7 @@ describe('CardEditor', () => {
   describe('listening to the computer voice', () => {
     test('waits for the word with niqqud, then says it as typed', async () => {
       await renderConnectedEditor();
-      await typeInto(input('Hebrew word, without niqqud'), 'דג');
+      await typeInto(wordInput(), 'דג');
       expect(listenButton()).toBeNull();
 
       await typeInto(input('Hebrew word, with niqqud'), ' דָּג ');

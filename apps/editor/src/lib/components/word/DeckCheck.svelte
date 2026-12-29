@@ -1,8 +1,10 @@
 <script lang="ts">
+import { englishSpellings } from '@anki-hebrew/card/english-word.ts';
 import {
   type ExistingNote,
   type ExistingNotes,
   findExistingNotes,
+  findNotesMeaning,
 } from '#lib/anki/existing-notes.ts';
 import { openNote } from '#lib/anki/notes.ts';
 import { type LoadedNote, readOnlyAnki } from '#lib/api/anki.ts';
@@ -14,6 +16,7 @@ import FieldLine from '../ui/FieldLine.svelte';
 
 let {
   words,
+  english,
   root,
   ownNoteId,
   replacesDraft,
@@ -22,6 +25,8 @@ let {
   // The word as typed, and once a dictionary entry is picked, its title too, which finds old notes
   // that hold a verb's past tense rather than its infinitive.
   words: string[];
+  // The word while it is English, which finds the notes that mean it.
+  english: string | undefined;
   // As `formatRoot` writes it, so the deck's word family shows up: למד finds תלמיד.
   root: string | undefined;
   // The word's own note once Anki holds it, left out of the list, where it would report itself as
@@ -34,9 +39,17 @@ let {
 
 const searchedWords = $derived(words.map((word) => word.trim()).filter((word) => word !== ''));
 const search = searchAfterTyping(
-  // A root alone searches nothing, since `findExistingNotes` needs a word.
-  () => (searchedWords.length === 0 ? undefined : { words: searchedWords, root }),
-  async ({ words, root }) => withoutOwnNote(await findExistingNotes(readOnlyAnki, words, root)),
+  () => {
+    if (english !== undefined) return { english };
+    // A root alone searches nothing, since `findExistingNotes` needs a word.
+    return searchedWords.length === 0 ? undefined : { words: searchedWords, root };
+  },
+  async (query) =>
+    withoutOwnNote(
+      query.english === undefined
+        ? await findExistingNotes(readOnlyAnki, query.words, query.root)
+        : await findNotesMeaning(readOnlyAnki, englishSpellings(query.english)),
+    ),
 );
 // Starts again whenever `replacesDraft` changes, as `StartNewWord`'s question does.
 let confirming = $derived.by((): ExistingNote | undefined => {
@@ -56,6 +69,17 @@ function withoutOwnNote(notes: ExistingNotes): ExistingNotes {
     relatedMatches: notes.relatedMatches.filter(isOther),
   };
 }
+
+const exactLabel = $derived.by(() => {
+  if (english !== undefined) {
+    return ownNoteId === undefined
+      ? `Already in your deck for “${english}”: edit it instead?`
+      : `Also in your deck for “${english}”`;
+  }
+  return ownNoteId === undefined
+    ? 'Already in your deck: edit it instead?'
+    : 'Also in your deck with this spelling';
+});
 
 function foundNone(notes: ExistingNotes): boolean {
   return Object.values(notes).every((list) => list.length === 0);
@@ -130,19 +154,15 @@ async function open(note: ExistingNote) {
          the same wait. -->
     {#await search.current then notes}
       {#if notes !== undefined && foundNone(notes)}
-        <!-- Once the word is in the deck, this found only its own note. -->
-        {#if ownNoteId === undefined}
+        <!-- Once the word is in the deck, this found only its own note. English can't say so, since the
+             deck may hold the word under another meaning. -->
+        {#if ownNoteId === undefined && english === undefined}
           <p class="text-sm text-taupe-400">Not in the deck yet.</p>
         {/if}
       {:else if notes !== undefined}
         {@const found = notes.exactMatches.length > 0}
         <div class="space-y-3">
-          {@render noteList(
-            ownNoteId === undefined
-              ? 'Already in your deck: edit it instead?'
-              : 'Also in your deck with this spelling',
-            notes.exactMatches,
-          )}
+          {@render noteList(exactLabel, notes.exactMatches)}
           <!-- Its own list, since nothing in the word itself says why תלמיד is here for למד. -->
           {@render noteList('Same root', notes.sameRootMatches, root)}
           {@render noteList(

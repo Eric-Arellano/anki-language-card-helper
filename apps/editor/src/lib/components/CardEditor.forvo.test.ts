@@ -11,11 +11,11 @@ import {
   fillDag,
   fillInputs,
   fillVerb,
-  input,
   renderConnectedEditor,
   renderEditor,
   typeInto,
   wholeText,
+  wordInput,
 } from './testing/editor-page.ts';
 import { mediaRequests, spellingsRead } from './testing/requests-made.ts';
 import { type AddonReplies, stubAddon } from './testing/stub-addon.ts';
@@ -118,7 +118,7 @@ describe('CardEditor', () => {
 
       test('lists every reading before the niqqud is typed', async () => {
         await renderConnectedEditor(oneForSefer);
-        await typeInto(input('Hebrew word, without niqqud'), 'ספר');
+        await typeInto(wordInput(), 'ספר');
 
         expect(
           await audioWidget().findByText(
@@ -190,7 +190,7 @@ describe('CardEditor', () => {
         await fillDag();
         const mp3 = new File(['mp3'], 'mine.mp3', { type: 'audio/mpeg' });
         await dropFiles([mp3]);
-        await typeInto(input('Hebrew word, without niqqud'), 'דגל');
+        await typeInto(wordInput(), 'דגל');
         expect(await attachedName()).toBe('mine.mp3');
       });
     });

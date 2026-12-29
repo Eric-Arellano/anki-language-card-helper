@@ -8,6 +8,7 @@ import type {
 } from '@anki-hebrew/card/ai/requests.ts';
 import { homographsOf } from '@anki-hebrew/card/checks/homographs.ts';
 import { AiError } from '@anki-hebrew/claude/client.ts';
+import { lookUpEnglish } from '@anki-hebrew/dictionary/english.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { vi } from 'vitest';
@@ -23,6 +24,10 @@ import { answerRead } from './stub-anki.ts';
 // Each test says what a lookup answers, rather than which rows the index holds, since a test may
 // change a real entry to reach a case. `lookUp`'s own tests read the index.
 vi.mock('@anki-hebrew/dictionary/lookup.ts', () => ({ lookUp: vi.fn() }));
+vi.mock('@anki-hebrew/dictionary/english.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@anki-hebrew/dictionary/english.ts')>()),
+  lookUpEnglish: vi.fn(),
+}));
 
 // And what else reads the index: which readings a recording may say, and what else the word could be.
 // They would count among `lookedUpWords`. Their own tests read the index.
@@ -116,6 +121,8 @@ export type AddonReplies = {
   addNote?: (body: AddBody) => Response | Promise<Response>;
   // Or the error the index's route answered with.
   lookup?: DictionaryLookup | AddonError;
+  // The same for English. By default, no entry has it.
+  englishLookup?: readonly DictionaryCandidate[] | AddonError;
   storeMedia?: (body: { filename: string }) => Response | Promise<Response>;
   // Every Forvo download in Downloads, or why the folder can't be read. By default, there are none.
   forvoFilenames?: () => readonly string[] | { unreadable: string };
@@ -144,6 +151,7 @@ export function stubAddon({
   saveNote = savedNote,
   addNote = addedNote,
   lookup = notInDictionary,
+  englishLookup = [],
   storeMedia = ({ filename }) => Response.json({ filename }),
   forvoFilenames = () => [],
   readings = () => [],
@@ -174,6 +182,12 @@ export function stubAddon({
     .mockImplementation(async () => {
       if (lookup instanceof Error) throw lookup;
       return lookup;
+    });
+  vi.mocked(lookUpEnglish)
+    .mockReset()
+    .mockImplementation(async () => {
+      if (englishLookup instanceof Error) throw englishLookup;
+      return [...englishLookup];
     });
   vi.mocked(fetchReadings)
     .mockReset()

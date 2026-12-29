@@ -8,7 +8,7 @@ import kelevChatulDagNotes from '@anki-hebrew/tests/fixtures/anki/notes-info-kel
   type: 'json',
 };
 import { describe, expect, test } from 'vitest';
-import { findExistingNotes } from './existing-notes.ts';
+import { findExistingNotes, findNotesMeaning } from './existing-notes.ts';
 
 // `&nbsp;` in a field decodes to this, not to a space.
 const NBSP = String.fromCodePoint(0xa0);
@@ -179,6 +179,25 @@ describe('findExistingNotes', () => {
         relatedMatches: [],
       });
       expect(calls).toEqual([]);
+    });
+  });
+});
+
+describe('findNotesMeaning', () => {
+  test('finds the notes with the English as a whole sense', async () => {
+    // Its search finds בית משפט too, “courthouse”, when Anki's stub answers with every note.
+    const { anki } = ankiWithNotes(bayitNotes);
+    const { exactMatches, ...others } = await findNotesMeaning(anki, ['house', 'to house']);
+    expect(exactMatches.map(({ word, meanings }) => [word, meanings])).toEqual([
+      ['בית', ['house']],
+    ]);
+    expect(others).toEqual({ sameRootMatches: [], relatedMatches: [] });
+  });
+
+  describe('when no note has it', () => {
+    test('finds nothing', async () => {
+      const { anki } = ankiWithNotes([]);
+      expect((await findNotesMeaning(anki, ['skateboard'])).exactMatches).toEqual([]);
     });
   });
 });

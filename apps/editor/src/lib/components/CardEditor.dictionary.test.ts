@@ -12,7 +12,6 @@ import { describe, expect, test, vi } from 'vitest';
 import { AddonError } from '#lib/api/http.ts';
 import { APP_BUG_MESSAGE } from '#lib/problem.ts';
 import { loadedNote } from '#tests/real-notes.ts';
-import { outlastTypingPause } from '#tests/typing-pause.ts';
 import {
   addToDeck,
   chooseNoun,
@@ -27,6 +26,7 @@ import {
   renderEditor,
   typeInto,
   wholeText,
+  wordInput,
 } from './testing/editor-page.ts';
 import { ankiSearches, lookedUpWords } from './testing/requests-made.ts';
 import { foundInDictionary, stubAddon } from './testing/stub-addon.ts';
@@ -44,7 +44,7 @@ describe('CardEditor', () => {
     await typeInto(input('English meaning'), 'dog');
     await pickEntry(kelevEntry, 'כלבים');
 
-    expect(input('Hebrew word, without niqqud').value).toBe('כלב');
+    expect(wordInput().value).toBe('כלב');
     // Beside the meaning typed, each starts unchecked.
     for (const name of [/^dog \(the species/, '(derogatory) scoundrel, bitch']) {
       expect(screen.getByRole<HTMLInputElement>('checkbox', { name }).checked).toBe(false);
@@ -202,14 +202,14 @@ describe('CardEditor', () => {
       await pickEntry(kelevEntry, 'כלבים');
       expect(lookedUpWords()).toEqual(['כלבים']);
 
-      await typeInto(input('Hebrew word, without niqqud'), 'חתול');
+      await typeInto(wordInput(), 'חתול');
       expect(
         await screen.findByText(
           wholeText('Which חתול do you mean? Pick one to start from Wiktionary.'),
         ),
       ).toBeTruthy();
       expect(lookedUpWords()).toEqual(['כלבים', 'חתול']);
-      expect(input('Hebrew word, without niqqud').value).toBe('חתול');
+      expect(wordInput().value).toBe('חתול');
       expect(input('Hebrew word, with niqqud').value).toBe('');
       expect(screen.queryByRole('radio', { name: 'Noun', checked: true })).toBeNull();
     });
@@ -221,7 +221,7 @@ describe('CardEditor', () => {
         lookup: foundInDictionary(shulchanEntry),
       });
       await pickEntry(shulchanEntry, 'שולחנות');
-      await typeInto(input('Hebrew word, without niqqud'), 'שלחן');
+      await typeInto(wordInput(), 'שלחן');
 
       expect(screen.getByText('Filled in from Wiktionary:')).toBeTruthy();
       expect(input('Hebrew word, with niqqud').value).toBe('שֻׁלְחָן');
@@ -238,7 +238,7 @@ describe('CardEditor', () => {
       });
       renderEditor({ restoredWord: { draft: { ...draft, inputs }, picked } });
       await fireEvent.click(screen.getByRole('button', { name: 'Undo and choose another' }));
-      expect(input('Hebrew word, without niqqud').value).toBe('כלבים');
+      expect(wordInput().value).toBe('כלבים');
     });
   });
 
@@ -248,7 +248,7 @@ describe('CardEditor', () => {
       await pickEntry(kelevEntry, 'כלבים');
       await fireEvent.click(screen.getByRole('button', { name: 'Undo and choose another' }));
 
-      expect(input('Hebrew word, without niqqud').value).toBe('כלבים');
+      expect(wordInput().value).toBe('כלבים');
       expect(input('Hebrew word, with niqqud').value).toBe('');
       expect(
         await screen.findByText(
@@ -402,7 +402,7 @@ describe('CardEditor', () => {
       await renderConnectedEditor({
         lookup: { ...foundInDictionary(kelevEntry), match: 'possible' },
       });
-      await typeInto(input('Hebrew word, without niqqud'), 'כלבב');
+      await typeInto(wordInput(), 'כלבב');
       expect(
         await screen.findByText(
           wholeText('Wiktionary has no entry spelled כלבב. Did you mean one of these?'),
@@ -412,25 +412,11 @@ describe('CardEditor', () => {
     });
   });
 
-  describe('for a word in English letters', () => {
-    test('asks for Hebrew letters, and looks nothing up', async () => {
-      const requests = await renderConnectedEditor();
-      await typeInto(input('Hebrew word, without niqqud'), 'kelev');
-      expect(
-        await screen.findByText(wholeText('Type the word in Hebrew letters, like כלב.')),
-      ).toBeTruthy();
-      await outlastTypingPause();
-      expect(lookedUpWords()).toEqual([]);
-      expect(ankiSearches(requests)).toEqual([]);
-    });
-  });
-
   describe('for a word that mixes Hebrew and English letters', () => {
     test('looks it up', async () => {
       await renderConnectedEditor();
-      await typeInto(input('Hebrew word, without niqqud'), 'זזזז TV');
+      await typeInto(wordInput(), 'זזזז TV');
       await screen.findByText(/Wiktionary has no entry for/);
-      expect(screen.queryByText(/Type the word in Hebrew letters/)).toBeNull();
       expect(lookedUpWords()).toEqual(['זזזז TV']);
     });
   });
@@ -438,7 +424,7 @@ describe('CardEditor', () => {
   describe('for a word not in it', () => {
     test('says so, and marks the Wiktionary link', async () => {
       await renderConnectedEditor();
-      await typeInto(input('Hebrew word, without niqqud'), 'זזזז');
+      await typeInto(wordInput(), 'זזזז');
       expect(
         await screen.findByText(
           wholeText(
@@ -468,7 +454,7 @@ describe('CardEditor', () => {
       await renderConnectedEditor({
         lookup: { ...foundInDictionary(chikaEntry, kelevEntry), titleHasEntry: false },
       });
-      await typeInto(input('Hebrew word, without niqqud'), 'לחכות');
+      await typeInto(wordInput(), 'לחכות');
       await dictionarySection().findByRole('button', { name: /חִכָּה/ });
       await fillVerb("pi'el", '', 'חיכה');
       expect(
@@ -480,7 +466,7 @@ describe('CardEditor', () => {
       await renderConnectedEditor({
         lookup: { ...foundInDictionary(chikaEntry), titleHasEntry: false },
       });
-      await typeInto(input('Hebrew word, without niqqud'), 'לחכות');
+      await typeInto(wordInput(), 'לחכות');
       await dictionarySection().findByRole('button', { name: /חִכָּה/ });
       expect(
         dictionarySection().getByRole('link', { name: 'Wiktionary' }).getAttribute('href'),
@@ -491,7 +477,7 @@ describe('CardEditor', () => {
   describe('without an index', () => {
     test('says so, and that the learner can go on without it', async () => {
       await renderConnectedEditor({ lookup: new AddonError({ details: 'No index.' }, 503) });
-      await typeInto(input('Hebrew word, without niqqud'), 'כלב');
+      await typeInto(wordInput(), 'כלב');
       expect((await screen.findByRole('alert')).textContent).toBe(
         `The card helper couldn't look this word up in Wiktionary. You can still fill in the word yourself. ${APP_BUG_MESSAGE}`,
       );

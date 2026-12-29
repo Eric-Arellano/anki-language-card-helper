@@ -44,7 +44,12 @@ let {
   onopennote?: (note: LoadedNote) => void;
 } = $props();
 
-const label = $derived(wordLabel(inputs, 'without'));
+// A word in the deck is Hebrew, whether or not its note has a part of speech.
+const label = $derived(
+  inputs.partOfSpeech === undefined && ownNoteId === undefined
+    ? 'Word, in Hebrew or English'
+    : wordLabel(inputs, 'without'),
+);
 const infinitives = $derived(lookup.choices.infinitives);
 </script>
 
@@ -54,7 +59,7 @@ const infinitives = $derived(lookup.choices.infinitives);
       <TextInput
         id={inputId('word')}
         {label}
-        lang="he"
+        lang={lookup.english === undefined ? 'he' : 'en'}
         {takesFocus}
         choices={lookup.choices.word}
         held={held?.word}
@@ -75,17 +80,15 @@ const infinitives = $derived(lookup.choices.infinitives);
   {#if isFirstWord && inputs.word.trim() === ''}
     <div>
       <p>
-        Type a Hebrew word you want to learn, like <bdi lang="he">כלב</bdi>. Wiktionary, a free
-        dictionary, will fill in most of the rest.
+        Type a word you want to learn, in Hebrew or English, like <bdi lang="he">כלב</bdi> or “dog”.
+        Wiktionary, a free dictionary, will fill in most of the rest.
       </p>
       <NewTabLink class="link" href={ADDING_WORDS_PAGE_URL}>See how to add a word</NewTabLink>
     </div>
   {/if}
-  {#if lookup.needsHebrewLetters}
-    <p>Type the word in Hebrew letters, like <bdi lang="he">כלב</bdi>.</p>
-  {/if}
   <DeckCheck
-    words={lookup.needsHebrewLetters ? [] : lookup.deckWords}
+    words={lookup.deckWords}
+    english={lookup.english}
     root={draftRoot(inputs)}
     {ownNoteId}
     {replacesDraft}
@@ -93,6 +96,7 @@ const infinitives = $derived(lookup.choices.infinitives);
   />
   <DictionaryEntries
     word={inputs.word}
+    english={lookup.english}
     verbPast={holdsVerbPast(inputs) ? inputs.verb.pastUnpointed : undefined}
     lookup={lookup.answer}
     picked={lookup.picked}

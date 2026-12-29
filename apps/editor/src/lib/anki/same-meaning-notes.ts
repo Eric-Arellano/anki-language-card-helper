@@ -1,4 +1,4 @@
-import type { AnkiReadClient } from '@anki-hebrew/anki/client.ts';
+import type { AnkiReadClient, NoteInfo } from '@anki-hebrew/anki/client.ts';
 import { FIELDS, NOTE_TYPE } from '@anki-hebrew/anki/note-type.ts';
 import {
   searchByFieldHavingPhrase,
@@ -23,12 +23,15 @@ export type SameMeaningNote = {
   writingHint: string;
 };
 
-/** The notes that share a sense with `meanings`, other than the notes for any of `words`. */
-export async function findSameMeaningNotes(
+function meaningsOf(note: NoteInfo): string[] {
+  return meaningsFromHtml(fieldHtml(note, FIELDS.meanings)).map(({ english }) => english);
+}
+
+/** The notes that share a sense with `meanings`. */
+export async function notesSharingMeaning(
   anki: AnkiReadClient,
   meanings: readonly string[],
-  words: readonly string[],
-): Promise<SameMeaningNote[]> {
+): Promise<NoteInfo[]> {
   const keys = senseKeys(meanings);
   if (keys.length === 0) return [];
 
@@ -43,14 +46,21 @@ export async function findSameMeaningNotes(
   });
   if (noteIds.length === 0) return [];
 
-  const wordKeys = words.map(toComparisonKey);
   const notes = await anki('notesInfo', { notes: noteIds });
-  return notes
+  return notes.filter((note) => sharedSenses(meanings, meaningsOf(note)).length > 0);
+}
+
+/** The notes that share a sense with `meanings`, other than the notes for any of `words`. */
+export async function findSameMeaningNotes(
+  anki: AnkiReadClient,
+  meanings: readonly string[],
+  words: readonly string[],
+): Promise<SameMeaningNote[]> {
+  const wordKeys = words.map(toComparisonKey);
+  return (await notesSharingMeaning(anki, meanings))
     .filter((note) => !wordKeys.includes(toComparisonKey(fieldText(note, FIELDS.word))))
     .map((note) => {
-      const theirs = meaningsFromHtml(fieldHtml(note, FIELDS.meanings)).map(
-        ({ english }) => english,
-      );
+      const theirs = meaningsOf(note);
       return {
         noteId: note.noteId,
         word: fieldText(note, FIELDS.word),
@@ -60,6 +70,5 @@ export async function findSameMeaningNotes(
         toldApartByAsides: asidesTellApart(meanings, theirs),
         writingHint: fieldText(note, FIELDS.writingHint),
       };
-    })
-    .filter((note) => note.sharedMeanings.length > 0);
+    });
 }

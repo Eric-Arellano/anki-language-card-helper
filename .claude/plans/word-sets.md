@@ -14,7 +14,7 @@ A typed set needs no AI, so it comes first. Claude's parts build on it.
 ### What was established
 
 I looked up about 125 beginner words in Hebrew, from eleven topics such as animals, jobs and clothes, as the editor does.
-On 2026-12-28 I also looked up 216 in English, as `type-words-in-english.md` says.
+On 2026-12-28 I also looked up 216 in English.
 
 - **Most typed words need a choice, and only the learner knows which.** In Hebrew, 33 of the 125 had one entry and
   nothing to choose. In English, 33 of the 216 had one match, counting those whose definition only mentions the word.
@@ -134,7 +134,6 @@ On 2026-12-28 I also looked up 216 in English, as `type-words-in-english.md` say
 
 ### Order
 
-- **`type-words-in-english.md` goes first**, since most sets will be typed in English.
 - **PR 3 waits for “Make the optional parts one section”** in `optional-parts-in-one-section.md`, and so for “Let Claude
   improve the hint” in `draft-the-reading-hint.md`. By then each part has the button that this one stands in for.
 - **PR 5 and PR 6 need only PR 2**, so topics can come before PR 3 and PR 4.
