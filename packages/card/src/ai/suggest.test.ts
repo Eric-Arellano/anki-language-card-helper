@@ -226,40 +226,30 @@ describe('isUnreadSuggestion', () => {
   describe('the examples', () => {
     test('are unread while they are as Claude wrote them', () => {
       expect(
-        isUnreadSuggestion('examples', seferSuggestions, {}, [
-          ...(seferSuggestions.examples ?? []),
-        ]),
+        isUnreadSuggestion(seferSuggestions.examples, [...(seferSuggestions.examples ?? [])]),
       ).toBe(true);
     });
 
     test('are read once a row is edited', () => {
-      expect(isUnreadSuggestion('examples', seferSuggestions, {}, [newBook])).toBe(false);
+      expect(isUnreadSuggestion(seferSuggestions.examples, [newBook])).toBe(false);
     });
 
     test('are not a suggestion when Claude wrote none', () => {
-      expect(isUnreadSuggestion('examples', {}, {}, [blankRow])).toBe(false);
+      expect(isUnreadSuggestion(undefined, [blankRow])).toBe(false);
     });
   });
 
   describe('a hint', () => {
     test('is unread while it is as Claude wrote it', () => {
-      expect(
-        isUnreadSuggestion('readingHint', seferSuggestions, { readingHint: 'קראתי ספר' }, []),
-      ).toBe(true);
+      expect(isUnreadSuggestion(seferSuggestions.readingHint, 'קראתי ספר')).toBe(true);
     });
 
     test('is read once edited', () => {
-      expect(
-        isUnreadSuggestion('readingHint', seferSuggestions, { readingHint: 'קראתי' }, []),
-      ).toBe(false);
+      expect(isUnreadSuggestion(seferSuggestions.readingHint, 'קראתי')).toBe(false);
     });
 
     test('is not a suggestion when Claude wrote none', () => {
-      expect(isUnreadSuggestion('writingHint', seferSuggestions, {}, [])).toBe(false);
+      expect(isUnreadSuggestion(seferSuggestions.writingHint, undefined)).toBe(false);
     });
-  });
-
-  test('is never true of a field Claude does not suggest', () => {
-    expect(isUnreadSuggestion('forms', seferSuggestions, { forms: 'קראתי ספר' }, [])).toBe(false);
   });
 });
