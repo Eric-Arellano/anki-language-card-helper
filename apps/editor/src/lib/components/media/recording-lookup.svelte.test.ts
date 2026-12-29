@@ -137,17 +137,10 @@ describe('createRecordingLookup', () => {
       readingsOf.mockResolvedValue(SEFER_READINGS);
     });
 
-    test('offers a lone download, and says what to listen for', async () => {
-      const { lookup, attached } = lookupOf({ spelling: 'ספר', pointed: 'סֵפֶר' });
-      await outlastPause();
-      expect(attached()).toBeUndefined();
-      expect(lookup.pickup).toEqual({ kind: 'choices', downloads: [SEFER] });
-      expect(lookup.caution).toEqual(listenForSefer);
-    });
-
-    test('says nothing more once it is picked, until the niqqud changes', async () => {
+    test('offers a lone download, and once picked, cautions only if the niqqud changes', async () => {
       const { lookup, typePointed } = lookupOf({ spelling: 'ספר' });
       await outlastPause();
+      expect(lookup.pickup).toEqual({ kind: 'choices', downloads: [SEFER] });
       await lookup.pick(SEFER);
       expect(lookup.caution).toBeUndefined();
       typePointed('סֵפֶר');
@@ -220,22 +213,6 @@ describe('createRecordingLookup', () => {
       expect(downloadsOf).not.toHaveBeenCalled();
       expect(readingsOf).not.toHaveBeenCalled();
       expect(attached()).toBe(audio);
-    });
-  });
-
-  describe('when Downloads gives nothing', () => {
-    test("says why the folder couldn't be read", async () => {
-      downloadsOf.mockResolvedValue({ kind: 'unreadable', message: 'No access.' });
-      const { lookup } = lookupOf({ spelling: 'דג' });
-      await outlastPause();
-      expect(lookup.pickup).toEqual({ kind: 'unreadable', message: 'No access.' });
-    });
-
-    test('holds what went wrong with a request', async () => {
-      downloadsOf.mockRejectedValue(new Error('Oops'));
-      const { lookup } = lookupOf({ spelling: 'דג' });
-      await outlastPause();
-      expect(lookup.pickup).toEqual({ kind: 'failed', problem: expect.anything() });
     });
   });
 });

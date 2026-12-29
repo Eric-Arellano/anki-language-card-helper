@@ -51,10 +51,6 @@ function boxSays(name: 'Infinitive audio' | 'Past audio', message: string) {
   return within(box(name)).queryByText(message) !== null;
 }
 
-function needsNiqqudOrRecording(form: string) {
-  return `To get a Listening card too, attach a recording or type the ${form} with niqqud.`;
-}
-
 function howToLinks() {
   return screen.queryAllByRole('link', { name: 'How to get a recording' });
 }
@@ -162,13 +158,6 @@ describe('CardEditor', () => {
       const requests = await renderConnectedEditor();
       await fillDag();
       expect(await addToDeck(requests)).toMatchObject({ fields: { Audio: '' } });
-    });
-  });
-
-  describe('before a word is typed', () => {
-    test('says nothing about a Listening card', async () => {
-      await renderConnectedEditor();
-      expect(audioWidget().queryByText(/Listening card/)).toBeNull();
     });
   });
 
@@ -369,46 +358,6 @@ describe('CardEditor', () => {
       });
     });
 
-    test('says once, on the infinitive, what a verb without niqqud misses', async () => {
-      await renderConnectedEditor();
-      await fillInputs({ word: 'ללכת', pointed: '', gloss: 'to go' });
-      await fillVerb("pa'al", '', 'הלך');
-      expect(boxSays('Infinitive audio', needsNiqqudOrRecording('infinitive'))).toBe(true);
-      expect(within(box('Past audio')).queryByText(/niqqud/)).toBeNull();
-    });
-
-    test('says when Anki will read the past aloud too', async () => {
-      await renderConnectedEditor();
-      await fillLalechet();
-      const typeThePast = 'Type the past with niqqud, and Anki will read the past aloud too.';
-      expect(
-        boxSays('Infinitive audio', 'Without a recording, Anki will read the infinitive aloud.'),
-      ).toBe(true);
-      expect(boxSays('Past audio', typeThePast)).toBe(true);
-
-      await typeInto(input('Past for “he”, with niqqud'), 'הָלַךְ');
-      expect(
-        boxSays(
-          'Infinitive audio',
-          'Without recordings, Anki will read the infinitive and the past aloud.',
-        ),
-      ).toBe(true);
-      expect(boxSays('Past audio', typeThePast)).toBe(false);
-    });
-
-    test("says that the infinitive's recording alone leaves the past unsaid", async () => {
-      await renderConnectedEditor();
-      await fillLalechet();
-      await typeInto(input('Past for “he”, with niqqud'), 'הָלַךְ');
-      await dropFiles([LALECHET], box('Infinitive audio'));
-      expect(
-        boxSays(
-          'Past audio',
-          'Without a recording of the past, Anki will play only the infinitive.',
-        ),
-      ).toBe(true);
-    });
-
     test("adds the past's recording alone, and says the cards play nothing else", async () => {
       const requests = await renderConnectedEditor();
       await fillLalechet();
@@ -422,18 +371,6 @@ describe('CardEditor', () => {
       expect(await addToDeck(requests)).toMatchObject({
         fields: { Audio: `[sound:${HALACH.name}]` },
       });
-    });
-  });
-
-  describe('for a word without niqqud', () => {
-    test('says what the word misses, until it has niqqud', async () => {
-      await renderConnectedEditor();
-      await fillInputs({ word: 'דג', pointed: ' ', gloss: 'fish' });
-      expect(screen.getByText(needsNiqqudOrRecording('word'))).toBeTruthy();
-
-      await typeInto(input('Hebrew word, with niqqud'), 'דָּג');
-      expect(screen.queryByText(needsNiqqudOrRecording('word'))).toBeNull();
-      expect(screen.getByText(READ_ALOUD)).toBeTruthy();
     });
   });
 

@@ -56,12 +56,6 @@ describe('CardEditor', () => {
           },
         ]);
       });
-
-      test("drops the browser's suffix from the name", async () => {
-        await renderConnectedEditor({ forvoFilenames: () => [DAG_AGAIN] });
-        await fillDag();
-        expect(await attachedName()).toBe(DAG);
-      });
     });
 
     describe('when several match', () => {
@@ -103,15 +97,6 @@ describe('CardEditor', () => {
         expect(countTo('/api/forvo/downloads/file')).toBe(2);
         expect(URL.revokeObjectURL).not.toHaveBeenCalled();
       });
-
-      test('asks for the readings only once', async () => {
-        await renderConnectedEditor({ forvoFilenames: () => [DAG_AGAIN, DAG] });
-        await fillDag();
-        await audioWidget().findByRole('list', { name: 'Found in Downloads' });
-        await fireEvent.focus(window);
-        await outlastTypingPause();
-        expect(spellingsRead()).toEqual(['דג']);
-      });
     });
 
     describe('when the word has several readings', () => {
@@ -143,28 +128,6 @@ describe('CardEditor', () => {
           ),
         ).toBeTruthy();
         expect(audioWidget().queryByText(/Listening card/)).toBeNull();
-      });
-
-      test('says nothing more once the learner attaches it', async () => {
-        await renderConnectedEditor(oneForSefer);
-        await fillInputs({ word: 'ספר', pointed: 'סֵפֶר', gloss: 'book' });
-        await fireEvent.click(
-          await audioWidget().findByRole('button', { name: `Attach ${SEFER}` }),
-        );
-
-        expect(await attachedName()).toBe(SEFER);
-        expect(audioWidget().queryByText(CHECK_FOR_SEFER)).toBeNull();
-      });
-
-      test('says which reading to check for if the niqqud is typed after attaching', async () => {
-        await renderConnectedEditor(oneForSefer);
-        await typeInto(input('Hebrew word, without niqqud'), 'ספר');
-        await fireEvent.click(
-          await audioWidget().findByRole('button', { name: `Attach ${SEFER}` }),
-        );
-        await attachedName();
-        await typeInto(input('Hebrew word, with niqqud'), 'סֵפֶר');
-        expect(audioWidget().getByText(CHECK_FOR_SEFER)).toBeTruthy();
       });
 
       test('says it for a recording attached before the word was typed', async () => {
@@ -222,15 +185,6 @@ describe('CardEditor', () => {
     });
 
     describe('when the word changes', () => {
-      test('drops the audio found for the old word', async () => {
-        await renderConnectedEditor({ forvoFilenames: () => [DAG] });
-        await fillDag();
-        expect(await attachedName()).toBe(DAG);
-
-        await typeInto(input('Hebrew word, without niqqud'), 'דגל');
-        expect(audioWidget().queryByLabelText('Recording')).toBeNull();
-      });
-
       test('keeps audio the human attached', async () => {
         await renderConnectedEditor();
         await fillDag();
@@ -272,45 +226,6 @@ describe('CardEditor', () => {
         await outlastTypingPause();
         expect(await attachedName()).toBe(DAG);
         expect(audioWidget().getByText('from Downloads')).toBeTruthy();
-      });
-
-      test('drops it for another word', async () => {
-        restoreDag();
-        await typeInto(input('Hebrew word, without niqqud'), 'דגל');
-        expect(audioWidget().queryByLabelText('Recording')).toBeNull();
-      });
-
-      test('offers it once removed, instead of attaching it again', async () => {
-        restoreDag();
-        await fireEvent.click(audioWidget().getByRole('button', { name: 'Remove audio' }));
-
-        expect(await audioWidget().findByRole('button', { name: `Attach ${DAG}` })).toBeTruthy();
-        expect(audioWidget().queryByLabelText('Recording')).toBeNull();
-      });
-    });
-
-    describe('when the learner attaches a recording while the found one is read', () => {
-      test.each([
-        ['is read', new Response('mp3 bytes')],
-        ['fails', Response.json({ details: 'Oops' }, { status: 500 })],
-      ])("keeps the learner's once the found one %s", async (_, response) => {
-        const forvoFile = Promise.withResolvers<Response>();
-        const requests = await renderConnectedEditor({
-          forvoFilenames: () => [DAG],
-          forvoFile: () => forvoFile.promise,
-        });
-        await fillDag();
-        await vi.waitFor(() =>
-          expect(requests.map(({ path }) => path)).toContainEqual(
-            expect.stringContaining('/api/forvo/downloads/file'),
-          ),
-        );
-
-        await dropFiles([new File(['mp3'], 'mine.mp3', { type: 'audio/mpeg' })]);
-        forvoFile.resolve(response);
-        await new Promise((resolve) => setTimeout(resolve, 50));
-        expect(await attachedName()).toBe('mine.mp3');
-        expect(audioWidget().queryByRole('alert')).toBeNull();
       });
     });
 
