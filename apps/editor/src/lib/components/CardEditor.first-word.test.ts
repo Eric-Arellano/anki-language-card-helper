@@ -19,7 +19,7 @@ const GUIDE_LINK = 'See how to add a word';
 const STUDYING_LINK = 'See how to study your deck';
 const READY = 'Ready to add.';
 const REQUIRED_PART_ENDS =
-  'Your word needs only the parts above. Images, recordings, hints, and examples make its cards better.';
+  'Your word needs only the parts above. Each section below makes its cards better.';
 
 const importedDeck: AnkiSetup = { ...ankiIsSetUp, hasAddedWord: false };
 const emptyAnki: AnkiSetup = { ...importedDeck, makesDeck: true };

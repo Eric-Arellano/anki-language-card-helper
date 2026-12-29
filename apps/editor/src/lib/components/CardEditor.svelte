@@ -457,8 +457,7 @@ $effect(() => keepWordInProgress(wordInProgress));
   <!-- Not “the rest is optional”, since some words do need a hint. -->
   {#if note === undefined}
     <p class="hint">
-      Your word needs only the parts above. Images, recordings, hints, and examples make its cards
-      better.
+      Your word needs only the parts above. Each section below makes its cards better.
     </p>
   {/if}
 
