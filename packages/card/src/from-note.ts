@@ -6,8 +6,6 @@
 import { ankiFieldHtmlToText, ankiFieldHtmlToTextarea } from '@anki-hebrew/anki/html.ts';
 import { soundsInAnkiField, splitImages } from '@anki-hebrew/anki/media.ts';
 import {
-  FIELDS,
-  type Field,
   type FieldKey,
   fromAnkiFields,
   isVariantPrompt,
@@ -26,6 +24,7 @@ import { adjectiveInputsFrom } from './parts-of-speech/adjective.ts';
 import { formsByLabel } from './parts-of-speech/forms.ts';
 import { nounDraftFrom } from './parts-of-speech/noun.ts';
 import { verbDraftFrom } from './parts-of-speech/verb.ts';
+import { SHOWN_FIELDS } from './shown-fields.ts';
 
 type ChipInput = 'partOfSpeech' | 'gender' | 'binyan';
 
@@ -96,10 +95,7 @@ function recordingsFrom(sounds: readonly string[], spellings: Spellings): Record
   return { word: stored(first), verbPast: second === undefined ? undefined : stored(second) };
 }
 
-const TEXTAREA_FIELDS = (Object.keys(FIELDS) as FieldKey[]).filter((key) => {
-  const field: Field = FIELDS[key];
-  return 'group' in field && key !== 'examples';
-});
+const TEXTAREA_FIELDS = SHOWN_FIELDS.filter((field) => field !== 'examples');
 
 /** Everything the editor holds for a note, from its fields keyed by Anki name. */
 export function draftFromNote(ankiFields: Readonly<Record<string, string>>): NoteDraft {

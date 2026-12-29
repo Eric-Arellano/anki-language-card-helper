@@ -3,12 +3,8 @@
 // The help speaks of what the human sees when studying, never of Anki's card names: the Writing hint
 // shows beside the English, and the Reading hint under the Hebrew. Neither may give the
 // answer away. An example goes in “curly quotes”, which `quotedParts` finds.
-import {
-  FIELDS,
-  type FieldGroup,
-  type FieldKey,
-  type PartOfSpeech,
-} from '@anki-hebrew/anki/note-type.ts';
+import type { FieldKey, PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
+import { FIELD_LABELS } from './field-labels.ts';
 
 /**
  * Guidance shown as a one-line `summary`, enough on its own to fill the field, with an `example`
@@ -49,10 +45,8 @@ export const VERB_MEANING_PREPOSITION_HELP = {
   ],
 } as const;
 
-// Help for a whole group, where help on each field would repeat itself.
-export const GROUP_HELP: Partial<Record<FieldGroup, string>> = {
-  'Unusual variants': "A variant quizzes you on a form of the word that's hard to remember.",
-};
+/** Help for the whole section of variants, since help on each field would repeat itself. */
+export const VARIANTS_HELP = "A variant quizzes you on a form of the word that's hard to remember.";
 
 // A hint that only says which sense of the English is meant belongs in the meaning, which every
 // card shows, and leaves this field for the rarer case of two Hebrew words.
@@ -218,7 +212,7 @@ export function fieldDisplay(
   const helpByField: Partial<Record<FieldKey, FieldHelp>> = FIELD_HELP;
   const help = helpByField[key];
   return {
-    label: FIELDS[key].label,
+    label: FIELD_LABELS[key],
     help: help === undefined || isGuidance(help) ? help : help[partOfSpeech],
   };
 }

@@ -1,11 +1,6 @@
 <script lang="ts">
 import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
-import {
-  FIELD_NAMES,
-  type FieldKey,
-  type PartOfSpeech,
-  shownFieldGroups,
-} from '@anki-hebrew/anki/note-type.ts';
+import type { FieldKey, PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import { meaningsRequest } from '@anki-hebrew/card/ai/meanings.ts';
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
 import { suggestBlocker, suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
@@ -23,6 +18,7 @@ import {
 import { draftFromNote, type UnofferedValues } from '@anki-hebrew/card/from-note.ts';
 import { holdsVerbPast, INPUT_NAMES, inputName, missingInputs } from '@anki-hebrew/card/inputs.ts';
 import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
+import { fieldsShownFor } from '@anki-hebrew/card/shown-fields.ts';
 import { noteToSave } from '@anki-hebrew/card/to-note.ts';
 import { VARIANT_PROMPTS, variantFields, variantsUsed } from '@anki-hebrew/card/variants.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
@@ -32,7 +28,7 @@ import { findSameMeaningNotes } from '#lib/anki/same-meaning-notes.ts';
 import { type AnkiSetup, fetchAnkiSetup, type LoadedNote, readOnlyAnki } from '#lib/api/anki.ts';
 import { fetchHomographs } from '#lib/api/dictionary.ts';
 import { keepWordInProgress, type WordInProgress } from '#lib/api/draft.ts';
-import { GROUP_HELP } from '#lib/field-help.ts';
+import { VARIANTS_HELP } from '#lib/field-help.ts';
 import { inputId } from '#lib/input-ids.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import { describeError } from '#lib/problem.ts';
@@ -108,23 +104,13 @@ const lookup = createWordLookup({
 // Until Anki answers, and if it can't, the learner counts as having added a word, so the help for a
 // new one never flashes past the others.
 const UNKNOWN_SETUP: AnkiSetup = {
-  fieldOrder: FIELD_NAMES,
   makesDeck: false,
   hasAddedWord: true,
 };
 let ankiSetup: AnkiSetup = $state.raw(UNKNOWN_SETUP);
 let suggested: Suggestions = $state.raw({});
 
-// The fields shown depend only on the part of speech, in the order Anki's note type holds them.
-const shownGroups = $derived(
-  draft.inputs.partOfSpeech === undefined
-    ? []
-    : shownFieldGroups(ankiSetup.fieldOrder, draft.inputs.partOfSpeech),
-);
-const shownFields = $derived(shownGroups.flatMap((group) => group.fields));
-// The `Grammar` group sits with the word's forms, in their own section.
-const grammarFields = $derived(shownGroups.find(({ group }) => group === 'Grammar')?.fields ?? []);
-const sectionGroups = $derived(shownGroups.filter(({ group }) => group !== 'Grammar'));
+const shownFields: readonly FieldKey[] = $derived(fieldsShownFor(draft.inputs.partOfSpeech));
 const withVerbPast = $derived(holdsVerbPast(draft.inputs));
 // What the save bar reviews and saves. Each edit makes another rather than changing this one, so a
 // save under way still writes only what was reviewed.
@@ -195,20 +181,41 @@ let variantsShown = $state(
 let commentsShown = $state(
   [start, opened?.draft].some((each) => (each?.edits.comments ?? '').trim() !== ''),
 );
+type OptionalSection = {
+  title: 'Hints and examples' | 'Unusual variants' | 'Comments';
+  help?: string;
+  fields: readonly FieldKey[];
+};
+// Each section's fields keep the order of the note type.
+const OPTIONAL_SECTIONS: readonly OptionalSection[] = [
+  { title: 'Hints and examples', fields: ['writingHint', 'readingHint', 'examples'] },
+  {
+    title: 'Unusual variants',
+    help: VARIANTS_HELP,
+    fields: VARIANT_PROMPTS.flatMap(variantFields),
+  },
+  { title: 'Comments', fields: ['comments'] },
+];
 const waitingFields: readonly FieldKey[] = $derived([
   ...VARIANT_PROMPTS.slice(variantsShown).flatMap(variantFields),
   ...(commentsShown ? [] : (['comments'] as const)),
 ]);
 const optionalSections = $derived(
-  sectionGroups.map(({ group, fields }) => ({
-    group,
-    shown: fields.filter((field) => !waitingFields.includes(field)),
-    waiting: fields.some((field) => waitingFields.includes(field)),
-  })),
+  OPTIONAL_SECTIONS.map(({ title, help, fields }) => {
+    const usable = fields.filter((field) => shownFields.includes(field));
+    return {
+      title,
+      help,
+      shown: usable.filter((field) => !waitingFields.includes(field)),
+      waiting: usable.some((field) => waitingFields.includes(field)),
+    };
+  }),
 );
 // A section with a field shown offers its own next one.
-const offeredGroups = $derived(
-  optionalSections.filter(({ shown }) => shown.length === 0).map(({ group }) => group),
+const offeredSections = $derived(
+  optionalSections
+    .filter(({ shown, waiting }) => shown.length === 0 && waiting)
+    .map(({ title }) => title),
 );
 
 async function showVariant() {
@@ -323,8 +330,8 @@ $effect(() => keepWordInProgress(wordInProgress));
       {shownFields}
       onedit={setEdit}
     />
-    {#if draft.inputs.partOfSpeech !== undefined && grammarFields.length > 0}
-      {@render fieldGroup(grammarFields, draft.inputs.partOfSpeech, 'Grammar')}
+    {#if draft.inputs.partOfSpeech !== undefined && shownFields.includes('forms')}
+      {@render fieldGroup(['forms'], draft.inputs.partOfSpeech, 'Grammar')}
     {/if}
   </Section>
 
@@ -383,14 +390,14 @@ $effect(() => keepWordInProgress(wordInProgress));
         bind:suggested
       />
     {/snippet}
-    {#each optionalSections as { group, shown, waiting } (group)}
+    {#each optionalSections as { title, help, shown, waiting } (title)}
       {#if shown.length > 0}
         <Section
-          title={group}
-          description={GROUP_HELP[group]}
-          actions={group === 'Hints and examples' && claudeReady ? suggest : undefined}
+          {title}
+          description={help}
+          actions={title === 'Hints and examples' && claudeReady ? suggest : undefined}
         >
-          {@render fieldGroup(shown, partOfSpeech, group)}
+          {@render fieldGroup(shown, partOfSpeech, title)}
           {#if waiting}
             <button type="button" class="text-sm" onclick={showVariant}>+ Another variant</button>
           {/if}
@@ -398,12 +405,12 @@ $effect(() => keepWordInProgress(wordInProgress));
       {/if}
     {/each}
     <!-- Each label says what the field does, since its section and help don't show yet. -->
-    {#if offeredGroups.length > 0}
+    {#if offeredSections.length > 0}
       <div class="flex flex-wrap gap-2 text-sm">
-        {#if offeredGroups.includes('Unusual variants')}
+        {#if offeredSections.includes('Unusual variants')}
           <button type="button" onclick={showVariant}>+ Add a card for a tricky form</button>
         {/if}
-        {#if offeredGroups.includes('Comments')}
+        {#if offeredSections.includes('Comments')}
           <button type="button" onclick={showComments}>
             + Add a comment to show with the answer
           </button>

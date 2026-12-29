@@ -2,33 +2,11 @@
   "description": "The page's reads, as the add-on answers them for a collection holding the samples in `fixtures/anki/notes-info-samples.json`, with no Claude key. A case answered with a 200 to `/api/anki/read` reaches Anki, and its `expectedAnswer.body` is what Anki itself replies. Any other case reaches no Anki.",
   "cases": [
     {
-      "name": "says the fields' order in Anki, and that the next word makes no deck",
+      "name": "says that the next word makes no deck, and that the learner has added one",
       "request": { "method": "GET", "path": "/api/anki/setup" },
       "expectedAnswer": {
         "status": 200,
         "body": {
-          "fieldOrder": [
-            "Word",
-            "Word pointed",
-            "Meanings",
-            "Writing hint",
-            "Reading hint",
-            "Images",
-            "Audio",
-            "Examples",
-            "Comments",
-            "Variant 1 prompt",
-            "Variant 1 answer",
-            "Variant 2 prompt",
-            "Variant 2 answer",
-            "Answer",
-            "Answer pointed",
-            "Part of speech",
-            "Gender",
-            "Forms",
-            "Binyan",
-            "Root"
-          ],
           "makesDeck": false,
           "hasAddedWord": true
         }

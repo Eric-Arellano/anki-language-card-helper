@@ -12,8 +12,6 @@ export const readOnlyAnki = createAnkiReadClient((action, params) =>
 );
 
 export type AnkiSetup = {
-  /** The note type's fields in Anki's order, or in `FIELD_NAMES`' order until Anki has them all. */
-  fieldOrder: readonly string[];
   /** Whether the next add also makes the deck. */
   makesDeck: boolean;
   /** Whether the learner has ever added a word here. An imported deck's words don't count. */

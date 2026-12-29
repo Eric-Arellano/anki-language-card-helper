@@ -19,7 +19,7 @@ import {
 } from '@anki-hebrew/claude/client.ts';
 import { hasNiqqud, isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
 import { z } from 'zod';
-import { FIELD_HELP, GROUP_HELP, guidanceText } from '#lib/field-help.ts';
+import { FIELD_HELP, guidanceText, VARIANTS_HELP } from '#lib/field-help.ts';
 import { homographLines } from './homographs.ts';
 import { REQUEST_SETTINGS } from './settings.ts';
 import { PREPOSITION_RULES, verbMeaningLines } from './verb-prepositions.ts';
@@ -208,7 +208,7 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
       'the Examples, Writing hint or Reading hint:\n' +
       `- Writing hint: ${guidanceText(FIELD_HELP.writingHint[partOfSpeech])}\n` +
       `- Reading hint: ${guidanceText(FIELD_HELP.readingHint[partOfSpeech])}\n` +
-      `- Variants: ${GROUP_HELP['Unusual variants']}\n` +
+      `- Variants: ${VARIANTS_HELP}\n` +
       `- Examples: ${guidanceText(FIELD_HELP.examples[partOfSpeech])}\n` +
       `- Comments: ${guidanceText(FIELD_HELP.comments)}`,
 

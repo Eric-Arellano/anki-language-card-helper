@@ -51,9 +51,10 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
   their imports, names and files, and no screenshot changes.
 - **Within a section, fields keep the order of our note type**, which is their order in Anki too. A test holds the two
   together.
-- **Moving a field by hand in Anki no longer moves it in the card helper.** Today it does, within its section, and
-  nothing tells a learner so. *Rejected: keeping that, because every section would still have to be built from a list,
-  by one generic component.*
+- **Every learner sees the fields in the same order.** Before PR 6, someone who reordered the fields of the note type in
+  their own Anki also saw them move in the card helper, within each section. Nothing told them so, and saving never
+  depended on it, since it goes by a field's name. *Rejected: keeping that, because every section would still have to be
+  built from a list, by one generic component.*
 
 ### How files are split
 
@@ -125,17 +126,14 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
 - The choice that looks like a chip, in `ChoiceChips.svelte` and `StudyTimeSettings.svelte`, becomes one class
   beside `chip`.
 
-## PR 6: Separate the editor's fields from Anki's
+## PR 6 (done): Separate the editor's fields from Anki's
 
 - `FIELDS` in `packages/anki/src/note-type.ts` keeps what Anki knows: each field's name, description, direction and
   whether it is collapsed.
-- `packages/card/src/shown-fields.ts` says which fields each part of speech shows, in the order of `FIELDS`.
-  `to-note.ts`, `from-note.ts` and the editor read it.
-- `lib/field-labels.ts` in the editor has the labels, since nothing else shows them.
-- `group`, `FIELD_GROUPS` and `shownFieldGroups` go. Until PR 8, `CardEditor` lists each section's fields itself.
-- `fieldOrder` goes from the add-on's `setup_check.py`, from the page and from `tests/contract/page-reads.json`, for the
-  reason in “Decisions”.
-- Update `optional-parts-in-one-section.md`, which names `FIELD_GROUPS`.
+- `packages/card/src/shown-fields.ts` says which fields each part of speech shows. `lib/field-labels.ts` in the editor
+  has the labels.
+- Until PR 8, `OPTIONAL_SECTIONS` in `CardEditor` lists each section's fields.
+- The add-on no longer tells the page the order of the fields in the learner's Anki, for the reason in “Decisions”.
 
 ## PR 7: Give each field a component of its own
 
@@ -179,7 +177,7 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
 - The module is given Claude's check rather than making it, since word sets has the form's own button share the check.
 - `draft-the-reading-hint.md` has adding wait for a search, and the plans on cards send more with each save. All of that
   goes here.
-- Unit tests: a duplicate, a word changed in Anki, a failure, an edit while Anki saves, and a check that finds nothing.
+- No unit tests of its own, since `CardEditor.saving.test.ts` and `CardEditor.check.test.ts` already cover its rules.
 
 ## PR 11: Split what the save bar shows
 
@@ -198,7 +196,7 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
   `AudioInputs.svelte` to a pure `lib/recording-messages.ts`.
 - Unit tests: one download and several, a spelling with two readings, an answer that comes too late, and each message.
 
-## PR 13: Split `attach.ts` by subject
+## PR 13 (done): Split `attach.ts` by subject
 
 Moves only. Its header says it is the one intake for media, but it does two more things.
 

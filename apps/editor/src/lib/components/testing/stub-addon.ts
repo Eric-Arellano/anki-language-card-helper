@@ -1,6 +1,5 @@
 import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import type { NoteInfo } from '@anki-hebrew/anki/client.ts';
-import { FIELD_NAMES } from '@anki-hebrew/anki/note-type.ts';
 import type {
   MeaningSuggestions,
   MeaningsRequest,
@@ -41,10 +40,8 @@ vi.mock('#lib/ai/ask.ts', async (importOriginal) => ({
   askForNoteCheck: vi.fn(),
 }));
 
-// An Anki that holds the deck and the note type, its fields as `note-type.ts` has them, and whose
-// learner has added a word before.
+// An Anki that holds the deck and the note type, and whose learner has added a word before.
 export const ankiIsSetUp: AnkiSetup = {
-  fieldOrder: FIELD_NAMES,
   makesDeck: false,
   hasAddedWord: true,
 };
