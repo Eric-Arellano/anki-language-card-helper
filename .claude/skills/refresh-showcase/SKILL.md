@@ -8,10 +8,11 @@ templates change. It is illustrative, so refresh it when it would mislead, not o
 
 1. Run `pnpm showcase`. It needs what `pnpm test:screenshots` needs, Docker and `oxipng`, and
    rewrites everything from the sandbox, with Claude's recorded replies, so it costs nothing and
-   asks nothing of the human. To rewrite one kind, name its spec, as in
+   asks nothing of the human. To rewrite one kind, name its spec in `apps/editor/e2e/`, as in
    `pnpm showcase showcase-cards`:
-   - `apps/editor/e2e/showcase.ts` takes the screenshots.
-   - `apps/editor/e2e/showcase-cards.ts` saves the home page's cards.
+   - `showcase-card-helper.ts` takes the pictures of the card helper.
+   - `showcase-cards.ts` takes the pictures of the cards.
+   - `showcase-try-cards.ts` saves the home page's cards to try.
 2. Look at each image it rewrote.
 3. Reread what the site says against what each now shows: the alt text and labels, and the prose
    around them, in `apps/docs/src/content/docs/he/`'s `index.mdx`, `get-started.mdx`,

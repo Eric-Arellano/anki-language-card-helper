@@ -6,19 +6,17 @@
 // reimplements neither. What the site says about each word is in
 // `apps/docs/src/components/try-cards.ts`.
 import { writeFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import { expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import {
+  addToDeck,
   attachImages,
   pickWiktionaryEntry,
-  saveBar,
   sectionTitled,
   typeEnglishMeaning,
   typeWordIntoNewCard,
 } from './lib/editor.ts';
+import { showcaseFile } from './lib/site-pictures.ts';
 import { test } from './lib/test.ts';
-
-const SHOWCASE = fileURLToPath(new URL('../../docs/src/assets/showcase/', import.meta.url));
 
 type Word = {
   // What the learner types, and the Wiktionary entry they pick.
@@ -82,7 +80,7 @@ test('try-cards', async ({ page, sandbox }) => {
   const words: Record<string, WordOnSite> = {};
   let styling = '';
   for (const [id, word] of Object.entries(WORDS)) {
-    const filledIn = await addToDeck(page, word);
+    const filledIn = await addWord(page, word);
     const query = {
       word: word.word ?? word.typed,
       card: word.card.type,
@@ -99,11 +97,14 @@ test('try-cards', async ({ page, sandbox }) => {
       ...(wrong && { wrongBack: await readBack(page, sandbox.url, { ...query, typed: wrong }) }),
     };
   }
-  await writeFile(`${SHOWCASE}try-cards.json`, `${JSON.stringify({ styling, words }, null, 2)}\n`);
+  await writeFile(
+    showcaseFile('try-cards.json'),
+    `${JSON.stringify({ styling, words }, null, 2)}\n`,
+  );
 });
 
 /** Adds `word` as a learner would, and returns what Wiktionary filled in under Grammar. */
-async function addToDeck(page: Page, word: Word): Promise<Record<string, string>> {
+async function addWord(page: Page, word: Word): Promise<Record<string, string>> {
   await typeWordIntoNewCard(page, word.typed);
   await pickWiktionaryEntry(page, word.entry);
   const filledIn = await grammarFilledIn(page);
@@ -124,9 +125,7 @@ async function addToDeck(page: Page, word: Word): Promise<Record<string, string>
   }
   if (word.picture) await attachImages(page, 'Images', word.picture);
 
-  await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
-  await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
-  await expect(saveBar(page).getByText('Added to the deck.')).toBeVisible();
+  await addToDeck(page);
   return filledIn;
 }
 
@@ -179,7 +178,7 @@ async function readCard(
   const image = page.locator('#qa img');
   if ((await image.count()) > 0) {
     const url = await image.evaluate((element: HTMLImageElement) => element.src);
-    await writeFile(`${SHOWCASE}${picture}`, await (await page.request.get(url)).body());
+    await writeFile(showcaseFile(picture), await (await page.request.get(url)).body());
   }
   return await page.evaluate((pictureName) => {
     const styles = Array.from(document.querySelectorAll('style'));

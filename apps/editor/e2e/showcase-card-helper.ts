@@ -1,13 +1,4 @@
-// The pictures the site and the README show, written to `apps/docs/src/assets/showcase/`
-// by `pnpm showcase`. They are crops chosen to explain, not to guard, so nothing compares them:
-// rerun this when they would mislead, then reread each image's alt text against what it now shows.
-//
-// Everything is the sandbox's, like the gate: its notes, the Wiktionary fixture, Claude's recorded
-// replies and the pictures of `tests/fixtures/media/`, which are ours to publish.
-//
-// *Rejected: a silent clip of a card being made, because it was awkward to play and pause on a phone,
-// and a visitor couldn't skim it.*
-import { fileURLToPath } from 'node:url';
+// The site's and the README's pictures of the card helper, taken by `pnpm showcase`.
 import { expect, type Locator, type Page } from '@playwright/test';
 import {
   attachImages,
@@ -21,10 +12,9 @@ import {
   typeEnglishMeaning,
   typeWordIntoNewCard,
 } from './lib/editor.ts';
-import { compress, fitWindowToPage } from './lib/screenshots.ts';
+import { fitWindowToPage } from './lib/screenshots.ts';
+import { saveBetween, savePicture } from './lib/site-pictures.ts';
 import { test } from './lib/test.ts';
-
-const SHOWCASE = fileURLToPath(new URL('../../docs/src/assets/showcase/', import.meta.url));
 
 // Narrower than the gate's desktop, so a section's text stays large beside the site's.
 const EDITOR = { width: 960, height: 800 };
@@ -35,7 +25,7 @@ test('hero', async ({ page }) => {
   // The top of the page as a learner first sees it, save bar and all.
   await page.setViewportSize({ width: 960, height: 1000 });
   await page.evaluate(() => window.scrollTo(0, 0));
-  await save(page, 'hero');
+  await savePicture(page, 'hero');
 });
 
 test.describe('with מכונית and אוטו, two words for “car”', () => {
@@ -110,7 +100,7 @@ test.describe('for a new learner', () => {
   test('get-started-card-helper', async ({ page }) => {
     await openEditor(page);
     await page.setViewportSize({ ...HALF, height: 530 });
-    await save(page, 'get-started-card-helper');
+    await savePicture(page, 'get-started-card-helper');
   });
 });
 
@@ -280,7 +270,7 @@ test.describe('with no Claude key', () => {
     await openSettings(page);
     // As short as the page, with the top bar, whose “Settings” the learner has to find.
     await fitWindowToPage(page, { ...HALF, height: 1 });
-    await save(page, 'settings-claude-key');
+    await savePicture(page, 'settings-claude-key');
   });
 });
 
@@ -322,74 +312,6 @@ test.describe('with Claude finding a fault in כלב', () => {
   });
 });
 
-test('card-reading', async ({ page, sandbox }) => {
-  await captureCard(page, sandbox.url, 'card-reading', { word: 'כלב', cardType: 'Reading' });
-});
-
-test('card-writing-noun', async ({ page, sandbox }) => {
-  await captureCard(page, sandbox.url, 'card-writing-noun', {
-    word: 'כלב',
-    cardType: 'Writing',
-    typed: 'כלב טוב',
-  });
-});
-
-test('card-listening', async ({ page, sandbox }) => {
-  await captureCard(page, sandbox.url, 'card-listening', { word: 'כלב', cardType: 'Listening' });
-});
-
-// The samples hold none of the words below, so each is added in the editor first, as a learner
-// would.
-test('card-writing-verb', async ({ page, sandbox }) => {
-  await typeWordIntoNewCard(page, 'חיכה');
-  await pickWiktionaryEntry(page, /^to wait/);
-  await typeEnglishMeaning(page, 'to wait for');
-  await sectionTitled(page, 'Meanings')
-    .getByRole('combobox', { name: /^Preposition/ })
-    .selectOption('לְ־');
-  await page.getByLabel('Example 1 in Hebrew').fill('אני מחכה לאוטובוס.');
-  await page.getByLabel('Example 1 in English').fill("I'm waiting for the bus.");
-  await addToDeck(page);
-  await captureCard(page, sandbox.url, 'card-writing-verb', {
-    word: 'לחכות',
-    cardType: 'Writing',
-    typed: 'לחכות חיכה',
-  });
-});
-
-test('card-variant', async ({ page, sandbox }) => {
-  await typeWordIntoNewCard(page, 'שולחן');
-  await pickWiktionaryEntry(page, /^table/);
-  await typeEnglishMeaning(page, 'table');
-  await page.getByRole('button', { name: /^Use .+ as Variant 1$/ }).click();
-  await addToDeck(page);
-  await captureCard(page, sandbox.url, 'card-variant', { word: 'שולחן', cardType: 'Variant 1' });
-});
-
-test('card-reading-homograph', async ({ page, sandbox }) => {
-  await typeWordIntoNewCard(page, 'ספר');
-  await pickWiktionaryEntry(page, 'book');
-  await typeEnglishMeaning(page, 'book');
-  await page.getByLabel('Reading hint').fill('קראתי ספר');
-  await addToDeck(page);
-  await captureCard(page, sandbox.url, 'card-reading-homograph', {
-    word: 'ספר',
-    cardType: 'Reading',
-  });
-});
-
-test('card-writing-feminine', async ({ page, sandbox }) => {
-  await typeWordIntoNewCard(page, 'עיר');
-  await pickWiktionaryEntry(page, 'city');
-  await typeEnglishMeaning(page, 'city');
-  await addToDeck(page);
-  await captureCard(page, sandbox.url, 'card-writing-feminine', {
-    word: 'עיר',
-    cardType: 'Writing',
-    typed: 'עיר טובה',
-  });
-});
-
 function audioBox(page: Page): Locator {
   return page.getByRole('group', { name: 'Audio', exact: true });
 }
@@ -413,92 +335,7 @@ async function reviewSefer(page: Page) {
   await expect(saveBar(page).getByText(/will make three cards/)).toBeVisible();
 }
 
-async function addToDeck(page: Page) {
-  await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
-  await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
-  await expect(saveBar(page).getByText('Added to the deck.')).toBeVisible();
-}
-
 async function captureSection(section: Locator, name: string) {
   await fitWindowToPage(section.page(), EDITOR);
-  await save(section, name);
-}
-
-/** Saves the page's width from the top of `first` to the bottom of `last`, with a little room. */
-async function saveBetween(first: Locator, last: Locator, name: string) {
-  const page = first.page();
-  const window = page.viewportSize();
-  const [top, bottom] = [await first.boundingBox(), await last.boundingBox()];
-  if (!window || !top || !bottom) throw new Error(`Nothing to show in ${name}`);
-  const margin = 7;
-  const file = `${SHOWCASE}${name}.png`;
-  await page.screenshot({
-    path: file,
-    clip: {
-      x: 17,
-      y: top.y - margin,
-      width: window.width - 34,
-      height: bottom.y + bottom.height - top.y + 2 * margin,
-    },
-  });
-  await compress(file);
-}
-
-type Card = {
-  // The note's Word, which names it in the sandbox.
-  word: string;
-  cardType: string;
-  // What the learner types into a Writing card's box, which the back compares with Answer.
-  typed?: string;
-};
-
-// The card's front and back side by side, each as the sandbox renders it at a phone's width.
-async function captureCard(page: Page, sandboxUrl: string, name: string, card: Card) {
-  // On the sandbox's own origin, so the page can measure each side's frame.
-  await page.goto(cardUrl(sandboxUrl, card, 'front'));
-  await page.setViewportSize({ width: 944, height: 800 });
-  await page.setContent(`<!doctype html>
-<style>
-  body { margin: 0; background: #e5e5e5; }
-  .pair { display: flex; gap: 16px; padding: 16px; align-items: flex-start; }
-  figure { margin: 0; width: 448px; }
-  figcaption { font: 600 13px system-ui, sans-serif; color: #555; margin: 0 0 6px 4px;
-    text-transform: uppercase; letter-spacing: .05em; }
-  iframe { display: block; width: 100%; border: 0; border-radius: 10px;
-    box-shadow: 0 1px 3px rgba(0,0,0,.15); background: white; }
-</style>
-<div class="pair">
-  <figure><figcaption>Front</figcaption><iframe src="${cardUrl(sandboxUrl, card, 'front')}"></iframe></figure>
-  <figure><figcaption>Back</figcaption><iframe src="${cardUrl(sandboxUrl, card, 'back')}"></iframe></figure>
-</div>`);
-  for (const frame of await page.locator('iframe').all()) {
-    const content = frame.contentFrame();
-    await content.locator('#qa').waitFor();
-    // Every picture drawn before the frame is measured. The note type's Styling caps a picture at a
-    // fixed height, so a frame grown to fit its card doesn't grow the picture with it.
-    await content
-      .locator('body')
-      .evaluate(() => Promise.all(Array.from(document.images).map((image) => image.decode())));
-    await frame.evaluate((element: HTMLIFrameElement) => {
-      const root = element.contentDocument?.documentElement;
-      if (root) element.style.height = `${root.scrollHeight}px`;
-    });
-  }
-  await save(page.locator('.pair'), name);
-}
-
-function cardUrl(sandboxUrl: string, card: Card, side: 'front' | 'back'): string {
-  const query = new URLSearchParams({
-    word: card.word,
-    card: card.cardType,
-    side,
-    typed: card.typed ?? '',
-  });
-  return `${sandboxUrl}/sandbox/card?${query}`;
-}
-
-async function save(target: Page | Locator, name: string) {
-  const file = `${SHOWCASE}${name}.png`;
-  await target.screenshot({ path: file });
-  await compress(file);
+  await savePicture(section, name);
 }

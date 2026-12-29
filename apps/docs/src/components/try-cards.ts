@@ -1,7 +1,7 @@
 // The words on the home page, and what the page says about each one a visitor tries. The cards, and
 // what the card helper filled in, are generated: `pnpm showcase` writes `try-cards.json`, from the
-// words `apps/editor/e2e/showcase-try-cards.ts` lists. To add a word, add it there, run that, and then
-// describe it here.
+// words `apps/editor/e2e/showcase-try-cards.ts` lists. To add a word, add it there, run that, and
+// then describe it here.
 import showcase from '../assets/showcase/try-cards.json';
 
 export const CARD_STYLING = showcase.styling;
