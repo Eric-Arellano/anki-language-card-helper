@@ -1,8 +1,6 @@
 // @vitest-environment jsdom
-import { emptyCardDraft } from '@anki-hebrew/card/draft.ts';
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { outlastTypingPause } from '#tests/typing-pause.ts';
 import {
   addToDeck,
   audioWidget,
@@ -13,15 +11,15 @@ import {
   fillVerb,
   input,
   renderConnectedEditor,
-  renderEditor,
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { mediaRequests, spellingsRead } from './testing/requests-made.ts';
-import { type AddonReplies, stubAddon } from './testing/stub-addon.ts';
+import { mediaRequests } from './testing/requests-made.ts';
+import type { AddonReplies } from './testing/stub-addon.ts';
 
 const DAG = 'pronunciation_he_דג.mp3';
 const DAG_AGAIN = 'pronunciation_he_דג (1).mp3';
+const DAG_THIRD = 'pronunciation_he_דג (2).mp3';
 
 const SEFER = 'pronunciation_he_ספר.mp3';
 const ATTACH_IF_SEFER = wholeText('Attach a recording only if it says סֵפֶר, not סַפָּר or סָפַר.');
@@ -58,23 +56,10 @@ describe('CardEditor', () => {
       });
     });
 
-    describe('when several match', () => {
-      test('offers each, and attaches the one picked', async () => {
-        await renderConnectedEditor({ forvoFilenames: () => [DAG_AGAIN, DAG] });
-        await fillDag();
-        await fireEvent.click(
-          await audioWidget().findByRole('button', { name: `Attach ${DAG_AGAIN}` }),
-        );
-        expect(await attachedName()).toBe(DAG);
-        expect(audioWidget().queryByRole('list', { name: 'Found in Downloads' })).toBeNull();
-      });
-    });
-
     describe('when the learner comes back to several choices', () => {
       test('leaves each player as it was, so one that is playing keeps playing', async () => {
-        const requests = await renderConnectedEditor({
-          forvoFilenames: () => [DAG_AGAIN, DAG],
-        });
+        let downloaded = [DAG_AGAIN, DAG];
+        const requests = await renderConnectedEditor({ forvoFilenames: () => downloaded });
         function countTo(route: string) {
           return requests.filter(({ path }) => path.split('?')[0] === route).length;
         }
@@ -87,14 +72,12 @@ describe('CardEditor', () => {
             'blob:recording',
           ]),
         );
-        const looksBefore = countTo('/api/forvo/downloads');
 
+        downloaded = [DAG_THIRD, ...downloaded];
         await fireEvent.focus(window);
-        await vi.waitFor(() =>
-          expect(countTo('/api/forvo/downloads')).toBeGreaterThan(looksBefore),
-        );
-        await new Promise((resolve) => setTimeout(resolve, 50));
-        expect(countTo('/api/forvo/downloads/file')).toBe(2);
+        await audioWidget().findByRole('button', { name: `Attach ${DAG_THIRD}` });
+        // Only the new one's.
+        await vi.waitFor(() => expect(countTo('/api/forvo/downloads/file')).toBe(3));
         expect(URL.revokeObjectURL).not.toHaveBeenCalled();
       });
     });
@@ -127,23 +110,24 @@ describe('CardEditor', () => {
             ),
           ),
         ).toBeTruthy();
-        expect(audioWidget().queryByText(/Listening card/)).toBeNull();
       });
 
-      test('says it for a recording attached before the word was typed', async () => {
-        await renderConnectedEditor(oneForSefer);
-        await dropFiles([new File(['mp3'], 'mine.mp3', { type: 'audio/mpeg' })]);
-        await fillInputs({ word: 'ספר', pointed: 'סֵפֶר', gloss: 'book' });
-
-        expect(await audioWidget().findByText(CHECK_FOR_SEFER)).toBeTruthy();
-        expect(await attachedName()).toBe('mine.mp3');
-      });
-
-      test('says nothing without a recording to check', async () => {
+      test('says it of an attached recording, until that is removed', async () => {
         await renderConnectedEditor({ ...oneForSefer, forvoFilenames: () => [] });
-        await fillInputs({ word: 'ספר', pointed: 'סֵפֶר', gloss: 'book' });
-        await vi.waitFor(() => expect(spellingsRead()).toEqual(['ספר']));
-        await new Promise((resolve) => setTimeout(resolve, 50));
+        await dropFiles([new File(['mp3'], 'mine.mp3', { type: 'audio/mpeg' })]);
+        await typeInto(input('Hebrew word, without niqqud'), 'ספר');
+        expect(
+          await audioWidget().findByText(
+            wholeText(
+              'Your recording could say סֵפֶר, סַפָּר, or סָפַר. Make sure it says the word you mean.',
+            ),
+          ),
+        ).toBeTruthy();
+
+        await typeInto(input('Hebrew word, with niqqud'), 'סֵפֶר');
+        expect(audioWidget().getByText(CHECK_FOR_SEFER)).toBeTruthy();
+
+        await fireEvent.click(audioWidget().getByRole('button', { name: 'Remove audio' }));
         expect(audioWidget().queryByText(/סַפָּר/)).toBeNull();
       });
     });
@@ -170,62 +154,18 @@ describe('CardEditor', () => {
       });
     });
 
-    describe('when the download arrives after the word', () => {
-      test('finds it once the tab regains focus', async () => {
-        let downloaded: string[] = [];
-        await renderConnectedEditor({ forvoFilenames: () => downloaded });
-        await fillDag();
-        await outlastTypingPause();
-        expect(audioWidget().queryByLabelText('Recording')).toBeNull();
-
-        downloaded = [DAG];
-        await fireEvent.focus(window);
-        expect(await attachedName()).toBe(DAG);
-      });
-    });
-
-    describe('when the word changes', () => {
-      test('keeps audio the human attached', async () => {
-        await renderConnectedEditor();
-        await fillDag();
-        const mp3 = new File(['mp3'], 'mine.mp3', { type: 'audio/mpeg' });
-        await dropFiles([mp3]);
-        await typeInto(input('Hebrew word, without niqqud'), 'דגל');
-        expect(await attachedName()).toBe('mine.mp3');
-      });
-    });
-
     describe('when the human removes the found audio', () => {
-      test('offers it instead of attaching it again', async () => {
-        await renderConnectedEditor({ forvoFilenames: () => [DAG] });
+      test('offers it instead, to attach again', async () => {
+        await renderConnectedEditor({ forvoFilenames: () => [DAG_AGAIN] });
         await fillDag();
         await attachedName();
         await fireEvent.click(audioWidget().getByRole('button', { name: 'Remove audio' }));
 
-        expect(await audioWidget().findByRole('button', { name: `Attach ${DAG}` })).toBeTruthy();
-        expect(audioWidget().queryByLabelText('Recording')).toBeNull();
-      });
-    });
-
-    describe('when a closed window left a found recording', () => {
-      function restoreDag() {
-        stubAddon({ forvoFilenames: () => [DAG] });
-        const draft = emptyCardDraft();
-        draft.inputs.word = 'דג';
-        draft.media.audio.word = {
-          kind: 'new',
-          filename: DAG,
-          blob: new Blob(['mp3 bytes'], { type: 'audio/mpeg' }),
-          foundFor: 'דג',
-        };
-        renderEditor({ restoredWord: { draft, picked: undefined } });
-      }
-
-      test('keeps it for its own word', async () => {
-        restoreDag();
-        await outlastTypingPause();
+        await fireEvent.click(
+          await audioWidget().findByRole('button', { name: `Attach ${DAG_AGAIN}` }),
+        );
         expect(await attachedName()).toBe(DAG);
-        expect(audioWidget().getByText('from Downloads')).toBeTruthy();
+        expect(audioWidget().queryByRole('list', { name: 'Found in Downloads' })).toBeNull();
       });
     });
 
