@@ -2,169 +2,12 @@ import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { describe, expect, test } from 'vitest';
 import { withWordingSwapped } from '../meanings/claudes-wording.ts';
 import type { Meaning, MeaningLine, OfferedLine } from '../meanings/line.ts';
-import {
-  canImproveMeanings,
-  isAboutSameWord,
-  meaningsRequest,
-  withMeaningsImproved,
-} from './improved-meanings.ts';
+import { offered } from '../testing/meaning-lines.ts';
+import { withMeaningsImproved } from './improved-meanings.ts';
+import { meaningsRequest } from './meanings-request.ts';
 import type { MeaningsRequest, SuggestedMeaning } from './requests.ts';
 
-const diber = realEntry('דיבר', 'verb');
 const amar = realEntry('אמר', 'verb');
-
-describe('meaningsRequest', () => {
-  test('sends the filled meanings, trimmed, and the picked verb’s prepositions', () => {
-    expect(
-      meaningsRequest(
-        {
-          partOfSpeech: 'verb',
-          word: ' לחכות ',
-          pointed: 'לְחַכּוֹת ',
-          meanings: [
-            { english: ' to await ', preposition: 'ל' },
-            { english: ' ' },
-            { english: 'to await' },
-          ],
-        },
-        realEntry('חיכה', 'verb'),
-      ),
-    ).toEqual({
-      partOfSpeech: 'verb',
-      word: 'לחכות',
-      pointed: 'לְחַכּוֹת',
-      meanings: [{ english: 'to await', preposition: 'ל' }, { english: 'to await' }],
-      dictionaryDefinitions: [{ english: 'to wait, wait for [with לְ־ ‘for’]', isCovered: true }],
-      dictionaryPrepositions: ['ל'],
-    });
-  });
-
-  describe('with a definition', () => {
-    const speak = offered('to speak (say words)');
-
-    test.each<[string, MeaningLine, MeaningsRequest['dictionaryDefinitions'][number]]>([
-      ['only offered', speak, { english: speak.key, isCovered: false }],
-      ['checked', { ...speak, checked: true }, { english: speak.key, isCovered: false }],
-      ['typed word for word', { english: speak.key }, { english: speak.key, isCovered: false }],
-      [
-        'given a preposition',
-        { ...speak, checked: true, preposition: 'עם' },
-        { english: speak.key, isCovered: false, preposition: 'עם' },
-      ],
-      [
-        'edited, then unchecked',
-        { ...speak, english: 'to speak up' },
-        { english: speak.key, isCovered: false },
-      ],
-    ])('%s, sends it to be answered about, and no line', (_, line, expected) => {
-      const request = meaningsRequest(
-        { partOfSpeech: 'verb', word: 'לדבר', pointed: '', meanings: [line] },
-        diber,
-      );
-      expect(request.dictionaryDefinitions).toEqual([expected]);
-      expect(request.meanings).toEqual([]);
-    });
-
-    test.each<[string, MeaningLine]>([
-      ['edited', { ...speak, english: 'to speak up', checked: true }],
-      ['Claude answered about', { ...speak, english: 'to speak', checked: true, claude: {} }],
-    ])('%s, sends the line in its place', (_, line) => {
-      const request = meaningsRequest(
-        { partOfSpeech: 'verb', word: 'לדבר', pointed: '', meanings: [line] },
-        diber,
-      );
-      expect(request.dictionaryDefinitions).toEqual([{ english: speak.key, isCovered: true }]);
-      expect(request.meanings).toEqual([{ english: line.english }]);
-    });
-  });
-
-  describe('with an entry that isn’t a verb', () => {
-    test('sends its definitions, as the editor lists them, but no prepositions', () => {
-      const kelev = realEntry('כלב', 'noun');
-      const request = meaningsRequest(
-        { partOfSpeech: 'noun', word: 'כלב', pointed: '', meanings: [] },
-        kelev,
-      );
-      expect(request.dictionaryDefinitions).toEqual(
-        kelev.definitions.map((english) => ({ english, isCovered: true })),
-      );
-      expect(request.dictionaryPrepositions).toEqual([]);
-    });
-  });
-
-  describe('with a word that is no longer a verb', () => {
-    test('sends no preposition, neither one chosen before nor the entry’s', () => {
-      const chika = realEntry('חיכה', 'verb');
-      const [toWait = ''] = chika.definitions;
-      const meanings: MeaningLine[] = [
-        { english: 'to await', preposition: 'ל' },
-        offered(toWait, { preposition: 'ל' }),
-      ];
-      const request = meaningsRequest(
-        { partOfSpeech: 'other', word: 'לחכות', pointed: '', meanings },
-        chika,
-      );
-      expect(request.meanings).toEqual([{ english: 'to await' }]);
-      expect(request.dictionaryDefinitions).toEqual([{ english: toWait, isCovered: false }]);
-      expect(request.dictionaryPrepositions).toEqual([]);
-    });
-  });
-
-  describe('with no entry', () => {
-    test('sends no definitions or prepositions', () => {
-      const request = meaningsRequest(
-        { partOfSpeech: 'verb', word: 'לדבר', pointed: '', meanings: [] },
-        undefined,
-      );
-      expect(request.dictionaryDefinitions).toEqual([]);
-      expect(request.dictionaryPrepositions).toEqual([]);
-    });
-  });
-});
-
-describe('canImproveMeanings', () => {
-  test.each<[string, MeaningLine[], boolean]>([
-    ['a definition Claude hasn’t been asked about', [offered('to mean')], true],
-    ['a typed meaning with no preposition', [{ english: 'to talk' }], true],
-    ['a checked one with no preposition', [answered('to mean', { checked: true })], true],
-    ['only an unchecked one with no preposition', [answered('to mean')], false],
-    ['every preposition chosen', [{ english: 'to talk', preposition: 'עם' }], false],
-    ['nothing but a blank row', [{ english: '' }], false],
-  ])('for a verb, with %s', (_, lines, expected) => {
-    expect(canImproveMeanings(lines, 'verb')).toBe(expected);
-  });
-
-  test.each<[string, MeaningLine[], boolean]>([
-    ['a definition Claude hasn’t been asked about', [offered('wing')], true],
-    ['only one Claude answered about', [answered('wing', { checked: true })], false],
-    ['only a typed meaning', [{ english: 'wing' }], false],
-  ])('for a noun, with %s', (_, lines, expected) => {
-    expect(canImproveMeanings(lines, 'noun')).toBe(expected);
-  });
-});
-
-describe('isAboutSameWord', () => {
-  const asked = meaningsRequest(
-    { partOfSpeech: 'verb', word: 'לדבר', pointed: '', meanings: [] },
-    diber,
-  );
-
-  test('ignores a change to the niqqud, the meanings or a definition’s line', () => {
-    const line = offered('to speak (say words)', { preposition: 'עם' });
-    const meanings = [{ english: 'to talk' }, line];
-    const now = meaningsRequest(
-      { partOfSpeech: 'verb', word: 'לדבר', pointed: 'לְדַבֵּר', meanings },
-      diber,
-    );
-    expect(isAboutSameWord(asked, now)).toBe(true);
-  });
-
-  test('tells another word, part of speech or entry apart', () => {
-    expect(isAboutSameWord(asked, { ...asked, word: 'לספר' })).toBe(false);
-    expect(isAboutSameWord(asked, { ...asked, partOfSpeech: 'noun' })).toBe(false);
-    expect(isAboutSameWord(asked, { ...asked, dictionaryDefinitions: [] })).toBe(false);
-  });
-});
 
 const AMAR = amar.definitions;
 
@@ -182,16 +25,6 @@ const toTell: SuggestedMeaning = {
 
 const STARTED = { checked: true, startedChecked: true } as const;
 const UNCHECKED = { checked: false } as const;
-
-function offered(definition: string, line: Partial<OfferedLine> = {}): OfferedLine {
-  return {
-    english: definition,
-    key: definition,
-    definitions: [definition],
-    checked: false,
-    ...line,
-  };
-}
 
 /** A definition's line after Claude answered, which skipped it unless `line` says more. */
 function answered(definition: string, line: Partial<OfferedLine> = {}): OfferedLine {
