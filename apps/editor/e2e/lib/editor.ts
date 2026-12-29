@@ -86,12 +86,12 @@ export async function choosePartOfSpeech(page: Page, label: string): Promise<voi
 
 /** Shows the first variant's fields, which wait behind a button until a word uses them. */
 export async function addVariant(page: Page): Promise<void> {
-  await page.getByRole('button', { name: '+ Add a card for an unusual form' }).click();
+  await page.getByRole('button', { name: '+ Add a card for a tricky form' }).click();
 }
 
 /** Shows Comments, which waits behind a button until a word has one. */
 export async function addComment(page: Page): Promise<void> {
-  await page.getByRole('button', { name: '+ Add a comment to the answer' }).click();
+  await page.getByRole('button', { name: '+ Add a comment to show with the answer' }).click();
 }
 
 export async function typeEnglishMeaning(page: Page, meaning: string, index = 0): Promise<void> {

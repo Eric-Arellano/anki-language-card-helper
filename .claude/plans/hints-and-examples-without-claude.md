@@ -118,8 +118,8 @@ Measured on 2026-12-27 and 28, on my deck's 115 words (read-only) and the local 
 - **Open:** whether to lay the form out again once this plan and `tell-same-english-words-apart.md` land. With no Writing
   hint, and a Reading hint only when a word needs one, “Hints and examples” will hold only examples for most words.
   - The Reading hint could move to “Word”, beside the spelling that has two readings, as the notice about another word
-    for “car” moves under its meaning. Then what a word needs or probably needs would all come before the line “That's
-    all a word needs. The rest makes its cards better.” Against it, the hardest thing to write would come early.
+    for “car” moves under its meaning. Then what a word needs or probably needs would all come before the line “Your
+    word needs only the parts above.” Against it, the hardest thing to write would come early.
   - That line avoids calling the rest optional, because an amber hint isn't quite. Reword or move it with the layout.
   - Before deciding, watch someone who has never seen the card helper add a word with a picture, in
     `pnpm sandbox new-learner` and without my help.

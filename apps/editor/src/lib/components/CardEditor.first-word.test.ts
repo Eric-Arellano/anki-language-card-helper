@@ -18,7 +18,8 @@ import { ankiIsSetUp, deckWasRenamed, stubAddon } from './testing/stub-addon.ts'
 const GUIDE_LINK = 'See how to add a word';
 const STUDYING_LINK = 'See how to study your deck';
 const READY = 'Ready to add.';
-const REQUIRED_PART_ENDS = "That's all a word needs. The rest makes its cards better.";
+const REQUIRED_PART_ENDS =
+  'Your word needs only the parts above. Images, recordings, hints, and examples make its cards better.';
 
 const importedDeck: AnkiSetup = { ...ankiIsSetUp, hasAddedWord: false };
 const emptyAnki: AnkiSetup = { ...importedDeck, makesDeck: true };
@@ -92,7 +93,7 @@ describe('CardEditor', () => {
     test('says so for a new word', async () => {
       await openWith(ankiIsSetUp);
       const media = screen.getByRole('region', { name: 'Media' });
-      expect(media.previousElementSibling?.textContent).toBe(REQUIRED_PART_ENDS);
+      expect(media.previousElementSibling).toBe(screen.getByText(REQUIRED_PART_ENDS));
     });
 
     test('says nothing for a word in the deck', async () => {

@@ -13,9 +13,7 @@ let {
 </script>
 
 <div class="hint space-y-1">
-  {#if guidance.summary !== undefined}
-    <p {id}><QuotedText text={guidance.summary} /></p>
-  {/if}
+  <p {id}><QuotedText text={guidance.summary} /></p>
   {#if guidance.example !== undefined}
     <details>
       <summary class="cursor-pointer">For example</summary>

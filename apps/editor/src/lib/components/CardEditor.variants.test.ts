@@ -25,7 +25,7 @@ describe('CardEditor', () => {
 
     function variantButton() {
       return screen.queryByRole('button', {
-        name: /^\+ (Add a card for an unusual form|Another variant)$/,
+        name: /^\+ (Add a card for a tricky form|Another variant)$/,
       });
     }
 
@@ -39,7 +39,7 @@ describe('CardEditor', () => {
       expect(variantsSection()).toBeNull();
       expect(prompt(1)).toBeNull();
 
-      expect(variantButton()?.textContent?.trim()).toBe('+ Add a card for an unusual form');
+      expect(variantButton()?.textContent?.trim()).toBe('+ Add a card for a tricky form');
       await fireEvent.click(variantButton() as HTMLElement);
       expect(document.activeElement).toBe(prompt(1));
       expect(
@@ -84,7 +84,7 @@ describe('CardEditor', () => {
           kelevNote({ 'Variant 1 prompt': '', 'Variant 1 answer': '' }),
         );
         expect(prompt(1)).toBeNull();
-        expect(variantButton()?.textContent?.trim()).toBe('+ Add a card for an unusual form');
+        expect(variantButton()?.textContent?.trim()).toBe('+ Add a card for a tricky form');
       });
     });
 

@@ -238,10 +238,12 @@ export function addButton() {
 
 /** Shows the first variant's fields, which wait behind a button until a word uses them. */
 export async function addVariant() {
-  await fireEvent.click(screen.getByRole('button', { name: '+ Add a card for an unusual form' }));
+  await fireEvent.click(screen.getByRole('button', { name: '+ Add a card for a tricky form' }));
 }
 
 /** Shows Comments, which waits behind a button until a word has one. */
 export async function addComment() {
-  await fireEvent.click(screen.getByRole('button', { name: '+ Add a comment to the answer' }));
+  await fireEvent.click(
+    screen.getByRole('button', { name: '+ Add a comment to show with the answer' }),
+  );
 }

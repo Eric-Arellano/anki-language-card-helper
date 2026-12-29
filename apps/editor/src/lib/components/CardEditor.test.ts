@@ -122,11 +122,15 @@ describe('CardEditor', () => {
     });
 
     describe('for the comments', () => {
-      test('give only a folded example', async () => {
+      test('fold nothing, since a button already hid them', async () => {
         await renderConnectedEditor();
         await choosePartOfSpeech('Other');
         await addComment();
-        expect(noteField('Comments').getAttribute('aria-describedby')).toBeNull();
+        const help = document.getElementById(
+          noteField('Comments').getAttribute('aria-describedby') ?? '',
+        );
+        expect(help?.textContent).toContain('homophone with קרה (to happen)');
+        expect(help?.parentElement?.querySelector('details')).toBeNull();
       });
     });
 

@@ -80,7 +80,7 @@ function lacksAnswer(prompt: VariantPrompt) {
     {@const namedByTitle = fields.length === 1 && label === title}
     {@const unread = isUnreadSuggestion(field, suggested, edits, examples)}
     {@const describedBy =
-      [help?.summary !== undefined && `help-${field}`, unread && `suggested-${field}`]
+      [help !== undefined && `help-${field}`, unread && `suggested-${field}`]
         .filter(Boolean)
         .join(' ') || undefined}
     <!-- A paste or drop in a variant prompt's block goes to that prompt's images. A block takes

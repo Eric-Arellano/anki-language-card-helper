@@ -58,11 +58,12 @@ Give each thing one name, the same everywhere:
   reading on the hundredth. So the editor has no tour, tips or checklist.
 - **Guidance is a one-line summary, with the rest folded under it**, for everyone, every time.
   `Guidance.svelte` is the pattern. The summary is enough on its own to fill the field, and the
-  fold doesn't repeat it. A field whose label already says enough gets no summary. Only guidance
+  fold doesn't repeat it. A field whose label already says enough gets no guidance. Only guidance
   folds.
 - **A field that most words leave blank waits behind a button**, whose label says what the field adds:
-  “+ Add a comment to the answer”. The field shows once it holds text, whoever wrote it, or once the
-  word needs it. A field that most words use always shows, such as images, recordings, and examples.
+  “+ Add a comment to show with the answer”. The field shows once it holds text, whoever wrote it, or
+  once the word needs it. A field that most words use always shows, such as images, recordings, and
+  examples.
   *Rejected: a short label with an info icon, because a newcomer doesn't know to look there.*
 - **Claude being off is an offer, not a fault**: one quiet line in the header, saying what Claude
   would do for a card and roughly what it costs.

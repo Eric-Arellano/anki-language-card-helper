@@ -456,7 +456,10 @@ $effect(() => keepWordInProgress(wordInProgress));
 
   <!-- Not “the rest is optional”, since some words do need a hint. -->
   {#if note === undefined}
-    <p class="hint">That's all a word needs. The rest makes its cards better.</p>
+    <p class="hint">
+      Your word needs only the parts above. Images, recordings, hints, and examples make its cards
+      better.
+    </p>
   {/if}
 
   <MediaSection
@@ -525,10 +528,12 @@ $effect(() => keepWordInProgress(wordInProgress));
     {#if offeredGroups.length > 0}
       <div class="flex flex-wrap gap-2 text-sm">
         {#if offeredGroups.includes('Unusual variants')}
-          <button type="button" onclick={showVariant}>+ Add a card for an unusual form</button>
+          <button type="button" onclick={showVariant}>+ Add a card for a tricky form</button>
         {/if}
         {#if offeredGroups.includes('Comments')}
-          <button type="button" onclick={showComments}>+ Add a comment to the answer</button>
+          <button type="button" onclick={showComments}>
+            + Add a comment to show with the answer
+          </button>
         {/if}
       </div>
     {/if}

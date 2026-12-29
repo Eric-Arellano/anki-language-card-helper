@@ -16,7 +16,7 @@ describe('FIELD_HELP', () => {
   );
   const summaries = Object.values(FIELD_HELP)
     .flatMap((help: FieldHelp): Guidance[] => (isGuidance(help) ? [help] : Object.values(help)))
-    .flatMap(({ summary }) => (summary === undefined ? [] : [summary]));
+    .map(({ summary }) => summary);
 
   // A sentence's end may only come inside a quoted example, as in “נסענו ברכבת לחיפה.”
   test.each(summaries)('gives a summary of one sentence: %s', (summary) => {
@@ -72,12 +72,6 @@ describe('guidanceText', () => {
   describe('without an example', () => {
     test('gives the summary', () => {
       expect(guidanceText({ summary: 'Say it.' })).toBe('Say it.');
-    });
-  });
-
-  describe('without a summary', () => {
-    test('gives the example', () => {
-      expect(guidanceText({ example: '“a” for b.' })).toBe('For example, “a” for b.');
     });
   });
 });

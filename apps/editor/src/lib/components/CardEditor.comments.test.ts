@@ -20,7 +20,7 @@ describe('CardEditor', () => {
     }
 
     function commentButton() {
-      return screen.queryByRole('button', { name: '+ Add a comment to the answer' });
+      return screen.queryByRole('button', { name: '+ Add a comment to show with the answer' });
     }
 
     test('wait behind a button, which shows them and moves to them', async () => {

@@ -22,7 +22,7 @@ import {
   wholeText,
 } from './testing/editor-page.ts';
 
-const OFFERS_VARIANT = '+ Add a card for an unusual form';
+const OFFERS_VARIANT = '+ Add a card for a tricky form';
 
 describe('CardEditor', () => {
   describe('a noun', () => {
