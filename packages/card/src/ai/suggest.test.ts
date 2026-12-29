@@ -156,6 +156,12 @@ describe('suggestRequest', () => {
     });
   });
 
+  test('leaves the word blank while it is English', () => {
+    const draft = seferDraft();
+    const inEnglish = { ...draft, inputs: { ...draft.inputs, word: 'book' } };
+    expect(suggestRequest(inEnglish, 'noun').word).toBe('');
+  });
+
   describe('for a verb', () => {
     test('sends each meaning with its preposition', () => {
       const draft = seferDraft();

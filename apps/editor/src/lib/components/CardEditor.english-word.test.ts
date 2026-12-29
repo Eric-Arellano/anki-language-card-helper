@@ -5,10 +5,12 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
 import { AddonError } from '#lib/api/http.ts';
 import { APP_BUG_MESSAGE } from '#lib/problem.ts';
+import { loadedNote } from '#tests/real-notes.ts';
 import { outlastTypingPause } from '#tests/typing-pause.ts';
 import {
   addToDeck,
   choosePartOfSpeech,
+  descriptions,
   dictionarySection,
   input,
   renderConnectedEditor,
@@ -61,7 +63,16 @@ describe('CardEditor', () => {
       expect(lookedUpWords()).toEqual([]);
     });
 
-    test('shows the definition that fits each word, the exact matches first', async () => {
+    test('shows the definition that fits, rather than the first', async () => {
+      await renderConnectedEditor({ englishLookup: [kelevEntry] });
+      await typeInto(wordInput(), 'scoundrel');
+      expect(
+        await dictionarySection().findByRole('button', { name: /scoundrel, bitch/ }),
+      ).toBeTruthy();
+      expect(dictionarySection().queryByText(/the species/)).toBeNull();
+    });
+
+    test('shows the exact matches first', async () => {
       await renderConnectedEditor({ englishLookup: [rofeEntry, doktorEntry] });
       await typeInto(wordInput(), 'doctor');
       expect(await screen.findByText('Less exact matches')).toBeTruthy();
@@ -99,6 +110,8 @@ describe('CardEditor', () => {
     test('still needs the Hebrew word, and never uses the English as one', async () => {
       await renderConnectedEditor();
       await typeInto(wordInput(), 'dog');
+      // Before the pointed word, which the headline would show instead.
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('New word');
       await typeInto(input('English meaning'), 'dog');
       await choosePartOfSpeech('Other');
       await typeInto(input('Hebrew word, with niqqud'), 'כֶּלֶב');
@@ -107,8 +120,23 @@ describe('CardEditor', () => {
         saveBar().getByText(wholeText('Still needed: Hebrew word without niqqud')),
       ).toBeTruthy();
       expect(screen.queryByText(/doesn't have the same letters/)).toBeNull();
-      expect(screen.getByRole('heading', { level: 1 }).textContent).not.toContain('dog');
       expect(screen.queryByRole('link', { name: /Forvo/ })).toBeNull();
+    });
+
+    test('asks for the Hebrew word before Claude can improve the meanings', async () => {
+      await renderConnectedEditor();
+      await typeInto(wordInput(), 'keep');
+      await choosePartOfSpeech('Verb');
+      await typeInto(input('English meaning'), 'to keep');
+      const improve = screen.getByRole('button', { name: 'Improve with Claude' });
+      expect(descriptions(improve)).toContain('Type the word first.');
+    });
+  });
+
+  describe('for a note without a part of speech', () => {
+    test('asks for the word in Hebrew only', async () => {
+      await renderConnectedEditor({}, loadedNote('כלב'));
+      expect(input('Hebrew word, without niqqud').value).toBe('כלב');
     });
   });
 
