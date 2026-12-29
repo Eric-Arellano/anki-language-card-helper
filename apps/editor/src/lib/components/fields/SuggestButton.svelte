@@ -8,8 +8,9 @@ import {
 import { filledBlanks } from '@anki-hebrew/card/ai/suggest.ts';
 import type { Example } from '@anki-hebrew/card/examples.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
-import { afterFailure, askForSuggestions } from '#lib/ai/ask.ts';
-import ClaudeButton, { type Asking } from '../ui/ClaudeButton.svelte';
+import { askForSuggestions } from '#lib/ai/ask.ts';
+import { createClaudeCall } from '#lib/ai/claude-call.svelte.ts';
+import ClaudeButton from '../ui/ClaudeButton.svelte';
 
 let {
   request,
@@ -34,39 +35,27 @@ let {
   suggested: Suggestions;
 } = $props();
 
-let asking: Asking = $state.raw({ kind: 'idle' });
+const call = createClaudeCall({ onclaudeoff: (access) => onclaudeoff?.(access) });
 
-async function ask() {
-  if (blocker !== undefined || asking.kind === 'asking') return;
+async function suggest(): Promise<string | undefined> {
   const asked = JSON.stringify(request);
-  asking = { kind: 'asking' };
-  try {
-    const suggestions = await askForSuggestions(request);
-    if (JSON.stringify(request) !== asked) {
-      asking = {
-        kind: 'answered',
-        message:
-          'You made changes while Claude was answering, so Claude filled in nothing. ' +
-          'Click “Suggest with Claude” to ask again.',
-      };
-      return;
-    }
-    const filled = filledBlanks(suggestions, edits, examples);
-    for (const field of SUGGESTED_HINTS) {
-      const value = filled[field];
-      if (value !== undefined) onedit(field, value);
-    }
-    if (filled.examples !== undefined) onexamples(filled.examples);
-    suggested = { ...suggested, ...filled };
-    asking =
-      Object.keys(filled).length === 0
-        ? { kind: 'answered', message: 'Claude had nothing to add to the blank fields.' }
-        : { kind: 'idle' };
-  } catch (error) {
-    const { failed, access } = afterFailure(error);
-    asking = failed;
-    if (access !== undefined) onclaudeoff?.(access);
+  const suggestions = await askForSuggestions(request);
+  if (JSON.stringify(request) !== asked) {
+    return (
+      'You made changes while Claude was answering, so Claude filled in nothing. ' +
+      'Click “Suggest with Claude” to ask again.'
+    );
   }
+  const filled = filledBlanks(suggestions, edits, examples);
+  for (const field of SUGGESTED_HINTS) {
+    const value = filled[field];
+    if (value !== undefined) onedit(field, value);
+  }
+  if (filled.examples !== undefined) onexamples(filled.examples);
+  suggested = { ...suggested, ...filled };
+  return Object.keys(filled).length === 0
+    ? 'Claude had nothing to add to the blank fields.'
+    : undefined;
 }
 </script>
 
@@ -74,7 +63,7 @@ async function ask() {
   label="Suggest with Claude"
   title="Claude fills the blank hints and examples. Each one is marked “Suggested” until you edit it."
   {blocker}
-  {asking}
+  status={call.status}
   failure="Claude couldn't suggest hints and examples."
-  onclick={ask}
+  onclick={() => call.run(suggest)}
 />
