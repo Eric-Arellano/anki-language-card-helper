@@ -7,8 +7,8 @@ My partner found the word form a lot to face. Variants and comments now wait beh
 examples” shows a box and its help for hints and examples that a word may never get.
 
 This plan makes everything optional one section, “Make your cards better”, with a row for each part. A row is short
-until it is used, and then grows where it is. The Reading hint isn't optional for a word that needs one, so it gets a
-section of its own, above.
+until it is used, and then grows where it is. The Reading hint isn't optional for a word that needs one, and the
+card helper drafts it, so it gets a section of its own, above.
 
 It must not cost a learner who makes many cards. Most of those who add examples have Claude write them, so the button
 that opens the examples is also the one that fills them in.
@@ -65,79 +65,55 @@ that opens the examples is also the one that fills them in.
   - *Rejected: one button that fills in everything, because the examples would be written before the learner chose the
     meanings, and could show one they then uncheck. Rejected: one button for the hint and the examples, because it would
     fill two places on the page.*
-- **A button shows only while Claude has something to write there.** The hint's shows while the hint is flagged and
-  blank, since Claude would invent one otherwise. The examples' shows while every example is blank.
+- **A button shows only while Claude has something to write there.** The hint's shows until someone replaces the draft.
+  The examples' shows while every example is blank.
   *Rejected: having Claude write another example or replace its own, because it already writes one for each meaning.*
 - **“Improve with Claude” and “Check and add” stay as they are.**
 
 ### The Reading hint
 
+The card helper drafts it, by the rules in `draft-the-reading-hint.md`. That plan also has what the form says about
+replacing the draft, and the hint's “Improve with Claude” button.
+
 - **It gets a section after “Grammar”, only for a word that needs one.** That is above the line that says what the word
-  needs, but after the meanings, so the hardest thing to write doesn't come first.
-  *Rejected: in “Word”, beside the spelling, because it would come before the meanings.*
-- **It opens itself when it is flagged**, by the rules in `hints-and-examples-without-claude.md`. It also shows once it
-  holds text, even one typed in Anki. A blank one that nobody typed in goes away with its flag.
+  needs, and after the meanings and the part of speech, because the draft follows from them.
+  *Rejected: in “Word”, beside the spelling, because the hint would change above what the learner is typing.*
+- **The section shows when the word has another reading.** It also shows once it holds text, even text typed in Anki.
 - **No button offers it for any other word.** *Rejected: “+ Add a hint to the Hebrew” beside the other buttons, because my
   deck never needed it. Three of my 30 hints weren't flagged, on כלב, אישה and לכתוב, and none tells apart a word that a
   learner would meet.*
-- **A verb's past for “she” counts as another reading**, so the app finds שאלה, “question”, which is also “she asked”.
-  Without the button, a word the app misses can't get a hint here, so it should miss few. Wiktionary has the form with
-  its niqqud, and only our index drops it. Counting it takes the words that need a hint from 1,580 to 1,681 of
-  Wiktionary's 9,666 everyday nouns, adjectives and adverbs, such as אהבה, עזרה and כתבה. In my deck it adds two, שאלה
-  and ילדה.
-  *Rejected: every form of a verb, because that adds over 500, and mostly forms that nobody would read there: רכבת,
-  “train”, as “you rode”, or גמד, “dwarf”, as an order to play something down.*
 
 ### Order
 
 - **The Writing hint goes first.** This plan starts after “Remove the Writing hint” in
-  `tell-same-english-words-apart.md`, so no code is written to hide a field that is about to go. PR 2
-  doesn't touch the Writing hint, so it can land before that.
+  `tell-same-english-words-apart.md`, so no code is written to hide a field that is about to go.
+- **So does “Let Claude improve the hint”** in `draft-the-reading-hint.md`. It gives the hint its own request and button,
+  so “Suggest with Claude” then writes only the examples.
 
-## PR 1: Ask Claude for the hint and the examples apart
+## PR 1: Put Claude's button beside the examples
 
-- `suggest.ts` splits into two requests, each with its own prompt, answer schema and guards. Only the hint's looks up
-  the other readings, and only the examples' sends the word's forms.
-- Each button sits beside its field's label, inside “Hints and examples” for now. Both say “Write with Claude”, so a
-  screen reader hears which field each one is for.
-- Only the examples wait for a verb's prepositions, since they show each one. The hint doesn't need them.
-- Each request keeps its own progress, failure and “You made changes while Claude was answering”, and both can run at
-  once. A button that goes away when its answer lands passes the focus to what it filled in, if it had the focus.
-- `pnpm eval suggest` becomes one eval for each. `suggest-sefer.json` becomes two recorded replies, and the
-  `claude-suggest-sefer` scenario queues both. **Both cost money, so ask me first.**
-- `/he/claude/` names “Suggest with Claude”, and says how many clicks most words take. Count again: a word that needs a
-  hint now takes one more. Measure `CLAUDE_CALL_COST` again from the evals.
-- Tests: each button alone, both at once, one failing while the other lands, and a verb without its prepositions.
+- By now “Suggest with Claude” writes only the examples, so it moves beside their label, inside “Hints and examples” for
+  now. It says “Write with Claude”.
+- It shows only while every example is blank. When its answer lands it goes away, and passes the focus to the first
+  example, if it had the focus.
+- `/he/claude/` names “Suggest with Claude”, so it changes too.
+- Tests: the button with blank and filled examples, where the focus goes, and a verb without its prepositions. Screenshots
+  of `hints-and-examples`.
 
-## PR 2: Notice when a word is also a verb's past for “she”
+## PR 2: Give the Reading hint a section, only when the word needs one
 
-- The index keeps each verb's past for “she”, pointed, as it keeps the presents. `source.ts` takes it from the
-  conjugation table, whose tags are “feminine”, “past”, “singular” and “third-person”.
-- `INDEX_SCHEMA_VERSION` goes up by one, in `build.ts` and in the add-on's `dictionary.py`. The dictionary file doesn't
-  change, so there is nothing to download or upload again.
-- `readingSpelledAs` in `packages/dictionary/src/readings.ts` counts that form, unless everyday spelling writes it with
-  another letter. As well as the checks a present gets, it leaves out a verb whose title has a letter that its own
-  pointed past lacks: בִּהֵל is titled ביהל, so בִּהֲלָה is ביהלה and not בהלה.
-- `OtherReadings.svelte` says whose past it is: “שָׁאֲלָה, the past tense of “to ask” for “she””. Claude reads the same
-  list when it writes a hint.
-- The audio box uses the same readings, so it also warns that a recording of שאלה may say שָׁאֲלָה.
-- Tests, on real lines from the dictionary: שאלה, ילדה, בהלה for the letter, צרה, whose two readings share their niqqud,
-  and a word that means the same as the verb. The Python test that both sides agree on the index still passes.
-
-## PR 3: Give the Reading hint a section, only when the word needs one
-
-- `homographsOf`'s answer opens the section in amber. Without a flag or text, `waitingFields` in `CardEditor.svelte`
-  holds the field back.
-- The other readings show above the box, since they are why it opened.
+- `homographsOf`'s answer opens the section, with the draft already in it. Without another reading or text,
+  `waitingFields` in `CardEditor.svelte` holds the field back.
+- The other readings show above the box, since they are why it opened. They are quiet, as the hint is filled in.
 - While a search runs again, the last answer holds, so typing never makes the section come and go.
 - In `FIELD_GROUPS`, “Hints and examples” becomes “Reading hint” and “Examples”.
 - `writing-for-learners.md` says that a field most words leave blank waits behind a button. The Reading hint becomes the
   exception, because the app knows which words need one.
 - `/he/better-cards/` says when the section opens. Its picture is of ספר, which opens it.
-- Tests: flagged, not flagged, a flag that goes away, one that goes after the learner typed, text from Claude, and
-  a held word with a hint that isn't flagged. The screenshots of `hints-and-examples` split in two.
+- Tests: a word with another reading and one without, a reading that goes away before and after the learner edited the
+  hint, and a word from Anki with a hint that it doesn't need. The screenshots of `hints-and-examples` split in two.
 
-## PR 4: Make the optional parts one section
+## PR 3: Make the optional parts one section
 
 - “Media”, “Examples”, “Unusual variants”, “Comments” and the row of buttons become “Make your cards better”.
 - Before there is a part of speech, the section has only Images and Audio, as “Media” does today, because the other
@@ -155,12 +131,12 @@ that opens the examples is also the one that fills them in.
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job.
-- PR 1, 2 and 3 change the scenarios, the index or the note type's groups, so also `pnpm build`, then
+- PR 2 changes the note type's groups, so also `pnpm build`, then
   `just lint && just check && just test`.
 - Each PR that changes the site: `pnpm site`, at a phone's width too.
 - In `pnpm sandbox`, paste an image copied from an AI's page, drop one from the desktop, and drop two
   recordings on a verb.
-- After PR 4, in `pnpm sandbox no-claude-key`: כלב shows no hint and no example box, ספר opens the hint in amber, and
+- After PR 3, in `pnpm sandbox no-claude-key`: כלב shows no hint and no example box, ספר shows its hint filled in, and
   Cmd+Enter twice adds either one.
-- After PR 4, in `pnpm sandbox new-learner`, watch someone who has never seen the card helper add a word with a picture,
+- After PR 3, in `pnpm sandbox new-learner`, watch someone who has never seen the card helper add a word with a picture,
   without my help. If they miss the images or the examples, the rows are too quiet.
