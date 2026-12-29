@@ -27,7 +27,7 @@ const emptyAnki: AnkiSetup = { ...importedDeck, makesDeck: true };
 // Without Claude, so a review shows as soon as it opens.
 async function openWith(setup: AnkiSetup, note?: ReturnType<typeof kelevNote>) {
   const requests = stubAddon({ setup: () => setup, notes: note === undefined ? [] : [note] });
-  renderEditor({ note, claude: { kind: 'noKey' } });
+  renderEditor({ openedNote: note, claude: { kind: 'noKey' } });
   await waitFor(() => expect(requests.map(({ path }) => path)).toContain('/api/anki/setup'));
   // The answer has reached the page by the next task.
   await new Promise((resolve) => setTimeout(resolve));

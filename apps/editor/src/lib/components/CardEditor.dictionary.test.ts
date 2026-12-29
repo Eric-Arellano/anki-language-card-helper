@@ -12,9 +12,11 @@ import { loadedNote } from '#tests/real-notes.ts';
 import { outlastTypingPause } from '#tests/typing-pause.ts';
 import {
   addToDeck,
+  chooseNoun,
   choosePartOfSpeech,
   chosenPreposition,
   dictionarySection,
+  fillInputs,
   fillVerb,
   input,
   pickEntry,
@@ -140,6 +142,28 @@ describe('CardEditor', () => {
       const offered = screen.getByRole('group', { name: 'Choices for Part of speech' });
       await fireEvent.click(within(offered).getByRole('button', { name: 'Noun' }));
       expect(screen.getByRole('radio', { name: 'Noun', checked: true })).toBeTruthy();
+    });
+  });
+
+  describe('once the word is added', () => {
+    test('a pick keeps what the learner typed', async () => {
+      const requests = await renderConnectedEditor({ lookup: foundInDictionary(kelevEntry) });
+      await fillInputs({ word: 'כלב', pointed: 'כֶּלֶב', gloss: 'dog' });
+      await chooseNoun('Both');
+      await addToDeck(requests);
+
+      await fireEvent.click(await dictionarySection().findByRole('button', { name: /כֶּלֶב/ }));
+      expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Both' }).checked).toBe(true);
+      expect(input('Plural, with niqqud').value).toBe('כְּלָבִים');
+      expect(dictionarySection().getByText('Filled in the blanks from Wiktionary:')).toBeTruthy();
+    });
+
+    test('an earlier pick still says that it filled in everything', async () => {
+      const requests = await renderConnectedEditor({ lookup: foundInDictionary(kelevEntry) });
+      await typeInto(input('English meaning'), 'dog');
+      await pickEntry(kelevEntry);
+      await addToDeck(requests);
+      expect(dictionarySection().getByText('Filled in from Wiktionary:')).toBeTruthy();
     });
   });
 

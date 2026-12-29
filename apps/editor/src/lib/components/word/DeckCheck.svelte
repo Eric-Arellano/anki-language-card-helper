@@ -15,7 +15,7 @@ import FieldLine from '../ui/FieldLine.svelte';
 let {
   words,
   root,
-  editingNoteId,
+  ownNoteId,
   replacesDraft,
   onopen,
 }: {
@@ -24,8 +24,9 @@ let {
   words: string[];
   // As `formatRoot` writes it, so the deck's word family shows up: למד finds תלמיד.
   root: string | undefined;
-  // Left out of the list, where it would report itself as already in the deck.
-  editingNoteId: number | undefined;
+  // The word's own note once Anki holds it, left out of the list, where it would report itself as
+  // already in the deck.
+  ownNoteId: number | undefined;
   // Whether opening a note would lose something typed, so it asks first.
   replacesDraft: boolean;
   onopen: (note: LoadedNote) => void;
@@ -41,7 +42,7 @@ const search = $derived(
     : afterTypingPauses(
         query,
         () => query,
-        async () => withoutEditedNote(await findExistingNotes(readOnlyAnki, searchedWords, root)),
+        async () => withoutOwnNote(await findExistingNotes(readOnlyAnki, searchedWords, root)),
       ),
 );
 // Starts again whenever `replacesDraft` changes, as `StartNewWord`'s question does.
@@ -52,9 +53,9 @@ let confirming = $derived.by((): ExistingNote | undefined => {
 let opening = $state(false);
 let openFailure: Problem | undefined = $state.raw();
 
-function withoutEditedNote(notes: ExistingNotes): ExistingNotes {
+function withoutOwnNote(notes: ExistingNotes): ExistingNotes {
   function isOther(note: ExistingNote) {
-    return note.noteId !== editingNoteId;
+    return note.noteId !== ownNoteId;
   }
   return {
     exactMatches: notes.exactMatches.filter(isOther),
@@ -136,15 +137,15 @@ async function open(note: ExistingNote) {
          the same wait. -->
     {#await search then notes}
       {#if notes !== undefined && foundNone(notes)}
-        <!-- While editing, the note itself was found, so the word is in the deck after all. -->
-        {#if editingNoteId === undefined}
+        <!-- Once the word is in the deck, this found only its own note. -->
+        {#if ownNoteId === undefined}
           <p class="text-sm text-taupe-400">Not in the deck yet.</p>
         {/if}
       {:else if notes !== undefined}
         {@const found = notes.exactMatches.length > 0}
         <div class="space-y-3">
           {@render noteList(
-            editingNoteId === undefined
+            ownNoteId === undefined
               ? 'Already in your deck: edit it instead?'
               : 'Also in your deck with this spelling',
             notes.exactMatches,

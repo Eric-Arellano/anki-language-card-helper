@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
+import type { NoteInfo } from '@anki-hebrew/anki/client.ts';
 import { noteInfo } from '@anki-hebrew/anki/testing/real-notes.ts';
 import { screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
 import { kelevNote, loadedNote } from '#tests/real-notes.ts';
 import {
+  addToDeck,
+  chooseNoun,
   choosePartOfSpeech,
+  fillInputs,
   input,
   renderConnectedEditor,
   typeInto,
@@ -50,6 +54,26 @@ describe('CardEditor', () => {
       await renderConnectedEditor();
       await typeInto(input('Hebrew word, without niqqud'), 'דג');
       expect(await screen.findByText('Not in the deck yet.')).toBeTruthy();
+    });
+  });
+
+  describe('once the word is added', () => {
+    test('no longer says that it is not in the deck, nor lists it as another note', async () => {
+      const foundByWord: NoteInfo[] = [];
+      const requests = await renderConnectedEditor({ foundByWord });
+      await fillInputs({ word: 'כלב', pointed: 'כֶּלֶב', gloss: 'dog' });
+      await chooseNoun('Masculine');
+      expect(await screen.findByText('Not in the deck yet.')).toBeTruthy();
+      await addToDeck(requests);
+      expect(screen.queryByText('Not in the deck yet.')).toBeNull();
+
+      // The stub gives each note it adds this id.
+      foundByWord.push({ ...noteInfo('כלב'), noteId: 1 });
+      foundByWord.push(noteInfo('בית משפט'));
+      await typeInto(input('Root, like דבר or ד.ב.ר'), 'כ.ל.ב');
+      const check = within(screen.getByRole('region', { name: 'Already in the deck' }));
+      expect(await check.findByText('Related words in your deck')).toBeTruthy();
+      expect(check.getAllByRole('listitem')).toHaveLength(1);
     });
   });
 

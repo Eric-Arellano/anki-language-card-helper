@@ -84,7 +84,7 @@ describe('CardEditor', () => {
     test('leaves it out of an edit that makes the card', async () => {
       const kelev = kelevNote({ 'Word pointed': '', Audio: '' });
       const requests = stubAddon({ notes: [kelev] });
-      renderEditor({ note: kelev, claude: { kind: 'noKey' }, cardTypesOff: ['Listening'] });
+      renderEditor({ openedNote: kelev, claude: { kind: 'noKey' }, cardTypesOff: ['Listening'] });
       await typeInto(input('Hebrew word, with niqqud'), 'כֶּלֶב');
       await pressCmdEnter();
       expect(screen.queryByText(/^Saving will also make/)).toBeNull();
