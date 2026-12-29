@@ -72,7 +72,8 @@ const misspellsWord = $derived(
       bind:root={inputs.root}
       held={held?.noun}
       heldRoot={held?.root}
-      {choices}
+      choices={choices.noun}
+      rootChoices={choices.root}
       {unoffered}
     >
       {@render pointedInput()}
@@ -91,7 +92,8 @@ const misspellsWord = $derived(
       bind:root={inputs.root}
       held={held?.verb}
       heldRoot={held?.root}
-      {choices}
+      choices={choices.verb}
+      rootChoices={choices.root}
       {unoffered}
     >
       {@render pointedInput()}
@@ -102,7 +104,8 @@ const misspellsWord = $derived(
       bind:root={inputs.root}
       held={held?.adjective}
       heldRoot={held?.root}
-      {choices}
+      choices={choices.adjective}
+      rootChoices={choices.root}
     >
       {@render pointedInput()}
     </AdjectiveInputs>

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { composeAdjectiveFields } from '@anki-hebrew/card/parts-of-speech/adjective.ts';
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebrew.json' with {
   type: 'json',
@@ -142,6 +143,30 @@ describe('CardEditor', () => {
       const offered = screen.getByRole('group', { name: 'Choices for Part of speech' });
       await fireEvent.click(within(offered).getByRole('button', { name: 'Noun' }));
       expect(screen.getByRole('radio', { name: 'Noun', checked: true })).toBeTruthy();
+    });
+
+    test("offers a noun's forms only once an adjective is changed to a noun", async () => {
+      const note = loadedNote('כלב');
+      const { forms = '' } = composeAdjectiveFields('גדול', {
+        feminine: 'גְּדוֹלָה',
+        masculinePlural: 'גְּדוֹלִים',
+        femininePlural: 'גְּדוֹלוֹת',
+      });
+      await renderConnectedEditor(
+        { lookup: foundInDictionary(kelevEntry) },
+        { ...note, fields: { ...note.fields, 'Part of speech': 'adjective', Forms: forms } },
+      );
+      await fireEvent.click(await screen.findByText(/Fill blanks from Wiktionary/));
+      await fireEvent.click(await dictionarySection().findByRole('button', { name: /כֶּלֶב/ }));
+
+      const feminineChoices = { name: 'Choices for Feminine singular, with niqqud' };
+      expect(input('Feminine singular, with niqqud').value).toBe('גְּדוֹלָה');
+      expect(screen.queryByRole('group', feminineChoices)).toBeNull();
+
+      await choosePartOfSpeech('Noun');
+      const offered = screen.getByRole('group', feminineChoices);
+      await fireEvent.click(within(offered).getByRole('button', { name: 'כַּלְבָּה' }));
+      expect(input('Feminine singular, with niqqud').value).toBe('כַּלְבָּה');
     });
   });
 
