@@ -166,10 +166,10 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
 - `type-words-in-english.md` then changes how the module looks a word up, not the editor. Update the names there.
 - No unit tests of its own, since `CardEditor.dictionary.test.ts` already covers its rules.
 
-## PR 10: Move saving out of the save bar
+## PR 10 (done): Move saving out of the save bar
 
 - A new `save/saving.svelte.ts` holds where a save stands, and what moves it on: review, check only, confirm, add, save
-  and load again. `Saving` stays one union.
+  and load again. `SavingStatus` stays one union.
   *Rejected: a value for the review and another for the outcome, because the bar shows only one at a time, and two
   values could disagree.*
 - `add` and `save` become one function. They differ only in the request, the outcome's name and the sentence for a
@@ -177,7 +177,7 @@ session: 14 and 15, 16 to 19, and 20. The one overlap is PR 6, which edits the s
 - The module is given Claude's check rather than making it, since word sets has the form's own button share the check.
 - `draft-the-reading-hint.md` has adding wait for a search, and the plans on cards send more with each save. All of that
   goes here.
-- Unit tests: a duplicate, a word changed in Anki, a failure, an edit while Anki saves, and a check that finds nothing.
+- No unit tests of its own, since `CardEditor.saving.test.ts` and `CardEditor.check.test.ts` already cover its rules.
 
 ## PR 11: Split what the save bar shows
 

@@ -1,0 +1,163 @@
+// Where a save stands, and what moves it on: a review, a check, and what Anki answers.
+
+import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
+import { changedFields } from '@anki-hebrew/anki/changed-fields.ts';
+import type { CardDraft } from '@anki-hebrew/card/draft.ts';
+import type { NoteToSave } from '@anki-hebrew/card/to-note.ts';
+import type { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
+import { addNote, type LoadedNote, saveNote } from '#lib/api/anki.ts';
+import { AddonError } from '#lib/api/http.ts';
+import { storeAttachments } from '#lib/media/store-attachments.ts';
+import { describeError, describeFailure, type Failure } from '#lib/problem.ts';
+
+/** What to save, and the draft it was made from. */
+export type WordToSave = NoteToSave & { draft: CardDraft };
+
+// *Rejected: a value for the review and another for the outcome, because the bar shows only one at a
+// time, and two values could disagree.*
+export type SavingStatus =
+  | { kind: 'idle' }
+  | { kind: 'reviewing'; withClaude: boolean }
+  // A check the human asked for outside a review, which saves nothing.
+  | { kind: 'checked' }
+  | { kind: 'sending' }
+  | { kind: 'added' }
+  | { kind: 'saved' }
+  | { kind: 'duplicate'; message: string }
+  | { kind: 'stale'; message: string }
+  | Failure;
+
+/** Adds `word` to Anki, or saves it to `heldNote` once there is one. */
+export function createSaving({
+  word,
+  heldNote,
+  cardTypesToSuspend,
+  isBlocked,
+  check,
+  onsaved,
+  onloadagain,
+}: {
+  // An edit replaces the word and never changes it, so a save reads it once, as it starts.
+  word: () => WordToSave;
+  heldNote: () => LoadedNote | undefined;
+  cardTypesToSuspend: () => readonly OptionalCardType[];
+  isBlocked: () => boolean;
+  check: ReturnType<typeof createNoteCheck>;
+  // Once Anki holds the note. `heldNote` has to return it from then on, so that the next save
+  // updates it rather than adding another.
+  onsaved: (note: LoadedNote, draft: CardDraft) => void;
+  onloadagain: () => Promise<void>;
+}) {
+  let status: SavingStatus = $state.raw({ kind: 'idle' });
+
+  // In closures, since outside one TypeScript narrows `status` to its initial value.
+  const canReview = $derived.by(() => !isBlocked() && status.kind !== 'sending');
+  const reviewOutdated = $derived.by(
+    () => status.kind === 'reviewing' && status.withClaude && check.outdated,
+  );
+
+  // Attachments are stored here rather than on attach, so an abandoned draft leaves nothing in Anki.
+  async function send({ allowDuplicate }: { allowDuplicate: boolean }): Promise<void> {
+    if (isBlocked()) return;
+    const held = heldNote();
+    const { draft, attachments, fieldsWith } = word();
+    const suspending = { cardTypesToSuspend: cardTypesToSuspend() };
+    status = { kind: 'sending' };
+    try {
+      const fields = fieldsWith(await storeAttachments(attachments));
+      const note =
+        held === undefined
+          ? await addNote(fields, { allowDuplicate, ...suspending })
+          : await saveNote(held, changedFields(held.fields, fields), suspending);
+      onsaved(note, draft);
+      status = { kind: held === undefined ? 'added' : 'saved' };
+    } catch (error) {
+      if (error instanceof AddonError && error.status === 409) {
+        const { message } = describeError(error);
+        status = { kind: held === undefined ? 'duplicate' : 'stale', message };
+        return;
+      }
+      status = describeFailure(
+        held === undefined ? "Anki couldn't add this word." : "Anki couldn't save your changes.",
+        error,
+      );
+    }
+  }
+
+  // Only once Claude has answered, so its findings are seen before the note is saved. A failed
+  // check doesn't hold the save, since the check only advises.
+  async function confirm(): Promise<void> {
+    if (check.checking?.kind !== 'checking') await send({ allowDuplicate: false });
+  }
+
+  return {
+    get status(): SavingStatus {
+      return status;
+    },
+
+    get canReview(): boolean {
+      return canReview;
+    },
+
+    /** Whether the note changed after Claude was asked about it in this review. */
+    get reviewOutdated(): boolean {
+      return reviewOutdated;
+    },
+
+    /**
+     * Every add and save is reviewed, so a save shows what it will change, and Claude checks the note
+     * unless the human skips it. The part of speech is a required input, so a note that isn't blocked
+     * always has a check.
+     */
+    review({ withClaude }: { withClaude: boolean }): void {
+      if (!canReview) return;
+      if (withClaude) check.ask();
+      else check.abandon();
+      status = { kind: 'reviewing', withClaude };
+    },
+
+    /** Checks the note without a review, even when nothing differs from Anki. */
+    checkOnly(): void {
+      if (status.kind === 'sending') return;
+      status = { kind: 'checked' };
+      check.ask();
+    },
+
+    /** Checks a fix within the review, so that the review doesn't start over. */
+    async recheck({ thenConfirm }: { thenConfirm: boolean }): Promise<void> {
+      await check.ask();
+      // The human has seen the review already, so a clean answer needs no second look. Anything Claude
+      // finds, a failed check, or an edit made while Claude was checking holds the save.
+      if (!thenConfirm || status.kind !== 'reviewing' || check.outdated) return;
+      if (check.checking?.kind === 'checked' && check.checking.findings.length === 0) {
+        await confirm();
+      }
+    },
+
+    confirm,
+
+    async confirmWithoutCheck(): Promise<void> {
+      check.abandon();
+      await confirm();
+    },
+
+    cancel(): void {
+      check.abandon();
+      status = { kind: 'idle' };
+    },
+
+    /** Adds the word although Anki holds a note with the same Hebrew. */
+    async addAnyway(): Promise<void> {
+      await send({ allowDuplicate: true });
+    },
+
+    /** Replaces the draft with the note as Anki now holds it. */
+    async loadAgain(): Promise<void> {
+      try {
+        await onloadagain();
+      } catch (error) {
+        status = describeFailure("The card helper couldn't load this word again.", error);
+      }
+    },
+  };
+}

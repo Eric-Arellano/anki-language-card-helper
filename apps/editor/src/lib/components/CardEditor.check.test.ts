@@ -300,7 +300,7 @@ describe('CardEditor', () => {
         await typeInto(input('English meaning'), 'hound');
         await pressCmdEnter();
         await within(checkSection()).findByText(/should be גדול/);
-        await typeInto(input('English meaning'), 'dog');
+        await typeInto(input('English meaning'), 'puppy');
         expect(buttonNames()).toEqual([
           `Check and save ${CLAUDE_CALL_COST} ⌘↵`,
           'Save without check',
