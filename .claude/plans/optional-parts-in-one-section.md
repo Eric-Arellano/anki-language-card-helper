@@ -18,7 +18,7 @@ that opens the examples is also the one that fills them in.
 - **My deck says little about a learner without Claude.** Of my 115 words, 99% have examples, but I have Claude to write
   them. 96% have an image and 95% a recording, which Claude doesn't add.
 - **Once the Writing hint is gone, about 3 words in 4 have nothing but examples** in “Hints and examples”.
-  `homographsOf` finds another reading for 28 of my words.
+  `homographsOf` finds another reading for 30 of my words.
 - **One section is about half as tall as today's form.** I tried four layouts in a mockup on 2026-12-28, my artifact
   “Word form layouts”. These are its heights below “Grammar” for חתול, in a wide window. The first is the form of that
   day, before “Media” became rows:
@@ -80,19 +80,13 @@ that opens the examples is also the one that fills them in.
 - **No button offers it for any other word.** *Rejected: “+ Add a hint to the Hebrew” beside the other buttons, because my
   deck never needed it. Three of my 30 hints weren't flagged, on כלב, אישה and לכתוב, and none tells apart a word that a
   learner would meet.*
-- **A verb's past for “she” counts as another reading**, so the app finds שאלה, “question”, which is also “she asked”.
-  Without the button, a word the app misses can't get a hint here, so it should miss few. Wiktionary has the form with
-  its niqqud, and only our index drops it. Counting it takes the words that need a hint from 1,580 to 1,681 of
-  Wiktionary's 9,666 everyday nouns, adjectives and adverbs, such as אהבה, עזרה and כתבה. In my deck it adds two, שאלה
-  and ילדה.
-  *Rejected: every form of a verb, because that adds over 500, and mostly forms that nobody would read there: רכבת,
-  “train”, as “you rode”, or גמד, “dwarf”, as an order to play something down.*
+- **The app must find nearly every word that needs a hint**, since no button offers one for a word it misses. That is why
+  `readingSpelledAs` also reads a spelling as a verb's past for “she”: שאלה, “question”, is also “she asked”.
 
 ### Order
 
 - **The Writing hint goes first.** This plan starts after “Remove the Writing hint” in
-  `tell-same-english-words-apart.md`, so no code is written to hide a field that is about to go. PR 2
-  doesn't touch the Writing hint, so it can land before that.
+  `tell-same-english-words-apart.md`, so no code is written to hide a field that is about to go.
 
 ## PR 1: Ask Claude for the hint and the examples apart
 
@@ -109,22 +103,7 @@ that opens the examples is also the one that fills them in.
   hint now takes one more. Measure `CLAUDE_CALL_COST` again from the evals.
 - Tests: each button alone, both at once, one failing while the other lands, and a verb without its prepositions.
 
-## PR 2: Notice when a word is also a verb's past for “she”
-
-- The index keeps each verb's past for “she”, pointed, as it keeps the presents. `source.ts` takes it from the
-  conjugation table, whose tags are “feminine”, “past”, “singular” and “third-person”.
-- `INDEX_SCHEMA_VERSION` goes up by one, in `build.ts` and in the add-on's `dictionary.py`. The dictionary file doesn't
-  change, so there is nothing to download or upload again.
-- `readingSpelledAs` in `packages/dictionary/src/readings.ts` counts that form, unless everyday spelling writes it with
-  another letter. As well as the checks a present gets, it leaves out a verb whose title has a letter that its own
-  pointed past lacks: בִּהֵל is titled ביהל, so בִּהֲלָה is ביהלה and not בהלה.
-- `OtherReadings.svelte` says whose past it is: “שָׁאֲלָה, the past tense of “to ask” for “she””. Claude reads the same
-  list when it writes a hint.
-- The audio box uses the same readings, so it also warns that a recording of שאלה may say שָׁאֲלָה.
-- Tests, on real lines from the dictionary: שאלה, ילדה, בהלה for the letter, צרה, whose two readings share their niqqud,
-  and a word that means the same as the verb. The Python test that both sides agree on the index still passes.
-
-## PR 3: Give the Reading hint a section, only when the word needs one
+## PR 2: Give the Reading hint a section, only when the word needs one
 
 - `homographsOf`'s answer opens the section in amber. Without a flag or text, `waitingFields` in `CardEditor.svelte`
   holds the field back.
@@ -137,7 +116,7 @@ that opens the examples is also the one that fills them in.
 - Tests: flagged, not flagged, a flag that goes away, one that goes after the learner typed, text from Claude, and
   a held word with a hint that isn't flagged. The screenshots of `hints-and-examples` split in two.
 
-## PR 4: Make the optional parts one section
+## PR 3: Make the optional parts one section
 
 - “Media”, “Examples”, “Unusual variants”, “Comments” and the row of buttons become “Make your cards better”.
 - Before there is a part of speech, the section has only Images and Audio, as “Media” does today, because the other
@@ -155,12 +134,12 @@ that opens the examples is also the one that fills them in.
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job.
-- PR 1, 2 and 3 change the scenarios, the index or the note type's groups, so also `pnpm build`, then
+- PR 1 and 2 change the scenarios or the note type's groups, so also `pnpm build`, then
   `just lint && just check && just test`.
 - Each PR that changes the site: `pnpm site`, at a phone's width too.
 - In `pnpm sandbox`, paste an image copied from an AI's page, drop one from the desktop, and drop two
   recordings on a verb.
-- After PR 4, in `pnpm sandbox no-claude-key`: כלב shows no hint and no example box, ספר opens the hint in amber, and
+- After PR 3, in `pnpm sandbox no-claude-key`: כלב shows no hint and no example box, ספר opens the hint in amber, and
   Cmd+Enter twice adds either one.
-- After PR 4, in `pnpm sandbox new-learner`, watch someone who has never seen the card helper add a word with a picture,
+- After PR 3, in `pnpm sandbox new-learner`, watch someone who has never seen the card helper add a word with a picture,
   without my help. If they miss the images or the examples, the rows are too quiet.

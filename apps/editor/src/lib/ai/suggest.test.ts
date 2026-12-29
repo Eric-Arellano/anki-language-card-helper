@@ -29,7 +29,7 @@ const lishmor: SuggestRequest = {
 
 const seferHomographs: Homograph[] = [
   { pointed: 'סַפָּר', partOfSpeech: 'noun', definitions: ['barber'] },
-  { pointed: 'סָפַר', tense: 'past', partOfSpeech: 'verb', definitions: ['to count'] },
+  { pointed: 'סָפַר', form: 'past for he', partOfSpeech: 'verb', definitions: ['to count'] },
   { pointed: 'סְפָר', partOfSpeech: 'noun', definitions: ['border, frontier'] },
 ];
 

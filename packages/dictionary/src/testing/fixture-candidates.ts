@@ -24,6 +24,7 @@ const ENTRIES = [
   ['ספר', 'סֵפֶר'],
   ['ספר', 'סָפַר'],
   ['אכל', 'אָכַל'],
+  ['שאל', 'שָׁאַל'],
 ] as const;
 
 /** What `lookUp` answers for each entry, from the fixture dictionary. */

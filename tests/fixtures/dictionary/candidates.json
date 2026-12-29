@@ -23,7 +23,7 @@
     }
   },
   {
-    "id": 46,
+    "id": 50,
     "title": "שולחן",
     "pointed": "שֻׁלְחָן",
     "wiktionaryPartOfSpeech": "noun",
@@ -80,7 +80,7 @@
     }
   },
   {
-    "id": 86,
+    "id": 99,
     "title": "רמקול",
     "pointed": "רַמְקוֹל",
     "wiktionaryPartOfSpeech": "noun",
@@ -99,7 +99,7 @@
     }
   },
   {
-    "id": 50,
+    "id": 54,
     "title": "דיבר",
     "pointed": "דִּבֵּר",
     "wiktionaryPartOfSpeech": "verb",
@@ -117,11 +117,12 @@
       ],
       "presents": ["מְדַבֵּר"],
       "futures": ["יְדַבֵּר"],
+      "femininePasts": ["דִּבְּרָה"],
       "prepositions": []
     }
   },
   {
-    "id": 66,
+    "id": 72,
     "title": "דובר",
     "pointed": "דֻּבַּר",
     "wiktionaryPartOfSpeech": "verb",
@@ -135,6 +136,7 @@
       "infinitives": [],
       "presents": ["מְדֻבָּר"],
       "futures": ["יְדֻבַּר"],
+      "femininePasts": ["דֻּבְּרָה"],
       "prepositions": []
     }
   },
@@ -162,11 +164,12 @@
       ],
       "presents": ["חוֹדֵר"],
       "futures": ["יַחֲדֹר", "יַחְדֹּר"],
+      "femininePasts": ["חָדְרָה"],
       "prepositions": []
     }
   },
   {
-    "id": 59,
+    "id": 63,
     "title": "טייל",
     "pointed": "טִיֵּל",
     "wiktionaryPartOfSpeech": "verb",
@@ -186,6 +189,7 @@
       ],
       "presents": ["מְטַיֵּל"],
       "futures": ["יְטַיֵּל"],
+      "femininePasts": ["טִיְּלָה"],
       "prepositions": []
     }
   },
@@ -212,11 +216,12 @@
       ],
       "presents": ["אוֹמֵר"],
       "futures": ["יֹאמַר"],
+      "femininePasts": ["אָמְרָה"],
       "prepositions": []
     }
   },
   {
-    "id": 61,
+    "id": 65,
     "title": "ישב",
     "pointed": "יָשַׁב",
     "wiktionaryPartOfSpeech": "verb",
@@ -239,11 +244,12 @@
       ],
       "presents": ["יוֹשֵׁב"],
       "futures": ["יֵשֵׁב"],
+      "femininePasts": ["יָשְׁבָה"],
       "prepositions": []
     }
   },
   {
-    "id": 78,
+    "id": 89,
     "title": "חיכה",
     "pointed": "חִכָּה",
     "wiktionaryPartOfSpeech": "verb",
@@ -261,6 +267,7 @@
       ],
       "presents": ["מְחַכֶּה"],
       "futures": ["יְחַכֶּה"],
+      "femininePasts": ["חִכְּתָה"],
       "prepositions": ["ל"]
     }
   },
@@ -289,11 +296,12 @@
       ],
       "presents": ["הוֹלֵךְ"],
       "futures": ["יֵלֵךְ"],
+      "femininePasts": ["הָלְכָה"],
       "prepositions": []
     }
   },
   {
-    "id": 34,
+    "id": 38,
     "title": "גדול",
     "pointed": "גָּדוֹל",
     "wiktionaryPartOfSpeech": "adj",
@@ -308,7 +316,7 @@
     }
   },
   {
-    "id": 35,
+    "id": 39,
     "title": "ישראלי",
     "pointed": "יִשְׂרְאֵלִי",
     "wiktionaryPartOfSpeech": "adj",
@@ -327,7 +335,7 @@
     }
   },
   {
-    "id": 26,
+    "id": 30,
     "title": "ספר",
     "pointed": "סֵפֶר",
     "wiktionaryPartOfSpeech": "noun",
@@ -347,7 +355,7 @@
     }
   },
   {
-    "id": 28,
+    "id": 32,
     "title": "ספר",
     "pointed": "סָפַר",
     "wiktionaryPartOfSpeech": "verb",
@@ -366,6 +374,7 @@
       ],
       "presents": ["סוֹפֵר"],
       "futures": ["יִסְפֹּר"],
+      "femininePasts": ["סָפְרָה"],
       "prepositions": []
     }
   },
@@ -388,6 +397,30 @@
       ],
       "presents": ["אוֹכֵל"],
       "futures": ["יֹאכַל"],
+      "femininePasts": ["אָכְלָה"],
+      "prepositions": []
+    }
+  },
+  {
+    "id": 66,
+    "title": "שאל",
+    "pointed": "שָׁאַל",
+    "wiktionaryPartOfSpeech": "verb",
+    "definitions": ["to ask (a question), to query", "to borrow (an item)"],
+    "roots": ["ש־א־ל"],
+    "alternatives": [],
+    "partOfSpeech": "verb",
+    "verb": {
+      "binyan": "pa'al",
+      "infinitives": [
+        {
+          "pointed": "לִשְׁאֹל",
+          "unpointed": "לשאול"
+        }
+      ],
+      "presents": ["שׁוֹאֵל"],
+      "futures": ["יִשְׁאַל"],
+      "femininePasts": ["שָׁאֲלָה"],
       "prepositions": []
     }
   }

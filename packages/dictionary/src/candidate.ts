@@ -58,6 +58,7 @@ function toCandidate(counterpartRows: readonly IndexRow[], lemma: Entry): Dictio
           infinitives: facts.infinitives,
           presents: facts.presents,
           futures: facts.futures,
+          femininePasts: facts.femininePasts,
           prepositions: [
             ...new Set(
               facts.prepositions.flatMap((text): GovernedPreposition[] => {

@@ -1,6 +1,6 @@
 # Dictionary fixtures
 
-`hebrew.jsonl` is 92 lines copied unchanged, in their original order, from kaikki.org's
+`hebrew.jsonl` is 106 lines copied unchanged, in their original order, from kaikki.org's
 [Hebrew extract](https://kaikki.org/dictionary/Hebrew/) of English Wiktionary
 (`kaikki.org-dictionary-Hebrew.jsonl`, extracted on 2026-10-25 from the 2026-10-01 dump). Because it
 has the real file's format, the index can be built from it as if it were the real file.
@@ -52,6 +52,10 @@ It holds every entry with these titles, except where a word is given:
   adjective): an irregular feminine. ישראלי (only the adjective): two masculine plurals.
 - פנה (only the verb פָּנָה), פינה (only the verb פִּנָּה): two verbs whose infinitives share a
   spelling, `לפנות`, that titles no entry.
+- שאל (only the verb שָׁאַל) and שאלה, ילד (only the verb יָלַד) and ילדה: a verb whose past for “she” is
+  spelled like a noun. צר (only the verb צָר) and צרה: one pointed like the noun too. ביהל and בהלה:
+  one spelled like the noun only without its י. בוש (only the verb בֹּשׁ) and בושה: a title with a ו
+  that the past for “he” lacks and the past for “she” keeps.
 
 ## License
 

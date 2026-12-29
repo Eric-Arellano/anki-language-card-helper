@@ -10,8 +10,11 @@ import {
 } from '@anki-hebrew/hebrew/normalize.ts';
 import type { DictionaryCandidate, DictionaryLookup } from './types.ts';
 
-/** A verb read as its form for “he” has that form's `tense`. An infinitive has none. */
-export type SpelledReading = { pointed: string; tense?: 'past' | 'present' };
+/** `form` is which of a verb's forms the spelling is: “he” or “she”. An infinitive has none. */
+export type SpelledReading = {
+  pointed: string;
+  form?: 'past for he' | 'present for he' | 'past for she';
+};
 
 // A lemma the lookup reached through one of its forms isn't a reading of this spelling: `כלב`
 // finds `כַּלְבָּה` through its masculine. A verb's infinitive is, since the deck files a verb under
@@ -21,9 +24,12 @@ export type SpelledReading = { pointed: string; tense?: 'past' | 'present' };
 // `פֶּרֶה`, the biblical spelling of `פֶּרֶא`, "wild ass". But not one that only leaves out the
 // title's ו or י, like `ספר` for `סִפֵּר`: Hebrew without niqqud spells that word `סיפר`.
 //
-// Of a verb's other forms, only the present for “he” is a reading: `אוכל` is `אֹכֶל`, “food”, or
-// `אוֹכֵל`, “eats”. The source gives it only pointed, so one that ktiv male spells with another letter
-// is left out: `מְדֻבָּר` is `מדובר`, not `מדבר`.
+// Of a verb's other forms, only two are readings: the present for “he”, as `אוכל` is `אֹכֶל`, “food”,
+// or `אוֹכֵל`, “eats”, and the past for “she”, as `שאלה` is `שְׁאֵלָה`, “question”, or `שָׁאֲלָה`, “she
+// asked”. Each is read from its pointed spelling, so one that ktiv male spells with another letter is
+// left out: `מְדֻבָּר` is `מדובר`, not `מדבר`.
+// *Rejected: every form of a verb, because most of what that adds is a form nobody would read there,
+// like `רכבת`, “train”, as “you rode”.*
 export function readingSpelledAs(
   candidate: DictionaryCandidate,
   key: string,
@@ -32,7 +38,7 @@ export function readingSpelledAs(
   if (candidate.partOfSpeech !== 'verb') {
     return lemma === undefined ? undefined : { pointed: lemma };
   }
-  if (lemma !== undefined) return { pointed: lemma, tense: 'past' };
+  if (lemma !== undefined) return { pointed: lemma, form: 'past for he' };
   const infinitive = candidate.verb.infinitives.find(
     ({ unpointed }) => unpointed !== undefined && toLookupKey(unpointed) === key,
   );
@@ -40,7 +46,12 @@ export function readingSpelledAs(
   const present = candidate.verb.presents.find(
     (each) => toLookupKey(each) === key && !lacksKtivMaleLetter(each),
   );
-  return present === undefined ? undefined : { pointed: present, tense: 'present' };
+  if (present !== undefined) return { pointed: present, form: 'present for he' };
+  const femininePast = candidate.verb.femininePasts.find(
+    (each) =>
+      toLookupKey(each) === key && !lacksKtivMaleLetter(each) && !lacksTitleLetter(each, candidate),
+  );
+  return femininePast === undefined ? undefined : { pointed: femininePast, form: 'past for she' };
 }
 
 // The entry's own word, which for a verb is its past.
@@ -54,8 +65,15 @@ function lemmaSpelledAs(candidate: DictionaryCandidate, key: string): string | u
   );
 }
 
-function lacksKtivMaleLetter(present: string): boolean {
-  return hasUnwrittenVav(present) || hasUnwrittenYod(present) || hasConsonantalYodOrVav(present);
+function lacksKtivMaleLetter(pointed: string): boolean {
+  return hasUnwrittenVav(pointed) || hasUnwrittenYod(pointed) || hasConsonantalYodOrVav(pointed);
+}
+
+// The past for “she” keeps the title's letters up to its last, which can change: `פנה` is `פָּנְתָה`.
+// So a title with a letter that the pointed form lacks is ktiv male, and so is the form without
+// niqqud: `בִּהֲלָה`, of `ביהל`, is `ביהלה`, not `בהלה`.
+function lacksTitleLetter(femininePast: string, { title }: DictionaryCandidate): boolean {
+  return !toLookupKey(femininePast).startsWith(toLookupKey(title).slice(0, -1));
 }
 
 /**

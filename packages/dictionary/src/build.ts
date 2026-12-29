@@ -10,7 +10,7 @@ import { readEntry, type SourceEntry } from './source.ts';
 // Bump it whenever the index's tables or what goes in them changes, so an index built by older
 // code is refused rather than misread. That includes a change to how `packages/hebrew` builds a key
 // (`toLookupKey`, `toDefectiveKey`) or a root (`formatRoot`), whose output the index stores.
-export const INDEX_SCHEMA_VERSION = '10';
+export const INDEX_SCHEMA_VERSION = '11';
 
 // `keys` files each entry under every spelling that should find it, twice: by its lookup key,
 // and by its defective key for when ktiv male and ktiv haser disagree.
