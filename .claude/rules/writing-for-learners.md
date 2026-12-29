@@ -40,7 +40,7 @@ Give each thing one name, the same everywhere:
   named in Anki the same way.
 - **A word** is what the learner makes, even a phrase, and **a card** is what Anki quizzes them on.
   "Note" never appears, since a newcomer doesn't know a note makes several cards, and calling the
-  note a card would mislead a power user.
+  note a card would mislead a power user. What the learner writes about a word is **a comment**.
 - **Wiktionary** is the dictionary, the name on its link.
 - **The card helper** is the app, the name on its tab, since Anki has editors of its own. "Editor"
   is the code's name only.
@@ -58,7 +58,12 @@ Give each thing one name, the same everywhere:
   reading on the hundredth. So the editor has no tour, tips or checklist.
 - **Guidance is a one-line summary, with the rest folded under it**, for everyone, every time.
   `Guidance.svelte` is the pattern. The summary is enough on its own to fill the field, and the
-  fold doesn't repeat it. A field whose label already says enough gets no summary. Only guidance
-  folds: every section shows on every card.
+  fold doesn't repeat it. A field whose label already says enough gets no guidance. Only guidance
+  folds.
+- **A field that most words leave blank waits behind a button**, whose label says what the field adds:
+  “+ Add a comment to show with the answer”. The field shows once it holds text, whoever wrote it, or
+  once the word needs it. A field that most words use always shows, such as images, recordings, and
+  examples.
+  *Rejected: a short label with an info icon, because a newcomer doesn't know to look there.*
 - **Claude being off is an offer, not a fault**: one quiet line in the header, saying what Claude
   would do for a card and roughly what it costs.

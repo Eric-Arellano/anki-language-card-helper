@@ -45,7 +45,7 @@ const sefer: SuggestRequest = {
 // With the Notes that `check-kelev-planted.json`'s request planted, which Claude faulted.
 const kelevWithPlantedNotes = {
   partOfSpeech: 'noun',
-  fields: { ...fromAnkiFields(realNote('כלב')), notes: 'כלב is feminine in spoken Hebrew.' },
+  fields: { ...fromAnkiFields(realNote('כלב')), comments: 'כלב is feminine in spoken Hebrew.' },
 } as const;
 
 const lishmor: MeaningsRequest = {
@@ -182,7 +182,7 @@ describe('askForNoteCheck', () => {
   test('answers with findings, sending none of the note’s media', async () => {
     const { promptsSent } = stubAddon(checkKelevPlanted);
     const { findings } = await askForNoteCheck(kelevWithPlantedNotes);
-    expect(findings.map(({ field }) => field)).toEqual(['notes']);
+    expect(findings.map(({ field }) => field)).toEqual(['comments']);
     expect(promptsSent).toEqual([expect.stringContaining('Variant 1 prompt: female dog\n')]);
     expect(promptsSent[0]).not.toMatch(/\.jpg|\.mp3|sound:|<img/);
   });

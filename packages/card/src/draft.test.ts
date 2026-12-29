@@ -65,7 +65,7 @@ describe('changedBeyondWord', () => {
     test.each<[string, (draft: CardDraft) => void]>([
       ['to an input', (draft) => (draft.inputs.meanings = [{ english: 'fish' }])],
       ['to an input of another part of speech', (draft) => (draft.inputs.noun.gender = 'm')],
-      ['to a textarea', (draft) => (draft.edits.notes = 'freshwater')],
+      ['to a textarea', (draft) => (draft.edits.comments = 'freshwater')],
       ['attaching an image', (draft) => draft.media.images.push(image)],
       ['attaching a recording', (draft) => (draft.media.audio.word = recording)],
     ])('is true %s', (_, change) => {
@@ -118,7 +118,7 @@ describe('hasChanged', () => {
 
   test('is true once anything else changes', () => {
     const now = emptyCardDraft();
-    now.edits.notes = 'freshwater';
+    now.edits.comments = 'freshwater';
     expect(hasChanged(emptyCardDraft(), now)).toBe(true);
   });
 });

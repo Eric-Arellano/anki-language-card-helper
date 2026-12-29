@@ -11,6 +11,7 @@ import { kelevNote, loadedNote } from '#tests/real-notes.ts';
 import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
 import {
   addButton,
+  addComment,
   claudeAnswered,
   dropFiles,
   fillDag,
@@ -414,12 +415,13 @@ describe('CardEditor', () => {
       await confirm(confirmLabel);
       await vi.waitFor(() => expect(mediaRequests(requests)).toHaveLength(1));
 
-      await typeInto(noteField('Notes'), 'freshwater');
+      await addComment();
+      await typeInto(noteField('Comments'), 'freshwater');
       // Under the name asked for, since another would itself be a change to save.
       send(Response.json({ filename: fileSent(requests) }));
       await screen.findByText(done);
-      expect(fieldsSent(writes(requests)[0]).Notes ?? '').toBe('');
-      expect(noteField('Notes').value).toBe('freshwater');
+      expect(fieldsSent(writes(requests)[0]).Comments ?? '').toBe('');
+      expect(noteField('Comments').value).toBe('freshwater');
       expect(saveButton().disabled).toBe(false);
     });
 
@@ -449,11 +451,14 @@ describe('CardEditor', () => {
       }
 
       test('stays a change, which the next save writes alone', async () => {
-        const requests = await editWhileWriting(() => typeInto(noteField('Notes'), 'freshwater'));
+        const requests = await editWhileWriting(async () => {
+          await addComment();
+          await typeInto(noteField('Comments'), 'freshwater');
+        });
         await confirm('Save changes');
         await screen.findByText('Saved to Anki.');
         expect(saveRequests(requests).at(-1)?.body).toEqual({
-          fields: { Notes: 'freshwater' },
+          fields: { Comments: 'freshwater' },
           mod: written.mod,
           suspend: [],
         });
@@ -461,10 +466,10 @@ describe('CardEditor', () => {
 
       test('keeps the cursor in its field', async () => {
         await editWhileWriting(async () => {
-          noteField('Notes').focus();
-          await typeInto(noteField('Notes'), 'freshwater');
+          await addComment();
+          await typeInto(noteField('Comments'), 'freshwater');
         });
-        expect(document.activeElement).toBe(noteField('Notes'));
+        expect(document.activeElement).toBe(noteField('Comments'));
       });
 
       test('stores an image it attached with the next save', async () => {

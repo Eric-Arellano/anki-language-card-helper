@@ -148,7 +148,8 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
   is deleted there, since a fixture is real data.
 - `find_fields_problem` in the add-on accepts a leftover “Writing hint”, and nothing else it doesn't know. So the card
   helper works before and after the field is deleted.
-- `/he/better-cards/` has one kind of hint.
+- `/he/better-cards/` has one kind of hint. Where the form then puts that hint is open, in
+  `hints-and-examples-without-claude.md`.
 
 ## PR 6: Say when Hebrew has another word, from our own list
 

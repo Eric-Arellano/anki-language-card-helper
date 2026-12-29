@@ -1,4 +1,4 @@
 {
-  "description": "The samples, with the Hebrew note type's Notes field renamed to Comments, so its fields disagree with packages/anki/src/note-type.ts.",
-  "rename": { "fields": { "Notes": "Comments" } }
+  "description": "The samples, with the Hebrew note type's Comments field renamed to Notes, so its fields disagree with packages/anki/src/note-type.ts.",
+  "rename": { "fields": { "Comments": "Notes" } }
 }

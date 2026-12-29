@@ -45,7 +45,7 @@ let {
 }: {
   // One group's.
   fields: readonly FieldKey[];
-  // The section's, which names a field alone in its section, such as Notes, so that field's label
+  // The section's, which names a field alone in its section, such as Comments, so that field's label
   // is for screen readers only, and the field spans the section.
   title: string;
   partOfSpeech: PartOfSpeech;
@@ -80,7 +80,7 @@ function lacksAnswer(prompt: VariantPrompt) {
     {@const namedByTitle = fields.length === 1 && label === title}
     {@const unread = isUnreadSuggestion(field, suggested, edits, examples)}
     {@const describedBy =
-      [help?.summary !== undefined && `help-${field}`, unread && `suggested-${field}`]
+      [help !== undefined && `help-${field}`, unread && `suggested-${field}`]
         .filter(Boolean)
         .join(' ') || undefined}
     <!-- A paste or drop in a variant prompt's block goes to that prompt's images. A block takes

@@ -12,9 +12,9 @@ import {
 
 /**
  * Guidance shown as a one-line `summary`, enough on its own to fill the field, with an `example`
- * folded under it. A field whose label already says enough has only the example.
+ * folded under it.
  */
-export type Guidance = { summary: string; example?: string } | { summary?: never; example: string };
+export type Guidance = { summary: string; example?: string };
 
 /** The whole of `guidance` as one paragraph, for Claude, which sees no fold. */
 export function guidanceText({ summary, example }: Guidance): string {
@@ -195,16 +195,16 @@ export const FIELD_HELP = {
     }),
     other: TRAIN_EXAMPLES,
   },
-  // Notes show only under the answer, so they may name the word and the words it competes with.
-  notes: {
-    example:
-      '“אֲנוּ is a formal word for ‘we’” for אנחנו, or “homophone with קרה (to happen)” for ' +
-      'קרא.',
+  // Comments show only under the answer, so they may name the word and the words it competes with.
+  // No fold, since the learner has already clicked a button to see the field.
+  comments: {
+    summary:
+      'Anything you want to see with the answer, like “homophone with קרה (to happen)” for קרא.',
   },
 } as const satisfies Partial<Record<FieldKey, FieldHelp>>;
 
 export function isGuidance(help: FieldHelp): help is Guidance {
-  return 'summary' in help || 'example' in help;
+  return 'summary' in help;
 }
 
 /** How the editor shows a field: its name, and what it says about when to fill it. */

@@ -44,6 +44,7 @@ carry as comments.
 - **A class names the field it shows or its role on the card.** Gender and part of speech are
   `data-` attributes, as the binyan is. `prep`, `no-prep` and `sep` are the exceptions: the app
   writes them into `Meanings` and `Examples`, so renaming them would need every note rewritten.
+  `.notes` shows `Comments`, a field that was once named “Notes”.
 - **Every `tts` tag names `voices=Apple_Carmit_(Enhanced)`.** Anki takes the first voice listed
   that the device has, and otherwise its first Hebrew voice, so naming a voice another learner
   lacks costs them nothing. Without the name, my Mac picks the plain Carmit. **Open:** no voice of

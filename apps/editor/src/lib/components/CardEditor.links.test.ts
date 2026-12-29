@@ -67,20 +67,23 @@ describe('CardEditor', () => {
     const findings: NoteCheck = {
       findings: [
         { field: 'gender', problem: 'כלב is masculine.' },
-        { field: 'notes', problem: 'The note contradicts the gender.' },
+        { field: 'comments', problem: 'The note contradicts the gender.' },
       ],
     };
 
     async function checkKelev() {
-      await renderConnectedEditor({ check: () => findings }, kelevNote());
+      await renderConnectedEditor(
+        { check: () => findings },
+        kelevNote({ Comments: 'כלב is feminine.' }),
+      );
       await fireEvent.click(saveBar().getByRole('button', { name: /^Check only/ }));
       await saveBar().findByText('Claude found these. Fix what you agree with:');
     }
 
     test('moves to its textarea when clicked', async () => {
       await checkKelev();
-      await clickName('Notes');
-      expect(document.activeElement).toBe(noteField('Notes'));
+      await clickName('Comments');
+      expect(document.activeElement).toBe(noteField('Comments'));
     });
 
     test('moves to the chosen chip when clicked', async () => {

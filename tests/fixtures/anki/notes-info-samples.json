@@ -35,7 +35,7 @@
         "value": "",
         "order": 7
       },
-      "Notes": {
+      "Comments": {
         "value": "",
         "order": 8
       },
@@ -124,7 +124,7 @@
         "value": "<bdi lang=\"he\">הכלב שלי <b>גדול</b>.</bdi><span class=\"sep\"> — </span><span lang=\"en\">My dog is big.</span><br><bdi lang=\"he\">היא זמרת <b>גדולה</b>.</bdi><span class=\"sep\"> — </span><span lang=\"en\">She is a great [important] singer.</span>",
         "order": 7
       },
-      "Notes": {
+      "Comments": {
         "value": "",
         "order": 8
       },
@@ -213,7 +213,7 @@
         "value": "<bdi lang=\"he\"><b>הלכנו</b> לים.</bdi><span class=\"sep\"> — </span><span lang=\"en\">We went to the beach.</span><br><bdi lang=\"he\">מה <b>הולך</b> פה?</bdi><span class=\"sep\"> — </span><span lang=\"en\">What's going on here?</span><br><bdi lang=\"he\">אני חייב <b>ללכת</b>.</bdi><span class=\"sep\"> — </span><span lang=\"en\">I have to go.</span><br><bdi lang=\"he\">הם <b>הלכו</b> מהמסיבה.</bdi><span class=\"sep\"> — </span><span lang=\"en\">They left the party.</span>",
         "order": 7
       },
-      "Notes": {
+      "Comments": {
         "value": "",
         "order": 8
       },

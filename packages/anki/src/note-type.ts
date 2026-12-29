@@ -42,7 +42,12 @@ const PARTS_OF_SPEECH_WITH_VARIANTS = PARTS_OF_SPEECH.filter(
 );
 
 // The editor shows fields by what they are for, in this order, rather than in Anki's flat order.
-export const FIELD_GROUPS = ['Grammar', 'Hints and examples', 'Unusual variants', 'Notes'] as const;
+export const FIELD_GROUPS = [
+  'Grammar',
+  'Hints and examples',
+  'Unusual variants',
+  'Comments',
+] as const;
 
 export type FieldGroup = (typeof FIELD_GROUPS)[number];
 
@@ -139,11 +144,11 @@ export const FIELDS = {
     description: 'Optional. A Hebrew sentence, then its English.',
     rtl: true,
   },
-  notes: {
-    name: 'Notes',
+  comments: {
+    name: 'Comments',
     shownFor: PARTS_OF_SPEECH,
-    group: 'Notes',
-    label: 'Notes',
+    group: 'Comments',
+    label: 'Comments',
     description: 'Optional. Shows only with the answer.',
   },
   variant1Prompt: {
@@ -284,7 +289,7 @@ export const ENGLISH_FIELDS: ReadonlySet<FieldKey> = new Set([
   'binyan',
   'variant1Prompt',
   'variant2Prompt',
-  'notes',
+  'comments',
 ]);
 
 /** Every field, keyed by its Anki name as `addNote` takes it, blank where `valueFor` has none. */

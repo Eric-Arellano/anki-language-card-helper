@@ -22,6 +22,8 @@ import {
   wholeText,
 } from './testing/editor-page.ts';
 
+const OFFERS_VARIANT = '+ Add a card for a tricky form';
+
 describe('CardEditor', () => {
   describe('a noun', () => {
     test('sends its answer, gender and forms', async () => {
@@ -365,7 +367,7 @@ describe('CardEditor', () => {
     test('asks for variants', async () => {
       await renderConnectedEditor();
       await choosePartOfSpeech('Adjective');
-      expect(screen.getByText('Unusual variants')).toBeTruthy();
+      expect(screen.getByRole('button', { name: OFFERS_VARIANT })).toBeTruthy();
     });
 
     describe('after switching away and back', () => {
@@ -387,7 +389,7 @@ describe('CardEditor', () => {
       await choosePartOfSpeech('Adverb');
       expect(screen.queryByLabelText('Other forms')).toBeNull();
       expect(screen.queryByLabelText(/^Root/)).toBeNull();
-      expect(screen.queryByText('Unusual variants')).toBeNull();
+      expect(screen.queryByRole('button', { name: OFFERS_VARIANT })).toBeNull();
 
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,

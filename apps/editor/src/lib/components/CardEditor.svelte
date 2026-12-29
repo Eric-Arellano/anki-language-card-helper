@@ -260,17 +260,44 @@ function retype() {
   picked = undefined;
 }
 
-// Most words use neither variant, so each waits behind a button. Whatever writes into one shows it
-// for good: a held note, typing, or the plural hint, the last two through `setEdit`. Emptying it
-// again never pulls a field out from under the cursor.
-let variantsShown = $state(variantsUsed(start));
-const hiddenVariantFields = $derived(VARIANT_PROMPTS.slice(variantsShown).flatMap(variantFields));
+// Most words use no variant and no comment, so each waits behind a button. Whatever writes into one
+// shows it for good: a held note, typing, or the plural hint, the last two through `setEdit`.
+// Emptying it again never pulls a field out from under the cursor. One that Anki holds shows even
+// where the restored draft emptied it, so the learner sees what a save would remove.
+let variantsShown = $state(Math.max(variantsUsed(start), variantsUsed(inAnki)));
+let commentsShown = $state(
+  [start, inAnki].some(({ edits }) => (edits.comments ?? '').trim() !== ''),
+);
+const waitingFields: readonly FieldKey[] = $derived([
+  ...VARIANT_PROMPTS.slice(variantsShown).flatMap(variantFields),
+  ...(commentsShown ? [] : (['comments'] as const)),
+]);
+const optionalSections = $derived(
+  sectionGroups.map(({ group, fields }) => ({
+    group,
+    shown: fields.filter((field) => !waitingFields.includes(field)),
+    waiting: fields.some((field) => waitingFields.includes(field)),
+  })),
+);
+// A section with a field shown offers its own next one.
+const offeredGroups = $derived(
+  optionalSections.filter(({ shown }) => shown.length === 0).map(({ group }) => group),
+);
 
 async function showVariant() {
   const prompt = VARIANT_PROMPTS[variantsShown];
   variantsShown += 1;
+  if (prompt !== undefined) await focusField(prompt);
+}
+
+async function showComments() {
+  commentsShown = true;
+  await focusField('comments');
+}
+
+async function focusField(field: FieldKey) {
   await tick();
-  if (prompt !== undefined) document.getElementById(inputId(prompt))?.focus();
+  document.getElementById(inputId(field))?.focus();
 }
 
 function setEdit(field: FieldKey, value: string) {
@@ -427,6 +454,14 @@ $effect(() => keepWordInProgress(wordInProgress));
     {/if}
   </Section>
 
+  <!-- Not “the rest is optional”, since some words do need a hint. -->
+  {#if note === undefined}
+    <p class="hint">
+      Your word needs only the parts above. Images, recordings, hints, and examples make its cards
+      better.
+    </p>
+  {/if}
+
   <MediaSection
     bind:media={draft.media}
     held={marked?.media}
@@ -475,23 +510,33 @@ $effect(() => keepWordInProgress(wordInProgress));
         bind:suggested
       />
     {/snippet}
-    {#each sectionGroups as { group, fields } (group)}
-      {@const shown = fields.filter((field) => !hiddenVariantFields.includes(field))}
-      <Section
-        title={group}
-        description={GROUP_HELP[group]}
-        actions={group === 'Hints and examples' && claudeReady ? suggest : undefined}
-      >
-        {#if shown.length > 0}
+    {#each optionalSections as { group, shown, waiting } (group)}
+      {#if shown.length > 0}
+        <Section
+          title={group}
+          description={GROUP_HELP[group]}
+          actions={group === 'Hints and examples' && claudeReady ? suggest : undefined}
+        >
           {@render fieldGroup(shown, partOfSpeech, group)}
+          {#if waiting}
+            <button type="button" class="text-sm" onclick={showVariant}>+ Another variant</button>
+          {/if}
+        </Section>
+      {/if}
+    {/each}
+    <!-- Each label says what the field does, since its section and help don't show yet. -->
+    {#if offeredGroups.length > 0}
+      <div class="flex flex-wrap gap-2 text-sm">
+        {#if offeredGroups.includes('Unusual variants')}
+          <button type="button" onclick={showVariant}>+ Add a card for a tricky form</button>
         {/if}
-        {#if shown.length < fields.length}
-          <button type="button" class="text-sm" onclick={showVariant}>
-            {variantsShown === 0 ? '+ Add a variant' : '+ Another variant'}
+        {#if offeredGroups.includes('Comments')}
+          <button type="button" onclick={showComments}>
+            + Add a comment to show with the answer
           </button>
         {/if}
-      </Section>
-    {/each}
+      </div>
+    {/if}
   {/if}
 
   <!-- CC BY-SA asks for this wherever the entries are shown. Once here, not beside each entry. -->

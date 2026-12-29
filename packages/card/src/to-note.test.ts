@@ -34,7 +34,7 @@ describe('noteFields', () => {
         noteFields({
           composed: { forms: 'plural: דָּגִים' },
           edits: { forms: 'feminine: דָּגָה', binyan: "pi'el" },
-          shownFields: ['notes'],
+          shownFields: ['comments'],
         }),
       ).toEqual({ ...blankFields, Forms: 'plural: דָּגִים' });
     });
@@ -92,7 +92,7 @@ describe('noteFields', () => {
         noteFields({
           composed: {},
           edits: {},
-          shownFields: ['notes'],
+          shownFields: ['comments'],
           media: media({ promptImages: { variant1Prompt: [image], variant2Prompt: [image] } }),
         }),
       ).toEqual(blankFields);
@@ -190,7 +190,7 @@ describe('attachmentsToStore', () => {
     promptImages: { variant1Prompt: [second], variant2Prompt: [first] },
   };
 
-  const shownNotes = { shownFields: ['notes'], withVerbPast: false } as const;
+  const shownComments = { shownFields: ['comments'], withVerbPast: false } as const;
 
   test('gives each file once, wherever else the note holds it', () => {
     expect(
@@ -202,7 +202,7 @@ describe('attachmentsToStore', () => {
   });
 
   test("leaves out a hidden variant prompt's images", () => {
-    expect(attachmentsToStore(media, shownNotes)).toEqual([first]);
+    expect(attachmentsToStore(media, shownComments)).toEqual([first]);
   });
 
   test('gives the audio too', () => {
@@ -212,7 +212,10 @@ describe('attachmentsToStore', () => {
       blob: new Blob(['mp3']),
     } as const;
     expect(
-      attachmentsToStore({ ...media, audio: { word: recording, verbPast: undefined } }, shownNotes),
+      attachmentsToStore(
+        { ...media, audio: { word: recording, verbPast: undefined } },
+        shownComments,
+      ),
     ).toEqual([first, recording]);
   });
 
@@ -223,11 +226,11 @@ describe('attachmentsToStore', () => {
       blob: new Blob(['mp3']),
     } as const;
     const withPast = { ...media, audio: { word: undefined, verbPast } };
-    expect(attachmentsToStore(withPast, { ...shownNotes, withVerbPast: true })).toEqual([
+    expect(attachmentsToStore(withPast, { ...shownComments, withVerbPast: true })).toEqual([
       first,
       verbPast,
     ]);
-    expect(attachmentsToStore(withPast, shownNotes)).toEqual([first]);
+    expect(attachmentsToStore(withPast, shownComments)).toEqual([first]);
   });
 
   test('leaves out what Anki already holds', () => {
@@ -239,7 +242,7 @@ describe('attachmentsToStore', () => {
           images: [held, first],
           audio: { word: { kind: 'stored', filename: 'a.mp3' }, verbPast: undefined },
         },
-        shownNotes,
+        shownComments,
       ),
     ).toEqual([first]);
   });

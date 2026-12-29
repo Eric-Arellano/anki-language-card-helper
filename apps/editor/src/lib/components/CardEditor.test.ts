@@ -3,7 +3,9 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
 import { FIELD_HELP } from '#lib/field-help.ts';
 import {
+  addComment,
   addToDeck,
+  addVariant,
   chooseNoun,
   choosePartOfSpeech,
   choosePreposition,
@@ -89,7 +91,7 @@ describe('CardEditor', () => {
       test('are not shown', async () => {
         await renderConnectedEditor();
         await fillInputs({ word: 'דג', pointed: 'דָּג', gloss: 'fish' });
-        expect(screen.queryByLabelText('Notes', { selector: 'textarea' })).toBeNull();
+        expect(screen.queryByLabelText('Reading hint', { selector: 'textarea' })).toBeNull();
       });
     });
 
@@ -97,7 +99,7 @@ describe('CardEditor', () => {
       test('are shown, even while another input is blank', async () => {
         await renderConnectedEditor();
         await choosePartOfSpeech('Other');
-        expect(noteField('Notes')).toBeTruthy();
+        expect(noteField('Reading hint')).toBeTruthy();
       });
     });
 
@@ -119,11 +121,16 @@ describe('CardEditor', () => {
       expect(fold?.querySelector('summary')?.textContent).toBe('For example');
     });
 
-    describe('for the notes', () => {
-      test('give only a folded example', async () => {
+    describe('for the comments', () => {
+      test('fold nothing, since a button already hid them', async () => {
         await renderConnectedEditor();
         await choosePartOfSpeech('Other');
-        expect(noteField('Notes').getAttribute('aria-describedby')).toBeNull();
+        await addComment();
+        const help = document.getElementById(
+          noteField('Comments').getAttribute('aria-describedby') ?? '',
+        );
+        expect(help?.textContent).toContain('homophone with קרה (to happen)');
+        expect(help?.parentElement?.querySelector('details')).toBeNull();
       });
     });
 
@@ -140,10 +147,11 @@ describe('CardEditor', () => {
     test('send each new line as a line break', async () => {
       const requests = await renderConnectedEditor();
       await fillDag();
-      await typeInto(noteField('Notes'), 'first\nsecond');
+      await addComment();
+      await typeInto(noteField('Comments'), 'first\nsecond');
 
       expect(await addToDeck(requests)).toMatchObject({
-        fields: { Notes: 'first<br>second' },
+        fields: { Comments: 'first<br>second' },
       });
     });
 
@@ -247,8 +255,13 @@ describe('CardEditor', () => {
         'Grammar',
         'Media',
         'Hints and examples',
+      ]);
+      await addVariant();
+      await addComment();
+      expect(sectionHeadings().slice(4)).toEqual([
+        'Hints and examples',
         'Unusual variants',
-        'Notes',
+        'Comments',
       ]);
     });
 
@@ -279,7 +292,7 @@ describe('CardEditor', () => {
       expect(shownFieldIds()).toContain('field-forms');
       await choosePartOfSpeech('Verb');
       expect(shownFieldIds()).not.toContain('field-forms');
-      expect(shownFieldIds()).toContain('field-notes');
+      expect(shownFieldIds()).toContain('field-readingHint');
     });
 
     describe('when a field is hidden after being edited', () => {

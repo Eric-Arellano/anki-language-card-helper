@@ -434,7 +434,7 @@ function focusUnlessEdited(element: HTMLElement) {
         Will change: {Object.keys(changes).map(fieldLabelNamed).join(', ')}
       </p>
     {:else if heldNote === undefined && saving.kind === 'idle'}
-      <p>Ready to add. Everything else is optional.</p>
+      <p>Ready to add.</p>
     {/if}
   {/if}
 </section>
