@@ -31,7 +31,7 @@ const NOT_SAVED_MESSAGES: Record<KeyNotSaved, string> = {
 
 <script lang="ts">
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
-import { onDestroy, onMount } from 'svelte';
+import { onDestroy, onMount, tick } from 'svelte';
 import { checkSavedKey, removeKey, saveKey } from '#lib/api/claude.ts';
 import { describeFailure, type Failure } from '#lib/problem.ts';
 import { CLAUDE_PAGE_URL } from '#lib/site.ts';
@@ -62,11 +62,15 @@ type Outcome =
 let savedKey: SavedKey = $state('unchecked');
 let outcome: Outcome = $state.raw({ kind: 'none' });
 let pasted = $state('');
+let replacing = $state(false);
+let keyInput: HTMLInputElement | undefined = $state();
 
 const id = $props.id();
 const hasKey = $derived(access.kind !== 'noKey');
 // In a closure, since at the top level TypeScript narrows `outcome` to its initial value.
 const saving = $derived.by(() => outcome.kind === 'saving');
+// A key that works is rarely replaced, so its form waits behind a button.
+const needsKey = $derived(access.kind === 'noKey' || access.kind === 'keyRefused');
 const status = $derived(SAVED_KEY_STATUSES[savedKey]);
 
 // Asked each time Settings opens, because the key may have been deleted in the Console since.
@@ -93,6 +97,15 @@ async function check() {
 onMount(check);
 onDestroy(() => (savedKey = 'unchecked'));
 
+async function toggleReplacing() {
+  replacing = !replacing;
+  // What came of a key pasted before says nothing once its form closes.
+  pasted = '';
+  outcome = { kind: 'none' };
+  await tick();
+  keyInput?.focus();
+}
+
 async function save(event: SubmitEvent) {
   event.preventDefault();
   outcome = { kind: 'saving' };
@@ -103,6 +116,7 @@ async function save(event: SubmitEvent) {
       return;
     }
     pasted = '';
+    replacing = false;
     savedKey = 'justSaved';
     outcome = { kind: result.replacedAnother ? 'replacedAnother' : 'none' };
     onchange({ kind: 'ready' });
@@ -115,6 +129,7 @@ async function remove() {
   try {
     await removeKey();
     savedKey = 'unchecked';
+    replacing = false;
     outcome = { kind: 'removed' };
     onchange({ kind: 'noKey' });
   } catch (error) {
@@ -129,18 +144,24 @@ async function remove() {
   >
 {/snippet}
 
-{#snippet removeButton()}
+{#snippet keyButtons()}
+  {#if !needsKey}
+    <button
+      type="button"
+      class="text-sm"
+      aria-expanded={replacing}
+      disabled={saving}
+      onclick={toggleReplacing}
+    >
+      Replace key
+    </button>
+  {/if}
   <button type="button" class="text-sm" disabled={saving} onclick={remove}>Remove key</button>
 {/snippet}
 
-<Section title="Claude" actions={hasKey ? removeButton : undefined}>
+<Section title="Claude" actions={hasKey ? keyButtons : undefined}>
   {#if hasKey}
     <p role="status" class={['max-w-2xl', status.color]}>{status.text}</p>
-    <p class="hint">
-      To switch keys,
-      <NewTabLink class="link" href={CLAUDE_PAGE_URL}>create a new key</NewTabLink>, then paste the
-      new key below.
-    </p>
   {:else}
     <div class="max-w-2xl space-y-2">
       <p>
@@ -155,47 +176,56 @@ async function remove() {
     </div>
   {/if}
 
-  <form class="grid gap-1" onsubmit={save}>
-    <label class="field-label" for="{id}-key">{hasKey ? 'New key' : 'Claude key'}</label>
-    <div class="flex flex-wrap gap-2">
-      <!-- Read-only during a check, since disabling the input would take its focus. -->
-      <input
-        id="{id}-key"
-        type="password"
-        class="max-w-md grow basis-64"
-        placeholder={hasKey ? 'Paste your new key' : 'Paste your key'}
-        autocomplete="off"
-        readonly={saving}
-        aria-describedby="{id}-outcome"
-        bind:value={pasted}
-      >
-      <button
-        type="submit"
-        class="button-primary inline-flex items-center gap-2"
-        disabled={saving || pasted.trim() === ''}
-        aria-busy={saving}
-      >
-        {#if saving}
-          <Spinner class="border-white/30 border-t-white" />
-        {/if}
-        Save key
-      </button>
-    </div>
-    <div id="{id}-outcome" class="mt-1 max-w-2xl text-sm text-taupe-300" aria-live="polite">
-      {#if outcome.kind === 'saving'}
-        <p class="text-taupe-400">Checking the key you pasted…</p>
-      {:else if outcome.kind === 'notSaved'}
-        <p class="text-red-400">{NOT_SAVED_MESSAGES[outcome.why]}</p>
-      {:else if outcome.kind === 'replacedAnother'}
-        <p>You can now delete your old key in the {@render consoleLink()}.</p>
-      {:else if outcome.kind === 'removed'}
-        <p>
-          Claude is off. If you won't use your key again, delete the key in the
-          {@render consoleLink()}.
-        </p>
-      {:else if outcome.kind === 'failed'}
-        <ErrorMessage lead={outcome.lead} problem={outcome.problem} />
-      {/if}
-    </div>
-  </form>
+  {#if needsKey || replacing}
+    {#if hasKey}
+      <p class="hint">
+        <NewTabLink class="link" href={CLAUDE_PAGE_URL}>Create a new key</NewTabLink>. Then paste
+        the new key below.
+      </p>
+    {/if}
+    <form class="grid gap-1" onsubmit={save}>
+      <label class="field-label" for="{id}-key">{hasKey ? 'New key' : 'Claude key'}</label>
+      <div class="flex flex-wrap gap-2">
+        <!-- Read-only during a check, since disabling the input would take its focus. -->
+        <input
+          id="{id}-key"
+          type="password"
+          class="max-w-md grow basis-64"
+          placeholder={hasKey ? 'Paste your new key' : 'Paste your key'}
+          autocomplete="off"
+          readonly={saving}
+          aria-describedby="{id}-outcome"
+          bind:this={keyInput}
+          bind:value={pasted}
+        >
+        <button
+          type="submit"
+          class="button-primary inline-flex items-center gap-2"
+          disabled={saving || pasted.trim() === ''}
+          aria-busy={saving}
+        >
+          {#if saving}
+            <Spinner class="border-white/30 border-t-white" />
+          {/if}
+          Save key
+        </button>
+      </div>
+    </form>
+  {/if}
+  <div id="{id}-outcome" class="max-w-2xl text-sm text-taupe-300 empty:-mt-4" aria-live="polite">
+    {#if outcome.kind === 'saving'}
+      <p class="text-taupe-400">Checking the key you pasted…</p>
+    {:else if outcome.kind === 'notSaved'}
+      <p class="text-red-400">{NOT_SAVED_MESSAGES[outcome.why]}</p>
+    {:else if outcome.kind === 'replacedAnother'}
+      <p>You can now delete your old key in the {@render consoleLink()}.</p>
+    {:else if outcome.kind === 'removed'}
+      <p>
+        Claude is off. If you won't use your key again, delete the key in the
+        {@render consoleLink()}.
+      </p>
+    {:else if outcome.kind === 'failed'}
+      <ErrorMessage lead={outcome.lead} problem={outcome.problem} />
+    {/if}
+  </div>
 </Section>
