@@ -20,6 +20,7 @@ import {
   noteField,
   pressCmdEnter,
   typeInto,
+  wordInput,
 } from '#lib/components/testing/editor-page.ts';
 import { addRequests } from '#lib/components/testing/requests-made.ts';
 import { type AddonReplies, heldReply, stubAddon } from '#lib/components/testing/stub-addon.ts';
@@ -61,7 +62,7 @@ async function renderPageFindingKelev(replies: AddonReplies = {}) {
     foundByWord: [noteInfo('כלב')],
     notes: [kelev],
   });
-  await typeInto(input('Hebrew word, without niqqud'), 'כלב');
+  await typeInto(wordInput(), 'כלב');
   return requests;
 }
 
@@ -81,7 +82,7 @@ describe('the page', () => {
     test('offers no next word, and starts in the word input', async () => {
       await renderPage();
       expect(screen.queryByRole('button', { name: 'Next word' })).toBeNull();
-      expect(document.activeElement).toBe(input('Hebrew word, without niqqud'));
+      expect(document.activeElement).toBe(wordInput());
     });
 
     test('links to the guide in another tab, so the word stays open', async () => {
@@ -103,7 +104,7 @@ describe('the page', () => {
 
     test('keeps the note, in case it needs fixing and saving again', async () => {
       await addNote();
-      expect(input('Hebrew word, without niqqud').value).toBe('דג');
+      expect(wordInput().value).toBe('דג');
       expect(noteField('Comments').value).toBe('freshwater');
     });
 
@@ -117,12 +118,12 @@ describe('the page', () => {
         await addNote();
         await fireEvent.click(screen.getByRole('button', { name: 'Next word' }));
 
-        expect(input('Hebrew word, without niqqud').value).toBe('');
+        expect(wordInput().value).toBe('');
         expect(input('English meaning').value).toBe('');
         expect(screen.queryByLabelText('Comments', { selector: 'textarea' })).toBeNull();
         expect(screen.queryByText('Added to the deck.')).toBeNull();
         expect(screen.getByText('Fill in the starred fields.')).toBeTruthy();
-        expect(document.activeElement).toBe(input('Hebrew word, without niqqud'));
+        expect(document.activeElement).toBe(wordInput());
       });
 
       test.each([
@@ -132,12 +133,7 @@ describe('the page', () => {
           () => noteField('Comments'),
           'saltwater',
         ],
-        [
-          'the word alone',
-          () => typeInto(input('Hebrew word, without niqqud'), 'דגים'),
-          () => input('Hebrew word, without niqqud'),
-          'דגים',
-        ],
+        ['the word alone', () => typeInto(wordInput(), 'דגים'), () => wordInput(), 'דגים'],
       ])(
         'asks first after an edit to %s, and keeps it when cancelled',
         async (_, edit, edited, value) => {
@@ -153,7 +149,7 @@ describe('the page', () => {
 
           await fireEvent.click(screen.getByRole('button', { name: 'Next word' }));
           await fireEvent.click(screen.getByRole('button', { name: 'Replace and start' }));
-          expect(input('Hebrew word, without niqqud').value).toBe('');
+          expect(wordInput().value).toBe('');
         },
       );
     });
@@ -248,7 +244,7 @@ describe('the page', () => {
     describe('when Anki no longer has the note', () => {
       test('says so, and keeps the draft', async () => {
         await renderPage({ foundByWord: [noteInfo('כלב')] });
-        await typeInto(input('Hebrew word, without niqqud'), 'כלב');
+        await typeInto(wordInput(), 'כלב');
         await clickFoundNote();
         expect((await screen.findByRole('alert')).textContent).toBe(MISSING_NOTE_MESSAGE);
         expect(screen.queryByRole('heading', { name: /^Editing/ })).toBeNull();
@@ -327,7 +323,7 @@ describe('the page', () => {
 
       expect(screen.queryByText(/Claude is off/)).toBeNull();
       expect(screen.getByRole('button', { name: /^Check and save/ })).toBeTruthy();
-      expect(input('Hebrew word, without niqqud').value).toBe('דג');
+      expect(wordInput().value).toBe('דג');
     });
   });
 
@@ -366,7 +362,7 @@ describe('the page', () => {
       await clickDone();
       expect(screen.queryByRole('heading', { name: 'Settings' })).toBeNull();
       expect(settingsButton().getAttribute('aria-current')).toBeNull();
-      expect(input('Hebrew word, without niqqud').value).toBe('דג');
+      expect(wordInput().value).toBe('דג');
       expect(input('English meaning').value).toBe('fish');
       await waitFor(() => expect(document.activeElement).toBe(settingsButton()));
     });
@@ -516,13 +512,13 @@ describe('the page', () => {
 
     test('goes on with it, and offers a new word instead', async () => {
       await renderPage({}, hound(undefined));
-      expect(input('Hebrew word, without niqqud').value).toBe('כלב');
+      expect(wordInput().value).toBe('כלב');
       expect(input('English meaning').value).toBe('hound');
       expect(screen.getByText('New word')).toBeTruthy();
       expect(keptWord()).toEqual(hound(undefined));
 
       await replaceWithNewWord();
-      expect(input('Hebrew word, without niqqud').value).toBe('');
+      expect(wordInput().value).toBe('');
       expect(keptWord()).toBeUndefined();
       expect(screen.queryByRole('button', { name: 'Start a new word' })).toBeNull();
     });
@@ -543,7 +539,7 @@ describe('the page', () => {
       await fireEvent.click(screen.getByRole('button', { name: 'Start a new word' }));
 
       expect(screen.queryByRole('heading', { name: /^Editing/ })).toBeNull();
-      expect(input('Hebrew word, without niqqud').value).toBe('');
+      expect(wordInput().value).toBe('');
       expect(input('English meaning').value).toBe('');
     });
 
@@ -570,7 +566,7 @@ describe('the page', () => {
         { notes: [kelev] },
         { note: kelev, draft: draftFromNote(kelev.fields), picked: undefined },
       );
-      await typeInto(input('Hebrew word, without niqqud'), 'כלבה');
+      await typeInto(wordInput(), 'כלבה');
       await fireEvent.click(screen.getByRole('button', { name: 'Start a new word' }));
       expect(screen.getByRole('button', { name: 'Replace and start' })).toBeTruthy();
     });

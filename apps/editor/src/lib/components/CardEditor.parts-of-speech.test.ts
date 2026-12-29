@@ -20,6 +20,7 @@ import {
   renderConnectedEditor,
   typeInto,
   wholeText,
+  wordInput,
 } from './testing/editor-page.ts';
 
 const OFFERS_VARIANT = '+ Add a card for a tricky form';
@@ -587,7 +588,7 @@ describe('CardEditor', () => {
     describe('when a new note is mistyped', () => {
       test('warns', async () => {
         await renderConnectedEditor();
-        await typeInto(input('Hebrew word, without niqqud'), 'דג');
+        await typeInto(wordInput(), 'דג');
         await choosePartOfSpeech('Other');
         await typeInto(input('Hebrew word, with niqqud'), 'דָּד');
         expect(screen.getByText(/doesn't have the same letters/)).toBeTruthy();

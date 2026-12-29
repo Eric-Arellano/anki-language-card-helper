@@ -70,7 +70,7 @@ test.describe('making a card for ספר', () => {
     const entries = sectionTitled(page, 'Dictionary').getByRole('button');
     await fitWindowToPage(page, NARROW);
     await saveBetween(
-      page.getByText('Hebrew word, without niqqud'),
+      page.getByText('Word, in Hebrew or English'),
       entries.nth(1),
       'step-pick-word',
     );
@@ -117,7 +117,7 @@ test.describe('the guide to adding ספר', () => {
     const entries = sectionTitled(page, 'Dictionary').getByRole('button');
     await fitWindowToPage(page, HALF);
     await saveBetween(
-      page.getByText('Hebrew word, without niqqud'),
+      page.getByText('Word, in Hebrew or English'),
       entries.nth(2),
       'guide-pick-word',
     );
@@ -156,7 +156,7 @@ test.describe('the guide to other words', () => {
     await typeWordIntoNewCard(page, 'כלב');
     await fitWindowToPage(page, HALF);
     await saveBetween(
-      page.getByText('Hebrew word, without niqqud'),
+      page.getByText('Word, in Hebrew or English'),
       sectionTitled(page, 'Already in the deck'),
       'guide-already-in-deck',
     );

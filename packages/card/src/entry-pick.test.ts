@@ -6,6 +6,7 @@ import { prefillBlanks, prefillDraft } from './prefill.ts';
 
 const kelev = realEntry('כלב', 'noun');
 const shulchan = realEntry('שולחן', 'noun');
+const amar = realEntry('אמר', 'verb');
 const tiyel = realEntry('טייל', 'verb');
 
 const typed: CardInputsDraft = {
@@ -30,6 +31,25 @@ describe('pickEntry', () => {
       picked: { candidate: kelev, onlyBlanks: true, choices, before: typed, filledWord: 'כלבים' },
     });
   });
+
+  describe('for a word typed in English', () => {
+    const inEnglish: CardInputsDraft = { ...typed, word: 'dog' };
+
+    test.each([
+      ['a new card', false],
+      ['a note being edited', true],
+    ])('gives %s the Hebrew word, and holds the English for undoing', (_, onlyBlanks) => {
+      const { inputs, picked } = pickEntry(inEnglish, kelev, { onlyBlanks });
+      expect(inputs.word).toBe('כלב');
+      expect(picked.choices.word).toBeUndefined();
+      expect(picked.before).toEqual(inEnglish);
+    });
+
+    test('leaves the word blank for a verb with several infinitives', () => {
+      const { inputs } = pickEntry(inEnglish, amar, { onlyBlanks: false });
+      expect(inputs.word).toBe('');
+    });
+  });
 });
 
 describe('inputsForAnotherWord', () => {
@@ -40,6 +60,11 @@ describe('inputsForAnotherWord', () => {
   ])('restores the inputs from before the pick, with the word typed, for %s', (_, word) => {
     const { picked } = pickEntry(typed, kelev, { onlyBlanks: false });
     expect(inputsForAnotherWord(picked, word)).toEqual({ ...typed, word });
+  });
+
+  test('restores them for English typed into a word the entry left blank', () => {
+    const { picked } = pickEntry(typed, tiyel, { onlyBlanks: false });
+    expect(inputsForAnotherWord(picked, 'dog')).toEqual({ ...typed, word: 'dog' });
   });
 
   test.each([

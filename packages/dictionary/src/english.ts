@@ -1,6 +1,6 @@
 // Finds Hebrew words by their English, through the definitions Wiktionary gives them.
 
-import { hasHebrewLetters, hasLatinLetters } from '@anki-hebrew/hebrew/letters.ts';
+import { isEnglish } from '@anki-hebrew/hebrew/letters.ts';
 import { toLookupKey } from '@anki-hebrew/hebrew/normalize.ts';
 import { toCandidates } from './candidate.ts';
 import { type QueryEntries, rowsFiledUnder, uniqueEntries } from './entries.ts';
@@ -25,9 +25,7 @@ export function englishFit(definition: string, english: string): EnglishFit | un
 
 // A definition may quote Hebrew, which must not find its entry as if it spelled the word.
 function toEnglishKeys(senses: readonly string[]): string[] {
-  return senses
-    .filter((sense) => hasLatinLetters(sense) && !hasHebrewLetters(sense))
-    .map(toLookupKey);
+  return senses.filter(isEnglish).map(toLookupKey);
 }
 
 /**

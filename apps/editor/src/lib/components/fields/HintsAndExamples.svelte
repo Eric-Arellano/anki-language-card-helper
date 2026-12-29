@@ -6,6 +6,7 @@ import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import { examplesWithoutWord } from '@anki-hebrew/card/checks/examples.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import type { Example } from '@anki-hebrew/card/examples.ts';
+import { hebrewWord } from '@anki-hebrew/card/inputs.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import type { ComponentProps } from 'svelte';
 import Section from '../ui/Section.svelte';
@@ -43,7 +44,7 @@ let {
 } = $props();
 
 const request = $derived(suggestRequest({ inputs, edits }, partOfSpeech));
-const word = $derived(inputs.word.trim());
+const word = $derived(hebrewWord(inputs).trim());
 </script>
 
 {#snippet suggest()}

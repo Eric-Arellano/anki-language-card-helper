@@ -1,14 +1,31 @@
 // What Wiktionary has for the word typed, and the entry picked for it: when to look the word up, what
 // a pick fills in, and when the pick no longer fits.
+//
+// The word may be typed in Hebrew or English, and its letters say which.
+// *Rejected: a box or a switch for English, because it is one more thing to understand before the first
+// word. Rejected: asking Claude for the Hebrew, because it needs a key and a wait, for the few words that
+// Wiktionary lacks.*
 
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
+import {
+  type EnglishMatches,
+  englishMatches,
+  englishSpellings,
+} from '@anki-hebrew/card/english-word.ts';
 import { type EntryPick, inputsForAnotherWord, pickEntry } from '@anki-hebrew/card/entry-pick.ts';
+import { hebrewWord } from '@anki-hebrew/card/inputs.ts';
 import { NO_CHOICES, type PrefillChoices } from '@anki-hebrew/card/prefill.ts';
+import { lookUpEnglish } from '@anki-hebrew/dictionary/english.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
-import { hasHebrewLetters, hasLatinLetters } from '@anki-hebrew/hebrew/letters.ts';
+import { isEnglish } from '@anki-hebrew/hebrew/letters.ts';
 import { dictionaryIndex } from '#lib/api/dictionary.ts';
 import { searchAfterTyping } from '#lib/search-after-typing.svelte.ts';
+
+/** Wiktionary's answer for the word typed, by the language it was typed in. */
+export type WordAnswer =
+  | ({ language: 'hebrew' } & DictionaryLookup)
+  | ({ language: 'english' } & EnglishMatches);
 
 export type WordLookup = ReturnType<typeof createWordLookup>;
 
@@ -25,28 +42,25 @@ export function createWordLookup({
 }) {
   // Until the human undoes the pick or types another word.
   let picked: EntryPick | undefined = $state.raw(restoredPick);
-  // English, or Hebrew spelled in English letters. No lookup could find it, and "no entry" would
-  // send the learner on to make a card from it.
-  const needsHebrewLetters = $derived(
-    hasLatinLetters(draft.inputs.word) && !hasHebrewLetters(draft.inputs.word),
-  );
-  const search = searchAfterTyping(
-    () => {
-      // Once an entry is picked, the word it filled in isn't looked up again.
-      if (picked !== undefined || needsHebrewLetters) return undefined;
-      return draft.inputs.word.trim() || undefined;
-    },
-    (word) => lookUp(word, dictionaryIndex),
-  );
-  const deckWords = $derived([draft.inputs.word, ...(picked ? [picked.candidate.title] : [])]);
+  const english = $derived(isEnglish(draft.inputs.word) ? draft.inputs.word.trim() : undefined);
+  const search = searchAfterTyping(() => {
+    // Once an entry is picked, the word it filled in isn't looked up again.
+    if (picked !== undefined) return undefined;
+    return draft.inputs.word.trim() || undefined;
+  }, lookUpTyped);
+  const deckWords = $derived([
+    hebrewWord(draft.inputs),
+    ...(picked ? [picked.candidate.title] : []),
+  ]);
 
   return {
-    get needsHebrewLetters(): boolean {
-      return needsHebrewLetters;
+    /** The English typed to find the Hebrew word by, until an entry is picked for it. */
+    get english(): string | undefined {
+      return english;
     },
 
     /** Wiktionary's answer, as `searchAfterTyping` gives it. */
-    get answer(): Promise<DictionaryLookup | undefined> | undefined {
+    get answer(): Promise<WordAnswer | undefined> | undefined {
       return search.current;
     },
 
@@ -59,7 +73,7 @@ export function createWordLookup({
       return picked?.choices ?? NO_CHOICES;
     },
 
-    /** The words to search the deck for: the word as typed, and the picked entry's title. */
+    /** The words to search the deck for: the word as typed in Hebrew, and the picked entry's title. */
     get deckWords(): string[] {
       return deckWords;
     },
@@ -87,4 +101,11 @@ export function createWordLookup({
       picked = undefined;
     },
   };
+}
+
+async function lookUpTyped(word: string): Promise<WordAnswer> {
+  if (!isEnglish(word)) return { language: 'hebrew', ...(await lookUp(word, dictionaryIndex)) };
+  const spellings = englishSpellings(word);
+  const candidates = await lookUpEnglish(spellings, dictionaryIndex);
+  return { language: 'english', ...englishMatches(spellings, candidates) };
 }

@@ -1,6 +1,6 @@
 # Dictionary fixtures
 
-`hebrew.jsonl` is 119 lines copied unchanged, in their original order, from kaikki.org's
+`hebrew.jsonl` is 121 lines copied unchanged, in their original order, from kaikki.org's
 [Hebrew extract](https://kaikki.org/dictionary/Hebrew/) of English Wiktionary
 (`kaikki.org-dictionary-Hebrew.jsonl`, extracted on 2026-10-25 from the 2026-10-01 dump). Because it
 has the real file's format, the index can be built from it as if it were the real file.
@@ -59,7 +59,8 @@ It holds every entry with these titles, except where a word is given:
   that the past for “he” lacks and the past for “she” keeps.
 - אחות, דוקטור and רופא (only the noun), גן (only גַּן, “garden”) and גינה (only גִּנָּה, “garden”), ידע
   (only the verb יָדַע), נעל (only נַעַל, “shoe”), שן, אמא, קשה, צרפת: words to find by their English. Theirs
-  is a later sense, part of a longer one, a rare sense, a name, or an aside.
+  is a later sense, part of a longer one, a rare sense, a name, or an aside. יש (only the adverb יֵשׁ): the word for
+  “have”, though none of its definitions says “to have”. א־כ־ל: a root, whose definition gives “food” as a word's does.
 
 ## License
 

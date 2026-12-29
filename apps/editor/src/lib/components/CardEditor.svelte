@@ -14,7 +14,13 @@ import {
   isUntouched,
 } from '@anki-hebrew/card/draft.ts';
 import { draftFromNote, type UnofferedValues } from '@anki-hebrew/card/from-note.ts';
-import { holdsVerbPast, INPUT_NAMES, inputName, missingInputs } from '@anki-hebrew/card/inputs.ts';
+import {
+  hebrewWord,
+  holdsVerbPast,
+  INPUT_NAMES,
+  inputName,
+  missingInputs,
+} from '@anki-hebrew/card/inputs.ts';
 import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
 import { fieldsShownFor } from '@anki-hebrew/card/shown-fields.ts';
 import { noteToSave } from '@anki-hebrew/card/to-note.ts';
@@ -100,6 +106,8 @@ const lookup = createWordLookup({
   restoredPick: untrack(() => restoredWord?.picked),
   isInAnki: () => inAnki !== undefined,
 });
+// What everything but the lookup goes by, since the word typed may be English.
+const word = $derived(hebrewWord(draft.inputs));
 const optionalFields = createOptionalFields({ draft, inAnki: opened?.draft });
 // Until Anki answers, and if it can't, the learner counts as having added a word, so the help for a
 // new one never flashes past the others.
@@ -153,9 +161,8 @@ const sameMeaningSearch = searchAfterTyping(
 // Looked up apart from `lookup.answer`, which stops once an entry is picked.
 const homographSearch = searchAfterTyping((): SpelledWord | undefined => {
   const { partOfSpeech, wordPointed: pointed } = draft.inputs;
-  const word = draft.inputs.word.trim();
-  if (partOfSpeech === undefined || lookup.needsHebrewLetters || word === '') return undefined;
-  return { word, pointed, partOfSpeech, meanings };
+  if (partOfSpeech === undefined || word.trim() === '') return undefined;
+  return { word: word.trim(), pointed, partOfSpeech, meanings };
 }, fetchHomographs);
 // A new word's spelling alone is cheap to type again, but one retyped in a note is an edit.
 const replacesDraft = $derived(
@@ -202,7 +209,7 @@ $effect(() => keepWordInProgress(wordInProgress));
 <!-- No bottom padding, so the sticky save bar comes to rest on the window's edge. -->
 <main class="mx-auto max-w-240 space-y-6 px-4 pt-4">
   <Header
-    word={draft.inputs.wordPointed.trim() === '' ? draft.inputs.word : draft.inputs.wordPointed}
+    word={draft.inputs.wordPointed.trim() === '' ? word : draft.inputs.wordPointed}
     {meanings}
     editing={editedWord !== undefined}
     canStartOver={editedWord !== undefined || restoredWord !== undefined}
@@ -237,7 +244,7 @@ $effect(() => keepWordInProgress(wordInProgress));
       ? meaningsRequest(
           {
             partOfSpeech: draft.inputs.partOfSpeech,
-            word: draft.inputs.word,
+            word,
             pointed: draft.inputs.wordPointed,
             meanings: draft.inputs.meanings,
           },
@@ -289,7 +296,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     held={held?.media}
     listeningOn={!cardTypesOff.includes('Listening')}
     {meanings}
-    word={{ unpointed: draft.inputs.word, pointed: draft.inputs.wordPointed }}
+    word={{ unpointed: word, pointed: draft.inputs.wordPointed }}
     verbPast={withVerbPast
       ? { unpointed: draft.inputs.verb.pastUnpointed, pointed: draft.inputs.verb.pastPointed }
       : undefined}

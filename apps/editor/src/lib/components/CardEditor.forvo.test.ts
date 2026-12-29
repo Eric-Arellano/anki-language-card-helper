@@ -13,6 +13,7 @@ import {
   renderConnectedEditor,
   typeInto,
   wholeText,
+  wordInput,
 } from './testing/editor-page.ts';
 import { mediaRequests } from './testing/requests-made.ts';
 import type { AddonReplies } from './testing/stub-addon.ts';
@@ -101,7 +102,7 @@ describe('CardEditor', () => {
 
       test('lists every reading before the niqqud is typed', async () => {
         await renderConnectedEditor(oneForSefer);
-        await typeInto(input('Hebrew word, without niqqud'), 'ספר');
+        await typeInto(wordInput(), 'ספר');
 
         expect(
           await audioWidget().findByText(
@@ -115,7 +116,7 @@ describe('CardEditor', () => {
       test('says it of an attached recording, until that is removed', async () => {
         await renderConnectedEditor({ ...oneForSefer, forvoFilenames: () => [] });
         await dropFiles([new File(['mp3'], 'mine.mp3', { type: 'audio/mpeg' })]);
-        await typeInto(input('Hebrew word, without niqqud'), 'ספר');
+        await typeInto(wordInput(), 'ספר');
         expect(
           await audioWidget().findByText(
             wholeText(
