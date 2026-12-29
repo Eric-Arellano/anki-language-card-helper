@@ -27,9 +27,8 @@ Measured on 2026-12-28, on my deck's 115 words (read-only), the local index and 
 - **Clashes grow with the deck.** In a deck of the most frequent words, with all of Wiktionary's everyday meanings, 26%
   of 250 words, 29% of 1,000 and 35% of 3,000 share English with another word and have no brackets that differ. That
   is likely high, since learners keep fewer meanings, but it is too many to write by hand.
-- **`senseKeys` misses plain matches.** “to walk, go” doesn't match “to go”, “a road or street” doesn't match “road”,
-  and “To know (a fact).” keeps a stray space. Of 42 well-known splits, it matches 22 in Wiktionary's wording, and 32
-  once these are fixed. Most of the other 10 have different English, like “to ask for”, so their cards are clear.
+- **`senseKeys` matches about 32 of 42 well-known splits** in Wiktionary's wording, by an estimate made before it was
+  built. Most of the other 10 have different English, like “to ask for”, so their cards are clear.
 - **Wiktionary often states a split in its Hebrew entries**: “To know (a fact)” and “To know (someone)”.
 - **It states more in its English ones.** Their translation tables give Hebrew words for each sense: under “know”, ידע
   is “be justifiably certain or sure about” and הכיר is “be acquainted or familiar with”. True synonyms share a row, as
@@ -92,15 +91,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
   English, because it is mostly noise and says nothing of the difference. Rejected: a list of frequent words to filter
   by, because the agreement does most of that work with no more data to ship.*
 
-## PR 1: Match more words that share English
-
-- `senseKeys` in `packages/card/src/checks/meanings.ts` gives each sense in a list that starts with “to” its own “to”,
-  splits at “or”, stops at a colon, and trims what brackets leave.
-- `findSameMeaningNotes` searches Anki without the “to”, since a deck's “to walk, go” doesn't hold “to go”.
-- `homographsOf` uses the same keys, so check that no reading it should list goes missing.
-- Tests on real meanings: ללכת beside לנסוע, כביש beside דרך, and the definitions of ידע.
-
-## PR 2: Name the other word on the card
+## PR 1: Name the other word on the card
 
 - `packages/card/src/checks/meanings.ts` gains a pure function: for each of a word's meanings, which of the deck's words
   to name. `meanings/html.ts` writes and reads them after the preposition, and `fieldTexts` in `check.ts` leaves them
@@ -116,7 +107,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
   `Meanings`, and no unsaved change on opening a word whose names are out of date. The screenshots of `same-meaning`
   move to `meanings`.
 
-## PR 3: Update the other words too
+## PR 2: Update the other words too
 
 - The requests that add and save a word also carry the other words to change, each with its note ID, its `mod` and its new
   `Meanings`. `writes.py` takes no other field for them, checks each as `save_note` does, and refuses the whole request
@@ -124,12 +115,12 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - A save compares the word's old meanings and its new ones, so a word that stops meaning “car” is no longer named.
 - `SaveReview.svelte` adds a line for each: “מכונית will change too. Its Writing card will say “car, not רכב”.” Two
   presses of Cmd+Enter still add the word.
-- The notice from PR 2 says that both cards will name each other. `AGENTS.md`'s rule on writes and `/he/privacy/` say
+- The notice from PR 1 says that both cards will name each other. `AGENTS.md`'s rule on writes and `/he/privacy/` say
   that these buttons can change other words with the same English.
 - Tests: the cases in `tests/contract/page-writes.json`, one Undo, a word changed in Anki meanwhile, a note of another
   type, a field other than `Meanings`, and a `Meanings` edited by hand.
 
-## PR 4: Have Claude make the meaning exact, not write a Writing hint
+## PR 3: Have Claude make the meaning exact, not write a Writing hint
 
 - “Suggest with Claude” writes the Reading hint and examples only. What `suggest.ts` says of a good Writing hint moves to
   the rules for a meaning's English in `meaning-rules.ts`, which today allow brackets only to tell a word's own meanings
@@ -140,7 +131,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
   should get no brackets. `suggest-sefer.json` and `check-kelev-planted.json` are recorded again. **Both cost money, so
   ask me first.**
 
-## PR 5: Remove the Writing hint
+## PR 4: Remove the Writing hint
 
 - Lands once I have done the first of the steps in “Moving our cards”.
 - The field goes from `note-type.ts` and the Writing card's front and back, with a new recorded version of each, and
@@ -151,7 +142,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - `/he/better-cards/` has one kind of hint. Where the form then puts that hint is open, in
   `hints-and-examples-without-claude.md`.
 
-## PR 6: Say when Hebrew has another word, from our own list
+## PR 5: Say when Hebrew has another word, from our own list
 
 - A line under the meaning: “Hebrew has another word for “to ask”: לבקש, for something you want.” When the meaning has
   no brackets, it goes on: “To say which one yours is, add to the meaning, like “to ask (a question)”.”
@@ -161,7 +152,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - Tests: a word on the list, one whose other word the deck has, and one that isn't on the list. Screenshots of
   `meanings`.
 
-## PR 7: Fill in the rest from Wiktionary's translations
+## PR 6: Fill in the rest from Wiktionary's translations
 
 - I download kaikki.org's English file into `data/`, as I do the Hebrew one. A script streams it, and keeps one line for
   each row of a translation table that has Hebrew: the English word, its part of speech, the sense, and the Hebrew words.
@@ -180,24 +171,24 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`.
-- PR 2, 3, 5 and 7: `pnpm build`, then `just lint && just check && just test`.
+- PR 1, 2, 4 and 6: `pnpm build`, then `just lint && just check && just test`.
 - Each PR that changes the editor: the screenshot specs of `meanings`, `hints-and-examples` or `save`, looking at each
   new image. Each PR that changes the site: `pnpm site`, at a phone's width too.
 - In `pnpm sandbox same-meaning`, add רכב meaning “car”. The review names the words that will change, their Writing cards
   then say “not רכב”, and one Undo takes back everything. “car (any vehicle)” names nothing on its own card.
 - On a phone, a Writing front with a named word still fits above the keyboard.
-- For PR 7, read what the line says for 50 common words. If fewer than about 3 in 4 help, ship only our own list.
-- Before PR 5 is released, run the steps below in two `just sandbox-anki` profiles that share a deck.
+- For PR 6, read what the line says for 50 common words. If fewer than about 3 in 4 help, ship only our own list.
+- Before PR 4 is released, run the steps below in two `just sandbox-anki` profiles that share a deck.
 
 ## Moving our cards
 
 These are mine to do, in this order. My partner's Anki needs steps 2 to 4 as well, on the same evening, with no deck
 shared until both are done.
 
-1. With PR 3 and before PR 5, open each of my 12 words that have a Writing hint. Put what is worth keeping in the
+1. With PR 2 and before PR 4, open each of my 12 words that have a Writing hint. Put what is worth keeping in the
    meaning's brackets, as “where (at what place)” for איפה, and let the rest go. Saving כביש also makes it and דרך name
    each other.
-2. Install the release that has PR 5, and add or save a word. That updates the Writing card, which has to come before
+2. Install the release that has PR 4, and add or save a word. That updates the Writing card, which has to come before
    step 4.
 3. Sync every phone and computer.
 4. In Anki, choose Tools › Manage Note Types, select “Hebrew”, click “Fields”, and delete “Writing hint”. Then sync,
@@ -216,7 +207,7 @@ Then a last small PR has `find_fields_problem` stop accepting the old field.
 ## Open
 
 - **Open:** how large kaikki.org's English file is, and whether it gives each Hebrew translation its sense, as
-  Wiktionary's pages do. Look at one entry with `head` before building PR 7 on it.
-- **Open:** who checks our own list. PR 6 waits for them.
-- **Open:** whether anyone else installs a release that still has the Writing hint before PR 5 is out. If so, the check
+  Wiktionary's pages do. Look at one entry with `head` before building PR 6 on it.
+- **Open:** who checks our own list. PR 5 waits for them.
+- **Open:** whether anyone else installs a release that still has the Writing hint before PR 4 is out. If so, the check
   in `anki-set-up-and-study-time.md` must tell them how to delete the field.

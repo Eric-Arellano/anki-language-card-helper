@@ -2,6 +2,9 @@ import { ankiWithNotes } from '@anki-hebrew/anki/testing/fake-anki.ts';
 import bayitNotes from '@anki-hebrew/tests/fixtures/anki/notes-info-bayit.json' with {
   type: 'json',
 };
+import lalechetNotes from '@anki-hebrew/tests/fixtures/anki/notes-info-lalechet.json' with {
+  type: 'json',
+};
 import mechonitOtoNotes from '@anki-hebrew/tests/fixtures/anki/notes-info-mechonit-oto.json' with {
   type: 'json',
 };
@@ -62,6 +65,22 @@ describe('findSameMeaningNotes', () => {
       const { anki } = ankiWithNotes([hinted]);
       const [found] = await findSameMeaningNotes(anki, ['car'], []);
       expect(found?.writingHint).toBe('formal, not slang');
+    });
+  });
+
+  describe('for a verb', () => {
+    test('searches without its “to”, which a list may not repeat', async () => {
+      const { anki, calls } = ankiWithNotes(lalechetNotes);
+      const found = await findSameMeaningNotes(anki, ['To travel.', 'To go.', 'go'], ['לנסוע']);
+      expect(found.map((note) => [note.word, note.sharedMeanings, note.theirMeanings])).toEqual([
+        ['ללכת', ['To go.'], ['to walk, go']],
+      ]);
+      expect(calls[0]).toEqual({
+        action: 'findNotes',
+        params: {
+          query: String.raw`"note:Hebrew" ("Meanings:re:\btravel\b" OR "Meanings:re:\bgo\b")`,
+        },
+      });
     });
   });
 

@@ -33,7 +33,11 @@ export async function findSameMeaningNotes(
   if (keys.length === 0) return [];
 
   // The search finds `car` in `car park` too, so the senses are compared once the notes are read.
-  const terms = keys.map((key) => searchByFieldHavingPhrase(FIELDS.meanings.name, key));
+  // It leaves out a verb's `to`, which `to walk, go` doesn't repeat before `go`.
+  const phrases = new Set(keys.map((key) => key.replace(/^to /, '')));
+  const terms = [...phrases].map((phrase) =>
+    searchByFieldHavingPhrase(FIELDS.meanings.name, phrase),
+  );
   const noteIds = await anki('findNotes', {
     query: `${searchByNoteType(NOTE_TYPE)} ${searchForAny(terms)}`,
   });
