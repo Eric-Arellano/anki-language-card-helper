@@ -33,6 +33,11 @@ export function fetchCardTypesOff(
   return getJson('/api/anki/card-types-off', fetch);
 }
 
+/** Turns a card type on or off for new words. */
+export function turnCardType(cardType: OptionalCardType, on: boolean): Promise<void> {
+  return postJsonForReply('/api/anki/card-types-off', { cardType, on });
+}
+
 /** The most cards Anki shows in a day: new ones, and ones the learner has studied before. */
 export type DailyLimits = { newCards: number; reviews: number };
 

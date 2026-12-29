@@ -136,6 +136,8 @@ export type AddonReplies = {
   suggest?: (request: SuggestRequest) => Suggestions | Promise<Suggestions>;
   improveMeanings?: (request: MeaningsRequest) => MeaningSuggestions | Promise<MeaningSuggestions>;
   check?: (request: CheckRequest, signal?: AbortSignal) => NoteCheck | Promise<NoteCheck>;
+  // By default, Anki takes the choice.
+  turnCardType?: () => Response | Promise<Response>;
   studyTime?: () => StudyTime | null | Response;
   // By default, Anki takes the choice.
   chooseStudyTime?: (body: { minutes: number }) => Response | Promise<Response>;
@@ -165,6 +167,7 @@ export function stubAddon({
   suggest = () => ({}),
   improveMeanings = () => ({ meanings: [] }),
   check = () => ({ findings: [] }),
+  turnCardType = () => Response.json(null),
   studyTime = () => tenMinutesADay,
   chooseStudyTime = () => Response.json(null),
   checkUp = () => nothingToFix,
@@ -230,6 +233,7 @@ export function stubAddon({
         answerRead({ held, foundByWord, foundByRoot, foundByMeaning }, body),
       'POST /api/anki/notes': () => addAndHold(body),
       'POST /api/anki/media': () => storeMedia(body),
+      'POST /api/anki/card-types-off': turnCardType,
       'GET /api/anki/study-time': studyTime,
       'POST /api/anki/study-time': () => chooseStudyTime(body),
       'GET /api/anki/check-up': checkUp,

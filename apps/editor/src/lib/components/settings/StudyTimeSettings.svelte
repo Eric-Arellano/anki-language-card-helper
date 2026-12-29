@@ -89,8 +89,8 @@ function countCards(count: number, kind: string): string {
           up to {countCards(limits.reviews, '')} you've studied before.
         </p>
         <p class="hint">
-          Most words make three cards. Your first few months will take less time, because fewer
-          cards come back. If you fall behind, Anki will hold back new cards until you catch up.
+          Your first few months will take less time, because fewer cards come back. If you fall
+          behind, Anki will hold back new cards until you catch up.
         </p>
       </div>
     {/if}

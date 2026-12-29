@@ -5,6 +5,7 @@ description: What to do each day, and how to answer each card.
 
 import { Steps } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
+import cards from '../../../assets/showcase/studying-cards.png';
 import studyTime from '../../../assets/showcase/studying-study-time.png';
 import customStudy from '../../../assets/studying/custom-study.png';
 
@@ -69,6 +70,34 @@ dog.](../../../assets/studying/writing-answer.png)
 You need a Hebrew keyboard on each device you study on. The keyboard is free. See how to turn it on
 [on your computer](../keyboard/) or [on your phone](../phone/#type-hebrew-on-your-phone).
 
+## Choose which cards you study
+
+Most words make three cards: Reading, Writing, and Listening. [See what each card looks
+like](../cards/#the-kinds-of-card). You can turn off Writing or Listening cards.
+
+Writing cards take the most work, but they also help you speak, because you have to come up with the Hebrew
+yourself. Turn off Writing if you only want to understand Hebrew.
+
+<Steps>
+
+1. In the card helper, click “Settings” in the top corner.
+
+2. Under “Cards”, uncheck the cards you don't want.
+
+   <Image
+     src={cards}
+     width={446}
+     densities={[1, 2]}
+     alt="The “Cards” section of Settings. “Writing” is checked, and “Listening” is unchecked. Above them, it says that every word gets a Reading card."
+   />
+
+</Steps>
+
+Your choice applies to words you add from then on. Words already in your deck will keep their cards.
+
+In Anki's “Browse” window, you'll still see the cards you turned off for each new word. Anki calls those cards
+suspended, which means that they never come up when you study.
+
 ## Choose how long to study each day
 
 At first, Anki shows you enough cards for about 10 minutes a day. You can change that to 5, 15, or 20
@@ -92,7 +121,7 @@ minutes.
 The times are estimates. Your first few months will take less time, because Anki has fewer cards to bring
 back. If studying takes longer than you want, choose a shorter time.
 
-Each word you add makes several cards. Anki shows you one of them on the first day, and the others on
+Most words make several cards. Anki shows you one of them on the first day, and the others on
 later days. Only 1 or 2 of each day's new cards are Writing cards, because those are the hardest.
 
 If you miss a few days, you won't have to catch up all at once. Anki spreads out the cards that waited for
@@ -127,7 +156,7 @@ today only.
 You'll get more Reading and Listening cards, but no more Writing cards. The next few days will take longer
 too, because Anki will show you the new cards again.
 
-If Anki still says you've finished the deck, you have no more new cards for today. Each word makes several
+If Anki still says you've finished the deck, you have no more new cards for today. Most words make several
 cards, and Anki shows you only one new card per word each day. To study more, [add another word](../adding-words/).
 
 ## If a card is silent or sounds robotic

@@ -16,7 +16,8 @@ whether your device has a better one](../voice/).
 with niqqud, in blue for masculine, a play button that reads it aloud, its other forms, and a small
 photo of a dog.](../../../assets/showcase/card-reading.png)
 
-**Writing** shows the English. You type the Hebrew, and Anki marks any mistakes.
+**Writing** shows the English. You type the Hebrew, and Anki marks any mistakes. Coming up with
+the Hebrew yourself also helps you speak.
 
 ![A Writing card for כלב. The front shows "dog", a photo, and "Type the noun and the
 matching form of טוב" over a text box. The back shows כלב טוב typed correctly, then כֶּלֶב טוֹב
@@ -34,6 +35,9 @@ plurals. So "good tables" is שולחנות טובים, not שולחנות טו�
 
 ![A variant card for שולחן. The front says "good tables" and "Say it in Hebrew". The back answers שֻׁלְחָנוֹת טוֹבִים, "a form of
 שֻׁלְחָן".](../../../assets/showcase/card-variant.png)
+
+You don't have to study every kind. Each word gets a Reading card, and you can [turn off Writing or Listening
+cards](../studying/#choose-which-cards-you-study).
 
 ## A noun's gender
 

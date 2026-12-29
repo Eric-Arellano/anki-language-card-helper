@@ -174,7 +174,7 @@ test.describe('the guide to other words', () => {
   });
 });
 
-// The page on studying, where a learner changes how long they study each day.
+// The page on studying, where a learner chooses their cards and how long they study each day.
 test.describe('the guide to studying', () => {
   test.use({ deviceScaleFactor: 2 });
 
@@ -185,6 +185,19 @@ test.describe('the guide to studying', () => {
     await expect(studyTime).toBeVisible();
     await fitWindowToPage(page, HALF);
     await saveBetween(studyTime, studyTime, 'studying-study-time');
+  });
+
+  test('studying-cards', async ({ page }) => {
+    await openEditor(page);
+    await openSettings(page);
+    const cards = sectionTitled(page, 'Cards');
+    // As the page's step leaves it.
+    await cards.getByLabel('Listening').uncheck();
+    await expect(cards.getByText('Saved in Anki')).toBeVisible();
+    await fitWindowToPage(page, HALF);
+    // Or the pointer lands on “Writing” once the window narrows, and lights it up.
+    await page.mouse.move(0, 0);
+    await saveBetween(cards, cards, 'studying-cards');
   });
 });
 

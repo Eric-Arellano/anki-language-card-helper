@@ -8,10 +8,12 @@
 // *Rejected: tabs, or a one-line row that opens each setting, because the page is short enough to show
 // every choice.*
 
+import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { tick } from 'svelte';
 import { focusOnMount } from '#lib/focus-on-mount.ts';
 import AnkiCheckUp from './AnkiCheckUp.svelte';
+import CardTypeSettings from './CardTypeSettings.svelte';
 import ClaudeSettings from './ClaudeSettings.svelte';
 import StudyTimeSettings from './StudyTimeSettings.svelte';
 
@@ -19,18 +21,22 @@ let {
   claude,
   startAtClaude,
   onclaudechange,
+  cardTypesOff,
+  oncardtypeschange,
   ondone,
 }: {
   claude: ClaudeAccess;
   // Whether the learner came to set up Claude, rather than to look through every setting.
   startAtClaude: boolean;
   onclaudechange: (access: ClaudeAccess) => void;
+  cardTypesOff: readonly OptionalCardType[];
+  oncardtypeschange: (cardTypesOff: readonly OptionalCardType[]) => void;
   ondone: () => void;
 } = $props();
 
 let claudeSection: HTMLElement | undefined = $state();
 
-// The sections above Claude show only once Anki answers, and would push Claude back out of view.
+// Two sections above Claude show only once Anki answers, and would push Claude back out of view.
 let sectionsToRead = 2;
 async function onread() {
   sectionsToRead -= 1;
@@ -48,6 +54,8 @@ async function onread() {
     <button type="button" onclick={ondone}>Done</button>
   </header>
   <AnkiCheckUp {onread} />
+  <!-- Above the study time, which counts cards, so the learner first sees what a card is. -->
+  <CardTypeSettings {cardTypesOff} onchange={oncardtypeschange} />
   <StudyTimeSettings {onread} />
   <div bind:this={claudeSection}>
     <ClaudeSettings access={claude} onchange={onclaudechange} />

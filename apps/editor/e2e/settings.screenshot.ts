@@ -16,6 +16,10 @@ function studyTimeSection(page: Page) {
   return sectionTitled(page, 'Study time');
 }
 
+function cardsSection(page: Page) {
+  return sectionTitled(page, 'Cards');
+}
+
 function ankiSetupSection(page: Page) {
   return sectionTitled(page, 'Anki setup');
 }
@@ -42,6 +46,13 @@ test('whole-page', async ({ page }) => {
   await openEditorSettings(page);
   await expect(claudeSection(page).getByText('Your key works')).toBeVisible();
   await expectScreenshots(page, 'whole-page');
+});
+
+test('card-types', async ({ page }) => {
+  await openEditorSettings(page);
+  await cardsSection(page).getByLabel('Listening').uncheck();
+  await expect(cardsSection(page).getByText('Saved in Anki')).toBeVisible();
+  await expectScreenshots(cardsSection(page), 'card-types');
 });
 
 test('study-time', async ({ page }) => {
