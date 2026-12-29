@@ -3,8 +3,9 @@ title: Your privacy
 description: What the card helper reads on your computer, and what it sends elsewhere.
 ---
 
-The card helper runs on your own computer. It changes your deck only when you click “Add to deck”
-or “Save changes”. It never deletes anything.
+The card helper runs on your own computer. It changes your words only when you click “Add to deck”
+or “Save changes”. When you choose a study time in “Settings”, the card helper changes how many cards Anki
+shows you each day. The card helper never deletes anything.
 
 ## What the card helper reads
 

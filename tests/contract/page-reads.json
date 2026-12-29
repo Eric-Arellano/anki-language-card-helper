@@ -161,6 +161,22 @@
       }
     },
     {
+      "name": "says how long the learner studies each day, and what else they may choose",
+      "request": { "method": "GET", "path": "/api/anki/study-time" },
+      "expectedAnswer": {
+        "status": 200,
+        "body": {
+          "choices": [
+            { "minutes": 5, "newCards": 3, "reviews": 30 },
+            { "minutes": 10, "newCards": 5, "reviews": 50 },
+            { "minutes": 15, "newCards": 8, "reviews": 80 },
+            { "minutes": 20, "newCards": 10, "reviews": 100 }
+          ],
+          "inUse": { "kind": "choice", "minutes": 10 }
+        }
+      }
+    },
+    {
       "name": "says Claude is off without a key",
       "request": { "method": "GET", "path": "/api/claude/access" },
       "expectedAnswer": { "status": 200, "body": { "kind": "noKey" } }

@@ -32,14 +32,16 @@ This tool talks to my real Anki collection, spends my money on Claude, and is pu
 - **Only the app's buttons add or edit a note, through the add-on.** `writes.py` makes every write to
   a note, and checks it first. The first add also notes in Anki's config that the learner has added a
   word. `set_up.py` makes or updates what the word needs in Anki. It never changes a card template or
-  Styling that someone edited, nor a deck, a preset or a schedule that the learner already has. The one
+  Styling that someone edited, nor a deck, a preset or a schedule that the learner already has. Its one
   exception is a learner's first add after importing our deck: it moves that deck off Anki's Default
   preset to ours, and can turn on FSRS when every review in Anki is of our cards.
+  In Settings, choosing a study time sets the daily limits of our two decks, in `study_time.py`, and
+  never a preset or another deck.
   Nothing here deletes a note.
-- **Ask before changing my real Anki**: before calling `storeMediaFile`, clicking Add to deck or Save
-  changes in a running app, or running `just install-addon`. The sandbox holds nothing of mine, so
-  under `pnpm sandbox` or `just sandbox-anki` any of them needs no asking. To try
-  `just install-addon` itself, point `ANKI_BASE` at a scratch folder.
+- **Ask before changing my real Anki**: before calling `storeMediaFile`, running `just install-addon`,
+  or, in a running app, clicking Add to deck or Save changes or choosing a study time. The sandbox
+  holds nothing of mine, so under `pnpm sandbox` or `just sandbox-anki` any of them needs no asking. To
+  try `just install-addon` itself, point `ANKI_BASE` at a scratch folder.
 
 ### Network, money and secrets
 

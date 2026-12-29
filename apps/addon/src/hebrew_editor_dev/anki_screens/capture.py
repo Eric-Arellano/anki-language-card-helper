@@ -10,7 +10,6 @@ from anki.collection import DeckIdLimit, ExportAnkiPackageOptions
 from aqt import gui_hooks, mw
 from aqt.addons import installAddonPackages
 from aqt.customstudy import CustomStudy
-from aqt.deckoptions import display_options_for_deck_id
 from aqt.import_export.exporting import ExportDialog
 from aqt.import_export.import_dialog import AnkiPackageArgs, ImportDialog
 from aqt.qt import QApplication, QMessageBox, QRect, QTimer, QWidget
@@ -135,10 +134,6 @@ def steps() -> list[Callable[[], None]]:
         lambda: mw.reviewer._getTypedAnswer(),
         lambda: save(mw, "studying/writing-answer", QRect(185, 50, 450, 400)),
         lambda: save(mw, "studying/answer-buttons", QRect(197, 544, 420, 55)),
-        lambda: display_options_for_deck_id(hebrew),
-        lambda: save(
-            window_titled("Options for"), "studying/new-cards-per-day", QRect(35, 0, 730, 365)
-        ),
         open_custom_study,
         save_custom_study,
         open_export,

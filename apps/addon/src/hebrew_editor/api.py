@@ -27,6 +27,7 @@ from .claude_key import (
 from .claude_pass_through import forward_to_anthropic
 from .draft import draft_file, read_draft, write_draft
 from .setup_check import read_setup
+from .study_time import choose_study_time, read_study_time
 
 NOTE_PATH = re.compile(r"/api/anki/notes/([^/]+)")
 
@@ -77,6 +78,12 @@ def route(files: AddonFiles, request: ApiRequest) -> OnMainThread | InBackground
             )
         case "POST", "/api/anki/card-types-off":
             return OnMainThread(lambda collection: _turn_card_type(collection, _parse_json(body)))
+        case "GET", "/api/anki/study-time":
+            return OnMainThread(
+                lambda collection: ApiResponse(HTTPStatus.OK, read_study_time(collection))
+            )
+        case "POST", "/api/anki/study-time":
+            return OnMainThread(lambda collection: choose_study_time(collection, _parse_json(body)))
         case "GET", "/api/draft":
             return OnMainThread(lambda collection: _answer_draft(collection, files.private_folder))
         case "POST", "/api/draft":

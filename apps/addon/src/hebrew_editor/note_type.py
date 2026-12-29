@@ -29,6 +29,9 @@ class CardTemplate(TypedDict):
 _NOTE_TYPE = json.loads((Path(__file__).parent / "note-type.json").read_text(encoding="utf-8"))
 
 DECK: str = _NOTE_TYPE["deck"]
+# Where a card type asks the learner to recall the Hebrew, which is harder at every interval than
+# recognizing it, so the deck has a retention and daily limits of its own.
+WRITING_DECK = f"{DECK}::Writing"
 NOTE_TYPE: str = _NOTE_TYPE["noteType"]
 TAGS: list[str] = _NOTE_TYPE["tags"]
 FIELDS: list[Field] = _NOTE_TYPE["fields"]

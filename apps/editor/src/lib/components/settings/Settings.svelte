@@ -1,11 +1,12 @@
 <script lang="ts">
-// A setting is a choice the learner makes once for every word, and that Anki has no place for. Daily
-// limits and retention stay in Anki's deck options.
+// A setting is a choice the learner makes once for every word, and that Anki either has no place for or
+// makes hard, as it does study time. The rest, such as retention, stays in Anki's deck options.
 // *Rejected: the deck's name, because the site tells learners to click “Hebrew”.*
 
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { focusOnMount } from '#lib/focus-on-mount.ts';
 import ClaudeSettings from './ClaudeSettings.svelte';
+import StudyTimeSettings from './StudyTimeSettings.svelte';
 
 let {
   claude,
@@ -25,4 +26,5 @@ let {
     <button type="button" onclick={ondone}>Done</button>
   </header>
   <ClaudeSettings access={claude} onchange={onclaudechange} />
+  <StudyTimeSettings />
 </main>
