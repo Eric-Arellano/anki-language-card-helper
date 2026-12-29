@@ -39,6 +39,10 @@ A change to what the editor shows needs the screenshot spec of each section it t
 
 - Run `pnpm test:screenshots word`. After a change you meant, run `pnpm screenshots:update word`
   instead, which compares too, and look at each image it rewrote.
+- Capture only what a state changes, such as one field or one box, so a PR's images show what the PR
+  changed. Keep an image or two of each whole section, for how its fields sit together. Only
+  `page`, the `whole-page` of Settings and the cards capture a whole page.
+- A state that differs from another only in its words needs a component test, not an image.
 - CI runs every spec on each PR, so run them all yourself only after changing what every section
   shares, such as `components/ui/` or the global styles. Once you push, check that CI's Screenshots
   job passes.

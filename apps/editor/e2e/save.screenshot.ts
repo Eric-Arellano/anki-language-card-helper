@@ -33,14 +33,6 @@ test('review', async ({ page }) => {
   await expectScreenshots(saveBar(page), 'review');
 });
 
-test('review-with-listening-off', async ({ page }) => {
-  await page.route('**/api/anki/card-types-off', (route) => route.fulfill({ json: ['Listening'] }));
-  await finishSefer(page);
-  await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
-  await expect(saveBar(page).getByText(/^Adding ספר will make two cards/)).toBeVisible();
-  await expectScreenshots(saveBar(page), 'review-with-listening-off');
-});
-
 test.describe('with nothing set up in Anki', () => {
   test.use({ anki: { scenario: 'nothing-set-up' } });
 
@@ -165,7 +157,10 @@ test.describe('on Windows', () => {
   test('ready-on-windows', async ({ page }) => {
     await finishSefer(page);
     await expect(saveBar(page).getByText('Ctrl+Enter')).toBeVisible();
-    await expectScreenshots(saveBar(page), 'ready-on-windows');
+    await expectScreenshots(
+      saveBar(page).getByRole('button', { name: 'Check and add' }),
+      'ready-on-windows',
+    );
   });
 });
 
@@ -194,7 +189,14 @@ test.describe('with Claude finding faults in כלב', () => {
     await expect(
       saveBar(page).getByText('You changed this word after Claude checked it.'),
     ).toBeVisible();
-    await expectScreenshots(saveBar(page), 'claude-check-outdated');
+    // Without the list of what will change, which is as before the edit.
+    await expectScreenshots(
+      [
+        saveBar(page).getByRole('region', { name: "Claude's check" }),
+        ...(await saveBar(page).locator('> button').all()),
+      ],
+      'claude-check-outdated',
+    );
   });
 });
 
@@ -217,17 +219,6 @@ test.describe('with Anthropic refusing the API key', () => {
     await saveBar(page).getByRole('button', { name: 'Check and add' }).click();
     await expect(saveBar(page).getByText("Claude couldn't check this word")).toBeVisible();
     await expectScreenshots(saveBar(page), 'claude-check-failed');
-  });
-});
-
-test.describe('with the Anthropic account at its spend limit', () => {
-  test.use({ anki: { scenario: 'claude-spend-limit' } });
-
-  test('claude-check-spend-limit', async ({ page }) => {
-    await finishSefer(page);
-    await saveBar(page).getByRole('button', { name: 'Check and add' }).click();
-    await expect(saveBar(page).getByText("Claude couldn't check this word")).toBeVisible();
-    await expectScreenshots(saveBar(page), 'claude-check-spend-limit');
   });
 });
 
