@@ -45,15 +45,6 @@ test.describe('with a field of the Hebrew note type renamed in Anki', () => {
   });
 });
 
-test.describe('with Claude off', () => {
-  test.use({ anki: { scenario: 'no-claude-key' } });
-
-  test('without-claude', async ({ page }) => {
-    await openEditor(page);
-    await expectScreenshots(editorHeader(page), 'without-claude');
-  });
-});
-
 for (const { situation, scenario, status } of [
   {
     situation: 'the Anthropic account at its spend limit',

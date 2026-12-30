@@ -310,19 +310,19 @@ describe('the page', () => {
       await waitFor(() => expect(document.documentElement.scrollTop).toBe(300));
     });
 
-    test('starts at Claude from the line about Claude, once what is above it shows', async () => {
+    test('starts at Claude from the warning about its key, once what is above it shows', async () => {
       const scrolledTo: Element[] = [];
       Element.prototype.scrollIntoView = function () {
         scrolledTo.push(this);
       };
-      await renderPage({}, undefined, { kind: 'noKey' });
-      const header = screen.getByText(/Set up Claude in/);
-      await fireEvent.click(within(header).getByRole('button', { name: 'Settings' }));
+      await renderPage({ checkKey: () => 'refused' }, undefined, { kind: 'keyRefused' });
+      const warning = screen.getByText(/refused your Claude key/);
+      await fireEvent.click(within(warning).getByRole('button', { name: 'Settings' }));
 
-      await waitFor(() => expect(document.activeElement).toBe(input('Claude key')));
+      await waitFor(() => expect(document.activeElement).toBe(input('New key')));
       expect(screen.getByRole('region', { name: 'Study time' })).toBeTruthy();
       expect(scrolledTo.map((element) => element.textContent)).toEqual([
-        expect.stringContaining('Claude is optional.'),
+        expect.stringContaining('New key'),
       ]);
     });
 

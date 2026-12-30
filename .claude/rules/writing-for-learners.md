@@ -68,7 +68,7 @@ Give each thing one name, the same everywhere:
   them can also have Claude write them.
   The Reading hint has no button, because the app knows which words need one, and shows it only for those.
   *Rejected: a short label with an info icon, because a newcomer doesn't know to look there.*
-- **Claude being off is an offer, not a fault**: one quiet line in the header, saying what Claude
-  would do for a card and roughly what it costs. Where Claude's button would be, a learner without Claude
-  gets a link to a site that helps, such as “Sentences on Tatoeba”. With Claude, that link folds into the
-  field's help.
+- **Having no Claude key is normal, so the editor stays quiet about it.** Only Settings says what Claude
+  would do for a word and roughly what it costs. The header speaks up once a key stops working, since
+  Claude's buttons disappear. Where Claude's button would be, a learner without Claude gets a link to a
+  site that helps, such as “Sentences on Tatoeba”. With Claude, that link folds into the field's help.

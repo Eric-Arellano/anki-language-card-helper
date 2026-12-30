@@ -33,17 +33,6 @@ function buttonNames(): string[] {
 
 describe('CardEditor', () => {
   describe('without a Claude key', () => {
-    test('offers Claude once, in the header', async () => {
-      await renderWithoutKey();
-      expect(
-        screen
-          .getAllByText(/Claude could/)
-          .map((line) => line.textContent?.replace(/\s+/g, ' ').trim()),
-      ).toEqual([
-        'Claude could improve meanings, write examples, and check words, for ~$0.02 a click. Set up Claude in Settings.',
-      ]);
-    });
-
     test('offers nothing that asks Claude, even for a verb', async () => {
       await renderWithoutKey();
       await fillInputs({ word: 'דיבר', pointed: 'דִּבֵּר', gloss: 'speak' });

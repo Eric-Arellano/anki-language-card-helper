@@ -15,24 +15,18 @@ function statusOf(access: ClaudeAccess, onsettings?: () => void): string {
 
 // `page.test.ts` covers what turns Claude off in the middle of a word.
 describe('ClaudeStatus', () => {
-  test('says nothing while Claude is on', () => {
-    expect(statusOf({ kind: 'ready' })).toBe('');
+  test.each<[string, ClaudeAccess]>([
+    ['while Claude is on', { kind: 'ready' }],
+    ['without a key', { kind: 'noKey' }],
+  ])('says nothing %s', (_, access) => {
+    expect(statusOf(access)).toBe('');
   });
 
-  test.each<[string, ClaudeAccess, string]>([
-    [
-      'offers Claude without a key',
-      { kind: 'noKey' },
-      'Claude could improve meanings, write examples, and check words, for ~$0.02 a click. Set up Claude in Settings.',
-    ],
-    [
-      'says where a refused key is replaced',
-      { kind: 'keyRefused' },
-      'Claude is off because Anthropic refused your Claude key. Adding and saving still work. To use another key, open Settings.',
-    ],
-  ])('%s, and opens Settings', async (_, access, status) => {
+  test('says where a refused key is replaced, and opens Settings', async () => {
     const onsettings = vi.fn();
-    expect(statusOf(access, onsettings)).toBe(status);
+    expect(statusOf({ kind: 'keyRefused' }, onsettings)).toBe(
+      'Claude is off because Anthropic refused your Claude key. Adding and saving still work. To use another key, open Settings.',
+    );
     await fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
     expect(onsettings).toHaveBeenCalledOnce();
   });

@@ -1,6 +1,5 @@
 <script lang="ts">
 import type { ClaudeAccess, ClaudeOff } from '@anki-hebrew/claude/client.ts';
-import { CLAUDE_CALL_COST } from '#lib/claude-cost.ts';
 import LinkButton from '../ui/LinkButton.svelte';
 import NewTabLink from '../ui/NewTabLink.svelte';
 
@@ -21,18 +20,10 @@ function canBeFixedInConsole(off: ClaudeOff): boolean {
 }
 </script>
 
-<!-- Said once, here, rather than on each thing that would ask Claude, which the editor hides. -->
-{#if access.kind === 'noKey'}
-  <p class="ml-auto flex items-center gap-2 text-sm text-taupe-400">
-    <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-taupe-500"></span>
-    <!-- An offer, not a fault. -->
-    <span>
-      Claude could improve meanings, write examples, and check words, for
-      {CLAUDE_CALL_COST} a click. Set up Claude in
-      <LinkButton onclick={onsettings}>Settings</LinkButton>.
-    </span>
-  </p>
-{:else if access.kind !== 'ready'}
+<!-- Said once, here, rather than on each thing that would ask Claude, which the editor hides. Without a
+     key it says nothing. *Rejected: an offer to set up Claude, because a price above every word is noisy
+     and puts off a newcomer. Settings and the site make the offer.* -->
+{#if access.kind !== 'noKey' && access.kind !== 'ready'}
   <!-- A status, because it appears mid-card, when a click finds out. Only a limit the account set can
        be raised: Anthropic sets the others. It grows from a narrow basis, so in a narrow window it
        shares a line with the Anki dot. -->

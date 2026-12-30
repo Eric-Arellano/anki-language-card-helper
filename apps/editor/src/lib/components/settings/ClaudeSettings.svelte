@@ -33,6 +33,7 @@ const NOT_SAVED_MESSAGES: Record<KeyNotSaved, string> = {
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { onDestroy, onMount, tick } from 'svelte';
 import { checkSavedKey, removeKey, saveKey } from '#lib/api/claude.ts';
+import { CLAUDE_CALL_COST } from '#lib/claude-cost.ts';
 import { describeFailure, type Failure } from '#lib/problem.ts';
 import { CLAUDE_PAGE_URL } from '#lib/site.ts';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
@@ -166,8 +167,8 @@ async function remove() {
     <div class="max-w-2xl space-y-2">
       <p>
         Claude is optional. Claude can improve a word's meanings, write examples, and check your
-        Hebrew before you add the word. You pay Anthropic, the company that makes Claude, a little
-        for each click.
+        Hebrew before you add the word. You pay Anthropic, the company that makes Claude,
+        {CLAUDE_CALL_COST} for each click.
       </p>
       <p>
         To turn Claude on, you need a key, which is like a password.
