@@ -44,6 +44,11 @@ describe('AnkiCheckUp', () => {
       checkUp: () => ({ ...hebrewOnDefault, fsrsIsOff: true }),
       fix: () => fsrsIsOff,
     });
+    expect(
+      screen.getByRole('heading', {
+        name: 'You may see several cards of one word on the same day.',
+      }),
+    ).toBeTruthy();
     expect(sectionText()).toContain("Your “Hebrew” deck has Anki's “Default” options");
     await fireEvent.click(screen.getByRole('button', { name: "Use the card helper's options" }));
     expect(await screen.findByText("✓ The card helper's options are on.")).toBeTruthy();

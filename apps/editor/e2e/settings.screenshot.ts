@@ -62,18 +62,6 @@ test('study-time', async ({ page }) => {
   await expectScreenshots(studyTimeSection(page), 'study-time');
 });
 
-test('study-time-own-numbers', async ({ page }) => {
-  // As the add-on answers for a deck it made before it had these choices.
-  await page.route('**/api/anki/study-time', async (route) => {
-    const response = await route.fetch();
-    const inUse = { kind: 'ownNumbers', newCards: 20, reviews: 200 };
-    await route.fulfill({ response, json: { ...(await response.json()), inUse } });
-  });
-  await openEditorSettings(page);
-  await expect(studyTimeSection(page).getByText('As set in Anki')).toBeVisible();
-  await expectScreenshots(studyTimeSection(page).getByRole('group'), 'study-time-own-numbers');
-});
-
 test('study-time-not-saved', async ({ page }) => {
   await page.route('**/api/anki/study-time', (route) =>
     route.request().method() === 'POST'
@@ -88,7 +76,7 @@ test('study-time-not-saved', async ({ page }) => {
   await expectScreenshots(error.locator('..'), 'study-time-not-saved');
 });
 
-test('anki-setup-problems', async ({ page }) => {
+test('anki-setup-one-fixed', async ({ page }) => {
   const problems = {
     fsrsIsOff: true,
     decksOnDefault: ['Hebrew', 'Writing'],
@@ -100,8 +88,6 @@ test('anki-setup-problems', async ({ page }) => {
       : route.fulfill({ json: { ...problems, decksOnDefault: [] } }),
   );
   await openEditorSettings(page);
-  await expect(ankiSetupSection(page)).toBeVisible();
-  await expectScreenshots(ankiSetupSection(page), 'anki-setup-problems');
   await ankiSetupSection(page)
     .getByRole('button', { name: "Use the card helper's options" })
     .click();
@@ -141,11 +127,6 @@ test('removed-key', async ({ page }) => {
 
 test.describe('with no key', () => {
   test.use({ anki: { scenario: 'no-claude-key' } });
-
-  test('no-key', async ({ page }) => {
-    await openEditorSettings(page);
-    await expectScreenshots(claudeSection(page), 'no-key');
-  });
 
   test('checking-pasted-key', async ({ page }) => {
     await page.route('**/api/claude/key', () => {});

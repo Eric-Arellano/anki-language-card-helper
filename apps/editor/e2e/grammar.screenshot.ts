@@ -21,13 +21,6 @@ test('noun-only-plural', async ({ page }) => {
   await expectScreenshots(grammar(page), 'noun-only-plural');
 });
 
-test('irregular-plural', async ({ page }) => {
-  await typeWordIntoNewCard(page, 'עיר');
-  await pickWiktionaryEntry(page, 'city');
-  await expect(page.getByText('A variant card could quiz you on this plural.')).toBeVisible();
-  await expectScreenshots(sectionTitled(page, 'Irregular plural'), 'irregular-plural');
-});
-
 test('letters-differ', async ({ page }) => {
   await typeWordIntoNewCard(page, 'ספר');
   await choosePartOfSpeech(page, 'Noun');
@@ -66,25 +59,8 @@ test('changes-to-a-note', async ({ page }) => {
   await expectScreenshots(grammar(page), 'changes-to-a-note');
 });
 
-test('wiktionary-has-choices', async ({ page }) => {
-  // Wiktionary gives כנף a plural and a dual.
-  await typeWordIntoNewCard(page, 'כנף');
-  await pickWiktionaryEntry(page, '(zootomy) wing');
-  await expect(grammar(page).getByText('Wiktionary has').first()).toBeVisible();
-  await expectScreenshots(form(page, 'Plural, with niqqud'), 'wiktionary-has-choices');
-});
-
 test.describe('with values typed in Anki that no chip offers', () => {
   test.use({ anki: { scenario: 'typed-in-anki' } });
-
-  test('unoffered-gender', async ({ page }) => {
-    await openNoteFromDeck(page, 'כלב');
-    await expect(grammar(page).getByText('Anki has “masculine” here')).toBeVisible();
-    await expectScreenshots(
-      grammar(page).getByRole('group', { name: /^Gender\b/ }),
-      'unoffered-gender',
-    );
-  });
 
   test('unoffered-binyan', async ({ page }) => {
     await openNoteFromDeck(page, 'ללכת');

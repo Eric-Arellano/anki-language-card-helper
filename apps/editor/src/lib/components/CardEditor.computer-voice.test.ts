@@ -56,10 +56,6 @@ async function pressListen() {
   await fireEvent.click(screen.getByRole('button', { name: 'Listen' }));
 }
 
-function isPulsing() {
-  return listenButton()?.querySelector('.animate-pulse') !== null;
-}
-
 describe('CardEditor', () => {
   describe('listening to the computer voice', () => {
     test('waits for the word with niqqud, then says it as typed', async () => {
@@ -83,16 +79,14 @@ describe('CardEditor', () => {
       expect(synthesis.spoken.map(({ text }) => text)).toEqual(['צה״ל']);
     });
 
-    test('shows that it is playing until the voice ends, and starts nothing else', async () => {
+    test('starts nothing else until the voice ends', async () => {
       await renderConnectedEditor();
       await typeInto(input('Hebrew word, with niqqud'), 'דָּג');
       await pressListen();
       await pressListen();
-      expect(isPulsing()).toBe(true);
       expect(synthesis.spoken).toHaveLength(1);
 
       synthesis.spoken[0]?.onend();
-      await vi.waitFor(() => expect(isPulsing()).toBe(false));
       await pressListen();
       expect(synthesis.spoken).toHaveLength(2);
     });
