@@ -13,6 +13,7 @@ let {
   status,
   failure,
   onclick,
+  align = 'end',
   beside,
 }: {
   label: string;
@@ -26,8 +27,9 @@ let {
   // What Claude couldn't do, as a sentence that the reason follows.
   failure: string;
   onclick: () => void;
-  // What else the learner can click, on the button's line. Both are then at the start of the line,
-  // rather than the end of a header.
+  // Which end of its line the button is at: the end in a header.
+  align?: 'start' | 'end';
+  // What else the learner can click, on the button's line.
   beside?: Snippet;
 } = $props();
 
@@ -37,7 +39,7 @@ const isDone = $derived(done !== undefined && !busy);
 </script>
 
 <!-- The status line stacks under the button, kept narrow, since the button is often in a header. -->
-<div class={['flex flex-col items-start gap-1', beside === undefined && 'max-w-sm sm:items-end']}>
+<div class={['flex flex-col items-start gap-1', align === 'end' && 'max-w-sm sm:items-end']}>
   <div class="flex flex-wrap gap-2">
     <button
       type="button"
@@ -60,7 +62,7 @@ const isDone = $derived(done !== undefined && !busy);
     </button>
     {@render beside?.()}
   </div>
-  <p id="{id}-status" class={['hint', beside === undefined && 'sm:text-right']} aria-live="polite">
+  <p id="{id}-status" class={['hint', align === 'end' && 'sm:text-right']} aria-live="polite">
     {#if isDone}
       <!-- The button already shows this, but a screen reader wouldn't announce its new label. -->
       <span class="sr-only">{done}</span>

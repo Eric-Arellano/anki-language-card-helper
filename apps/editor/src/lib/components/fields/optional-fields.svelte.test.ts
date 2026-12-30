@@ -74,6 +74,15 @@ describe('createOptionalFields', () => {
     expect(optionalFields.examplesShown).toBe(true);
   });
 
+  test('helps with the examples only once the learner opens them to write', async () => {
+    const optionalFields = optionalFieldsOf(structuredClone(kelev));
+    expect(optionalFields.examplesHelpShown).toBe(false);
+    await optionalFields.showExamples();
+    expect(optionalFields.examplesHelpShown).toBe(true);
+    optionalFields.fillExamples([{ hebrew: 'ספר בישול', english: 'cookbook' }]);
+    expect(optionalFields.examplesHelpShown).toBe(false);
+  });
+
   test('keeps the comments once emptied', () => {
     const optionalFields = optionalFieldsOf(structuredClone(kelev));
     optionalFields.setEdit('comments', '');

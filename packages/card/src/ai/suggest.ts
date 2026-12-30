@@ -69,11 +69,3 @@ export function suggestRequest(
     forms: labeledForms(inputs, edits.forms ?? ''),
   };
 }
-
-// Until the human edits what Claude wrote, so it's clear what hasn't been read yet.
-export function isUnreadSuggestion(
-  suggestion: readonly Example[] | undefined,
-  current: readonly Example[],
-): boolean {
-  return suggestion !== undefined && JSON.stringify(suggestion) === JSON.stringify(current);
-}

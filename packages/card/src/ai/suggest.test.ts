@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { type CardDraft, emptyCardDraft } from '../draft.ts';
 import type { Suggestions, SuggestRequest } from './requests.ts';
-import { examplesSuggestion, isUnreadSuggestion, suggestRequest } from './suggest.ts';
+import { examplesSuggestion, suggestRequest } from './suggest.ts';
 
 // As Claude's suggestions come back for סֵפֶר, from the captured reply in `tests/fixtures/claude/`.
 const seferSuggestions: Suggestions = {
@@ -175,21 +175,5 @@ describe('suggestRequest', () => {
         'noun',
       ).meanings,
     ).toEqual([{ english: 'book' }]);
-  });
-});
-
-describe('isUnreadSuggestion', () => {
-  test('is true while the examples are as Claude wrote them', () => {
-    expect(
-      isUnreadSuggestion(seferSuggestions.examples, [...(seferSuggestions.examples ?? [])]),
-    ).toBe(true);
-  });
-
-  test('is false once a row is edited', () => {
-    expect(isUnreadSuggestion(seferSuggestions.examples, [newBook])).toBe(false);
-  });
-
-  test('is false when Claude wrote none', () => {
-    expect(isUnreadSuggestion(undefined, [blankRow])).toBe(false);
   });
 });

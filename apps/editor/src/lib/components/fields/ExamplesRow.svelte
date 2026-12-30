@@ -1,11 +1,7 @@
 <script lang="ts">
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
-import {
-  examplesSuggestion,
-  isUnreadSuggestion,
-  suggestRequest,
-} from '@anki-hebrew/card/ai/suggest.ts';
+import { examplesSuggestion, suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import { examplesWithoutWord } from '@anki-hebrew/card/checks/examples.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
@@ -50,8 +46,8 @@ let box: HTMLFieldSetElement;
 
 const { label, help } = $derived(fieldDisplay('examples', partOfSpeech));
 const request = $derived(suggestRequest({ inputs, edits }, partOfSpeech));
+const helpShown = $derived(help !== undefined && optionalFields.examplesHelpShown);
 const word = $derived(hebrewWord(inputs).trim());
-const unread = $derived(isUnreadSuggestion(suggested.examples, examples));
 
 // Here rather than beside the button, which moves as the row opens.
 const call = createClaudeCall({ onclaudeoff: (access) => onclaudeoff?.(access) });
@@ -91,15 +87,16 @@ async function keepFocus() {
 }
 </script>
 
-{#snippet claudeButton(beside?: Snippet)}
+{#snippet claudeButton(align: 'start' | 'end', beside?: Snippet)}
   <ClaudeButton
     label="Write with Claude"
-    title="Claude writes examples for you. What Claude writes is marked “Suggested” until you edit it."
+    title="Claude writes examples for you to read over and fix."
     blocker={suggestion?.kind === 'blocked' ? suggestion.reason : undefined}
     done={suggestion?.kind === 'done' ? 'Written by Claude' : undefined}
     status={call.status}
     failure="Claude couldn't write examples."
     onclick={() => call.run(suggest)}
+    {align}
     {beside}
   />
 {/snippet}
@@ -116,31 +113,23 @@ async function keepFocus() {
     id={inputId('examples')}
     tabindex="-1"
     aria-label={label}
-    aria-describedby={optionalFields.examplesShown
-      ? ['help-examples', unread && 'suggested-examples'].filter(Boolean).join(' ')
-      : undefined}
+    aria-describedby={helpShown ? 'help-examples' : undefined}
     class="min-w-0 space-y-3 text-sm outline-none @lg:pt-1"
   >
     {#if optionalFields.examplesShown}
-      <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div class="min-w-0 flex-1 basis-72 space-y-1.5 @lg:pt-1.5">
-          {#if unread}
-            <span
-              id="suggested-examples"
-              class="chip claude-tag"
-              title="Claude wrote these examples. Read them over, and fix what's wrong."
-            >
-              Suggested
-            </span>
-          {/if}
-          {#if help !== undefined}
+      {#if help !== undefined && helpShown}
+        <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          <div class="min-w-0 flex-1 basis-72 @lg:pt-1.5">
             <Guidance guidance={help} id="help-examples" />
+          </div>
+          {#if showsButton}
+            {@render claudeButton('end')}
           {/if}
         </div>
-        {#if showsButton}
-          {@render claudeButton()}
-        {/if}
-      </div>
+      {:else if showsButton}
+        <!-- Where it was before the examples opened, so it stays under the pointer that clicked it. -->
+        {@render claudeButton('start')}
+      {/if}
       <Examples
         bind:examples
         held={held?.examples}
@@ -148,7 +137,7 @@ async function keepFocus() {
         withoutWord={examplesWithoutWord({ examples, inputs, formsField: edits.forms ?? '' })}
       />
     {:else if showsButton}
-      {@render claudeButton(writeYourOwn)}
+      {@render claudeButton('start', writeYourOwn)}
     {:else}
       {@render writeYourOwn()}
     {/if}

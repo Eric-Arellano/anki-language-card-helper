@@ -43,10 +43,6 @@ function querySuggestButton() {
   return screen.queryByRole('button', { name: 'Write with Claude' });
 }
 
-function isMarkedSuggested(fieldName: string): boolean {
-  return descriptions(noteField(fieldName)).includes('Suggested');
-}
-
 async function renderWithSuggestions(replies: ConnectedReplies = {}) {
   return renderConnectedEditor({
     suggest: () => seferSuggestions,
@@ -83,6 +79,7 @@ describe('CardEditor', () => {
       expect(exampleRows()).toEqual(seferSuggestions.examples);
       const done = screen.getByRole<HTMLButtonElement>('button', { name: '✓ Written by Claude' });
       expect(done.disabled).toBe(true);
+      expect(descriptions(examples)).toEqual([]);
       await waitFor(() => expect(document.activeElement).toBe(examples));
     });
 
@@ -117,9 +114,7 @@ describe('CardEditor', () => {
     test('says what it does in a tooltip', async () => {
       await renderWithSuggestions();
       await fillSefer();
-      expect(suggestButton().title).toBe(
-        'Claude writes examples for you. What Claude writes is marked “Suggested” until you edit it.',
-      );
+      expect(suggestButton().title).toBe('Claude writes examples for you to read over and fix.');
     });
 
     test('asks with the word, its niqqud, its part of speech, its meanings and its forms', async () => {
@@ -148,18 +143,6 @@ describe('CardEditor', () => {
       send(seferSuggestions);
       await answered();
       expect(exampleRows()).toEqual([newBook]);
-    });
-
-    describe('the Suggested badge', () => {
-      test('marks the examples Claude wrote, until one is edited', async () => {
-        await renderWithSuggestions();
-        await fillSefer();
-        await clickSuggest();
-        expect(isMarkedSuggested(EXAMPLES)).toBe(true);
-
-        await typeInto(input('Example 1 in English'), 'I’m reading a good book');
-        expect(isMarkedSuggested(EXAMPLES)).toBe(false);
-      });
     });
 
     describe('when the word changes while Claude answers', () => {

@@ -25,6 +25,8 @@ export function createOptionalFields({
   const atStart = inAnki === undefined ? [draft] : [draft, inAnki];
   let variantsShown = $state(Math.max(...atStart.map(variantsUsed)));
   let examplesShown = $state(atStart.some(({ examples }) => !examples.every(isBlankExample)));
+  // Only for a learner who is about to write: examples that are already written need no help.
+  let examplesHelpShown = $state(false);
   let commentsShown = $state(atStart.some(({ edits }) => (edits.comments ?? '').trim() !== ''));
 
   const usableVariants = $derived.by(() => {
@@ -35,6 +37,10 @@ export function createOptionalFields({
   return {
     get examplesShown(): boolean {
       return examplesShown;
+    },
+
+    get examplesHelpShown(): boolean {
+      return examplesHelpShown;
     },
 
     /** The prompt of each variant that shows. */
@@ -50,9 +56,10 @@ export function createOptionalFields({
       return commentsShown;
     },
 
-    /** Shows the examples, and moves to the first. */
+    /** Shows the examples for the learner to write, and moves to the first. */
     async showExamples(): Promise<void> {
       examplesShown = true;
+      examplesHelpShown = true;
       await focusField('examples');
     },
 
@@ -60,6 +67,7 @@ export function createOptionalFields({
     fillExamples(examples: Example[]): void {
       draft.examples = examples;
       examplesShown = true;
+      examplesHelpShown = false;
     },
 
     /** Shows the next variant, and moves to it. */

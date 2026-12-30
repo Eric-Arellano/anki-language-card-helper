@@ -23,7 +23,7 @@ test.describe('with Claude suggesting for סֵפֶר', () => {
     await typeWordIntoNewCard(page, 'ספר');
     await pickWiktionaryEntry(page, 'book');
     await page.getByRole('button', { name: 'Write with Claude' }).click();
-    await expect(page.getByText('Suggested').first()).toBeVisible();
+    await expect(page.getByText('✓ Written by Claude')).toBeVisible();
     await attachImages(page, 'Images', 'tabby-cat.jpg');
     const audio = sectionTitled(page, 'Make your cards better').getByRole('group', {
       name: 'Audio',
