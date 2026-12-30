@@ -31,7 +31,8 @@ const SHOWS_A_FIELD: Record<CardType, (filled: (key: FieldKey) => boolean) => bo
   // `Word pointed` inside `{{^Binyan}}` even while `Binyan` is filled.
   Listening: (filled) =>
     filled('audio') || filled('wordPointed') || (filled('binyan') && filled('answerPointed')),
-  // The prompt sits inside a section on the answer, so a card needs both.
+  // The prompt sits inside a section on the answer, so a card needs both. `Meanings` sits inside one
+  // on the prompt too, so it makes no card by itself.
   'Variant 1': (filled) => filled('variant1Answer') && filled('variant1Prompt'),
   'Variant 2': (filled) => filled('variant2Answer') && filled('variant2Prompt'),
 };

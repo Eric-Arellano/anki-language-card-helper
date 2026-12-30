@@ -87,6 +87,15 @@ code#typeans { font-family: inherit; font-size: 1.1em; }
 /* One meaning alone has no left edge to read down. */
 .meanings:has(.other-words):not(:has(br)) { text-align: center; }
 
+/* A variant front shows only the names in the meanings. Its template hides the whole field, so a
+   Styling without these rules shows nothing more. The English has no element of its own to hide, so
+   it gets no size, which is why these lengths can't be in em. */
+.names-only { margin: -9px 0 10px; font-size: 0; }
+.names-only:has(.other-words) { display: block !important; }
+.names-only .other-words { font-size: 17.6px; }
+.names-only .other-words::before { content: "not a form of "; }
+.names-only .prep { display: none; }
+
 /* Answers */
 
 .answer-pointed { font-size: 1.8em; line-height: 1.3; }
