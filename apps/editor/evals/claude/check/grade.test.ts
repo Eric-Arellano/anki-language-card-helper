@@ -26,30 +26,48 @@ const planted: CheckCase = {
   faults: ['examples', 'comments'],
 };
 
-async function problemsWith(faults: FieldKey[]): Promise<string[]> {
-  const answer = await checkNote(planted.request, [], fakeClaude(checkKelevPlanted));
+const answer = await checkNote(planted.request, [], fakeClaude(checkKelevPlanted));
+
+function problemsWith(faults: FieldKey[]): string[] {
   return gradeCheck({ ...planted, faults }, answer).problems;
 }
 
 describe('gradeCheck', () => {
-  test('passes an answer that faults just the planted fields', async () => {
-    expect(await problemsWith(planted.faults)).toEqual([]);
+  test('passes an answer that faults just the planted fields, and lists it to read', () => {
+    expect(gradeCheck(planted, answer)).toEqual({
+      problems: [],
+      lines: [
+        'kelev:',
+        '  examples: כלב is masculine, so the adjectives must be masculine: גדול ונחמד, not ' +
+          'גדולה ונחמדה. → הכלב שלי גדול ונחמד. — My dog is big and nice.',
+        '  comments: כלב is masculine in spoken Hebrew too; a female dog is כלבה. → כלב is ' +
+          'masculine; a female dog is כלבה.',
+      ],
+    });
   });
 
-  test('names each planted field the answer missed', async () => {
-    expect(await problemsWith([...planted.faults, 'gender', 'meanings'])).toEqual([
+  test('lists a finding that has no rewrite', () => {
+    const findings = [{ field: 'gender', problem: 'Wrong.' }] as const;
+    expect(gradeCheck(planted, { findings: [...findings] }).lines).toEqual([
+      'kelev:',
+      '  gender: Wrong. → ',
+    ]);
+  });
+
+  test('names each planted field the answer missed', () => {
+    expect(problemsWith([...planted.faults, 'gender', 'meanings'])).toEqual([
       'MISSED kelev: gender, meanings',
     ]);
   });
 
-  test('names a finding beyond the planted ones', async () => {
-    expect(await problemsWith(['examples'])).toEqual([
+  test('names a finding beyond the planted ones', () => {
+    expect(problemsWith(['examples'])).toEqual([
       'ALSO kelev: comments: כלב is masculine in spoken Hebrew too; a female dog is כלבה.',
     ]);
   });
 
-  test('calls every finding on a clean note a false alarm', async () => {
-    const problems = await problemsWith([]);
+  test('calls every finding on a clean note a false alarm', () => {
+    const problems = problemsWith([]);
     expect(problems.map((problem) => problem.split(':', 2).join(':'))).toEqual([
       'FALSE ALARM kelev: examples',
       'FALSE ALARM kelev: comments',

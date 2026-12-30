@@ -27,4 +27,8 @@ describe('gradeSuggestions', () => {
       ],
     });
   });
+
+  test('lists only the word when Claude wrote no examples', () => {
+    expect(gradeSuggestions(sefer, {}).lines).toEqual(['ספר:']);
+  });
 });

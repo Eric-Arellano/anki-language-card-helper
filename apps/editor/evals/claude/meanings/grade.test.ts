@@ -1,4 +1,8 @@
-import type { DefinitionAsked, MeaningsRequest } from '@anki-hebrew/card/ai/requests.ts';
+import type {
+  DefinitionAsked,
+  MeaningsRequest,
+  SuggestedMeaning,
+} from '@anki-hebrew/card/ai/requests.ts';
 import { fakeClaude } from '@anki-hebrew/claude/testing/fake-claude.ts';
 import meaningsYashav from '@anki-hebrew/tests/fixtures/claude/meanings-yashav.json' with {
   type: 'json',
@@ -34,6 +38,17 @@ const answer = await suggestMeanings(request, fakeClaude(meaningsYashav));
 
 function problemsWith(expectations: Partial<MeaningsCase>): string[] {
   return gradeMeanings({ ...lashevet, ...expectations }, answer).problems;
+}
+
+/** What is wrong once a copy with each of `changes` takes the place of the answer's “to sit, sit down”. */
+function problemsWithFirst(
+  changes: Partial<SuggestedMeaning>[],
+  expectations: Partial<MeaningsCase> = {},
+): string[] {
+  const meanings = answer.meanings.flatMap((meaning, index) =>
+    index === 0 ? changes.map((change) => ({ ...meaning, ...change })) : [meaning],
+  );
+  return gradeMeanings({ ...lashevet, ...expectations }, { meanings }).problems;
 }
 
 describe('gradeMeanings', () => {
@@ -76,6 +91,21 @@ describe('gradeMeanings', () => {
       'APART lashevet: definitions 2, 3',
       'COMBINED lashevet: “to sit, sit down”',
     ]);
+    expect(problemsWith({ combined: [[0, 1, 2]] })).toEqual([
+      'APART lashevet: definitions 1, 2, 3',
+      'COMBINED lashevet: “to sit, sit down”',
+    ]);
+  });
+
+  test('allows a combination only when each of its definitions has a meaning alone too', () => {
+    const [first, second] = [0, 1].map((index) => ({
+      english: 'to sit',
+      fromDefinitionIndices: [index],
+    }));
+    expect(problemsWithFirst([{}, { ...first }, { ...second }], { combined: [] })).toEqual([]);
+    expect(problemsWithFirst([{}, { ...second }], { combined: [] })).toEqual([
+      'COMBINED lashevet: “to sit, sit down”',
+    ]);
   });
 
   test('names a combination with no wording for each definition alone', () => {
@@ -97,13 +127,12 @@ describe('gradeMeanings', () => {
     expect(problemsWith({ first: 2 })).toEqual(['NOT FIRST lashevet: definition 3']);
   });
 
-  test('names a wording too long for a card', () => {
-    const long = request.dictionaryDefinitions[0]?.english ?? '';
-    const [sit, ...rest] = answer.meanings;
-    const meanings = [{ ...sit, english: long, fromDefinitionIndices: [0, 1] }, ...rest];
-    expect(gradeMeanings({ ...lashevet, expected: [] }, { meanings }).problems).toContain(
-      `LONG lashevet: “${long}”`,
-    );
+  test('names a wording of more than ten words, unless it is the learner’s own', () => {
+    const words = (request.dictionaryDefinitions[0]?.english ?? '').split(' ');
+    const long = words.slice(0, 11).join(' ');
+    expect(problemsWithFirst([{ english: words.slice(0, 10).join(' ') }])).toEqual([]);
+    expect(problemsWithFirst([{ english: long }])).toEqual([`LONG lashevet: “${long}”`]);
+    expect(problemsWithFirst([{ english: long, fromRowIndex: 0 }])).toEqual([]);
   });
 
   test('names a meaning added to a word that isn’t a verb', () => {
@@ -117,6 +146,12 @@ describe('gradeMeanings', () => {
     expect(gradeMeanings(lashevet, { meanings }).problems).toEqual([
       'SKIPPED lashevet: “to settle, to establish a residence”',
     ]);
+    const dictionaryDefinitions = request.dictionaryDefinitions.map(({ english }, index) => ({
+      english,
+      isCovered: index === 2,
+    }));
+    const covered = { ...lashevet, request: { ...request, dictionaryDefinitions } };
+    expect(gradeMeanings(covered, { meanings }).problems).toEqual([]);
   });
 
   test('names a preposition the learner chose that the answer overrides', () => {
@@ -131,9 +166,37 @@ describe('gradeMeanings', () => {
     ]);
   });
 
-  test('names a line of the learner’s that the answer rewords', () => {
-    expect(problemsWith({ request: { ...request, meanings: [{ english: 'to sit' }] } })).toEqual([
+  test('names a line of the learner’s that the answer rewords, or gives without pointing at it', () => {
+    function lineOf(english: string) {
+      return { request: { ...request, meanings: [{ english }] } };
+    }
+    expect(problemsWithFirst([{ fromRowIndex: 0 }], lineOf('to sit'))).toEqual([
       'REWORDED lashevet: “to sit”',
     ]);
+    expect(problemsWithFirst([{}], lineOf('to sit, sit down'))).toEqual([
+      'REWORDED lashevet: “to sit, sit down”',
+    ]);
+  });
+
+  test('lists a noun’s line without a preposition', () => {
+    const kelev: MeaningsCase = {
+      name: 'kelev',
+      request: {
+        partOfSpeech: 'noun',
+        word: 'כלב',
+        pointed: 'כֶּלֶב',
+        meanings: [{ english: 'dog' }],
+        dictionaryDefinitions: [],
+        dictionaryPrepositions: [],
+      },
+      expected: [],
+      combined: [],
+      uncommon: [],
+    };
+    const meanings = [{ english: 'dog', fromRowIndex: 0, fromDefinitionIndices: [] }];
+    expect(gradeMeanings(kelev, { meanings })).toEqual({
+      problems: [],
+      lines: ['kelev:', '  dog from line 1'],
+    });
   });
 });

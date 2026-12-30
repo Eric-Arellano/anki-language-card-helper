@@ -149,7 +149,7 @@ About 2,600 lines.
 - **For PR 11**: keep `claude-combined-meanings` in `meanings.screenshot.ts`. It is all that shows the list of
   definitions that Claude combined.
 
-## PR 7: Claude's prompts
+## PR 7 (done): Claude's prompts
 
 About 1,300 lines, by the rule under “Prompts”.
 
@@ -157,6 +157,8 @@ About 1,300 lines, by the rule under “Prompts”.
   graders' tests in `evals/`.
 - **Look first at**: the group “for the examples” in `suggest`, and the last test in `check-prompt`.
 - The prompts don't change, so no eval has to run.
+- **The snapshot of a verb's whole prompt for its meanings went too**, since it was all fixed wording. A test now checks
+  that every rule in `meaning-rules.ts` reaches the prompt of its part of speech.
 
 ## PR 8 (done): The shared packages and the site
 
