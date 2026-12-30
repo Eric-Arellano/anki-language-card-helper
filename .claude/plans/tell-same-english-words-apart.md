@@ -220,6 +220,7 @@ It has two commands, so that what the free one finds can be read before paying f
 **Before PR 2 is released, fix the Styling in my Anki.** It is a draft from before #489 merged, which `versions.json`
 doesn't know, so the card helper takes it for one I edited and never updates it. A card that names a word would say “car,
 not (also אוטו)”. Paste `styling.css` over it in Tools › Manage Note Types › Cards, and check my partner's too.
+It also has the rule for `.no-hint`, which the snapshot in PR 3 must keep.
 
 The rest is for the Writing hint. These are mine to do, in this order. My partner's Anki needs them too, on the same
 evening, with no deck shared until both are done.

@@ -95,21 +95,20 @@ export const HOW_TO_REPLACE_THE_DRAFT: Record<PartOfSpeech, string> = {
  * the list of them, which is why the word has a hint.
  */
 export function neededReadingHintHelp({
-  isDraft,
+  isTheApps,
   isMissing,
   isDeclined,
 }: {
-  isDraft: boolean;
+  isTheApps: boolean;
   isMissing: boolean;
   isDeclined: boolean;
 }): Guidance {
   if (isDeclined) return { summary: 'Your card will show no hint.' };
   if (isMissing) return { summary: 'A hint on your card would show which word to read.' };
-  const nextStep = isDraft
-    ? 'The card helper drafted the hint, and you can edit it.'
-    : "Make sure your hint doesn't also fit the other words.";
   return {
-    summary: `Your card will show this hint, so you'll know which word to read. ${nextStep}`,
+    summary: isTheApps
+      ? 'Your card will show this hint.'
+      : "Your card will show this hint. Make sure your hint doesn't also fit the other words.",
   };
 }
 

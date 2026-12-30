@@ -15,7 +15,7 @@ vi.mock('#lib/api/dictionary.ts', () => ({ fetchHomographs: vi.fn() }));
 
 const lookup = {
   match: 'exact' as const,
-  candidates: [realEntry('ספר', 'noun'), realEntry('ספר', 'verb')],
+  candidates: [realEntry('ספר', 'noun'), realEntry('ספר', 'verb'), realEntry('ספר', 'noun', 'סַפָּר')],
   titleHasEntry: true,
 };
 
@@ -34,7 +34,10 @@ const toCount: SpelledWord = {
 // Wiktionary has neither, so there is nothing to tell it apart from.
 const unknown: SpelledWord = { ...book, pointed: '', meanings: ['a word it lacks'] };
 
+// For “book”, and for “book” with the barber unchecked.
+const NOT_BARBER = 'a noun, not “barber”';
 const NOT_A_VERB = 'a noun, not a verb';
+// For “to count”, whose two nouns share a checkbox.
 const NOT_A_NOUN = 'a verb, not a noun';
 
 let stop: () => void = () => {};
@@ -63,6 +66,14 @@ function start({
     text: () => draft.edits.readingHint,
     type: (typed: string) => {
       draft.edits.readingHint = typed;
+      flushSync();
+    },
+    check: (pointed: string, isChecked: boolean) => {
+      const part = hint.others?.parts.find(({ readings }) =>
+        readings.some((reading) => reading.pointed === pointed),
+      );
+      if (part === undefined) throw new Error(`No checkbox for ${pointed}`);
+      hint.check(part, isChecked);
       flushSync();
     },
     change: (next: SpelledWord | undefined) => {
@@ -94,8 +105,8 @@ describe('createReadingHint', () => {
     const { hint, text } = start();
     expect(hint.isPending).toBe(true);
     await answered();
-    expect(text()).toBe(NOT_A_VERB);
-    expect(hint.isDraft).toBe(true);
+    expect(text()).toBe(NOT_BARBER);
+    expect(hint.checked).toEqual(hint.others?.parts);
     expect(hint.isPending).toBe(false);
   });
 
@@ -103,7 +114,7 @@ describe('createReadingHint', () => {
     const { hint, text, change } = start();
     await answered();
     change(toCount);
-    expect(text()).toBe(NOT_A_VERB);
+    expect(text()).toBe(NOT_BARBER);
     expect(hint.isPending).toBe(true);
     await answered();
     expect(text()).toBe(NOT_A_NOUN);
@@ -118,7 +129,7 @@ describe('createReadingHint', () => {
     expect(hint.isMissing).toBe(false);
     change(book);
     await answered();
-    expect(text()).toBe(NOT_A_VERB);
+    expect(text()).toBe(NOT_BARBER);
   });
 
   test('takes the draft away with the word', async () => {
@@ -137,7 +148,7 @@ describe('createReadingHint', () => {
     expect(hint.isPending).toBe(false);
     await answered();
     expect(text()).toBe('קראתי ספר');
-    expect(hint.isDraft).toBe(false);
+    expect(hint.checked).toBeUndefined();
   });
 
   test('leaves what was typed before the first answer', async () => {
@@ -159,15 +170,81 @@ describe('createReadingHint', () => {
     type(NOT_A_NOUN);
     change(book);
     await answered();
-    expect(text()).toBe(NOT_A_VERB);
+    expect(text()).toBe(NOT_BARBER);
   });
 
   test('follows the word from a restored draft', async () => {
-    const { text, change } = start({ text: NOT_A_VERB });
+    const { text, change } = start({ text: NOT_BARBER });
     await answered();
     change(toCount);
     await answered();
     expect(text()).toBe(NOT_A_NOUN);
+  });
+
+  describe('once the learner unchecks a reading', () => {
+    test('leaves it out, and rules it out again once checked', async () => {
+      const { text, check } = start();
+      await answered();
+      check('סַפָּר', false);
+      expect(text()).toBe(NOT_A_VERB);
+      check('סָפַר', false);
+      expect(text()).toBe(NO_READING_HINT);
+      check('סַפָּר', true);
+      expect(text()).toBe('not “barber”');
+    });
+
+    test('keeps it unchecked while the word changes, and checks what is new', async () => {
+      const { hint, text, check, change } = start();
+      await answered();
+      check('סַפָּר', false);
+      change({ ...book, meanings: ['novel'] });
+      expect(hint.isPending).toBe(true);
+      await answered();
+      expect(text()).toBe(NOT_A_VERB);
+      // “Book” joins the barber's checkbox.
+      change(toCount);
+      await answered();
+      expect(text()).toBe(NOT_A_NOUN);
+    });
+
+    test('keeps it unchecked while the word has no list for a moment', async () => {
+      const { text, check, change } = start();
+      await answered();
+      check('סַפָּר', false);
+      change(unknown);
+      await answered();
+      change(book);
+      await answered();
+      expect(text()).toBe(NOT_A_VERB);
+    });
+
+    test('reads what is unchecked from a restored hint, and the word can still change', async () => {
+      const { hint, text, change } = start({ text: NOT_A_VERB });
+      await answered();
+      expect(hint.checked?.map(({ says }) => says.kind)).toEqual(['partOfSpeech']);
+      change({ ...book, meanings: ['novel'] });
+      await answered();
+      expect(text()).toBe(NOT_A_VERB);
+    });
+  });
+
+  describe('in place of a hint that the learner typed', () => {
+    test('offers the hint without what they had unchecked', async () => {
+      const { hint, type, check } = start();
+      await answered();
+      check('סַפָּר', false);
+      type('קראתי ספר');
+      expect(hint.draft).toBe(NOT_A_VERB);
+    });
+
+    test('offers the whole hint if they had unchecked everything', async () => {
+      const { hint, type, check } = start();
+      await answered();
+      check('סַפָּר', false);
+      check('סָפַר', false);
+      type('קראתי ספר');
+      expect(hint.draft).toBe(NOT_BARBER);
+    });
   });
 
   describe('with no hint chosen', () => {
@@ -177,28 +254,8 @@ describe('createReadingHint', () => {
       type(NO_READING_HINT);
       expect(hint.isDeclined).toBe(true);
       expect(hint.isMissing).toBe(false);
-      expect(hint.isDraft).toBe(false);
+      expect(hint.checked).toEqual([]);
       expect(hint.isShown).toBe(true);
-    });
-
-    test('holds while the word changes but its draft doesn’t', async () => {
-      const { hint, text, type, change } = start();
-      await answered();
-      type(NO_READING_HINT);
-      change({ ...book, meanings: ['novel'] });
-      expect(hint.isPending).toBe(true);
-      await answered();
-      expect(fetchHomographs).toHaveBeenCalledTimes(2);
-      expect(text()).toBe(NO_READING_HINT);
-    });
-
-    test('drafts again once the word has other readings', async () => {
-      const { text, type, change } = start();
-      await answered();
-      type(NO_READING_HINT);
-      change(toCount);
-      await answered();
-      expect(text()).toBe(NOT_A_NOUN);
     });
 
     test('goes away, with the section, once the word needs no hint', async () => {
@@ -265,8 +322,8 @@ describe('createReadingHint', () => {
 
     test('shows a hint that Anki holds, even once the app takes it away', async () => {
       const { hint, text, change } = start({
-        text: NOT_A_VERB,
-        inAnki: NOT_A_VERB,
+        text: NOT_BARBER,
+        inAnki: NOT_BARBER,
         isNewWord: false,
       });
       await answered();
@@ -288,7 +345,7 @@ describe('createReadingHint', () => {
     });
 
     test('has a hint that is the draft follow the word', async () => {
-      const { text, change } = start({ text: NOT_A_VERB, isNewWord: false });
+      const { text, change } = start({ text: NOT_BARBER, isNewWord: false });
       await answered();
       change(toCount);
       await answered();
