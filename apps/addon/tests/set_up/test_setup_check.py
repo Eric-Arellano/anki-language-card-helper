@@ -144,40 +144,18 @@ def test_setup_takes_the_other_fields_in_any_order(collection: Collection, ask: 
     }
 
 
-def test_setup_says_when_word_is_not_the_first_field(collection: Collection, ask: Ask) -> None:
-    add(ask)
-    move_word_to_second_field(collection)
-
-    assert read_setup(ask) == {
-        "makesDeck": False,
-        "hasAddedWord": True,
-        "problem": {"message": WORD_NOT_FIRST_MESSAGE},
-    }
-
-
-def test_an_add_is_refused_when_word_is_not_the_first_field(
+def test_nothing_is_added_when_word_is_not_the_first_field(
     collection: Collection, ask: Ask
 ) -> None:
     add(ask)
-    move_word_to_second_field(collection)
-    notes = collection.find_notes("")
-    # With the first field filled in, Anki itself would take the note.
-    response = add(ask, {"Word": "כלב", "Word pointed": "כֶּלֶב"})
-
-    assert response == ApiResponse(
-        HTTPStatus.SERVICE_UNAVAILABLE, {"message": WORD_NOT_FIRST_MESSAGE}
-    )
-    assert collection.find_notes("") == notes
-
-
-WORD_NOT_FIRST_MESSAGE = (
-    "Anki's “Hebrew” note type must have “Word” as its first field. Choose “Tools › Manage Note "
-    "Types”, select “Hebrew”, and click “Fields”. Then select “Word”, click “Reposition”, and "
-    "enter 1. Click “Save” to keep the new order."
-)
-
-
-def move_word_to_second_field(collection: Collection) -> None:
     note_type = note_type_named(collection, "Hebrew")
     collection.models.reposition_field(note_type, note_type["flds"][0], 1)
     collection.models.update_dict(note_type)
+
+    assert_refuses(
+        collection,
+        ask,
+        "Anki's “Hebrew” note type must have “Word” as its first field. Choose “Tools › Manage "
+        "Note Types”, select “Hebrew”, and click “Fields”. Then select “Word”, click “Reposition”, "
+        "and enter 1. Click “Save” to keep the new order.",
+    )

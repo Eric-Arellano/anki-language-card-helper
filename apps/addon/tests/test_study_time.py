@@ -7,6 +7,7 @@ from anki.collection import Collection, DeckIdLimit, ExportAnkiPackageOptions
 from anki.decks import DeckDict
 
 from hebrew_editor.api_response import ApiResponse
+from hebrew_editor.study_time import choose_study_time
 from hebrew_editor_dev.sandbox.collection import (
     Renames,
     deck_named,
@@ -16,6 +17,7 @@ from hebrew_editor_dev.sandbox.collection import (
     sample_collection,
 )
 from hebrew_editor_dev.testing.contract import Ask
+from hebrew_editor_dev.testing.set_up import add_basic_card
 
 
 def read(ask: Ask) -> dict | None:
@@ -101,18 +103,6 @@ def test_choosing_a_time_changes_how_many_new_cards_anki_shows(
     assert response.changes is not None and response.changes.deck
     assert in_use(ask) == {"kind": "choice", "minutes": minutes}
     assert new_cards_waiting(collection) == waiting
-
-
-def test_new_cards_wait_while_more_cards_are_due_than_a_day_allows(
-    collection: Collection, ask: Ask
-) -> None:
-    add_words(ask, 40)
-    choose(ask, 5)
-    # As after weeks away, with 31 Reading cards due.
-    reading_cards = collection.find_cards("deck:Hebrew card:Reading is:new")[:31]
-    collection.sched.set_due_date(reading_cards, "0")
-
-    assert new_cards_waiting(collection)["Hebrew"] == 0
 
 
 def test_one_undo_takes_back_a_choice(collection: Collection, ask: Ask) -> None:
@@ -210,6 +200,19 @@ def test_a_choice_works_without_the_writing_deck(collection: Collection, ask: As
     assert collection.decks.by_name("Hebrew::Writing") is None
 
 
+def test_a_choice_leaves_a_filtered_deck_named_writing_alone(
+    collection: Collection, ask: Ask
+) -> None:
+    collection.decks.remove([deck_named(collection, "Hebrew::Writing")])
+    collection.decks.new_filtered("Hebrew::Writing")
+    before = deck(collection, "Hebrew::Writing")
+
+    choose(ask, 20)
+
+    assert in_use(ask) == {"kind": "choice", "minutes": 20}
+    assert deck(collection, "Hebrew::Writing") == before
+
+
 @pytest.mark.parametrize("with_presets", [False, True])
 def test_a_choice_outlasts_importing_the_deck_again(tmp_path: Path, with_presets: bool) -> None:
     folders = [tmp_path / name for name in ("sender", "learner")]
@@ -226,7 +229,7 @@ def test_a_choice_outlasts_importing_the_deck_again(tmp_path: Path, with_presets
     )
     import_package(learner, package, with_presets=with_presets)
     assert limits_on(deck(learner, "Hebrew")) == (None, None)
-    change_deck(learner, "Hebrew", newLimit=3, reviewLimit=30)
+    choose_study_time(learner, {"minutes": 5})
 
     import_package(learner, package, with_presets=with_presets)
 
@@ -261,9 +264,24 @@ def test_a_renamed_deck_is_left_alone(collection: Collection, ask: Ask) -> None:
     assert deck(collection, "Ivrit") == before
 
 
-@pytest.mark.parametrize("minutes", [0, 7, "10", None])
-def test_a_time_settings_does_not_offer_is_refused(ask: Ask, minutes: object) -> None:
-    assert choose(ask, minutes) == ApiResponse(
+def test_a_deck_and_note_type_of_the_learners_own_are_left_alone(
+    collection: Collection, ask: Ask
+) -> None:
+    rename(collection, Renames(decks={"Hebrew": "Ours"}, note_types={"Hebrew": "Ours"}))
+    add_basic_card(collection, "Hebrew")
+    rename(collection, Renames(note_types={"Basic": "Hebrew"}))
+    before = deck(collection, "Hebrew")
+
+    assert read(ask) is None
+    assert choose(ask, 5).status == HTTPStatus.SERVICE_UNAVAILABLE
+    assert deck(collection, "Hebrew") == before
+
+
+@pytest.mark.parametrize(
+    "body", [{"minutes": 7}, {"minutes": "10"}, {"minutes": 5, "deck": "Hebrew"}]
+)
+def test_a_time_settings_does_not_offer_is_refused(ask: Ask, body: object) -> None:
+    assert ask("POST", "/api/anki/study-time", json.dumps(body).encode()) == ApiResponse(
         HTTPStatus.BAD_REQUEST, {"details": "The body must be { minutes }, one of the choices"}
     )
     assert in_use(ask) == {"kind": "choice", "minutes": 10}

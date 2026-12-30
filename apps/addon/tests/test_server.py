@@ -11,6 +11,7 @@ import pytest
 
 from hebrew_editor import anthropic_api
 from hebrew_editor_dev.paths import CLAUDE_FIXTURES, TONE
+from hebrew_editor_dev.sandbox import scenario as scenario_module
 from hebrew_editor_dev.sandbox.claude_replies import NOTHING_QUEUED
 from hebrew_editor_dev.sandbox.collection import picture_fixtures
 from hebrew_editor_dev.sandbox.sandbox import Sandbox
@@ -109,6 +110,19 @@ def test_server_refuses_a_reset_that_names_no_scenario(
     sandbox_url: str, body: bytes, error: str
 ) -> None:
     assert post(sandbox_url + "/sandbox/reset", body) == (400, {"error": error})
+
+
+def test_server_refuses_a_reset_to_a_scenario_that_names_a_missing_fixture(
+    sandbox_url: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "odd.json").write_text('{"notes": ["missing.json"]}', encoding="utf-8")
+    monkeypatch.setattr(scenario_module, "SCENARIOS", tmp_path)
+
+    status, reply = post(sandbox_url + "/sandbox/reset", b'{"scenario": "odd"}')
+
+    assert status == 400
+    assert isinstance(reply, dict)
+    assert "missing.json" in reply["error"]
 
 
 def test_server_adds_a_note_for_the_page(sandbox_url: str) -> None:

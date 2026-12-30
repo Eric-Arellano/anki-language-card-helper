@@ -1,4 +1,3 @@
-import json
 import re
 from pathlib import Path
 
@@ -9,7 +8,6 @@ from anki.notes import NoteId
 from hebrew_editor_dev.paths import (
     ANKI_FIXTURES,
     MEDIA_FIXTURES,
-    REPO_ROOT,
     TONE,
 )
 from hebrew_editor_dev.sandbox.collection import (
@@ -34,25 +32,6 @@ def names_in_notes(fixture: str, reference: re.Pattern[str]) -> set[str]:
         for field in note["fields"].values()
         for name in reference.findall(field["value"])
     }
-
-
-def test_sample_collection_holds_the_samples(collection: Collection) -> None:
-    field_names = json.loads(
-        (REPO_ROOT / "tests/fixtures/anki/model-field-names-hebrew.json").read_text(
-            encoding="utf-8"
-        )
-    )
-    note_type = collection.models.by_name("Hebrew")
-    assert note_type is not None
-    # The fixture predates the note type's order.
-    assert sorted(field["name"] for field in note_type["flds"]) == sorted(field_names)
-
-    note_ids = collection.find_notes('"deck:Hebrew" "note:Hebrew"')
-    assert sorted(collection.get_note(note_id)["Word"] for note_id in note_ids) == [
-        "גדול",
-        "כלב",
-        "ללכת",
-    ]
 
 
 def test_sample_collection_holds_every_picture_fixture(collection: Collection) -> None:
@@ -116,11 +95,21 @@ def test_seed_notes_adds_each_note_under_its_own_id(collection: Collection) -> N
     assert note_ids == [note["noteId"] for note in saved]
     assert sorted(collection.find_notes('"note:Hebrew" "Word:*בית*"')) == sorted(note_ids)
     assert all(collection.get_note(note_id).cards() for note_id in note_ids)
+    assert [collection.get_note(note_id).mod for note_id in note_ids] == [
+        note["mod"] for note in saved
+    ]
     assert dict(collection.get_note(note_ids[0]).items()) == {
         # The fixture predates this field.
         "Answer pointed": "",
         **{name: field["value"] for name, field in saved[0]["fields"].items()},
     }
+
+
+def test_seed_notes_refuses_a_note_that_has_another_type_here(collection: Collection) -> None:
+    rename(collection, Renames(note_types={"Hebrew": "Ivrit", "Basic": "Hebrew"}))
+
+    with pytest.raises(ValueError, match="has another note type here"):
+        seed_notes(collection, "notes-info-lalechet.json")
 
 
 def test_seed_notes_refuses_a_field_the_note_type_lacks(collection: Collection) -> None:

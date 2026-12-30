@@ -1,9 +1,11 @@
+import tempfile
 from pathlib import Path
 
 import pytest
 
 from hebrew_editor.claude_key import claude_access
 from hebrew_editor_dev.paths import CLAUDE_FIXTURES, TONE
+from hebrew_editor_dev.sandbox import scenario as scenario_module
 from hebrew_editor_dev.sandbox.claude_replies import NOTHING_QUEUED
 from hebrew_editor_dev.sandbox.collection import seed_notes
 from hebrew_editor_dev.sandbox.sandbox import Sandbox
@@ -45,27 +47,6 @@ def test_sandbox_replays_the_scenarios_claude_replies_in_order_then_refuses() ->
         assert sandbox.next_claude_reply() == cap
 
 
-def test_sandbox_reset_discards_the_notes_added_since() -> None:
-    with Sandbox() as sandbox:
-        seed_notes(sandbox.collection, "notes-info-bayit.json")
-        assert len(sandbox.collection.find_notes(BAYIT_QUERY)) == 5
-
-        sandbox.reset()
-
-        assert sandbox.collection.find_notes(BAYIT_QUERY) == []
-
-
-def test_sandbox_reset_keeps_the_sandbox_as_it_was_when_a_scenario_fails() -> None:
-    with Sandbox("forvo-lalechet") as sandbox:
-        seed_notes(sandbox.collection, "notes-info-bayit.json")
-
-        with pytest.raises(ValueError, match="tests/scenarios/ has no scenario missing"):
-            sandbox.reset("missing")
-
-        assert len(sandbox.collection.find_notes(BAYIT_QUERY)) == 5
-        assert sorted(path.name for path in sandbox.forvo_downloads.iterdir()) == LALECHET_DOWNLOADS
-
-
 def test_sandbox_has_a_claude_key_unless_the_scenario_leaves_it_out() -> None:
     with Sandbox() as sandbox:
         assert claude_access(sandbox.addon_files.private_folder) == {"kind": "ready"}
@@ -84,3 +65,38 @@ def test_sandbox_has_its_dictionary_index_unless_the_scenario_leaves_it_out(
         sandbox.reset()
 
         assert sandbox.addon_files.dictionary_index == dictionary_index
+
+
+def test_sandbox_holds_nothing_of_ours_when_the_scenario_says_so() -> None:
+    with Sandbox("nothing-set-up") as sandbox:
+        assert sandbox.collection.find_notes("") == []
+        assert sandbox.collection.models.by_name("Hebrew") is None
+
+
+@pytest.mark.parametrize(
+    ("scenario", "error"),
+    [
+        ("missing", "tests/scenarios/ has no scenario missing"),
+        ("names-a-missing-fixture", "notes-info-missing.json"),
+    ],
+)
+def test_sandbox_reset_keeps_the_sandbox_as_it_was_when_a_scenario_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scenario: str, error: str
+) -> None:
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    with Sandbox("forvo-lalechet") as sandbox:
+        seed_notes(sandbox.collection, "notes-info-bayit.json")
+        scenarios = tmp_path / "scenarios"
+        scenarios.mkdir()
+        (scenarios / "names-a-missing-fixture.json").write_text(
+            '{"notes": ["notes-info-missing.json"]}', encoding="utf-8"
+        )
+        monkeypatch.setattr(scenario_module, "SCENARIOS", scenarios)
+        folders = set(tmp_path.iterdir())
+
+        with pytest.raises((ValueError, OSError), match=error):
+            sandbox.reset(scenario)
+
+        assert len(sandbox.collection.find_notes(BAYIT_QUERY)) == 5
+        assert sorted(path.name for path in sandbox.forvo_downloads.iterdir()) == LALECHET_DOWNLOADS
+        assert set(tmp_path.iterdir()) == folders

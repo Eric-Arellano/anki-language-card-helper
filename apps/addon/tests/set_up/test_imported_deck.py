@@ -5,6 +5,7 @@ import pytest
 from anki.collection import Collection
 from anki.decks import DEFAULT_DECK_CONF_ID
 
+from hebrew_editor_dev.sandbox.collection import note_type_named
 from hebrew_editor_dev.testing.contract import Ask
 from hebrew_editor_dev.testing.set_up import (
     KELEV,
@@ -190,16 +191,19 @@ def test_the_first_add_turns_on_fsrs_after_studying_only_an_imported_deck(
     assert everything_in(collection) == studied
 
 
-def test_the_first_add_after_an_import_leaves_fsrs_unset_when_another_deck_has_reviews(
+def test_the_first_add_turns_on_fsrs_when_the_learner_chose_a_deck_for_imported_cards(
     collection: Collection, ask: Ask, tmp_path: Path
 ) -> None:
     import_deck(collection, tmp_path)
-    answer(collection, add_basic_card(collection, "Default"), 3)
+    # So no deck is left to make, which would turn it on too.
+    note_type = note_type_named(collection, "Hebrew")
+    for template in note_type["tmpls"]:
+        template["did"] = deck_id(collection, "Everything")
+    collection.models.update_dict(note_type)
 
     add(ask, KELEV)
 
-    assert collection.get_config("fsrs") is None
-    assert preset_of(collection, "Hebrew")["name"] == "Hebrew"
+    assert collection.get_config("fsrs") is True
 
 
 def test_the_first_add_after_an_import_leaves_fsrs_off_when_the_learner_turned_it_off(

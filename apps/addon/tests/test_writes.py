@@ -93,7 +93,12 @@ def test_add_note_puts_its_cards_in_the_deck(collection: Collection, ask: Ask) -
         template["did"] = None
     collection.models.update_dict(note_type)
     body = json.dumps(
-        {"fields": {"Word": "דג"}, "allowDuplicate": False, "cardTypesToSuspend": []}
+        {
+            # Without a meaning, a word has no Writing card, whose own deck would be another.
+            "fields": {"Word": "דג", "Meanings": "fish"},
+            "allowDuplicate": False,
+            "cardTypesToSuspend": [],
+        }
     ).encode()
 
     response = ask("POST", "/api/anki/notes", body)
@@ -101,7 +106,7 @@ def test_add_note_puts_its_cards_in_the_deck(collection: Collection, ask: Ask) -
     assert response.status == HTTPStatus.OK
     [note_id] = collection.find_notes("Word:דג")
     cards = collection.get_note(note_id).cards()
-    assert {collection.decks.name(card.did) for card in cards} == {DECK}
+    assert [collection.decks.name(card.did) for card in cards] == [DECK, DECK]
 
 
 def test_save_note_refuses_a_note_of_another_type(collection: Collection, ask: Ask) -> None:

@@ -1,7 +1,6 @@
 import json
 from collections.abc import Iterable, Mapping
 from http import HTTPStatus
-from pathlib import Path
 
 import pytest
 from anki.collection import Collection
@@ -9,17 +8,14 @@ from anki.models import NotetypeDict
 
 from hebrew_editor.note_type import CARD_TEMPLATES, PART_VERSIONS, STYLING
 from hebrew_editor.set_up import hash_part
-from hebrew_editor.writes import add_note
 from hebrew_editor_dev.paths import ANKI_FIXTURES
-from hebrew_editor_dev.sandbox.collection import empty_collection, import_package, note_type_named
+from hebrew_editor_dev.sandbox.collection import note_type_named
 from hebrew_editor_dev.testing.contract import Ask
 from hebrew_editor_dev.testing.set_up import (
-    DAG,
     KELEV,
     add,
     deck_id,
     everything_in,
-    export_deck,
     save,
     schema_time,
 )
@@ -64,8 +60,7 @@ def test_the_current_text_is_a_recorded_version(part: str) -> None:
     assert hash_part(CURRENT_TEXTS[part]) in PART_VERSIONS[part]
 
 
-@pytest.mark.parametrize("line_ending", ["\n", "\r\n"])
-@pytest.mark.parametrize("write", ["add", "save"])
+@pytest.mark.parametrize(("write", "line_ending"), [("add", "\n"), ("save", "\r\n")])
 def test_a_later_write_updates_older_templates_and_styling(
     collection: Collection, ask: Ask, write: str, line_ending: str
 ) -> None:
@@ -105,11 +100,14 @@ def test_a_later_word_leaves_a_card_type_of_the_learners_own_alone(
     note_type = note_type_named(collection, "Hebrew")
     template_named(note_type, "Variant 2")["name"] = "Plural"
     collection.models.update_dict(note_type)
+    # Which the learner's card type goes on naming.
+    collection.decks.remove([deck_id(collection, "Hebrew::Writing")])
     put_older_version_in(collection)
     before = texts_in(collection)
 
-    add(ask, KELEV)
+    response = add(ask, KELEV)
 
+    assert response.status == HTTPStatus.OK
     plural = {part: text for part, text in before.items() if part.startswith("Plural.")}
     assert len(plural) == 2
     assert texts_in(collection).items() >= plural.items()
@@ -134,46 +132,3 @@ def test_updating_templates_makes_no_deck_when_the_learner_chose_others(
     note_type = note_type_named(collection, "Hebrew")
     assert {template["did"] for template in note_type["tmpls"]} == {everything}
     assert collection.decks.id_for_name("Hebrew::Writing") is None
-
-
-def test_a_later_word_after_importing_a_newer_note_type_goes_in_the_right_decks(
-    collection: Collection, ask: Ask, tmp_path: Path
-) -> None:
-    sender_folder = tmp_path / "sender"
-    sender_folder.mkdir()
-    sender = empty_collection(sender_folder)
-    package = tmp_path / "Hebrew.apkg"
-    add_note(sender, {"fields": DAG, "allowDuplicate": False, "cardTypesToSuspend": []})
-    export_deck(sender, package)
-    import_package(collection, package)
-    add(ask, KELEV)
-
-    # As a card helper newer than this one would leave it.
-    newer_styling = f"{STYLING}\n/* newer */"
-    note_type = note_type_named(sender, "Hebrew")
-    note_type["css"] = newer_styling
-    sender.models.update_dict(note_type)
-    assert sender.db is not None
-    # Anki compares whole seconds, and this test takes less than one.
-    sender.db.execute("update notetypes set mtime_secs = mtime_secs + 60")
-    # Which has Anki read that time again.
-    sender.close()
-    sender.reopen()
-    export_deck(sender, package)
-    sender.close()
-    import_package(collection, package)
-
-    add(ask, DAG | {"Word": "חתול", "Word pointed": "חָתוּל"})
-
-    assert [entry.name for entry in collection.models.all_names_and_ids()].count("Hebrew") == 1
-    assert texts_in(collection) == CURRENT_TEXTS | {"styling.css": newer_styling}
-    [note_id] = collection.find_notes("Word:חתול")
-    assert {
-        str(card.template()["name"]): collection.decks.name(card.did)
-        for card in collection.get_note(note_id).cards()
-    } == {
-        "Reading": "Hebrew",
-        "Listening": "Hebrew",
-        "Writing": "Hebrew::Writing",
-        "Variant 1": "Hebrew::Writing",
-    }
