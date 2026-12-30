@@ -379,6 +379,26 @@
     }
   },
   {
+    "id": 36,
+    "title": "ספר",
+    "pointed": "סַפָּר",
+    "wiktionaryPartOfSpeech": "noun",
+    "definitions": ["barber"],
+    "roots": [],
+    "alternatives": [],
+    "etymologyNumber": "2",
+    "partOfSpeech": "noun",
+    "noun": {
+      "gender": {
+        "gender": "m",
+        "pluralOnly": false
+      },
+      "plurals": [],
+      "feminineSingulars": [],
+      "femininePlurals": []
+    }
+  },
+  {
     "id": 26,
     "title": "אכל",
     "pointed": "אָכַל",

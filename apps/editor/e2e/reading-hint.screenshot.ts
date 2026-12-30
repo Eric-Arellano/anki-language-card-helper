@@ -13,6 +13,20 @@ test('drafted', async ({ page }) => {
   await expectScreenshots(readingHint(page), 'drafted');
 });
 
+test('some-unchecked', async ({ page }) => {
+  await startSefer(page);
+  await readingHint(page)
+    .getByRole('checkbox', { name: /barber/ })
+    .uncheck();
+  await expect(readingHint(page).getByRole('textbox')).toHaveValue('a noun, not “border”');
+  await expectScreenshots(readingHint(page), 'some-unchecked');
+});
+
+test('shared-checkbox', async ({ page }) => {
+  await startOchel(page);
+  await expectScreenshots(readingHint(page), 'shared-checkbox');
+});
+
 test('edited', async ({ page }) => {
   await startSefer(page);
   await readingHint(page).getByRole('textbox').fill('קראתי ספר');
@@ -22,11 +36,7 @@ test('edited', async ({ page }) => {
 });
 
 test('missing', async ({ page }) => {
-  await typeWordIntoNewCard(page, 'אוכל');
-  await pickWiktionaryEntry(page, /food/);
-  // A verb in each tense a reading can have.
-  await expect(readingHint(page).getByText(/the past tense of/)).toBeVisible();
-  await expect(readingHint(page).getByText(/the present tense of/)).toBeVisible();
+  await startOchel(page);
   await readingHint(page).getByRole('textbox').fill('');
   await expect(readingHint(page).getByRole('button', { name: /^Use the draft/ })).toBeVisible();
   await expectScreenshots(readingHint(page), 'missing');
@@ -34,8 +44,9 @@ test('missing', async ({ page }) => {
 
 test('no-hint', async ({ page }) => {
   await startSefer(page);
-  await readingHint(page).getByRole('textbox').fill('');
-  await readingHint(page).getByRole('button', { name: 'No hint needed' }).click();
+  for (const checkbox of await readingHint(page).getByRole('checkbox').all()) {
+    await checkbox.uncheck();
+  }
   await expect(readingHint(page).getByText('Your card will show no hint.')).toBeVisible();
   await expectScreenshots(readingHint(page), 'no-hint');
 });
@@ -55,6 +66,14 @@ async function startSefer(page: Page) {
   await typeWordIntoNewCard(page, 'ספר');
   await pickWiktionaryEntry(page, 'book');
   await expect(readingHint(page).getByText('could also be read as:')).toBeVisible();
+}
+
+async function startOchel(page: Page) {
+  await typeWordIntoNewCard(page, 'אוכל');
+  await pickWiktionaryEntry(page, /food/);
+  // A verb in each tense a reading can have.
+  await expect(readingHint(page).getByText(/the past tense of/)).toBeVisible();
+  await expect(readingHint(page).getByText(/the present tense of/)).toBeVisible();
 }
 
 function readingHint(page: Page) {

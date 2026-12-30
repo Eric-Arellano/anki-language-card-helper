@@ -25,6 +25,7 @@ import {
 import { foundInDictionary } from './testing/stub-addon.ts';
 
 const book = realEntry('ספר', 'noun');
+const barber = realEntry('ספר', 'noun', 'סַפָּר');
 const toCount = realEntry('ספר', 'verb');
 const toEat = realEntry('אכל', 'verb');
 const toAsk = realEntry('שאל', 'verb');
@@ -34,6 +35,7 @@ const LISTS_THE_READINGS = wholeText('Without niqqud, ספר could also be read 
 const DRAFT = 'a noun, not a verb';
 const USE_THE_DRAFT = `Use the draft: ${DRAFT}`;
 const TO_COUNT = wholeText('סָפַר, the past tense of “to count”');
+const TO_COUNT_BOX = { name: 'סָפַר, the past tense of “to count”' };
 
 describe('CardEditor', () => {
   describe('for the reading hint', () => {
@@ -43,11 +45,31 @@ describe('CardEditor', () => {
       expect(await screen.findByText(LISTS_THE_READINGS)).toBeTruthy();
       expect(screen.getByText(TO_COUNT)).toBeTruthy();
       expect(noteField('Reading hint').value).toBe(DRAFT);
-      expect(descriptions(noteField('Reading hint'))).toEqual([
-        "Your card will show this hint, so you'll know which word to read. The card helper " +
-          'drafted the hint, and you can edit it.',
-      ]);
+      expect(descriptions(noteField('Reading hint'))).toEqual(['Your card will show this hint.']);
       expect(await addToDeck(requests)).toMatchObject({ fields: { 'Reading hint': DRAFT } });
+    });
+
+    test('leaves out a reading that the learner unchecks', async () => {
+      const requests = await renderConnectedEditor({
+        lookup: foundInDictionary(book, toCount, barber),
+      });
+      await pickEntry(book);
+      const barberBox = await screen.findByRole('checkbox', { name: 'סַפָּר, “barber”' });
+      expect(noteField('Reading hint').value).toBe('a noun, not “barber”');
+      await fireEvent.click(barberBox);
+      expect(noteField('Reading hint').value).toBe(DRAFT);
+      expect(await addToDeck(requests)).toMatchObject({ fields: { 'Reading hint': DRAFT } });
+    });
+
+    test('adds a word without a hint once the learner unchecks every reading', async () => {
+      const requests = await renderConnectedEditor({ lookup: foundInDictionary(book, toCount) });
+      await pickEntry(book);
+      await fireEvent.click(await screen.findByRole('checkbox', TO_COUNT_BOX));
+      expect(noteField('Reading hint').value).toBe('');
+      expect(descriptions(noteField('Reading hint'))).toEqual(['Your card will show no hint.']);
+      expect(await addToDeck(requests)).toMatchObject({
+        fields: { 'Reading hint': NO_READING_HINT },
+      });
     });
 
     test('has the learner check their own against each reading', async () => {
@@ -56,10 +78,14 @@ describe('CardEditor', () => {
       await screen.findByText(LISTS_THE_READINGS);
       await typeInto(noteField('Reading hint'), 'קראתי ספר');
       expect(descriptions(noteField('Reading hint'))).toEqual([
-        "Your card will show this hint, so you'll know which word to read. Make sure your hint " +
-          "doesn't also fit the other words.",
+        "Your card will show this hint. Make sure your hint doesn't also fit the other words.",
       ]);
       expect(screen.getByText(TO_COUNT)).toBeTruthy();
+      expect(screen.queryByRole('checkbox', TO_COUNT_BOX)).toBeNull();
+
+      await fireEvent.click(screen.getByRole('button', { name: USE_THE_DRAFT }));
+      expect(noteField('Reading hint').value).toBe(DRAFT);
+      expect(screen.getByRole('checkbox', TO_COUNT_BOX)).toBeTruthy();
     });
 
     test('won’t add the word once it is cleared, until the draft is put back', async () => {
@@ -78,19 +104,15 @@ describe('CardEditor', () => {
       expect(addButton().disabled).toBe(false);
     });
 
-    test('adds a word whose learner says it needs none', async () => {
-      const requests = await renderConnectedEditor({ lookup: foundInDictionary(book, toCount) });
+    test('takes “No hint needed” in place of a cleared hint', async () => {
+      await renderConnectedEditor({ lookup: foundInDictionary(book, toCount) });
       await pickEntry(book);
       await screen.findByText(LISTS_THE_READINGS);
       await typeInto(noteField('Reading hint'), '');
       await fireEvent.click(screen.getByRole('button', { name: 'No hint needed' }));
-      expect(noteField('Reading hint').value).toBe('');
-      expect(descriptions(noteField('Reading hint'))).toEqual(['Your card will show no hint.']);
       expect(document.activeElement).toBe(noteField('Reading hint'));
-      expect(screen.getByRole('button', { name: USE_THE_DRAFT })).toBeTruthy();
-      expect(await addToDeck(requests)).toMatchObject({
-        fields: { 'Reading hint': NO_READING_HINT },
-      });
+      expect((screen.getByRole('checkbox', TO_COUNT_BOX) as HTMLInputElement).checked).toBe(false);
+      expect(addButton().disabled).toBe(false);
     });
 
     test('won’t add the word until its readings are looked up', async () => {
@@ -145,7 +167,7 @@ describe('CardEditor', () => {
           { ...kelev, fields },
           { kind: 'noKey' },
         );
-        await fireEvent.click(await screen.findByRole('button', { name: USE_THE_DRAFT }));
+        await fireEvent.click(await screen.findByRole('checkbox', TO_COUNT_BOX));
         const section = screen.getByRole('region', { name: 'Reading hint' });
         expect(section.textContent).not.toContain('no-hint');
         await pressCmdEnter();

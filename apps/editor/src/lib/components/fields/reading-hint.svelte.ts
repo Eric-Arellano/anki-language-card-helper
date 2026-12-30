@@ -1,14 +1,20 @@
-// The Reading hint of a word whose spelling has other readings, which the app drafts. The hint is the
-// app's while it reads exactly as the app would write it. It then follows the word as it changes.
-// Any other text is left alone, so nothing has to record who wrote it. A learner's choice of no hint
-// holds until the hint that the app would write changes, since the choice was about those readings.
-// *Rejected: a button that fills in the draft, because every such word needs a hint and the draft is good
-// enough to keep, so it would only add a click.*
+// The Reading hint of a word whose spelling has other readings, which the app writes from the readings
+// that the learner leaves checked. The hint is the app's while it reads exactly as the app would write it,
+// so nothing has to record who wrote it, or which readings were checked. It then follows the word as
+// it changes. Any other text is left alone.
+// *Rejected: having the learner check the readings, because leaving them all checked is always safe, and
+// checking them would add a click to about 1 in 4 words.*
 
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import type { Homograph, SpelledWord } from '@anki-hebrew/card/checks/homographs.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
-import { draftReadingHint, isNoReadingHint } from '@anki-hebrew/card/reading-hint.ts';
+import {
+  isNoReadingHint,
+  partsInReadingHint,
+  type ReadingHintPart,
+  readingHintParts,
+  writeReadingHint,
+} from '@anki-hebrew/card/reading-hint.ts';
 import { untrack } from 'svelte';
 import { fetchHomographs } from '#lib/api/dictionary.ts';
 import { describeError, type Problem } from '#lib/problem.ts';
@@ -19,9 +25,8 @@ export type ReadingHintState = ReturnType<typeof createReadingHint>;
 export type OtherReadings = {
   /** Without niqqud, as it was looked up. */
   word: string;
-  homographs: readonly Homograph[];
-  /** The hint that the app would write. */
-  hint: string;
+  /** What each checkbox stands for. Never empty. */
+  parts: readonly ReadingHintPart[];
 };
 
 type Answer =
@@ -31,12 +36,21 @@ type Answer =
 async function findOtherReadings(note: SpelledWord): Promise<Answer> {
   try {
     const search = await fetchHomographs(note);
-    const hint = draftReadingHint(note.partOfSpeech, search);
-    const others = hint === undefined ? undefined : { ...search, word: note.word, hint };
+    const parts = readingHintParts(note.partOfSpeech, search);
+    const others = parts.length === 0 ? undefined : { word: note.word, parts };
     return { kind: 'found', others };
   } catch (error) {
     return { kind: 'failed', problem: describeError(error) };
   }
+}
+
+// Search answers are new objects each time, so a reading is known by what it says.
+function idOf(reading: Homograph): string {
+  return JSON.stringify(reading);
+}
+
+function idsIn(parts: readonly ReadingHintPart[]): string[] {
+  return parts.flatMap(({ readings }) => readings.map(idOf));
 }
 
 /** The Reading hint of `draft`, which must be a state proxy, since the app writes its hint there. */
@@ -63,30 +77,49 @@ export function createReadingHint({
   // needs no hint.
   let written: string | undefined = $state(isNewWord ? '' : undefined);
 
+  // The readings that the learner unchecked. One that leaves the list stays here in case it comes back, as
+  // it does when the learner corrects the niqqud.
+  let unchecked: ReadonlySet<string> = $state.raw(new Set());
+
   const text = $derived(draft.edits.readingHint ?? '');
   const others = $derived.by(() => (answer?.kind === 'found' ? answer.others : undefined));
-  const isDraft = $derived.by(() => others !== undefined && text === others.hint);
-  const isTheApps = $derived.by(() => isDraft || text === written);
+  const checked = $derived.by(() => others && partsInReadingHint(text, others.parts));
+  const isTheApps = $derived.by(() => checked !== undefined || text === written);
   const isBlank = $derived(text.trim() === '');
   const isDeclined = $derived(isNoReadingHint(text));
   // Whether a word that needs no hint had one when last looked up. Clearing the hint doesn't look the
   // word up again, so the section never goes away under the cursor.
   let isExtra = $state(untrack(() => !isBlank && !isDeclined));
 
+  function rememberUnchecked() {
+    if (others === undefined || checked === undefined) return;
+    const left = others.parts.filter((part) => !checked.includes(part));
+    unchecked = new Set([
+      ...[...unchecked].filter((id) => !idsIn(checked).includes(id)),
+      ...idsIn(left),
+    ]);
+  }
+
+  // A part with a reading that is new to the list counts as checked.
+  function stillChecked(parts: readonly ReadingHintPart[]): readonly ReadingHintPart[] {
+    return parts.filter(({ readings }) =>
+      readings.some((reading) => !unchecked.has(idOf(reading))),
+    );
+  }
+
   function take(next: Answer | undefined) {
-    const wasTheApps = isTheApps;
-    const before = others;
+    const follows = isTheApps;
+    rememberUnchecked();
     answer = next;
-    // Never on the first answer, so opening a word leaves its choice alone.
-    const isOutdatedChoice = isDeclined && before !== undefined && before.hint !== others?.hint;
-    const follows = wasTheApps || isOutdatedChoice;
-    written = follows ? (others?.hint ?? '') : undefined;
+    const hint = others && writeReadingHint(stillChecked(others.parts));
+    written = follows ? (hint ?? '') : undefined;
     if (follows) {
       // Deleted rather than blank, so that a word emptied again counts as untouched.
-      if (others === undefined) delete draft.edits.readingHint;
-      else draft.edits.readingHint = others.hint;
+      if (hint === undefined) delete draft.edits.readingHint;
+      else draft.edits.readingHint = hint;
     }
     isExtra = others === undefined && !isBlank && !isDeclined;
+    rememberUnchecked();
   }
 
   $effect(() => {
@@ -126,9 +159,28 @@ export function createReadingHint({
       return others !== undefined || answer?.kind === 'failed' || isExtra || isInAnki;
     },
 
-    /** Whether the hint is still the app's draft. */
-    get isDraft(): boolean {
-      return isDraft;
+    /** The parts that the hint rules out, or `undefined` when the app didn't write the hint. */
+    get checked(): readonly ReadingHintPart[] | undefined {
+      return checked;
+    },
+
+    /** Rewrites the hint to rule out `part`, or to leave it out. */
+    check(part: ReadingHintPart, isChecked: boolean) {
+      if (others === undefined || checked === undefined) return;
+      draft.edits.readingHint = writeReadingHint(
+        others.parts.filter((each) => (each === part ? isChecked : checked.includes(each))),
+      );
+      rememberUnchecked();
+    },
+
+    /**
+     * What the app would write in place of a hint that isn't its own. It leaves out what the learner
+     * unchecked, unless that was everything.
+     */
+    get draft(): string | undefined {
+      if (others === undefined) return undefined;
+      const kept = stillChecked(others.parts);
+      return writeReadingHint(kept.length === 0 ? others.parts : kept);
     },
 
     /** Whether the learner chose to show no hint. */

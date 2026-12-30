@@ -1,6 +1,12 @@
+import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import { describe, expect, test } from 'vitest';
 import type { HomographSearch } from './checks/homographs.ts';
-import { draftReadingHint } from './reading-hint.ts';
+import {
+  NO_READING_HINT,
+  partsInReadingHint,
+  readingHintParts,
+  writeReadingHint,
+} from './reading-hint.ts';
 
 // Each search is what `homographsOf` answers from the whole dictionary.
 function search(
@@ -10,11 +16,35 @@ function search(
   return { ownPartsOfSpeech, homographs };
 }
 
-describe('draftReadingHint', () => {
-  test('drafts nothing for a word with no other reading', () => {
-    expect(draftReadingHint('noun', search(['noun'], []))).toBeUndefined();
-  });
+// דלק, “fuel”.
+const fuel = search(
+  ['noun'],
+  [
+    {
+      pointed: 'דָּלַק',
+      form: 'past for he',
+      partOfSpeech: 'verb',
+      definitions: ['to burn', 'to chase'],
+    },
+    { pointed: 'דָּלָק', partOfSpeech: 'noun', definitions: ['marten'] },
+  ],
+);
 
+// ספר, “book”.
+const book = search(
+  ['noun'],
+  [
+    { pointed: 'סַפָּר', partOfSpeech: 'noun', definitions: ['barber'] },
+    { pointed: 'סָפַר', form: 'past for he', partOfSpeech: 'verb', definitions: ['to count'] },
+    { pointed: 'סְפָר', partOfSpeech: 'noun', definitions: ['border, frontier'] },
+  ],
+);
+
+function fullHint(partOfSpeech: PartOfSpeech, found: HomographSearch): string {
+  return writeReadingHint(readingHintParts(partOfSpeech, found));
+}
+
+describe('writeReadingHint', () => {
   describe('when the part of speech rules out every other reading', () => {
     test('names theirs', () => {
       // גשר, “bridge”.
@@ -29,7 +59,7 @@ describe('draftReadingHint', () => {
           },
         ],
       );
-      expect(draftReadingHint('noun', bridge)).toBe('a noun, not a verb');
+      expect(fullHint('noun', bridge)).toBe('a noun, not a verb');
     });
 
     test('names each one’s', () => {
@@ -50,7 +80,7 @@ describe('draftReadingHint', () => {
           },
         ],
       );
-      expect(draftReadingHint('adjective', quiet)).toBe('an adjective, not a verb or a noun');
+      expect(fullHint('adjective', quiet)).toBe('an adjective, not a verb or a noun');
     });
 
     test('names one that several share once', () => {
@@ -63,27 +93,13 @@ describe('draftReadingHint', () => {
           { pointed: 'סְפָר', partOfSpeech: 'noun', definitions: ['border, frontier'] },
         ],
       );
-      expect(draftReadingHint('verb', count)).toBe('a verb, not a noun');
+      expect(fullHint('verb', count)).toBe('a verb, not a noun');
     });
   });
 
   describe('when the part of speech rules out only some of them', () => {
     test('quotes the rest', () => {
-      // ספר, “book”.
-      const book = search(
-        ['noun'],
-        [
-          { pointed: 'סַפָּר', partOfSpeech: 'noun', definitions: ['barber'] },
-          {
-            pointed: 'סָפַר',
-            form: 'past for he',
-            partOfSpeech: 'verb',
-            definitions: ['to count'],
-          },
-          { pointed: 'סְפָר', partOfSpeech: 'noun', definitions: ['border, frontier'] },
-        ],
-      );
-      expect(draftReadingHint('noun', book)).toBe('a noun, not “barber” or “border”');
+      expect(fullHint('noun', book)).toBe('a noun, not “barber” or “border”');
     });
   });
 
@@ -94,7 +110,7 @@ describe('draftReadingHint', () => {
         ['noun'],
         [{ pointed: 'מֶלוֹן', partOfSpeech: 'noun', definitions: ['melon'] }],
       );
-      expect(draftReadingHint('noun', hotel)).toBe('not “melon”');
+      expect(fullHint('noun', hotel)).toBe('not “melon”');
     });
   });
 
@@ -112,7 +128,7 @@ describe('draftReadingHint', () => {
           },
         ],
       );
-      expect(draftReadingHint('noun', falcon)).toBe('not “to despise”');
+      expect(fullHint('noun', falcon)).toBe('not “to despise”');
     });
   });
 
@@ -123,7 +139,7 @@ describe('draftReadingHint', () => {
         ['adverb'],
         [{ pointed: 'פֶּה', partOfSpeech: 'noun', definitions: ['(anatomy) mouth'] }],
       );
-      expect(draftReadingHint('adverb', here)).toBe('not “mouth”');
+      expect(fullHint('adverb', here)).toBe('not “mouth”');
     });
 
     test('quotes the other reading', () => {
@@ -138,7 +154,7 @@ describe('draftReadingHint', () => {
           },
         ],
       );
-      expect(draftReadingHint('noun', mouth)).toBe('not “here”');
+      expect(fullHint('noun', mouth)).toBe('not “here”');
     });
   });
 
@@ -172,9 +188,7 @@ describe('draftReadingHint', () => {
           },
         ],
       );
-      expect(draftReadingHint('adverb', there)).toBe(
-        'not “waste”, “to put”, “to assess” or “empty area”',
-      );
+      expect(fullHint('adverb', there)).toBe('not “waste”, “to put”, “to assess” or “empty area”');
     });
 
     test('quotes two readings with the same English once', () => {
@@ -196,7 +210,7 @@ describe('draftReadingHint', () => {
           },
         ],
       );
-      expect(draftReadingHint('verb', beLegislated)).toBe('not “to legislate”');
+      expect(fullHint('verb', beLegislated)).toBe('not “to legislate”');
     });
 
     test('passes over a definition that starts with too long a sense', () => {
@@ -211,7 +225,7 @@ describe('draftReadingHint', () => {
           },
         ],
       );
-      expect(draftReadingHint('noun', calf)).toBe('not “souq”');
+      expect(fullHint('noun', calf)).toBe('not “souq”');
     });
 
     test('quotes a long sense whole, not the short end of its sentence', () => {
@@ -228,9 +242,7 @@ describe('draftReadingHint', () => {
           },
         ],
       );
-      expect(draftReadingHint('noun', camel)).toBe(
-        'not “accumulated fund for a pension or retirement”',
-      );
+      expect(fullHint('noun', camel)).toBe('not “accumulated fund for a pension or retirement”');
     });
 
     test('passes over a sense with Hebrew in it, and quotes the first whole if none fits', () => {
@@ -260,9 +272,64 @@ describe('draftReadingHint', () => {
           },
         ],
       );
-      expect(draftReadingHint('noun', melonField)).toBe(
+      expect(fullHint('noun', melonField)).toBe(
         'a noun, not “finder of a contradiction” or “meaning of this term is uncertain. Possibilities include”',
       );
     });
   });
+});
+
+describe('readingHintParts', () => {
+  function pointedInParts(partOfSpeech: PartOfSpeech, found: HomographSearch): string[][] {
+    return readingHintParts(partOfSpeech, found).map(({ readings }) =>
+      readings.map(({ pointed }) => pointed),
+    );
+  }
+
+  test('finds none for a word with no other reading', () => {
+    expect(readingHintParts('noun', search(['noun'], []))).toEqual([]);
+  });
+
+  test('gives each reading that the hint quotes a part of its own', () => {
+    expect(pointedInParts('noun', book)).toEqual([['סַפָּר'], ['סָפַר'], ['סְפָר']]);
+  });
+
+  test('puts all that the part of speech rules out in one', () => {
+    expect(pointedInParts('verb', { ...book, ownPartsOfSpeech: ['verb'] })).toEqual([
+      ['סַפָּר', 'סְפָר'],
+      ['סָפַר'],
+    ]);
+  });
+});
+
+describe('partsInReadingHint', () => {
+  // Each hint, with whether it rules out each part.
+  const hints: [string, HomographSearch, boolean[]][] = [
+    ['a noun, not “marten”', fuel, [true, true]],
+    ['a noun, not a verb', fuel, [true, false]],
+    ['not “marten”', fuel, [false, true]],
+    [NO_READING_HINT, fuel, [false, false]],
+    ['a noun, not “barber” or “border”', book, [true, true, true]],
+    ['not “barber” or “border”', book, [true, false, true]],
+    ['a noun, not “barber”', book, [true, true, false]],
+    ['a noun, not “border”', book, [false, true, true]],
+    ['a noun, not a verb', book, [false, true, false]],
+    ['not “barber”', book, [true, false, false]],
+    ['not “border”', book, [false, false, true]],
+    [NO_READING_HINT, book, [false, false, false]],
+  ];
+
+  test.each(hints)('reads back what writes %s', (hint, found, isRuledOut) => {
+    const parts = readingHintParts('noun', found);
+    const ruledOut = parts.filter((_, index) => isRuledOut[index]);
+    expect(writeReadingHint(ruledOut)).toBe(hint);
+    expect(partsInReadingHint(hint, parts)).toEqual(ruledOut);
+  });
+
+  test.each(['', 'קראתי ספר', 'a noun, not “barber” or “border”.'])(
+    'finds none that the app would write as “%s”',
+    (hint) => {
+      expect(partsInReadingHint(hint, readingHintParts('noun', book))).toBeUndefined();
+    },
+  );
 });
