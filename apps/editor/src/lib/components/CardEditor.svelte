@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
-import type { FieldKey } from '@anki-hebrew/anki/note-type.ts';
+import { FIELDS, type FieldKey } from '@anki-hebrew/anki/note-type.ts';
 import { meaningsRequest } from '@anki-hebrew/card/ai/meanings-request.ts';
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
@@ -22,12 +22,12 @@ import {
   missingInputs,
 } from '@anki-hebrew/card/inputs.ts';
 import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
+import { otherWordsFromHtml } from '@anki-hebrew/card/meanings/html.ts';
 import { fieldsShownFor } from '@anki-hebrew/card/shown-fields.ts';
 import { noteToSave } from '@anki-hebrew/card/to-note.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { onMount, untrack } from 'svelte';
 import { openNote } from '#lib/anki/notes.ts';
-import { findSameMeaningNotes } from '#lib/anki/same-meaning-notes.ts';
 import { type AnkiSetup, fetchAnkiSetup, type LoadedNote, readOnlyAnki } from '#lib/api/anki.ts';
 import { fetchHomographs } from '#lib/api/dictionary.ts';
 import { keepWordInProgress, type WordInProgress } from '#lib/api/draft.ts';
@@ -43,6 +43,7 @@ import TextField from './fields/TextField.svelte';
 import UnusualVariants from './fields/UnusualVariants.svelte';
 import GrammarInputs from './grammar/GrammarInputs.svelte';
 import Header from './header/Header.svelte';
+import { createDeckWords } from './meanings/deck-words.svelte.ts';
 import MeaningsSection from './meanings/MeaningsSection.svelte';
 import MediaSection from './media/MediaSection.svelte';
 import SaveBar from './save/SaveBar.svelte';
@@ -150,14 +151,13 @@ const prepositions = $derived(
       },
 );
 const meanings = $derived(filledMeanings(draft.inputs.meanings).map(({ english }) => english));
-const sameMeaningSearch = searchAfterTyping(
-  () => (meanings.length === 0 ? undefined : { meanings, words: lookup.deckWords }),
-  async ({ meanings, words }) =>
-    // The word's own note would otherwise be listed, once its word is retyped.
-    (await findSameMeaningNotes(readOnlyAnki, meanings, words)).filter(
-      (found) => found.noteId !== inAnki?.note.noteId,
-    ),
-);
+const deckWords = createDeckWords({
+  anki: readOnlyAnki,
+  meanings: () => meanings,
+  ownWords: () => lookup.deckWords,
+  ownNoteId: () => inAnki?.note.noteId,
+  heldNames: () => otherWordsFromHtml(inAnki?.note.fields[FIELDS.meanings.name] ?? ''),
+});
 // Looked up apart from `lookup.answer`, which stops once an entry is picked.
 const homographSearch = searchAfterTyping((): SpelledWord | undefined => {
   const { partOfSpeech, wordPointed: pointed } = draft.inputs;
@@ -240,6 +240,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     bind:meanings={draft.inputs.meanings}
     held={held?.inputs.meanings}
     {prepositions}
+    {deckWords}
     claudeRequest={draft.inputs.partOfSpeech !== undefined && claudeReady
       ? meaningsRequest(
           {
@@ -310,7 +311,6 @@ $effect(() => keepWordInProgress(wordInProgress));
       edits={draft.edits}
       bind:examples={draft.examples}
       {held}
-      sameMeaningSearch={sameMeaningSearch.current}
       homographSearch={homographSearch.current}
       {claudeReady}
       bind:suggested
@@ -367,6 +367,7 @@ $effect(() => keepWordInProgress(wordInProgress));
 
   <SaveBar
     word={wordToSave}
+    {deckWords}
     {replacesDraft}
     {onnextcard}
     heldNote={inAnki?.note}

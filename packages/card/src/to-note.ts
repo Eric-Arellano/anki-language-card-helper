@@ -12,6 +12,7 @@ import { composeFields } from './compose.ts';
 import type { CardDraft, MediaDraft, Recordings } from './draft.ts';
 import { examplesToAnkiFieldHtml } from './examples.ts';
 import { completeInputs, holdsVerbPast } from './inputs.ts';
+import type { OtherWords } from './meanings/other-words.ts';
 import { formsOver } from './parts-of-speech/forms.ts';
 import { fieldsShownFor } from './shown-fields.ts';
 import { VARIANT_PROMPTS } from './variants.ts';
@@ -110,9 +111,13 @@ export type NoteToSave = {
   attachments: readonly NewAttachment[];
   /**
    * Every field, keyed by Anki name. Fields need the names Anki stored the media under, which only
-   * exist once it has been stored, so this takes each name requested to the one Anki used.
+   * exist once it has been stored, so this takes each name requested to the one Anki used. It takes
+   * the deck's other words too, since a save may still be waiting for the search that finds them.
    */
-  fieldsWith: (storedAs: ReadonlyMap<string, string>) => Record<string, string>;
+  fieldsWith: (
+    storedAs: ReadonlyMap<string, string>,
+    otherWords?: OtherWords,
+  ) => Record<string, string>;
 };
 
 /**
@@ -124,23 +129,21 @@ export function noteToSave(
   heldFields: Readonly<Record<string, string>> = {},
 ): NoteToSave {
   const completed = completeInputs(inputs);
-  const composed = completed === undefined ? {} : composeFields(completed);
   const shown: MediaShown = {
     shownFields: fieldsShownFor(inputs.partOfSpeech),
     withVerbPast: holdsVerbPast(inputs),
   };
-  const parts = {
-    composed: {
+  function composedNaming(otherWords: OtherWords | undefined): FieldValues {
+    const composed = completed === undefined ? {} : composeFields(completed, otherWords);
+    return {
       ...composed,
       forms: formsOver(heldFields[FIELDS.forms.name] ?? '', composed.forms ?? ''),
       examples: examplesToAnkiFieldHtml(examples, wordUsage(inputs, edits.forms ?? '')),
-    },
-    edits,
-    media,
-    ...shown,
-  };
+    };
+  }
   return {
     attachments: attachmentsToStore(media, shown),
-    fieldsWith: (storedAs) => noteFields({ ...parts, storedAs }),
+    fieldsWith: (storedAs, otherWords) =>
+      noteFields({ composed: composedNaming(otherWords), edits, media, ...shown, storedAs }),
   };
 }

@@ -3,12 +3,13 @@ import type { FieldValues } from '@anki-hebrew/anki/note-type.ts';
 import { withoutTrailingMaqaf } from '@anki-hebrew/hebrew/preposition.ts';
 import type { CardInputs } from './inputs.ts';
 import { meaningsToAnkiFieldHtml } from './meanings/html.ts';
+import type { OtherWords } from './meanings/other-words.ts';
 import { composeAdjectiveFields } from './parts-of-speech/adjective.ts';
 import { composeNounFields } from './parts-of-speech/noun.ts';
 import { composeVerbFields } from './parts-of-speech/verb.ts';
 
-/** Every field the editor can fill from `inputs`, as Anki field HTML. */
-export function composeFields(inputs: CardInputs): FieldValues {
+/** Every field the editor can fill from `inputs`, as Anki field HTML, naming `otherWords`. */
+export function composeFields(inputs: CardInputs, otherWords?: OtherWords): FieldValues {
   const word = textToAnkiFieldHtml(inputs.word.trim());
   const wordPointed = textToAnkiFieldHtml(inputs.wordPointed.trim());
   const shared = {
@@ -18,7 +19,7 @@ export function composeFields(inputs: CardInputs): FieldValues {
     wordPointed,
     // The answer with niqqud, which a noun and a verb add to.
     answerPointed: wordPointed,
-    meanings: meaningsToAnkiFieldHtml(inputs.meanings),
+    meanings: meaningsToAnkiFieldHtml(inputs.meanings, otherWords),
   };
   switch (inputs.partOfSpeech) {
     case 'noun':
