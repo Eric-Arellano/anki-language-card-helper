@@ -73,6 +73,8 @@ def open_messages(aqt: ModuleType) -> list[Any]:
 
 def test_closing_the_window_keeps_the_word_in_progress(aqt: ModuleType, window: Any) -> None:
     type_word(window, "כלב")
+    loads: list[None] = []
+    window.web.loadStarted.connect(lambda: loads.append(None))
 
     window.close()
     assert not window.isVisible()
@@ -80,6 +82,20 @@ def test_closing_the_window_keeps_the_word_in_progress(aqt: ModuleType, window: 
     assert open_from_tools_menu(aqt) is window
     assert window.isVisible()
     assert typed_word(window) == "כלב"
+    # Loading the page again would bring back only what the draft held.
+    ask_over_the_bridge(window, "/api/claude/access")
+    assert loads == []
+
+
+def test_a_new_window_opens_at_the_size_of_the_last(aqt: ModuleType, window: Any) -> None:
+    window.resize(610, 520)
+    aqt.dialogs.closeAll(lambda: None)
+
+    reopened = open_from_tools_menu(aqt)
+
+    wait_until(lambda: has_rendered(reopened))
+    assert reopened is not window
+    assert (reopened.width(), reopened.height()) == (610, 520)
 
 
 def test_opening_a_closed_window_loads_a_build_installed_since(
@@ -253,10 +269,6 @@ def test_the_close_shortcut_hides_the_window(aqt: ModuleType, window: Any) -> No
     assert editor_window(aqt) is window
 
 
-def test_the_menu_item_brings_back_a_window_already_open(aqt: ModuleType, window: Any) -> None:
-    assert open_from_tools_menu(aqt) is window
-
-
 def test_the_top_bar_link_opens_the_window(aqt: ModuleType) -> None:
     assert editor_window(aqt) is None
 
@@ -268,20 +280,12 @@ def test_the_top_bar_link_opens_the_window(aqt: ModuleType) -> None:
     aqt.dialogs.closeAll(lambda: None)
 
 
-def test_the_top_bar_link_brings_back_a_closed_window(aqt: ModuleType, window: Any) -> None:
-    window.close()
-
-    click_top_bar_link(aqt)
-
-    wait_until(window.isVisible)
-    assert editor_window(aqt) is window
-
-
-def test_escape_leaves_the_window_open(aqt: ModuleType, window: Any) -> None:
-    evaluate(window, "document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}))")
+def test_escape_leaves_the_window_open(window: Any) -> None:
+    # What Anki's own script sends for Escape, on a page that has it.
+    evaluate(window, "pycmd('close'); 0")
     ask_over_the_bridge(window, "/api/claude/access")
 
-    assert editor_window(aqt) is window
+    assert window.isVisible()
 
 
 def test_the_window_stays_on_the_editor_when_its_page_is_sent_elsewhere(
@@ -327,20 +331,6 @@ def test_a_hidden_window_closes_with_its_profile_too(aqt: ModuleType, window: An
 
     assert done == [True]
     assert editor_window(aqt) is None
-
-
-def test_the_window_closes_with_its_profile_and_opens_with_the_next(
-    aqt: ModuleType, window: Any
-) -> None:
-    unloaded: list[bool] = []
-    aqt.mw.unloadProfile(lambda: unloaded.append(True))
-    wait_until(lambda: unloaded)
-
-    assert editor_window(aqt) is None
-
-    aqt.mw.loadProfile()
-    reopened = open_from_tools_menu(aqt)
-    wait_until(lambda: has_rendered(reopened))
 
 
 # Vite's launcher is a shell script, which Windows can't start.

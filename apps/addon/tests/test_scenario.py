@@ -3,7 +3,7 @@ from anki.collection import Collection
 from anki.notes import NoteId
 
 from hebrew_editor_dev.paths import SCENARIOS
-from hebrew_editor_dev.sandbox.collection import Renames
+from hebrew_editor_dev.sandbox.collection import Renames, saved_notes
 from hebrew_editor_dev.sandbox.scenario import (
     SAMPLES_ALONE,
     parse_scenario,
@@ -75,6 +75,11 @@ def test_parse_scenario_refuses_a_claude_reply_of_another_shape(entry: object) -
         parse_scenario("odd", {"claude": [entry]})
 
 
+def test_parse_scenario_refuses_an_is_set_up_that_is_not_true_or_false() -> None:
+    with pytest.raises(ValueError, match="isSetUp is true or false"):
+        parse_scenario("odd", {"isSetUp": "false"})
+
+
 def test_parse_scenario_refuses_an_unknown_key_check() -> None:
     with pytest.raises(ValueError, match="keyCheck is one of"):
         parse_scenario("odd", {"keyCheck": "revoked"})
@@ -115,35 +120,22 @@ def test_parse_scenario_refuses_a_forvo_download_that_is_not_a_file_name(filenam
         parse_scenario("odd", {"forvo": [filename]})
 
 
-@pytest.mark.parametrize("missing", ["claudeKey", ["claude"], [["dictionaryIndex"]]])
+@pytest.mark.parametrize("missing", [{"claudeKey": True}, ["claude"]])
 def test_parse_scenario_refuses_an_unknown_addon_part(missing: object) -> None:
     with pytest.raises(ValueError, match="missingFromAddon lists parts from"):
         parse_scenario("odd", {"missingFromAddon": missing})
 
 
-def test_seed_scenario_edits_a_note_then_renames_its_field(collection: Collection) -> None:
+def test_seed_scenario_edits_a_note_it_seeded_then_renames(collection: Collection) -> None:
+    bayit = NoteId(saved_notes("notes-info-bayit.json")[0]["noteId"])
     scenario = parse_scenario(
-        "edited",
-        {
-            "edit": [{"id": KELEV, "fields": {"Gender": "masculine", "Comments": "barks"}}],
-            "rename": {"fields": {"Comments": "Notes"}},
-        },
-    )
-
-    seed_scenario(collection, scenario)
-
-    note = collection.get_note(NoteId(KELEV))
-    assert (note["Gender"], note["Notes"], note["Word"]) == ("masculine", "barks", "כלב")
-
-
-def test_seed_scenario_renames_after_seeding_the_notes(collection: Collection) -> None:
-    scenario = parse_scenario(
-        "renamed",
+        "typed-in-and-renamed",
         {
             "notes": ["notes-info-bayit.json"],
+            "edit": [{"id": bayit, "fields": {"Comments": "Also a home."}}],
             "rename": {
                 "decks": {"Hebrew": "Ivrit"},
-                "noteTypes": {"Hebrew": "Ivrit"},
+                "noteTypes": {"Hebrew": "Ivrit vocabulary"},
                 "fields": {"Comments": "Notes"},
             },
         },
@@ -151,11 +143,10 @@ def test_seed_scenario_renames_after_seeding_the_notes(collection: Collection) -
 
     seed_scenario(collection, scenario)
 
-    assert len(collection.find_notes('"note:Ivrit" "Word:*בית*"')) == 5
+    note = collection.get_note(bayit)
+    assert (note["Word"], note["Notes"]) == ("בית", "Also a home.")
+    assert "Comments" not in note
+    note_type = note.note_type()
+    assert note_type is not None and note_type["name"] == "Ivrit vocabulary"
     assert collection.decks.id_for_name("Ivrit") is not None
     assert collection.decks.id_for_name("Hebrew") is None
-    note_type = collection.models.by_name("Ivrit")
-    assert note_type is not None
-    field_names = [field["name"] for field in note_type["flds"]]
-    assert "Notes" in field_names
-    assert "Comments" not in field_names

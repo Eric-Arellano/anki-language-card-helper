@@ -1,17 +1,16 @@
 from http import HTTPStatus
 
 import pytest
-from anki.cards import CardId
 from anki.collection import Collection
-from anki.scheduler.v3 import Scheduler
+from anki.decks import DEFAULT_DECK_ID
 
 from hebrew_editor.api_response import ApiResponse
 from hebrew_editor.note_type import DECK_DESCRIPTION
+from hebrew_editor_dev.sandbox.collection import note_type_named
 from hebrew_editor_dev.testing.contract import Ask
 from hebrew_editor_dev.testing.set_up import (
     add,
     add_basic_card,
-    answer,
     deck_id,
     decks_by_card_type,
     everything_in,
@@ -51,26 +50,16 @@ def test_first_word_makes_the_decks_and_puts_each_card_in_its_own(
     assert deck is not None and deck["desc"] == DECK_DESCRIPTION
     # Open in Anki's list, which shows the subdeck under it.
     assert not deck["collapsed"]
+    templates = note_type_named(collection, "Hebrew")["tmpls"]
+    assert {template["bqfmt"] for template in templates} == {"{{Word}}"}
     # So Anki's list of decks shows the new one at once.
     assert response.changes is not None and response.changes.deck and response.changes.note
 
 
-def test_first_word_brings_only_its_reading_card_that_day(collection: Collection, ask: Ask) -> None:
-    add(ask)
-    collection.decks.select(deck_id(collection, "Hebrew"))
-
-    assert isinstance(collection.sched, Scheduler)
-    queued = collection.sched.get_queued_cards(fetch_limit=10).cards
-    cards = [collection.get_card(CardId(queued_card.card.id)) for queued_card in queued]
-
-    assert [card.template()["name"] for card in cards] == ["Reading"]
-
-
-@pytest.mark.parametrize("word", ["", " "])
-def test_a_blank_first_word_makes_nothing(collection: Collection, ask: Ask, word: str) -> None:
+def test_a_blank_first_word_makes_nothing(collection: Collection, ask: Ask) -> None:
     before = everything_in(collection)
 
-    response = add(ask, {"Word": word, "Meanings": "fish"})
+    response = add(ask, {"Word": " ", "Meanings": "fish"})
 
     assert response == ApiResponse(
         HTTPStatus.BAD_REQUEST, {"message": "Fill in the word before you add it."}
@@ -132,19 +121,6 @@ def test_first_word_uses_an_empty_deck_and_keeps_its_options(
     assert decks_by_card_type(collection)["Writing"] == "Hebrew::Writing"
 
 
-def test_the_first_add_is_noted_and_one_undo_takes_back_both(
-    collection: Collection, ask: Ask
-) -> None:
-    assert not read_setup(ask)["hasAddedWord"]
-
-    add(ask)
-
-    assert read_setup(ask)["hasAddedWord"]
-    collection.undo()
-    assert not read_setup(ask)["hasAddedWord"]
-    assert collection.find_notes("") == []
-
-
 def test_a_refused_add_is_not_noted(collection: Collection, ask: Ask) -> None:
     # Which only Anki's own check refuses, once the deck is made.
     response = add(ask, {"Word": "<b></b>"})
@@ -153,29 +129,26 @@ def test_a_refused_add_is_not_noted(collection: Collection, ask: Ask) -> None:
     assert not read_setup(ask)["hasAddedWord"]
 
 
-def test_first_word_turns_on_fsrs_when_there_are_no_reviews(
-    collection: Collection, ask: Ask
+@pytest.mark.parametrize("is_on", [True, False])
+def test_first_word_leaves_the_options_that_every_deck_shares(
+    collection: Collection, ask: Ask, is_on: bool
 ) -> None:
-    add(ask)
-
-    assert collection.get_config("fsrs") is True
-
-
-def test_first_word_leaves_fsrs_unset_when_there_are_reviews(
-    collection: Collection, ask: Ask
-) -> None:
-    answer(collection, add_basic_card(collection, "Default"), 3)
-
-    add(ask)
-
-    assert collection.get_config("fsrs") is None
-
-
-def test_first_word_leaves_fsrs_off_when_the_learner_turned_it_off(
-    collection: Collection, ask: Ask
-) -> None:
-    collection.set_config("fsrs", False)
+    for option in (
+        "fsrs",
+        "fsrsHealthCheck",
+        "applyAllParentLimits",
+        "newCardsIgnoreReviewLimit",
+    ):
+        collection.set_config(option, is_on)
+    collection.set_config("cardStateCustomizer", "// my own")
 
     add(ask)
 
-    assert collection.get_config("fsrs") is False
+    options = collection.decks.get_deck_configs_for_update(DEFAULT_DECK_ID)
+    assert (
+        options.fsrs,
+        options.fsrs_health_check,
+        options.apply_all_parent_limits,
+        options.new_cards_ignore_review_limit,
+        options.card_state_customizer,
+    ) == (is_on, is_on, is_on, is_on, "// my own")

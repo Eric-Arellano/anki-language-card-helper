@@ -2,7 +2,6 @@ from http import HTTPStatus
 
 from anki.collection import Collection
 
-from hebrew_editor_dev.sandbox.collection import note_type_named
 from hebrew_editor_dev.testing.contract import Ask
 from hebrew_editor_dev.testing.set_up import (
     DAG,
@@ -59,24 +58,6 @@ def test_a_later_word_makes_a_deleted_writing_deck_again(collection: Collection,
     assert preset_of(collection, "Hebrew::Writing")["name"] == "Hebrew Writing"
     collection.undo()
     assert everything_in(collection) == before
-
-
-def test_a_later_word_keeps_the_deck_a_learner_chose_for_a_card_type(
-    collection: Collection, ask: Ask
-) -> None:
-    add(ask)
-    note_type = note_type_named(collection, "Hebrew")
-    for template in note_type["tmpls"]:
-        template["did"] = deck_id(collection, "Everything")
-    collection.models.update_dict(note_type)
-    collection.decks.remove([deck_id(collection, "Hebrew::Writing")])
-
-    add(ask, {"Word": "כלב", "Word pointed": "כֶּלֶב"})
-
-    [note_id] = collection.find_notes("Word:כלב")
-    cards = collection.get_note(note_id).cards()
-    assert {collection.decks.name(card.did) for card in cards} == {"Everything"}
-    assert collection.decks.id_for_name("Hebrew::Writing") is None
 
 
 def test_a_save_puts_a_new_card_in_a_deleted_writing_deck_made_again(

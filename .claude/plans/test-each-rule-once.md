@@ -175,7 +175,7 @@ About 1,900 lines.
 - **A trap for PR 10**: the `ask` fixture turns errors into answers itself, so a test that uses it can't notice when
   `bridge.py` or the sandbox's `server.py` stops doing so.
 
-## PR 10: The add-on's set-up and sandbox
+## PR 10 (done): The add-on's set-up and sandbox
 
 About 2,300 lines.
 

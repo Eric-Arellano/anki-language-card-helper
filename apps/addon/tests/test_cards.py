@@ -3,17 +3,16 @@ from anki.collection import Collection
 from anki.notes import NoteId
 
 from hebrew_editor_dev.sandbox.cards import PLAY_BUTTON, card_page
-from hebrew_editor_dev.sandbox.collection import seed_notes
+from hebrew_editor_dev.sandbox.collection import NoteEdit, edit_notes, seed_notes
 
 # The sample כלב, whose Answer is כלב טוב.
 KELEV_ID = NoteId(1751686072898)
 
 
 def test_card_page_styles_the_card_as_the_reviewer_does(collection: Collection) -> None:
-    page = card_page(collection, "כלב", "Reading", "front")
+    page = card_page(collection, "כלב", "Writing", "front")
 
-    assert '<body class="card card1">' in page
-    assert '<div class="word-to-read" dir="rtl" lang="he">כלב</div>' in page
+    assert '<body class="card card2">' in page
     note_type = collection.models.by_name("Hebrew")
     assert note_type is not None
     assert note_type["css"] in page
@@ -65,6 +64,20 @@ def test_card_page_names_what_the_computer_voice_says(collection: Collection) ->
 
     assert 'draggable="false" data-says="לָלֶכֶת הָלַךְ">' in page
     assert "[anki:play" not in page
+
+
+def test_card_page_escapes_what_the_computer_voice_says(collection: Collection) -> None:
+    edit_notes(collection, [NoteEdit(KELEV_ID, {"Word pointed": 'צַהַ"ל'})])
+
+    page = card_page(collection, "כלב", "Listening", "front")
+
+    assert 'data-says="צַהַ&quot;ל">' in page
+
+
+def test_card_page_escapes_a_picture_name_with_a_space(collection: Collection) -> None:
+    edit_notes(collection, [NoteEdit(KELEV_ID, {"Images": '<img src="my dog.jpg">'})])
+
+    assert 'src="my%20dog.jpg"' in card_page(collection, "כלב", "Writing", "front")
 
 
 def test_card_page_points_pictures_at_the_media_route(collection: Collection) -> None:

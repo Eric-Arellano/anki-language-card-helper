@@ -6,23 +6,6 @@ from anki.collection import Collection
 from anki.sound import TTSTag
 
 
-def card_types_by_deck(collection: Collection) -> dict[str, list[str]]:
-    by_deck: dict[str, list[str]] = {}
-    for card_id in collection.find_cards('"note:Hebrew"'):
-        card = collection.get_card(card_id)
-        by_deck.setdefault(collection.decks.name(card.did), []).append(str(card.template()["name"]))
-    return {deck: sorted(card_types) for deck, card_types in by_deck.items()}
-
-
-def test_each_word_gets_a_listening_card_without_a_recording(
-    collection: Collection,
-) -> None:
-    assert card_types_by_deck(collection) == {
-        "Hebrew": ["Listening"] * 3 + ["Reading"] * 3,
-        "Hebrew::Writing": ["Variant 1"] + ["Writing"] * 3,
-    }
-
-
 def spoken_by_word(collection: Collection) -> dict[str, list[list[str]]]:
     """What each card but a variant reads aloud, front and back, as Anki renders it."""
     spoken: dict[str, list[list[str]]] = {}

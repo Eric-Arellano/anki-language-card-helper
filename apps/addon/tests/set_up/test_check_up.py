@@ -34,7 +34,7 @@ def read(ask: Ask) -> object:
     return response.body
 
 
-def fix(ask: Ask, name: object) -> ApiResponse:
+def fix(ask: Ask, name: str) -> ApiResponse:
     return ask("POST", "/api/anki/check-up", json.dumps({"fix": name}).encode())
 
 
@@ -118,14 +118,13 @@ def test_fsrs_that_the_learner_turned_off_stays_off(collection: Collection, ask:
 
 
 @pytest.mark.parametrize(
-    ("on_default", "shown"),
+    ("on_default", "shown", "minutes"),
     [
-        (["Hebrew"], ["Hebrew"]),
-        (["Hebrew::Writing"], ["Writing"]),
-        (OUR_DECKS, ["Hebrew", "Writing"]),
+        (["Hebrew"], ["Hebrew"], None),
+        (["Hebrew::Writing"], ["Writing"], 20),
+        (OUR_DECKS, ["Hebrew", "Writing"], None),
     ],
 )
-@pytest.mark.parametrize("minutes", [None, 20])
 def test_a_deck_on_the_default_preset_gets_our_options_and_keeps_its_limits(
     collection: Collection, ask: Ask, on_default: list[str], shown: list[str], minutes: int | None
 ) -> None:
@@ -163,13 +162,17 @@ def test_the_default_preset_is_no_problem_for_a_deck_with_the_learners_own_cards
     assert read(ask) == ALL_WELL
 
 
-def test_each_fix_leaves_the_other_problem(collection: Collection, ask: Ask) -> None:
+@pytest.mark.parametrize(
+    ("name", "left"),
+    [("deckOptions", {"fsrsIsOff": True}), ("fsrs", {"decksOnDefault": ["Hebrew"]})],
+)
+def test_each_fix_leaves_the_other_problem(
+    collection: Collection, ask: Ask, name: str, left: dict[str, object]
+) -> None:
     study_french_then_add_a_word(collection, ask)
     put_on_default(collection, "Hebrew")
 
-    assert fix(ask, "deckOptions").body == ALL_WELL | {"fsrsIsOff": True}
-    assert collection.get_config("fsrs") is None
-    assert fix(ask, "fsrs").body == ALL_WELL
+    assert fix(ask, name).body == ALL_WELL | left
 
 
 def test_words_imported_after_the_learners_first_are_apart(
@@ -185,8 +188,8 @@ def test_words_imported_after_the_learners_first_are_apart(
     assert read(ask) == ALL_WELL
 
 
-@pytest.mark.parametrize("name", ["presets", None])
-def test_a_fix_settings_does_not_offer_is_refused(ask: Ask, name: object) -> None:
-    assert fix(ask, name) == ApiResponse(
+@pytest.mark.parametrize("body", [{"fix": "presets"}, {"fix": "fsrs", "deck": "Hebrew"}])
+def test_a_fix_settings_does_not_offer_is_refused(ask: Ask, body: object) -> None:
+    assert ask("POST", "/api/anki/check-up", json.dumps(body).encode()) == ApiResponse(
         HTTPStatus.BAD_REQUEST, {"details": "The body must be { fix }, fsrs or deckOptions"}
     )
