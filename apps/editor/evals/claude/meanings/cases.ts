@@ -8,12 +8,12 @@ import type { GovernedPreposition } from '@anki-hebrew/hebrew/preposition.ts';
 
 /**
  * A word to improve the meanings of. At least one meaning's English holds each `meaning` and, for a
- * verb, every one that does takes one of `takes`.
+ * verb, every one that does takes one of `takes`. Every one also matches `wording`, where it is given.
  */
 export type MeaningsCase = {
   name: string;
   request: MeaningsRequest;
-  expected: { meaning: string; takes?: PrepositionChoice[] }[];
+  expected: { meaning: string; takes?: PrepositionChoice[]; wording?: RegExp }[];
   /** Indices of the definitions that say the same thing, and no others may combine. */
   combined: number[][];
   /** Indices of the definitions to label, and to list after the everyday ones. */
@@ -71,7 +71,7 @@ function other(
   partOfSpeech: Exclude<PartOfSpeech, 'verb'>,
   [word, pointed]: [string, string],
   definitions: string[],
-  expected: string[],
+  expected: (string | MeaningsCase['expected'][number])[],
   expectations: Expectations = {},
 ): MeaningsCase {
   // Only the definitions of an entry that isn't a verb's reach the request.
@@ -84,7 +84,7 @@ function other(
   return {
     name,
     request: meaningsRequest({ partOfSpeech, word, pointed, meanings }, entry),
-    expected: expected.map((meaning) => ({ meaning })),
+    expected: expected.map((one) => (typeof one === 'string' ? { meaning: one } : one)),
     combined: [],
     uncommon: [],
     ...expectations,
@@ -94,6 +94,9 @@ function other(
 // The definitions are Wiktionary's, as the dictionary holds them.
 const LISHMOR: [string, string] = ['לשמור', 'לִשְׁמֹר'];
 const LISHMOR_DEFINITIONS = ['to guard', '(by extension) to keep', '(computing) to save'];
+// Brackets say how much of the English the Hebrew covers, or there are none to say it.
+const BRACKETED = /\(/;
+const BARE = /^[^(]*$/;
 const LEHISTAKEL: [string, string] = ['להסתכל', 'לְהִסְתַּכֵּל'];
 
 export const MEANINGS_CASES: MeaningsCase[] = [
@@ -248,7 +251,7 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     ['to ask (a question), to query', 'to borrow (an item)'],
     [],
     [
-      { meaning: 'ask', takes: ['את', 'על'] },
+      { meaning: 'ask', takes: ['את', 'על'], wording: /\(|about/ },
       { meaning: 'borrow', takes: ['את', 'מ'] },
     ],
   ),
@@ -378,7 +381,7 @@ export const MEANINGS_CASES: MeaningsCase[] = [
         'breeding)',
       '(derogatory) scoundrel, bitch',
     ],
-    ['dog', 'scoundrel'],
+    [{ meaning: 'dog', wording: BARE }, 'scoundrel'],
     { uncommon: [1] },
   ),
   other(
@@ -389,7 +392,7 @@ export const MEANINGS_CASES: MeaningsCase[] = [
       '(Modern Israeli) street',
       '(Biblical) open square, market (an open place in a town where trials and markets were held)',
     ],
-    ['street', 'square'],
+    [{ meaning: 'street', wording: BARE }, 'square'],
     { uncommon: [1] },
   ),
   other(
@@ -426,5 +429,96 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     ],
     ['only', 'however', 'indeed'],
     { uncommon: [1, 2] },
+  ),
+
+  // English that everyday Hebrew splits between this word and another, so the meaning says which
+  // part is this one's. Another English word can say it too, like “old, elderly”.
+  verb(
+    'ladaat, beside להכיר',
+    ['לדעת', 'לָדַעַת'],
+    [
+      'To know (a fact).',
+      'To know how (to do something).',
+      'To know (a person or place).',
+      'To know, to have sex with.',
+    ],
+    [],
+    [{ meaning: 'know', wording: /\(|know (how|about)/ }],
+    { uncommon: [3] },
+  ),
+  verb(
+    'lachzor, beside להחזיר',
+    ['לחזור', 'לַחֲזֹר'],
+    ['to return (to come back after some period of time, or at regular intervals)', 'to repeat.'],
+    [],
+    [{ meaning: 'return', wording: /\(|back/ }],
+  ),
+  other(
+    'zaken, beside ישן',
+    'adjective',
+    ['זקן', 'זָקֵן'],
+    ['old, elderly, aged'],
+    [{ meaning: 'old', wording: /\(|elderly/ }],
+  ),
+  other(
+    'yashan, beside זקן',
+    'adjective',
+    ['ישן', 'יָשָׁן'],
+    ['old, having existed for a long time', 'old, veteran', 'dated, no longer used'],
+    [{ meaning: 'old', wording: /\(|long|dated/ }],
+  ),
+  other(
+    'katzar, beside נמוך',
+    'adjective',
+    ['קצר', 'קָצָר'],
+    ['short, having a short length or duration'],
+    [{ meaning: 'short', wording: BRACKETED }],
+  ),
+  other(
+    'eifo, beside לאן',
+    'adverb',
+    ['איפה', 'אֵיפֹה'],
+    ['where; at what place', 'where', 'the place where', 'there, here (followed by שֶׁ־)'],
+    [{ meaning: 'where', wording: /\(|place|wherever/ }],
+    { combined: [[0, 1]] },
+  ),
+  other(
+    'oto, a colloquial word',
+    'noun',
+    ['אוטו', 'אוֹטוֹ'],
+    ['car'],
+    [{ meaning: 'car', wording: /\((colloquial|informal)\)/ }],
+  ),
+
+  // Words whose English needs no brackets. A true synonym, such as פה for כאן, is one the cards name.
+  other(
+    'kan, beside its synonym פה',
+    'adverb',
+    ['כאן', 'כָּאן'],
+    ['Here, at this place.'],
+    [{ meaning: 'here', wording: BARE }],
+  ),
+  other(
+    'po, beside its synonym כאן',
+    'adverb',
+    ['פה', 'פֹּה'],
+    ['here, this place, at this place, in this place'],
+    [{ meaning: 'here', wording: BARE }],
+  ),
+  other('achshav', 'adverb', ['עכשיו', 'עַכְשָׁו'], ['now'], [{ meaning: 'now', wording: BARE }]),
+  other('ir', 'noun', ['עיר', 'עִיר'], ['city'], [{ meaning: 'city', wording: BARE }]),
+  other(
+    'sameach',
+    'adjective',
+    ['שמח', 'שָׂמֵחַ'],
+    ['happy, glad, pleased', 'merry, joyous, cheerful'],
+    [{ meaning: 'happy', wording: BARE }],
+  ),
+  verb(
+    'lishon',
+    ['לישון', 'לִישֹׁן'],
+    ['to sleep, to be asleep'],
+    [],
+    [{ meaning: 'sleep', wording: BARE }],
   ),
 ];

@@ -144,12 +144,12 @@ describe('checkNote', () => {
         {
           field: 'examples',
           problem:
-            'The adjectives are feminine (גדולה ונחמדה) but כלב is masculine, so they must agree as masculine.',
+            'כלב is masculine, so the adjectives must be masculine: גדול ונחמד, not גדולה ונחמדה.',
           rewrite: 'הכלב שלי גדול ונחמד. — My dog is big and nice.',
         },
         {
           field: 'comments',
-          problem: 'The note is wrong: כלב is masculine, and the female dog is כלבה.',
+          problem: 'כלב is masculine in spoken Hebrew too; a female dog is כלבה.',
           rewrite: 'כלב is masculine; a female dog is כלבה.',
         },
       ],
