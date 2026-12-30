@@ -1,5 +1,6 @@
 <script lang="ts">
 import { type DeckWord, otherWordsFor } from '@anki-hebrew/card/meanings/other-words.ts';
+import WordList from '../ui/WordList.svelte';
 
 let {
   english,
@@ -11,31 +12,27 @@ let {
   deckWords: readonly DeckWord[];
 } = $props();
 
-const { named, sharedSenses, toldApart } = $derived(otherWordsFor(english, deckWords));
+const { named, sharedSenses, namesEachOther, toldApart } = $derived(
+  otherWordsFor(english, deckWords),
+);
 
 const andList = new Intl.ListFormat('en', { type: 'conjunction' });
-const orList = new Intl.ListFormat('en', { type: 'disjunction' });
 
 function quoted(meanings: readonly string[]): string {
   return andList.format(meanings.map((meaning) => `“${meaning}”`));
 }
 </script>
 
-{#snippet words(list: Intl.ListFormat)}
-  {#each list.formatToParts(named) as { type, value }, index (index)}
-    {#if type === 'element'}
-      <bdi lang="he" class="font-hebrew text-base">{value}</bdi>
-    {:else}
-      {value}
-    {/if}
-  {/each}
-{/snippet}
-
 {#if named.length > 0}
   <p class="hint">
-    Your deck also has {@render words(andList)} for {quoted(sharedSenses)}, so the Writing card will
-    say “not {@render words(orList)}”. To learn the difference instead, add it to the meaning in
-    brackets, like “boat (small)”.
+    Your deck also has <WordList words={named} /> for {quoted(sharedSenses)}.
+    {#if namesEachOther}
+      Each word's Writing card will name the {named.length === 1 ? 'other' : 'others'}, like
+    {:else}
+      Your word's Writing card will say
+    {/if}
+    “not <WordList words={named} type="disjunction" />”. To learn the difference instead, add it to
+    the meaning in brackets, like “boat (small)”.
   </p>
 {/if}
 {#if toldApart.length > 0}

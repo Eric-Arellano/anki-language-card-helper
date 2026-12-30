@@ -1,6 +1,11 @@
 import { GOVERNED_PREPOSITIONS } from '@anki-hebrew/hebrew/preposition.ts';
 import { describe, expect, test } from 'vitest';
-import { meaningsFromHtml, meaningsToAnkiFieldHtml, otherWordsFromHtml } from './html.ts';
+import {
+  meaningsFromHtml,
+  meaningsToAnkiFieldHtml,
+  otherWordsFromHtml,
+  replaceOtherWords,
+} from './html.ts';
 import type { Meaning } from './line.ts';
 
 const CAR_HTML =
@@ -144,5 +149,22 @@ describe('otherWordsFromHtml', () => {
       expect(otherWordsFromHtml(html)).toEqual(new Map());
       expect(meaningsFromHtml(html)).toStrictEqual([{ english: 'car (also אוֹטוֹ (slang))' }]);
     });
+  });
+});
+
+describe('replaceOtherWords', () => {
+  test('replaces the names, and keeps the rest', () => {
+    expect(replaceOtherWords(CAR_HTML, new Map())).toBe('car');
+    expect(replaceOtherWords('car', new Map([['car', ['אוֹטוֹ']]]))).toBe(CAR_HTML);
+    expect(replaceOtherWords(LISHMOR_HTML, new Map())).toBe(LISHMOR_HTML);
+  });
+
+  test.each([
+    { edit: 'bold', html: '<b>car</b>' },
+    { edit: 'a line break', html: 'car<br>' },
+    { edit: 'numbers from 2', html: '2. car<br>3. cart' },
+    { edit: 'nothing left', html: '' },
+  ])('refuses a field that someone edited in Anki: $edit', ({ html }) => {
+    expect(replaceOtherWords(html, new Map([['car', ['אוֹטוֹ']]]))).toBeUndefined();
   });
 });

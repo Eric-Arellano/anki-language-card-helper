@@ -2,8 +2,8 @@
 
 ## Context
 
-A Writing card shows English and asks for the Hebrew, and one English word can be several Hebrew ones. A word that is
-added or saved now names the deck's other words on its cards, as “not אוטו” under “car”, but those words don't name it back.
+A Writing card shows English and asks for the Hebrew, and one English word can be several Hebrew ones. Adding
+or saving a word now has it and the deck's other words name each other on their cards, as “not אוטו” under “car”.
 For the rest, a learner is still meant to write brackets in the meaning. That asks a beginner to know
 something they don't: that Hebrew splits “to know” into לדעת and להכיר, as Spanish does with *saber* and *conocer*, and how the two
 differ.
@@ -46,7 +46,7 @@ Measured on 2026-12-30, on the same deck, the local index and a public list of t
 
 - **Labels were the only brackets in my deck that hid a clash.** The other brackets do tell the words apart, as for boat,
   road, this and nurse. The three cars say only “(formal)”, “(colloquial)” and “(neutral register)”. Now that
-  `asidesTellApart` ignores such a label, they name each other once each is saved.
+  `asidesTellApart` ignores such a label, they name each other once one is saved.
 - **930 English meanings belong to two or more of the common Hebrew words**, those among the 5,000 most frequent
   spellings. In a sample of about 45, by my reading, 1 in 5 was a real split, so a list of them has about 200 entries.
 - **The Hebrew index has some of the splits that the English tables miss**, such as four verbs for “to wear” and
@@ -86,8 +86,15 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
   starts with “(colloquial)” or “(slang)” too, because everyday words have them. Wiktionary's only meaning of אוטו is
   “(colloquial) car”.*
 - **Adding or saving a word updates the others too**, because a new רכב makes the older card of מכונית unclear as well.
-  The review shows it first, and one Undo takes it all back. *Rejected: only the new word, because the learner must
-  remember which came first. Rejected: a second click, because it would come up on too many words.*
+  One Undo takes it all back. *Rejected: only the new word, because the learner must remember which came first. Rejected:
+  a second click, because it would come up on too many words.*
+  - **The older word names what it would if it were saved itself**, by `changesToOtherNotes`, so it catches up with the
+    whole deck. Only a meaning that the two words share changes.
+  - **The review says so in one sentence, however many words change**, in `OtherNoteChanges.svelte`: “מכונית and אוטו will change
+    too. Their Writing cards will also say “not רכב”.” `choose-cards-per-word.md` and `card-preview.md` add more to the same
+    review, which has to fit a phone. *Rejected: a line for each word, because the lines read alike.*
+  - **No word changes unseen.** When a search finds one only after the learner confirms, or one changed in Anki since, the
+    save writes nothing and goes back to the review.
 - **Only the names in another word's `Meanings` ever change**, and only where the field reads back exactly as the card
   helper writes it. The review says so when it leaves a word alone.
 - **The names live in `Meanings`**, as prepositions do, so there is no new field and no full sync. They read correctly
@@ -96,7 +103,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - **A name isn't the learner's to edit, so it is never in the draft.** Leaving a word whose names are out of date asks
   nothing, but Save is offered, so an older word can catch up. A word deleted in Anki stays named until the next save,
   which is harmless.
-- **A save waits for the search under way**, by `settledNames`, so a quick click doesn't leave out a name. If the search
+- **A save waits for the search under way**, by `settledNaming`, so a quick click doesn't leave out a name. If the search
   fails, the word keeps the names it had.
 - **Claude's check never gets the names**, because a search that answers late would make a paid answer outdated.
 
@@ -124,21 +131,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
   fluent speaker is available. The line only advises, and Claude already writes such brackets for a learner with a key.
   When in doubt an entry is left out.
 
-## PR 1: Update the other words too
-
-- `saving.svelte.ts` sends the other words to change as `otherNotes`, which is always empty today. `writes.py` already
-  changes them with the word, as one Undo, and only their `Meanings`. It answers 412 and writes nothing if one has
-  changed in Anki or is gone. The page then searches again and goes back to the review.
-- A save compares the word's old meanings and its new ones, so a word that stops meaning “car” is no longer named.
-- `SaveReview.svelte` adds a line for each: “מכונית will change too. Its Writing card will say “not רכב”.” Two
-  presses of Cmd+Enter still add the word.
-- The notice in `OtherWords.svelte` says that both cards will name each other, and `/he/cards/` no longer says to open an
-  older word and save it. `AGENTS.md`'s rule on writes and `/he/privacy/` say that these buttons can change other words
-  with the same English.
-- Tests: which words change and to what, a word that is no longer named, a `Meanings` edited by hand, and the review
-  after a 412. The add-on's side is already tested.
-
-## PR 2: Remove the Writing hint from the note type
+## PR 1: Remove the Writing hint from the note type
 
 - Release it soon, before more people have the field. It needs no other PR here. My deck has no words left that use the field.
 - The field goes from `note-type.ts` and the Writing card's front and back, with a new recorded version of each, and
@@ -148,7 +141,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - `find_fields_problem` in the add-on accepts a leftover “Writing hint”, and nothing else it doesn't know. So the card
   helper works before and after the field is deleted.
 
-## PR 3: A script that makes the list of splits
+## PR 2: A script that makes the list of splits
 
 It has two commands, so that what the free one finds can be read before paying for the other:
 
@@ -182,7 +175,7 @@ It has two commands, so that what the free one finds can be read before paying f
   records. One test reads the checked-in file: each split has two or more words, and `asidesTellApart` holds between any
   two of them. The script itself drops a word that isn't in the index, since CI has no index.
 
-## PR 4: Say when Hebrew has another word
+## PR 3: Say when Hebrew has another word
 
 - A line under the meaning, beside `OtherWords.svelte`'s: “Hebrew has another word for “to ask”: לבקש, for a favor.” It
   shows when the list has the learner's word under that English.
@@ -194,13 +187,11 @@ It has two commands, so that what the free one finds can be read before paying f
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`.
-- PR 1 and 2: `pnpm build`, then `just lint && just check && just test`.
+- PR 1: `pnpm build`, then `just lint && just check && just test`.
 - Each PR that changes the editor: the screenshot specs of `meanings`, `examples` or `save`,
   looking at each new image. Each PR that changes the site: `pnpm site`, at a phone's width too.
-- In `pnpm sandbox same-meaning`, add רכב meaning “car”. The review names the words that will change, their Writing cards
-  then say “not רכב”, and one Undo takes back everything.
-- For PR 3, read 50 of the splits. If fewer than about 3 in 4 would help a learner, change the prompt before the full run.
-- Before PR 2 is released, run the steps below in two `just sandbox-anki` profiles that share a deck.
+- For PR 2, read 50 of the splits. If fewer than about 3 in 4 would help a learner, change the prompt before the full run.
+- Before PR 1 is released, run the steps below in two `just sandbox-anki` profiles that share a deck.
 
 ## Moving our cards
 
@@ -212,7 +203,7 @@ It also has the rule for `.no-hint`, which the snapshot in PR 3 must keep.
 The rest is for the Writing hint. These are mine to do, in this order. My partner's Anki needs them too, on the same
 evening, with no deck shared until both are done.
 
-1. Install the release that has PR 2, and add or save a word. That updates the Writing card, which has to come before
+1. Install the release that has PR 1, and add or save a word. That updates the Writing card, which has to come before
    step 3.
 2. Sync every phone and computer.
 3. In Anki, choose Tools › Manage Note Types, select “Hebrew”, click “Fields”, and delete “Writing hint”. Then sync,
@@ -229,5 +220,5 @@ Then a last small PR has `find_fields_problem` stop accepting the old field.
 
 ## Open
 
-- **Open:** whether anyone else installs a release that still has the Writing hint before PR 2 is out. If so, the check
+- **Open:** whether anyone else installs a release that still has the Writing hint before PR 1 is out. If so, the check
   in `check_up.py` must tell them how to delete the field.

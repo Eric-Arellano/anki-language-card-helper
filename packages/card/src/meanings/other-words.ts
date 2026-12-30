@@ -21,6 +21,8 @@ export type OtherWordsForMeaning = {
   named: readonly string[];
   /** What `english` shares with those, as `english` writes it. */
   sharedSenses: readonly string[];
+  /** Whether each of `named` names this word back. */
+  namesEachOther: boolean;
   /** Those the brackets in `english` tell apart, each with only the meanings it shares. */
   toldApart: readonly DeckWord[];
 };
@@ -47,6 +49,7 @@ export function otherWordsFor(
       [english],
       named.flatMap(({ meanings }) => meanings),
     ),
+    namesEachOther: named.every(({ meanings }) => !asidesTellApart(meanings, [english])),
     toldApart: sharing
       .filter((other) => !named.includes(other))
       .map(({ word, meanings }) => ({

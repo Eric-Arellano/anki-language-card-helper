@@ -2,11 +2,13 @@
 import type { CardType } from '@anki-hebrew/anki/card-types.ts';
 import { ankiFieldAsLines } from '@anki-hebrew/anki/media.ts';
 import { DECK, type FieldValues, fieldKeyNamed } from '@anki-hebrew/anki/note-type.ts';
+import type { OtherNoteChange } from '@anki-hebrew/card/meanings/other-notes.ts';
 import { isNoReadingHint } from '@anki-hebrew/card/reading-hint.ts';
 import type { LoadedNote } from '#lib/api/anki.ts';
 import { fieldLabelNamed } from '#lib/field-labels.ts';
 import { cardsNamed } from '#lib/save-messages.ts';
 import FieldLine from '../ui/FieldLine.svelte';
+import OtherNoteChanges from './OtherNoteChanges.svelte';
 
 let {
   heldNote,
@@ -14,6 +16,8 @@ let {
   fields,
   cardsToStudy,
   changes,
+  otherNoteChanges,
+  reopenedBecause,
   outdated,
 }: {
   // The note being edited, or `undefined` for a new one.
@@ -26,6 +30,10 @@ let {
   cardsToStudy: readonly CardType[];
   // What the save writes over `heldNote`, keyed by Anki field name.
   changes: Readonly<Record<string, string>>;
+  // The other words that name the wrong words after the save.
+  otherNoteChanges: readonly OtherNoteChange[];
+  // Why the review is open again, though the learner confirmed it.
+  reopenedBecause: string | undefined;
   // The note has changed since Claude was asked about it.
   outdated: boolean;
 } = $props();
@@ -61,6 +69,9 @@ let {
   </dd>
 {/snippet}
 
+{#if reopenedBecause !== undefined}
+  <p role="alert" class="basis-full text-amber-400">{reopenedBecause}</p>
+{/if}
 {#if heldNote === undefined}
   <!-- Not once outdated, since Check and add adds too, and the outdated line says what changed. -->
   {#if !outdated}
@@ -93,3 +104,4 @@ let {
     <p class="basis-full">Saving will also make {cardsNamed(cardsToStudy)}.</p>
   {/if}
 {/if}
+<OtherNoteChanges changes={otherNoteChanges} />

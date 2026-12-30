@@ -3,13 +3,17 @@
 import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import { changedFields } from '@anki-hebrew/anki/changed-fields.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
-import type { OtherWords } from '@anki-hebrew/card/meanings/other-words.ts';
+import type { OtherNoteChange } from '@anki-hebrew/card/meanings/other-notes.ts';
 import type { NoteToSave } from '@anki-hebrew/card/to-note.ts';
 import type { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
-import { addNote, type LoadedNote, saveNote } from '#lib/api/anki.ts';
+import { addNote, type LoadedNote, type OtherNote, saveNote } from '#lib/api/anki.ts';
 import { AddonError } from '#lib/api/http.ts';
 import { storeAttachments } from '#lib/media/store-attachments.ts';
 import { describeError, describeFailure, type Failure } from '#lib/problem.ts';
+import type { DeckWords } from '../meanings/deck-words.svelte.ts';
+
+export const FOUND_SINCE_REVIEW =
+  'The card helper just found a word in your deck with the same English. Check what will change, and then try again.';
 
 /** What to save, and the draft it was made from. */
 export type WordToSave = NoteToSave & { draft: CardDraft };
@@ -18,7 +22,8 @@ export type WordToSave = NoteToSave & { draft: CardDraft };
 // time, and two values could disagree.*
 export type SavingStatus =
   | { kind: 'idle' }
-  | { kind: 'reviewing'; withClaude: boolean }
+  // `reopenedBecause` says why a confirmed review is open again, with Anki unchanged.
+  | { kind: 'reviewing'; withClaude: boolean; reopenedBecause?: string }
   // A check the human asked for outside a review, which saves nothing.
   | { kind: 'checked' }
   | { kind: 'sending' }
@@ -28,10 +33,23 @@ export type SavingStatus =
   | { kind: 'stale'; message: string }
   | Failure;
 
+// What Anki writes. A word that someone edited in Anki stays as it is.
+function notesToChange(changes: readonly OtherNoteChange[]): OtherNote[] {
+  return changes.flatMap(({ noteId, mod, newMeaningsHtml }) =>
+    newMeaningsHtml === undefined ? [] : { noteId, mod, meanings: newMeaningsHtml },
+  );
+}
+
+function wereAllReviewed(reviewed: readonly OtherNote[], found: readonly OtherNote[]): boolean {
+  return found.every(({ noteId, meanings }) =>
+    reviewed.some((other) => other.noteId === noteId && other.meanings === meanings),
+  );
+}
+
 /** Adds `word` to Anki, or saves it to `heldNote` once there is one. */
 export function createSaving({
   word,
-  otherWords,
+  deckWords,
   heldNote,
   cardTypesToSuspend,
   isBlocked,
@@ -41,8 +59,8 @@ export function createSaving({
 }: {
   // An edit replaces the word and never changes it, so a save reads it once, as it starts.
   word: () => WordToSave;
-  // The deck's other words for the cards to name, once the search for them answers. Never rejects.
-  otherWords: () => Promise<OtherWords>;
+  // The deck's other words, which the cards name and which name this word back.
+  deckWords: () => Pick<DeckWords, 'naming' | 'settledNaming' | 'searchAgain'>;
   heldNote: () => LoadedNote | undefined;
   cardTypesToSuspend: () => readonly OptionalCardType[];
   isBlocked: () => boolean;
@@ -65,21 +83,37 @@ export function createSaving({
     if (isBlocked()) return;
     const held = heldNote();
     const { draft, attachments, fieldsWith } = word();
-    const withTheWord = { cardTypesToSuspend: cardTypesToSuspend(), otherNotes: [] };
+    const suspended = cardTypesToSuspend();
+    const reviewed = notesToChange(deckWords().naming.otherNoteChanges);
+    const withClaude = status.kind === 'reviewing' && status.withClaude;
     status = { kind: 'sending' };
     try {
-      const [names, storedAs] = await Promise.all([otherWords(), storeAttachments(attachments)]);
-      const fields = fieldsWith(storedAs, names);
+      const { names, otherNoteChanges } = await deckWords().settledNaming();
+      const otherNotes = notesToChange(otherNoteChanges);
+      // The learner confirmed before the search answered, and no other word changes unseen.
+      if (!wereAllReviewed(reviewed, otherNotes)) {
+        status = { kind: 'reviewing', withClaude, reopenedBecause: FOUND_SINCE_REVIEW };
+        return;
+      }
+      const withTheWord = { cardTypesToSuspend: suspended, otherNotes };
+      const fields = fieldsWith(await storeAttachments(attachments), names);
       const note =
         held === undefined
           ? await addNote(fields, { allowDuplicate, ...withTheWord })
           : await saveNote(held, changedFields(held.fields, fields), withTheWord);
       onsaved(note, draft);
+      // The other words have since changed too, which a next save has to go by.
+      deckWords().searchAgain();
       status = { kind: held === undefined ? 'added' : 'saved' };
     } catch (error) {
       if (error instanceof AddonError && error.status === 409) {
         const { message } = describeError(error);
         status = { kind: held === undefined ? 'duplicate' : 'stale', message };
+        return;
+      }
+      if (error instanceof AddonError && error.status === 412) {
+        deckWords().searchAgain();
+        status = { kind: 'reviewing', withClaude, reopenedBecause: describeError(error).message };
         return;
       }
       status = describeFailure(

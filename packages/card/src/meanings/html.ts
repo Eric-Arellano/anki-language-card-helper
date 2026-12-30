@@ -141,3 +141,16 @@ export function otherWordsFromHtml(html: string): OtherWords {
       .map(({ meaning, otherWords }) => [meaning.english, otherWords]),
   );
 }
+
+/**
+ * A `Meanings` field naming `otherWords` in place of the words it names now, or `undefined` if it isn't
+ * exactly as `meaningsToAnkiFieldHtml` writes it, such as once someone made a word bold in Anki.
+ */
+export function replaceOtherWords(html: string, otherWords: OtherWords): string | undefined {
+  const [first, ...rest] = meaningsFromHtml(html);
+  if (first === undefined) return undefined;
+  const meanings: Lines<Meaning> = [first, ...rest];
+  const written = meaningsToAnkiFieldHtml(meanings, otherWordsFromHtml(html));
+  if (written.normalize('NFC') !== html.normalize('NFC')) return undefined;
+  return meaningsToAnkiFieldHtml(meanings, otherWords);
+}

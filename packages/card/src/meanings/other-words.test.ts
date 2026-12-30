@@ -12,6 +12,7 @@ describe('otherWordsFor', () => {
     expect(otherWordsFor('car', [mechonit, oto, lalechet])).toEqual({
       named: ['מְכוֹנִית', 'אוֹטוֹ'],
       sharedSenses: ['car'],
+      namesEachOther: true,
       toldApart: [],
     });
   });
@@ -29,6 +30,7 @@ describe('otherWordsFor', () => {
     expect(otherWordsFor('to take as a wife', [lakachat])).toEqual({
       named: [],
       sharedSenses: [],
+      namesEachOther: true,
       toldApart: [],
     });
     expect(otherWordsFor('to take', [lakachat]).named).toEqual(['לָקַחַת']);
@@ -39,11 +41,19 @@ describe('otherWordsFor', () => {
     expect(otherWordsFor('car', [casual]).named).toEqual(['אוֹטוֹ']);
   });
 
+  test('says when a word it names won’t name it back', () => {
+    expect(otherWordsFor('boat', [sira])).toMatchObject({
+      named: ['סִירָה'],
+      namesEachOther: false,
+    });
+  });
+
   describe('when the English has brackets', () => {
     test('names only a word whose brackets are the same', () => {
       expect(otherWordsFor('boat (small)', [sira, oniya])).toEqual({
         named: ['סִירָה'],
         sharedSenses: ['boat'],
+        namesEachOther: true,
         toldApart: [oniya],
       });
     });

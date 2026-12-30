@@ -30,11 +30,13 @@ This tool talks to my real Anki collection, spends my money on Claude, and is pu
   three more copies, changed with this one: `.claude/hooks/anki-guard.sh` enforces it on `curl`, and
   `packages/anki/src/client.ts` and the add-on's `anki_reads.py` hold the reads.
 - **Only the app's buttons add or edit a note, through the add-on.** `writes.py` makes every write to
-  a note, and checks it first. The first add also notes in Anki's config that the learner has added a
-  word. `set_up.py` makes or updates what the word needs in Anki. It never changes a card template or
-  Styling that someone edited, nor a deck, a preset or a schedule that the learner already has. Its one
-  exception is a learner's first add after importing our deck: it moves that deck off Anki's Default
-  preset to ours, and can turn on FSRS when every review in Anki is of our cards.
+  a note, and checks it first. An add or a save can also change other words with the same English,
+  but only which words their `Meanings` name, and only as the review showed. The first add also notes
+  in Anki's config that the learner has added a word. `set_up.py` makes or updates what the word
+  needs in Anki. It never changes a card template or Styling that someone edited, nor a deck, a
+  preset or a schedule that the learner already has. Its one exception is a learner's first add after
+  importing our deck: it moves that deck off Anki's Default preset to ours, and can turn on FSRS when
+  every review in Anki is of our cards.
   In Settings, `check_up.py` offers the learner both repairs later, and turns on FSRS even when they
   study other decks. Neither changes how many cards a day they see. Choosing a study time there sets the
   daily limits of our two decks, in `study_time.py`, and never a preset or another deck.
