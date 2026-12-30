@@ -20,6 +20,7 @@ import {
   input,
   noteField,
   pressCmdEnter,
+  readingsLookedUp,
   typeInto,
   wordInput,
 } from '#lib/components/testing/editor-page.ts';
@@ -592,6 +593,7 @@ describe('the page', () => {
           await fireEvent.click(screen.getByRole('button', { name: 'Start a new word' }));
           expect(screen.getByRole('button', { name: 'Replace and start' })).toBeTruthy();
         }
+        await readingsLookedUp();
         await fireEvent.click(screen.getByRole('button', { name: 'Check and save' }));
         await claudeAnswered();
         await fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));

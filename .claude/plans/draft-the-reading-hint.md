@@ -102,12 +102,13 @@ These are the drafts for some of my words:
   part of speech and its meanings as they change. The app never touches any other text, whether the learner or Claude
   wrote it. So nothing needs to record who wrote it, and it works for a draft that was restored or a word opened from
   Anki.
-- **A new word that needs a hint can't be added without one.** It costs nothing, since the app fills the hint in. Only a
-  learner who clears it is stopped, and one click puts the draft back.
+- **A word that needs a hint can't be added or saved without one**, since its Reading card would have two right answers.
+  The app fills in a new word's hint, so only a learner who clears it is stopped, and one click puts the draft back.
 - **Opening a word from Anki never fills in its hint**, because that would be a change the learner didn't make. A blank
-  one that is needed is flagged in amber with the same button, and doesn't block a save.
-- **Adding waits for a search that is still running**, or Cmd+Enter could add ספר with no hint. A search that failed
-  doesn't block, because Wiktionary being unreadable shouldn't stop someone from adding a word.
+  one that is needed is flagged in amber with the same button.
+  *Rejected: letting other changes save without it, because the card would stay broken, and the fix is one click.*
+- **Adding or saving waits for a search that is still running**, or Cmd+Enter could add ספר with no hint. A
+  search that failed doesn't block, because Wiktionary being unreadable shouldn't stop someone from adding a word.
 - **Hebrew hints that are already in a deck stay.**
 
 ### Which readings count
@@ -164,7 +165,7 @@ These check the draft, which is already in the app:
 
 - Watch my partner add ספר. If he doesn't notice that he can change the hint, that is fine. If he thinks he has to, the
   line under “Reading hint” is wrong.
-- Open אח from my deck. Its hint is flagged, and one click fills it in.
+- Open אח from my deck. Its hint is flagged, nothing saves without it, and one click fills it in.
 - Look at a drafted hint on a Reading card on my phone.
 
 ## Left out

@@ -133,10 +133,7 @@ const draftBlocker = $derived.by((): SaveBlocker | undefined => {
   const needed = missingInputs(draft.inputs);
   const inputs: NeededInput[] = [
     ...needed.map((input) => ({ input, name: inputName(input, draft.inputs) })),
-    // Not for a word that Anki holds, since its learner may be fixing something else.
-    ...(inAnki === undefined && readingHint.isMissing
-      ? [{ input: 'readingHint' as const, name: 'reading hint' }]
-      : []),
+    ...(readingHint.isMissing ? [{ input: 'readingHint' as const, name: 'reading hint' }] : []),
   ];
   if (inputs.length > 0) return { kind: 'needed', inputs };
   return readingHint.isPending ? { kind: 'lookingUpReadings' } : undefined;

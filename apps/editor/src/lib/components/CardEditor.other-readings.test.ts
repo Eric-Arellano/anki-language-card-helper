@@ -86,7 +86,7 @@ describe('CardEditor', () => {
     });
 
     describe('for a word from Anki without one', () => {
-      test('offers the draft, and still saves other changes', async () => {
+      test('won’t save other changes until it has one', async () => {
         const kelev = loadedNote('כלב');
         const fields = {
           ...kelev.fields,
@@ -99,11 +99,15 @@ describe('CardEditor', () => {
           { lookup: foundInDictionary(book, toCount) },
           { ...kelev, fields: { ...fields, 'Reading hint': '' } },
         );
-        expect(await screen.findByRole('button', { name: USE_THE_DRAFT })).toBeTruthy();
+        const useTheDraft = await screen.findByRole('button', { name: USE_THE_DRAFT });
         expect(noteField('Reading hint').value).toBe('');
         await typeInto(input('English meaning'), 'a book');
         const save = screen.getByRole('button', { name: 'Check and save' }) as HTMLButtonElement;
-        expect(save.disabled).toBe(false);
+        expect(save.disabled).toBe(true);
+        expect(screen.getByText(wholeText('Still needed: reading hint'))).toBeTruthy();
+
+        await fireEvent.click(useTheDraft);
+        await waitFor(() => expect(save.disabled).toBe(false));
       });
     });
 

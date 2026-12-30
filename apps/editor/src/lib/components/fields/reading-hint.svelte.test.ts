@@ -160,10 +160,11 @@ describe('createReadingHint', () => {
   });
 
   describe('for a word from Anki', () => {
-    test('leaves a blank hint blank, and says that it is missing', async () => {
+    test('leaves a blank hint blank, and has a save wait to know that it is missing', async () => {
       const { hint, text } = start({ text: '', isNewWord: false });
-      expect(hint.isPending).toBe(false);
+      expect(hint.isPending).toBe(true);
       await answered();
+      expect(hint.isPending).toBe(false);
       expect(text()).toBe('');
       expect(hint.isMissing).toBe(true);
     });

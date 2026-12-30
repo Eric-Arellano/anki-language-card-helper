@@ -20,6 +20,7 @@ import {
   fillDag,
   input,
   pressCmdEnter,
+  readingsLookedUp,
   renderConnectedEditor,
   renderEditor,
   saveBar,
@@ -393,6 +394,7 @@ describe('CardEditor', () => {
       const skip = screen.getByRole('button', { name: 'Save without check' }) as HTMLButtonElement;
       expect(skip.disabled).toBe(true);
       await typeInto(input('English meaning'), 'hound');
+      await readingsLookedUp();
       await fireEvent.click(skip);
       expect(screen.getByText('Saving will change these fields in Anki:')).toBeTruthy();
 
@@ -407,6 +409,7 @@ describe('CardEditor', () => {
       await renderWithClaude({ check, notes: [kelevNote()] }, kelevNote());
       await screen.findByRole('button', { name: 'Suggest with Claude' });
       await typeInto(input('English meaning'), 'hound');
+      await readingsLookedUp();
       await fireEvent.click(screen.getByRole('button', { name: 'Check only' }));
       await fireEvent.click(screen.getByRole('button', { name: 'Save without check' }));
       expect(signal()?.aborted).toBe(true);

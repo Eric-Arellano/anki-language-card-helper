@@ -118,7 +118,7 @@ export function neededReadingHintHelp(
     : "Make sure your hint doesn't also fit any word above.";
   return {
     summary: isMissing
-      ? 'A hint on your card shows which word you mean.'
+      ? 'Your card needs a hint that shows which word you mean.'
       : `This hint on your card shows which word you mean. ${nextStep}`,
     example: HOW_TO_REPLACE_THE_DRAFT[partOfSpeech],
     exampleTitle: 'How to write your own hint',

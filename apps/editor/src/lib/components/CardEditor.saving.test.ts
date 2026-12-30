@@ -214,6 +214,7 @@ describe('CardEditor', () => {
       const requests = await renderConnectedEditor({ notes: [kelev] }, kelev);
       await changeMeaning('hound');
 
+      await readingsLookedUp();
       await fireEvent.click(saveButton());
       expect(saveRequests(requests)).toEqual([]);
 

@@ -62,6 +62,7 @@ export function createReadingHint({
   const others = $derived.by(() => (answer?.kind === 'found' ? answer.others : undefined));
   const isDraft = $derived.by(() => others !== undefined && text === others.hint);
   const isTheApps = $derived.by(() => isDraft || text === written);
+  const isBlank = $derived(text.trim() === '');
 
   function take(next: Answer | undefined) {
     const follows = isTheApps;
@@ -107,12 +108,13 @@ export function createReadingHint({
 
     /** Whether the word needs a hint and has none. */
     get isMissing(): boolean {
-      return others !== undefined && text.trim() === '';
+      return others !== undefined && isBlank;
     },
 
-    /** Whether a search still running may change the hint. */
+    /** Whether a search still running may change the hint, or find that a blank one is needed. */
     get isPending(): boolean {
-      return isTheApps && search.current !== undefined && search.current !== answeredSearch;
+      const isSearching = search.current !== undefined && search.current !== answeredSearch;
+      return isSearching && (isTheApps || isBlank);
     },
   };
 }
