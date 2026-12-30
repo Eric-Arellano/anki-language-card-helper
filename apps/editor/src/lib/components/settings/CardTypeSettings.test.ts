@@ -44,6 +44,16 @@ describe('CardTypeSettings', () => {
     ]);
   });
 
+  test('stops saying so while Anki saves another', async () => {
+    const { reply } = heldReply<Response>();
+    const answers = [Response.json(null), reply(undefined)];
+    renderCardTypes([], { turnCardType: () => answers.shift() ?? Response.error() });
+    await fireEvent.click(checkbox('Listening'));
+    await screen.findByText('✓ Saved in Anki.');
+    await fireEvent.click(checkbox('Writing'));
+    expect(screen.queryByText('✓ Saved in Anki.')).toBeNull();
+  });
+
   test('turns a card type back on, and leaves the other off', async () => {
     const requests = renderCardTypes(['Writing', 'Listening']);
     await fireEvent.click(checkbox('Listening'));

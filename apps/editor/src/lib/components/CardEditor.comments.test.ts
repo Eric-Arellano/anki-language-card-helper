@@ -24,7 +24,7 @@ describe('CardEditor', () => {
 
     test('wait behind a button, which shows them and moves to them', async () => {
       await renderConnectedEditor();
-      await choosePartOfSpeech('Adverb');
+      await choosePartOfSpeech('Noun');
       expect(comments()).toBeNull();
 
       await addComment();

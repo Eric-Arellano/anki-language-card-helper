@@ -117,7 +117,7 @@ About 2,500 lines.
 - **A trap for PR 6**: a select keeps showing what was chosen even when the choice never reaches the word. So check a
   preposition in the note that is sent, not in its select.
 
-## PR 5: The form, the page and Settings
+## PR 5 (done): The form, the page and Settings
 
 About 2,800 lines.
 
@@ -128,6 +128,11 @@ About 2,800 lines.
 - **Look first at**:
   - `page.test.ts`, the slowest file.
   - The second test in `tests/setup.test.ts`, which tests Vitest. The first guards a hard rule, so it stays.
+- **Left where it is**: `page.test.ts` is still the only test of `wouldLeavePage`, in `drop-target`.
+- **Two traps for the other PRs**:
+  - A check that nothing happened can run before it would have. Break the rule for those tests too, and wait with
+    `outlastTypingPause`.
+  - Many parts of speech share the same help, so a test of which help shows has to compare text that differs.
 
 ## PR 6: Claude's suggestions and meanings
 

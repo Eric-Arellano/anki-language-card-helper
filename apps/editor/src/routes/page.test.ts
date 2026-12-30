@@ -2,8 +2,8 @@
 
 import { noteInfo } from '@anki-hebrew/anki/testing/real-notes.ts';
 import { emptyCardDraft } from '@anki-hebrew/card/draft.ts';
-import { draftFromNote } from '@anki-hebrew/card/from-note.ts';
 import { type ClaudeAccess, type ClaudeOff, ClaudeOffError } from '@anki-hebrew/claude/client.ts';
+import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { MISSING_NOTE_MESSAGE } from '#lib/anki/notes.ts';
@@ -19,16 +19,23 @@ import {
   fillDag,
   input,
   noteField,
+  pickEntry,
   pressCmdEnter,
   readingsLookedUp,
   typeInto,
   wordInput,
 } from '#lib/components/testing/editor-page.ts';
 import { addRequests } from '#lib/components/testing/requests-made.ts';
-import { type AddonReplies, heldReply, stubAddon } from '#lib/components/testing/stub-addon.ts';
+import {
+  type AddonReplies,
+  foundInDictionary,
+  heldReply,
+  stubAddon,
+} from '#lib/components/testing/stub-addon.ts';
 import { ADDING_WORDS_PAGE_URL } from '#lib/site.ts';
 import { loadedNote } from '#tests/real-notes.ts';
 import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
+import { outlastTypingPause } from '#tests/typing-pause.ts';
 import Page from './+page.svelte';
 
 // Outside Anki it keeps nothing, and its own tests cover what it sends.
@@ -81,12 +88,6 @@ async function clickFoundNote() {
 
 describe('the page', () => {
   describe('before anything is added', () => {
-    test('offers no next word, and starts in the word input', async () => {
-      await renderPage();
-      expect(screen.queryByRole('button', { name: 'Next word' })).toBeNull();
-      expect(document.activeElement).toBe(wordInput());
-    });
-
     test('links to the guide in another tab, so the word stays open', async () => {
       await renderPage();
       const guide = screen.getByRole('link', { name: 'Guide' });
@@ -104,14 +105,10 @@ describe('the page', () => {
       await addToDeck(requests);
     }
 
-    test('keeps the note, in case it needs fixing and saving again', async () => {
+    test('keeps the note, in case it needs fixing, and focuses Next word, so Enter is all it takes', async () => {
       await addNote();
       expect(wordInput().value).toBe('דג');
       expect(noteField('Comments').value).toBe('freshwater');
-    });
-
-    test('focuses Next word, so Enter is all it takes', async () => {
-      await addNote();
       expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Next word' }));
     });
 
@@ -128,32 +125,21 @@ describe('the page', () => {
         expect(document.activeElement).toBe(wordInput());
       });
 
-      test.each([
-        [
-          'a field',
-          () => typeInto(noteField('Comments'), 'saltwater'),
-          () => noteField('Comments'),
-          'saltwater',
-        ],
-        ['the word alone', () => typeInto(wordInput(), 'דגים'), () => wordInput(), 'דגים'],
-      ])(
-        'asks first after an edit to %s, and keeps it when cancelled',
-        async (_, edit, edited, value) => {
-          await addNote();
-          await edit();
-          await fireEvent.click(screen.getByRole('button', { name: 'Next word' }));
-          expect(screen.getByRole('alert').textContent).toBe(
-            "Starting a new word would replace what you've typed here.",
-          );
+      test('asks first after an edit to the word alone, and keeps it when cancelled', async () => {
+        await addNote();
+        await typeInto(wordInput(), 'דגים');
+        await fireEvent.click(screen.getByRole('button', { name: 'Next word' }));
+        expect(screen.getByRole('alert').textContent).toBe(
+          "Starting a new word would replace what you've typed here.",
+        );
 
-          await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-          expect(edited().value).toBe(value);
+        await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(wordInput().value).toBe('דגים');
 
-          await fireEvent.click(screen.getByRole('button', { name: 'Next word' }));
-          await fireEvent.click(screen.getByRole('button', { name: 'Replace and start' }));
-          expect(wordInput().value).toBe('');
-        },
-      );
+        await fireEvent.click(screen.getByRole('button', { name: 'Next word' }));
+        await fireEvent.click(screen.getByRole('button', { name: 'Replace and start' }));
+        expect(wordInput().value).toBe('');
+      });
     });
   });
 
@@ -167,28 +153,23 @@ describe('the page', () => {
     });
 
     describe('after typing more than the word', () => {
-      async function typeAndClick() {
+      test('asks before replacing the draft, and keeps it when cancelled', async () => {
         await renderPageFindingKelev();
         await typeInto(input('English meaning'), 'hound');
         await clickFoundNote();
-      }
-
-      test('asks before replacing the draft', async () => {
-        await typeAndClick();
         expect(screen.getByRole('alert').textContent).toContain("would replace what you've typed");
         expect(document.activeElement).toBe(
           screen.getByRole('button', { name: 'Replace and edit' }),
         );
+
+        await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(screen.queryByRole('button', { name: 'Replace and edit' })).toBeNull();
+        expect(input('English meaning').value).toBe('hound');
+
+        await clickFoundNote();
         await fireEvent.click(screen.getByRole('button', { name: 'Replace and edit' }));
         expect(await screen.findByRole('heading', { name: 'Editing כֶּלֶב' })).toBeTruthy();
         expect(input('English meaning').value).toBe('dog');
-      });
-
-      test('keeps the draft when cancelled', async () => {
-        await typeAndClick();
-        await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-        expect(screen.queryByRole('heading', { name: /^Editing/ })).toBeNull();
-        expect(input('English meaning').value).toBe('hound');
       });
     });
 
@@ -200,20 +181,6 @@ describe('the page', () => {
         expect(screen.getByRole('button', { name: 'Replace and edit' })).toBeTruthy();
         await addToDeck(requests);
         expect(screen.queryByRole('button', { name: 'Replace and edit' })).toBeNull();
-      });
-    });
-
-    describe('after a recording of the word attaches itself from Downloads', () => {
-      test('opens it without asking', async () => {
-        URL.createObjectURL = vi.fn(() => 'blob:recording');
-        URL.revokeObjectURL = vi.fn();
-        const download = 'pronunciation_he_כלב.mp3';
-        await renderPageFindingKelev({
-          forvoFilenames: () => [download],
-        });
-        await screen.findByText(download);
-        await clickFoundNote();
-        expect(await screen.findByRole('heading', { name: 'Editing כֶּלֶב' })).toBeTruthy();
       });
     });
 
@@ -266,48 +233,10 @@ describe('the page', () => {
       return requests;
     }
 
-    function claudeStatus(): string[] {
-      return screen
-        .getAllByText(/Claude is off/)
-        .map((line) => line.textContent?.replace(/\s+/g, ' ').trim() ?? '');
-    }
-
     test('says so once, in the header, and still adds the note', async () => {
       const requests = await addWithCheckFindingOff({ kind: 'spendLimit', limit: 'own' });
-      expect(claudeStatus()).toEqual([
-        'Claude is off because the Anthropic account reached its spend limit. Adding and saving still work. Raise the limit, then click “Turn on Claude”.',
-      ]);
-      expect(screen.getByRole('link', { name: 'Raise the limit' }).getAttribute('href')).toBe(
-        'https://platform.claude.com/settings/spend-limits',
-      );
-      expect(requests.filter(({ path }) => path === '/api/anki/notes')).toHaveLength(1);
-    });
-
-    test('says where to add credit once the balance is spent', async () => {
-      await addWithCheckFindingOff({ kind: 'noCredit' });
-      expect(claudeStatus()).toEqual([
-        'Claude is off because the Anthropic account is out of credit. Adding and saving still work. Add credit, then click “Turn on Claude”.',
-      ]);
-      expect(screen.getByRole('link', { name: 'Add credit' }).getAttribute('href')).toBe(
-        'https://platform.claude.com/settings/billing',
-      );
-    });
-
-    test.each<[string, ClaudeOff, string]>([
-      [
-        'the cap of its tier, which only a new month lifts',
-        { kind: 'spendLimit', limit: 'tier' },
-        "Claude is off because the Anthropic account used up this month's allowance. Adding and saving still work, and Claude is back next month.",
-      ],
-      [
-        'a refused key, which only a new key replaces',
-        { kind: 'keyRefused' },
-        'Claude is off because Anthropic refused your Claude key. Adding and saving still work. To use another key, open Settings.',
-      ],
-    ])('doesn’t offer to turn Claude on after %s', async (_, access, status) => {
-      await addWithCheckFindingOff(access);
-      expect(claudeStatus()).toEqual([status]);
-      expect(screen.queryByRole('button', { name: 'Turn on Claude' })).toBeNull();
+      expect(screen.getAllByText(/Claude is off/)).toHaveLength(1);
+      expect(addRequests(requests)).toHaveLength(1);
     });
 
     test('keeps Claude off for the next word', async () => {
@@ -374,6 +303,8 @@ describe('the page', () => {
       document.documentElement.scrollTop = 300;
       await fireEvent.click(settingsButton());
       await waitFor(() => expect(document.documentElement.scrollTop).toBe(0));
+      // As it already is, so this must not forget the word's place.
+      await fireEvent.click(settingsButton());
 
       await clickDone();
       await waitFor(() => expect(document.documentElement.scrollTop).toBe(300));
@@ -397,10 +328,9 @@ describe('the page', () => {
 
     // `fireEvent` answers false once something prevents the browser's default.
     test.each([
-      ['a file from replacing the page', ['Files'], 'heading', true],
       ['a file from replacing the page, even over the key', ['Files'], 'key', true],
       ['a link from replacing the page', ['text/uri-list'], 'heading', true],
-      ['no text from landing in the key', ['text/plain'], 'key', false],
+      ['no link from landing in the key', ['text/uri-list'], 'key', false],
     ])('stops %s', async (_, types, over, stopped) => {
       await openSettingsOverDag();
       await clickReplaceKey();
@@ -430,7 +360,8 @@ describe('the page', () => {
       await openSettingsOverDag();
       await act();
       await clickDone();
-      await new Promise((resolve) => setTimeout(resolve));
+      // An image takes a moment to show.
+      await outlastTypingPause();
       expect(whatItWouldDo()).toBeNull();
 
       // Or this would pass however the page treats it.
@@ -471,16 +402,11 @@ describe('the page', () => {
       expect(keptWord()).toBeUndefined();
     });
 
-    test('is kept with its note once it is changed after it is added', async () => {
-      const requests = await renderPage();
-      await fillDag();
-      await addToDeck(requests);
-      await addComment();
-      await typeInto(noteField('Comments'), 'freshwater');
-      expect(keptWord()).toMatchObject({
-        note: { noteId: 1 },
-        draft: { edits: { comments: 'freshwater' } },
-      });
+    test('is kept with the entry picked for it', async () => {
+      const entry = realEntry('כלב', 'noun');
+      await renderPage({ lookup: foundInDictionary(entry) });
+      await pickEntry(entry);
+      expect(keptWord()?.picked?.candidate).toEqual(entry);
     });
 
     test('is kept when it is changed while Anki adds it', async () => {
@@ -499,17 +425,6 @@ describe('the page', () => {
         note: { noteId: 1 },
         draft: { edits: { comments: 'freshwater' } },
       });
-    });
-
-    test('is dropped when the learner starts another', async () => {
-      await renderPageFindingKelev();
-      await clickFoundNote();
-      await screen.findByRole('heading', { name: 'Editing כֶּלֶב' });
-      expect(keptWord()).toBeUndefined();
-      await typeInto(input('English meaning'), 'hound');
-      expect(keptWord()?.note).toEqual(kelev);
-      await replaceWithNewWord();
-      expect(keptWord()).toBeUndefined();
     });
   });
 
@@ -571,47 +486,24 @@ describe('the page', () => {
       expect(screen.getByRole('button', { name: 'Start a new word' })).toBeTruthy();
     });
 
-    test('asks first once only the word is retyped', async () => {
-      await renderPage(
-        { notes: [kelev] },
-        { note: kelev, draft: draftFromNote(kelev.fields), picked: undefined },
-      );
-      await typeInto(wordInput(), 'כלבה');
+    test('takes back the question once a save leaves nothing to lose, and typing again does not bring it back', async () => {
+      await renderPageFindingKelev();
+      await clickFoundNote();
+      await screen.findByRole('heading', { name: 'Editing כֶּלֶב' });
+      await typeInto(input('English meaning'), 'hound');
+      // The deck's old note names none, and a save needs one.
+      await choosePartOfSpeech('Other');
       await fireEvent.click(screen.getByRole('button', { name: 'Start a new word' }));
       expect(screen.getByRole('button', { name: 'Replace and start' })).toBeTruthy();
-    });
 
-    describe('once a save leaves nothing to lose', () => {
-      async function editAndSave({ asking }: { asking: boolean }) {
-        await renderPageFindingKelev();
-        await clickFoundNote();
-        await screen.findByRole('heading', { name: 'Editing כֶּלֶב' });
-        await typeInto(input('English meaning'), 'hound');
-        // The deck's old note names none, and a save needs one.
-        await choosePartOfSpeech('Other');
-        if (asking) {
-          await fireEvent.click(screen.getByRole('button', { name: 'Start a new word' }));
-          expect(screen.getByRole('button', { name: 'Replace and start' })).toBeTruthy();
-        }
-        await readingsLookedUp();
-        await fireEvent.click(screen.getByRole('button', { name: 'Check and save' }));
-        await claudeAnswered();
-        await fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
-        await screen.findByText('Saved to Anki.');
-      }
-
-      test('starts without asking', async () => {
-        await editAndSave({ asking: false });
-        await fireEvent.click(screen.getByRole('button', { name: 'Start a new word' }));
-        expect(await screen.findByRole('heading', { name: 'New word' })).toBeTruthy();
-      });
-
-      test('takes back the question, and typing again does not bring it back', async () => {
-        await editAndSave({ asking: true });
-        expect(screen.queryByRole('button', { name: 'Replace and start' })).toBeNull();
-        await typeInto(input('English meaning'), 'puppy');
-        expect(screen.queryByRole('button', { name: 'Replace and start' })).toBeNull();
-      });
+      await readingsLookedUp();
+      await fireEvent.click(screen.getByRole('button', { name: 'Check and save' }));
+      await claudeAnswered();
+      await fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+      await screen.findByText('Saved to Anki.');
+      expect(screen.queryByRole('button', { name: 'Replace and start' })).toBeNull();
+      await typeInto(input('English meaning'), 'puppy');
+      expect(screen.queryByRole('button', { name: 'Replace and start' })).toBeNull();
     });
   });
 });

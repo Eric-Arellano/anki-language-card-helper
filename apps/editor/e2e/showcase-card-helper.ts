@@ -16,9 +16,6 @@ import { fitWindowToPage } from './lib/screenshots.ts';
 import { saveBetween, savePicture } from './lib/site-pictures.ts';
 import { test } from './lib/test.ts';
 
-// Narrower than the gate's desktop, so a section's text stays large beside the site's.
-const EDITOR = { width: 960, height: 800 };
-
 test('hero', async ({ page }) => {
   await typeWordIntoNewCard(page, 'חתול');
   await pickWiktionaryEntry(page, 'cat');
@@ -28,20 +25,25 @@ test('hero', async ({ page }) => {
   await savePicture(page, 'hero');
 });
 
-test('editor-other-readings', async ({ page }) => {
-  await typeWordIntoNewCard(page, 'ספר');
-  await pickWiktionaryEntry(page, 'book');
-  const hint = sectionTitled(page, 'Reading hint');
-  await expect(hint.getByText('could also be read as:')).toBeVisible();
-  await captureSection(hint, 'editor-other-readings');
-});
-
 // A narrow window, whose text stays readable beside another picture on the home page, and on a phone.
 const HALF = { width: 480, height: 800 };
 
 // The narrowest window, for the home page's three steps, side by side or on a phone, and for a section
 // that holds little.
 const NARROW = { width: 360, height: 800 };
+
+test.describe('a word with other readings', () => {
+  test.use({ deviceScaleFactor: 2 });
+
+  test('editor-other-readings', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'ספר');
+    await pickWiktionaryEntry(page, 'book');
+    const hint = sectionTitled(page, 'Reading hint');
+    await expect(hint.getByText('could also be read as:')).toBeVisible();
+    await fitWindowToPage(page, HALF);
+    await saveBetween(hint, hint, 'editor-other-readings');
+  });
+});
 
 // The home page's three steps, each only the part of the card helper its step is about. Without a
 // key, so the last step has the buttons of someone who hasn't set up Claude.
@@ -334,9 +336,4 @@ async function reviewSefer(page: Page) {
   await page.getByRole('checkbox', { name: 'book', exact: true }).check();
   await saveBar(page).getByRole('button', { name: 'Add' }).click();
   await expect(saveBar(page).getByText(/will make three cards/)).toBeVisible();
-}
-
-async function captureSection(section: Locator, name: string) {
-  await fitWindowToPage(section.page(), EDITOR);
-  await savePicture(section, name);
 }

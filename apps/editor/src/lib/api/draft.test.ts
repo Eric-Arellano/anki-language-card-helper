@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 
 import { emptyCardDraft } from '@anki-hebrew/card/draft.ts';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { TYPING_PAUSE_MS } from '#lib/typing-pause.ts';
 import { outlastTypingPause } from '#tests/typing-pause.ts';
 import { fetchWordInProgress, keepWordInProgress, type WordInProgress } from './draft.ts';
 import { stubPycmd } from './testing/stub-pycmd.ts';
@@ -25,6 +26,8 @@ function dag(): WordInProgress {
 }
 
 describe('keepWordInProgress', () => {
+  afterEach(() => vi.useRealTimers());
+
   test('has the add-on keep a word that fetchWordInProgress answers with, files included', async () => {
     const addon = stubAddon();
     const word = dag();
@@ -42,18 +45,47 @@ describe('keepWordInProgress', () => {
     expect({ ...fetched?.draft, media: undefined }).toEqual({ ...word.draft, media: undefined });
   });
 
-  test('writes only the last of the words that replace each other before a pause', async () => {
+  test('waits for a pause in typing, and writes only the last word before it', async () => {
+    vi.useFakeTimers();
     const addon = stubAddon();
     keepWordInProgress(dag())();
     keepWordInProgress(dag());
-    await outlastTypingPause();
+    await vi.advanceTimersByTimeAsync(TYPING_PAUSE_MS - 1);
+    expect(addon.writes).toBe(0);
+    await vi.advanceTimersByTimeAsync(1);
     expect(addon.writes).toBe(1);
   });
 
-  test('drops the last word when there is none in progress', async () => {
+  test('drops the last word at once when there is none in progress', async () => {
+    vi.useFakeTimers();
     const addon = stubAddon({ kept: '{"version":"1","word":{}}' });
     keepWordInProgress(undefined);
-    await vi.waitFor(() => expect(addon.kept).toBe('null'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(addon.kept).toBe('null');
+  });
+
+  test('writes nothing of a word added while its files are being read', async () => {
+    const addon = stubAddon();
+    const word = dag();
+    word.draft.media.images.push({ kind: 'new', filename: 'paste-a.jpg', blob: new Blob(['a']) });
+    const stop = keepWordInProgress(word);
+    const read = vi.spyOn(FileReader.prototype, 'readAsDataURL').mockImplementationOnce(function (
+      this: FileReader,
+      blob,
+    ) {
+      stop();
+      this.readAsDataURL(blob);
+    });
+    await outlastTypingPause();
+    expect(read).toHaveBeenCalled();
+    expect(addon.writes).toBe(0);
+  });
+
+  test('lets the learner go on when the add-on fails', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    stubPycmd(() => ({ status: 500, headers: {}, body: { details: 'OSError' } }));
+    keepWordInProgress(undefined);
+    await vi.waitFor(() => expect(logged).toHaveBeenCalledOnce());
   });
 
   describe('outside Anki', () => {

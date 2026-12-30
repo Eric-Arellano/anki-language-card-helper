@@ -14,7 +14,7 @@ import {
   typeInto,
   wordInput,
 } from './testing/editor-page.ts';
-import { ankiIsSetUp, deckWasRenamed, stubAddon } from './testing/stub-addon.ts';
+import { ankiIsSetUp, deckWasRenamed, heldReply, stubAddon } from './testing/stub-addon.ts';
 
 const GUIDE_LINK = 'See how to add a word';
 const STUDYING_LINK = 'See how to study your deck';
@@ -23,7 +23,6 @@ const REQUIRED_PART_ENDS =
   'Your word needs only the parts above. Each section below makes its cards better.';
 
 const importedDeck: AnkiSetup = { ...ankiIsSetUp, hasAddedWord: false };
-const emptyAnki: AnkiSetup = { ...importedDeck, makesDeck: true };
 
 // Without Claude, so a review shows as soon as it opens.
 async function openWith(setup: AnkiSetup, note?: ReturnType<typeof kelevNote>) {
@@ -42,22 +41,22 @@ async function addDag() {
 }
 
 describe('CardEditor', () => {
-  describe.each([
-    ['an empty Anki', emptyAnki],
-    ['an imported deck', importedDeck],
-  ])('for a new learner with %s', (_, setup) => {
-    test('links to the guide until they type a word', async () => {
-      await openWith(setup);
-      expect(screen.getByRole('link', { name: GUIDE_LINK }).getAttribute('href')).toBe(
-        ADDING_WORDS_PAGE_URL,
-      );
+  describe('for a new learner, even with an imported deck', () => {
+    test('links to the guide once Anki answers, until they type a word', async () => {
+      const { reply, send } = heldReply<AnkiSetup>();
+      stubAddon({ setup: () => reply(undefined) });
+      renderEditor({ claude: { kind: 'noKey' } });
+      expect(screen.queryByRole('link', { name: GUIDE_LINK })).toBeNull();
+      send(importedDeck);
+      const guide = await screen.findByRole('link', { name: GUIDE_LINK });
+      expect(guide.getAttribute('href')).toBe(ADDING_WORDS_PAGE_URL);
 
       await typeInto(wordInput(), 'ד');
       expect(screen.queryByRole('link', { name: GUIDE_LINK })).toBeNull();
     });
 
     test('links to Studying after the first add', async () => {
-      await openWith(setup);
+      await openWith(importedDeck);
       await addDag();
       expect(saveBar().getByRole('link', { name: STUDYING_LINK }).getAttribute('href')).toBe(
         STUDYING_PAGE_URL,
@@ -87,6 +86,15 @@ describe('CardEditor', () => {
       await openWith(importedDeck, kelevNote());
       await typeInto(wordInput(), '');
       expect(screen.queryByRole('link', { name: GUIDE_LINK })).toBeNull();
+    });
+
+    test('links to nothing after they save it', async () => {
+      await openWith(importedDeck, kelevNote());
+      await typeInto(input('English meaning'), 'hound');
+      await pressCmdEnter();
+      await pressCmdEnter();
+      await screen.findByText('Saved to Anki.');
+      expect(screen.queryByRole('link', { name: STUDYING_LINK })).toBeNull();
     });
   });
 
