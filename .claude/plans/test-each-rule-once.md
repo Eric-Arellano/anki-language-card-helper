@@ -160,13 +160,12 @@ About 1,300 lines, by the rule under “Prompts”.
 About 3,100 lines, most of them tables that read fast.
 
 - **Tests**: `hebrew`, `dictionary`, `claude`, the site's, and what PR 2 leaves of `anki`.
-- **Start by breaking ten rules.** If each fails one test, in the right place, delete this section instead of looking for
   something to change.
 - **Look first at**: 21 partial matches in `lookup`, in `dictionary`.
 
 ## PR 9: The add-on's requests
 
-About 1,900 lines. Start as in PR 8.
+About 1,900 lines.
 
 - **Tests**: `test_api`, `test_bridge`, `test_server`, `test_writes`, `test_anki_reads`, `test_card_types`,
   `test_claude_key`, `test_claude_pass_through`, `test_dictionary`, `test_draft` and `test_forvo`, with `test_page`,
@@ -176,7 +175,7 @@ About 1,900 lines. Start as in PR 8.
 
 ## PR 10: The add-on's set-up and sandbox
 
-About 2,300 lines. Start as in PR 8.
+About 2,300 lines.
 
 - **Tests**: everything else in `apps/addon/tests/`.
 
