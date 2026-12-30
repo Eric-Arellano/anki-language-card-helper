@@ -26,10 +26,9 @@ const toCount = realEntry('ספר', 'verb');
 const toEat = realEntry('אכל', 'verb');
 const toAsk = realEntry('שאל', 'verb');
 
-const ASKS_FOR_A_HINT = wholeText('ספר needs a hint, because it could also be read as:');
-const LISTS_THE_READINGS = wholeText('ספר could also be read as:');
+const ASKS_FOR_A_HINT = "Write a hint, or use the card helper's draft.";
+const LISTS_THE_READINGS = wholeText('Without niqqud, ספר could also be read as:');
 const DRAFT = 'a noun, not a verb';
-const CHECKS_THE_HINT = "Make sure your hint doesn't also fit:";
 const USE_THE_DRAFT = `Use the draft: ${DRAFT}`;
 const TO_COUNT = wholeText('סָפַר, the past tense of “to count”');
 
@@ -42,7 +41,8 @@ describe('CardEditor', () => {
       expect(screen.getByText(TO_COUNT)).toBeTruthy();
       expect(noteField('Reading hint').value).toBe(DRAFT);
       expect(descriptions(noteField('Reading hint'))).toEqual([
-        'The card helper drafts this hint. Keep the draft, or write a better one.',
+        'This hint on your card shows which word you mean. The card helper drafted the hint, and ' +
+          'you can edit it or write your own.',
       ]);
       expect(await addToDeck(requests)).toMatchObject({ fields: { 'Reading hint': DRAFT } });
     });
@@ -52,7 +52,10 @@ describe('CardEditor', () => {
       await pickEntry(book);
       await screen.findByText(LISTS_THE_READINGS);
       await typeInto(noteField('Reading hint'), 'קראתי ספר');
-      expect(screen.getByText(CHECKS_THE_HINT)).toBeTruthy();
+      expect(descriptions(noteField('Reading hint'))).toEqual([
+        "This hint on your card shows which word you mean. Make sure your hint doesn't also fit " +
+          'any word above.',
+      ]);
       expect(screen.getByText(TO_COUNT)).toBeTruthy();
     });
 

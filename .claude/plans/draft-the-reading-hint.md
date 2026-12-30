@@ -79,13 +79,13 @@ These are the drafts for some of my words:
 
 ### Replacing the draft
 
-- **The form says that the draft can be replaced, in one line**: “The card helper drafts this hint. Keep the draft, or
-  write a better one.” The line stays the same whoever wrote the hint. What makes a better hint is folded under it, with
-  קראתי ספר as the example.
+- **The form says why the word has a hint before it says who wrote it.** The other readings come first, then what the
+  hint does, then that the card helper drafted it and the learner can edit it or write their own. How to write one is
+  folded under that, with קראתי ספר as the example.
   *Rejected: a “Draft” tag beside the label, because it says that the hint is unfinished, and most learners should leave
-  it alone.*
-- **A learner can write the hint in either language.** Once the hint isn't the draft, the list of other readings asks
-  them to check it against each one: “Make sure your hint doesn't also fit:”.
+  it alone. Rejected: showing the advice only once the hint changes, because a learner may want it before they start.*
+- **A learner can write the hint in either language.** Once the hint isn't the draft, the form asks them to check it
+  against each other reading, in place of the line about the draft. A blank hint asks for one, or offers the draft back.
 - **Claude can improve the draft, with a button of its own.** “Improve with Claude” is beside the hint, and shows only
   while the hint is the draft or is blank. So Claude never replaces what a learner wrote. It costs a click on about 1 in
   4 of my words, and skipping it is fine.

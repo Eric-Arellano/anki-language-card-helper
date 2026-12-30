@@ -82,7 +82,7 @@ test.describe('with Claude answering another question', () => {
 
 test('reading-hint-drafted', async ({ page }) => {
   await startSefer(page);
-  await field(page, 'Reading hint').getByText('For example').click();
+  await field(page, 'Reading hint').getByText('How to write your own hint').click();
   await expectScreenshots(field(page, 'Reading hint'), 'reading-hint-drafted');
 });
 
@@ -100,7 +100,7 @@ test('other-readings-without-a-hint', async ({ page }) => {
 test('other-readings-with-a-hint', async ({ page }) => {
   await startSefer(page);
   await hints(page).getByLabel('Reading hint').fill('קראתי ספר');
-  await expect(hints(page).getByText("Make sure your hint doesn't also fit:")).toBeVisible();
+  await expect(hints(page).getByText("Make sure your hint doesn't also fit")).toBeVisible();
   await expectScreenshots(field(page, 'Reading hint'), 'other-readings-with-a-hint');
 });
 

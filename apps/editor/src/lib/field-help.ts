@@ -8,9 +8,9 @@ import { FIELD_LABELS } from './field-labels.ts';
 
 /**
  * Guidance shown as a one-line `summary`, enough on its own to fill the field, with an `example`
- * folded under it.
+ * folded under it. The fold is titled “For example” unless `exampleTitle` names it.
  */
-export type Guidance = { summary: string; example?: string };
+export type Guidance = { summary: string; example?: string; exampleTitle?: string };
 
 /** The whole of `guidance` as one paragraph, for Claude, which sees no fold. */
 export function guidanceText({ summary, example }: Guidance): string {
@@ -78,36 +78,52 @@ const BOOK_READING_HINT = readingHintHelp(
   'ספר could be “book”, “barber” or “he counted”, so for “book” write “קראתי ספר”.',
 );
 
-// The same line whoever wrote the hint, since most learners should keep the draft.
-function draftedReadingHintHelp(example: string): Guidance {
-  return {
-    summary: 'The card helper drafts this hint. Keep the draft, or write a better one.',
-    example:
-      `A short Hebrew phrase can be better, because it shows the word in use. ${example} ` +
-      "Don't translate the word in your hint, because the English is the answer.",
-  };
+function howToReplaceTheDraft(example: string): string {
+  return (
+    `Try a short Hebrew phrase, because it shows the word in use. ${example} ` +
+    "Don't translate the word in your hint, because the English is the answer."
+  );
 }
 
-const BOOK_DRAFTED_READING_HINT = draftedReadingHintHelp(
+const HOW_TO_REPLACE_THE_BOOK_DRAFT = howToReplaceTheDraft(
   "For “book”, you could write “קראתי ספר” (I read a book), which doesn't fit “barber”.",
 );
 
-/** In place of the Reading hint's help in `FIELD_HELP`, for a word that the app drafts the hint of. */
-export const DRAFTED_READING_HINT_HELP: Record<PartOfSpeech, Guidance> = {
-  noun: BOOK_DRAFTED_READING_HINT,
-  verb: draftedReadingHintHelp(
+const HOW_TO_REPLACE_THE_DRAFT: Record<PartOfSpeech, string> = {
+  noun: HOW_TO_REPLACE_THE_BOOK_DRAFT,
+  verb: howToReplaceTheDraft(
     "For “to turn”, you could write “לפנות ימינה” (to turn right), which doesn't fit “to clear”.",
   ),
-  adjective: draftedReadingHintHelp(
+  adjective: howToReplaceTheDraft(
     "For “old”, you could write “בית ישן” (an old house), which doesn't fit “sleeping”.",
   ),
-  adverb: BOOK_DRAFTED_READING_HINT,
-  preposition: draftedReadingHintHelp(
+  adverb: HOW_TO_REPLACE_THE_BOOK_DRAFT,
+  preposition: howToReplaceTheDraft(
     "For “with”, you could write “באתי עם חבר” (I came with a friend), which doesn't fit “a people”.",
   ),
-  phrase: BOOK_DRAFTED_READING_HINT,
-  other: BOOK_DRAFTED_READING_HINT,
+  phrase: HOW_TO_REPLACE_THE_BOOK_DRAFT,
+  other: HOW_TO_REPLACE_THE_BOOK_DRAFT,
 };
+
+/**
+ * In place of the Reading hint's help in `FIELD_HELP`, for a word with other readings. It shows under
+ * the list of them, which is why the word has a hint.
+ */
+export function neededReadingHintHelp(
+  partOfSpeech: PartOfSpeech,
+  { isDraft, isMissing }: { isDraft: boolean; isMissing: boolean },
+): Guidance {
+  const nextStep = isDraft
+    ? 'The card helper drafted the hint, and you can edit it or write your own.'
+    : "Make sure your hint doesn't also fit any word above.";
+  return {
+    summary: isMissing
+      ? 'A hint on your card shows which word you mean.'
+      : `This hint on your card shows which word you mean. ${nextStep}`,
+    example: HOW_TO_REPLACE_THE_DRAFT[partOfSpeech],
+    exampleTitle: 'How to write your own hint',
+  };
+}
 
 // An adverb's or phrase's form never changes.
 function examplesHelp(example: string, { varied = true } = {}): Guidance {

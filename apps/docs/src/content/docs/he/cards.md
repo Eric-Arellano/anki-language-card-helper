@@ -75,19 +75,19 @@ example sentence, "I'm waiting for the bus."](../../../assets/showcase/card-writ
 ## Words with the same Hebrew spelling
 
 The Reading card leaves out niqqud, and one spelling can then be several words. ספר can be a
-book, a barber, or "he counted". So the card for a word like ספר has a hint, which says what the word
-is not.
+book, a barber, or "he counted". So the card for a word like ספר shows a hint that tells you which word
+it means.
 
 ![A Reading card for ספר. The front shows ספר with "Hint: a noun, not “barber” or “border”". The back adds "book",
 סֵפֶר טוֹב in blue, and its plural.](../../../assets/showcase/card-reading-homograph.png)
 
 You don't have to know the other words, or write the hint. The card helper looks the words up in
-Wiktionary, a free dictionary, and drafts the “Reading hint” for you. If you'd like a different hint, you can
-[write a better one](../better-cards/#tell-two-similar-words-apart).
+Wiktionary, a free dictionary, and drafts the “Reading hint” for you. You can also
+[write your own hint](../better-cards/#tell-two-similar-words-apart).
 
-![The card helper's hints section for סֵפֶר, "book". The “Reading hint” is filled in: "a noun, not “barber”
-or “border”". Below it, "ספר could also be read as:" lists סַפָּר, "barber"; סָפַר, the past tense of "to count"; and סְפָר,
-"border, frontier".](../../../assets/showcase/editor-other-readings.png)
+![The card helper's hints section for סֵפֶר, "book". Under “Reading hint”, "Without niqqud, ספר could also be
+read as:" lists סַפָּר, "barber"; סָפַר, the past tense of "to count"; and סְפָר, "border, frontier". The box below is
+filled in: "a noun, not “barber” or “border”".](../../../assets/showcase/editor-other-readings.png)
 
 ## Words with the same English meaning
 
