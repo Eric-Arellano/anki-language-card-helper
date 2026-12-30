@@ -50,6 +50,9 @@ export async function buildIndex({ source, index }: DictionaryPaths): Promise<Bu
   const db = new DatabaseSync(partial);
   let summary: BuildSummary;
   try {
+    // Don't wait for the disk after each write: a cut-off build starts over, and a busy CI disk took
+    // seconds, which timed tests out.
+    db.exec('PRAGMA synchronous = OFF');
     db.exec(SCHEMA);
     db.exec('BEGIN');
     summary = await writeEntries(db, source);
