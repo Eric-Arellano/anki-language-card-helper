@@ -12,6 +12,16 @@ import { sensesAsWritten } from '@anki-hebrew/dictionary/senses.ts';
 import { hasHebrewLetters } from '@anki-hebrew/hebrew/letters.ts';
 import type { Homograph, HomographSearch } from './checks/homographs.ts';
 
+// What `Reading hint` holds for a word whose learner chose to show no hint, where a blank field means
+// that nobody has chosen yet. Anki counts it as filled, so the Styling hides the hint's line.
+// *Rejected: a tag, because the add-on would have to learn to write and remove one.*
+// *Rejected: `<div></div>`, which Anki counts as blank, because nobody could tell what it means.*
+export const NO_READING_HINT = '<span class="no-hint"></span>';
+
+export function isNoReadingHint(html: string): boolean {
+  return html.trim() === NO_READING_HINT;
+}
+
 // Long enough for nearly every sense, and short enough to read at a glance on a phone.
 const MAX_QUOTE_LENGTH = 30;
 

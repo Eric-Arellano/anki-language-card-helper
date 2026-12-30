@@ -10,8 +10,8 @@ every one of them. Some are words that a learner will never meet, even in Englis
 | דלק, “fuel” | a noun, not “marten” | a noun, not a verb |
 | עיר, “city” | not “donkey foal” | no hint |
 
-Neither is easy to fix today. Cutting “marten” by hand loses “not a verb”, which the draft says only when it quotes nothing. And a
-word with another reading can't be saved while its hint is blank.
+Neither is easy to fix today. Cutting “marten” by hand loses “not a verb”, which the draft says only when it quotes nothing. And
+“No hint needed” shows only once the learner empties the hint.
 
 So each reading gets a checkbox, and the card helper writes the hint from the ones still ticked.
 
@@ -25,8 +25,6 @@ Measured on 2026-12-30, on the local index, with the meanings that Wiktionary gi
   out two verbs at once.
 - **Most words have one box**: 1,647 have one, 368 have two, 102 have three or more, and none has more than five.
 - **31 of my deck's 115 words need a hint**, and 4 of those have none: בית, אח, ילדה and שאלה.
-- **Anki prints “Hint:” for a field that holds only an empty `<span>`**, tried in a throwaway collection on Anki 26.09.5. A bare
-  `<div></div>` counts as blank there, but one with a class doesn't.
 - **Claude's check already accepts a hint that leaves out a rare reading.** Its prompt says so, and its eval has “a noun, not a
   verb” for דלק.
 
@@ -49,52 +47,34 @@ Measured on 2026-12-30, on the local index, with the meanings that Wiktionary gi
 
 ### No hint
 
-- **“No hint wanted” is stored as `<span class="no-hint"></span>` in `Reading hint`**, and the Styling hides the line. This follows
-  `no-prep` in `meanings/html.ts`, which tells a None that the learner chose from a preposition that nobody has chosen yet.
-  - *Rejected: letting a blank hint mean it, because nobody may have looked at that word. Rejected: a tag, because the add-on would
-    have to learn to write and remove one. Rejected: `<div></div>`, which needs no Styling, because nobody could tell what it means.*
+- **“No hint needed” is stored as `NO_READING_HINT`**, from `packages/card/src/reading-hint.ts`, and the Styling hides the line.
 - **A blank hint without the marker still blocks a save**, as today. The learner can use the draft or say that no hint is needed.
 - **Unticking the last box stores the marker. Emptying the text box doesn't**, since the learner may be about to type.
 - **Opening a word never changes its hint**, marker or not, because the learner didn't make that change.
 - **Where the Styling was edited by the learner, the card shows a bare “Hint:”.** The card helper never changes such a Styling.
 
-## PR 1: Let a word go without a Reading hint
-
-- **I add the rule to the Styling in my Anki**, `.reading-hint:has(.no-hint) { display: none; }`, and then `pnpm snapshot-note-type`
-  records it. `set_up.py` brings other learners' Styling up to date the next time they add or save a word. The README beside the
-  templates lists `no-hint` with the other classes that the app writes into fields.
-- `packages/card/src/reading-hint.ts` names the marker. `reading-hint.svelte.ts` counts it as a hint that is decided, and neither
-  as missing nor as the learner's own text.
-- `ReadingHint.svelte` offers “No hint needed” beside “Use the draft: …” while the hint is missing. Once chosen, the form says that
-  the card will show no hint, and still offers the draft.
-- The marker never shows as text: not in the text box, not in what a field held before, and not in the review before a save.
-- Tests: in `reading-hint.svelte.test.ts`, the marker on a new word, on one opened from Anki, and on a word that changes so that it
-  needs no hint. One component test clicks “No hint needed” and saves. Screenshots of
-  `reading-hint` and `cards`.
-
-## PR 2: Tick the readings that the hint rules out
+## PR 1: Tick the readings that the hint rules out
 
 - `reading-hint.ts` groups the readings into boxes, writes the hint for the ticked ones, and reads the ticks back from a hint.
-  With at most five boxes, reading them back can try every combination.
-- `reading-hint.svelte.ts` keeps what was unticked while the word changes. `OtherReadings.svelte` shows the boxes, or the plain list
-  beside a hint that the learner typed. A box that stands for several readings lists each of them.
+  With at most five boxes, reading them back can try every combination. `NO_READING_HINT` reads back as none ticked.
+- `reading-hint.svelte.ts` keeps what was unticked while the word changes. This replaces its rule that a choice of no hint holds
+  only until the draft changes. `OtherReadings.svelte` shows the boxes, or the plain list beside a hint that the learner typed. A
+  box that stands for several readings lists each of them.
 - `ask.ts` leaves out a hint written from any combination of ticks, not only the full draft, so Claude never argues with it.
 - `/he/adding-words/` says to untick a word you'd never mix up. Run `refresh-showcase`, since its picture shows the list.
-- Tests: in `reading-hint.test.ts`, the boxes and the hint for each combination of דלק and ספר, two verbs that share a box, and the
-  ticks read back from each hint, from the marker and from typed text. In `reading-hint.svelte.test.ts`, a changed word that keeps
-  what was unticked and ticks what is new, and going back from a typed hint. They replace its cases that only have the full draft
-  follow the word. One component test unticks “marten” and saves. Screenshots of `reading-hint`: some unticked, none ticked, and
-  a typed hint.
+- Tests: in `reading-hint.test.ts`, the boxes and the hint for each combination of דלק and ספר, two verbs that share a box, and
+  the ticks read back from each hint, from the marker and from typed text. In `reading-hint.svelte.test.ts`, a changed word that
+  keeps what was unticked and ticks what is new, and going back from a typed hint. They replace its cases that only have the full
+  draft follow the word, and those for a choice of no hint. One component test unticks “marten” and saves. Screenshots of
+  `reading-hint`: some unticked, none ticked, and a typed hint.
 
 ## Verification
 
-- Every PR: `pnpm lint && pnpm check && pnpm test`, and the screenshot specs it names, looking at each new image.
-- PR 1: `pnpm build`, then `just lint && just check && just test`, since the add-on carries the Styling.
-- PR 1: in `just sandbox-anki`, save עיר with no hint. Its Reading card shows no “Hint:” line, and the word opens again as decided.
-  Claude is real there, so ask me first if a key is set.
-- PR 2: in the sandbox, untick “marten” for דלק. The hint reads “a noun, not a verb”, and the word opens again with the same ticks.
+- `pnpm lint && pnpm check && pnpm test`, and the `reading-hint` screenshots, looking at each new image.
+- In `just sandbox-anki`, untick “marten” for דלק. The hint reads “a noun, not a verb”, and the word opens again with the same
+  ticks. Claude is real there, so ask me first if a key is set.
 
 ## Related work
 
-“Remove the Writing hint from the note type”, in `tell-same-english-words-apart.md`, edits the same Styling and takes its own
-snapshot. Whichever lands second takes its snapshot after the first.
+“Remove the Writing hint from the note type”, in `tell-same-english-words-apart.md`, edits the same Styling, which has
+the rule for `.no-hint` in the repo. Its snapshot must keep that rule, so it needs to be in my Anki first.

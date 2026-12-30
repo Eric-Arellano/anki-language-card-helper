@@ -1,13 +1,14 @@
 // The Reading hint of a word whose spelling has other readings, which the app drafts. The hint is the
 // app's while it reads exactly as the app would write it. It then follows the word as it changes.
-// Any other text is left alone, so nothing has to record who wrote it.
+// Any other text is left alone, so nothing has to record who wrote it. A learner's choice of no hint
+// holds until the hint that the app would write changes, since the choice was about those readings.
 // *Rejected: a button that fills in the draft, because every such word needs a hint and the draft is good
 // enough to keep, so it would only add a click.*
 
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import type { Homograph, SpelledWord } from '@anki-hebrew/card/checks/homographs.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
-import { draftReadingHint } from '@anki-hebrew/card/reading-hint.ts';
+import { draftReadingHint, isNoReadingHint } from '@anki-hebrew/card/reading-hint.ts';
 import { untrack } from 'svelte';
 import { fetchHomographs } from '#lib/api/dictionary.ts';
 import { describeError, type Problem } from '#lib/problem.ts';
@@ -67,20 +68,25 @@ export function createReadingHint({
   const isDraft = $derived.by(() => others !== undefined && text === others.hint);
   const isTheApps = $derived.by(() => isDraft || text === written);
   const isBlank = $derived(text.trim() === '');
+  const isDeclined = $derived(isNoReadingHint(text));
   // Whether a word that needs no hint had one when last looked up. Clearing the hint doesn't look the
   // word up again, so the section never goes away under the cursor.
-  let isExtra = $state(untrack(() => !isBlank));
+  let isExtra = $state(untrack(() => !isBlank && !isDeclined));
 
   function take(next: Answer | undefined) {
-    const follows = isTheApps;
+    const wasTheApps = isTheApps;
+    const before = others;
     answer = next;
+    // Never on the first answer, so opening a word leaves its choice alone.
+    const isOutdatedChoice = isDeclined && before !== undefined && before.hint !== others?.hint;
+    const follows = wasTheApps || isOutdatedChoice;
     written = follows ? (others?.hint ?? '') : undefined;
     if (follows) {
       // Deleted rather than blank, so that a word emptied again counts as untouched.
       if (others === undefined) delete draft.edits.readingHint;
       else draft.edits.readingHint = others.hint;
     }
-    isExtra = others === undefined && !isBlank;
+    isExtra = others === undefined && !isBlank && !isDeclined;
   }
 
   $effect(() => {
@@ -115,7 +121,8 @@ export function createReadingHint({
      * once it is emptied, so the learner sees what a save would remove.
      */
     get isShown(): boolean {
-      const isInAnki = (held()?.edits.readingHint ?? '').trim() !== '';
+      const inAnki = held()?.edits.readingHint ?? '';
+      const isInAnki = inAnki.trim() !== '' && !isNoReadingHint(inAnki);
       return others !== undefined || answer?.kind === 'failed' || isExtra || isInAnki;
     },
 
@@ -124,7 +131,12 @@ export function createReadingHint({
       return isDraft;
     },
 
-    /** Whether the word needs a hint and has none. */
+    /** Whether the learner chose to show no hint. */
+    get isDeclined(): boolean {
+      return isDeclined;
+    },
+
+    /** Whether the word needs a hint, and has neither one nor a choice to show none. */
     get isMissing(): boolean {
       return others !== undefined && isBlank;
     },
@@ -132,7 +144,7 @@ export function createReadingHint({
     /** Whether a search still running may change the hint, or find that a blank one is needed. */
     get isPending(): boolean {
       const isSearching = search.current !== undefined && search.current !== answeredSearch;
-      return isSearching && (isTheApps || isBlank);
+      return isSearching && (isTheApps || isBlank || isDeclined);
     },
   };
 }

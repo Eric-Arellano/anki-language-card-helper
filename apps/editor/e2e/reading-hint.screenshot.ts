@@ -32,6 +32,14 @@ test('missing', async ({ page }) => {
   await expectScreenshots(readingHint(page), 'missing');
 });
 
+test('no-hint', async ({ page }) => {
+  await startSefer(page);
+  await readingHint(page).getByRole('textbox').fill('');
+  await readingHint(page).getByRole('button', { name: 'No hint needed' }).click();
+  await expect(readingHint(page).getByText('Your card will show no hint.')).toBeVisible();
+  await expectScreenshots(readingHint(page), 'no-hint');
+});
+
 // The learner's own hint, once the word has no other reading to list beside it.
 test('not-needed', async ({ page }) => {
   await startSefer(page);

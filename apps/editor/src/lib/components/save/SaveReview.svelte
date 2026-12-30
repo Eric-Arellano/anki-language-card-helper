@@ -2,6 +2,7 @@
 import type { CardType } from '@anki-hebrew/anki/card-types.ts';
 import { ankiFieldAsLines } from '@anki-hebrew/anki/media.ts';
 import { DECK, type FieldValues, fieldKeyNamed } from '@anki-hebrew/anki/note-type.ts';
+import { isNoReadingHint } from '@anki-hebrew/card/reading-hint.ts';
 import type { LoadedNote } from '#lib/api/anki.ts';
 import { fieldLabelNamed } from '#lib/field-labels.ts';
 import { cardsNamed } from '#lib/save-messages.ts';
@@ -47,7 +48,9 @@ let {
   >
     <span class="shrink-0 text-taupe-400">{side}:</span>
     <div class="min-w-0">
-      {#if JSON.stringify(lines) === JSON.stringify(ankiFieldAsLines(other))}
+      {#if isNoReadingHint(html)}
+        No hint
+      {:else if JSON.stringify(lines) === JSON.stringify(ankiFieldAsLines(other))}
         <code dir="auto" class="break-all whitespace-pre-wrap">{html}</code>
       {:else}
         {#each lines as line, index (index)}

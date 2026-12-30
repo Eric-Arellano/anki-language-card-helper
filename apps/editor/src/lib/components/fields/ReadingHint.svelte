@@ -1,4 +1,6 @@
 <script lang="ts">
+import type { FieldValues } from '@anki-hebrew/anki/note-type.ts';
+import { isNoReadingHint, NO_READING_HINT } from '@anki-hebrew/card/reading-hint.ts';
 import type { ComponentProps } from 'svelte';
 import { HOW_TO_REPLACE_THE_DRAFT, neededReadingHintHelp } from '#lib/field-help.ts';
 import { inputId } from '#lib/input-ids.ts';
@@ -12,14 +14,20 @@ import TextField from './TextField.svelte';
 let {
   partOfSpeech,
   hint,
+  edits,
+  held,
   onedit,
-  ...rest
 }: Pick<ComponentProps<typeof TextField>, 'partOfSpeech' | 'edits' | 'held' | 'onedit'> & {
   hint: ReadingHintState;
 } = $props();
 
-function useDraft(draft: string) {
-  onedit('readingHint', draft);
+// The choice of no hint is markup, so the text box and what it was show it as blank.
+function withoutMarkup(fields: FieldValues): FieldValues {
+  return isNoReadingHint(fields.readingHint ?? '') ? { ...fields, readingHint: '' } : fields;
+}
+
+function fillIn(value: string) {
+  onedit('readingHint', value);
   // The button goes away, and would drop the focus.
   document.getElementById(inputId('readingHint'))?.focus();
 }
@@ -46,8 +54,9 @@ function useDraft(draft: string) {
           {partOfSpeech}
           help={hint.others && neededReadingHintHelp(hint)}
           namedByTitle
+          edits={withoutMarkup(edits)}
+          held={held && withoutMarkup(held)}
           {onedit}
-          {...rest}
         >
           {#snippet below()}
             <!-- Present from the start, so a screen reader announces what arrives in it. -->
@@ -57,16 +66,23 @@ function useDraft(draft: string) {
                   lead="The card helper couldn't look up what else this word could be without niqqud."
                   problem={hint.problem}
                 />
-              {:else if hint.others !== undefined && hint.isMissing}
+              {:else if hint.others !== undefined && (hint.isMissing || hint.isDeclined)}
                 {@const { hint: draft } = hint.others}
-                <p class="hint text-amber-400">Write a hint, or use the card helper's draft.</p>
-                <button
-                  type="button"
-                  class="mt-2 text-start text-sm"
-                  onclick={() => useDraft(draft)}
-                >
-                  Use the draft: {draft}
-                </button>
+                {#if hint.isMissing}
+                  <p class="hint mb-2 text-amber-400">
+                    Write a hint, use the card helper's draft, or choose “No hint needed”.
+                  </p>
+                {/if}
+                <div class="flex flex-wrap gap-2 text-sm">
+                  <button type="button" class="text-start" onclick={() => fillIn(draft)}>
+                    Use the draft: {draft}
+                  </button>
+                  {#if hint.isMissing}
+                    <button type="button" onclick={() => fillIn(NO_READING_HINT)}>
+                      No hint needed
+                    </button>
+                  {/if}
+                </div>
               {/if}
             </div>
             {#if hint.others !== undefined}
