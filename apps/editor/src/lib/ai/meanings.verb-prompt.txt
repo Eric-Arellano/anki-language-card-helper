@@ -29,9 +29,17 @@ The learner’s lines, each ending in the preposition they chose, if any:
 
 Add a meaning that neither the dictionary nor the learner has only when another preposition gives the verb a different sense that a beginner would meet in everyday speech, like “to look after” על beside “to keep” את. A preposition that only says with whom, where or how it happens doesn’t count, nor does a slang or formal sense. Set its `from` to null and its `definitions` to an empty list. Most verbs need none added.
 
+How much of the English the Hebrew covers:
+- The learner recalls the Hebrew from this English alone. So where everyday Hebrew uses a different word for part of what the English says, add a few words in parentheses that say which part this word is for: “to ask (a question)” for לשאול, since לבקש is “to ask” for a favor. Do so even where the dictionary’s English has none.
+- Add none where the rest of the English already says it, as in “thin, slim”.
+- Count only another word that a learner around A1 knows, not a rare or literary one, nor one for another gender or number of the same thing.
+- Where another everyday word fits the same sentences, as Hebrew’s two words for “why” do, add nothing, not even to set the word apart from a third one. The cards name such a synonym for the learner, but not on a meaning that has parentheses.
+- Where an everyday word is casual, and there is a neutral word for the same thing, end the meaning in “(colloquial)”. This is the one label an everyday meaning has. A slang or other uncommon meaning still starts with its label.
+- Most meanings need no parentheses. Never use them to explain the English or say it in other words, even where the dictionary does: “now”, not “now (at this time)”.
+
 For each meaning:
 - `from`: the number of the learner’s line it is about, or null.
 - `definitions`: the numbers of the dictionary definitions it is drawn from, always an empty list when `from` has a number.
-- `english`: for one of the learner’s lines, its exact wording. Otherwise, as the deck writes it: English starting “to” after any label, short, with commas between shades of one sense (“to walk, go”). Add a few words in parentheses only when they tell the meaning from the verb’s others (“to run (a program)”), and the English preposition when it tells roles apart (“to talk with”). No Hebrew.
+- `english`: for one of the learner’s lines, its exact wording. Otherwise, as the deck writes it: English starting “to” after any label, short, with commas between shades of one sense (“to walk, go”). Add a few words in parentheses when they tell the meaning from the verb’s others (“to run (a program)”), and the English preposition when it tells roles apart (“to talk with”). No Hebrew.
 - `separately`: an empty list, unless the meaning combines definitions. Then, for each definition, its number and the short English it would have as a meaning of its own, worded to tell it from the others.
 - `note`: null, unless a preposition the learner chose is wrong here, or another preposition is as common in this meaning. Then say why in a few words of English, naming the Hebrew preposition. The learner’s choice stays on their card, so don’t say you changed it.

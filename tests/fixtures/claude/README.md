@@ -4,8 +4,7 @@ the Reading hint has since been renamed in them:
 - `suggest-sefer.json`: the suggestions for סֵפֶר, “book”, with its homographs from the fixture
   dictionary, captured on 2026-11-13.
 - `check-kelev-planted.json`: the check of the כלב note from `tests/fixtures/anki/`, with an
-  example with feminine adjectives and a wrong note planted in it, captured on 2026-11-14. A finding
-  on the Writing hint, which the card helper no longer checks, was cut from the reply.
+  example with feminine adjectives and a wrong note planted in it, captured on 2026-12-29.
 - `meanings-lishmor.json`: the meanings for לִשְׁמֹר with the line “to keep, guard” and no
   Wiktionary entry, which Claude kept with את, noting that על is as common, beside the line's
   meanings with על and ל, captured on 2026-12-21.

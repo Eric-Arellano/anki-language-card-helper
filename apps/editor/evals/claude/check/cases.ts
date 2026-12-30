@@ -749,4 +749,65 @@ export const CHECK_CASES: CheckCase[] = [
   note('bank, a bare meaning', 'noun', { word: 'בנק', wordPointed: 'בַּנְק', meanings: 'bank' }, [
     'meanings',
   ]),
+  // English that everyday Hebrew splits between two words, and English that it doesn't.
+  note(
+    'zaken, a bare “old” beside ישן',
+    'adjective',
+    { word: 'זקן', wordPointed: 'זָקֵן', meanings: 'old' },
+    ['meanings'],
+  ),
+  note(
+    'katzar, a bare “short” beside נמוך',
+    'adjective',
+    { word: 'קצר', wordPointed: 'קָצָר', meanings: 'short' },
+    ['meanings'],
+  ),
+  note(
+    'lishol, a bare “to ask” beside לבקש',
+    'verb',
+    {
+      word: 'לשאול',
+      wordPointed: 'לִשְׁאֹל',
+      meanings: meanings(['to ask', 'את']),
+      binyan: "pa'al",
+      root: 'ש־א־ל',
+    },
+    ['meanings'],
+  ),
+  note(
+    'zaken, “elderly” saying which',
+    'adjective',
+    { word: 'זקן', wordPointed: 'זָקֵן', meanings: 'old, elderly' },
+    [],
+  ),
+  note(
+    'ladaat, the part in brackets',
+    'verb',
+    {
+      word: 'לדעת',
+      wordPointed: 'לָדַעַת',
+      meanings: meanings(['to know (a fact)', 'את']),
+      binyan: "pa'al",
+      root: 'י־ד־ע',
+    },
+    [],
+  ),
+  note(
+    'kan, beside its synonym פה',
+    'adverb',
+    { word: 'כאן', wordPointed: 'כָּאן', meanings: 'here' },
+    [],
+  ),
+  note(
+    'achshav, a bare meaning',
+    'adverb',
+    { word: 'עכשיו', wordPointed: 'עַכְשָׁו', meanings: 'now' },
+    [],
+  ),
+  note(
+    'mechonit, beside its synonym אוטו',
+    'noun',
+    { word: 'מכונית', wordPointed: 'מְכוֹנִית', meanings: 'car' },
+    [],
+  ),
 ];

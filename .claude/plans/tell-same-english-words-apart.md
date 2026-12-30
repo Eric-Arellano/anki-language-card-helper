@@ -87,7 +87,8 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - **A meaning says how much of the English the Hebrew covers**, as “to know (a fact)” does. It shows on every card, so
   it teaches where a hint on one card only warned.
 - **Claude adds such brackets where everyday Hebrew uses another word for part of the English**, or where the word is
-  formal or slang. It never invents a difference between true synonyms, since the cards name those.
+  casual. Its check asks for them on a meaning that lacks them. It adds none to a true synonym, since
+  `asidesTellApart` would take them for a difference, and the card would stop naming the other word.
 - **Claude isn't told what is in the deck**, because it knows the other words, and the cards handle the deck's own.
 - **The form says when Hebrew has another word, in one quiet line under the meaning.** It is never amber, since nothing
   is wrong. It isn't on the cards, where the meaning's own words do the job. It shows at most three words, and none
@@ -113,17 +114,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - Tests: the cases in `tests/contract/page-writes.json`, one Undo, a word changed in Anki meanwhile, a note of another
   type, a field other than `Meanings`, and a `Meanings` edited by hand.
 
-## PR 2: Have Claude make the meaning exact
-
-- The rules for a meaning's English in `meaning-rules.ts` today allow brackets only to tell a word's own meanings apart.
-  They gain what the prompt for a Writing hint said of a good one, which is in git history as `suggest-writing-hint.ts`.
-- `check-prompt.ts` asks for brackets where a meaning covers more than the Hebrew does, like “to know” for לדעת.
-- `pnpm eval meanings` gains the words that graded the Writing hint, which are in the git history of
-  `evals/claude/suggest/cases.ts`, with new ones for לדעת, for זקן, and for כאן, which should get no brackets.
-  `check-kelev-planted.json` is recorded again, since a finding on the Writing hint was cut from it by hand. **Both cost
-  money, so ask me first.**
-
-## PR 3: Remove the Writing hint from the note type
+## PR 2: Remove the Writing hint from the note type
 
 - It needs no other PR here. My deck has no words left that use the field.
 - The field goes from `note-type.ts` and the Writing card's front and back, with a new recorded version of each, and
@@ -133,7 +124,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - `find_fields_problem` in the add-on accepts a leftover “Writing hint”, and nothing else it doesn't know. So the card
   helper works before and after the field is deleted.
 
-## PR 4: Say when Hebrew has another word, from our own list
+## PR 3: Say when Hebrew has another word, from our own list
 
 - A line under the meaning, beside `OtherWords.svelte`'s: “Hebrew has another word for “to ask”: לבקש, for something you
   want.” When the meaning has no brackets, it goes on: “To say which one yours is, add to the meaning, like “to ask (a
@@ -144,7 +135,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - Tests: a word on the list, one whose other word the deck has, and one that isn't on the list. Screenshots of
   `meanings`.
 
-## PR 5: Fill in the rest from Wiktionary's translations
+## PR 4: Fill in the rest from Wiktionary's translations
 
 - I download kaikki.org's English file into `data/`, as I do the Hebrew one. A script streams it, and keeps one line for
   each row of a translation table that has Hebrew: the English word, its part of speech, the sense, and the Hebrew words.
@@ -162,20 +153,20 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`.
-- PR 1, 3 and 5: `pnpm build`, then `just lint && just check && just test`.
+- PR 1, 2 and 4: `pnpm build`, then `just lint && just check && just test`.
 - Each PR that changes the editor: the screenshot specs of `meanings`, `examples` or `save`,
   looking at each new image. Each PR that changes the site: `pnpm site`, at a phone's width too.
 - In `pnpm sandbox same-meaning`, add רכב meaning “car”. The review names the words that will change, their Writing cards
   then say “not רכב”, and one Undo takes back everything.
-- For PR 5, read what the line says for 50 common words. If fewer than about 3 in 4 help, ship only our own list.
-- Before PR 3 is released, run the steps below in two `just sandbox-anki` profiles that share a deck.
+- For PR 4, read what the line says for 50 common words. If fewer than about 3 in 4 help, ship only our own list.
+- Before PR 2 is released, run the steps below in two `just sandbox-anki` profiles that share a deck.
 
 ## Moving our cards
 
 These are mine to do, in this order. My partner's Anki needs them too, on the same evening, with no deck shared until
 both are done.
 
-1. Install the release that has PR 3, and add or save a word. That updates the Writing card, which has to come before
+1. Install the release that has PR 2, and add or save a word. That updates the Writing card, which has to come before
    step 3.
 2. Sync every phone and computer.
 3. In Anki, choose Tools › Manage Note Types, select “Hebrew”, click “Fields”, and delete “Writing hint”. Then sync,
@@ -193,7 +184,7 @@ Then a last small PR has `find_fields_problem` stop accepting the old field.
 ## Open
 
 - **Open:** how large kaikki.org's English file is, and whether it gives each Hebrew translation its sense, as
-  Wiktionary's pages do. Look at one entry with `head` before building PR 5 on it.
-- **Open:** who checks our own list. PR 4 waits for them.
-- **Open:** whether anyone else installs a release that still has the Writing hint before PR 3 is out. If so, the check
+  Wiktionary's pages do. Look at one entry with `head` before building PR 4 on it.
+- **Open:** who checks our own list. PR 3 waits for them.
+- **Open:** whether anyone else installs a release that still has the Writing hint before PR 2 is out. If so, the check
   in `anki-set-up-and-study-time.md` must tell them how to delete the field.

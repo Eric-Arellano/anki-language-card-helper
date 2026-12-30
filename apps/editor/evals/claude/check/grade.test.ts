@@ -44,7 +44,7 @@ describe('gradeCheck', () => {
 
   test('names a finding beyond the planted ones', async () => {
     expect(await problemsWith(['examples'])).toEqual([
-      'ALSO kelev: comments: The note is wrong: כלב is masculine, and the female dog is כלבה.',
+      'ALSO kelev: comments: כלב is masculine in spoken Hebrew too; a female dog is כלבה.',
     ]);
   });
 

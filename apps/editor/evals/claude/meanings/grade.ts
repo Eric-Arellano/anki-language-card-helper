@@ -13,14 +13,17 @@ export function gradeMeanings(
   { name, request, expected, combined, uncommon, first }: MeaningsCase,
   { meanings }: MeaningSuggestions,
 ): Graded {
-  const wrongPrepositions = expected.flatMap((want) => {
+  const expectationProblems = expected.flatMap((want) => {
     const matching = meanings.filter(({ english }) => english.includes(want.meaning));
     if (matching.length === 0) return [`MISSING ${name}: no meaning with “${want.meaning}”`];
-    return matching.flatMap(({ english, preposition }) =>
-      want.takes === undefined || (preposition && want.takes.includes(preposition))
+    return matching.flatMap(({ english, preposition }) => [
+      ...(want.takes === undefined || (preposition && want.takes.includes(preposition))
         ? []
-        : [`WRONG ${name}: “${english}” takes ${preposition}`],
-    );
+        : [`WRONG ${name}: “${english}” takes ${preposition}`]),
+      ...(want.wording === undefined || want.wording.test(english)
+        ? []
+        : [`WORDING ${name}: “${english}”`]),
+    ]);
   });
 
   const definitionProblems = request.dictionaryDefinitions.flatMap((definition, index) => {
@@ -104,7 +107,7 @@ export function gradeMeanings(
   ];
   return {
     problems: [
-      ...wrongPrepositions,
+      ...expectationProblems,
       ...definitionProblems,
       ...combinationProblems,
       ...uncommonProblems,

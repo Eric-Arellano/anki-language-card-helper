@@ -130,6 +130,10 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
       'another word, when nothing in its brackets says which is meant. ' +
       'For בנק, “bank” alone could be a river bank, which is גדה, so its rewrite is “bank (for ' +
       'money)”. The rewrite is the meaning with the sense in brackets.\n' +
+      '- A meaning whose English covers more than the word does, because everyday Hebrew uses ' +
+      'another word for part of it, when nothing in the meaning says which part is meant. For ' +
+      'לדעת, “to know” alone could be to know a person, which is להכיר, so its rewrite is “to ' +
+      'know (a fact)”.\n' +
       '- A variant whose answer doesn’t answer its prompt.\n' +
       '- A Gender or Binyan that an example contradicts, like an adjective agreeing as if the ' +
       'noun were the other gender. Report it under the field you think is wrong.\n' +
@@ -152,6 +156,7 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
       '  - “plate”, since a dish is what most people think of first.\n' +
       '  - “train” for a noun, since its other sense is a verb.\n' +
       '  - “logic, sense”, since “logic” shows which sense is meant.\n' +
+      '  - “why” for למה, since מדוע fits the same sentences. The cards name such a synonym.\n' +
       (isVerb ? VERB_NON_FAULTS : '') +
       '- Spelling without niqqud, where the full and the defective spelling are both in use.',
 
