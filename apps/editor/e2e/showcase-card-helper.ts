@@ -245,7 +245,7 @@ test.describe('the guide to extras', () => {
     const english = page.getByLabel('Example 1 in English');
     await english.fill("I'm reading an interesting book");
     await fitWindowToPage(page, HALF);
-    await saveBetween(page.locator('#label-examples'), english, 'extras-example');
+    await saveBetween(sectionTitled(page, 'Examples'), english, 'extras-example');
   });
 
   test('extras-variant', async ({ page }) => {
@@ -284,13 +284,13 @@ test.describe('with Claude suggesting for ספר', () => {
     await typeWordIntoNewCard(page, 'ספר');
     await pickWiktionaryEntry(page, 'book');
     await typeEnglishMeaning(page, 'book');
-    const hints = sectionTitled(page, 'Writing hint and examples');
-    await hints.getByRole('button', { name: 'Suggest with Claude' }).click();
-    await expect(hints.getByText('Suggested').first()).toBeVisible();
+    const examples = sectionTitled(page, 'Examples');
+    await examples.getByRole('button', { name: 'Suggest with Claude' }).click();
+    await expect(examples.getByText('Suggested').first()).toBeVisible();
     await fitWindowToPage(page, HALF);
     await saveBetween(
-      page.locator('#label-examples'),
-      hints.getByLabel('Example 3 in English'),
+      examples.getByText('Suggested'),
+      examples.getByLabel('Example 3 in English'),
       'editor-claude-examples',
     );
   });

@@ -29,13 +29,11 @@ const seferSuggestions: Suggestions = {
     { hebrew: 'ספר בישול', english: 'cookbook' },
     { hebrew: 'הספרים על המדף', english: 'the books are on the shelf' },
   ],
-  writingHint: 'something you read',
 };
 
 const EXAMPLES = 'Examples';
 const newBook = { hebrew: 'ספר חדש.', english: 'A new book.' };
 const blankRow = [{ hebrew: '', english: '' }];
-const WRITING_HINT = 'Writing hint';
 
 function suggestButton() {
   return screen.getByRole('button', { name: 'Suggest with Claude' }) as HTMLButtonElement;
@@ -71,7 +69,7 @@ describe('CardEditor', () => {
     test('is offered in the section it fills', async () => {
       await renderWithSuggestions();
       await fillSefer();
-      const section = screen.getByRole('region', { name: 'Writing hint and examples' });
+      const section = screen.getByRole('region', { name: 'Examples' });
       expect(within(section).getByRole('button', { name: 'Suggest with Claude' })).toBe(
         suggestButton(),
       );
@@ -87,7 +85,7 @@ describe('CardEditor', () => {
       await renderWithSuggestions();
       await fillSefer();
       expect(suggestButton().title).toBe(
-        'Claude fills in the Writing hint and the examples where they are blank. What Claude writes is marked “Suggested” until you edit it.',
+        'Claude writes examples for you. What Claude writes is marked “Suggested” until you edit it.',
       );
     });
 
@@ -107,7 +105,7 @@ describe('CardEditor', () => {
       ]);
     });
 
-    test('fills only what is still blank when the reply lands', async () => {
+    test('leaves examples typed before the reply lands', async () => {
       const { reply: suggest, send } = heldReply<Suggestions>();
       await renderWithSuggestions({ suggest });
       await fillSefer();
@@ -117,20 +115,17 @@ describe('CardEditor', () => {
       send(seferSuggestions);
       await answered();
       expect(exampleRows()).toEqual([newBook]);
-      expect(noteField(WRITING_HINT).value).toBe('something you read');
     });
 
     describe('the Suggested badge', () => {
-      test('marks each field Claude filled, until it is edited', async () => {
+      test('marks the examples Claude wrote, until one is edited', async () => {
         await renderWithSuggestions();
         await fillSefer();
         await clickSuggest();
         expect(isMarkedSuggested(EXAMPLES)).toBe(true);
-        expect(isMarkedSuggested(WRITING_HINT)).toBe(true);
 
         await typeInto(input('Example 1 in English'), 'I’m reading a good book');
         expect(isMarkedSuggested(EXAMPLES)).toBe(false);
-        expect(isMarkedSuggested(WRITING_HINT)).toBe(true);
       });
     });
 
@@ -147,12 +142,12 @@ describe('CardEditor', () => {
       });
     });
 
-    describe('when Claude has nothing for the blank fields', () => {
+    describe('when Claude has no examples', () => {
       test('says so', async () => {
         await renderWithSuggestions({ suggest: () => ({}) });
         await fillSefer();
         await clickSuggest();
-        expect(screen.getByText('Claude had nothing to add to the blank fields.')).toBeTruthy();
+        expect(screen.getByText('Claude added no examples.')).toBeTruthy();
       });
     });
 
@@ -164,7 +159,7 @@ describe('CardEditor', () => {
         await fillSefer();
         await clickSuggest();
         expect(screen.getByText(/Claude couldn't suggest/).textContent).toBe(
-          "Claude couldn't suggest a Writing hint or examples. Claude declined to answer.",
+          "Claude couldn't suggest examples. Claude declined to answer.",
         );
         expect(exampleRows()).toEqual(blankRow);
         expect(suggestButton().disabled).toBe(false);

@@ -6,6 +6,7 @@ import {
   addComment,
   addVariant,
   choosePartOfSpeech,
+  descriptions,
   exampleRows,
   fillDag,
   imagesWidget,
@@ -71,17 +72,13 @@ describe('CardEditor', () => {
     test('explain when to fill a field, outside the field', async () => {
       await renderConnectedEditor();
       await choosePartOfSpeech('Other');
-      const writingHint = noteField('Writing hint');
-      expect(writingHint.placeholder).toBe('');
-      expect(
-        document.getElementById(writingHint.getAttribute('aria-describedby') ?? '')?.textContent,
-      ).toBe(FIELD_HELP.writingHint.other.summary);
+      expect(descriptions(noteField('Examples'))).toEqual([FIELD_HELP.examples.other.summary]);
     });
 
     test('fold the examples under the summary', async () => {
       await renderConnectedEditor();
       await choosePartOfSpeech('Other');
-      const fold = screen.getByText(/could be לשאול/).closest('details');
+      const fold = screen.getByText(/נסענו ברכבת לחיפה/).closest('details');
       expect(fold?.open).toBe(false);
       expect(fold?.querySelector('summary')?.textContent).toBe('For example');
     });
@@ -162,20 +159,10 @@ describe('CardEditor', () => {
     test('come in workflow order', async () => {
       await renderConnectedEditor();
       await fillDag();
-      expect(sectionHeadings()).toEqual([
-        'Word',
-        'Meanings',
-        'Grammar',
-        'Media',
-        'Writing hint and examples',
-      ]);
+      expect(sectionHeadings()).toEqual(['Word', 'Meanings', 'Grammar', 'Media', 'Examples']);
       await addVariant();
       await addComment();
-      expect(sectionHeadings().slice(4)).toEqual([
-        'Writing hint and examples',
-        'Unusual variants',
-        'Comments',
-      ]);
+      expect(sectionHeadings().slice(4)).toEqual(['Examples', 'Unusual variants', 'Comments']);
     });
 
     test('put the grammar fields with the forms', async () => {

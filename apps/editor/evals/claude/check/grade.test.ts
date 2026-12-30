@@ -16,7 +16,6 @@ const planted: CheckCase = {
     partOfSpeech: 'noun',
     fields: {
       ...fromAnkiFields(realNote('כלב')),
-      writingHint: 'the animal that barks, called כלב',
       examples:
         '<bdi lang="he">ה<b>כלב</b> שלי גדולה ונחמדה.</bdi><span class="sep"> — </span>' +
         '<span lang="en">My dog is big and nice.</span>',
@@ -24,7 +23,7 @@ const planted: CheckCase = {
     },
   },
   homographs: [],
-  faults: ['writingHint', 'examples', 'comments'],
+  faults: ['examples', 'comments'],
 };
 
 async function problemsWith(faults: FieldKey[]): Promise<string[]> {
@@ -44,7 +43,7 @@ describe('gradeCheck', () => {
   });
 
   test('names a finding beyond the planted ones', async () => {
-    expect(await problemsWith(['writingHint', 'examples'])).toEqual([
+    expect(await problemsWith(['examples'])).toEqual([
       'ALSO kelev: comments: The note is wrong: כלב is masculine, and the female dog is כלבה.',
     ]);
   });
@@ -52,7 +51,6 @@ describe('gradeCheck', () => {
   test('calls every finding on a clean note a false alarm', async () => {
     const problems = await problemsWith([]);
     expect(problems.map((problem) => problem.split(':', 2).join(':'))).toEqual([
-      'FALSE ALARM kelev: writingHint',
       'FALSE ALARM kelev: examples',
       'FALSE ALARM kelev: comments',
     ]);

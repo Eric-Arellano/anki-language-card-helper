@@ -126,11 +126,11 @@ test.describe('with Claude off', () => {
     await expectScreenshots(saveBar(page), 'ready-without-claude');
   });
 
-  // The sample גדול has a hint for remembering, and no comment, variant or image.
+  // The sample גדול has a root, and no comment, variant or image.
   test('review-changes-each-kind', async ({ page }) => {
     await openNoteFromDeck(page, 'גדול');
     await typeEnglishMeaning(page, 'big');
-    await page.getByLabel('Writing hint', { exact: true }).fill('');
+    await page.getByLabel('Root, like').fill('');
     await addComment(page);
     await page
       .getByRole('textbox', { name: 'Comments', exact: true })
@@ -272,10 +272,10 @@ test.describe('in a narrow window', () => {
       await plantKelevFaults(page);
       await saveBar(page).getByRole('button', { name: 'Check and save' }).click();
       await expect(saveBar(page).getByText('Claude found these.')).toBeVisible();
-      const hint = page.getByRole('textbox', { name: 'Writing hint' });
-      await saveBar(page).getByRole('link', { name: 'Writing hint' }).click();
-      await expect(hint).toBeFocused();
-      await expectAboveSaveBar(page, hint);
+      const comments = page.getByRole('textbox', { name: 'Comments', exact: true });
+      await saveBar(page).getByRole('link', { name: 'Comments' }).click();
+      await expect(comments).toBeFocused();
+      await expectAboveSaveBar(page, comments);
     });
   });
 });

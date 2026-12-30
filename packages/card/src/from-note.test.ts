@@ -71,7 +71,6 @@ describe('draftFromNote', () => {
           adjective: { feminine: 'כַּלְבָּה', masculinePlural: 'כְּלָבִים', femininePlural: 'כְּלָבוֹת' },
         },
         edits: {
-          writingHint: '',
           readingHint: '',
           forms: 'f: כַּלְבָּה\nm.pl: כְּלָבִים\nf.pl: כְּלָבוֹת',
           variant1Prompt: 'female dog',

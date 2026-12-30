@@ -47,7 +47,13 @@ function restore(row: Example, at: number) {
 }
 </script>
 
-<Field field="examples" {partOfSpeech} unread={isUnreadSuggestion(suggestion, examples)} isGroup>
+<Field
+  field="examples"
+  {partOfSpeech}
+  unread={isUnreadSuggestion(suggestion, examples)}
+  isGroup
+  namedByTitle
+>
   {#snippet children({ labelId, describedBy })}
     <!-- `grid-cols-1` lets a row shrink below its inputs' intrinsic width, which overflows a phone. -->
     <fieldset

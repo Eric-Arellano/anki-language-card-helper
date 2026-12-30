@@ -38,7 +38,7 @@ describe('CardEditor', () => {
           .getAllByText(/Claude is off/)
           .map((line) => line.textContent?.replace(/\s+/g, ' ').trim()),
       ).toEqual([
-        'Claude is off. Claude could suggest hints and check each word, for ~$0.02 a click. Set up Claude in Settings.',
+        'Claude is off. Claude could suggest examples and check each word, for ~$0.02 a click. Set up Claude in Settings.',
       ]);
     });
 
@@ -47,7 +47,7 @@ describe('CardEditor', () => {
       await fillInputs({ word: 'דיבר', pointed: 'דִּבֵּר', gloss: 'speak' });
       await choosePartOfSpeech('Verb');
 
-      expect(screen.getByRole('heading', { name: 'Writing hint and examples' })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: 'Examples' })).toBeTruthy();
       expect(buttonNames().filter((name) => /Claude|[Cc]heck/.test(name))).toEqual([]);
       expect(screen.queryByText(CLAUDE_CALL_COST)).toBeNull();
       expect(screen.getByRole('button', { name: 'Add' })).toBeTruthy();

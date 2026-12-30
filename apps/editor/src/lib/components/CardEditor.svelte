@@ -33,13 +33,13 @@ import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import { describeError } from '#lib/problem.ts';
 import type { NeededInput, SaveBlocker } from '#lib/save-messages.ts';
 import Comments from './fields/Comments.svelte';
+import ExamplesSection from './fields/ExamplesSection.svelte';
 import FieldGrid from './fields/FieldGrid.svelte';
 import { createOptionalFields } from './fields/optional-fields.svelte.ts';
 import ReadingHint from './fields/ReadingHint.svelte';
 import { createReadingHint } from './fields/reading-hint.svelte.ts';
 import TextField from './fields/TextField.svelte';
 import UnusualVariants from './fields/UnusualVariants.svelte';
-import WritingHintAndExamples from './fields/WritingHintAndExamples.svelte';
 import GrammarInputs from './grammar/GrammarInputs.svelte';
 import Header from './header/Header.svelte';
 import { createDeckWords } from './meanings/deck-words.svelte.ts';
@@ -116,7 +116,7 @@ const UNKNOWN_SETUP: AnkiSetup = {
   hasAddedWord: true,
 };
 let ankiSetup: AnkiSetup = $state.raw(UNKNOWN_SETUP);
-// Here rather than in “Writing hint and examples”, which goes away while an undone pick leaves the word
+// Here rather than in “Examples”, which goes away while an undone pick leaves the word
 // without a part of speech.
 let suggested: Suggestions = $state.raw({});
 
@@ -319,7 +319,7 @@ $effect(() => keepWordInProgress(wordInProgress));
 
   {#if draft.inputs.partOfSpeech !== undefined}
     {@const partOfSpeech = draft.inputs.partOfSpeech}
-    <WritingHintAndExamples
+    <ExamplesSection
       inputs={draft.inputs}
       {partOfSpeech}
       edits={draft.edits}
@@ -327,7 +327,6 @@ $effect(() => keepWordInProgress(wordInProgress));
       {held}
       {claudeReady}
       bind:suggested
-      onedit={optionalFields.setEdit}
       {onclaudeoff}
     />
     {#if optionalFields.variants.length > 0}
