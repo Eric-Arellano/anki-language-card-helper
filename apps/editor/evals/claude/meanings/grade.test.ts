@@ -64,6 +64,13 @@ describe('gradeMeanings', () => {
     ]);
   });
 
+  test('names a meaning whose English isn’t worded as it should be', () => {
+    expect(problemsWith({ expected: [{ meaning: 'sit', wording: /sit down/ }] })).toEqual([]);
+    expect(problemsWith({ expected: [{ meaning: 'sit', wording: /\(/ }] })).toEqual([
+      'WORDING lashevet: “to sit, sit down”',
+    ]);
+  });
+
   test('names definitions that should have combined, and ones that shouldn’t', () => {
     expect(problemsWith({ combined: [[1, 2]] })).toEqual([
       'APART lashevet: definitions 2, 3',

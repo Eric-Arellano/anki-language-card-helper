@@ -26,6 +26,8 @@ export type MeaningRules = {
   adding: string[];
   /** How the deck writes a meaning. */
   english: string;
+  /** A meaning whose English Hebrew splits between two words, and what the other word says. */
+  splitEnglish: string;
   /** What to put in the answer's fields that only this part of speech has. */
   answerFields: string[];
 };
@@ -78,9 +80,10 @@ const VERB_RULES: MeaningRules = {
   ],
   english:
     'English starting “to” after any label, short, with commas between shades of one ' +
-    'sense (“to walk, go”). Add a few words in parentheses only when they tell the meaning from ' +
+    'sense (“to walk, go”). Add a few words in parentheses when they tell the meaning from ' +
     'the verb’s others (“to run (a program)”), and the English preposition when it tells roles ' +
     'apart (“to talk with”).',
+  splitEnglish: '“to ask (a question)” for לשאול, since לבקש is “to ask” for a favor',
   answerFields: [
     '`note`: null, unless a preposition the learner chose is wrong here, or another preposition ' +
       'is as common in this meaning. Then say why in a few words of English, naming the Hebrew ' +
@@ -94,7 +97,8 @@ function rulesWithoutPrepositions({
   droppedLabels,
   combining,
   english,
-}: Pick<MeaningRules, 'called' | 'droppedLabels' | 'english'> & {
+  splitEnglish,
+}: Pick<MeaningRules, 'called' | 'droppedLabels' | 'english' | 'splitEnglish'> & {
   /** When several definitions become one meaning. */
   combining: string;
 }): MeaningRules {
@@ -113,6 +117,7 @@ function rulesWithoutPrepositions({
         '`from` always has a number in `definitions`.',
     ],
     english,
+    splitEnglish,
     answerFields: [],
   };
 }
@@ -128,8 +133,9 @@ const NOUN_RULES = rulesWithoutPrepositions({
   english:
     'English with no “a” or “the”, short, with commas between words for one sense (“bag, ' +
     'satchel”). Name the thing rather than describe it, so leave out what an encyclopedia would ' +
-    'add. Add a few words in parentheses only when the English alone could be taken for another ' +
+    'add. Add a few words in parentheses when the English alone could be taken for another ' +
     'thing (“case (in court)”).',
+  splitEnglish: '“wall (of a room)”, since another word is for the wall around a city',
 });
 
 const ADJECTIVE_RULES = rulesWithoutPrepositions({
@@ -142,8 +148,9 @@ const ADJECTIVE_RULES = rulesWithoutPrepositions({
     'pressure)” and “hard (difficult)”.',
   english:
     'the English adjective alone, short, with commas between words for one sense (“comfortable, ' +
-    'easy”). Add a few words in parentheses only when the English alone could be taken for another ' +
+    'easy”). Add a few words in parentheses when the English alone could be taken for another ' +
     'quality (“hard (to the touch)”).',
+  splitEnglish: '“thin (of a thing)”, since another word is for a person who is thin',
 });
 
 function plainRules(called: string): MeaningRules {
@@ -157,8 +164,9 @@ function plainRules(called: string): MeaningRules {
     english:
       'English that could stand in for the Hebrew in a sentence, short, with commas between words ' +
       'for one sense (“as usual, as always”). Where the dictionary only describes a use, give the ' +
-      'English said in that use. Add a few words in parentheses only when the English alone could ' +
+      'English said in that use. Add a few words in parentheses when the English alone could ' +
       'be taken another way (“you’re welcome (after thanks)”).',
+    splitEnglish: '“but (rather)”, since another word is for “but” in most sentences',
   });
 }
 

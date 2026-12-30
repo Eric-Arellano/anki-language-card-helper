@@ -24,6 +24,7 @@ import {
 } from '@anki-hebrew/claude/client.ts';
 import { hasHebrewLetters } from '@anki-hebrew/hebrew/letters.ts';
 import { z } from 'zod';
+import { LEARNER_LEVEL } from './learner-level.ts';
 import { MEANING_RULES, type MeaningRules } from './meaning-rules.ts';
 import { isPlainLine } from './plain-text.ts';
 import { REQUEST_SETTINGS } from './settings.ts';
@@ -77,6 +78,25 @@ function systemPrompt(rules: MeaningRules): string {
       ...rules.lines,
     ]),
     ...rules.adding,
+    // Brackets on a true synonym would do harm: `asidesTellApart` takes them for a difference, and the
+    // card then doesn't name the other word.
+    section('How much of the English the Hebrew covers:', [
+      'The learner recalls the Hebrew from this English alone. So where everyday Hebrew uses a ' +
+        'different word for part of what the English says, add a few words in parentheses that ' +
+        `say which part this word is for: ${rules.splitEnglish}. Do so even where the ` +
+        'dictionary’s English has none.',
+      'Add none where the rest of the English already says it, as in “thin, slim”.',
+      `Count only another word that a learner around ${LEARNER_LEVEL} knows, not a rare or ` +
+        'literary one, nor one for another gender or number of the same thing.',
+      'Where another everyday word fits the same sentences, as Hebrew’s two words for “why” do, ' +
+        'add nothing, not even to set the word apart from a third one. The cards name such a ' +
+        'synonym for the learner, but not on a meaning that has parentheses.',
+      'Where an everyday word is casual, and there is a neutral word for the same thing, end the ' +
+        'meaning in “(colloquial)”. This is the one label an everyday meaning has. A slang ' +
+        'or other uncommon meaning still starts with its label.',
+      'Most meanings need no parentheses. Never use them to explain the English or say it in other ' +
+        'words, even where the dictionary does: “now”, not “now (at this time)”.',
+    ]),
     section('For each meaning:', [
       '`from`: the number of the learner’s line it is about, or null.',
       '`definitions`: the numbers of the dictionary definitions it is drawn from, always an ' +
