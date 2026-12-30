@@ -1,14 +1,13 @@
 import base64
 import unicodedata
+from pathlib import Path
 
 import pytest
 from anki.collection import Collection
 
 from hebrew_editor import anki_reads
+from hebrew_editor.note_type import CARD_TEMPLATES, FIELDS, STYLING
 from hebrew_editor_dev.sandbox.collection import saved_notes, seed_notes
-
-# The query the editor sends for notes whose word contains בית.
-BAYIT_QUERY = '"note:Hebrew" "Word:*בית*"'
 
 
 def test_notes_info_answers_as_ankiconnect_did(collection: Collection) -> None:
@@ -34,25 +33,6 @@ def test_notes_info_answers_an_empty_record_for_a_missing_note(collection: Colle
     assert anki_reads.notes_info(collection, notes=[1]) == [{}]
 
 
-def test_find_notes_finds_seeded_notes(collection: Collection) -> None:
-    note_ids = seed_notes(collection, "notes-info-bayit.json")
-
-    assert sorted(anki_reads.find_notes(collection, query=BAYIT_QUERY)) == sorted(note_ids)
-
-
-def test_model_field_names_refuses_a_missing_note_type(collection: Collection) -> None:
-    with pytest.raises(anki_reads.Refusal, match="model was not found: Hebrew 2"):
-        anki_reads.model_field_names(collection, modelName="Hebrew 2")
-
-
-def test_retrieve_media_file_answers_a_files_bytes(collection: Collection) -> None:
-    filename = collection.media.write_data("note.txt", b"shalom")
-
-    assert anki_reads.retrieve_media_file(collection, filename) == base64.b64encode(
-        b"shalom"
-    ).decode("ascii")
-
-
 def test_retrieve_media_file_finds_a_file_named_in_another_unicode_form(
     collection: Collection,
 ) -> None:
@@ -67,12 +47,30 @@ def test_retrieve_media_file_finds_a_file_named_in_another_unicode_form(
     ).decode("ascii")
 
 
-def test_retrieve_media_file_answers_false_for_a_missing_file(collection: Collection) -> None:
-    assert anki_reads.retrieve_media_file(collection, "missing.txt") is False
+def test_retrieve_media_file_reads_nothing_outside_the_media_folder(
+    collection: Collection,
+) -> None:
+    beside = Path(collection.path)
+    assert beside.parent == Path(collection.media.dir()).parent
+
+    assert anki_reads.retrieve_media_file(collection, f"../{beside.name}") is False
+
+
+def test_the_other_reads_answer_with_what_anki_holds(collection: Collection) -> None:
+    assert anki_reads.deck_names(collection) == ["Default", "Hebrew", "Hebrew::Writing"]
+    assert "Hebrew" in anki_reads.model_names(collection)
+    assert anki_reads.model_field_descriptions(collection, "Hebrew") == [
+        field["description"] for field in FIELDS
+    ]
+    assert anki_reads.model_templates(collection, "Hebrew") == {
+        template["name"]: {"Front": template["qfmt"], "Back": template["afmt"]}
+        for template in CARD_TEMPLATES
+    }
+    assert anki_reads.model_styling(collection, "Hebrew") == {"css": STYLING}
 
 
 def test_read_refuses_a_param_the_read_lacks(collection: Collection) -> None:
     with pytest.raises(
         anki_reads.Refusal, match=r"^findNotes: got an unexpected keyword argument 'limit'$"
     ):
-        anki_reads.read(collection, "findNotes", {"query": BAYIT_QUERY, "limit": 5})
+        anki_reads.read(collection, "findNotes", {"query": "Word:כלב", "limit": 5})

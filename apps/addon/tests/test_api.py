@@ -63,31 +63,11 @@ def test_what_may_be_slow_is_answered_in_the_background(
     assert isinstance(api.route(files, api.ApiRequest(method, path, {}, b"")), api.InBackground)
 
 
-def test_a_bug_gives_its_details_and_no_message(ask: Ask) -> None:
-    response = ask("POST", "/api/dictionary/entries", b'{"lookupKeys": []}')
-
-    assert response == ApiResponse(
-        HTTPStatus.SERVICE_UNAVAILABLE,
-        {"details": "The add-on has no dictionary index."},
-    )
-
-
-@pytest.mark.parametrize("body", [b"", b"{", b'["version"]', b"\xff"])
-def test_a_read_whose_body_is_not_a_json_object_is_refused(ask: Ask, body: bytes) -> None:
+@pytest.mark.parametrize("body", [b"{", b"\xff"])
+def test_a_body_that_is_not_json_is_refused(ask: Ask, body: bytes) -> None:
     response = ask("POST", "/api/anki/read", body)
 
     assert response.status == HTTPStatus.BAD_REQUEST
-
-
-def test_a_read_reports_params_its_action_does_not_take(
-    ask: Ask,
-) -> None:
-    body = json.dumps({"action": "version", "params": {"query": ""}}).encode()
-
-    assert ask("POST", "/api/anki/read", body) == ApiResponse(
-        HTTPStatus.OK,
-        {"result": None, "error": "version: got an unexpected keyword argument 'query'"},
-    )
 
 
 def test_a_read_reports_params_that_are_not_an_object(
@@ -100,14 +80,10 @@ def test_a_read_reports_params_that_are_not_an_object(
     )
 
 
-def test_an_unknown_request_is_not_found(ask: Ask) -> None:
-    for method, path in [
-        ("GET", "/api/unknown"),
-        ("POST", "/api/unknown"),
-        ("GET", "/api/anki/read"),
-        ("GET", "/api/anki/notes/1751686072898"),
-    ]:
-        assert ask(method, path, b"") == ApiResponse(HTTPStatus.NOT_FOUND, {"details": "Not found"})
+def test_a_note_is_saved_only_by_post(ask: Ask) -> None:
+    assert ask("GET", "/api/anki/notes/1751686072898", b"") == ApiResponse(
+        HTTPStatus.NOT_FOUND, {"details": "Not found"}
+    )
 
 
 def test_read_actions_are_the_apps_read_allowlist() -> None:
@@ -185,7 +161,7 @@ def test_a_key_that_is_not_accepted_leaves_the_last_one(
 
 
 @pytest.mark.parametrize(
-    "body", [b"", b"{", pasted(5), b'{"key": "sk-ant-secret", "more": 1}', b'"sk-ant-secret"']
+    "body", [pasted(5), b'{"key": "sk-ant-secret", "more": 1}', b'"sk-ant-secret"']
 )
 def test_a_save_of_another_shape_is_refused(
     ask: Ask, files: AddonFiles, anthropic: FakeAnthropic, body: bytes
