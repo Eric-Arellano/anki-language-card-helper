@@ -14,7 +14,7 @@ import { vi } from 'vitest';
 import { askForMeanings, askForNoteCheck, askForSuggestions } from '#lib/ai/ask.ts';
 import type { NoteCheck } from '#lib/ai/check.ts';
 import type { CheckRequest } from '#lib/ai/note-text.ts';
-import type { AnkiSetup, CheckUp, Fix, LoadedNote, StudyTime } from '#lib/api/anki.ts';
+import type { AnkiSetup, CheckUp, Fix, LoadedNote, OtherNote, StudyTime } from '#lib/api/anki.ts';
 import type { KeyCheck, SaveKeyResult } from '#lib/api/claude.ts';
 import { fetchHomographs, fetchReadings } from '#lib/api/dictionary.ts';
 import type { AddonError } from '#lib/api/http.ts';
@@ -74,11 +74,13 @@ type SaveBody = {
   fields: Record<string, string>;
   mod: number;
   cardTypesToSuspend: OptionalCardType[];
+  otherNotes: OtherNote[];
 };
 type AddBody = {
   fields: Record<string, string>;
   allowDuplicate: boolean;
   cardTypesToSuspend: OptionalCardType[];
+  otherNotes: OtherNote[];
 };
 
 // The id and `mod` are made up: the stub's notes never meet a real one.

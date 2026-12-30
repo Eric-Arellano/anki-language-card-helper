@@ -85,6 +85,16 @@ export function fixInAnki(fix: Fix): Promise<CheckUp | null> {
 /** A note as Anki holds it, with its fields keyed by Anki name. */
 export type LoadedNote = { noteId: number; mod: number; fields: Record<string, string> };
 
+/** Another word to change along with the one added or saved. `mod` is the note's when it was found. */
+export type OtherNote = { noteId: number; mod: number; meanings: string };
+
+/** What a request that adds or saves a word also changes. An `AddonError` with status 412 means one
+ * of `otherNotes` changed in Anki since it was found, so Anki wrote nothing. */
+type WithTheWord = {
+  cardTypesToSuspend: readonly OptionalCardType[];
+  otherNotes: readonly OtherNote[];
+};
+
 /**
  * Writes `fields`, keyed by Anki field name, to the note as `held` loaded it, and answers with the
  * note as Anki now holds it. Of the cards the save makes, Anki suspends those of the types in
@@ -93,12 +103,13 @@ export type LoadedNote = { noteId: number; mod: number; fields: Record<string, s
 export function saveNote(
   held: LoadedNote,
   fields: Record<string, string>,
-  { cardTypesToSuspend }: { cardTypesToSuspend: readonly OptionalCardType[] },
+  { cardTypesToSuspend, otherNotes }: WithTheWord,
 ): Promise<LoadedNote> {
   return postJsonForReply(`/api/anki/notes/${held.noteId}`, {
     fields,
     mod: held.mod,
     cardTypesToSuspend,
+    otherNotes,
   });
 }
 
@@ -109,12 +120,14 @@ export function saveNote(
  */
 export function addNote(
   fields: Record<string, string>,
-  {
+  { allowDuplicate, cardTypesToSuspend, otherNotes }: WithTheWord & { allowDuplicate: boolean },
+): Promise<LoadedNote> {
+  return postJsonForReply('/api/anki/notes', {
+    fields,
     allowDuplicate,
     cardTypesToSuspend,
-  }: { allowDuplicate: boolean; cardTypesToSuspend: readonly OptionalCardType[] },
-): Promise<LoadedNote> {
-  return postJsonForReply('/api/anki/notes', { fields, allowDuplicate, cardTypesToSuspend });
+    otherNotes,
+  });
 }
 
 /** Stores a file in Anki's media folder, and answers with the name Anki used, not the one asked. */

@@ -24,6 +24,10 @@ MAX_SAFE_INTEGER = 2**53 - 1
 
 NO_WORD = "Fill in the word before you add it."
 
+OTHER_WORD_CHANGED = (
+    "Another word with the same English changed in Anki, so Anki didn't save anything. Try again."
+)
+
 
 class LoadedNote(TypedDict):
     """A note as the page holds it, `LoadedNote` in `apps/editor/src/lib/api/anki.ts`."""
@@ -34,10 +38,21 @@ class LoadedNote(TypedDict):
 
 
 @dataclass(frozen=True)
+class OtherNote:
+    """Another word to change along with the one added or saved. Only its `Meanings` may change."""
+
+    note_id: int
+    # The note's `mod` when the page found it.
+    mod: float
+    meanings: str
+
+
+@dataclass(frozen=True)
 class AddRequest:
     fields: dict[str, str]
     allow_duplicate: bool
     card_types_to_suspend: list[str]
+    other_notes: list[OtherNote]
 
 
 @dataclass(frozen=True)
@@ -47,6 +62,7 @@ class SaveRequest:
     # The note's `mod` when the page loaded it.
     mod: float
     card_types_to_suspend: list[str]
+    other_notes: list[OtherNote]
 
 
 def add_note(collection: Collection, body: object) -> ApiResponse:
@@ -55,6 +71,7 @@ def add_note(collection: Collection, body: object) -> ApiResponse:
     # the note type that `set_up` makes.
     if request.fields.get(FIELD_NAMES[0], "").strip() == "":
         raise LearnerFacingError(HTTPStatus.BAD_REQUEST, NO_WORD)
+    other_notes = _with_new_meanings(collection, request.other_notes)
 
     is_first_add = not has_added_word(collection)
     undo_entry = set_up(collection, collection.tr.actions_add_note(), is_first_add=is_first_add)
@@ -87,6 +104,8 @@ def add_note(collection: Collection, body: object) -> ApiResponse:
     if is_first_add:
         note_added_word(collection)
     suspend_card_types(collection, note.cards(), request.card_types_to_suspend)
+    if other_notes:
+        collection.update_notes(other_notes)
     # One Undo takes back the word and everything done for it, and Anki's windows hear of a new deck
     # too.
     changes = collection.merge_undo_entries(undo_entry)
@@ -96,6 +115,9 @@ def add_note(collection: Collection, body: object) -> ApiResponse:
 def save_note(collection: Collection, note_id_in_path: str, body: object) -> ApiResponse:
     note_id = _parse_note_id(note_id_in_path)
     request = _check_save_request(body)
+    # Two writes to one note would undo each other.
+    if any(other.note_id == note_id for other in request.other_notes):
+        raise AppBug(HTTPStatus.BAD_REQUEST, "otherNotes holds the note to save")
 
     note = _get_note(collection, note_id)
     # Before `mod`, since loading the note again wouldn't bring back a field it lacks.
@@ -110,9 +132,11 @@ def save_note(collection: Collection, note_id_in_path: str, body: object) -> Api
             HTTPStatus.CONFLICT, "This word changed in Anki since you opened it here."
         )
 
+    other_notes = _with_new_meanings(collection, request.other_notes)
+
     card_ids_before = note.card_ids()
     undo_entry = set_up(collection, collection.tr.actions_update_note(), is_first_add=False)
-    changes = collection.update_note(note)
+    changes = collection.update_notes([note, *other_notes])
     update_step = collection.undo_status().last_step
     # Never a card the word already had, which the learner may be studying.
     cards_made = [card for card in note.cards() if card.id not in card_ids_before]
@@ -129,16 +153,19 @@ def _check_add_request(body: object) -> AddRequest:
             "fields": fields,
             "allowDuplicate": bool(allow_duplicate),
             "cardTypesToSuspend": card_types_to_suspend,
+            "otherNotes": other_notes,
             **rest,
         } if not rest and _is_text_by_name(fields) and _is_list_of_text(card_types_to_suspend):
             _refuse_unknown_fields(fields)
             refuse_required_card_types(card_types_to_suspend)
-            return AddRequest(fields, allow_duplicate, card_types_to_suspend)
+            return AddRequest(
+                fields, allow_duplicate, card_types_to_suspend, _check_other_notes(other_notes)
+            )
         case _:
             raise AppBug(
                 HTTPStatus.BAD_REQUEST,
                 "The body must hold fields, mapping field names to text, whether to allow a "
-                "duplicate, and the card types to suspend",
+                "duplicate, the card types to suspend, and the other notes to change",
             )
 
 
@@ -149,6 +176,7 @@ def _check_save_request(body: object) -> SaveRequest:
             "fields": fields,
             "mod": int() | float() as mod,
             "cardTypesToSuspend": card_types_to_suspend,
+            "otherNotes": other_notes,
             **rest,
         } if (
             not rest
@@ -160,12 +188,41 @@ def _check_save_request(body: object) -> SaveRequest:
             refuse_required_card_types(card_types_to_suspend)
             if not fields:
                 raise AppBug(HTTPStatus.BAD_REQUEST, "No fields to save")
-            return SaveRequest(fields, mod, card_types_to_suspend)
+            return SaveRequest(fields, mod, card_types_to_suspend, _check_other_notes(other_notes))
         case _:
             raise AppBug(
                 HTTPStatus.BAD_REQUEST,
                 "The body must hold fields, mapping field names to text, the mod the note loaded "
-                "with, and the card types to suspend",
+                "with, the card types to suspend, and the other notes to change",
+            )
+
+
+def _check_other_notes(value: object) -> list[OtherNote]:
+    if not isinstance(value, list):
+        raise AppBug(HTTPStatus.BAD_REQUEST, "otherNotes must be a list")
+    other_notes = [_check_other_note(item) for item in value]
+    if len({other.note_id for other in other_notes}) < len(other_notes):
+        raise AppBug(HTTPStatus.BAD_REQUEST, "otherNotes holds a note twice")
+    return other_notes
+
+
+def _check_other_note(value: object) -> OtherNote:
+    match value:
+        case {
+            "noteId": int() as note_id,
+            "mod": int() | float() as mod,
+            "meanings": str(meanings),
+            **rest,
+        } if (
+            not rest
+            and not isinstance(note_id, bool)
+            and 0 < note_id <= MAX_SAFE_INTEGER
+            and not isinstance(mod, bool)
+        ):
+            return OtherNote(note_id, mod, meanings)
+        case _:
+            raise AppBug(
+                HTTPStatus.BAD_REQUEST, "Each of otherNotes must be { noteId, mod, meanings }"
             )
 
 
@@ -199,14 +256,36 @@ def _set_fields(note: Note, fields: dict[str, str]) -> None:
         note[name] = text
 
 
-def _get_note(collection: Collection, note_id: int) -> Note:
+def _with_new_meanings(collection: Collection, other_notes: list[OtherNote]) -> list[Note]:
+    """Each note with its new meanings, which nothing has written to Anki yet."""
+    notes = []
+    for other in other_notes:
+        note = _find_note(collection, other.note_id)
+        # Its own status, since 409 means a duplicate or a change to the word itself, and here the
+        # page can search for the other words again.
+        if note is None or note.mod != other.mod:
+            raise LearnerFacingError(HTTPStatus.PRECONDITION_FAILED, OTHER_WORD_CHANGED)
+        problem = find_fields_problem(note.keys())
+        if problem is not None:
+            raise LearnerFacingError(HTTPStatus.SERVICE_UNAVAILABLE, problem.message)
+        note["Meanings"] = other.meanings
+        notes.append(note)
+    return notes
+
+
+def _find_note(collection: Collection, note_id: int) -> Note | None:
     try:
         note = collection.get_note(NoteId(note_id))
     except NotFoundError:
-        note = None
-    note_type = None if note is None else note.note_type()
+        return None
+    note_type = note.note_type()
     # The page can't read the fields of a note of another type.
-    if note is None or note_type is None or note_type["name"] != NOTE_TYPE:
+    return note if note_type is not None and note_type["name"] == NOTE_TYPE else None
+
+
+def _get_note(collection: Collection, note_id: int) -> Note:
+    note = _find_note(collection, note_id)
+    if note is None:
         raise LearnerFacingError(
             HTTPStatus.NOT_FOUND,
             "Anki no longer has this word. If you deleted the word by mistake, undo that in Anki's "

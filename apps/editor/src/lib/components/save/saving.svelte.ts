@@ -65,15 +65,15 @@ export function createSaving({
     if (isBlocked()) return;
     const held = heldNote();
     const { draft, attachments, fieldsWith } = word();
-    const suspending = { cardTypesToSuspend: cardTypesToSuspend() };
+    const withTheWord = { cardTypesToSuspend: cardTypesToSuspend(), otherNotes: [] };
     status = { kind: 'sending' };
     try {
       const [names, storedAs] = await Promise.all([otherWords(), storeAttachments(attachments)]);
       const fields = fieldsWith(storedAs, names);
       const note =
         held === undefined
-          ? await addNote(fields, { allowDuplicate, ...suspending })
-          : await saveNote(held, changedFields(held.fields, fields), suspending);
+          ? await addNote(fields, { allowDuplicate, ...withTheWord })
+          : await saveNote(held, changedFields(held.fields, fields), withTheWord);
       onsaved(note, draft);
       status = { kind: held === undefined ? 'added' : 'saved' };
     } catch (error) {

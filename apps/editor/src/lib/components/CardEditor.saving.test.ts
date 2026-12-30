@@ -74,7 +74,12 @@ describe('CardEditor', () => {
         {
           method: 'POST',
           path: '/api/anki/notes',
-          body: { fields: dagFields, allowDuplicate: false, cardTypesToSuspend: [] },
+          body: {
+            fields: dagFields,
+            allowDuplicate: false,
+            cardTypesToSuspend: [],
+            otherNotes: [],
+          },
         },
       ]);
     });
@@ -98,7 +103,7 @@ describe('CardEditor', () => {
           {
             method: 'POST',
             path: '/api/anki/notes/1',
-            body: { fields: { Meanings: 'carp' }, mod: 1, cardTypesToSuspend: [] },
+            body: { fields: { Meanings: 'carp' }, mod: 1, cardTypesToSuspend: [], otherNotes: [] },
           },
         ]);
       });
@@ -134,8 +139,8 @@ describe('CardEditor', () => {
         await fireEvent.click(screen.getByRole('button', { name: 'Add anyway' }));
         await screen.findByText('Added to the deck.');
         expect(addRequests(requests).map(({ body }) => body)).toEqual([
-          { fields: dagFields, allowDuplicate: false, cardTypesToSuspend: [] },
-          { fields: dagFields, allowDuplicate: true, cardTypesToSuspend: [] },
+          { fields: dagFields, allowDuplicate: false, cardTypesToSuspend: [], otherNotes: [] },
+          { fields: dagFields, allowDuplicate: true, cardTypesToSuspend: [], otherNotes: [] },
         ]);
       });
     });
@@ -225,7 +230,12 @@ describe('CardEditor', () => {
         {
           method: 'POST',
           path: `/api/anki/notes/${kelev.noteId}`,
-          body: { fields: { Meanings: 'hound' }, mod: kelev.mod, cardTypesToSuspend: [] },
+          body: {
+            fields: { Meanings: 'hound' },
+            mod: kelev.mod,
+            cardTypesToSuspend: [],
+            otherNotes: [],
+          },
         },
       ]);
     });
@@ -411,6 +421,7 @@ describe('CardEditor', () => {
           fields: { Comments: 'freshwater' },
           mod: written.mod,
           cardTypesToSuspend: [],
+          otherNotes: [],
         });
       });
 

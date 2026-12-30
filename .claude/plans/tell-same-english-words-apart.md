@@ -102,17 +102,17 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 
 ## PR 1: Update the other words too
 
-- The requests that add and save a word also carry the other words to change, each with its note ID, its `mod` and its new
-  `Meanings`. `writes.py` takes no other field for them, checks each as `save_note` does, and refuses the whole request
-  if one has changed in Anki. The page then searches again and goes back to the review.
+- `saving.svelte.ts` sends the other words to change as `otherNotes`, which is always empty today. `writes.py` already
+  changes them with the word, as one Undo, and only their `Meanings`. It answers 412 and writes nothing if one has
+  changed in Anki or is gone. The page then searches again and goes back to the review.
 - A save compares the word's old meanings and its new ones, so a word that stops meaning “car” is no longer named.
 - `SaveReview.svelte` adds a line for each: “מכונית will change too. Its Writing card will say “not רכב”.” Two
   presses of Cmd+Enter still add the word.
 - The notice in `OtherWords.svelte` says that both cards will name each other, and `/he/cards/` no longer says to open an
   older word and save it. `AGENTS.md`'s rule on writes and `/he/privacy/` say that these buttons can change other words
   with the same English.
-- Tests: the cases in `tests/contract/page-writes.json`, one Undo, a word changed in Anki meanwhile, a note of another
-  type, a field other than `Meanings`, and a `Meanings` edited by hand.
+- Tests: which words change and to what, a word that is no longer named, a `Meanings` edited by hand, and the review
+  after a 412. The add-on's side is already tested.
 
 ## PR 2: Remove the Writing hint from the note type
 

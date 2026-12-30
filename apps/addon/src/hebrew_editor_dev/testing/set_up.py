@@ -34,7 +34,7 @@ KELEV = {"Word": "כלב", "Word pointed": "כֶּלֶב"}
 
 def add(ask: Ask, fields: dict[str, str] = DAG) -> ApiResponse:
     body = json.dumps(
-        {"fields": fields, "allowDuplicate": False, "cardTypesToSuspend": []}
+        {"fields": fields, "allowDuplicate": False, "cardTypesToSuspend": [], "otherNotes": []}
     ).encode()
     return ask("POST", "/api/anki/notes", body)
 
@@ -43,7 +43,12 @@ def save(collection: Collection, ask: Ask, fields: dict[str, str]) -> ApiRespons
     """Saves the only word."""
     [note_id] = collection.find_notes("note:Hebrew")
     body = json.dumps(
-        {"fields": fields, "mod": collection.get_note(note_id).mod, "cardTypesToSuspend": []}
+        {
+            "fields": fields,
+            "mod": collection.get_note(note_id).mod,
+            "cardTypesToSuspend": [],
+            "otherNotes": [],
+        }
     ).encode()
     return ask("POST", f"/api/anki/notes/{note_id}", body)
 
@@ -128,7 +133,9 @@ def import_deck(collection: Collection, tmp_path: Path, *, with_presets: bool = 
     sender_folder = tmp_path / "sender"
     sender_folder.mkdir()
     sender = empty_collection(sender_folder)
-    add_note(sender, {"fields": DAG, "allowDuplicate": False, "cardTypesToSuspend": []})
+    add_note(
+        sender, {"fields": DAG, "allowDuplicate": False, "cardTypesToSuspend": [], "otherNotes": []}
+    )
     package = tmp_path / "Hebrew.apkg"
     export_deck(sender, package, with_presets=with_presets)
     sender.close()
