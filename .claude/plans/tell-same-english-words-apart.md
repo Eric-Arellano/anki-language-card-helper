@@ -82,9 +82,9 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - **A label such as “(formal)” or “(colloquial)” doesn't tell words apart**, by `asidesTellApart`, since both
   words are still right. The card shows the label and the name: “car (formal)”, “not אוטו”. It makes the card a little
   easier, because the name rules out one answer.
-- **No word names another for a meaning that starts with such a label**, or with one for old or rare Hebrew, by
-  `otherWordsFor`. Claude starts only uncommon meanings with a label, and ends an everyday casual one with
-  “(colloquial)”.
+- **No word names another for a meaning in old or rare Hebrew**, by `isRareSense`. *Rejected: leaving out a meaning that
+  starts with “(colloquial)” or “(slang)” too, because everyday words have them. Wiktionary's only meaning of אוטו is
+  “(colloquial) car”.*
 - **Adding or saving a word updates the others too**, because a new רכב makes the older card of מכונית unclear as well.
   The review shows it first, and one Undo takes it all back. *Rejected: only the new word, because the learner must
   remember which came first. Rejected: a second click, because it would come up on too many words.*

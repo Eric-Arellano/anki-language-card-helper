@@ -130,11 +130,6 @@ function asidesBesideSense(meanings: readonly string[], key: string): string[] {
   return meanings.filter((meaning) => senseKeys([meaning]).includes(key)).flatMap(asidesOf);
 }
 
-/** Whether a meaning starts with a label such as `(slang)`, as an uncommon one does. */
-export function startsWithRegister(meaning: string): boolean {
-  return asidesOf(LEADING_ASIDES.exec(meaning)?.[0] ?? '').some((aside) => REGISTER.test(aside));
-}
-
 // `formal`, but not `formal clothes`.
 function saysOnlyRegister(aside: string): boolean {
   const rest = aside.replace(new RegExp(REGISTER, 'g'), '').replace(BESIDE_REGISTER, '');

@@ -5,7 +5,6 @@ import {
   senseKeys,
   sensesAsWritten,
   sharedSenses,
-  startsWithRegister,
 } from './senses.ts';
 
 // The meanings are as notes in the deck or Wiktionary's definitions write them.
@@ -210,6 +209,7 @@ describe('asidesTellApart', () => {
     ['car (formal register)', 'car (informal register)'],
     ['car (neutral register)', 'car (any vehicle)'],
     ['car (more informal)', 'car'],
+    ['(colloquial) car', 'car'],
     ['car (colloquial, slang)', 'car'],
   ])('doesn’t count a label for the register: “%s” beside “%s”', (ours, theirs) => {
     expect(asidesTellApart([ours], [theirs])).toBe(false);
@@ -229,18 +229,5 @@ describe('asidesTellApart', () => {
 
   test('ignores an aside on a meaning the other word lacks', () => {
     expect(asidesTellApart(['car', 'vehicle (any)'], ['car'])).toBe(false);
-  });
-});
-
-describe('startsWithRegister', () => {
-  test.each([
-    ['(colloquial) to want', true],
-    ['(transitive, colloquial) to want', true],
-    ['[slang] car', true],
-    ['car (colloquial)', false],
-    ['(transitive) to know', false],
-    ['formal', false],
-  ])('for “%s”: %s', (meaning, expected) => {
-    expect(startsWithRegister(meaning)).toBe(expected);
   });
 });
