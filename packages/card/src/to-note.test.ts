@@ -3,7 +3,7 @@ import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebre
   type: 'json',
 };
 import { describe, expect, test } from 'vitest';
-import { emptyCardDraft, type MediaDraft } from './draft.ts';
+import { type CardDraft, emptyCardDraft, type MediaDraft } from './draft.ts';
 import { draftFromNote } from './from-note.ts';
 import { meaningsToAnkiFieldHtml } from './meanings/html.ts';
 import { attachmentsToStore, noteFields, noteToSave } from './to-note.ts';
@@ -284,6 +284,23 @@ describe('noteToSave', () => {
     const examples = [{ hebrew: 'כלב גדול', english: 'a big dog' }];
     expect(noteToSave({ ...draft, examples }).fieldsWith(new Map()).Examples).toBe(
       '<bdi lang="he"><b>כלב</b> גדול</bdi><span class="sep"> — </span><span lang="en">a big dog</span>',
+    );
+  });
+
+  test('bolds a form typed into Forms', () => {
+    const im: CardDraft = {
+      ...emptyCardDraft(),
+      inputs: {
+        ...emptyCardDraft().inputs,
+        word: 'עם',
+        meanings: [{ english: 'with' }],
+        partOfSpeech: 'preposition',
+      },
+      edits: { forms: 'me: אִתִּי' },
+      examples: [{ hebrew: 'בוא איתי', english: 'come with me' }],
+    };
+    expect(noteToSave(im).fieldsWith(new Map()).Examples).toBe(
+      '<bdi lang="he">בוא <b>איתי</b></bdi><span class="sep"> — </span><span lang="en">come with me</span>',
     );
   });
 
