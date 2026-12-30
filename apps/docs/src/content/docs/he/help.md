@@ -1,5 +1,5 @@
 ---
-title: Get help
+title: Fix a problem
 description: How to fix a problem with the card helper, update it, or report a bug.
 ---
 

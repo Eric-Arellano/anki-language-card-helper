@@ -72,7 +72,7 @@ Tried in throwaway collections, 2026-12-26 and 2026-12-27:
 - The add-on counts the cards, so the page needs no new read of Anki.
 - `AGENTS.md`'s rule covers this button too. So does `/he/privacy/`, which says that only “Add to deck” and
   “Save changes” change the deck.
-- The lines in “Cards” and on `/he/studying/` that say words already in the deck keep their cards make way for the
+- The lines in “Cards” and on `/he/study-settings/` that say words already in the deck keep their cards make way for the
   button.
 - Tests: the count and what changes, a word tagged `leech`, a card of another note type left alone, and one
   Undo.
@@ -85,7 +85,7 @@ Tried in throwaway collections, 2026-12-26 and 2026-12-27:
   only need to understand מדוע, leave out its Writing card.” It uses the editor's `sameMeaningSearch`, and shows only for
   a new word. The two words still name each other, as `tell-same-english-words-apart.md` decides, because מדוע stays a
   right answer to “why”.
-- `/he/studying/` says that the learner can leave out a card, beside what it says of Settings.
+- `/he/study-settings/` says that the learner can leave out a card, beside what it says of Settings.
 - Tests: component tests for a rare word, a rare word before an ordinary one, a word whose English the deck
   has, and a type that is off in Settings; and screenshots of the review step.
 

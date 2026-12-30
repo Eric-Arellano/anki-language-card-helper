@@ -9,28 +9,34 @@ paths:
 the classmate in `writing-for-learners.md`, whose rules every page follows. Developers read the
 README instead.
 
-- Keep why apart from how. The home page and the menu's “About” group say what the cards and the card
-  helper are, for a visitor deciding whether to use them. Every other page says how to do something, for
-  a learner who has decided, and doesn't sell it.
-- The menu shows on every page, the home page included. After “About”, each group is a task, with the page
-  every learner needs first and the optional ones after it. A needed page's “Next” link skips the optional
-  pages. *Rejected: a group of everything optional, because a learner looks for a task.*
-- The home page, `he/index.mdx`, is a pitch with one idea: Hebrew flashcards without the busywork.
-  A visitor tries the cards before reading about them. How the cards are designed goes on
-  `he/cards.mdx`. The card helper shows its own features, so a new one goes on the home page only if
-  it changes the pitch.
+- Keep why apart from how. The menu's first two pages say what the cards and the card helper are, for a
+  visitor deciding whether to use them. Every other page says how to do something, for a learner who has
+  decided, and doesn't sell it.
+- The menu shows on every page, the home page included. “Start here” holds only what every learner needs, in the
+  order they need it. Each group after it is a task. *Rejected: a group of everything optional, because a
+  learner looks for a task.*
+- One page covers a task on every device, with a tab for each. The tabs share the key `device`, so a learner
+  picks their device once. *Rejected: a page for each device, because the same task was then on two pages.*
+- The home page, `he/index.mdx`, is a pitch with one idea: flashcards made for Hebrew. A visitor tries the cards
+  before reading about them. Each word to try shows one thing that is hard about Hebrew, and nothing
+  below repeats it. How the cards are designed goes on `he/cards.mdx`. The card helper shows its own features,
+  so a new one goes on the home page only if it changes the pitch.
 - `he/get-started.mdx` takes a learner from a link to the card helper's first screen. It ends with
   what to set up later, in a line or two each. It doesn't explain decks or settings. Fixing an installation and
   updating go on `he/help.md`.
 - The site has a learner try about 10 words before they make an account or pay for anything. If they like
-  studying with Anki, recordings and Claude come next, because both are saved in each word, and a learner who
-  waits has more words to go back to. A phone and a better voice work for every card at once, so they can wait.
+  studying with Anki, recordings come next, because each is saved in a word, and a learner who waits has more
+  words to go back to. A phone and a clearer voice work for every card at once, so they can wait.
   *Rejected: setting up everything first, because most people would quit before their first word. Rejected: only
   calling each one optional, because a learner would find out about recordings after making 50 words.*
+- Claude is one extra among several. Setting it up is hard enough that most learners won't, so a page in “Start
+  here” mentions Claude only where it says what to set up later, and `he/claude.mdx` describes the buttons it adds.
 - `he/adding-words.mdx` is the guide to the card helper. It takes the form in the order a learner fills
   it in, with only what a word needs, so a first word looks as short as it is. `he/better-cards.mdx` has the
   optional parts, and says when each is worth the time. Neither lists features, or repeats the help beside
   a field.
+- `he/studying.mdx` is what a learner does each day. What they change once, such as their study time, goes on
+  `he/study-settings.mdx`.
 - Lead with the learner's problem, not with the tool that solves it, and say what Anki and Claude are
   where a page first names them. Many visitors have used neither.
 - Number the steps, with one action in each, and show a picture wherever the learner must find something
@@ -42,7 +48,8 @@ README instead.
 - Say "past tense", not "past". A learner often knows a verb's past tense and not its infinitive, so
   an example starts from the past tense.
 - Say what the learner need not know how to do. Where the card helper asks for something hard,
-  such as a hint or a preposition, the page says it's optional or that Claude can write it.
+  such as a preposition, the page says it's optional. Where the card helper does the hard part, such as the
+  Reading hint, the page says so.
 - Its pages are Markdown in `src/content/docs/`, in a folder per language. A page becomes
   `.mdx` only to use a component: Starlight's, such as Steps, or ours in `src/components/`. The
   logic of one of ours goes in a `.ts` file beside it, since `pnpm check` doesn't read `.astro`.

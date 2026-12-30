@@ -2,9 +2,9 @@
 import { expect, type Page } from '@playwright/test';
 import {
   addToDeck,
-  choosePartOfSpeech,
   pickWiktionaryEntry,
   sectionTitled,
+  teachOnlyMeaning,
   typeEnglishMeaning,
   typeExample,
   typeWordIntoNewCard,
@@ -84,10 +84,8 @@ test.describe('with אוטו, another word for “car”', () => {
 
   test('card-writing-other-word', async ({ page, sandbox }) => {
     await typeWordIntoNewCard(page, 'רכב');
-    await typeEnglishMeaning(page, 'car');
-    await choosePartOfSpeech(page, 'Noun');
-    await page.getByText('Masculine', { exact: true }).click();
-    await page.getByLabel('Hebrew word, with niqqud').fill('רֶכֶב');
+    await pickWiktionaryEntry(page, /^vehicle, chariot/);
+    await teachOnlyMeaning(page, 'car');
     await addToDeck(page);
     await captureCard(page, sandbox.url, 'card-writing-other-word', {
       word: 'רכב',

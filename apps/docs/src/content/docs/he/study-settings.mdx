@@ -1,0 +1,99 @@
+---
+title: Choose your cards and study time
+description: How to turn off a kind of card, study for more or less time each day, or study more today.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import cards from '../../../assets/showcase/settings-cards.png';
+import studyTime from '../../../assets/showcase/settings-study-time.png';
+import customStudy from '../../../assets/study-settings/custom-study.png';
+
+You don't need to change anything here to start. [Study for a few days](../studying/) first, and come back if
+studying takes too long or you don't like a kind of card.
+
+## Choose how long to study each day
+
+At first, Anki shows you enough cards for about 10 minutes a day. You can change that to 5, 15, or 20
+minutes.
+
+<Steps>
+
+1. In the card helper, click “Settings” in the top corner.
+
+2. Under “Study time”, click how long you want to study. Anki follows your choice right away.
+
+   <Image
+     src={studyTime}
+     width={446}
+     densities={[1, 2]}
+     alt="The “Study time” section of Settings. “10 minutes” is selected, beside “5 minutes”, “15 minutes”, and “20 minutes”. Below them, it says that Anki will show you up to 5 new cards each day, and bring back up to 50 cards you've studied before."
+   />
+
+</Steps>
+
+The times are estimates. Your first few months will take less time, because Anki has fewer cards to bring
+back. If studying takes longer than you want, choose a shorter time.
+
+Most words make several cards. Anki shows you one of them on the first day, and the others on
+later days. Only 1 or 2 of each day's new cards are Writing cards, because those are the hardest.
+
+If you'd rather set the numbers yourself, click “Hebrew” in Anki's list of decks, and then “Options”. The
+card helper keeps your numbers until you choose a time in “Settings”.
+
+## Choose which cards you study
+
+Most words make three cards: Reading, Writing, and Listening. [See what each card looks
+like](../cards/#three-cards-for-each-word). You can turn off Writing or Listening cards.
+
+Writing cards take the most work, but they also help you speak, because you have to come up with the Hebrew
+yourself. Turn off Writing if you only want to understand Hebrew.
+
+<Steps>
+
+1. In the card helper, click “Settings” in the top corner.
+
+2. Under “Cards”, uncheck the cards you don't want.
+
+   <Image
+     src={cards}
+     width={446}
+     densities={[1, 2]}
+     alt="The “Cards” section of Settings. “Writing” is checked, and “Listening” is unchecked. Above them, it says that every word gets a Reading card."
+   />
+
+</Steps>
+
+Your choice applies to words you add from then on. Words already in your deck will keep their cards.
+
+In Anki's “Browse” window, you'll still see the cards you turned off for each new word. Anki calls those cards
+suspended, which means that they never come up when you study.
+
+## Study more cards today
+
+Anki limits how many new cards you see each day. If you have more time today, you can raise the limit for
+today only.
+
+<Steps>
+
+1. In the list of decks, click “Hebrew”, and then “Custom Study” at the bottom of the window.
+
+2. Leave “Increase today's new card limit” selected. Type how many more cards you want, such as 5, and
+   click “OK”.
+
+   <Image
+     src={customStudy}
+     width={407}
+     densities={[1, 2]}
+     alt="Anki's Custom Study window. “Increase today's new card limit” is selected at the top of a list. Below the list is a box for how many cards to increase the limit by."
+   />
+
+3. Click “Study Now”.
+
+</Steps>
+
+You'll get more Reading and Listening cards, but no more Writing cards. The next few days will take longer
+too, because Anki will show you the new cards again.
+
+If Anki still says you've finished the deck, you have no more new cards for today. Most words make several
+cards, and Anki shows you only one new card per word each day. To study more, [add another word](../adding-words/).

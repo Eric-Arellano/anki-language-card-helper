@@ -1,17 +1,12 @@
 ---
 title: How the cards work
-description: The five kinds of card a word becomes, and how they drill what’s hard about Hebrew.
+description: The cards each word becomes, and how they teach what’s hard about Hebrew.
 ---
 
-import { Image } from 'astro:assets';
-import otherReadings from '../../../assets/showcase/editor-other-readings.png';
+Most words become three cards, and each card quizzes you in a different way. The cards are made for what's hard
+about Hebrew: gender, verb forms, and words that are easy to mix up.
 
-Each word you add becomes up to five cards, and each card quizzes you in a different way. The cards
-also say the Hebrew aloud. You'll hear [a recording of a real person](../recordings/) if you add
-one. Otherwise, you'll hear your computer's or phone's own voice. If that voice sounds robotic, [see
-whether your device has a better one](../voice/).
-
-## The kinds of card
+## Three cards for each word
 
 **Reading** shows the Hebrew without niqqud, as in a book or on a sign. You recall the English.
 
@@ -32,15 +27,8 @@ card only when the word has niqqud or a recording.
 ![A Listening card for כלב. The front is a play button alone. The back adds "dog",
 כֶּלֶב טוֹב in blue with and without niqqud, its other forms, and a photo of a dog.](../../../assets/showcase/card-listening.png)
 
-**Variants** quiz you on up to two more forms of a word. Add a variant when a form is easy to get
-wrong. For example, שולחן (table) is masculine, but the plural שולחנות ends in ־ות, like most feminine
-plurals. So "good tables" is שולחנות טובים, not שולחנות טובות.
-
-![A variant card for שולחן. The front says "good tables" and "Say it in Hebrew". The back answers שֻׁלְחָנוֹת טוֹבִים, "a form of
-שֻׁלְחָן".](../../../assets/showcase/card-variant.png)
-
 You don't have to study every kind. Each word gets a Reading card, and you can [turn off Writing or Listening
-cards](../studying/#choose-which-cards-you-study).
+cards](../study-settings/#choose-which-cards-you-study).
 
 ## A noun's gender
 
@@ -61,14 +49,11 @@ Hebrew too.
 ## A verb's infinitive, past tense, and prepositions
 
 A verb's past tense doesn't always tell you the infinitive. "He waited" is חיכה, but "to wait" is
-לחכות, without the י. So a verb's Writing card asks you to type both: לחכות חיכה. The card calls
-"to wait" the infinitive, and "he waited" the past for "he".
+לחכות, without the י. So a verb's Writing card asks you to type both: לחכות חיכה.
 
 The Hebrew preposition isn't always the one you'd expect from English either. You wait "for" a bus in
 English, but Hebrew uses לְ־, which usually means "to". The Writing card hides the preposition
-behind a "?", so you recall the preposition along with the verb. If you don't know which preposition a
-verb takes, leave it on “Not sure”, and the card won't ask for the preposition. Or
-[an AI called Claude](../#add-context-if-you-like-with-or-without-ai) can fill it in.
+behind a "?", so you recall the preposition along with the verb.
 
 ![A Writing card for לחכות. The front shows "to wait for" with a dashed "?" pill, and "Type the
 infinitive and the past for “he”" over a text box. The back fills the pill with לְ־, shows לחכות חיכה
@@ -84,16 +69,8 @@ it means.
 ![A Reading card for ספר. The front shows ספר with "Hint: a noun, not “barber” or “border”". The back adds "book",
 סֵפֶר טוֹב in blue, and its plural.](../../../assets/showcase/card-reading-homograph.png)
 
-You don't have to know the other words, or write the hint. The card helper looks the words up in
-Wiktionary, a free dictionary, and drafts the “Reading hint” for you. You can also
-[write your own hint](../better-cards/#tell-two-similar-words-apart).
-
-<Image
-  src={otherReadings}
-  width={446}
-  densities={[1, 2]}
-  alt="The card helper's “Reading hint” section for סֵפֶר, “book”. “Without niqqud, ספר could also be read as:” lists סַפָּר, “barber”; סָפַר, the past tense of “to count”; and סְפָר, “border, frontier”. The box below is filled in: “a noun, not ‘barber’ or ‘border’”."
-/>
+You don't have to know the other words. The card helper finds them in Wiktionary, a free dictionary, and
+writes the hint for you.
 
 ## Words with the same English meaning
 
@@ -105,11 +82,20 @@ says "also" instead, so you see the words together.
 ![A Writing card for רכב. The front shows "car", and under it "not מְכוֹנִית or אוֹטוֹ". The back shows
 "car", and under it "also מְכוֹנִית or אוֹטוֹ", with רכב טוב typed correctly.](../../../assets/showcase/card-writing-other-word.png)
 
-The card helper finds the other words in your deck when you add or save a word. An older word doesn't
-name a new one until you open the older word and save it.
+You don't have to look for the other words. The card helper finds them in your deck when you add or save a
+word. An older word doesn't name a new one until you open the older word and save it.
 
-You may want to learn how the words differ, too. Add the difference to the English meaning in brackets,
-like "car (formal)". Your card will then show the brackets instead of naming the other word.
+If you'd rather learn how the words differ, add the difference to the English meaning in brackets, like "car
+(formal)". Your card will then show the brackets instead of naming the other word.
+
+## Forms that are easy to get wrong
+
+Some words have a form you can't guess. שולחן (table) is masculine, but the plural שולחנות ends in ־ות,
+like most feminine plurals. So "good tables" is שולחנות טובים, not שולחנות טובות. You can give a form like
+this one a card of its own, called a variant. A word can have up to two variants.
+
+![A variant card for שולחן. The front says "good tables" and "Say it in Hebrew". The back answers שֻׁלְחָנוֹת טוֹבִים, "a form of
+שֻׁלְחָן".](../../../assets/showcase/card-variant.png)
 
 ## Make your own cards
 

@@ -17,7 +17,10 @@ type Answer = {
 
 type Word = {
   id: WordId;
-  hebrew: string;
+  // What the learner types, on the button that shows the word.
+  typed: string;
+  // What is hard about the word, under what is typed.
+  problem: string;
   // Each by the label of the field it is read from.
   filledIn: { label: string; field: string }[];
   // What this card asks. Each word shows one card, so the line can say what there is to notice.
@@ -30,41 +33,41 @@ type Word = {
   wrong?: Answer;
 };
 
-// Each shows something the others don't: a noun's gender, a verb's forms, and a word that is hard to
-// read without niqqud.
+// Each shows one thing that is hard about Hebrew, and how a card deals with it. Together they are the
+// home page's pitch, so nothing below the cards explains it again.
 export const WORDS: readonly Word[] = [
   {
-    id: 'shulchan',
-    hebrew: 'שולחן',
+    id: 'ir',
+    typed: 'עיר',
+    problem: 'Is a city masculine or feminine?',
     filledIn: [
       { label: 'With niqqud', field: 'Hebrew word, with niqqud' },
       { label: 'Gender', field: 'Gender' },
-      { label: 'Plural', field: 'Masculine plural, with niqqud' },
-      { label: 'Root', field: 'Root, like דבר or ד.ב.ר' },
+      { label: 'Plural', field: 'Plural, with niqqud' },
     ],
-    asks: 'This card asks for the Hebrew. You need to know the word’s gender to answer.',
-    question: 'How do you say “a good table”?',
+    asks: 'This card asks for the noun with the word for “good”. You need to know the noun’s gender to answer.',
+    question: 'How do you say “a good city”?',
     right: {
-      text: 'שולחן טוב',
-      reply: 'Yes. שולחן is masculine, and Anki shows masculine words in blue.',
+      text: 'עיר טובה',
+      reply:
+        'Yes. עיר is feminine, though it doesn’t look feminine. Anki shows feminine nouns in pink.',
     },
     wrong: {
-      text: 'שולחן טובה',
-      reply: 'Not quite. שולחן is masculine, so “a good table” is שולחן טוב.',
+      text: 'עיר טוב',
+      reply: 'Not quite. עיר doesn’t look feminine, but it is. So “a good city” is עיר טובה.',
     },
   },
   {
     id: 'lashevet',
-    hebrew: 'לשבת',
+    typed: 'ישב',
+    problem: 'If “he sat” is ישב, what is “to sit”?',
     filledIn: [
       { label: 'To sit', field: 'Infinitive, with niqqud' },
       { label: 'He sat', field: 'Past for “he”, with niqqud' },
-      { label: 'He sits', field: 'Present for “he”, with niqqud' },
       { label: 'He will sit', field: 'Future for “he”, with niqqud' },
-      { label: 'Binyan', field: 'Binyan' },
       { label: 'Root', field: 'Root, like דבר or ד.ב.ר' },
     ],
-    asks: 'This card asks for two forms: the infinitive and the past tense.',
+    asks: 'This card asks for two forms, the infinitive and the past tense, because one doesn’t tell you the other.',
     question: 'How do you say “to sit”, and then “he sat”?',
     right: {
       text: 'Show answer',
@@ -73,16 +76,39 @@ export const WORDS: readonly Word[] = [
   },
   {
     id: 'sefer',
-    hebrew: 'ספר',
+    typed: 'ספר',
+    problem: 'Is it a book, a barber, or “he counted”?',
     filledIn: [
       { label: 'With niqqud', field: 'Hebrew word, with niqqud' },
       { label: 'Gender', field: 'Gender' },
       { label: 'Plural', field: 'Masculine plural, with niqqud' },
+      { label: 'Hint', field: 'Reading hint' },
     ],
-    asks: 'This card asks for the English. ספר has several meanings, so a hint shows which meaning to give.',
+    asks: 'This card asks for the English. Several words are spelled ספר, so the card helper wrote a hint.',
     question: 'What does ספר mean here?',
-    right: { text: 'book', reply: 'Yes. The hint rules out the other meanings of ספר.' },
+    right: { text: 'book', reply: 'Yes. The hint rules out the other words spelled ספר.' },
     wrong: { text: 'he counted', reply: 'Not here. The hint says that this ספר is a noun.' },
+  },
+  {
+    id: 'rechev',
+    typed: 'car',
+    problem: 'Which of the Hebrew words for “car”?',
+    filledIn: [
+      { label: 'In Hebrew', field: 'Hebrew word, with niqqud' },
+      { label: 'Gender', field: 'Gender' },
+      { label: 'Plural', field: 'Masculine plural, with niqqud' },
+    ],
+    asks: 'Say you already have two words for “car” in your deck. This card names both, so you know it wants another one.',
+    question: 'Which word for “car” does this card want?',
+    right: {
+      text: 'רכב טוב',
+      reply: 'Yes. The card ruled out מכונית and אוטו, so the answer is רכב.',
+    },
+    wrong: {
+      text: 'מכונית טובה',
+      reply:
+        'Not this time. מכונית means “car” too, but the card says “not מכונית”. The answer is רכב.',
+    },
   },
 ];
 
@@ -156,7 +182,7 @@ function cardFaces(word: Word, next: Word): Face[] {
       text: answer.reply,
       buttons: [
         { label: 'Again', shows: firstFaceId(word), kind: 'quiet' as const },
-        { label: `Next: ${next.hebrew}`, shows: firstFaceId(next), kind: 'main' as const },
+        { label: `Next: ${next.typed}`, shows: firstFaceId(next), kind: 'main' as const },
       ],
     })),
   ];

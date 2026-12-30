@@ -1,0 +1,39 @@
+---
+// Text beside the answer side of one of the words in `try-cards.json`. On a narrow page they stack.
+import AnkiCard from './AnkiCard.astro';
+import { backOf, type WordId } from './try-cards.ts';
+
+type Props = { word: WordId };
+---
+
+<div class="beside">
+  <div><slot /></div>
+  <figure class="not-content"><AnkiCard html={backOf(Astro.props.word)} /></figure>
+</div>
+
+<style>
+.beside {
+  display: grid;
+  gap: 2rem;
+}
+.beside > * {
+  margin: 0;
+}
+/* Always in Anki's light theme, whatever the site's. */
+figure {
+  align-self: start;
+  overflow: hidden;
+  max-width: 24rem;
+  border: 1px solid var(--sl-color-hairline-light);
+  border-radius: 0.5rem;
+  background: white;
+  color-scheme: light;
+}
+/* Only once they fit beside the menu, which Starlight shows from 50rem. */
+@media (min-width: 68rem) {
+  .beside {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    column-gap: 3rem;
+  }
+}
+</style>

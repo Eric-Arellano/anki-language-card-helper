@@ -1,11 +1,11 @@
 ---
 title: Hebrew Card Helper
-description: Type a word in Hebrew or English, and get flashcards for it to study in Anki.
+description: Type a word in Hebrew or English, and get flashcards made for Hebrew to study in Anki.
 tableOfContents: false
 # The links at the page's end lead there.
 next: false
 hero:
-  title: Hebrew flashcards without the busywork
+  title: Flashcards made for Hebrew
   actions:
     - text: Get started
       link: get-started/
@@ -13,131 +13,46 @@ hero:
     - text: See how the cards work
       link: cards/
       variant: minimal
-  tagline: Type a word, and the card helper looks up the niqqud, gender, and forms. The cards drill what’s hard about Hebrew. Anki, a flashcard app, shows you each card just before you would forget it.
+  tagline: Type a word in Hebrew or English. You get cards that teach its gender, its forms, and how to tell it from words that look the same.
 ---
 
 import { CardGrid, LinkCard } from '@astrojs/starlight/components';
-import CardBack from '../../../components/CardBack.astro';
-import Tiles from '../../../components/Tiles.astro';
+import BesideCard from '../../../components/BesideCard.astro';
 import TryCards from '../../../components/TryCards.astro';
 import YearOfOneCard from '../../../components/YearOfOneCard.astro';
 
 <TryCards />
 
-## Make a card in a few clicks
-
-<Tiles columns={3}>
-<div>
-
-**1. Pick the word you mean.** Type a word in Hebrew or English. It can mean several things, so
-Wiktionary lists the Hebrew words that fit.
-
-![ספר is typed. Below it, “Which ספר do you mean?” offers words from Wiktionary, starting with סֵפֶר,
-“book”, and סַפָּר, “barber”.](../../../assets/showcase/step-pick-word.png)
-
-</div>
-<div>
-
-**2. Look over the grammar.** The card helper fills in the niqqud, gender, and forms for you.
-
-![The grammar, filled in. Masculine is selected, the word with niqqud is סֵפֶר, and the plural is
-סְפָרִים.](../../../assets/showcase/step-grammar.png)
-
-</div>
-<div>
-
-**3. Add the word to your deck.** One word makes several cards, and each quizzes you in a different way.
-
-![The card helper says “Adding ספר will make three cards: Reading, Writing, and Listening.” Below are the
-buttons “Add to deck” and “Cancel”.](../../../assets/showcase/step-add-to-deck.png)
-
-</div>
-</Tiles>
-
-If you'd like a picture on your cards, an image search is one click away.
-
 ## Anki knows when you’ll forget
 
-[Anki](https://apps.ankiweb.net/) is a flashcard app for your computer and phone. Anki uses spaced
-repetition, one of the best-proven ways to memorize something. Each time you remember a card, Anki waits
-longer before showing you the card again. Anki predicts when you’re about to forget, and shows you the card
-that day. So 10 minutes a day is enough to learn about 500 words in a year.
+[Anki](https://apps.ankiweb.net/) is a flashcard app for your computer and phone. Each time you remember a
+card, Anki waits longer before showing you the card again. Anki predicts when you’re about to forget, and
+shows you the card that day. So 10 minutes a day is enough to learn about 500 words in a year.
 
 <YearOfOneCard />
 
-## Made for what’s hard about Hebrew
+## Add more to a word when you like
 
-<Tiles columns={3}>
-<div>
+<BesideCard word="shulchan">
 
-**A noun’s gender.** עיר, a city, is feminine, but doesn’t look feminine. So the card asks for “a good
-city”, עיר טובה.
+The card helper fills in what a word needs. When you want a word to stick, you can add more:
 
-<CardBack word="ir" />
+- **A picture.** An image search is one click away.
+- **A real person’s voice.** Forvo, a website where people record words, has free recordings.
+- **An example sentence.** A sentence from your class works well.
+- **A card for a tricky form.** For example, שולחן is masculine, but its plural, שולחנות, looks feminine.
+- **Help from an AI, if you want it.** Claude can write example sentences and check your Hebrew, for about
+  two cents a click. Everything else works without Claude.
 
-</div>
-<div>
+[See when each one helps](better-cards/)
 
-**A verb’s infinitive.** You may know that “he sat” is ישב. But “to sit” is לשבת, without the י. The
-card asks for both forms.
-
-<CardBack word="lashevet" />
-
-</div>
-<div>
-
-**A word with several meanings.** Without niqqud, ספר can be a book, a barber, or “he counted”. The
-card shows a phrase that fits only one meaning.
-
-<CardBack word="sefer" />
-
-</div>
-</Tiles>
-
-[See every kind of card](cards/)
-
-## Add context if you like, with or without AI
-
-Your cards work without extra context. Add some when a word is easy to mix up or hard to use:
-
-- **A hint** tells two similar words apart. The card helper drafts one when a word needs it.
-- **An example sentence** shows how a word is used.
-- **A preposition** shows how a verb connects to the next word, like “wait **for**”.
-
-You can write the context yourself. But writing takes time, and it’s hard to know whether your own
-Hebrew is right. An AI called Claude can help:
-
-<Tiles columns={2}>
-<div>
-
-**Claude writes for you.** Claude suggests example sentences and prepositions, in simple Hebrew that suits a beginner. You change or delete anything you don’t like.
-
-![Three examples Claude wrote for ספר, a book, marked “Written by Claude”: אני קורא ספר מעניין, “I’m reading an
-interesting book”; ספר בישול, “cookbook”; and הספרים על המדף, “the books are on the
-shelf”.](../../../assets/showcase/editor-claude-examples.png)
-
-</div>
-<div>
-
-**Claude checks what you write.** Say you write הכלב שלי גדולה ונחמדה, “my dog is big and nice”. Claude
-explains that כלב is masculine, so the adjectives should be masculine too.
-
-![What Claude found: “The adjectives are feminine (גדולה ונחמדה) but כלב is masculine, so they must agree
-as masculine.” Below, it suggests הכלב שלי גדול ונחמד, “My dog is big and
-nice.”](../../../assets/showcase/editor-claude-check.png)
-
-</div>
-</Tiles>
-
-The card helper works without AI. Claude stays off until you [set it up](claude/). Anthropic, the company that
-makes Claude, charges you about two cents each time you ask Claude for help. Claude sees [only the text of the
-word you’re working on](privacy/).
+</BesideCard>
 
 ## Make your own cards
 
-Anki and the card helper are both free on a Mac or a Windows computer, and you don't need to make an account.
-Try about 10 words first. If you like studying with Anki, you can add recordings of real people, get help from
-Claude, and study on your phone later.
+Anki and the card helper are both free on a Mac or a Windows computer, and you don’t need to make an account.
+Try about 10 words, and study them for a few days. If you like Anki, you can then
+[study on your phone](phone/) too.
 
 <CardGrid>
   <LinkCard title="Get started" href="get-started/" description="Install Anki and the card helper, step by step." />

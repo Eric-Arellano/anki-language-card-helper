@@ -10,25 +10,24 @@ const opening = faces.find((face) => face.id === firstFaceId(WORDS[0]));
 
 <div class="try not-content">
   <div class="type">
-    <h2><span class="step">1</span> You type a word</h2>
-    <p id="try-one">Try one of these words:</p>
+    <h2 id="try-one"><span class="step">1</span> Type a word</h2>
     <fieldset class="words" aria-labelledby="try-one">
       {WORDS.map((word) => (
         <button
           type="button"
-          lang="he"
           data-shows={firstFaceId(word)}
           data-word={word.id}
           aria-pressed={String(word.id === opening?.wordId)}
         >
-          {word.hebrew}
+          <bdi class="typed">{word.typed}</bdi>
+          <span>{word.problem}</span>
         </button>
       ))}
     </fieldset>
   </div>
 
   <div class="fill-in">
-    <h2><span class="step">2</span> The card helper fills in the grammar</h2>
+    <h2><span class="step">2</span> The card helper looks it up</h2>
     <div class="stacked">
       {WORDS.map((word) => (
         <dl data-word={word.id} hidden={word.id !== opening?.wordId}>
@@ -41,14 +40,10 @@ const opening = faces.find((face) => face.id === firstFaceId(WORDS[0]));
         </dl>
       ))}
     </div>
-    <p>
-      The grammar comes from Wiktionary, a free dictionary. You can add a picture, a hint, or
-      example sentences if you like.
-    </p>
   </div>
 
   <div class="study">
-    <h2><span class="step">3</span> You study the cards in Anki</h2>
+    <h2><span class="step">3</span> Study the card in Anki, a flashcard app</h2>
     <div class="stacked">
       {WORDS.map((word) => (
         <p data-word={word.id} hidden={word.id !== opening?.wordId}>
@@ -154,14 +149,22 @@ button {
 }
 
 .words {
-  display: flex;
+  display: grid;
+  gap: 0.5rem;
   padding: 0;
   border: 0;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
 }
 .words button {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  text-align: start;
+  font-size: var(--sl-text-sm);
+  line-height: 1.4;
+}
+.typed {
+  justify-self: start;
   font-size: 1.375rem;
 }
 .words button[aria-pressed="true"] {
@@ -185,7 +188,7 @@ button {
 .screen {
   display: flex;
   flex-direction: column;
-  min-height: 40rem;
+  min-height: 34rem;
   overflow: hidden;
   border: 0.75rem solid oklch(21.4% 0.009 43.1); /* taupe-900 */
   border-radius: 2rem;

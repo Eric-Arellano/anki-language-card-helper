@@ -24,9 +24,10 @@ describe('facesOf', () => {
         .map((face) => [face.id, face.buttons.map((button) => button.label)]),
     );
     expect(labels).toEqual({
-      'shulchan-front': ['שולחן טוב', 'שולחן טובה'],
+      'ir-front': ['עיר טוב', 'עיר טובה'],
       'lashevet-front': ['Show answer'],
       'sefer-front': ['book', 'he counted'],
+      'rechev-front': ['מכונית טובה', 'רכב טוב'],
     });
   });
 
@@ -35,24 +36,28 @@ describe('facesOf', () => {
     if (word.wrong === undefined) throw new Error('The first word needs a wrong answer');
     const [front] = facesOf([{ ...word, right: word.wrong, wrong: word.right }]);
     expect(front.buttons.map(({ label, shows }) => [label, shows])).toEqual([
-      ['שולחן טוב', 'shulchan-wrong'],
-      ['שולחן טובה', 'shulchan-right'],
+      ['עיר טוב', 'ir-right'],
+      ['עיר טובה', 'ir-wrong'],
     ]);
   });
 
   test('replies to each answer, and leads back to the question or on to the next word', () => {
     const backs = faces.filter((face) => !face.id.endsWith('-front'));
     expect(backs.map(({ text }) => text)).toEqual(
-      WORDS.flatMap(({ right, wrong }) => (wrong ? [right.reply, wrong.reply] : [right.reply])),
+      WORDS.flatMap(({ right, wrong }) =>
+        (wrong ? [right, wrong] : [right])
+          .toSorted((a, b) => (a.text < b.text ? -1 : 1))
+          .map(({ reply }) => reply),
+      ),
     );
     expect(backs.map(({ buttons }) => buttons.map(({ label, shows }) => [label, shows]))).toEqual([
       [
-        ['Again', 'shulchan-front'],
-        ['Next: לשבת', 'lashevet-front'],
+        ['Again', 'ir-front'],
+        ['Next: ישב', 'lashevet-front'],
       ],
       [
-        ['Again', 'shulchan-front'],
-        ['Next: לשבת', 'lashevet-front'],
+        ['Again', 'ir-front'],
+        ['Next: ישב', 'lashevet-front'],
       ],
       [
         ['Again', 'lashevet-front'],
@@ -60,11 +65,19 @@ describe('facesOf', () => {
       ],
       [
         ['Again', 'sefer-front'],
-        ['Next: שולחן', 'shulchan-front'],
+        ['Next: car', 'rechev-front'],
       ],
       [
         ['Again', 'sefer-front'],
-        ['Next: שולחן', 'shulchan-front'],
+        ['Next: car', 'rechev-front'],
+      ],
+      [
+        ['Again', 'rechev-front'],
+        ['Next: עיר', 'ir-front'],
+      ],
+      [
+        ['Again', 'rechev-front'],
+        ['Next: עיר', 'ir-front'],
       ],
     ]);
   });
@@ -76,9 +89,12 @@ describe('facesOf', () => {
       .map((face) => ({ id: face.id, typed: typedAnswer(face.card) }))
       .filter((face) => face.typed !== undefined);
     expect(typed).toEqual([
-      { id: 'shulchan-right', typed: 'שולחן טוב' },
-      { id: 'shulchan-wrong', typed: 'שולחן טובה' },
+      // Anki marks a missing letter with a dash.
+      { id: 'ir-wrong', typed: 'עיר טוב-' },
+      { id: 'ir-right', typed: 'עיר טובה' },
       { id: 'lashevet-right', typed: 'לשבת ישב' },
+      { id: 'rechev-wrong', typed: 'מכונית טובה' },
+      { id: 'rechev-right', typed: 'רכב טוב' },
     ]);
   });
 
@@ -87,11 +103,13 @@ describe('facesOf', () => {
       Array.from(card.matchAll(/data-says="(.*?)"/g), ([, says]) => [id, says]),
     );
     expect(said).toEqual([
-      ['shulchan-right', 'שֻׁלְחָן'],
-      ['shulchan-wrong', 'שֻׁלְחָן'],
+      ['ir-wrong', 'עִיר'],
+      ['ir-right', 'עִיר'],
       ['lashevet-right', 'לָשֶׁבֶת יָשַׁב'],
       ['sefer-right', 'סֵפֶר'],
       ['sefer-wrong', 'סֵפֶר'],
+      ['rechev-wrong', 'רֶכֶב'],
+      ['rechev-right', 'רֶכֶב'],
     ]);
   });
 });
@@ -100,23 +118,26 @@ describe('filledInFor', () => {
   test('gives each field the page names its value, under the page’s label', () => {
     expect(WORDS.map(filledInFor)).toEqual([
       [
-        { label: 'With niqqud', value: 'שֻׁלְחָן' },
-        { label: 'Gender', value: 'Masculine' },
-        { label: 'Plural', value: 'שֻׁלְחָנוֹת' },
-        { label: 'Root', value: 'ש־ל־ח' },
+        { label: 'With niqqud', value: 'עִיר' },
+        { label: 'Gender', value: 'Feminine' },
+        { label: 'Plural', value: 'עָרִים' },
       ],
       [
         { label: 'To sit', value: 'לָשֶׁבֶת' },
         { label: 'He sat', value: 'יָשַׁב' },
-        { label: 'He sits', value: 'יוֹשֵׁב' },
         { label: 'He will sit', value: 'יֵשֵׁב' },
-        { label: 'Binyan', value: "pa'al" },
         { label: 'Root', value: 'י־ש־ב' },
       ],
       [
         { label: 'With niqqud', value: 'סֵפֶר' },
         { label: 'Gender', value: 'Masculine' },
         { label: 'Plural', value: 'סְפָרִים' },
+        { label: 'Hint', value: 'a noun, not “barber” or “border”' },
+      ],
+      [
+        { label: 'In Hebrew', value: 'רֶכֶב' },
+        { label: 'Gender', value: 'Masculine' },
+        { label: 'Plural', value: 'רְכָבִים' },
       ],
     ]);
   });

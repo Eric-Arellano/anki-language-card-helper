@@ -85,7 +85,7 @@ def steps() -> list[Callable[[], None]]:
 
     def save_custom_study() -> None:
         dialog = window_titled("Custom Study")
-        save(dialog, "studying/custom-study", QRect(0, 0, dialog.width(), 240))
+        save(dialog, "study-settings/custom-study", QRect(0, 0, dialog.width(), 240))
         dialog.close()
 
     def open_export() -> None:
