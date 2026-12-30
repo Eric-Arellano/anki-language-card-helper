@@ -6,6 +6,7 @@ import {
   pickWiktionaryEntry,
   sectionTitled,
   typeEnglishMeaning,
+  typeExample,
   typeWordIntoNewCard,
 } from './lib/editor.ts';
 import { savePicture } from './lib/site-pictures.ts';
@@ -36,8 +37,7 @@ test('card-writing-verb', async ({ page, sandbox }) => {
   await sectionTitled(page, 'Meanings')
     .getByRole('combobox', { name: /^Preposition/ })
     .selectOption('לְ־');
-  await page.getByLabel('Example 1 in Hebrew').fill('אני מחכה לאוטובוס.');
-  await page.getByLabel('Example 1 in English').fill("I'm waiting for the bus.");
+  await typeExample(page, 'אני מחכה לאוטובוס.', "I'm waiting for the bus.");
   await addToDeck(page);
   await captureCard(page, sandbox.url, 'card-writing-verb', {
     word: 'לחכות',

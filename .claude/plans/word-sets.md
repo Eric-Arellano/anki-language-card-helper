@@ -69,7 +69,7 @@ On 2026-12-28 I also looked up 216 in English.
 - **It is in the form too, for one word**, between “Grammar” and “Make your cards better”. The learner has seen the
   meanings by then, and can uncheck one before Claude writes an example for it. An example for a meaning unchecked later
   is theirs to delete.
-- **Each part keeps its own button**, as `optional-parts-in-one-section.md` has it, for a learner who wants only that.
+- **Each part keeps its own button**, for a learner who wants only that.
 - **A step runs only when its own button would have something to do.** So nothing the learner wrote is replaced, and a
   second click after a failure goes on from there without paying again.
 - **For a set, it fills in every word that has all its required parts**, and shows the cost first. Any other word says
@@ -134,8 +134,6 @@ On 2026-12-28 I also looked up 216 in English.
 
 ### Order
 
-- **PR 3 waits for “Make the optional parts one section”** in `optional-parts-in-one-section.md`.
-  By then each part has the button that this one stands in for.
 - **PR 5 and PR 6 need only PR 2**, so topics can come before PR 3 and PR 4.
 
 ## What the learner sees
@@ -170,7 +168,8 @@ On 2026-12-28 I also looked up 216 in English.
 ## PR 3: Fill in the rest with Claude, in the form
 
 - A function runs the steps on a draft and returns it after each one, so that PR 4 can run it on a word that isn't open.
-  It decides what to skip with the same functions that show each part's button, such as `meaningsImprovement`.
+  It decides what to skip with the same functions that show each part's button, such as `meaningsImprovement` and
+  `examplesSuggestion`.
 - `createNoteCheck` compares only the text that Claude is sent, by `fieldTexts`, so a picture no longer makes an answer
   out of date. The form's button and the save bar share one check.
 - The button names the step under way. A step that fails says so there, and the ones before it stay.

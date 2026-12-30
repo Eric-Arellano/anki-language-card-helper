@@ -14,7 +14,7 @@ let {
   onedit,
   below,
   ...frame
-}: Omit<ComponentProps<typeof Field>, 'isGroup' | 'children'> & {
+}: Omit<ComponentProps<typeof Field>, 'children'> & {
   edits: FieldValues;
   held: Held<FieldValues>;
   onedit: (field: FieldKey, value: string) => void;

@@ -6,6 +6,15 @@ export function sectionTitled(page: Page, title: string): Locator {
   return page.getByRole('region', { name: title, exact: true });
 }
 
+/** One part of “Make your cards better”, with its name, which `Row.svelte` sets beside it. */
+export function betterCardsRow(page: Page, name: string): Locator {
+  // A field's own label, for screen readers, can repeat the name after it.
+  return sectionTitled(page, 'Make your cards better')
+    .getByText(name, { exact: true })
+    .first()
+    .locator('..');
+}
+
 export function editorHeader(page: Page): Locator {
   return page.locator('main > header');
 }
@@ -84,6 +93,19 @@ export async function choosePartOfSpeech(page: Page, label: string): Promise<voi
     .click();
 }
 
+/** Shows the first example, which waits behind a button until a word has one. */
+export async function addExample(page: Page): Promise<void> {
+  await page.getByRole('button', { name: /^\+ (Write your own|Add an example sentence)$/ }).click();
+}
+
+/** Writes the first example, showing it first if the word has none. */
+export async function typeExample(page: Page, hebrew: string, english: string): Promise<void> {
+  const first = page.getByLabel('Example 1 in Hebrew');
+  if (!(await first.isVisible())) await addExample(page);
+  await first.fill(hebrew);
+  await page.getByLabel('Example 1 in English').fill(english);
+}
+
 /** Shows the first variant's fields, which wait behind a button until a word uses them. */
 export async function addVariant(page: Page): Promise<void> {
   await page.getByRole('button', { name: '+ Add a card for a tricky form' }).click();
@@ -129,8 +151,7 @@ export async function attachImages(page: Page, label: string, ...filenames: stri
 export async function plantKelevFaults(page: Page): Promise<void> {
   await openNoteFromDeck(page, 'כלב');
   await choosePartOfSpeech(page, 'Noun');
-  await page.getByLabel('Example 1 in Hebrew').fill('הכלב שלי גדולה ונחמדה.');
-  await page.getByLabel('Example 1 in English').fill('My dog is big and nice.');
+  await typeExample(page, 'הכלב שלי גדולה ונחמדה.', 'My dog is big and nice.');
   await addComment(page);
   await page.getByRole('textbox', { name: 'Comments', exact: true }).fill('כלב is feminine.');
 }

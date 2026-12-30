@@ -18,7 +18,8 @@ let {
   {...attributes}
 >
   <div class="grid grid-cols-1 items-start gap-x-4 gap-y-2 @lg:grid-cols-[8rem_minmax(0,1fr)]">
-    <!-- Level with the first line of a `FileSlot`. -->
+    <!-- Level with the first line of a `FileSlot`. A part that starts with buttons or text pads itself to
+         match. -->
     <span class="@lg:pt-2">{name}</span>
     {@render children()}
   </div>

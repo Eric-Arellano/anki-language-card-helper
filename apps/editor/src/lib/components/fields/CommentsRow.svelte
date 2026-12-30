@@ -1,7 +1,6 @@
 <script lang="ts">
 import type { ComponentProps } from 'svelte';
-import Section from '../ui/Section.svelte';
-import FieldGrid from './FieldGrid.svelte';
+import Row from '../ui/Row.svelte';
 import TextField from './TextField.svelte';
 
 let props: Pick<
@@ -10,8 +9,8 @@ let props: Pick<
 > = $props();
 </script>
 
-<Section title="Comments">
-  <FieldGrid>
+<Row name="Comments">
+  <div class="@lg:pt-2.5">
     <TextField field="comments" {...props} namedByTitle />
-  </FieldGrid>
-</Section>
+  </div>
+</Row>

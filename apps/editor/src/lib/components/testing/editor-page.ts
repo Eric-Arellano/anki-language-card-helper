@@ -92,25 +92,34 @@ export function wordInput() {
   ) as HTMLInputElement;
 }
 
-// A field's section can share its name, as Comments does. Examples is a fieldset of rows.
+// Examples is a fieldset of rows.
 export function noteField(fieldName: string) {
   return screen.getByLabelText(fieldName, {
     selector: 'textarea, fieldset',
   }) as HTMLTextAreaElement;
 }
 
-/** Each row of Examples, as its inputs hold it. */
+/** Each row of Examples, as its inputs hold it, or none while they wait behind a button. */
 export function exampleRows(): Example[] {
   function values(side: string) {
     return screen
-      .getAllByLabelText(new RegExp(`^Example \\d+ in ${side}$`))
+      .queryAllByLabelText(new RegExp(`^Example \\d+ in ${side}$`))
       .map((element) => (element as HTMLInputElement).value);
   }
   const english = values('English');
   return values('Hebrew').map((hebrew, index) => ({ hebrew, english: english[index] ?? '' }));
 }
 
+/** Shows the first example, which waits behind a button until a word has one. */
+export async function addExample() {
+  await fireEvent.click(
+    screen.getByRole('button', { name: /^\+ (Write your own|Add an example sentence)$/ }),
+  );
+}
+
+/** Writes an example, showing the first if the word has none. */
 export async function typeExample(row: number, { hebrew, english }: Example) {
+  if (exampleRows().length === 0) await addExample();
   await typeInto(input(`Example ${row} in Hebrew`), hebrew);
   await typeInto(input(`Example ${row} in English`), english);
 }

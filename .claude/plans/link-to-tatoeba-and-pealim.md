@@ -30,9 +30,8 @@ Measured on 2026-12-27 and 28:
 
 ## PR 1: Link to Tatoeba and Pealim
 
-- Lands after `optional-parts-in-one-section.md`, which makes the Examples row that the Tatoeba link goes in.
 - `LINKS` in `apps/editor/src/lib/links.ts` gains Tatoeba:
-  `https://tatoeba.org/en/sentences/search?from=heb&to=eng&query=…`. Its link goes in the Examples row, once
+  `https://tatoeba.org/en/sentences/search?from=heb&to=eng&query=…`. Its link goes in `ExamplesRow.svelte`, once
   the row is open.
 - `PrepositionHelp.svelte` links to Pealim, saying that Pealim names the preposition for some verbs.
 - `/he/cards/` offers both beside Claude, and `/he/privacy/` adds Tatoeba to the sites it links to.

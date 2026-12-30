@@ -59,11 +59,13 @@ Give each thing one name, the same everywhere:
 - **Guidance is a one-line summary, with the rest folded under it**, for everyone, every time.
   `Guidance.svelte` is the pattern. The summary is enough on its own to fill the field, and the
   fold doesn't repeat it. A field whose label already says enough gets no guidance. Only guidance
-  folds.
+  folds. The examples show theirs only to a learner who opens them to write, since examples that Claude
+  or the learner already wrote need no help.
 - **A field that most words leave blank waits behind a button**, whose label says what the field adds:
   “+ Add a comment to show with the answer”. The field shows once it holds text, whoever wrote it, or
-  once the word needs it. A field that most words use always shows, such as images, recordings, and
-  examples.
+  once the word needs it. Images and recordings always show, because they do the most for a card and an
+  image needs a place to paste. Examples wait, though most words have them, because the button that opens
+  them can also have Claude write them.
   The Reading hint has no button, because the app knows which words need one, and shows it only for those.
   *Rejected: a short label with an info icon, because a newcomer doesn't know to look there.*
 - **Claude being off is an offer, not a fault**: one quiet line in the header, saying what Claude

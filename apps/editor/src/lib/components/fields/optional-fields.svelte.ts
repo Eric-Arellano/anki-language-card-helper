@@ -1,9 +1,10 @@
-// Which of the fields that most words leave blank show: each variant and the comments wait behind a
-// button. Whatever writes into one shows it for good: a held note, typing, or the plural hint.
+// Which of the fields that most words leave blank show: the examples, each variant and the
+// comments wait behind a button. Whatever writes into one shows it for good: a held note, typing, or the plural hint.
 // Emptying it again never pulls a field out from under the cursor.
 
 import type { FieldKey, VariantPrompt } from '@anki-hebrew/anki/note-type.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
+import { type Example, isBlankExample } from '@anki-hebrew/card/examples.ts';
 import { fieldsShownFor } from '@anki-hebrew/card/shown-fields.ts';
 import { VARIANT_PROMPTS, variantsUsed } from '@anki-hebrew/card/variants.ts';
 import { tick } from 'svelte';
@@ -23,6 +24,9 @@ export function createOptionalFields({
 }) {
   const atStart = inAnki === undefined ? [draft] : [draft, inAnki];
   let variantsShown = $state(Math.max(...atStart.map(variantsUsed)));
+  let examplesShown = $state(atStart.some(({ examples }) => !examples.every(isBlankExample)));
+  // Only for a learner who is about to write: examples that are already written need no help.
+  let examplesHelpShown = $state(false);
   let commentsShown = $state(atStart.some(({ edits }) => (edits.comments ?? '').trim() !== ''));
 
   const usableVariants = $derived.by(() => {
@@ -31,6 +35,14 @@ export function createOptionalFields({
   });
 
   return {
+    get examplesShown(): boolean {
+      return examplesShown;
+    },
+
+    get examplesHelpShown(): boolean {
+      return examplesHelpShown;
+    },
+
     /** The prompt of each variant that shows. */
     get variants(): VariantPrompt[] {
       return usableVariants.slice(0, variantsShown);
@@ -42,6 +54,20 @@ export function createOptionalFields({
 
     get commentsShown(): boolean {
       return commentsShown;
+    },
+
+    /** Shows the examples for the learner to write, and moves to the first. */
+    async showExamples(): Promise<void> {
+      examplesShown = true;
+      examplesHelpShown = true;
+      await focusField('examples');
+    },
+
+    /** Shows `examples`, in place of what is there. */
+    fillExamples(examples: Example[]): void {
+      draft.examples = examples;
+      examplesShown = true;
+      examplesHelpShown = false;
     },
 
     /** Shows the next variant, and moves to it. */
@@ -68,5 +94,8 @@ export function createOptionalFields({
 
 async function focusField(field: FieldKey) {
   await tick();
-  document.getElementById(inputId(field))?.focus();
+  const element = document.getElementById(inputId(field));
+  // The examples are a group of inputs.
+  const target = element instanceof HTMLFieldSetElement ? element.querySelector('input') : element;
+  target?.focus();
 }

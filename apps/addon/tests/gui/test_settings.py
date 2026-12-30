@@ -60,6 +60,6 @@ def suggest_for_sefer(window: Any) -> None:
     """Ask Claude about the ספר already typed, and wait for the examples of the recorded reply."""
     click(window, "Other")
     type_into(window, "English meaning", "book")
-    click(window, "Suggest with Claude")
+    click(window, "Write with Claude")
     example = "[...document.querySelectorAll('input')].some(({ value }) => value === 'ספר בישול')"
     wait_until(lambda: evaluate(window, example))

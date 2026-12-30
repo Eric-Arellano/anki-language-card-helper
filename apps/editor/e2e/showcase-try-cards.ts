@@ -13,6 +13,7 @@ import {
   pickWiktionaryEntry,
   sectionTitled,
   typeEnglishMeaning,
+  typeExample,
   typeWordIntoNewCard,
 } from './lib/editor.ts';
 import { showcaseFile } from './lib/site-pictures.ts';
@@ -115,8 +116,7 @@ async function addWord(page: Page, word: Word): Promise<Record<string, string>> 
   if (await preposition.isVisible()) await preposition.selectOption('None');
 
   if (word.example) {
-    await page.getByLabel('Example 1 in Hebrew').fill(word.example.hebrew);
-    await page.getByLabel('Example 1 in English').fill(word.example.english);
+    await typeExample(page, word.example.hebrew, word.example.english);
   }
   if (word.picture) await attachImages(page, 'Images', word.picture);
 

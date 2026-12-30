@@ -2,6 +2,7 @@
 // Svelte compiles runes for the server under Node, where nothing reacts.
 
 import { type CardDraft, emptyCardDraft } from '@anki-hebrew/card/draft.ts';
+import { blankExample } from '@anki-hebrew/card/examples.ts';
 import { draftFromNote } from '@anki-hebrew/card/from-note.ts';
 import { describe, expect, test } from 'vitest';
 import { kelevNote } from '#tests/real-notes.ts';
@@ -18,15 +19,30 @@ function blankNoun(): CardDraft {
   return draft;
 }
 
-function shown({ variants, variantWaits, commentsShown }: ReturnType<typeof createOptionalFields>) {
-  return { variants, variantWaits, commentsShown };
+function shown({
+  examplesShown,
+  variants,
+  variantWaits,
+  commentsShown,
+}: ReturnType<typeof createOptionalFields>) {
+  return { examplesShown, variants, variantWaits, commentsShown };
 }
 
-const NOTHING_SHOWN = { variants: [], variantWaits: true, commentsShown: false };
-const HELD_SHOWN = { variants: ['variant1Prompt'], variantWaits: true, commentsShown: true };
+const NOTHING_SHOWN = {
+  examplesShown: false,
+  variants: [],
+  variantWaits: true,
+  commentsShown: false,
+};
+const HELD_SHOWN = {
+  examplesShown: true,
+  variants: ['variant1Prompt'],
+  variantWaits: true,
+  commentsShown: true,
+};
 
 describe('createOptionalFields', () => {
-  const kelev = draftFromNote(kelevNote({ Comments: 'Barks.' }).fields);
+  const kelev = draftFromNote(kelevNote({ Comments: 'Barks.', Examples: 'הכלב נובח.' }).fields);
 
   test('shows nothing for a blank word', () => {
     expect(shown(optionalFieldsOf(blankNoun()))).toEqual(NOTHING_SHOWN);
@@ -46,6 +62,25 @@ describe('createOptionalFields', () => {
     expect(optionalFields.variants).toEqual(['variant1Prompt']);
     optionalFields.setEdit('variant1Prompt', '');
     expect(optionalFields.variants).toEqual(['variant1Prompt']);
+  });
+
+  test('shows the examples it is filled with, and keeps them once emptied', () => {
+    const draft = $state(blankNoun());
+    const optionalFields = createOptionalFields({ draft, inAnki: undefined });
+    optionalFields.fillExamples([{ hebrew: 'ספר בישול', english: 'cookbook' }]);
+    expect(draft.examples).toEqual([{ hebrew: 'ספר בישול', english: 'cookbook' }]);
+    expect(optionalFields.examplesShown).toBe(true);
+    draft.examples = [blankExample()];
+    expect(optionalFields.examplesShown).toBe(true);
+  });
+
+  test('helps with the examples only once the learner opens them to write', async () => {
+    const optionalFields = optionalFieldsOf(structuredClone(kelev));
+    expect(optionalFields.examplesHelpShown).toBe(false);
+    await optionalFields.showExamples();
+    expect(optionalFields.examplesHelpShown).toBe(true);
+    optionalFields.fillExamples([{ hebrew: 'ספר בישול', english: 'cookbook' }]);
+    expect(optionalFields.examplesHelpShown).toBe(false);
   });
 
   test('keeps the comments once emptied', () => {
