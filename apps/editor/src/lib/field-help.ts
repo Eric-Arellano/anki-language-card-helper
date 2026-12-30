@@ -97,11 +97,14 @@ export const HOW_TO_REPLACE_THE_DRAFT: Record<PartOfSpeech, string> = {
 export function neededReadingHintHelp({
   isDraft,
   isMissing,
+  isDeclined,
 }: {
   isDraft: boolean;
   isMissing: boolean;
+  isDeclined: boolean;
 }): Guidance {
-  if (isMissing) return { summary: 'Your card needs a hint that shows which word to read.' };
+  if (isDeclined) return { summary: 'Your card will show no hint.' };
+  if (isMissing) return { summary: 'A hint on your card would show which word to read.' };
   const nextStep = isDraft
     ? 'The card helper drafted the hint, and you can edit it.'
     : "Make sure your hint doesn't also fit the other words.";

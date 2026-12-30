@@ -87,6 +87,19 @@ test('ruach-writing-back, a noun of both genders', async ({ page, sandbox }) => 
   await expectScreenshots(page, 'ruach-writing-back', ['mobile']);
 });
 
+// ספר could be read as other words, so only the learner's choice leaves its hint out.
+test('sefer-reading-front, with no hint chosen', async ({ page, sandbox }) => {
+  await typeWordIntoNewCard(page, 'ספר');
+  await pickWiktionaryEntry(page, 'book');
+  const hint = sectionTitled(page, 'Reading hint');
+  await expect(hint.getByText('could also be read as:')).toBeVisible();
+  await hint.getByRole('textbox').fill('');
+  await hint.getByRole('button', { name: 'No hint needed' }).click();
+  await addToDeck(page);
+  await openCard(page, sandbox.url, { word: 'ספר', cardType: 'Reading' }, 'front');
+  await expectScreenshots(page, 'sefer-reading-front-no-hint', ['mobile']);
+});
+
 // The front says “not” before the deck's other words, and the back “also”.
 test.describe('with מכונית and אוטו, two words for “car”', () => {
   test.use({ anki: { scenario: 'same-meaning' } });

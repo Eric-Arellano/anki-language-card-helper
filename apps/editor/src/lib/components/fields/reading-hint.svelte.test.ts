@@ -3,6 +3,7 @@
 
 import { homographsOf, type SpelledWord } from '@anki-hebrew/card/checks/homographs.ts';
 import { emptyCardDraft } from '@anki-hebrew/card/draft.ts';
+import { NO_READING_HINT } from '@anki-hebrew/card/reading-hint.ts';
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -167,6 +168,71 @@ describe('createReadingHint', () => {
     change(toCount);
     await answered();
     expect(text()).toBe(NOT_A_NOUN);
+  });
+
+  describe('with no hint chosen', () => {
+    test('counts as decided, and as neither missing nor the draft', async () => {
+      const { hint, type } = start();
+      await answered();
+      type(NO_READING_HINT);
+      expect(hint.isDeclined).toBe(true);
+      expect(hint.isMissing).toBe(false);
+      expect(hint.isDraft).toBe(false);
+      expect(hint.isShown).toBe(true);
+    });
+
+    test('holds while the word changes but its draft doesn’t', async () => {
+      const { hint, text, type, change } = start();
+      await answered();
+      type(NO_READING_HINT);
+      change({ ...book, meanings: ['novel'] });
+      expect(hint.isPending).toBe(true);
+      await answered();
+      expect(fetchHomographs).toHaveBeenCalledTimes(2);
+      expect(text()).toBe(NO_READING_HINT);
+    });
+
+    test('drafts again once the word has other readings', async () => {
+      const { text, type, change } = start();
+      await answered();
+      type(NO_READING_HINT);
+      change(toCount);
+      await answered();
+      expect(text()).toBe(NOT_A_NOUN);
+    });
+
+    test('goes away, with the section, once the word needs no hint', async () => {
+      const { hint, text, type, change } = start();
+      await answered();
+      type(NO_READING_HINT);
+      change(unknown);
+      await answered();
+      expect(text()).toBeUndefined();
+      expect(hint.isShown).toBe(false);
+    });
+
+    test('is left as Anki holds it when the word opens', async () => {
+      const { hint, text } = start({
+        text: NO_READING_HINT,
+        inAnki: NO_READING_HINT,
+        isNewWord: false,
+      });
+      await answered();
+      expect(text()).toBe(NO_READING_HINT);
+      expect(hint.isDeclined).toBe(true);
+    });
+
+    test('is left as Anki holds it on a word that needs no hint, which shows no section', async () => {
+      const { hint, text, change } = start({
+        text: NO_READING_HINT,
+        inAnki: NO_READING_HINT,
+        isNewWord: false,
+      });
+      change(unknown);
+      await answered();
+      expect(text()).toBe(NO_READING_HINT);
+      expect(hint.isShown).toBe(false);
+    });
   });
 
   describe('the section', () => {

@@ -16,6 +16,7 @@
 .word-to-read { font-size: 2.4em; }
 
 .reading-hint, .writing-hint { font-size: .8em; opacity: .7; margin: .4em 0; }
+.reading-hint:has(.no-hint) { display: none; }
 
 /* A list of meanings reads down a left edge, in a block that stays centred. */
 .meanings, .variant-prompt { font-size: 1.1em; margin: .2em auto .5em; }

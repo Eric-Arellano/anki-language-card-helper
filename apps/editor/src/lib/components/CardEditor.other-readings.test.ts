@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { NO_READING_HINT } from '@anki-hebrew/card/reading-hint.ts';
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
@@ -16,6 +17,7 @@ import {
   input,
   noteField,
   pickEntry,
+  pressCmdEnter,
   renderConnectedEditor,
   typeInto,
   wholeText,
@@ -27,7 +29,7 @@ const toCount = realEntry('ספר', 'verb');
 const toEat = realEntry('אכל', 'verb');
 const toAsk = realEntry('שאל', 'verb');
 
-const ASKS_FOR_A_HINT = "Write a hint, or use the card helper's draft.";
+const ASKS_FOR_A_HINT = "Write a hint, use the card helper's draft, or choose “No hint needed”.";
 const LISTS_THE_READINGS = wholeText('Without niqqud, ספר could also be read as:');
 const DRAFT = 'a noun, not a verb';
 const USE_THE_DRAFT = `Use the draft: ${DRAFT}`;
@@ -76,6 +78,21 @@ describe('CardEditor', () => {
       expect(addButton().disabled).toBe(false);
     });
 
+    test('adds a word whose learner says it needs none', async () => {
+      const requests = await renderConnectedEditor({ lookup: foundInDictionary(book, toCount) });
+      await pickEntry(book);
+      await screen.findByText(LISTS_THE_READINGS);
+      await typeInto(noteField('Reading hint'), '');
+      await fireEvent.click(screen.getByRole('button', { name: 'No hint needed' }));
+      expect(noteField('Reading hint').value).toBe('');
+      expect(descriptions(noteField('Reading hint'))).toEqual(['Your card will show no hint.']);
+      expect(document.activeElement).toBe(noteField('Reading hint'));
+      expect(screen.getByRole('button', { name: USE_THE_DRAFT })).toBeTruthy();
+      expect(await addToDeck(requests)).toMatchObject({
+        fields: { 'Reading hint': NO_READING_HINT },
+      });
+    });
+
     test('won’t add the word until its readings are looked up', async () => {
       await renderConnectedEditor({ lookup: foundInDictionary(book, toCount) });
       await fillInputs({ word: 'ספר', pointed: 'סֵפֶר', gloss: 'book' });
@@ -109,6 +126,31 @@ describe('CardEditor', () => {
 
         await fireEvent.click(useTheDraft);
         await waitFor(() => expect(save.disabled).toBe(false));
+      });
+    });
+
+    describe('for a word from Anki whose card shows no hint', () => {
+      test('never shows the markup that says so, at the field or in the review', async () => {
+        const kelev = loadedNote('כלב');
+        const fields = {
+          ...kelev.fields,
+          Word: 'ספר',
+          'Word pointed': 'סֵפֶר',
+          Meanings: 'book',
+          'Part of speech': 'noun',
+          'Reading hint': NO_READING_HINT,
+        };
+        await renderConnectedEditor(
+          { lookup: foundInDictionary(book, toCount) },
+          { ...kelev, fields },
+          { kind: 'noKey' },
+        );
+        await fireEvent.click(await screen.findByRole('button', { name: USE_THE_DRAFT }));
+        const section = screen.getByRole('region', { name: 'Reading hint' });
+        expect(section.textContent).not.toContain('no-hint');
+        await pressCmdEnter();
+        expect(screen.getByText(wholeText('Before: No hint'))).toBeTruthy();
+        expect(screen.getByText(wholeText(`After: ${DRAFT}`))).toBeTruthy();
       });
     });
 
