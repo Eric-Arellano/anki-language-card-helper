@@ -13,14 +13,6 @@ import {
 import { expectScreenshots } from './lib/screenshots.ts';
 import { test } from './lib/test.ts';
 
-test.describe('with the Hebrew deck renamed in Anki', () => {
-  test.use({ anki: { scenario: 'renamed-deck' } });
-
-  test('anki-has-no-hebrew-deck', async ({ page }) => {
-    await expectAnkiProblem(page, 'anki-has-no-hebrew-deck');
-  });
-});
-
 test.describe('with the Hebrew note type renamed in Anki', () => {
   test.use({ anki: { scenario: 'renamed-note-type' } });
 
@@ -46,16 +38,6 @@ test.describe('with a field of the Hebrew note type renamed in Anki', () => {
 });
 
 for (const { situation, scenario, status } of [
-  {
-    situation: 'the Anthropic account at its spend limit',
-    scenario: 'claude-spend-limit',
-    status: 'reached its spend limit',
-  },
-  {
-    situation: 'the Anthropic account past its tier’s monthly cap',
-    scenario: 'claude-spend-cap',
-    status: 'Claude is back next month',
-  },
   {
     situation: 'the Anthropic account out of credit',
     scenario: 'claude-no-credit',

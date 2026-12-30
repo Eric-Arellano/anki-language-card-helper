@@ -12,10 +12,14 @@ type EntryOf<P extends 'noun' | 'verb' | 'adjective'> = Extract<
 export function realEntry<P extends 'noun' | 'verb' | 'adjective'>(
   title: string,
   partOfSpeech: P,
+  // For a title with several entries of `partOfSpeech`. Otherwise the first.
+  pointed?: string,
 ): EntryOf<P> {
   const entry = (candidates as DictionaryCandidate[]).find(
     (candidate): candidate is EntryOf<P> =>
-      candidate.title === title && candidate.partOfSpeech === partOfSpeech,
+      candidate.title === title &&
+      candidate.partOfSpeech === partOfSpeech &&
+      (pointed === undefined || candidate.pointed === pointed),
   );
   if (entry === undefined) throw new Error(`No ${partOfSpeech} titled ${title} in candidates.json`);
   return entry;

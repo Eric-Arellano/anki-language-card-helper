@@ -8,7 +8,7 @@ import type {
   SuggestRequest,
 } from '@anki-hebrew/card/ai/requests.ts';
 import { meaningsFromHtml } from '@anki-hebrew/card/meanings/html.ts';
-import { draftReadingHint } from '@anki-hebrew/card/reading-hint.ts';
+import { partsInReadingHint, readingHintParts } from '@anki-hebrew/card/reading-hint.ts';
 import {
   type ClaudeAccess,
   type ClaudeMessages,
@@ -50,9 +50,10 @@ export async function askForNoteCheck(
     partOfSpeech: request.partOfSpeech,
     meanings: meaningsFromHtml(request.fields.meanings ?? '').map(({ english }) => english),
   });
-  // Claude would only argue with a hint that the app wrote.
-  const isDraft = readingHint === draftReadingHint(request.partOfSpeech, search);
-  const toCheck = isDraft
+  // Claude would only argue with a hint that the app wrote, or with which readings the learner unchecked.
+  const parts = readingHintParts(request.partOfSpeech, search);
+  const isTheApps = partsInReadingHint(readingHint ?? '', parts) !== undefined;
+  const toCheck = isTheApps
     ? { ...request, fields: { ...request.fields, readingHint: '' } }
     : request;
   return checkNote(toCheck, search.homographs, claudeThroughPassThrough(signal));

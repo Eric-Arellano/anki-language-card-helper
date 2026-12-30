@@ -104,18 +104,6 @@ describe('CardEditor', () => {
         expect(event.defaultPrevented).toBe(false);
         expect(screen.queryByRole('alert')).toBeNull();
       });
-
-      test('marks the drop zone while a file is over the page', async () => {
-        await renderConnectedEditor();
-        const zone = fileInput().closest('.border-dashed') as HTMLElement;
-        await fireEvent.dragOver(document.body, {
-          dataTransfer: { ...emptyTransfer, types: ['Files'] },
-        });
-        expect(zone.className).toContain('border-sky-400');
-        // A real `relatedTarget`, since `fireEvent` leaves it undefined rather than null.
-        await fireEvent(document.body, new MouseEvent('dragleave', { bubbles: true }));
-        expect(zone.className).not.toContain('border-sky-400');
-      });
     });
 
     describe('by picking', () => {

@@ -45,14 +45,19 @@ function fillIn(value: string) {
     <!-- Why the word has a hint comes first: beside the hint, or above it on a phone. -->
     <div class={['grid gap-x-8 gap-y-3', hint.others !== undefined && 'sm:grid-cols-2']}>
       {#if hint.others !== undefined}
-        <OtherReadings others={hint.others} />
+        <OtherReadings others={hint.others} checked={hint.checked} oncheck={hint.check} />
       {/if}
       <!-- In a block of its own, so the field doesn't take the rows and columns of the grid. -->
       <div>
         <TextField
           field="readingHint"
           {partOfSpeech}
-          help={hint.others && neededReadingHintHelp(hint)}
+          help={hint.others &&
+            neededReadingHintHelp({
+              isTheApps: hint.checked !== undefined,
+              isMissing: hint.isMissing,
+              isDeclined: hint.isDeclined,
+            })}
           namedByTitle
           edits={withoutMarkup(edits)}
           held={held && withoutMarkup(held)}
@@ -66,8 +71,14 @@ function fillIn(value: string) {
                   lead="The card helper couldn't look up what else this word could be without niqqud."
                   problem={hint.problem}
                 />
-              {:else if hint.others !== undefined && (hint.isMissing || hint.isDeclined)}
-                {@const { hint: draft } = hint.others}
+              {:else if hint.checked !== undefined}
+                <!-- The hint changes away from the checkbox that changed it. -->
+                <p class="sr-only">
+                  Your card will now show {hint.isDeclined ? 'nothing' : edits.readingHint} as its
+                  hint.
+                </p>
+              {:else if hint.draft !== undefined}
+                {@const { draft } = hint}
                 {#if hint.isMissing}
                   <p class="hint mb-2 text-amber-400">
                     Write a hint, use the card helper's draft, or choose “No hint needed”.

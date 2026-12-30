@@ -27,28 +27,27 @@ type Card = {
 };
 
 // The three samples, each with every card Anki makes for it. They hold no
-// recording, so their cards read the word aloud instead. Every Listening front looks the same, so
-// only the one of כלב is captured.
+// recording, so their cards read the word aloud instead. A side that would look like another's is
+// left out, such as every Listening front but the one of כלב.
 const SAMPLES: Record<string, Card> = {
   'kelev-reading': { word: 'כלב', cardType: 'Reading' },
-  'kelev-writing': { word: 'כלב', cardType: 'Writing', typed: 'כלב טוב' },
+  'kelev-writing': { word: 'כלב', cardType: 'Writing', typed: 'כלב טוב', sides: ['back'] },
   'kelev-listening': { word: 'כלב', cardType: 'Listening' },
   'kelev-variant-1': { word: 'כלב', cardType: 'Variant 1' },
-  'gadol-reading': { word: 'גדול', cardType: 'Reading' },
+  'gadol-reading': { word: 'גדול', cardType: 'Reading', sides: ['back'] },
   'gadol-writing': { word: 'גדול', cardType: 'Writing', typed: 'גדול' },
   'gadol-listening': { word: 'גדול', cardType: 'Listening', sides: ['back'] },
-  'lalechet-reading': { word: 'ללכת', cardType: 'Reading' },
+  'lalechet-reading': { word: 'ללכת', cardType: 'Reading', sides: ['back'] },
   'lalechet-writing': { word: 'ללכת', cardType: 'Writing', typed: 'ללכת הלך' },
   'lalechet-listening': { word: 'ללכת', cardType: 'Listening', sides: ['back'] },
 };
 
 // אמא holds a recording, which its cards play, and pictures.
 const IMA: Record<string, Card> = {
-  'ima-reading': { word: 'אמא', cardType: 'Reading' },
+  'ima-reading': { word: 'אמא', cardType: 'Reading', sides: ['back'] },
   // A slip in agreement, so the back shows what the comparison marks wrong and missing.
   'ima-writing': { word: 'אמא', cardType: 'Writing', typed: 'אמא טוב' },
   'ima-listening': { word: 'אמא', cardType: 'Listening', sides: ['back'] },
-  'ima-variant-1': { word: 'אמא', cardType: 'Variant 1' },
 };
 
 for (const [name, card] of Object.entries(SAMPLES)) {
@@ -85,6 +84,15 @@ test('ruach-writing-back, a noun of both genders', async ({ page, sandbox }) => 
   const card = { word: 'רוח', cardType: 'Writing', typed: 'רוח טובה' };
   await openCard(page, sandbox.url, card, 'back');
   await expectScreenshots(page, 'ruach-writing-back', ['mobile']);
+});
+
+test('sefer-reading-front, with its hint', async ({ page, sandbox }) => {
+  await typeWordIntoNewCard(page, 'ספר');
+  await pickWiktionaryEntry(page, 'book');
+  await expect(sectionTitled(page, 'Reading hint').getByRole('textbox')).not.toHaveValue('');
+  await addToDeck(page);
+  await openCard(page, sandbox.url, { word: 'ספר', cardType: 'Reading' }, 'front');
+  await expectScreenshots(page, 'sefer-reading-front', ['mobile']);
 });
 
 // ספר could be read as other words, so only the learner's choice leaves its hint out.

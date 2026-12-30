@@ -9,7 +9,6 @@ import {
   audioWidget,
   choosePreposition,
   dropFiles,
-  emptyTransfer,
   fillDag,
   fillInputs,
   fillVerb,
@@ -208,32 +207,6 @@ describe('CardEditor', () => {
       await dropFiles([OTHER], screen.getByText('Past audio'));
       expect(attachedIn('Past audio')).toBe(OTHER.name);
       expect(attachedIn('Infinitive audio')).toBeUndefined();
-    });
-
-    test('lights up only the box that a dragged recording would land in', async () => {
-      await renderConnectedEditor();
-      await fillLalechet();
-      const dataTransfer = {
-        ...emptyTransfer,
-        types: ['Files'],
-        items: [{ kind: 'file', type: 'audio/mpeg' }],
-      };
-      function litUp() {
-        return ['Images', 'Infinitive audio', 'Past audio'].filter((name) =>
-          screen.getByRole('group', { name }).querySelector('.border-sky-400'),
-        );
-      }
-      await fireEvent.dragOver(box('Past audio'), { dataTransfer });
-      expect(litUp()).toEqual(['Past audio']);
-      // Either box could be meant until the drop gives the recording's name.
-      await fireEvent.dragOver(document.body, { dataTransfer });
-      expect(litUp()).toEqual([]);
-
-      await dropFiles([LALECHET], box('Infinitive audio'));
-      await fireEvent.dragOver(document.body, { dataTransfer });
-      expect(litUp()).toEqual(['Past audio']);
-      await fireEvent(document.body, new MouseEvent('dragleave', { bubbles: true }));
-      expect(litUp()).toEqual([]);
     });
 
     test('sends two Forvo downloads dropped together each to its own box', async () => {

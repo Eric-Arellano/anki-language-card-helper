@@ -5,7 +5,8 @@
 // gives the answer away, like “The car needs ___” for `דלק`, “fuel”.*
 // *Rejected: having Claude leave out the readings that few learners meet, because that could change the
 // hint of only 4% of everyday words, and for some words Claude left out different ones each time. A
-// reading too many costs a few words to read, but one too few leaves the card with two right answers.*
+// reading too many costs a few words to read, but one too few leaves the card with two right answers.
+// So the learner leaves them out, by unchecking them.*
 
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import { sensesAsWritten } from '@anki-hebrew/dictionary/senses.ts';
@@ -33,37 +34,77 @@ const NAMES: Partial<Record<PartOfSpeech, string>> = {
   adjective: 'an adjective',
 };
 
-/**
- * What to say on the card of a word that is a `partOfSpeech`, like “a noun, not “barber” or
- * “border””. `undefined` when its spelling has no other reading.
- */
+/** What one checkbox keeps in the hint or leaves out: all the readings that it rules out in the same words. */
+// *Rejected: a checkbox for each reading, because “a noun, not a verb” rules out two verbs at once, so
+// unchecking one would change nothing.*
+export type ReadingHintPart = {
+  readings: readonly Homograph[];
+  says:
+    | { kind: 'partOfSpeech'; own: string; others: readonly string[] }
+    | { kind: 'quote'; quote: string };
+};
+
+/** The parts of a hint for a word that is a `partOfSpeech`. None when its spelling has no other reading. */
 // *Rejected: always quoting the English, because a noun and a verb spelled alike often share a root,
 // so `גשר`, “bridge”, would say “not “to construct a bridge””.*
-export function draftReadingHint(
+export function readingHintParts(
   partOfSpeech: PartOfSpeech,
   { ownPartsOfSpeech, homographs }: HomographSearch,
-): string | undefined {
-  if (homographs.length === 0) return undefined;
-
-  const ownName = NAMES[partOfSpeech];
+): ReadingHintPart[] {
+  const own = NAMES[partOfSpeech];
   // Saying “a noun” rules out no adjective when the word itself is both.
-  function isRuledOut(other: Homograph): boolean {
-    return (
-      ownName !== undefined &&
-      NAMES[other.partOfSpeech] !== undefined &&
-      other.partOfSpeech !== partOfSpeech &&
-      !ownPartsOfSpeech.includes(other.partOfSpeech)
-    );
+  function nameRuledOut(other: Homograph): string | undefined {
+    return other.partOfSpeech === partOfSpeech || ownPartsOfSpeech.includes(other.partOfSpeech)
+      ? undefined
+      : NAMES[other.partOfSpeech];
+  }
+  function whatItSays(other: Homograph): ReadingHintPart['says'] {
+    return own !== undefined && nameRuledOut(other) !== undefined
+      ? {
+          kind: 'partOfSpeech',
+          own,
+          others: [...new Set(homographs.flatMap((each) => nameRuledOut(each) ?? []))],
+        }
+      : { kind: 'quote', quote: quoteFrom(other.definitions) };
   }
 
-  const ruledOut = homographs.filter(isRuledOut);
-  const quoted = homographs.filter((other) => !isRuledOut(other));
-  const others =
-    quoted.length === 0
-      ? ruledOut.flatMap((other) => NAMES[other.partOfSpeech] ?? [])
-      : quoted.map((other) => `“${quoteFrom(other.definitions)}”`);
-  const not = `not ${listWithOr([...new Set(others)])}`;
-  return ruledOut.length === 0 ? not : `${ownName}, ${not}`;
+  const said = homographs.map((reading) => {
+    const says = whatItSays(reading);
+    return { reading, says, key: says.kind === 'quote' ? `“${says.quote}”` : says.kind };
+  });
+  return said
+    .filter(({ key }, index) => said.findIndex((other) => other.key === key) === index)
+    .map(({ key, says }) => ({
+      readings: said.filter((other) => other.key === key).map(({ reading }) => reading),
+      says,
+    }));
+}
+
+/**
+ * What to say on the card to rule out `parts`, like “a noun, not “barber” or “border””. It is
+ * `NO_READING_HINT` for no parts.
+ */
+export function writeReadingHint(parts: readonly ReadingHintPart[]): string {
+  if (parts.length === 0) return NO_READING_HINT;
+  const said = parts.map(({ says }) => says);
+  const quotes = said.flatMap((says) => (says.kind === 'quote' ? [`“${says.quote}”`] : []));
+  const ruledOut = said.find((says) => says.kind === 'partOfSpeech');
+  if (ruledOut === undefined) return `not ${listWithOr(quotes)}`;
+  // The word's own part of speech already rules out the others, so a quote leaves them unsaid.
+  return `${ruledOut.own}, not ${listWithOr(quotes.length === 0 ? ruledOut.others : quotes)}`;
+}
+
+/** Which of `parts` the app wrote `hint` from, or `undefined` when someone else wrote it. */
+// Every combination of parts gives a different hint. No word in Wiktionary has more than five.
+export function partsInReadingHint(
+  hint: string,
+  parts: readonly ReadingHintPart[],
+): readonly ReadingHintPart[] | undefined {
+  const combinations = parts.reduce<ReadingHintPart[][]>(
+    (shorter, part) => shorter.flatMap((each) => [each, [...each, part]]),
+    [[]],
+  );
+  return combinations.find((each) => writeReadingHint(each) === hint);
 }
 
 // The first sense of a definition, since a later one can be cut from the middle of a sentence:

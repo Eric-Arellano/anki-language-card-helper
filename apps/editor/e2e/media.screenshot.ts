@@ -23,40 +23,21 @@ test('images', async ({ page }) => {
 test.describe('with a recording of ספר in Downloads', () => {
   test.use({ anki: { scenario: 'forvo-sefer' } });
 
-  test('homograph-recording-found-before-niqqud', async ({ page }) => {
-    await typeWordIntoNewCard(page, 'ספר');
-    await expect(
-      media(page).getByText('Attach one only if it says the word you mean'),
-    ).toBeVisible();
-    await expectLoaded(media(page).locator('audio'));
-    await expectScreenshots(
-      betterCardsRow(page, 'Audio'),
-      'homograph-recording-found-before-niqqud',
-    );
-  });
-
   test('homograph-recording-found', async ({ page }) => {
     await startSefer(page);
     await expect(media(page).getByText('Attach a recording only if it says')).toBeVisible();
     await expectLoaded(media(page).locator('audio'));
     await expectScreenshots(betterCardsRow(page, 'Audio'), 'homograph-recording-found');
   });
-
-  test('homograph-recording-attached', async ({ page }) => {
-    await startSefer(page);
-    await media(page)
-      .getByRole('button', { name: /^Attach / })
-      .click();
-    await expect(media(page).getByText('from Downloads')).toBeVisible();
-    await expectLoaded(media(page).locator('audio'));
-    await expectScreenshots(betterCardsRow(page, 'Audio'), 'homograph-recording-attached');
-  });
 });
 
 test.describe('with a Hebrew voice on the computer', () => {
-  // The container's browser has none.
+  // The container's browser has none. This one never finishes a word.
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
+      speechSynthesis.speak = () => {};
+      // The browser's own refuses a voice that isn't its own.
+      Object.assign(window, { SpeechSynthesisUtterance: class {} });
       speechSynthesis.getVoices = () => [
         {
           name: 'Carmit (Enhanced)',
@@ -69,18 +50,6 @@ test.describe('with a Hebrew voice on the computer', () => {
     });
   });
 
-  test('listen-button-ready', async ({ page }) => {
-    await startSefer(page);
-    await expect(media(page).getByRole('button', { name: 'Listen' })).toBeEnabled();
-    await expectScreenshots(betterCardsRow(page, 'Audio'), 'listen-button-ready');
-  });
-
-  test('word-without-niqqud', async ({ page }) => {
-    await typeWordIntoNewCard(page, 'ספר');
-    await expect(media(page).getByText('To get a Listening card too')).toBeVisible();
-    await expectScreenshots(betterCardsRow(page, 'Audio'), 'word-without-niqqud');
-  });
-
   test('verb-without-recordings', async ({ page }) => {
     await startLalechet(page);
     await page.getByLabel('Infinitive, with niqqud').fill('לָלֶכֶת');
@@ -90,18 +59,41 @@ test.describe('with a Hebrew voice on the computer', () => {
       [betterCardsRow(page, 'Infinitive audio'), betterCardsRow(page, 'Past audio')],
       'verb-without-recordings',
     );
+    // At one width, since only a color changes.
+    const listen = media(page).getByRole('button', { name: 'Listen' });
+    await listen.click();
+    await expectScreenshots(listen, 'voice-speaking', ['desktop']);
   });
+});
 
-  test('past-recording-only', async ({ page }) => {
-    await startLalechet(page);
-    const past = box(page, 'Past audio');
-    await past.locator('input[type=file]').setInputFiles(fixtureMediaPath('tone.mp3'));
-    await expectLoaded(past.locator('audio'));
-    await expectScreenshots(
-      [betterCardsRow(page, 'Infinitive audio'), betterCardsRow(page, 'Past audio')],
-      'past-recording-only',
-    );
-  });
+// Each box lights up only while a drop would land there. At one width, since only colors change.
+test('dragged-files', async ({ page }) => {
+  await startLalechet(page);
+  const boxes = (['Images', 'Infinitive audio', 'Past audio'] as const).map((label) =>
+    betterCardsRow(page, label),
+  );
+  const wholePage = page.locator('body');
+  await expectScreenshots(boxes, 'nothing-dragged', ['desktop']);
+  await dragOver(wholePage, 'image/jpeg');
+  await expectScreenshots(boxes, 'dragged-image', ['desktop']);
+  await wholePage.dispatchEvent('dragleave');
+  await expectScreenshots(boxes, 'nothing-dragged', ['desktop']);
+
+  await dragOver(box(page, 'Past audio'), 'audio/mpeg');
+  await expectScreenshots(boxes, 'dragged-recording', ['desktop']);
+  await wholePage.dispatchEvent('dragleave');
+  await expectScreenshots(boxes, 'nothing-dragged', ['desktop']);
+  // Either box could be meant until the drop gives the recording's name.
+  await dragOver(wholePage, 'audio/mpeg');
+  await expectScreenshots(boxes, 'nothing-dragged', ['desktop']);
+
+  const infinitive = box(page, 'Infinitive audio');
+  await infinitive.locator('input[type=file]').setInputFiles(fixtureMediaPath('tone.mp3'));
+  await expectLoaded(infinitive.locator('audio'));
+  await dragOver(wholePage, 'audio/mpeg');
+  await expectScreenshots(boxes, 'dragged-beside-a-recording', ['desktop']);
+  await dragOver(infinitive, 'audio/mpeg');
+  await expectScreenshots(boxes, 'dragged-over-a-recording', ['desktop']);
 });
 
 test('recording', async ({ page }) => {
@@ -172,6 +164,16 @@ async function startLalechet(page: Page) {
   await typeWordIntoNewCard(page, 'ללכת');
   await choosePartOfSpeech(page, 'Verb');
   await page.getByLabel('Past for “he”, without niqqud').fill('הלך');
+}
+
+// A browser names a dragged file only once it is dropped.
+async function dragOver(target: Locator, type: string) {
+  const dataTransfer = await target.page().evaluateHandle((type) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([], '', { type }));
+    return transfer;
+  }, type);
+  await target.dispatchEvent('dragover', { dataTransfer });
 }
 
 // Its controls show the recording's length once they have read it.

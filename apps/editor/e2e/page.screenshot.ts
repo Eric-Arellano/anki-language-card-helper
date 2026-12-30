@@ -35,8 +35,8 @@ test.describe('with Claude suggesting for סֵפֶר', () => {
       )
       .toBeGreaterThan(0);
     await expect(saveBar(page).getByText('Still needed')).toHaveCount(0);
-    // The other readings, beside the drafted hint.
-    await expect(page.getByText('The card helper drafted the hint')).toBeVisible();
+    // The other readings, beside the hint.
+    await expect(page.getByText('could also be read as:')).toBeVisible();
     // At one width, since it is long, and `empty` shows how the sections stack in a narrow window.
     await expectScreenshots(page, 'finished-card', ['desktop']);
   });
