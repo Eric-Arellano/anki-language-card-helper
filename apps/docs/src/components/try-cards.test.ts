@@ -26,7 +26,7 @@ describe('facesOf', () => {
     expect(labels).toEqual({
       'shulchan-front': ['שולחן טוב', 'שולחן טובה'],
       'lashevet-front': ['Show answer'],
-      'sefer-front': ['barber', 'book'],
+      'sefer-front': ['book', 'he counted'],
     });
   });
 
@@ -51,8 +51,8 @@ describe('facesOf', () => {
       ['shulchan-right', 'שֻׁלְחָן'],
       ['shulchan-wrong', 'שֻׁלְחָן'],
       ['lashevet-right', 'לָשֶׁבֶת יָשַׁב'],
-      ['sefer-wrong', 'סֵפֶר'],
       ['sefer-right', 'סֵפֶר'],
+      ['sefer-wrong', 'סֵפֶר'],
     ]);
   });
 });

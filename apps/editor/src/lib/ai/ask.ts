@@ -8,6 +8,7 @@ import type {
   SuggestRequest,
 } from '@anki-hebrew/card/ai/requests.ts';
 import { meaningsFromHtml } from '@anki-hebrew/card/meanings/html.ts';
+import { draftReadingHint } from '@anki-hebrew/card/reading-hint.ts';
 import {
   type ClaudeAccess,
   type ClaudeMessages,
@@ -32,7 +33,7 @@ function claudeThroughPassThrough(signal?: AbortSignal): ClaudeMessages {
 
 export async function askForSuggestions(request: SuggestRequest): Promise<Suggestions> {
   // Looked up here, because the editor stops looking up once an entry is picked.
-  const homographs = await fetchHomographs({
+  const { homographs } = await fetchHomographs({
     word: request.word,
     pointed: request.pointed,
     partOfSpeech: request.partOfSpeech,
@@ -49,14 +50,19 @@ export async function askForNoteCheck(
   request: CheckRequest,
   signal?: AbortSignal,
 ): Promise<NoteCheck> {
-  const { word = '', wordPointed = '' } = fieldTexts(request);
-  const homographs = await fetchHomographs({
+  const { word = '', wordPointed = '', readingHint } = fieldTexts(request);
+  const search = await fetchHomographs({
     word,
     pointed: wordPointed,
     partOfSpeech: request.partOfSpeech,
     meanings: meaningsFromHtml(request.fields.meanings ?? '').map(({ english }) => english),
   });
-  return checkNote(request, homographs, claudeThroughPassThrough(signal));
+  // Claude would only argue with a hint that the app wrote.
+  const isDraft = readingHint === draftReadingHint(request.partOfSpeech, search);
+  const toCheck = isDraft
+    ? { ...request, fields: { ...request.fields, readingHint: '' } }
+    : request;
+  return checkNote(toCheck, search.homographs, claudeThroughPassThrough(signal));
 }
 
 /** What to show once asking failed with `error`, and Claude's access, if the failure changed it. */

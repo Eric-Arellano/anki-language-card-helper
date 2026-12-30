@@ -27,7 +27,6 @@ type Word = {
   // The note's Word, when it isn't what was typed: a verb's is its infinitive.
   word?: string;
   picture?: string;
-  readingHint?: string;
   example?: { hebrew: string; english: string };
   // The one card the site shows. A Writing card is typed: `wrong` is an answer to show marked.
   card: { type: 'Writing'; right: string; wrong?: string } | { type: 'Reading' };
@@ -63,8 +62,7 @@ const WORDS: Record<string, Word> = {
     typed: 'ספר',
     entry: 'book',
     meaning: 'book',
-    // Claude's own suggestions, from `tests/fixtures/claude/suggest-sefer.json`.
-    readingHint: 'קראתי ספר',
+    // Claude's own suggestion, from `tests/fixtures/claude/suggest-sefer.json`.
     example: { hebrew: 'אני קורא ספר מעניין', english: "I'm reading an interesting book" },
     card: { type: 'Reading' },
   },
@@ -116,9 +114,6 @@ async function addWord(page: Page, word: Word): Promise<Record<string, string>> 
   const preposition = meanings.getByRole('combobox', { name: /^Preposition/ }).first();
   if (await preposition.isVisible()) await preposition.selectOption('None');
 
-  if (word.readingHint) {
-    await page.getByLabel('Reading hint').fill(word.readingHint);
-  }
   if (word.example) {
     await page.getByLabel('Example 1 in Hebrew').fill(word.example.hebrew);
     await page.getByLabel('Example 1 in English').fill(word.example.english);

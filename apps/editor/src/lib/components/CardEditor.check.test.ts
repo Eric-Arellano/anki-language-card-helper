@@ -15,10 +15,12 @@ import {
   CARDS_FOR_DAG,
   type ConnectedReplies,
   claudeAnswered,
+  clickAdd,
   descriptions,
   fillDag,
   input,
   pressCmdEnter,
+  readingsLookedUp,
   renderConnectedEditor,
   renderEditor,
   saveBar,
@@ -101,7 +103,7 @@ describe('CardEditor', () => {
     test('shows each finding with its field and rewrite', async () => {
       await renderWithClaude();
       await fillDagReady();
-      await fireEvent.click(screen.getByRole('button', { name: 'Check and add' }));
+      await clickAdd();
       await within(checkSection()).findByText(/should be גדול/);
       expect(checkSection().textContent?.replace(/\s+/g, ' ').trim()).toBe(
         'Claude found these. Fix what you agree with: ' +
@@ -117,7 +119,7 @@ describe('CardEditor', () => {
         }),
       });
       await fillDagReady();
-      await fireEvent.click(screen.getByRole('button', { name: 'Check and add' }));
+      await clickAdd();
       expect((await within(checkSection()).findByText(rewrite)).getAttribute('dir')).toBe('ltr');
     });
 
@@ -285,7 +287,7 @@ describe('CardEditor', () => {
 
       test('waits for the next Cmd+Enter when Claude finds more', async () => {
         const requests = await reviewThenFix();
-        await fireEvent.click(screen.getByRole('button', { name: 'Check and add' }));
+        await clickAdd();
         await claudeAnswered();
         expect(checkRequests()).toHaveLength(2);
         expect(addRequests(requests)).toEqual([]);
@@ -354,7 +356,7 @@ describe('CardEditor', () => {
     describe('adding without a check', () => {
       test('adds the fix without asking Claude again', async () => {
         const requests = await reviewThenFix();
-        await fireEvent.click(screen.getByRole('button', { name: 'Add without check' }));
+        await clickAdd('Add without check');
         await screen.findByText('Added to the deck.');
         expect(addRequests(requests)).toHaveLength(1);
         expect(checkRequests()).toHaveLength(1);
@@ -363,9 +365,9 @@ describe('CardEditor', () => {
       test('abandons a check of an earlier version', async () => {
         const { reply, signal } = heldReply<NoteCheck>();
         const requests = await reviewThenFix(reply);
-        await fireEvent.click(screen.getByRole('button', { name: 'Check and add' }));
+        await clickAdd();
         await typeExample(1, { hebrew: 'הדג הגדול.', english: 'The big fish.' });
-        await fireEvent.click(screen.getByRole('button', { name: 'Add without check' }));
+        await clickAdd('Add without check');
         await screen.findByText('Added to the deck.');
         expect(signal()?.aborted).toBe(true);
         expect(addRequests(requests)).toHaveLength(1);
@@ -378,7 +380,7 @@ describe('CardEditor', () => {
       await pressCmdEnter();
       await within(checkSection()).findByText(/should be גדול/);
       await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-      await fireEvent.click(screen.getByRole('button', { name: 'Add without check' }));
+      await clickAdd('Add without check');
       expect(screen.queryByRole('region', { name: "Claude's check" })).toBeNull();
       await typeExample(1, { hebrew: 'הדג גדול.', english: 'The fish is big.' });
       expect(buttonNames()).toEqual(['Add to deck ⌘↵', 'Cancel']);
@@ -392,6 +394,7 @@ describe('CardEditor', () => {
       const skip = screen.getByRole('button', { name: 'Save without check' }) as HTMLButtonElement;
       expect(skip.disabled).toBe(true);
       await typeInto(input('English meaning'), 'hound');
+      await readingsLookedUp();
       await fireEvent.click(skip);
       expect(screen.getByText('Saving will change these fields in Anki:')).toBeTruthy();
 
@@ -406,6 +409,7 @@ describe('CardEditor', () => {
       await renderWithClaude({ check, notes: [kelevNote()] }, kelevNote());
       await screen.findByRole('button', { name: 'Suggest with Claude' });
       await typeInto(input('English meaning'), 'hound');
+      await readingsLookedUp();
       await fireEvent.click(screen.getByRole('button', { name: 'Check only' }));
       await fireEvent.click(screen.getByRole('button', { name: 'Save without check' }));
       expect(signal()?.aborted).toBe(true);

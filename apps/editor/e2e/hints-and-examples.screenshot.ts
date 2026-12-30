@@ -79,19 +79,27 @@ test.describe('with Claude answering another question', () => {
   });
 });
 
+test('reading-hint-drafted', async ({ page }) => {
+  await startSefer(page);
+  await field(page, 'Reading hint').getByText('How to write your own hint').click();
+  await expectScreenshots(field(page, 'Reading hint'), 'reading-hint-drafted');
+});
+
 test('other-readings-without-a-hint', async ({ page }) => {
   await typeWordIntoNewCard(page, 'אוכל');
   await pickWiktionaryEntry(page, /food/);
   // A verb in each tense a reading can have.
   await expect(hints(page).getByText(/the past tense of/)).toBeVisible();
   await expect(hints(page).getByText(/the present tense of/)).toBeVisible();
+  await hints(page).getByLabel('Reading hint').fill('');
+  await expect(hints(page).getByRole('button', { name: /^Use the draft/ })).toBeVisible();
   await expectScreenshots(field(page, 'Reading hint'), 'other-readings-without-a-hint');
 });
 
 test('other-readings-with-a-hint', async ({ page }) => {
   await startSefer(page);
   await hints(page).getByLabel('Reading hint').fill('קראתי ספר');
-  await expect(hints(page).getByText("Make sure your hint doesn't also fit:")).toBeVisible();
+  await expect(hints(page).getByText("Make sure your hint doesn't also fit")).toBeVisible();
   await expectScreenshots(field(page, 'Reading hint'), 'other-readings-with-a-hint');
 });
 

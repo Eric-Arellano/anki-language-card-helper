@@ -18,6 +18,7 @@ describe('blockerMessage', () => {
       },
       'Still needed: Word, binyan',
     ],
+    [{ kind: 'lookingUpReadings' }, 'Checking whether your word needs a hint.'],
     [{ kind: 'unchanged' }, 'No changes to save.'],
   ])('for %o says %s', (blocker, message) => {
     expect(blockerMessage(blocker)).toBe(message);

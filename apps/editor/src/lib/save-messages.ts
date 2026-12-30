@@ -1,14 +1,18 @@
 // What the save bar says about saving a word: why it can't yet, and the cards it makes.
 import type { CardType } from '@anki-hebrew/anki/card-types.ts';
-import type { RequiredInput } from '@anki-hebrew/card/inputs.ts';
+import type { LinkedInput } from './input-ids.ts';
+
+/** An input still blank, with the name the bar gives it. */
+export type NeededInput = { input: LinkedInput; name: string };
 
 /** Why the word can't be saved yet. */
 export type SaveBlocker =
   | { kind: 'setupProblem' }
   // The human hasn't touched the card, so whatever is starred is still blank.
   | { kind: 'untouched' }
-  // Each input still blank, with the name the bar gives it.
-  | { kind: 'needed'; inputs: readonly { input: RequiredInput; name: string }[] }
+  | { kind: 'needed'; inputs: readonly NeededInput[] }
+  // The word may turn out to need a hint.
+  | { kind: 'lookingUpReadings' }
   | { kind: 'unchanged' };
 
 export const STILL_NEEDED = 'Still needed:';
@@ -23,6 +27,8 @@ export function blockerMessage(blocker: SaveBlocker): string {
       return 'Fill in the starred fields.';
     case 'needed':
       return `${STILL_NEEDED} ${blocker.inputs.map(({ name }) => name).join(', ')}`;
+    case 'lookingUpReadings':
+      return 'Checking whether your word needs a hint.';
     case 'unchanged':
       return 'No changes to save.';
   }

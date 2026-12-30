@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
+import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { AddonError } from '#lib/api/http.ts';
@@ -20,7 +21,7 @@ import {
   typeInto,
 } from './testing/editor-page.ts';
 import { suggestRequests } from './testing/requests-made.ts';
-import { heldReply, throwClaudeDeclined } from './testing/stub-addon.ts';
+import { foundInDictionary, heldReply, throwClaudeDeclined } from './testing/stub-addon.ts';
 
 // As Claude's suggestions come back for סֵפֶר, from the captured reply in `tests/fixtures/claude/`.
 const seferSuggestions: Suggestions = {
@@ -88,7 +89,7 @@ describe('CardEditor', () => {
       await renderWithSuggestions();
       await fillSefer();
       expect(suggestButton().title).toBe(
-        'Claude fills the blank hints and examples. Each one is marked “Suggested” until you edit it.',
+        "Claude fills the blank hints and examples, and may replace the card helper's draft. Each one is marked “Suggested” until you edit it.",
       );
     });
 
@@ -119,6 +120,17 @@ describe('CardEditor', () => {
       await answered();
       expect(exampleRows()).toEqual([newBook]);
       expect(noteField(READING_HINT).value).toBe('קראתי ספר');
+    });
+
+    test('replaces the drafted reading hint', async () => {
+      await renderWithSuggestions({
+        lookup: foundInDictionary(realEntry('ספר', 'noun'), realEntry('ספר', 'verb')),
+      });
+      await fillSefer();
+      await waitFor(() => expect(noteField(READING_HINT).value).toBe('a noun, not a verb'));
+      await clickSuggest();
+      expect(noteField(READING_HINT).value).toBe('קראתי ספר');
+      expect(isMarkedSuggested(READING_HINT)).toBe(true);
     });
 
     describe('the Suggested badge', () => {

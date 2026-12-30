@@ -81,8 +81,12 @@ const cardTypesToSuspend = $derived(
 const hasChanges = $derived(Object.keys(changes).length > 0);
 
 const blocker = $derived.by((): SaveBlocker | undefined => {
-  if (draftBlocker !== undefined) return draftBlocker;
-  return heldNote !== undefined && !hasChanges ? { kind: 'unchanged' } : undefined;
+  const isUnchanged = heldNote !== undefined && !hasChanges;
+  // With nothing to save, the learner isn't waiting for the lookup.
+  if (isUnchanged && (draftBlocker === undefined || draftBlocker.kind === 'lookingUpReadings')) {
+    return { kind: 'unchanged' };
+  }
+  return draftBlocker;
 });
 const blockerTitle = $derived(blocker && blockerMessage(blocker));
 

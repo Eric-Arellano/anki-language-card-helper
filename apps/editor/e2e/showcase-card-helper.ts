@@ -230,12 +230,11 @@ test.describe('the guide to extras', () => {
     await typeWordIntoNewCard(page, 'ספר');
     await pickWiktionaryEntry(page, 'book');
     await page.getByLabel('Reading hint').fill('קראתי ספר');
-    const lastOtherReading = page.getByRole('listitem').filter({ hasText: 'border, frontier' });
-    await expect(lastOtherReading).toBeVisible();
+    await expect(page.getByText("Make sure your hint doesn't also fit")).toBeVisible();
     await fitWindowToPage(page, HALF);
     await saveBetween(
       page.getByText('Reading hint', { exact: true }),
-      lastOtherReading,
+      page.getByLabel('Reading hint'),
       'extras-hint',
     );
   });

@@ -104,7 +104,6 @@ replacing the draft, and the hint's “Improve with Claude” button.
 
 - `homographsOf`'s answer opens the section, with the draft already in it. Without another reading or text,
   `fields/optional-fields.svelte.ts` holds the field back.
-- The other readings show above the box, since they are why it opened. They are quiet, as the hint is filled in.
 - While a search runs again, the last answer holds, so typing never makes the section come and go.
 - `fields/HintsAndExamples.svelte` splits into a section for “Reading hint” and one for “Examples”.
 - `writing-for-learners.md` says that a field most words leave blank waits behind a button. The Reading hint becomes the

@@ -16,7 +16,7 @@ let {
   <p {id}><QuotedText text={guidance.summary} /></p>
   {#if guidance.example !== undefined}
     <details>
-      <summary class="cursor-pointer">For example</summary>
+      <summary class="cursor-pointer">{guidance.exampleTitle ?? 'For example'}</summary>
       <p class="mt-1"><QuotedText text={guidance.example} /></p>
     </details>
   {/if}

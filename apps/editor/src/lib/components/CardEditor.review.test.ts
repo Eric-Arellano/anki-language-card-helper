@@ -10,6 +10,7 @@ import {
   input,
   noteField,
   pressCmdEnter,
+  readingsLookedUp,
   renderEditor,
   renderWithoutKey,
   typeInto,
@@ -79,6 +80,7 @@ describe('CardEditor', () => {
     test('is Ctrl+Enter too, but never Enter alone', async () => {
       await renderWithoutKey();
       await fillDag();
+      await readingsLookedUp();
       await fireEvent.keyDown(window, { key: 'Enter' });
       expect(screen.queryByRole('button', { name: 'Add to deck' })).toBeNull();
       await fireEvent.keyDown(window, { key: 'Enter', ctrlKey: true });
