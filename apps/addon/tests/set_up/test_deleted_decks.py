@@ -74,3 +74,26 @@ def test_a_save_puts_a_new_card_in_a_deleted_writing_deck_made_again(
         "Listening": "Hebrew",
         "Variant 1": "Hebrew::Writing",
     }
+
+
+def test_a_filtered_deck_named_writing_gets_a_deck_beside_it(
+    collection: Collection, ask: Ask
+) -> None:
+    add(ask, KELEV)
+    collection.decks.remove([deck_id(collection, "Hebrew::Writing")])
+    collection.decks.new_filtered("Hebrew::Writing")
+
+    add(ask)
+    # Which finds that deck, rather than make one more.
+    add(ask, {"Word": "ספר"})
+
+    assert {
+        (str(card.template()["name"]), collection.decks.name(card.did))
+        for card in map(collection.get_card, collection.find_cards("note:Hebrew"))
+    } == {
+        ("Reading", "Hebrew"),
+        ("Listening", "Hebrew"),
+        ("Writing", "Hebrew::Writing+"),
+        ("Variant 1", "Hebrew::Writing+"),
+    }
+    assert preset_of(collection, "Hebrew::Writing+")["name"] == "Hebrew Writing"

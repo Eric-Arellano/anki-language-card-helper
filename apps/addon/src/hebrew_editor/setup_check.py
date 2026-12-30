@@ -77,17 +77,16 @@ def find_problem(collection: Collection) -> SetupProblem | None:
             return WORD_NOT_FIRST
 
     deck_id = collection.decks.id_for_name(DECK)
+    # Which takes no new words and no subdeck, even while it is empty.
+    if deck_id is not None and collection.decks.is_filtered(deck_id):
+        return THEIR_DECK
     if has_words(collection):
         return RENAMED_DECK if deck_id is None else None
     # With no words yet, whatever the deck holds is the learner's own. Ours would mix with their
     # cards, and share their daily limits.
     # *Rejected: adding to their deck, because it also gains a subdeck they didn't ask for.*
     # *Rejected: a deck name of the learner's choice, because the site couldn't name the deck.*
-    if deck_id is not None and (
-        collection.decks.card_count(deck_id, include_subdecks=True) > 0
-        # Which takes no new words and no subdeck, even while it is empty.
-        or collection.decks.is_filtered(deck_id)
-    ):
+    if deck_id is not None and collection.decks.card_count(deck_id, include_subdecks=True) > 0:
         return THEIR_DECK
     return None
 

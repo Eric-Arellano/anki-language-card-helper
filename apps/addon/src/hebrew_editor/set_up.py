@@ -108,7 +108,9 @@ def _find_or_make_decks(collection: Collection) -> dict[str, DeckId]:
 
 def _find_or_make_deck(collection: Collection, name: str, description: str = "") -> DeckId:
     existing_id = collection.decks.id_for_name(name)
-    if existing_id is not None:
+    # Anki would put a new card in Default rather than in a filtered deck. Anki adds a “+” to the
+    # name of a deck made beside one, and cards still find it, since a Deck Override goes by ID.
+    if existing_id is not None and not collection.decks.is_filtered(existing_id):
         return existing_id
     deck = collection.decks.new_deck()
     deck.name = name
