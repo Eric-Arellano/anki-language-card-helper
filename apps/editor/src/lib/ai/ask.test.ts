@@ -107,7 +107,7 @@ describe('each question to Claude', () => {
 });
 
 describe('askForSuggestions', () => {
-  test('answers with Claude’s suggestions, asking with the homographs', async () => {
+  test('answers with Claude’s suggestions', async () => {
     const { promptsSent } = stubAddon(suggestSefer);
     expect(await askForSuggestions(sefer)).toEqual({
       examples: [
@@ -115,44 +115,8 @@ describe('askForSuggestions', () => {
         { hebrew: 'ספר בישול', english: 'cookbook' },
         { hebrew: 'הספרים על המדף', english: 'the books are on the shelf' },
       ],
-      readingHint: 'קראתי ספר',
     });
-    expect(promptsSent).toEqual([
-      expect.stringContaining(
-        'Forms:\n- plural: סְפָרִים\nWithout niqqud, its spelling could also be:\n' +
-          '- סַפָּר (noun): barber',
-      ),
-    ]);
-  });
-
-  describe('without the dictionary', () => {
-    test('asks without the homographs', async () => {
-      const { promptsSent } = stubAddon(suggestSefer);
-      const addonFetch = fetch;
-      vi.stubGlobal('fetch', async (url: string, init: RequestInit) =>
-        url === '/api/dictionary/entries'
-          ? Response.json({ details: 'No index.' }, { status: 503 })
-          : addonFetch(url, init),
-      );
-      await askForSuggestions(sefer);
-      expect(promptsSent).toEqual([expect.not.stringContaining('Without niqqud')]);
-    });
-  });
-
-  describe('when the dictionary lookup fails', () => {
-    test('fails with why, without asking Claude', async () => {
-      const claudeFetch = vi.fn();
-      vi.stubGlobal('location', { origin: PAGE_ORIGIN });
-      vi.stubGlobal('fetch', async (url: string) =>
-        url === '/api/dictionary/entries'
-          ? Response.json({ details: 'Oops.' }, { status: 500 })
-          : claudeFetch(url),
-      );
-      await expect(askForSuggestions(sefer)).rejects.toThrow(
-        new AddonError({ details: '/api/dictionary/entries answered 500: Oops.' }, 500),
-      );
-      expect(claudeFetch).not.toHaveBeenCalled();
-    });
+    expect(promptsSent).toEqual([expect.stringContaining('Forms:\n- plural: סְפָרִים')]);
   });
 
   describe('when the account reached its spend limit', () => {

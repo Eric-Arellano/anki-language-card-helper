@@ -85,8 +85,8 @@ You don't have to know the other words, or write the hint. The card helper looks
 Wiktionary, a free dictionary, and drafts the “Reading hint” for you. You can also
 [write your own hint](../better-cards/#tell-two-similar-words-apart).
 
-![The card helper's hints section for סֵפֶר, "book". Under “Reading hint”, "Without niqqud, ספר could also be
-read as:" lists סַפָּר, "barber"; סָפַר, the past tense of "to count"; and סְפָר, "border, frontier". The box below is
+![The card helper's “Reading hint” section for סֵפֶר, "book". "Without niqqud, ספר could also be
+read as:" lists סַפָּר, "barber"; סָפַר, the past tense of "to count"; and סְפָר, "border, frontier". The box beside the list is
 filled in: "a noun, not “barber” or “border”".](../../../assets/showcase/editor-other-readings.png)
 
 ## Words with the same English meaning

@@ -8,9 +8,9 @@ import { FIELD_LABELS } from './field-labels.ts';
 
 /**
  * Guidance shown as a one-line `summary`, enough on its own to fill the field, with an `example`
- * folded under it. The fold is titled “For example” unless `exampleTitle` names it.
+ * folded under it.
  */
-export type Guidance = { summary: string; example?: string; exampleTitle?: string };
+export type Guidance = { summary: string; example?: string };
 
 /** The whole of `guidance` as one paragraph, for Claude, which sees no fold. */
 export function guidanceText({ summary, example }: Guidance): string {
@@ -89,7 +89,8 @@ const HOW_TO_REPLACE_THE_BOOK_DRAFT = howToReplaceTheDraft(
   "For “book”, you could write “קראתי ספר” (I read a book), which doesn't fit “barber”.",
 );
 
-const HOW_TO_REPLACE_THE_DRAFT: Record<PartOfSpeech, string> = {
+/** How to write a Reading hint in place of the draft, folded under the hint. */
+export const HOW_TO_REPLACE_THE_DRAFT: Record<PartOfSpeech, string> = {
   noun: HOW_TO_REPLACE_THE_BOOK_DRAFT,
   verb: howToReplaceTheDraft(
     "For “to turn”, you could write “לפנות ימינה” (to turn right), which doesn't fit “to clear”.",
@@ -106,22 +107,22 @@ const HOW_TO_REPLACE_THE_DRAFT: Record<PartOfSpeech, string> = {
 };
 
 /**
- * In place of the Reading hint's help in `FIELD_HELP`, for a word with other readings. It shows under
+ * In place of the Reading hint's help in `FIELD_HELP`, for a word with other readings. It shows beside
  * the list of them, which is why the word has a hint.
  */
-export function neededReadingHintHelp(
-  partOfSpeech: PartOfSpeech,
-  { isDraft, isMissing }: { isDraft: boolean; isMissing: boolean },
-): Guidance {
+export function neededReadingHintHelp({
+  isDraft,
+  isMissing,
+}: {
+  isDraft: boolean;
+  isMissing: boolean;
+}): Guidance {
+  if (isMissing) return { summary: 'Your card needs a hint that shows which word to read.' };
   const nextStep = isDraft
-    ? 'The card helper drafted the hint, and you can edit it or write your own.'
-    : "Make sure your hint doesn't also fit any word above.";
+    ? 'The card helper drafted the hint, and you can edit it.'
+    : "Make sure your hint doesn't also fit the other words.";
   return {
-    summary: isMissing
-      ? 'Your card needs a hint that shows which word you mean.'
-      : `This hint on your card shows which word you mean. ${nextStep}`,
-    example: HOW_TO_REPLACE_THE_DRAFT[partOfSpeech],
-    exampleTitle: 'How to write your own hint',
+    summary: `Your card will show this hint, so you'll know which word to read. ${nextStep}`,
   };
 }
 

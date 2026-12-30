@@ -26,7 +26,6 @@ let {
   request: SuggestRequest;
   // Why there is nothing to ask for yet.
   blocker: string | undefined;
-  // With a hint blank where Claude may replace what it holds.
   edits: FieldValues;
   examples: readonly Example[];
   onedit: (field: FieldKey, value: string) => void;
@@ -62,9 +61,9 @@ async function suggest(): Promise<string | undefined> {
 
 <ClaudeButton
   label="Suggest with Claude"
-  title="Claude fills the blank hints and examples, and may replace the card helper's draft. Each one is marked “Suggested” until you edit it."
+  title="Claude fills in the Writing hint and the examples where they are blank. What Claude writes is marked “Suggested” until you edit it."
   {blocker}
   status={call.status}
-  failure="Claude couldn't suggest hints and examples."
+  failure="Claude couldn't suggest a Writing hint or examples."
   onclick={() => call.run(suggest)}
 />

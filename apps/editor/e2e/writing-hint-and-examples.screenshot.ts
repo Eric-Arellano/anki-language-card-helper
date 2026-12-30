@@ -14,7 +14,6 @@ test('suggest-waits-for-a-meaning', async ({ page }) => {
   await pickWiktionaryEntry(page, 'book');
   await page.getByRole('checkbox', { name: 'book', exact: true }).uncheck();
   await expect(hints(page).getByText('Type the word and a meaning first.')).toBeVisible();
-  await waitForOtherReadings(page);
   await expectScreenshots(suggestButton(page), 'suggest-waits-for-a-meaning');
 });
 
@@ -74,33 +73,11 @@ test.describe('with Claude answering another question', () => {
   test('suggest-failed', async ({ page }) => {
     await startSefer(page);
     await hints(page).getByRole('button', { name: 'Suggest with Claude' }).click();
-    await expect(hints(page).getByText("Claude couldn't suggest hints and examples")).toBeVisible();
+    await expect(
+      hints(page).getByText("Claude couldn't suggest a Writing hint or examples"),
+    ).toBeVisible();
     await expectScreenshots(suggestButton(page), 'suggest-failed');
   });
-});
-
-test('reading-hint-drafted', async ({ page }) => {
-  await startSefer(page);
-  await field(page, 'Reading hint').getByText('How to write your own hint').click();
-  await expectScreenshots(field(page, 'Reading hint'), 'reading-hint-drafted');
-});
-
-test('other-readings-without-a-hint', async ({ page }) => {
-  await typeWordIntoNewCard(page, 'אוכל');
-  await pickWiktionaryEntry(page, /food/);
-  // A verb in each tense a reading can have.
-  await expect(hints(page).getByText(/the past tense of/)).toBeVisible();
-  await expect(hints(page).getByText(/the present tense of/)).toBeVisible();
-  await hints(page).getByLabel('Reading hint').fill('');
-  await expect(hints(page).getByRole('button', { name: /^Use the draft/ })).toBeVisible();
-  await expectScreenshots(field(page, 'Reading hint'), 'other-readings-without-a-hint');
-});
-
-test('other-readings-with-a-hint', async ({ page }) => {
-  await startSefer(page);
-  await hints(page).getByLabel('Reading hint').fill('קראתי ספר');
-  await expect(hints(page).getByText("Make sure your hint doesn't also fit")).toBeVisible();
-  await expectScreenshots(field(page, 'Reading hint'), 'other-readings-with-a-hint');
 });
 
 // As the recorded suggestions for סֵפֶר were asked for.
@@ -108,20 +85,16 @@ async function startSefer(page: Page) {
   await typeWordIntoNewCard(page, 'ספר');
   await pickWiktionaryEntry(page, 'book');
   await typeEnglishMeaning(page, 'book');
-  await waitForOtherReadings(page);
-}
-
-// So no capture is taken before the search for them answers.
-async function waitForOtherReadings(page: Page) {
-  await expect(hints(page).getByText('could also be read as:')).toBeVisible();
+  // Its section moves this one down as it opens.
+  await expect(sectionTitled(page, 'Reading hint')).toBeVisible();
 }
 
 function hints(page: Page) {
-  return sectionTitled(page, 'Hints and examples');
+  return sectionTitled(page, 'Writing hint and examples');
 }
 
 // With its label and help above it, and what the editor says about it below.
-function field(page: Page, label: 'Writing hint' | 'Reading hint' | 'Example 1 in Hebrew') {
+function field(page: Page, label: 'Writing hint' | 'Example 1 in Hebrew') {
   // A click anywhere in one gives it the focus.
   return hints(page)
     .locator('div[tabindex="-1"]')

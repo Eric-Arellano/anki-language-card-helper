@@ -18,14 +18,12 @@ function writingHintProblems(
 
 export function gradeSuggestions(
   suggestCase: SuggestCase,
-  { examples = [], writingHint, readingHint }: Suggestions,
+  { examples = [], writingHint }: Suggestions,
 ): Graded {
-  const { request, homographs } = suggestCase;
   const lines = [
-    `${request.word}:`,
+    `${suggestCase.request.word}:`,
     ...examples.map(({ hebrew, english }) => `  ${hebrew} | ${english}`),
     `  Writing hint: ${writingHint ?? '(none)'}`,
-    ...(homographs.length === 0 ? [] : [`  Reading hint: ${readingHint ?? '(none)'}`]),
   ];
   return { problems: writingHintProblems(suggestCase, writingHint), lines };
 }

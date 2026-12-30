@@ -4,6 +4,7 @@
 // *Rejected: a button that fills in the draft, because every such word needs a hint and the draft is good
 // enough to keep, so it would only add a click.*
 
+import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import type { Homograph, SpelledWord } from '@anki-hebrew/card/checks/homographs.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import { draftReadingHint } from '@anki-hebrew/card/reading-hint.ts';
@@ -40,10 +41,13 @@ async function findOtherReadings(note: SpelledWord): Promise<Answer> {
 /** The Reading hint of `draft`, which must be a state proxy, since the app writes its hint there. */
 export function createReadingHint({
   draft,
+  held,
   spelledWord,
   isNewWord,
 }: {
   draft: CardDraft;
+  // The word as Anki holds it.
+  held: () => Held<CardDraft>;
   // What to look up, or `undefined` while the word can't be yet.
   spelledWord: () => SpelledWord | undefined;
   // Only a new word's blank hint is filled in, since a word opened from Anki would then hold a change
@@ -63,15 +67,20 @@ export function createReadingHint({
   const isDraft = $derived.by(() => others !== undefined && text === others.hint);
   const isTheApps = $derived.by(() => isDraft || text === written);
   const isBlank = $derived(text.trim() === '');
+  // Whether a word that needs no hint had one when last looked up. Clearing the hint doesn't look the
+  // word up again, so the section never goes away under the cursor.
+  let isExtra = $state(untrack(() => !isBlank));
 
   function take(next: Answer | undefined) {
     const follows = isTheApps;
     answer = next;
     written = follows ? (others?.hint ?? '') : undefined;
-    if (!follows) return;
-    // Deleted rather than blank, so that a word emptied again counts as untouched.
-    if (others === undefined) delete draft.edits.readingHint;
-    else draft.edits.readingHint = others.hint;
+    if (follows) {
+      // Deleted rather than blank, so that a word emptied again counts as untouched.
+      if (others === undefined) delete draft.edits.readingHint;
+      else draft.edits.readingHint = others.hint;
+    }
+    isExtra = others === undefined && !isBlank;
   }
 
   $effect(() => {
@@ -101,7 +110,16 @@ export function createReadingHint({
       return answer?.kind === 'failed' ? answer.problem : undefined;
     },
 
-    /** Whether the hint is the app's draft, which Claude may replace. */
+    /**
+     * Whether the form shows the hint, which most words don't need. A hint that Anki holds shows even
+     * once it is emptied, so the learner sees what a save would remove.
+     */
+    get isShown(): boolean {
+      const isInAnki = (held()?.edits.readingHint ?? '').trim() !== '';
+      return others !== undefined || answer?.kind === 'failed' || isExtra || isInAnki;
+    },
+
+    /** Whether the hint is still the app's draft. */
     get isDraft(): boolean {
       return isDraft;
     },

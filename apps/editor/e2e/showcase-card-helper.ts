@@ -31,9 +31,9 @@ test('hero', async ({ page }) => {
 test('editor-other-readings', async ({ page }) => {
   await typeWordIntoNewCard(page, 'ספר');
   await pickWiktionaryEntry(page, 'book');
-  const hints = sectionTitled(page, 'Hints and examples');
-  await expect(hints.getByText('could also be read as:')).toBeVisible();
-  await captureSection(hints, 'editor-other-readings');
+  const hint = sectionTitled(page, 'Reading hint');
+  await expect(hint.getByText('could also be read as:')).toBeVisible();
+  await captureSection(hint, 'editor-other-readings');
 });
 
 // A narrow window, whose text stays readable beside another picture on the home page, and on a phone.
@@ -229,14 +229,11 @@ test.describe('the guide to extras', () => {
   test('extras-hint', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');
     await pickWiktionaryEntry(page, 'book');
-    await page.getByLabel('Reading hint').fill('קראתי ספר');
+    await page.getByRole('textbox', { name: 'Reading hint' }).fill('קראתי ספר');
     await expect(page.getByText("Make sure your hint doesn't also fit")).toBeVisible();
     await fitWindowToPage(page, HALF);
-    await saveBetween(
-      page.getByText('Reading hint', { exact: true }),
-      page.getByLabel('Reading hint'),
-      'extras-hint',
-    );
+    const hint = sectionTitled(page, 'Reading hint');
+    await saveBetween(hint, hint, 'extras-hint');
   });
 
   test('extras-example', async ({ page }) => {
@@ -285,7 +282,7 @@ test.describe('with Claude suggesting for ספר', () => {
     await typeWordIntoNewCard(page, 'ספר');
     await pickWiktionaryEntry(page, 'book');
     await typeEnglishMeaning(page, 'book');
-    const hints = sectionTitled(page, 'Hints and examples');
+    const hints = sectionTitled(page, 'Writing hint and examples');
     await hints.getByRole('button', { name: 'Suggest with Claude' }).click();
     await expect(hints.getByText('Suggested').first()).toBeVisible();
     await fitWindowToPage(page, HALF);

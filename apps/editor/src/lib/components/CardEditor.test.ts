@@ -92,7 +92,7 @@ describe('CardEditor', () => {
       test('are not shown', async () => {
         await renderConnectedEditor();
         await fillInputs({ word: 'דג', pointed: 'דָּג', gloss: 'fish' });
-        expect(screen.queryByLabelText('Reading hint', { selector: 'textarea' })).toBeNull();
+        expect(screen.queryByLabelText('Writing hint', { selector: 'textarea' })).toBeNull();
       });
     });
 
@@ -100,24 +100,24 @@ describe('CardEditor', () => {
       test('are shown, even while another input is blank', async () => {
         await renderConnectedEditor();
         await choosePartOfSpeech('Other');
-        expect(noteField('Reading hint')).toBeTruthy();
+        expect(noteField('Writing hint')).toBeTruthy();
       });
     });
 
     test('explain when to fill a field, outside the field', async () => {
       await renderConnectedEditor();
       await choosePartOfSpeech('Other');
-      const readingHint = noteField('Reading hint');
-      expect(readingHint.placeholder).toBe('');
+      const writingHint = noteField('Writing hint');
+      expect(writingHint.placeholder).toBe('');
       expect(
-        document.getElementById(readingHint.getAttribute('aria-describedby') ?? '')?.textContent,
-      ).toBe(FIELD_HELP.readingHint.other.summary);
+        document.getElementById(writingHint.getAttribute('aria-describedby') ?? '')?.textContent,
+      ).toBe(FIELD_HELP.writingHint.other.summary);
     });
 
     test('fold the examples under the summary', async () => {
       await renderConnectedEditor();
       await choosePartOfSpeech('Other');
-      const fold = screen.getByText(/ספר could be/).closest('details');
+      const fold = screen.getByText(/could be לשאול/).closest('details');
       expect(fold?.open).toBe(false);
       expect(fold?.querySelector('summary')?.textContent).toBe('For example');
     });
@@ -138,10 +138,10 @@ describe('CardEditor', () => {
     test('send an edit under its name in Anki', async () => {
       const requests = await renderConnectedEditor();
       await fillDag();
-      await typeInto(noteField('Reading hint'), 'הדג גדול');
+      await typeInto(noteField('Writing hint'), 'a fish, not a meal');
 
       expect(await addToDeck(requests)).toMatchObject({
-        fields: { 'Reading hint': 'הדג גדול' },
+        fields: { 'Writing hint': 'a fish, not a meal' },
       });
     });
 
@@ -255,12 +255,12 @@ describe('CardEditor', () => {
         'Meanings',
         'Grammar',
         'Media',
-        'Hints and examples',
+        'Writing hint and examples',
       ]);
       await addVariant();
       await addComment();
       expect(sectionHeadings().slice(4)).toEqual([
-        'Hints and examples',
+        'Writing hint and examples',
         'Unusual variants',
         'Comments',
       ]);
@@ -293,7 +293,7 @@ describe('CardEditor', () => {
       expect(shownFieldIds()).toContain('field-forms');
       await choosePartOfSpeech('Verb');
       expect(shownFieldIds()).not.toContain('field-forms');
-      expect(shownFieldIds()).toContain('field-readingHint');
+      expect(shownFieldIds()).toContain('field-writingHint');
     });
 
     describe('when a field is hidden after being edited', () => {

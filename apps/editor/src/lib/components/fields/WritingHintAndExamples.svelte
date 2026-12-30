@@ -10,9 +10,6 @@ import { hebrewWord } from '@anki-hebrew/card/inputs.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import Section from '../ui/Section.svelte';
 import Examples from './Examples.svelte';
-import FieldGrid from './FieldGrid.svelte';
-import ReadingHint from './ReadingHint.svelte';
-import type { ReadingHintState } from './reading-hint.svelte.ts';
 import SuggestButton from './SuggestButton.svelte';
 import WritingHint from './WritingHint.svelte';
 
@@ -22,7 +19,6 @@ let {
   edits,
   examples = $bindable(),
   held,
-  readingHint,
   claudeReady,
   suggested = $bindable(),
   onedit,
@@ -33,7 +29,6 @@ let {
   edits: FieldValues;
   examples: Example[];
   held: Held<CardDraft>;
-  readingHint: ReadingHintState;
   claudeReady: boolean;
   // What Claude last wrote into each field.
   suggested: Suggestions;
@@ -42,16 +37,14 @@ let {
 } = $props();
 
 const request = $derived(suggestRequest({ inputs, edits }, partOfSpeech));
-// Claude's phrase replaces the app's draft as it fills a blank hint.
-const editsToFill = $derived(readingHint.isDraft ? { ...edits, readingHint: '' } : edits);
 const word = $derived(hebrewWord(inputs).trim());
 </script>
 
 {#snippet suggest()}
   <SuggestButton
     {request}
-    blocker={suggestBlocker(request, { edits: editsToFill, examples })}
-    edits={editsToFill}
+    blocker={suggestBlocker(request, { edits, examples })}
+    {edits}
     {examples}
     {onedit}
     onexamples={(filled) => (examples = filled)}
@@ -60,21 +53,13 @@ const word = $derived(hebrewWord(inputs).trim());
   />
 {/snippet}
 
-<Section title="Hints and examples" actions={claudeReady ? suggest : undefined}>
-  <FieldGrid>
+<Section title="Writing hint and examples" actions={claudeReady ? suggest : undefined}>
+  <div class="flex flex-col gap-3">
     <WritingHint
       {partOfSpeech}
       {edits}
       held={held?.edits}
       suggestion={suggested.writingHint}
-      {onedit}
-    />
-    <ReadingHint
-      {partOfSpeech}
-      {edits}
-      held={held?.edits}
-      suggestion={suggested.readingHint}
-      hint={readingHint}
       {onedit}
     />
     <Examples
@@ -85,5 +70,5 @@ const word = $derived(hebrewWord(inputs).trim());
       {word}
       withoutWord={examplesWithoutWord({ examples, inputs, formsField: edits.forms ?? '' })}
     />
-  </FieldGrid>
+  </div>
 </Section>

@@ -64,6 +64,7 @@ Give each thing one name, the same everywhere:
   “+ Add a comment to show with the answer”. The field shows once it holds text, whoever wrote it, or
   once the word needs it. A field that most words use always shows, such as images, recordings, and
   examples.
+  The Reading hint has no button, because the app knows which words need one, and shows it only for those.
   *Rejected: a short label with an info icon, because a newcomer doesn't know to look there.*
 - **Claude being off is an offer, not a fault**: one quiet line in the header, saying what Claude
   would do for a card and roughly what it costs.

@@ -34,11 +34,12 @@ import { describeError } from '#lib/problem.ts';
 import type { NeededInput, SaveBlocker } from '#lib/save-messages.ts';
 import Comments from './fields/Comments.svelte';
 import FieldGrid from './fields/FieldGrid.svelte';
-import HintsAndExamples from './fields/HintsAndExamples.svelte';
 import { createOptionalFields } from './fields/optional-fields.svelte.ts';
+import ReadingHint from './fields/ReadingHint.svelte';
 import { createReadingHint } from './fields/reading-hint.svelte.ts';
 import TextField from './fields/TextField.svelte';
 import UnusualVariants from './fields/UnusualVariants.svelte';
+import WritingHintAndExamples from './fields/WritingHintAndExamples.svelte';
 import GrammarInputs from './grammar/GrammarInputs.svelte';
 import Header from './header/Header.svelte';
 import { createDeckWords } from './meanings/deck-words.svelte.ts';
@@ -115,7 +116,7 @@ const UNKNOWN_SETUP: AnkiSetup = {
   hasAddedWord: true,
 };
 let ankiSetup: AnkiSetup = $state.raw(UNKNOWN_SETUP);
-// Here rather than in “Hints and examples”, which goes away while an undone pick leaves the word
+// Here rather than in “Writing hint and examples”, which goes away while an undone pick leaves the word
 // without a part of speech.
 let suggested: Suggestions = $state.raw({});
 
@@ -160,6 +161,7 @@ const deckWords = createDeckWords({
 // Looked up apart from `lookup.answer`, which stops once an entry is picked.
 const readingHint = createReadingHint({
   draft,
+  held: () => held,
   spelledWord: () => {
     const { partOfSpeech, wordPointed: pointed } = draft.inputs;
     if (partOfSpeech === undefined || word.trim() === '') return undefined;
@@ -288,7 +290,16 @@ $effect(() => keepWordInProgress(wordInProgress));
     {/if}
   </Section>
 
-  <!-- Not “the rest is optional”, since some words do need a hint. -->
+  {#if draft.inputs.partOfSpeech !== undefined}
+    <ReadingHint
+      partOfSpeech={draft.inputs.partOfSpeech}
+      edits={draft.edits}
+      held={held?.edits}
+      hint={readingHint}
+      onedit={optionalFields.setEdit}
+    />
+  {/if}
+
   {#if openedNote === undefined}
     <p class="hint">
       Your word needs only the parts above. Each section below makes its cards better.
@@ -308,13 +319,12 @@ $effect(() => keepWordInProgress(wordInProgress));
 
   {#if draft.inputs.partOfSpeech !== undefined}
     {@const partOfSpeech = draft.inputs.partOfSpeech}
-    <HintsAndExamples
+    <WritingHintAndExamples
       inputs={draft.inputs}
       {partOfSpeech}
       edits={draft.edits}
       bind:examples={draft.examples}
       {held}
-      {readingHint}
       {claudeReady}
       bind:suggested
       onedit={optionalFields.setEdit}
