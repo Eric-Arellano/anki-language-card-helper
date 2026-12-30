@@ -55,7 +55,7 @@ describe('examplesToAnkiFieldHtml', () => {
       );
     });
 
-    test('escapes around the bold and inside it', () => {
+    test('escapes around the bold', () => {
       expect(
         examplesToAnkiFieldHtml([{ hebrew: 'א<ב צה"ל & ג', english: '' }], { forms: ['צה״ל'] }),
       ).toBe('<bdi lang="he">א&lt;ב <b>צה"ל</b> &amp; ג</bdi>');
@@ -94,7 +94,11 @@ describe('examplesFromHtml', () => {
     });
 
     test.each([
-      ['two Hebrew parts', '<bdi lang="he">רכבת</bdi> (train) <bdi lang="he">כרטיס</bdi>'],
+      [
+        'two Hebrew parts',
+        '<bdi lang="he">רכבת</bdi> (train) <bdi lang="he">כרטיס</bdi>' +
+          '<span class="sep"> — </span><span lang="en">ticket</span>',
+      ],
       ['English with no separator', '<bdi lang="he">רכבת</bdi><span lang="en">train</span>'],
       ['English in parentheses', '<bdi lang="he">רכבת</bdi> (train)'],
     ])('keeps %s together, rather than guess them apart', (_, line) => {

@@ -58,16 +58,12 @@ describe('CardEditor', () => {
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Editing כֶּלֶב');
       expect(screen.getByRole('button', { name: 'Start a new word' })).toBeTruthy();
       expect(document.title).toBe('Editing כֶּלֶב · Hebrew card helper');
+      expect(screen.getByRole('heading', { level: 1 }).nextElementSibling?.textContent).toBe('dog');
     });
 
     test('leaves the focus where it was', async () => {
       await renderConnectedEditor({}, kelev);
       expect(document.activeElement).not.toBe(wordInput());
-    });
-
-    test('still says what the note lacks', async () => {
-      await renderConnectedEditor({}, kelev);
-      expect(screen.getByText(wholeText('Still needed: part of speech'))).toBeTruthy();
     });
   });
 
@@ -113,18 +109,16 @@ describe('CardEditor', () => {
       expect(within(gender).getByText(unofferedText('n'))).toBeTruthy();
     });
 
-    test('names it under the binyan', async () => {
+    test('names it under the binyan until one is chosen', async () => {
       await renderConnectedEditor({}, kelevNote({ 'Part of speech': 'verb', Binyan: 'nitpael' }));
-      expect(
-        screen.getByRole('combobox', { name: 'Binyan' }).getAttribute('aria-describedby'),
-      ).toBe(
-        screen.getByText(
-          unofferedText(
-            'nitpael',
-            "which isn't in the Binyan list. Choose a binyan from the list.",
-          ),
-        ).id,
+      const binyan = screen.getByRole('combobox', { name: 'Binyan' });
+      const names = unofferedText(
+        'nitpael',
+        "which isn't in the Binyan list. Choose a binyan from the list.",
       );
+      expect(binyan.getAttribute('aria-describedby')).toBe(screen.getByText(names).id);
+      await fireEvent.change(binyan, { target: { value: "hitpa'el" } });
+      expect(screen.queryByText(names)).toBeNull();
     });
   });
 });

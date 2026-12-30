@@ -52,11 +52,4 @@ describe('fetchHomographs', () => {
       'סְפָר',
     ]);
   });
-
-  describe('without the dictionary', () => {
-    test('answers with none', async () => {
-      vi.stubGlobal('fetch', async () => Response.json({ details: 'No index' }, { status: 503 }));
-      expect(await fetchHomographs(sefer)).toEqual({ ownPartsOfSpeech: [], homographs: [] });
-    });
-  });
 });

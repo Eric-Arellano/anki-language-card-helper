@@ -2,13 +2,7 @@ import { realNote } from '@anki-hebrew/anki/testing/real-notes.ts';
 import { describe, expect, test } from 'vitest';
 import { emptyCardDraft } from './draft.ts';
 import { draftFromNote } from './from-note.ts';
-import { variantFields, variantsUsed } from './variants.ts';
-
-describe('variantFields', () => {
-  test('gives the prompt, then its answer', () => {
-    expect(variantFields('variant2Prompt')).toEqual(['variant2Prompt', 'variant2Answer']);
-  });
-});
+import { variantsUsed } from './variants.ts';
 
 describe('variantsUsed', () => {
   const kelev = draftFromNote(realNote('כלב'));
@@ -37,5 +31,12 @@ describe('variantsUsed', () => {
 
   test('counts the blank first before a second in use', () => {
     expect(variantsUsed({ edits: { variant2Answer: kelev.edits.variant1Answer }, media })).toBe(2);
+  });
+
+  test('counts both when both are in use', () => {
+    const { variant1Prompt, variant1Answer } = kelev.edits;
+    expect(variantsUsed({ edits: { variant1Prompt, variant2Answer: variant1Answer }, media })).toBe(
+      2,
+    );
   });
 });

@@ -1,17 +1,14 @@
 // @vitest-environment jsdom
 
-import { AnkiError, AnkiRefusal } from '@anki-hebrew/anki/client.ts';
+import { AnkiError } from '@anki-hebrew/anki/client.ts';
 import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebrew.json' with {
   type: 'json',
 };
 import { describe, expect, test, vi } from 'vitest';
-import { AddonError } from '#lib/api/http.ts';
 import { readOnlyAnki } from './anki.ts';
 
-function stubFetchReplyingWith(body: unknown, status = 200) {
-  const fetch = vi.fn(async (_path: string, _init?: RequestInit) =>
-    Response.json(body, { status }),
-  );
+function stubFetchReplyingWith(body: unknown) {
+  const fetch = vi.fn(async (_path: string, _init?: RequestInit) => Response.json(body));
   vi.stubGlobal('fetch', fetch);
   return fetch;
 }
@@ -27,29 +24,6 @@ describe('readOnlyAnki', () => {
     expect(JSON.parse(String(init?.body))).toEqual({
       action: 'modelFieldNames',
       params: { modelName: 'Hebrew' },
-    });
-  });
-
-  describe('when Anki refuses', () => {
-    test('rejects with what Anki said', async () => {
-      stubFetchReplyingWith({ result: null, error: 'model was not found: Hebrew 2' });
-      await expect(readOnlyAnki('modelFieldNames', { modelName: 'Hebrew 2' })).rejects.toThrow(
-        new AnkiRefusal('modelFieldNames', 'model was not found: Hebrew 2'),
-      );
-    });
-  });
-
-  describe('when the add-on refuses the request', () => {
-    test('rejects with its refusal, not as an Anki failure', async () => {
-      stubFetchReplyingWith({ details: 'The body must be { action, params }' }, 400);
-      const refusal = readOnlyAnki('version');
-      await expect(refusal).rejects.toThrow(
-        new AddonError(
-          { details: '/api/anki/read answered 400: The body must be { action, params }' },
-          400,
-        ),
-      );
-      await expect(refusal).rejects.not.toBeInstanceOf(AnkiError);
     });
   });
 

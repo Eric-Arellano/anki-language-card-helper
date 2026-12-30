@@ -16,6 +16,12 @@ const recording = {
   blob: new Blob(['mp3']),
 } as const;
 const found = { ...recording, foundFor: 'דג' } as const;
+const uncheckedFish = {
+  english: 'fish',
+  key: 'fish',
+  definitions: ['fish'],
+  checked: false,
+} as const;
 
 function dagDraft(images: Attachment[]): CardDraft {
   const empty = emptyCardDraft();
@@ -41,6 +47,12 @@ describe('isUntouched', () => {
     const empty = emptyCardDraft();
     expect(isUntouched({ ...empty, inputs: { ...empty.inputs, word: 'ד' } })).toBe(false);
   });
+
+  test('ignores a definition until it is checked', () => {
+    const draft = emptyCardDraft();
+    draft.inputs.meanings.push(uncheckedFish);
+    expect(isUntouched(draft)).toBe(true);
+  });
 });
 
 describe('changedBeyondWord', () => {
@@ -53,11 +65,10 @@ describe('changedBeyondWord', () => {
 
   test('ignores a definition until it is checked', () => {
     const now = emptyCardDraft();
-    const definition = { english: 'fish', key: 'fish', definitions: ['fish'] };
-    now.inputs.meanings.push({ ...definition, checked: false });
+    now.inputs.meanings.push(uncheckedFish);
     expect(changedBeyondWord(emptyCardDraft(), now)).toBe(false);
     expect(changedBeyondWord(now, emptyCardDraft())).toBe(false);
-    now.inputs.meanings = [{ ...definition, checked: true }];
+    now.inputs.meanings = [{ ...uncheckedFish, checked: true }];
     expect(changedBeyondWord(emptyCardDraft(), now)).toBe(true);
   });
 
@@ -73,6 +84,12 @@ describe('changedBeyondWord', () => {
       change(now);
       expect(changedBeyondWord(emptyCardDraft(), now)).toBe(true);
     });
+  });
+
+  test('is true without a field that the draft began with', () => {
+    const start = emptyCardDraft();
+    start.edits.comments = 'freshwater';
+    expect(changedBeyondWord(start, emptyCardDraft())).toBe(true);
   });
 
   describe('with an attachment in both', () => {
@@ -93,6 +110,14 @@ describe('changedBeyondWord', () => {
       const now = emptyCardDraft();
       now.media.audio = { word: found, verbPast: found };
       expect(changedBeyondWord(emptyCardDraft(), now)).toBe(false);
+    });
+
+    test('is false where the draft began with it too, as it does once Anki adds the word', () => {
+      const start = emptyCardDraft();
+      start.media.audio.word = found;
+      const now = emptyCardDraft();
+      now.media.audio.word = found;
+      expect(changedBeyondWord(start, now)).toBe(false);
     });
 
     test('is true where it replaces the one the draft began with', () => {

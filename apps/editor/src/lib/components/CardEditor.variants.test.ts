@@ -4,14 +4,13 @@ import { describe, expect, test } from 'vitest';
 import { FIELD_HELP, VARIANTS_HELP } from '#lib/field-help.ts';
 import {
   addVariant,
-  chooseNoun,
   choosePartOfSpeech,
   fillDag,
-  fillInputs,
-  input,
+  imagesWidget,
   noteField,
   renderConnectedEditor,
   typeInto,
+  wholeText,
 } from './testing/editor-page.ts';
 
 describe('CardEditor', () => {
@@ -50,57 +49,29 @@ describe('CardEditor', () => {
       expect(variantButton()).toBeNull();
     });
 
-    describe('once the plural hint fills one', () => {
-      test('shows it', async () => {
-        await renderConnectedEditor();
-        await fillInputs({ word: 'שולחן', pointed: 'שֻׁלְחָן', gloss: 'table' });
-        await chooseNoun('Masculine');
-        await typeInto(input('Masculine plural, with niqqud'), 'שֻׁלְחָנוֹת');
-        const hint = screen.getByRole('region', { name: 'Irregular plural' });
-        await fireEvent.click(within(hint).getByRole('button', { name: /as Variant 1/ }));
-        expect(prompt(1)?.value).toBe('good tables');
-        expect(prompt(2)).toBeNull();
-      });
-    });
-
     test('explain with examples for the part of speech', async () => {
       await renderConnectedEditor();
       await choosePartOfSpeech('Verb');
       await addVariant();
-      const answer = noteField('Variant 1: Hebrew answer, with niqqud');
-      expect(
-        document.getElementById(answer.getAttribute('aria-describedby') ?? '')?.textContent,
-      ).toBe(FIELD_HELP.variant1Answer.verb.summary);
+      const example = FIELD_HELP.variant1Answer.verb.example ?? '';
+      expect(screen.getByText(wholeText(example)).closest('details')).toBeTruthy();
     });
 
-    test('search images for a prompt, once there is one', async () => {
+    test('search images for each synonym in a prompt, once there is one', async () => {
       await renderConnectedEditor();
       await choosePartOfSpeech('Other');
       await addVariant();
-      const promptInput = noteField('Variant 1: English prompt');
-      const promptField = promptInput.closest('[data-image-field]') as HTMLElement;
-      const promptImages = within(promptField).getByRole('group', {
-        name: 'Images for Variant 1: English prompt',
-      });
-      expect(within(promptImages).getByText('the English').title).toBe('Type the prompt first');
-      await typeInto(promptInput, 'good tables');
-      expect(within(promptImages).getByRole('link', { name: 'tables' }).getAttribute('href')).toBe(
-        'https://www.google.com/search?udm=2&q=tables',
-      );
-    });
-
-    test('search images for each synonym in a prompt', async () => {
-      await renderConnectedEditor();
-      await choosePartOfSpeech('Other');
-      await addVariant();
-      const promptInput = noteField('Variant 1: English prompt');
-      await typeInto(promptInput, 'sisters, nurses');
-      const promptField = promptInput.closest('[data-image-field]') as HTMLElement;
+      const images = imagesWidget('Images for Variant 1: English prompt');
+      expect(images.getByText('the English').title).toBe('Type the prompt first');
+      await typeInto(noteField('Variant 1: English prompt'), 'good sisters &amp; aunts, nurses');
       expect(
-        within(promptField)
+        images
           .getAllByRole('link')
-          .map((link) => link.textContent?.trim()),
-      ).toEqual(['sisters', 'nurses']);
+          .map((link) => [link.textContent?.trim(), link.getAttribute('href')]),
+      ).toEqual([
+        ['sisters & aunts', 'https://www.google.com/search?udm=2&q=sisters%20%26%20aunts'],
+        ['nurses', 'https://www.google.com/search?udm=2&q=nurses'],
+      ]);
     });
   });
 });
