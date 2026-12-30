@@ -109,7 +109,7 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
       'The word, its niqqud, Gender, Binyan, Root and Forms come from Wiktionary. The learner ' +
       'chose each of the Meanings, whose wording may be their own, Wiktionary’s or Claude’s. ' +
       'The other fields have this help beside each. The learner wrote them, or had Claude suggest ' +
-      'the Examples, Writing hint or Reading hint:\n' +
+      'the Examples or Writing hint:\n' +
       `- Writing hint: ${guidanceText(FIELD_HELP.writingHint[partOfSpeech])}\n` +
       `- Reading hint: ${guidanceText(FIELD_HELP.readingHint[partOfSpeech])}\n` +
       `- Variants: ${VARIANTS_HELP}\n` +
@@ -152,6 +152,10 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
       'choice, so never ask for one to be filled.\n' +
       '- Hebrew that is correct and natural, even where you would have phrased it differently, ' +
       'and the choice of examples.\n' +
+      '- A Reading hint in English that says what the word isn’t, such as “a noun, not ‘barber’”. ' +
+      'It translates the other words, not this one. It needn’t rule out a listed word that a ' +
+      'learner would hardly ever meet, like ספר as “frontier”, but it does need to rule out the ' +
+      'common ones.\n' +
       '- A meaning that is right, however it is worded, and any meaning left out. The learner ' +
       'lists only the meanings they want to learn.\n' +
       '- A meaning without brackets that no one would misread, such as:\n' +

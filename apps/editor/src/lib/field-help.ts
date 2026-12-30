@@ -68,19 +68,21 @@ const TO_ASK_WRITING_HINT = writingHintHelp(
 function readingHintHelp(example: string): Guidance {
   return {
     summary:
-      'If the Hebrew without niqqud could be read as more than one word, write a short Hebrew ' +
-      'phrase that shows which one.',
-    example: `${example} Don't translate it, because the English is the answer.`,
+      'If the Hebrew without niqqud could be read as more than one word, write a short hint that ' +
+      'shows which one.',
+    example: `${example} Don't translate the word, because the English is the answer.`,
   };
 }
 
 const BOOK_READING_HINT = readingHintHelp(
-  'ספר could be “book”, “barber” or “he counted”, so for “book” write “קראתי ספר”.',
+  'ספר could be “book”, “barber” or “he counted”, so for “book” write “a noun, not ‘barber’” or ' +
+    '“קראתי ספר”.',
 );
 
 function howToReplaceTheDraft(example: string): string {
   return (
-    `Try a short Hebrew phrase, because it shows the word in use. ${example} ` +
+    "Say in English what the word isn't, as the card helper's draft does. Or write a short Hebrew " +
+    `phrase, using only words you know. ${example} ` +
     "Don't translate the word in your hint, because the English is the answer."
   );
 }
@@ -167,12 +169,14 @@ export const FIELD_HELP = {
   readingHint: {
     noun: BOOK_READING_HINT,
     verb: readingHintHelp(
-      'לפנות could be “to turn” or “to clear”, so for “to turn” write “לפנות ימינה”.',
+      'לפנות could be “to turn” or “to clear”, so for “to turn” write “not ‘to clear’” or “לפנות ימינה”.',
     ),
-    adjective: readingHintHelp('ישן could be “old” or “sleeping”, so for “old” write “בית ישן”.'),
+    adjective: readingHintHelp(
+      'ישן could be “old” or “sleeping”, so for “old” write “not ‘sleeping’” or “בית ישן”.',
+    ),
     adverb: BOOK_READING_HINT,
     preposition: readingHintHelp(
-      'עם could be “with” or “a people”, so for “with” write “באתי עם חבר”.',
+      'עם could be “with” or “a people”, so for “with” write “not ‘a people’” or “באתי עם חבר”.',
     ),
     phrase: BOOK_READING_HINT,
     other: BOOK_READING_HINT,

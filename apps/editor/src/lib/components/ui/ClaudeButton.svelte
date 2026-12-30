@@ -8,6 +8,7 @@ let {
   label,
   title,
   blocker,
+  done,
   status,
   failure,
   onclick,
@@ -17,6 +18,8 @@ let {
   title: string;
   // Why there is nothing to ask for yet, which disables the button.
   blocker: string | undefined;
+  // What Claude did, like “Improved by Claude”, which takes the button's place once nothing is left.
+  done?: string;
   status: ClaudeCallStatus;
   // What Claude couldn't do, as a sentence that the reason follows.
   failure: string;
@@ -25,30 +28,35 @@ let {
 
 const id = $props.id();
 const busy = $derived(status.kind === 'asking');
+const isDone = $derived(done !== undefined && !busy);
 </script>
 
 <!-- In its section's header, so the status line stacks under the button, kept narrow. -->
 <div class="flex max-w-sm flex-col items-start gap-1 sm:items-end">
-  <button
-    type="button"
-    class="inline-flex items-center gap-2 border-violet-700 text-left bg-violet-950/40 text-violet-300 hover:bg-violet-900/50"
-    disabled={blocker !== undefined || busy}
-    aria-busy={busy}
-    {title}
-    aria-describedby="{id}-cost {id}-status"
-    {onclick}
-  >
-    {#if busy}
-      <Spinner class="border-violet-900 border-t-violet-400" />
-    {/if}
-    {label}
-    <ClaudeCost id="{id}-cost" />
-  </button>
+  {#if !isDone}
+    <button
+      type="button"
+      class="inline-flex items-center gap-2 border-violet-700 text-left bg-violet-950/40 text-violet-300 hover:bg-violet-900/50"
+      disabled={blocker !== undefined || busy}
+      aria-busy={busy}
+      {title}
+      aria-describedby="{id}-cost {id}-status"
+      {onclick}
+    >
+      {#if busy}
+        <Spinner class="border-violet-900 border-t-violet-400" />
+      {/if}
+      {label}
+      <ClaudeCost id="{id}-cost" />
+    </button>
+  {/if}
   <p id="{id}-status" class="hint sm:text-right" aria-live="polite">
-    {#if blocker !== undefined}
-      {blocker}
-    {:else if status.kind === 'asking'}
+    {#if isDone}
+      ✓ {done}
+    {:else if busy}
       Asking Claude…
+    {:else if blocker !== undefined}
+      {blocker}
     {:else if status.kind === 'failed'}
       <span class="text-red-400">{failure} {status.message}</span>
       {#if status.details !== undefined}

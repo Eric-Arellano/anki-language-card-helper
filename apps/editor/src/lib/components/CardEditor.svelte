@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import { FIELDS, type FieldKey } from '@anki-hebrew/anki/note-type.ts';
-import { meaningsRequest } from '@anki-hebrew/card/ai/meanings-request.ts';
+import { meaningsImprovement, meaningsRequest } from '@anki-hebrew/card/ai/meanings-request.ts';
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import {
@@ -246,7 +246,14 @@ $effect(() => keepWordInProgress(wordInProgress));
     held={held?.inputs.meanings}
     {prepositions}
     {deckWords}
-    claudeRequest={draft.inputs.partOfSpeech !== undefined && claudeReady
+    improvement={claudeReady
+      ? meaningsImprovement({
+          word,
+          partOfSpeech: draft.inputs.partOfSpeech,
+          meanings: draft.inputs.meanings,
+        })
+      : undefined}
+    claudeRequest={draft.inputs.partOfSpeech !== undefined
       ? meaningsRequest(
           {
             partOfSpeech: draft.inputs.partOfSpeech,

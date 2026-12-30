@@ -59,20 +59,20 @@ that opens the examples is also the one that fills them in.
 
 ### Claude's buttons
 
-- **Each part has a button of its own**: the meanings, the Reading hint and the examples. A learner can take one without
-  the other, and a click fills only the part it sits beside.
-  - *Rejected: one button for the hint and the examples, because it would fill two places on the page.*
+- **Each part has a button of its own**: the meanings and the examples. A learner can take one without the other, and a
+  click fills only the part it sits beside. The Reading hint has none, because the card helper drafts it, and
+  `reading-hint.ts` says why Claude doesn't.
 - **One more button will do all of it in order**, for a learner who wants everything. “Fill in the rest with Claude, in the
   form” in `word-sets.md` adds it above “Make your cards better”, after this plan. The buttons here stay beside it.
-- **A button shows only while Claude has something to write there.** The hint's shows until someone replaces the draft.
-  The examples' shows while every example is blank.
+- **The examples' button shows only while every example is blank.**
+  **Open:** whether it should stay instead, as the one for the meanings does. That one says why it can't be clicked, and
+  “✓ Improved by Claude” takes its place, because a button that disappears was confusing.
   *Rejected: having Claude write another example or replace its own, because it already writes one for each meaning.*
 - **“Improve with Claude” and “Check and add” stay as they are.**
 
 ### The Reading hint
 
-The card helper drafts it, by the rules in `draft-the-reading-hint.md`. That plan also has what the form says about
-replacing the draft, and the hint's “Improve with Claude” button.
+The card helper drafts it, by the rules in `packages/card/src/reading-hint.ts`.
 
 - **Its section comes after “Grammar”, only for a word that needs one.** That is above the line that says what the word
   needs, and after the meanings and the part of speech, because the draft follows from them.
@@ -89,8 +89,6 @@ replacing the draft, and the hint's “Improve with Claude” button.
 
 - **The Writing hint goes first.** This plan starts after “Remove the Writing hint” in
   `tell-same-english-words-apart.md`, so no code is written to hide a field that is about to go.
-- **“Let Claude improve the hint”** in `draft-the-reading-hint.md` can land before or after the PRs here. “Suggest with
-  Claude” no longer writes the Reading hint, so until then nothing asks Claude for one.
 
 ## PR 1: Put Claude's button beside the examples
 

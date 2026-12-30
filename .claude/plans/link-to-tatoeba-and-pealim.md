@@ -5,7 +5,7 @@
 Many learners won't want to use AI. Without Claude, examples and a verb's prepositions are left to them, and a link to
 the right page of another site is the most the app can offer.
 
-`draft-the-reading-hint.md` covers the Reading hint, which needs no AI. `tell-same-english-words-apart.md` covers two
+The card helper drafts the Reading hint, which needs no AI. `tell-same-english-words-apart.md` covers two
 Hebrew words with the same English.
 
 | Claude's job | Without Claude today | After this plan | Still needs Claude or the learner |
