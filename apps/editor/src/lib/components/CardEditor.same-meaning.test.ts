@@ -25,7 +25,7 @@ const CAR_ALSO_MECHONIT =
 
 const NOTICE =
   'Your deck also has מְכוֹנִית for “car”, so the Writing card will say “not מְכוֹנִית”. ' +
-  'To learn the difference instead, add it to the meaning in brackets, like “car (formal)”.';
+  'To learn the difference instead, add it to the meaning in brackets, like “boat (small)”.';
 
 async function fillOto() {
   await fillInputs({ word: 'אוטו', pointed: 'אוֹטוֹ', gloss: 'car' });
@@ -39,7 +39,7 @@ describe('CardEditor', () => {
       await fillOto();
       expect(await meaningsList().findByText(wholeText(NOTICE))).toBeTruthy();
 
-      await typeInto(screen.getByLabelText('English meaning'), 'car (slang)');
+      await typeInto(screen.getByLabelText('English meaning'), 'car (any vehicle)');
       expect(meaningsList().queryByText(/Your deck also has/)).toBeNull();
       expect(
         meaningsList().getByText('Make sure your brackets tell your word apart from:'),

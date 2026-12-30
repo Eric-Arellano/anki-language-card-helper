@@ -3,6 +3,8 @@ import { type DeckWord, otherWordsFor, otherWordsToName } from './other-words.ts
 
 const mechonit: DeckWord = { word: 'מְכוֹנִית', meanings: ['car (formal register)'] };
 const oto: DeckWord = { word: 'אוֹטוֹ', meanings: ['car (informal register)'] };
+const sira: DeckWord = { word: 'סִירָה', meanings: ['boat (small)'] };
+const oniya: DeckWord = { word: 'אֳנִיָּה', meanings: ['boat (large)'] };
 const lalechet: DeckWord = { word: 'לָלֶכֶת', meanings: ['to walk, go', 'to leave (a place)'] };
 
 describe('otherWordsFor', () => {
@@ -18,12 +20,25 @@ describe('otherWordsFor', () => {
     expect(otherWordsFor('car', [oto, { ...oto }]).named).toEqual(['אוֹטוֹ']);
   });
 
+  test.each(['(colloquial) to want', '(Biblical) to want'])(
+    'leaves out a word that means it only as “%s”',
+    (uncommon) => {
+      const lavo: DeckWord = { word: 'לָבוֹא', meanings: ['to come', uncommon] };
+      expect(otherWordsFor('to want', [lavo])).toEqual({
+        named: [],
+        sharedSenses: [],
+        toldApart: [],
+      });
+      expect(otherWordsFor('to come', [lavo]).named).toEqual(['לָבוֹא']);
+    },
+  );
+
   describe('when the English has brackets', () => {
     test('names only a word whose brackets are the same', () => {
-      expect(otherWordsFor('car (formal register)', [mechonit, oto])).toEqual({
-        named: ['מְכוֹנִית'],
-        sharedSenses: ['car'],
-        toldApart: [oto],
+      expect(otherWordsFor('boat (small)', [sira, oniya])).toEqual({
+        named: ['סִירָה'],
+        sharedSenses: ['boat'],
+        toldApart: [oniya],
       });
     });
 

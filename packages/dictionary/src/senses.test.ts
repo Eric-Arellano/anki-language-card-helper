@@ -5,6 +5,7 @@ import {
   senseKeys,
   sensesAsWritten,
   sharedSenses,
+  startsWithRegister,
 } from './senses.ts';
 
 // The meanings are as notes in the deck or Wiktionary's definitions write them.
@@ -188,20 +189,36 @@ describe('sharedSenses', () => {
 
 describe('asidesTellApart', () => {
   test('needs an aside of our own, whatever the other word has', () => {
-    expect(asidesTellApart(['car (formal register)'], ['car'])).toBe(true);
-    expect(asidesTellApart(['car'], ['car (formal register)'])).toBe(false);
+    expect(asidesTellApart(['boat (small)'], ['boat'])).toBe(true);
+    expect(asidesTellApart(['boat'], ['boat (small)'])).toBe(false);
     expect(asidesTellApart(['car ()'], ['car'])).toBe(false);
   });
 
   test('reads an aside the same however it is punctuated', () => {
-    expect(asidesTellApart(['car - formal'], ['car'])).toBe(true);
-    expect(asidesTellApart(['car [formal]'], ['car'])).toBe(true);
-    expect(asidesTellApart(['car - formal'], ['car (formal)'])).toBe(false);
+    expect(asidesTellApart(['boat - small'], ['boat'])).toBe(true);
+    expect(asidesTellApart(['boat [small]'], ['boat'])).toBe(true);
+    expect(asidesTellApart(['boat - small'], ['boat (small)'])).toBe(false);
   });
 
   test('needs an aside that the other word lacks', () => {
-    expect(asidesTellApart(['car (formal register)'], ['car (informal register)'])).toBe(true);
-    expect(asidesTellApart(['car (formal register)'], ['Car (Formal  register)'])).toBe(false);
+    expect(asidesTellApart(['boat (small)'], ['boat (large)'])).toBe(true);
+    expect(asidesTellApart(['boat (very small)'], ['Boat (Very  small)'])).toBe(false);
+  });
+
+  test.each([
+    ['car (formal register)', 'car'],
+    ['car (formal register)', 'car (informal register)'],
+    ['car (neutral register)', 'car (any vehicle)'],
+    ['car (more informal)', 'car'],
+    ['car (colloquial, slang)', 'car'],
+  ])('doesn’t count a label for the register: “%s” beside “%s”', (ours, theirs) => {
+    expect(asidesTellApart([ours], [theirs])).toBe(false);
+  });
+
+  test('counts what an aside says beyond the register', () => {
+    expect(asidesTellApart(['car (formal) (any vehicle)'], ['car (formal)'])).toBe(true);
+    expect(asidesTellApart(['car (formal, any vehicle)'], ['car'])).toBe(true);
+    expect(asidesTellApart(['dress (formal clothes)'], ['dress'])).toBe(true);
   });
 
   test('needs one for every shared sense', () => {
@@ -212,5 +229,18 @@ describe('asidesTellApart', () => {
 
   test('ignores an aside on a meaning the other word lacks', () => {
     expect(asidesTellApart(['car', 'vehicle (any)'], ['car'])).toBe(false);
+  });
+});
+
+describe('startsWithRegister', () => {
+  test.each([
+    ['(colloquial) to want', true],
+    ['(transitive, colloquial) to want', true],
+    ['[slang] car', true],
+    ['car (colloquial)', false],
+    ['(transitive) to know', false],
+    ['formal', false],
+  ])('for “%s”: %s', (meaning, expected) => {
+    expect(startsWithRegister(meaning)).toBe(expected);
   });
 });

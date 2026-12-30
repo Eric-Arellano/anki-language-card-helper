@@ -5,7 +5,12 @@
 // *Rejected: accepting either word as the answer, because the learner could always type the one they
 // already know.*
 
-import { asidesTellApart, sharedSenses } from '@anki-hebrew/dictionary/senses.ts';
+import {
+  asidesTellApart,
+  sharedSenses,
+  startsWithRegister,
+} from '@anki-hebrew/dictionary/senses.ts';
+import { isRareSense } from './rare-senses.ts';
 
 /** Another word in the deck, pointed where the deck has its niqqud, and its English. */
 export type DeckWord = { word: string; meanings: readonly string[] };
@@ -24,12 +29,23 @@ export type OtherWordsForMeaning = {
   toldApart: readonly DeckWord[];
 };
 
+// A learner who sees “to want” doesn't think of a word that means it only in slang or in the Bible.
+// Claude starts only such uncommon meanings with a label, and ends an everyday casual one with it.
+function withoutUncommonMeanings({ word, meanings }: DeckWord): DeckWord {
+  return {
+    word,
+    meanings: meanings.filter((theirs) => !startsWithRegister(theirs) && !isRareSense(theirs)),
+  };
+}
+
 /** Which of the deck's other words mean `english` too, and which of them its cards name. */
 export function otherWordsFor(
   english: string,
   deckWords: readonly DeckWord[],
 ): OtherWordsForMeaning {
-  const sharing = deckWords.filter(({ meanings }) => sharedSenses([english], meanings).length > 0);
+  const sharing = deckWords
+    .map(withoutUncommonMeanings)
+    .filter(({ meanings }) => sharedSenses([english], meanings).length > 0);
   const named = sharing.filter(({ meanings }) => !asidesTellApart([english], meanings));
   return {
     named: [...new Set(named.map(({ word }) => word))],
