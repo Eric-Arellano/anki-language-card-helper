@@ -13,27 +13,11 @@ import { findSameMeaningNotes } from './same-meaning-notes.ts';
 
 describe('findSameMeaningNotes', () => {
   describe('when other words share a meaning', () => {
-    test('lists each with the meanings it shares and its hint', async () => {
+    test('lists each, pointed, with all its meanings', async () => {
       const { anki, calls } = ankiWithNotes(mechonitOtoNotes);
       expect(await findSameMeaningNotes(anki, ['car', 'automobile'], ['רכב'])).toEqual([
-        {
-          noteId: 1751762491688,
-          word: 'מכונית',
-          wordPointed: 'מְכוֹנִית',
-          sharedMeanings: ['car'],
-          theirMeanings: ['car (formal register)'],
-          toldApartByAsides: false,
-          writingHint: '',
-        },
-        {
-          noteId: 1751762573921,
-          word: 'אוטו',
-          wordPointed: 'אוֹטוֹ',
-          sharedMeanings: ['car'],
-          theirMeanings: ['car (informal register)'],
-          toldApartByAsides: false,
-          writingHint: '',
-        },
+        { noteId: 1751762491688, word: 'מְכוֹנִית', meanings: ['car (formal register)'] },
+        { noteId: 1751762573921, word: 'אוֹטוֹ', meanings: ['car (informal register)'] },
       ]);
       expect(calls[0]).toEqual({
         action: 'findNotes',
@@ -43,28 +27,16 @@ describe('findSameMeaningNotes', () => {
       });
     });
 
-    test('marks each that an aside already tells apart', async () => {
-      const { anki } = ankiWithNotes(mechonitOtoNotes);
-      const found = await findSameMeaningNotes(anki, ['car (formal register)'], ['רכב']);
-      expect(found.map((note) => [note.word, note.toldApartByAsides])).toEqual([
-        ['מכונית', false],
-        ['אוטו', true],
-      ]);
-    });
-
-    test('reads the hint as text', async () => {
+    test('gives a word without niqqud as it is', async () => {
       const [mechonit] = mechonitOtoNotes;
       if (mechonit === undefined) throw new Error('No fixture note');
-      const hinted = {
+      const unpointed = {
         ...mechonit,
-        fields: {
-          ...mechonit.fields,
-          'Writing hint': { value: 'formal,&nbsp;not slang', order: 4 },
-        },
+        fields: { ...mechonit.fields, 'Word pointed': { value: '', order: 1 } },
       };
-      const { anki } = ankiWithNotes([hinted]);
+      const { anki } = ankiWithNotes([unpointed]);
       const [found] = await findSameMeaningNotes(anki, ['car'], []);
-      expect(found?.writingHint).toBe('formal, not slang');
+      expect(found?.word).toBe('מכונית');
     });
   });
 
@@ -72,9 +44,7 @@ describe('findSameMeaningNotes', () => {
     test('searches without its “to”, which a list may not repeat', async () => {
       const { anki, calls } = ankiWithNotes(lalechetNotes);
       const found = await findSameMeaningNotes(anki, ['To travel.', 'To go.', 'go'], ['לנסוע']);
-      expect(found.map((note) => [note.word, note.sharedMeanings, note.theirMeanings])).toEqual([
-        ['ללכת', ['To go.'], ['to walk, go']],
-      ]);
+      expect(found.map((note) => note.word)).toEqual(['לָלֶכֶת']);
       expect(calls[0]).toEqual({
         action: 'findNotes',
         params: {
@@ -88,7 +58,7 @@ describe('findSameMeaningNotes', () => {
     test('leaves it out, by its unpointed key', async () => {
       const { anki } = ankiWithNotes(mechonitOtoNotes);
       const found = await findSameMeaningNotes(anki, ['car'], [' מְכוֹנִית ']);
-      expect(found.map((note) => note.word)).toEqual(['אוטו']);
+      expect(found.map((note) => note.word)).toEqual(['אוֹטוֹ']);
     });
   });
 

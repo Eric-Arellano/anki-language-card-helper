@@ -8,7 +8,6 @@ import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import type { Example } from '@anki-hebrew/card/examples.ts';
 import { hebrewWord } from '@anki-hebrew/card/inputs.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
-import type { ComponentProps } from 'svelte';
 import Section from '../ui/Section.svelte';
 import Examples from './Examples.svelte';
 import FieldGrid from './FieldGrid.svelte';
@@ -23,7 +22,6 @@ let {
   edits,
   examples = $bindable(),
   held,
-  sameMeaningSearch,
   readingHint,
   claudeReady,
   suggested = $bindable(),
@@ -35,7 +33,6 @@ let {
   edits: FieldValues;
   examples: Example[];
   held: Held<CardDraft>;
-  sameMeaningSearch: ComponentProps<typeof WritingHint>['sameMeaningSearch'];
   readingHint: ReadingHintState;
   claudeReady: boolean;
   // What Claude last wrote into each field.
@@ -70,7 +67,6 @@ const word = $derived(hebrewWord(inputs).trim());
       {edits}
       held={held?.edits}
       suggestion={suggested.writingHint}
-      {sameMeaningSearch}
       {onedit}
     />
     <ReadingHint

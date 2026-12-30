@@ -28,20 +28,6 @@ test('hero', async ({ page }) => {
   await savePicture(page, 'hero');
 });
 
-test.describe('with מכונית and אוטו, two words for “car”', () => {
-  test.use({ anki: { scenario: 'same-meaning' } });
-
-  test('editor-same-meaning-hint', async ({ page }) => {
-    await typeWordIntoNewCard(page, 'רכב');
-    await choosePartOfSpeech(page, 'Noun');
-    await typeEnglishMeaning(page, 'car');
-    const hints = sectionTitled(page, 'Hints and examples');
-    await hints.getByLabel('Writing hint').fill('the formal word');
-    await expect(hints.getByText('Make sure your hint tells your word apart from:')).toBeVisible();
-    await captureSection(hints, 'editor-same-meaning-hint');
-  });
-});
-
 test('editor-other-readings', async ({ page }) => {
   await typeWordIntoNewCard(page, 'ספר');
   await pickWiktionaryEntry(page, 'book');

@@ -8,6 +8,7 @@ import { onDestroy, untrack } from 'svelte';
 import { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
 import type { LoadedNote } from '#lib/api/anki.ts';
 import { blockerMessage, type SaveBlocker } from '#lib/save-messages.ts';
+import type { DeckWords } from '../meanings/deck-words.svelte.ts';
 import ClaudeCheck from './ClaudeCheck.svelte';
 import SaveBarButton from './SaveBarButton.svelte';
 import SaveOutcome from './SaveOutcome.svelte';
@@ -16,6 +17,7 @@ import { createSaving, type WordToSave } from './saving.svelte.ts';
 
 let {
   word,
+  deckWords,
   replacesDraft,
   onnextcard,
   heldNote,
@@ -30,6 +32,8 @@ let {
 }: {
   // The word as it is now.
   word: WordToSave;
+  // The deck's other words for its English, which its cards name.
+  deckWords: DeckWords;
   // Whether moving on would lose something typed, so “Next word” asks first.
   replacesDraft: boolean;
   // Called when the human moves on. Nothing clears by itself after a save, because they may still
@@ -60,8 +64,12 @@ const partOfSpeech = $derived(word.draft.inputs.partOfSpeech);
 // Before storing, a new file goes by the name requested, which is all the review shows of it.
 const unstored = $derived(new Map(word.attachments.map(({ filename }) => [filename, filename])));
 const changes = $derived(
-  heldNote === undefined ? {} : changedFields(heldNote.fields, word.fieldsWith(unstored)),
+  heldNote === undefined
+    ? {}
+    : changedFields(heldNote.fields, word.fieldsWith(unstored, deckWords.names)),
 );
+// Without the deck's other words, since Claude checks only what the learner can change. A search that
+// answers late would also make Claude's answer outdated, and each check costs money.
 const fields = $derived(fromAnkiFields(word.fieldsWith(unstored)));
 const cardsMade = $derived(cardsAddedBy(fromAnkiFields(heldNote?.fields ?? {}), fields));
 const cardsToStudy = $derived(
@@ -87,6 +95,7 @@ onDestroy(check.abandon);
 
 const saving = createSaving({
   word: () => word,
+  otherWords: () => deckWords.settledNames(),
   heldNote: () => heldNote,
   cardTypesToSuspend: () => cardTypesToSuspend,
   isBlocked: () => blocker !== undefined,
