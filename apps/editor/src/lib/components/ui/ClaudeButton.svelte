@@ -18,7 +18,7 @@ let {
   title: string;
   // Why there is nothing to ask for yet, which disables the button.
   blocker: string | undefined;
-  // What Claude did, like “Improved by Claude”, which takes the button's place once nothing is left.
+  // What Claude did, like “Improved by Claude”, which the disabled button says once nothing is left.
   done?: string;
   status: ClaudeCallStatus;
   // What Claude couldn't do, as a sentence that the reason follows.
@@ -33,26 +33,29 @@ const isDone = $derived(done !== undefined && !busy);
 
 <!-- In its section's header, so the status line stacks under the button, kept narrow. -->
 <div class="flex max-w-sm flex-col items-start gap-1 sm:items-end">
-  {#if !isDone}
-    <button
-      type="button"
-      class="inline-flex items-center gap-2 border-violet-700 text-left bg-violet-950/40 text-violet-300 hover:bg-violet-900/50"
-      disabled={blocker !== undefined || busy}
-      aria-busy={busy}
-      {title}
-      aria-describedby="{id}-cost {id}-status"
-      {onclick}
-    >
-      {#if busy}
-        <Spinner class="border-violet-900 border-t-violet-400" />
-      {/if}
-      {label}
-      <ClaudeCost id="{id}-cost" />
-    </button>
-  {/if}
-  <p id="{id}-status" class="hint sm:text-right" aria-live="polite">
+  <button
+    type="button"
+    class="inline-flex items-center gap-2 border-violet-700 text-left bg-violet-950/40 text-violet-300 hover:bg-violet-900/50"
+    disabled={isDone || blocker !== undefined || busy}
+    aria-busy={busy}
+    title={isDone ? undefined : title}
+    aria-describedby={isDone ? undefined : `${id}-cost ${id}-status`}
+    {onclick}
+  >
+    {#if busy}
+      <Spinner class="border-violet-900 border-t-violet-400" />
+    {/if}
     {#if isDone}
       ✓ {done}
+    {:else}
+      {label}
+      <ClaudeCost id="{id}-cost" />
+    {/if}
+  </button>
+  <p id="{id}-status" class="hint sm:text-right" aria-live="polite">
+    {#if isDone}
+      <!-- The button already shows this, but a screen reader wouldn't announce its new label. -->
+      <span class="sr-only">{done}</span>
     {:else if busy}
       Asking Claude…
     {:else if blocker !== undefined}

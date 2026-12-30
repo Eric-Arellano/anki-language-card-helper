@@ -65,8 +65,8 @@ that opens the examples is also the one that fills them in.
 - **One more button will do all of it in order**, for a learner who wants everything. “Fill in the rest with Claude, in the
   form” in `word-sets.md` adds it above “Make your cards better”, after this plan. The buttons here stay beside it.
 - **The examples' button shows only while every example is blank.**
-  **Open:** whether it should stay instead, as the one for the meanings does. That one says why it can't be clicked, and
-  “✓ Improved by Claude” takes its place, because a button that disappears was confusing.
+  **Open:** whether it should stay instead, as the one for the meanings does. That one is grayed
+  out and says why, or “✓ Improved by Claude”, because a button that disappears was confusing.
   *Rejected: having Claude write another example or replace its own, because it already writes one for each meaning.*
 - **“Improve with Claude” and “Check and add” stay as they are.**
 

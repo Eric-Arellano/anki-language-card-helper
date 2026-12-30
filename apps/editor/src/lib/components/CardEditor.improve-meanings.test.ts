@@ -97,7 +97,7 @@ function status() {
   return descriptions(improveButton()).at(-1);
 }
 
-/** Clicks the button, and waits for Claude's answer, which takes its place if Claude did it all. */
+/** Clicks the button, and waits for Claude's answer, which changes its label if Claude did it all. */
 async function clickImprove() {
   await fireEvent.click(improveButton());
   await waitFor(() => expect(queryImproveButton()?.getAttribute('aria-busy')).not.toBe('true'));
@@ -142,7 +142,8 @@ describe('CardEditor', () => {
         },
       ]);
       expect(queryImproveButton()).toBeNull();
-      expect(screen.getByText('✓ Improved by Claude')).toBeTruthy();
+      const done = screen.getByRole<HTMLButtonElement>('button', { name: '✓ Improved by Claude' });
+      expect(done.disabled).toBe(true);
       expect(englishMeanings()).toEqual(['dog', '(derogatory) scoundrel, bastard']);
     });
   });
