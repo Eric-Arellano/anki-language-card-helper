@@ -27,8 +27,8 @@ function canBeFixedInConsole(off: ClaudeOff): boolean {
     <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-taupe-500"></span>
     <!-- An offer, not a fault. -->
     <span>
-      Claude is off. Claude could suggest hints and check each word, for {CLAUDE_CALL_COST} a click.
-      Set up Claude in <LinkButton onclick={onsettings}>Settings</LinkButton>.
+      Claude is off. Claude could suggest examples and check each word, for {CLAUDE_CALL_COST} a
+      click. Set up Claude in <LinkButton onclick={onsettings}>Settings</LinkButton>.
     </span>
   </p>
 {:else if access.kind !== 'ready'}

@@ -1,8 +1,7 @@
 // What the editor says about each field: when to fill it and what to write.
 //
-// The help speaks of what the human sees when studying, never of Anki's card names: the Writing hint
-// shows beside the English, and the Reading hint under the Hebrew. Neither may give the
-// answer away. An example goes in “curly quotes”, which `quotedParts` finds.
+// The help speaks of what the human sees when studying, never of Anki's card names: the Reading hint
+// shows under the Hebrew, and may not give the answer away. An example goes in “curly quotes”, which `quotedParts` finds.
 import type { FieldKey, PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import { FIELD_LABELS } from './field-labels.ts';
 
@@ -47,23 +46,6 @@ export const VERB_MEANING_PREPOSITION_HELP = {
 
 /** Help for the whole section of variants, since help on each field would repeat itself. */
 export const VARIANTS_HELP = "A variant quizzes you on a form of the word that's hard to remember.";
-
-// A hint that only says which sense of the English is meant belongs in the meaning, which every
-// card shows, and leaves this field for the rarer case of two Hebrew words.
-function writingHintHelp(example: string): Guidance {
-  return {
-    summary:
-      'If more than one Hebrew word could mean the English, say which one you want without ' +
-      'giving it away.',
-    example:
-      `${example} To say which sense of the English you mean, add it to the meaning in ` +
-      'brackets instead, like “bank (for money)”.',
-  };
-}
-
-const TO_ASK_WRITING_HINT = writingHintHelp(
-  '“to ask” could be לשאול or לבקש, so for לשאול write “a question, not a favor”.',
-);
 
 function readingHintHelp(example: string): Guidance {
   return {
@@ -147,23 +129,6 @@ function variantAnswerHelp(example: string): Guidance {
 // Variant 1's help sits right above Variant 2, so Variant 2 needs none. A variant's images need no
 // help here, since their own box offers the search and says to paste.
 export const FIELD_HELP = {
-  writingHint: {
-    noun: writingHintHelp(
-      '“time” could be זמן or פעם, so for פעם write “an occasion, not a duration”.',
-    ),
-    verb: TO_ASK_WRITING_HINT,
-    adjective: writingHintHelp(
-      '“old” could be זקן or ישן, so for זקן write “a person, not a thing”.',
-    ),
-    adverb: writingHintHelp(
-      '“more” could be יותר or עוד, so for יותר write “comparing, as in ‘more expensive’”.',
-    ),
-    preposition: writingHintHelp("“at” could be ב or אצל, so for אצל write “at a person's home”."),
-    phrase: writingHintHelp(
-      '“how are you?” could be “מה שלומך” or “מה נשמע”, so for “מה נשמע” write “casual”.',
-    ),
-    other: TO_ASK_WRITING_HINT,
-  },
   readingHint: {
     noun: BOOK_READING_HINT,
     verb: readingHintHelp(

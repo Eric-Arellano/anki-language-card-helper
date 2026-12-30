@@ -1,53 +1,30 @@
+import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
 import { fakeClaude } from '@anki-hebrew/claude/testing/fake-claude.ts';
 import suggestSefer from '@anki-hebrew/tests/fixtures/claude/suggest-sefer.json' with {
   type: 'json',
 };
 import { describe, expect, test } from 'vitest';
 import { suggest } from '#lib/ai/suggest.ts';
-import type { SuggestCase } from './cases.ts';
 import { gradeSuggestions } from './grade.ts';
 
-const sefer: SuggestCase = {
-  request: {
-    word: 'ספר',
-    pointed: 'סֵפֶר',
-    partOfSpeech: 'noun',
-    meanings: [{ english: 'book' }],
-    forms: [],
-  },
+const sefer: SuggestRequest = {
+  word: 'ספר',
+  pointed: 'סֵפֶר',
+  partOfSpeech: 'noun',
+  meanings: [{ english: 'book' }],
+  forms: [],
 };
 
-// Claude left the writing hint blank.
-const answer = await suggest(sefer.request, fakeClaude(suggestSefer));
-
 describe('gradeSuggestions', () => {
-  test('lists the answer to read, with nothing wrong where the case expects nothing', () => {
-    expect(gradeSuggestions(sefer, answer)).toEqual({
+  test('lists the answer to read, with nothing wrong', async () => {
+    expect(gradeSuggestions(sefer, await suggest(sefer, fakeClaude(suggestSefer)))).toEqual({
       problems: [],
       lines: [
         'ספר:',
         "  אני קורא ספר מעניין | I'm reading an interesting book",
         '  ספר בישול | cookbook',
         '  הספרים על המדף | the books are on the shelf',
-        '  Writing hint: (none)',
       ],
     });
-  });
-
-  test('passes a blank writing hint where one should be', () => {
-    expect(gradeSuggestions({ ...sefer, writingHint: 'blank' }, answer).problems).toEqual([]);
-  });
-
-  test('names a writing hint that is missing', () => {
-    expect(gradeSuggestions({ ...sefer, writingHint: 'written' }, answer).problems).toEqual([
-      'MISSED ספר: writing hint',
-    ]);
-  });
-
-  test('names a writing hint that should be blank', () => {
-    const written = { ...answer, writingHint: 'something you read' };
-    expect(gradeSuggestions({ ...sefer, writingHint: 'blank' }, written).problems).toEqual([
-      'UNWANTED ספר: writing hint: something you read',
-    ]);
   });
 });

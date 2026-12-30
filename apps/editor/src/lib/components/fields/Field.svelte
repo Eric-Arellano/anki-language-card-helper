@@ -35,6 +35,7 @@ let {
 const { label, help: usualHelp } = $derived(fieldDisplay(field, partOfSpeech));
 const help = $derived(helpInstead ?? usualHelp);
 const labelId = $derived(`label-${field}`);
+const labelClass = $derived(namedByTitle ? 'sr-only' : 'field-label');
 const helpId = $derived(`help-${field}`);
 const suggestedId = $derived(`suggested-${field}`);
 const describedBy = $derived(
@@ -54,9 +55,9 @@ const describedBy = $derived(
 >
   <div class="flex items-center gap-2 self-end">
     {#if isGroup}
-      <span id={labelId} class="field-label">{label}</span>
+      <span id={labelId} class={labelClass}>{label}</span>
     {:else}
-      <label id={labelId} for={inputId(field)} class={namedByTitle ? 'sr-only' : 'field-label'}>
+      <label id={labelId} for={inputId(field)} class={labelClass}>
         {label}
       </label>
     {/if}

@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { FieldKey, FieldValues, PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
+import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
 import { suggestBlocker, suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
@@ -11,7 +11,6 @@ import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import Section from '../ui/Section.svelte';
 import Examples from './Examples.svelte';
 import SuggestButton from './SuggestButton.svelte';
-import WritingHint from './WritingHint.svelte';
 
 let {
   inputs,
@@ -21,18 +20,16 @@ let {
   held,
   claudeReady,
   suggested = $bindable(),
-  onedit,
   onclaudeoff,
 }: {
   inputs: CardDraft['inputs'];
   partOfSpeech: PartOfSpeech;
-  edits: FieldValues;
+  edits: CardDraft['edits'];
   examples: Example[];
   held: Held<CardDraft>;
   claudeReady: boolean;
-  // What Claude last wrote into each field.
+  // What Claude last wrote.
   suggested: Suggestions;
-  onedit: (field: FieldKey, value: string) => void;
   onclaudeoff?: (access: ClaudeAccess) => void;
 } = $props();
 
@@ -43,32 +40,21 @@ const word = $derived(hebrewWord(inputs).trim());
 {#snippet suggest()}
   <SuggestButton
     {request}
-    blocker={suggestBlocker(request, { edits, examples })}
-    {edits}
+    blocker={suggestBlocker(request, examples)}
     {examples}
-    {onedit}
     onexamples={(filled) => (examples = filled)}
     {onclaudeoff}
     bind:suggested
   />
 {/snippet}
 
-<Section title="Writing hint and examples" actions={claudeReady ? suggest : undefined}>
-  <div class="flex flex-col gap-3">
-    <WritingHint
-      {partOfSpeech}
-      {edits}
-      held={held?.edits}
-      suggestion={suggested.writingHint}
-      {onedit}
-    />
-    <Examples
-      bind:examples
-      {partOfSpeech}
-      held={held?.examples}
-      suggestion={suggested.examples}
-      {word}
-      withoutWord={examplesWithoutWord({ examples, inputs, formsField: edits.forms ?? '' })}
-    />
-  </div>
+<Section title="Examples" actions={claudeReady ? suggest : undefined}>
+  <Examples
+    bind:examples
+    {partOfSpeech}
+    held={held?.examples}
+    suggestion={suggested.examples}
+    {word}
+    withoutWord={examplesWithoutWord({ examples, inputs, formsField: edits.forms ?? '' })}
+  />
 </Section>

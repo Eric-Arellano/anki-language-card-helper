@@ -165,8 +165,8 @@ async function remove() {
   {:else}
     <div class="max-w-2xl space-y-2">
       <p>
-        Claude is optional. Claude can suggest hints and check each word you add. You pay Anthropic,
-        the company that makes Claude, a little for each click.
+        Claude is optional. Claude can suggest examples and check each word you add. You pay
+        Anthropic, the company that makes Claude, a little for each click.
       </p>
       <p>
         To turn Claude on, you need a key, which is like a password.

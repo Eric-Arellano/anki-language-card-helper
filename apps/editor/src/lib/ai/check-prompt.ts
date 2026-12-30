@@ -16,7 +16,6 @@ export const JUDGED_FIELDS = [
   'meanings',
   'gender',
   'binyan',
-  'writingHint',
   'readingHint',
   'variant1Prompt',
   'variant1Answer',
@@ -96,8 +95,7 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
     'How the note is studied:\n' +
       '- One card shows the Hebrew without niqqud, with the Reading hint under it, and asks ' +
       'for its meaning.\n' +
-      '- Another shows the Meanings, with the Writing hint beside them, and asks for ' +
-      'the Hebrew.\n' +
+      '- Another shows the Meanings, and asks for the Hebrew.\n' +
       '- Each variant is a card of its own: its prompt is shown, in English, and its answer is ' +
       'the Hebrew to recall.\n' +
       '- Under the answer, Answer pointed shows the word with niqqud, after a noun the טוֹב that ' +
@@ -109,8 +107,7 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
       'The word, its niqqud, Gender, Binyan, Root and Forms come from Wiktionary. The learner ' +
       'chose each of the Meanings, whose wording may be their own, Wiktionary’s or Claude’s. ' +
       'The other fields have this help beside each. The learner wrote them, or had Claude suggest ' +
-      'the Examples, Writing hint or Reading hint:\n' +
-      `- Writing hint: ${guidanceText(FIELD_HELP.writingHint[partOfSpeech])}\n` +
+      'the Examples or Reading hint:\n' +
       `- Reading hint: ${guidanceText(FIELD_HELP.readingHint[partOfSpeech])}\n` +
       `- Variants: ${VARIANTS_HELP}\n` +
       `- Examples: ${guidanceText(FIELD_HELP.examples[partOfSpeech])}\n` +
@@ -127,17 +124,10 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
       '- An example whose English doesn’t say what its Hebrew says.\n' +
       '- An example that uses the word in a sense the Meanings don’t give.\n' +
       (isVerb ? VERB_FAULTS : '') +
-      '- A hint that gives its answer away: a Writing hint that holds the Hebrew word or ' +
-      'one of its forms, or a Reading hint that translates the word. A Reading hint that ' +
-      'reads just as well as one of the other words the spelling could be, when those are ' +
-      'listed, fails too.\n' +
-      '- A Writing hint that doesn’t tell the word apart from another Hebrew word, ' +
-      'because it only restates or rewords the Meanings, like “the everyday word for a dog” for ' +
-      '“dog”, or only says which sense of the English is meant. ' +
-      'Say in the problem where it belongs instead, with no rewrite: a sense of the English goes ' +
-      'in brackets in its meaning, like “bank (for money)”, since every card shows the Meanings.\n' +
+      '- A Reading hint that gives its answer away by translating the word, or that reads just ' +
+      'as well as one of the other words the spelling could be, when those are listed.\n' +
       '- A meaning whose English has another sense just as everyday, which Hebrew says with ' +
-      'another word, when nothing in its brackets or the Writing hint says which is meant. ' +
+      'another word, when nothing in its brackets says which is meant. ' +
       'For בנק, “bank” alone could be a river bank, which is גדה, so its rewrite is “bank (for ' +
       'money)”. The rewrite is the meaning with the sense in brackets.\n' +
       '- A variant whose answer doesn’t answer its prompt.\n' +

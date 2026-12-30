@@ -38,7 +38,6 @@ describe('suggestPrompt', () => {
   test('gives the help for the part of speech', () => {
     const { system } = suggestPrompt(lishmor);
     expect(system).toContain(guidanceText(FIELD_HELP.examples.verb));
-    expect(system).toContain(guidanceText(FIELD_HELP.writingHint.verb));
   });
 
   describe('for a verb', () => {
@@ -156,13 +155,11 @@ describe('suggestPrompt', () => {
 describe('toSuggestions', () => {
   const kept = {
     examples: [{ hebrew: 'קראתי ספר', english: 'I read a book' }],
-    writingHint: 'a thing you read',
   };
 
   test('keeps each example, trimmed', () => {
     expect(
       toSuggestions({
-        ...kept,
         examples: [...kept.examples, { hebrew: ' ספר בישול ', english: 'cookbook ' }],
       }),
     ).toEqual({
@@ -170,7 +167,6 @@ describe('toSuggestions', () => {
         { hebrew: 'קראתי ספר', english: 'I read a book' },
         { hebrew: 'ספר בישול', english: 'cookbook' },
       ],
-      writingHint: 'a thing you read',
     });
   });
 
@@ -185,16 +181,11 @@ describe('toSuggestions', () => {
       'שבעה ספרים',
     ].map((hebrew) => ({ hebrew, english: 'books' }));
     const dropped = { hebrew: 'קראתי <b>ספר</b>', english: 'I read a book' };
-    expect(toSuggestions({ ...kept, examples: [dropped, ...books] }).examples).toEqual(
-      books.slice(0, 6),
-    );
+    expect(toSuggestions({ examples: [dropped, ...books] }).examples).toEqual(books.slice(0, 6));
   });
 
-  test('leaves out what Claude answered null or nothing for', () => {
-    expect(toSuggestions({ examples: [], writingHint: null })).toEqual({});
-    expect(toSuggestions({ ...kept, writingHint: null })).toEqual({
-      examples: kept.examples,
-    });
+  test('leaves out the examples when Claude wrote none', () => {
+    expect(toSuggestions({ examples: [] })).toEqual({});
   });
 
   describe('for an example', () => {
@@ -208,20 +199,9 @@ describe('toSuggestions', () => {
       ['parentheses in the English', { hebrew: 'קראתי ספר', english: 'I read (a) book' }],
       ['a blank side', { hebrew: 'קראתי ספר', english: ' ' }],
     ])('drops one with %s, keeping the rest', (_, example) => {
-      expect(toSuggestions({ ...kept, examples: [example, ...kept.examples] }).examples).toEqual(
+      expect(toSuggestions({ examples: [example, ...kept.examples] }).examples).toEqual(
         kept.examples,
       );
-    });
-  });
-
-  describe('for the writing hint', () => {
-    test.each([
-      ['Hebrew, which gives the answer away', 'not ספרון'],
-      ['markup', 'a <i>book</i>'],
-      ['a line break', 'a thing\nyou read'],
-      ['nothing but space', ' '],
-    ])('drops one with %s', (_, writingHint) => {
-      expect(toSuggestions({ ...kept, writingHint })).not.toHaveProperty('writingHint');
     });
   });
 });

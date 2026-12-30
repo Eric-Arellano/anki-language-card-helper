@@ -4,11 +4,11 @@
 
 A Writing card shows English and asks for the Hebrew, and one English word can be several Hebrew ones. A word that is
 added or saved now names the deck's other words on its cards, as “not אוטו” under “car”, but those words don't name it back.
-For the rest, a learner is still meant to write a “Writing hint”, or brackets in the meaning. Both ask a beginner to know
+For the rest, a learner is still meant to write brackets in the meaning. That asks a beginner to know
 something they don't: that Hebrew splits “to know” into לדעת and להכיר, as Spanish does with *saber* and *conocer*, and how the two
 differ.
 
-The Writing hint does three jobs, and each has a better answer:
+The “Writing hint” did three jobs, and each has a better answer:
 
 | Problem | Example | When it matters | Answer |
 | --- | --- | --- | --- |
@@ -17,14 +17,14 @@ The Writing hint does three jobs, and each has a better answer:
 | Two Hebrew words are both right | “here”: פה or כאן | Once the deck has both | The card names the other word |
 
 So with few words the meaning has to be exact, and with many the deck itself knows which words compete. No AI is needed
-for either, and the Writing hint goes away. `optional-parts-in-one-section.md` then lays out the examples
-again, so this plan goes first.
+for either. So the form no longer has a Writing hint, and Claude neither writes nor checks one. The note type and the Writing
+card still have the field. A save keeps what it holds, in `noteToSave`, and a new word leaves it blank.
 
 ### What was established
 
 Measured on 2026-12-28, on my deck's 115 words (read-only), the local index and a public list of frequent words:
 
-- **Most Writing hints guard against words the deck doesn't have.** Of my 12, which AI wrote, only those of כביש and
+- **Most Writing hints guarded against words the deck doesn't have.** Of the 12 I had, which AI wrote, only those of כביש and
   דרך tell apart two words in my deck. The cars and boats there use brackets already.
 - **Clashes grow with the deck.** In a deck of the most frequent words, with all of Wiktionary's everyday meanings, 26%
   of 250 words, 29% of 1,000 and 35% of 3,000 share English with another word and have no brackets that differ. That
@@ -113,26 +113,25 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - Tests: the cases in `tests/contract/page-writes.json`, one Undo, a word changed in Anki meanwhile, a note of another
   type, a field other than `Meanings`, and a `Meanings` edited by hand.
 
-## PR 2: Have Claude make the meaning exact, not write a Writing hint
+## PR 2: Have Claude make the meaning exact
 
-- “Suggest with Claude” stops writing the Writing hint. What `suggest-writing-hint.ts` says of a good one moves to
-  the rules for a meaning's English in `meaning-rules.ts`, which today allow brackets only to tell a word's own meanings
-  apart.
-- `check-prompt.ts` asks for brackets where a meaning covers more than the Hebrew does, like “to know” for לדעת, and
-  drops its rules for the Writing hint.
-- The evals' Writing hint cases move from `suggest` to `meanings`, with new ones for לדעת, for זקן, and for כאן, which
-  should get no brackets. `suggest-sefer.json` and `check-kelev-planted.json` are recorded again. **Both cost money, so
-  ask me first.**
+- The rules for a meaning's English in `meaning-rules.ts` today allow brackets only to tell a word's own meanings apart.
+  They gain what the prompt for a Writing hint said of a good one, which is in git history as `suggest-writing-hint.ts`.
+- `check-prompt.ts` asks for brackets where a meaning covers more than the Hebrew does, like “to know” for לדעת.
+- `pnpm eval meanings` gains the words that graded the Writing hint, which are in the git history of
+  `evals/claude/suggest/cases.ts`, with new ones for לדעת, for זקן, and for כאן, which should get no brackets.
+  `check-kelev-planted.json` is recorded again, since a finding on the Writing hint was cut from it by hand. **Both cost
+  money, so ask me first.**
 
-## PR 3: Remove the Writing hint
+## PR 3: Remove the Writing hint from the note type
 
-- Lands once I have done the first of the steps in “Moving our cards”.
+- It needs no other PR here. My deck has no words left that use the field.
 - The field goes from `note-type.ts` and the Writing card's front and back, with a new recorded version of each, and
-  from everything that reads them. `pnpm snapshot-note-type` and the fixtures are taken again from Anki after the field
-  is deleted there, since a fixture is real data.
+  from what still reads them, such as `field-labels.ts` and the line in `noteToSave` that keeps its value.
+  `pnpm snapshot-note-type` and the fixtures are taken again from Anki after the field is deleted there, since a fixture
+  is real data.
 - `find_fields_problem` in the add-on accepts a leftover “Writing hint”, and nothing else it doesn't know. So the card
   helper works before and after the field is deleted.
-- The site already names only the Reading hint. The section “Writing hint and examples” becomes “Examples”.
 
 ## PR 4: Say when Hebrew has another word, from our own list
 
@@ -164,7 +163,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`.
 - PR 1, 3 and 5: `pnpm build`, then `just lint && just check && just test`.
-- Each PR that changes the editor: the screenshot specs of `meanings`, `writing-hint-and-examples` or `save`,
+- Each PR that changes the editor: the screenshot specs of `meanings`, `examples` or `save`,
   looking at each new image. Each PR that changes the site: `pnpm site`, at a phone's width too.
 - In `pnpm sandbox same-meaning`, add רכב meaning “car”. The review names the words that will change, their Writing cards
   then say “not רכב”, and one Undo takes back everything.
@@ -173,18 +172,14 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 
 ## Moving our cards
 
-These are mine to do, in this order. My partner's Anki needs steps 2 to 4 as well, on the same evening, with no deck
-shared until both are done.
+These are mine to do, in this order. My partner's Anki needs them too, on the same evening, with no deck shared until
+both are done.
 
-1. With PR 1 and before PR 3, open each of my 12 words that have a Writing hint. Put what is worth keeping in the
-   meaning's brackets, as “where (at what place)” for איפה, and let the rest go. Saving כביש also makes it and דרך name
-   each other.
-2. Install the release that has PR 3, and add or save a word. That updates the Writing card, which has to come before
-   step 4.
-3. Sync every phone and computer.
-4. In Anki, choose Tools › Manage Note Types, select “Hebrew”, click “Fields”, and delete “Writing hint”. Then sync,
+1. Install the release that has PR 3, and add or save a word. That updates the Writing card, which has to come before
+   step 3.
+2. Sync every phone and computer.
+3. In Anki, choose Tools › Manage Note Types, select “Hebrew”, click “Fields”, and delete “Writing hint”. Then sync,
    and choose to upload. On the phone, choose to download.
-5. Send my partner the deck, which brings him the new meanings.
 
 Then a last small PR has `find_fields_problem` stop accepting the old field.
 

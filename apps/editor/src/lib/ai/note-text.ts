@@ -25,7 +25,6 @@ const SENT_FIELDS = [
   'binyan',
   'root',
   'forms',
-  'writingHint',
   'readingHint',
   'variant1Prompt',
   'variant1Answer',

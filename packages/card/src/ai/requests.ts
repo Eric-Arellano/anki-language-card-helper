@@ -1,14 +1,11 @@
 // What asking Claude for suggestions takes and answers with, which the card's
 // code builds and reads.
 
-import type { FieldKey, PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
+import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { GovernedPreposition } from '@anki-hebrew/hebrew/preposition.ts';
 import type { Example } from '../examples.ts';
 import type { Meaning, PrepositionChoice } from '../meanings/line.ts';
 import type { LabeledForm } from '../parts-of-speech/forms.ts';
-
-// What Claude suggests beside the examples. The app drafts the Reading hint itself.
-export const SUGGESTED_HINTS = ['writingHint'] as const satisfies readonly FieldKey[];
 
 // `pointed` may be blank. Only a verb's meanings carry a preposition, and every one of them does.
 export type SuggestRequest = {
@@ -19,11 +16,8 @@ export type SuggestRequest = {
   forms: LabeledForm[];
 };
 
-// Examples a row each, and a hint as its textarea holds it. A field is missing where Claude had
-// nothing for it, or what it wrote failed a guard.
-export type Suggestions = { examples?: Example[] } & Partial<
-  Record<(typeof SUGGESTED_HINTS)[number], string>
->;
+// The examples are missing where Claude had none, or every one it wrote failed a guard.
+export type Suggestions = { examples?: Example[] };
 
 /**
  * One of the picked entry's definitions. A covered one already has a line, which the learner worded

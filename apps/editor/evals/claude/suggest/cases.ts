@@ -1,15 +1,6 @@
 import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
 import type { Meaning } from '@anki-hebrew/card/meanings/line.ts';
 
-/**
- * A word to suggest for. Only its writing hint is graded, where `writingHint` says
- * whether a right answer writes one; the rest is printed to read.
- */
-export type SuggestCase = {
-  request: SuggestRequest;
-  writingHint?: 'blank' | 'written';
-};
-
 // A verb's meanings are given with their prepositions, and any other word's as its English alone.
 function word(
   word: string,
@@ -17,22 +8,15 @@ function word(
   partOfSpeech: SuggestRequest['partOfSpeech'],
   meaningLines: (string | Meaning)[],
   forms: SuggestRequest['forms'] = [],
-): SuggestCase {
+): SuggestRequest {
   const meanings = meaningLines.map((meaning) =>
     typeof meaning === 'string' ? { english: meaning } : meaning,
   );
-  return {
-    request: { word, pointed, partOfSpeech, meanings, forms },
-  };
+  return { word, pointed, partOfSpeech, meanings, forms };
 }
 
-// What a right writing hint is, for a case where it is clear: blank when no other common
-// Hebrew word is a natural answer for the meanings, or when the meanings already tell them apart.
-function expecting(writingHint: 'blank' | 'written', suggestCase: SuggestCase): SuggestCase {
-  return { ...suggestCase, writingHint };
-}
-
-export const SUGGEST_CASES: SuggestCase[] = [
+// Nothing here has one right answer, so what Claude writes is printed to read.
+export const SUGGEST_CASES: SuggestRequest[] = [
   word('לחכות', 'לְחַכּוֹת', 'verb', [{ english: 'to wait (for)', preposition: 'ל' }]),
   word('להתקשר', 'לְהִתְקַשֵּׁר', 'verb', [
     { english: 'to call (on the phone)', preposition: 'ל' },
@@ -61,38 +45,4 @@ export const SUGGEST_CASES: SuggestCase[] = [
   word('ילדה', 'יַלְדָּה', 'noun', ['girl', 'daughter'], [{ label: 'plural', form: 'יְלָדוֹת' }]),
   word('שמח', 'שָׂמֵחַ', 'adjective', ['happy, glad'], [{ label: 'feminine', form: 'שְׂמֵחָה' }]),
   word('כבר', 'כְּבָר', 'adverb', ['already']),
-  // The meanings of these are the human's, from their own notes.
-  expecting(
-    'blank',
-    word(
-      'חבר',
-      'חָבֵר',
-      'noun',
-      ['friend', 'companion', 'boyfriend / girlfriend'],
-      [{ label: 'plural', form: 'חֲבֵרִים' }],
-    ),
-  ),
-  expecting('blank', word('כלב', 'כֶּלֶב', 'noun', ['dog'], [{ label: 'plural', form: 'כְּלָבִים' }])),
-  expecting('blank', word('בנק', 'בַּנְק', 'noun', ['bank (finances)'])),
-  expecting('blank', word('מכונית', 'מְכוֹנִית', 'noun', ['car (formal)'])),
-  expecting('blank', word('בית', 'בַּיִת', 'noun', ['house', '(poetry) stanza', '(music) verse'])),
-  expecting('blank', word('עכשיו', 'עַכְשָׁו', 'adverb', ['now'])),
-  expecting(
-    'blank',
-    word('אח', 'אָח', 'noun', ['brother', 'nurse (male)'], [{ label: 'plural', form: 'אַחִים' }]),
-  ),
-  expecting('written', word('איפה', 'אֵיפֹה', 'adverb', ['where'])),
-  expecting(
-    'written',
-    word('לבוא', 'לָבוֹא', 'verb', [
-      { english: 'to come', preposition: 'none' },
-      { english: 'to come to (a place, event)', preposition: 'ל' },
-      { english: 'to come from (a place)', preposition: 'מ' },
-    ]),
-  ),
-  expecting('written', word('לשאול', 'לִשְׁאֹל', 'verb', [{ english: 'to ask', preposition: 'את' }])),
-  expecting(
-    'written',
-    word('זקן', 'זָקֵן', 'adjective', ['old'], [{ label: 'feminine', form: 'זְקֵנָה' }]),
-  ),
 ];

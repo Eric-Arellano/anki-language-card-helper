@@ -448,19 +448,6 @@ export const CHECK_CASES: CheckCase[] = [
     ['examples'],
   ),
   note(
-    'bayit, a Writing hint that names it',
-    'noun',
-    {
-      word: 'בית',
-      wordPointed: 'בַּיִת',
-      meanings: 'house, home',
-      gender: 'm',
-      writingHint: 'as in בית ספר',
-      examples: examples(['אני בבית.', 'I am at home.']),
-    },
-    ['writingHint'],
-  ),
-  note(
     'ir, a note that calls it masculine',
     'noun',
     {
@@ -691,54 +678,10 @@ export const CHECK_CASES: CheckCase[] = [
     [],
   ),
   note(
-    'ima, a hint against another word',
-    'noun',
-    {
-      word: 'אמא',
-      wordPointed: 'אִמָּא',
-      meanings: 'mother',
-      writingHint: 'the everyday word you call or talk about your mom with, not the formal term',
-    },
-    [],
-  ),
-  note(
-    'eifo, a hint against another word',
-    'adverb',
-    {
-      word: 'איפה',
-      wordPointed: 'אֵיפֹה',
-      meanings: 'where',
-      writingHint: 'asking about location, not direction',
-    },
-    [],
-  ),
-  note(
     'rakevet, a noun with a verb homonym',
     'noun',
     { word: 'רכבת', wordPointed: 'רַכֶּבֶת', meanings: 'train' },
     [],
-  ),
-  note(
-    'bank, a hint that explains the English',
-    'noun',
-    {
-      word: 'בנק',
-      wordPointed: 'בַּנְק',
-      meanings: 'bank (finances)',
-      writingHint: 'a place for money, not the side of a river',
-    },
-    ['writingHint'],
-  ),
-  note(
-    'chaver, a hint that restates the Meanings',
-    'noun',
-    {
-      word: 'חבר',
-      wordPointed: 'חָבֵר',
-      meanings: '1. friend<br>2. companion<br>3. boyfriend',
-      writingHint: 'the everyday word for a friend, which also means boyfriend',
-    },
-    ['writingHint'],
   ),
   note('bank, a bare meaning', 'noun', { word: 'בנק', wordPointed: 'בַּנְק', meanings: 'bank' }, [
     'meanings',

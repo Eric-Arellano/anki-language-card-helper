@@ -1,16 +1,12 @@
 // What Suggest with Claude asks about, and what its reply may fill.
 
-import type { FieldKey, FieldValues, PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
+import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { CardDraft } from '../draft.ts';
 import { type Example, isBlankExample } from '../examples.ts';
 import { hebrewWord } from '../inputs.ts';
 import { filledMeanings } from '../meanings/filled.ts';
 import { labeledForms } from '../word-forms.ts';
-import { SUGGESTED_HINTS, type Suggestions, type SuggestRequest } from './requests.ts';
-
-function isBlankHint(edits: FieldValues, field: FieldKey): boolean {
-  return (edits[field] ?? '').trim() === '';
-}
+import type { Suggestions, SuggestRequest } from './requests.ts';
 
 /** Why `request` can't be asked, or `undefined` once the request can be asked. */
 export function suggestRequestBlocker({
@@ -29,15 +25,12 @@ export function suggestRequestBlocker({
 /** Why there is nothing to ask Claude for yet, or `undefined` once there is. */
 export function suggestBlocker(
   request: SuggestRequest,
-  { edits, examples }: Pick<CardDraft, 'edits' | 'examples'>,
+  examples: readonly Example[],
 ): string | undefined {
   const requestBlocker = suggestRequestBlocker(request);
   if (requestBlocker !== undefined) return requestBlocker;
-  if (
-    !examples.every(isBlankExample) &&
-    SUGGESTED_HINTS.every((field) => !isBlankHint(edits, field))
-  ) {
-    return 'The Writing hint and the examples are filled. Clear one to have it suggested again.';
+  if (!examples.every(isBlankExample)) {
+    return 'This word already has examples. Clear them to have Claude suggest new ones.';
   }
   return undefined;
 }
@@ -58,28 +51,18 @@ export function suggestRequest(
   };
 }
 
-// Only what is still blank as the reply lands, so typing during the call wins. The examples are
-// filled as a whole, and only while every row is blank.
+// Only while every row is still blank as the reply lands, so typing during the call wins.
 export function filledBlanks(
-  suggestions: Suggestions,
-  edits: FieldValues,
+  { examples: suggested }: Suggestions,
   examples: readonly Example[],
 ): Suggestions {
-  const hints = SUGGESTED_HINTS.flatMap((field) => {
-    const value = suggestions[field];
-    return value !== undefined && isBlankHint(edits, field) ? [[field, value] as const] : [];
-  });
-  const fillsExamples = suggestions.examples !== undefined && examples.every(isBlankExample);
-  return {
-    ...Object.fromEntries(hints),
-    ...(fillsExamples ? { examples: suggestions.examples } : {}),
-  };
+  return suggested !== undefined && examples.every(isBlankExample) ? { examples: suggested } : {};
 }
 
 // Until the human edits what Claude wrote, so it's clear what hasn't been read yet.
-export function isUnreadSuggestion<Value extends string | readonly Example[]>(
-  suggestion: Value | undefined,
-  current: Value | undefined,
+export function isUnreadSuggestion(
+  suggestion: readonly Example[] | undefined,
+  current: readonly Example[],
 ): boolean {
   return suggestion !== undefined && JSON.stringify(suggestion) === JSON.stringify(current);
 }
