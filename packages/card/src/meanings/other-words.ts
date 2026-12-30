@@ -6,6 +6,7 @@
 // already know.*
 
 import { asidesTellApart, sharedSenses } from '@anki-hebrew/dictionary/senses.ts';
+import { everydayMeanings } from './rare-senses.ts';
 
 /** Another word in the deck, pointed where the deck has its niqqud, and its English. */
 export type DeckWord = { word: string; meanings: readonly string[] };
@@ -24,12 +25,21 @@ export type OtherWordsForMeaning = {
   toldApart: readonly DeckWord[];
 };
 
+// A learner who sees “to take” doesn't think of a word that means it only in the Bible.
+// *Rejected: leaving out “(colloquial)” and “(slang)” too, because everyday words have them, as
+// Wiktionary's only meaning of אוטו does: “(colloquial) car”.*
+function withoutRareMeanings({ word, meanings }: DeckWord): DeckWord {
+  return { word, meanings: everydayMeanings(meanings) };
+}
+
 /** Which of the deck's other words mean `english` too, and which of them its cards name. */
 export function otherWordsFor(
   english: string,
   deckWords: readonly DeckWord[],
 ): OtherWordsForMeaning {
-  const sharing = deckWords.filter(({ meanings }) => sharedSenses([english], meanings).length > 0);
+  const sharing = deckWords
+    .map(withoutRareMeanings)
+    .filter(({ meanings }) => sharedSenses([english], meanings).length > 0);
   const named = sharing.filter(({ meanings }) => !asidesTellApart([english], meanings));
   return {
     named: [...new Set(named.map(({ word }) => word))],

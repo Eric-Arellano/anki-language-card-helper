@@ -3,6 +3,8 @@ import { type DeckWord, otherWordsFor, otherWordsToName } from './other-words.ts
 
 const mechonit: DeckWord = { word: 'מְכוֹנִית', meanings: ['car (formal register)'] };
 const oto: DeckWord = { word: 'אוֹטוֹ', meanings: ['car (informal register)'] };
+const sira: DeckWord = { word: 'סִירָה', meanings: ['boat (small)'] };
+const oniya: DeckWord = { word: 'אֳנִיָּה', meanings: ['boat (large)'] };
 const lalechet: DeckWord = { word: 'לָלֶכֶת', meanings: ['to walk, go', 'to leave (a place)'] };
 
 describe('otherWordsFor', () => {
@@ -18,12 +20,31 @@ describe('otherWordsFor', () => {
     expect(otherWordsFor('car', [oto, { ...oto }]).named).toEqual(['אוֹטוֹ']);
   });
 
+  // Wiktionary's, for לקח and אוטו.
+  test('leaves out a word that means it only in old or rare Hebrew', () => {
+    const lakachat: DeckWord = {
+      word: 'לָקַחַת',
+      meanings: ['to take', '(archaic) to take as a wife'],
+    };
+    expect(otherWordsFor('to take as a wife', [lakachat])).toEqual({
+      named: [],
+      sharedSenses: [],
+      toldApart: [],
+    });
+    expect(otherWordsFor('to take', [lakachat]).named).toEqual(['לָקַחַת']);
+  });
+
+  test('names a word that means it in casual Hebrew', () => {
+    const casual: DeckWord = { word: 'אוֹטוֹ', meanings: ['(colloquial) car'] };
+    expect(otherWordsFor('car', [casual]).named).toEqual(['אוֹטוֹ']);
+  });
+
   describe('when the English has brackets', () => {
     test('names only a word whose brackets are the same', () => {
-      expect(otherWordsFor('car (formal register)', [mechonit, oto])).toEqual({
-        named: ['מְכוֹנִית'],
-        sharedSenses: ['car'],
-        toldApart: [oto],
+      expect(otherWordsFor('boat (small)', [sira, oniya])).toEqual({
+        named: ['סִירָה'],
+        sharedSenses: ['boat'],
+        toldApart: [oniya],
       });
     });
 

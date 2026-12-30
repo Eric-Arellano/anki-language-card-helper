@@ -30,6 +30,13 @@ const INFINITIVE = /^to (?!(the|an?|this|that|me|you|him|her|it|us|them|where|wh
 // isn't a sense by itself.
 const TWO_WORDS = /^((?:(?:to|an?|the) )?\S+) or ((?:(?:to|an?|the) )?\S+)$/i;
 
+// Labels for how formal a word is.
+const REGISTER = /\b(casual|colloquial|formal|informal|literary|neutral|poetic|slang|vulgar)\b/;
+
+// All an aside says once it has only such labels, as in `more informal` or `neutral register`.
+const BESIDE_REGISTER =
+  /\b(and|less|more|mostly|often|or|register|slightly|somewhat|usually|very)\b/g;
+
 type Sense = { text: string; key: string };
 
 function sensesOf(meaning: string): Sense[] {
@@ -123,15 +130,24 @@ function asidesBesideSense(meanings: readonly string[], key: string): string[] {
   return meanings.filter((meaning) => senseKeys([meaning]).includes(key)).flatMap(asidesOf);
 }
 
+// `formal`, but not `formal clothes`.
+function saysOnlyRegister(aside: string): boolean {
+  const rest = aside.replace(new RegExp(REGISTER, 'g'), '').replace(BESIDE_REGISTER, '');
+  return REGISTER.test(aside) && /^[\s,;/]*$/.test(rest);
+}
+
 /**
  * Whether, for every sense both list, `ours` has an aside that `theirs` lacks or words differently,
- * as `car (formal)` does beside `car` or `car (slang)`. Only a human can say if it is enough.
+ * as `boat (small)` does beside `boat` or `boat (large)`. Only a human can say if it is enough. An
+ * aside that says only the register, as in `car (formal)`, never is, since both words are still right.
  */
 export function asidesTellApart(ours: readonly string[], theirs: readonly string[]): boolean {
   const theirKeys = senseKeys(theirs);
   const sharedKeys = senseKeys(ours).filter((key) => theirKeys.includes(key));
   return sharedKeys.every((key) => {
     const theirAsides = asidesBesideSense(theirs, key);
-    return asidesBesideSense(ours, key).some((aside) => !theirAsides.includes(aside));
+    return asidesBesideSense(ours, key).some(
+      (aside) => !saysOnlyRegister(aside) && !theirAsides.includes(aside),
+    );
   });
 }

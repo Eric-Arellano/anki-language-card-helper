@@ -44,11 +44,9 @@ Measured on 2026-12-28, on my deck's 115 words (read-only), the local index and 
 
 Measured on 2026-12-30, on the same deck, the local index and a public list of the 50,000 most frequent Hebrew spellings:
 
-- **No card in my deck names another word yet**, because brackets that differ silence every clash. Most of them do tell the
-  words apart, as for boat, road, this and nurse. The three cars say only “(formal)”, “(colloquial)” and “(neutral
-  register)”, though all three are right for “car”.
-- **Counting such labels as no difference fixes just that.** Tried on my deck, the three cars name each other, and nothing
-  else changes but לרצות. It no longer names לבוא, whose “to want” is colloquial.
+- **Labels were the only brackets in my deck that hid a clash.** The other brackets do tell the words apart, as for boat,
+  road, this and nurse. The three cars say only “(formal)”, “(colloquial)” and “(neutral register)”. Now that
+  `asidesTellApart` ignores such a label, they name each other once each is saved.
 - **930 English meanings belong to two or more of the common Hebrew words**, those among the 5,000 most frequent
   spellings. In a sample of about 45, by my reading, 1 in 5 was a real split, so a list of them has about 200 entries.
 - **The Hebrew index has some of the splits that the English tables miss**, such as four verbs for “to wear” and
@@ -81,11 +79,12 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - **Each meaning names its own**, so לבוא says “not לרצות” only beside “to want”.
 - **Brackets win where only one word is right.** A meaning whose brackets already tell it apart, by `asidesTellApart`,
   names nothing. So “to know (a fact)” stands alone, and a plain “to know” beside it still names the other.
-- **A label such as “(formal)” or “(colloquial)” doesn't tell words apart**, since both words are still right. The card
-  shows the label and the name: “car (formal)”, “not אוטו”. It makes the card a little easier, because the name rules out
-  one answer.
-- **No word names another for a meaning that starts with such a label**, or with one for old or rare Hebrew. Claude starts
-  only uncommon meanings with a label, and ends an everyday casual one with “(colloquial)”.
+- **A label such as “(formal)” or “(colloquial)” doesn't tell words apart**, by `asidesTellApart`, since both
+  words are still right. The card shows the label and the name: “car (formal)”, “not אוטו”. It makes the card a little
+  easier, because the name rules out one answer.
+- **No word names another for a meaning in old or rare Hebrew**, by `isRareSense`. *Rejected: leaving out a meaning that
+  starts with “(colloquial)” or “(slang)” too, because everyday words have them. Wiktionary's only meaning of אוטו is
+  “(colloquial) car”.*
 - **Adding or saving a word updates the others too**, because a new רכב makes the older card of מכונית unclear as well.
   The review shows it first, and one Undo takes it all back. *Rejected: only the new word, because the learner must
   remember which came first. Rejected: a second click, because it would come up on too many words.*
@@ -125,19 +124,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
   fluent speaker is available. The line only advises, and Claude already writes such brackets for a learner with a key.
   When in doubt an entry is left out.
 
-## PR 1: Name words that only a label tells apart
-
-- `asidesTellApart` ignores an aside made only of words for a register, such as “formal”, “more informal” or “neutral
-  register”. `otherWordsFor` leaves out another word's meanings that start with a label for one, or that `isRareSense`
-  finds.
-- `OtherWords.svelte`'s example of brackets, “car (formal)”, becomes one that tells words apart, such as “boat (small)”. So
-  does the one on `/he/cards/`, which also says that a card can show a label and a name.
-- The comment on brackets in `ai/meanings.ts` still holds for a true synonym, so Claude's prompt doesn't change.
-- Tests: a label on either side or both, a label beside a real difference, and a meaning that starts with a label. They
-  replace the cases in `senses.test.ts` and `other-words.test.ts` where “(formal register)” tells words apart.
-  Screenshots of `meanings`.
-
-## PR 2: Update the other words too
+## PR 1: Update the other words too
 
 - `saving.svelte.ts` sends the other words to change as `otherNotes`, which is always empty today. `writes.py` already
   changes them with the word, as one Undo, and only their `Meanings`. It answers 412 and writes nothing if one has
@@ -151,7 +138,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - Tests: which words change and to what, a word that is no longer named, a `Meanings` edited by hand, and the review
   after a 412. The add-on's side is already tested.
 
-## PR 3: Remove the Writing hint from the note type
+## PR 2: Remove the Writing hint from the note type
 
 - Release it soon, before more people have the field. It needs no other PR here. My deck has no words left that use the field.
 - The field goes from `note-type.ts` and the Writing card's front and back, with a new recorded version of each, and
@@ -161,7 +148,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - `find_fields_problem` in the add-on accepts a leftover “Writing hint”, and nothing else it doesn't know. So the card
   helper works before and after the field is deleted.
 
-## PR 4: A script that makes the list of splits
+## PR 3: A script that makes the list of splits
 
 It has two commands, so that what the free one finds can be read before paying for the other:
 
@@ -195,7 +182,7 @@ It has two commands, so that what the free one finds can be read before paying f
   records. One test reads the checked-in file: each split has two or more words, and `asidesTellApart` holds between any
   two of them. The script itself drops a word that isn't in the index, since CI has no index.
 
-## PR 5: Say when Hebrew has another word
+## PR 4: Say when Hebrew has another word
 
 - A line under the meaning, beside `OtherWords.svelte`'s: “Hebrew has another word for “to ask”: לבקש, for a favor.” It
   shows when the list has the learner's word under that English.
@@ -207,24 +194,24 @@ It has two commands, so that what the free one finds can be read before paying f
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`.
-- PR 2 and 3: `pnpm build`, then `just lint && just check && just test`.
+- PR 1 and 2: `pnpm build`, then `just lint && just check && just test`.
 - Each PR that changes the editor: the screenshot specs of `meanings`, `examples` or `save`,
   looking at each new image. Each PR that changes the site: `pnpm site`, at a phone's width too.
 - In `pnpm sandbox same-meaning`, add רכב meaning “car”. The review names the words that will change, their Writing cards
   then say “not רכב”, and one Undo takes back everything.
-- For PR 4, read 50 of the splits. If fewer than about 3 in 4 would help a learner, change the prompt before the full run.
-- Before PR 3 is released, run the steps below in two `just sandbox-anki` profiles that share a deck.
+- For PR 3, read 50 of the splits. If fewer than about 3 in 4 would help a learner, change the prompt before the full run.
+- Before PR 2 is released, run the steps below in two `just sandbox-anki` profiles that share a deck.
 
 ## Moving our cards
 
-**Before PR 2 is released, fix the Styling in my Anki.** It is a draft from before #489 merged, which `versions.json`
+**Before the next release, fix the Styling in my Anki.** It is a draft from before #489 merged, which `versions.json`
 doesn't know, so the card helper takes it for one I edited and never updates it. A card that names a word would say “car,
 not (also אוטו)”. Paste `styling.css` over it in Tools › Manage Note Types › Cards, and check my partner's too.
 
 The rest is for the Writing hint. These are mine to do, in this order. My partner's Anki needs them too, on the same
 evening, with no deck shared until both are done.
 
-1. Install the release that has PR 3, and add or save a word. That updates the Writing card, which has to come before
+1. Install the release that has PR 2, and add or save a word. That updates the Writing card, which has to come before
    step 3.
 2. Sync every phone and computer.
 3. In Anki, choose Tools › Manage Note Types, select “Hebrew”, click “Fields”, and delete “Writing hint”. Then sync,
@@ -241,5 +228,5 @@ Then a last small PR has `find_fields_problem` stop accepting the old field.
 
 ## Open
 
-- **Open:** whether anyone else installs a release that still has the Writing hint before PR 3 is out. If so, the check
+- **Open:** whether anyone else installs a release that still has the Writing hint before PR 2 is out. If so, the check
   in `check_up.py` must tell them how to delete the field.

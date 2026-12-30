@@ -35,7 +35,7 @@ function quoted(meanings: readonly string[]): string {
   <p class="hint">
     Your deck also has {@render words(andList)} for {quoted(sharedSenses)}, so the Writing card will
     say “not {@render words(orList)}”. To learn the difference instead, add it to the meaning in
-    brackets, like “car (formal)”.
+    brackets, like “boat (small)”.
   </p>
 {/if}
 {#if toldApart.length > 0}
