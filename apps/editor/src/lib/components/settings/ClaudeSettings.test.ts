@@ -99,6 +99,9 @@ describe('ClaudeSettings', () => {
       await fireEvent.click(screen.getByRole('button', { name: 'Replace key' }));
       expect(screen.queryByLabelText('New key')).toBeNull();
       expect(screen.queryByText(/What you pasted isn't a key/)).toBeNull();
+
+      await openReplaceForm();
+      expect(keyInput().value).toBe('');
     });
 
     test('that Anthropic refused shows the form for another', async () => {
@@ -148,7 +151,11 @@ describe('ClaudeSettings', () => {
         expect(screen.getByRole('status').textContent).toBe('Your key is saved.'),
       );
       expect(screen.getByText('Checking the key you pasted…')).toBeTruthy();
-      expect(saveButton().disabled).toBe(true);
+      expect(
+        ['Save key', 'Replace key', 'Remove key'].map(
+          (name) => (screen.getByRole('button', { name }) as HTMLButtonElement).disabled,
+        ),
+      ).toEqual([true, true, true]);
     });
 
     test('says the old one can go once another replaces it', async () => {
@@ -159,6 +166,7 @@ describe('ClaudeSettings', () => {
       await openReplaceForm();
       await pasteAndSave('sk-ant-another');
       expect(await screen.findByText(/You can now delete your old key/)).toBeTruthy();
+      expect(screen.queryByLabelText('New key')).toBeNull();
     });
 
     test.each<[KeyNotSaved, string]>([
@@ -176,22 +184,51 @@ describe('ClaudeSettings', () => {
       expect(onchange).not.toHaveBeenCalled();
     });
 
-    test('removes it, whatever its check then says', async () => {
-      const { reply, send } = heldReply<KeyCheck>();
+    test.each<[string, KeyCheck | Response]>([
+      ['says it was refused', 'refused'],
+      ['fails', Response.json({ details: 'OSError' }, { status: 500 })],
+    ])('removes it, though its check then %s', async (_, checked) => {
+      const { reply, send } = heldReply<KeyCheck | Response>();
       const { requests, onchange } = renderSettings(
         { kind: 'ready' },
         { checkKey: () => reply(undefined) },
       );
       await fireEvent.click(screen.getByRole('button', { name: 'Remove key' }));
       expect(await screen.findByText(/^Claude is off\. If you won't use your key/)).toBeTruthy();
-      send('refused');
+      send(checked);
       await new Promise((resolve) => setTimeout(resolve));
+      expect(screen.queryByRole('alert')).toBeNull();
       expect(onchange.mock.calls).toEqual([[{ kind: 'noKey' }]]);
       expect(requests.at(-1)).toEqual({
         method: 'DELETE',
         path: '/api/claude/key',
         body: undefined,
       });
+    });
+
+    test('says when the card helper fails to save another', async () => {
+      const { onchange } = renderSettings(
+        { kind: 'ready' },
+        { saveKey: () => Response.json({ details: 'OSError' }, { status: 500 }) },
+      );
+      await openReplaceForm();
+      await pasteAndSave('sk-ant-another');
+      expect((await screen.findByRole('alert')).textContent).toContain(
+        "The card helper couldn't save your key.",
+      );
+      expect(onchange).not.toHaveBeenCalled();
+    });
+
+    test('says when the card helper fails to remove it, and leaves Claude on', async () => {
+      const { onchange } = renderSettings(
+        { kind: 'ready' },
+        { removeKey: () => Response.json({ details: 'OSError' }, { status: 500 }) },
+      );
+      await fireEvent.click(screen.getByRole('button', { name: 'Remove key' }));
+      expect((await screen.findByRole('alert')).textContent).toContain(
+        "The card helper couldn't remove your key.",
+      );
+      expect(onchange).not.toHaveBeenCalled();
     });
   });
 });

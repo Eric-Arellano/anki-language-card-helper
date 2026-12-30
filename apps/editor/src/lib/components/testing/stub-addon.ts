@@ -110,7 +110,7 @@ export function foundInDictionary(...candidates: DictionaryCandidate[]): Diction
 /** How the stub answers each route; a route left out answers as an Anki that is set up, with no notes. */
 export type AddonReplies = {
   // Whether Anki can take a word, which by default it can.
-  setup?: () => AnkiSetup | Response;
+  setup?: () => AnkiSetup | Response | Promise<AnkiSetup>;
   // The notes Anki's search for the word, the root or the English finds, or the error it fails with.
   // Each defaults to none.
   foundByWord?: Found;
@@ -147,6 +147,7 @@ export type AddonReplies = {
   // By default, Anthropic accepts any key.
   checkKey?: () => KeyCheck | null | Response | Promise<KeyCheck | Response>;
   saveKey?: (body: { key: string }) => SaveKeyResult | Response | Promise<SaveKeyResult>;
+  removeKey?: () => Response;
 };
 
 /** The add-on, answering the editor's requests, and recording every one. */
@@ -174,6 +175,7 @@ export function stubAddon({
   fix = () => nothingToFix,
   checkKey = () => 'accepted',
   saveKey = () => ({ kind: 'saved', replacedAnother: false }),
+  removeKey = () => Response.json(null),
 }: AddonReplies = {}) {
   const requests: AddonRequest[] = [];
   const held = [...notes];
@@ -240,7 +242,7 @@ export function stubAddon({
       'POST /api/anki/check-up': () => fix(body),
       'GET /api/claude/key': checkKey,
       'POST /api/claude/key': () => saveKey(body),
-      'DELETE /api/claude/key': () => null,
+      'DELETE /api/claude/key': removeKey,
       'GET /api/forvo/downloads': () => forvoListing(forvoFilenames()),
       'GET /api/forvo/downloads/file': () => forvoFile(searchParams.get('filename') ?? ''),
       'POST /api/anki/notes/:id': () => saveHeld(pathname, body),

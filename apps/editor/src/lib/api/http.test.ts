@@ -1,6 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { APP_BUG_MESSAGE, describeError } from '#lib/problem.ts';
-import { getJson } from './http.ts';
+import { AddonError, getBlob, getJson, postJsonForReply, sendDelete } from './http.ts';
 
 describe('getJson', () => {
   describe('when the add-on refuses', () => {
@@ -8,25 +7,34 @@ describe('getJson', () => {
       [
         'the learner can act on it',
         Response.json({ message: 'Changed in Anki.' }, { status: 409 }),
-        { message: 'Changed in Anki.' },
+        new AddonError({ message: 'Changed in Anki.' }, 409),
       ],
       [
         'it is a bug',
         Response.json({ details: 'Not found' }, { status: 404 }),
-        { message: APP_BUG_MESSAGE, details: 'AddonError: /api/draft answered 404: Not found' },
+        new AddonError({ details: '/api/draft answered 404: Not found' }, 404),
       ],
       [
         'the reply is not one of ours',
         new Response('<html>', { status: 500 }),
-        {
-          message: APP_BUG_MESSAGE,
-          details: 'AddonError: /api/draft answered 500: no reason given',
-        },
+        new AddonError({ details: '/api/draft answered 500: no reason given' }, 500),
       ],
-    ])('says so when %s', async (_, response, problem) => {
+    ])('rejects saying so when %s', async (_, response, refusal) => {
       vi.stubGlobal('fetch', async () => response);
-      const error = await getJson('/api/draft').catch((refusal: unknown) => refusal);
-      expect(describeError(error)).toEqual(problem);
+      await expect(getJson('/api/draft')).rejects.toEqual(refusal);
     });
+  });
+});
+
+describe('any other request', () => {
+  test.each([
+    ['getBlob', () => getBlob('/api/draft')],
+    ['postJsonForReply', () => postJsonForReply('/api/draft', null)],
+    ['sendDelete', () => sendDelete('/api/draft')],
+  ])('rejects when the add-on refuses it: %s', async (_, send) => {
+    vi.stubGlobal('fetch', async () => Response.json({ details: 'OSError' }, { status: 500 }));
+    await expect(send()).rejects.toEqual(
+      new AddonError({ details: '/api/draft answered 500: OSError' }, 500),
+    );
   });
 });

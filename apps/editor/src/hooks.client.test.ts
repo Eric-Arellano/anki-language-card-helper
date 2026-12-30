@@ -12,4 +12,10 @@ describe('handleError', () => {
       details: 'AddonError: /api/claude/access answered 500: OSError',
     });
   });
+
+  test('leaves an error of SvelteKit’s as it is, such as an address with no page', () => {
+    const error = { status: 404, message: 'Not Found' };
+    const caught = { kind: 'framework', error } as Parameters<typeof handleError>[0];
+    expect(handleError(caught)).toEqual(error);
+  });
 });

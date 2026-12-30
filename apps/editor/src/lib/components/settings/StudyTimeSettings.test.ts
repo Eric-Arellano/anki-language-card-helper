@@ -59,6 +59,17 @@ describe('StudyTimeSettings', () => {
     ]);
   });
 
+  test('stops saying so while Anki saves another', async () => {
+    const { reply } = heldReply<Response>();
+    await renderStudyTime({
+      chooseStudyTime: (body) => (body.minutes === 5 ? Response.json(null) : reply(body)),
+    });
+    await fireEvent.click(choice('5 minutes'));
+    await screen.findByText('✓ Saved in Anki.');
+    await fireEvent.click(choice('10 minutes'));
+    expect(screen.queryByText('✓ Saved in Anki.')).toBeNull();
+  });
+
   test('shows numbers that match no choice, until the learner chooses a time', async () => {
     await renderStudyTime({ studyTime: () => ownNumbers });
     expect(choices()).toEqual([

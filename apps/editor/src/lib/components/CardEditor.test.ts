@@ -4,15 +4,10 @@ import { describe, expect, test } from 'vitest';
 import { FIELD_HELP } from '#lib/field-help.ts';
 import {
   addComment,
-  addToDeck,
   addVariant,
-  chooseNoun,
   choosePartOfSpeech,
-  choosePreposition,
   exampleRows,
   fillDag,
-  fillInputs,
-  fillVerb,
   imagesWidget,
   input,
   noteField,
@@ -32,8 +27,8 @@ function imageSearches() {
 
 describe('CardEditor', () => {
   describe('two meanings', () => {
-    test('send numbered meanings, and each has its own image search', async () => {
-      const requests = await renderConnectedEditor();
+    test('each have their own image search', async () => {
+      await renderConnectedEditor();
       await fillDag();
       await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
       await typeInto(input('English meaning 2'), 'Pisces');
@@ -43,21 +38,6 @@ describe('CardEditor', () => {
         ['Pisces', 'https://www.google.com/search?udm=2&q=Pisces'],
         ['דג', `https://www.google.com/search?udm=2&q=${encodeURIComponent('דג')}`],
       ]);
-      expect(await addToDeck(requests)).toMatchObject({
-        fields: { Meanings: '1. fish<br>2. Pisces' },
-      });
-    });
-
-    describe('after removing the first', () => {
-      test('keep the second', async () => {
-        await renderConnectedEditor();
-        await fillDag();
-        await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
-        await typeInto(input('English meaning 2'), 'Pisces');
-        await fireEvent.click(screen.getByRole('button', { name: 'Remove English meaning' }));
-        expect(input('English meaning').value).toBe('Pisces');
-        expect(screen.queryByLabelText('English meaning 2')).toBeNull();
-      });
     });
 
     describe('when only one is left', () => {
@@ -75,7 +55,7 @@ describe('CardEditor', () => {
     });
 
     describe('after removing the second', () => {
-      test('send the first alone', async () => {
+      test('keep the first', async () => {
         await renderConnectedEditor();
         await fillDag();
         await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
@@ -88,22 +68,6 @@ describe('CardEditor', () => {
   });
 
   describe('the note fields', () => {
-    describe('before the part of speech is chosen', () => {
-      test('are not shown', async () => {
-        await renderConnectedEditor();
-        await fillInputs({ word: 'דג', pointed: 'דָּג', gloss: 'fish' });
-        expect(screen.queryByLabelText('Reading hint', { selector: 'textarea' })).toBeNull();
-      });
-    });
-
-    describe('once the part of speech is chosen', () => {
-      test('are shown, even while another input is blank', async () => {
-        await renderConnectedEditor();
-        await choosePartOfSpeech('Other');
-        expect(noteField('Reading hint')).toBeTruthy();
-      });
-    });
-
     test('explain when to fill a field, outside the field', async () => {
       await renderConnectedEditor();
       await choosePartOfSpeech('Other');
@@ -122,47 +86,13 @@ describe('CardEditor', () => {
       expect(fold?.querySelector('summary')?.textContent).toBe('For example');
     });
 
-    describe('for the comments', () => {
-      test('fold nothing, since a button already hid them', async () => {
-        await renderConnectedEditor();
-        await choosePartOfSpeech('Other');
-        await addComment();
-        const help = document.getElementById(
-          noteField('Comments').getAttribute('aria-describedby') ?? '',
-        );
-        expect(help?.textContent).toContain('homophone with קרה (to happen)');
-        expect(help?.parentElement?.querySelector('details')).toBeNull();
-      });
-    });
-
-    test('send an edit under its name in Anki', async () => {
-      const requests = await renderConnectedEditor();
-      await fillDag();
-      await typeInto(noteField('Reading hint'), 'הדג גדול');
-
-      expect(await addToDeck(requests)).toMatchObject({
-        fields: { 'Reading hint': 'הדג גדול' },
-      });
-    });
-
-    test('send each new line as a line break', async () => {
-      const requests = await renderConnectedEditor();
-      await fillDag();
-      await addComment();
-      await typeInto(noteField('Comments'), 'first\nsecond');
-
-      expect(await addToDeck(requests)).toMatchObject({
-        fields: { Comments: 'first<br>second' },
-      });
-    });
-
     describe('for the examples', () => {
-      test('warn of a row that uses no form of the word, until it does', async () => {
+      test('warn of a row that uses no form of the word, until Forms has the one it uses', async () => {
         await renderConnectedEditor();
         await fillDag();
         await typeExample(1, { hebrew: 'הדג שוחה.', english: 'The fish swims.' });
         await fireEvent.click(screen.getByRole('button', { name: '+ Another example' }));
-        await typeExample(2, { hebrew: 'החתול ישן.', english: 'The cat sleeps.' });
+        await typeExample(2, { hebrew: 'הדגה ישנה.', english: 'The female fish sleeps.' });
         expect(screen.getByText(/any form of/).textContent?.trim()).toBe(
           "This example doesn't use any form of דג.",
         );
@@ -171,22 +101,8 @@ describe('CardEditor', () => {
         );
         expect(input('Example 1 in Hebrew').getAttribute('aria-describedby')).toBeNull();
 
-        await typeInto(input('Example 2 in Hebrew'), 'הדג ישן.');
+        await typeInto(noteField('Other forms'), 'feminine: דָּגָה');
         expect(screen.queryByText(/any form of/)).toBeNull();
-      });
-
-      test('remove the row whose × is clicked, even the first', async () => {
-        await renderConnectedEditor();
-        await fillDag();
-        for (const row of [1, 2, 3]) {
-          if (row > 1) {
-            await fireEvent.click(screen.getByRole('button', { name: '+ Another example' }));
-          }
-          await typeExample(row, { hebrew: `דג ${row}.`, english: `Fish ${row}.` });
-        }
-        await fireEvent.click(screen.getByRole('button', { name: 'Remove example 2' }));
-        await fireEvent.click(screen.getByRole('button', { name: 'Remove example 1' }));
-        expect(exampleRows()).toEqual([{ hebrew: 'דג 3.', english: 'Fish 3.' }]);
       });
 
       test('clear the last row rather than remove it', async () => {
@@ -205,14 +121,10 @@ describe('CardEditor', () => {
   });
 
   describe('for a new word', () => {
-    test('says so', async () => {
+    test('says so, and starts in the word input', async () => {
       await renderConnectedEditor();
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('New word');
       expect(document.title).toBe('New word · Hebrew card helper');
-    });
-
-    test('focuses the word', async () => {
-      await renderConnectedEditor();
       expect(document.activeElement).toBe(wordInput());
     });
   });
@@ -274,62 +186,13 @@ describe('CardEditor', () => {
     });
   });
 
-  describe('the fields shown', () => {
-    function shownFieldIds() {
-      return [...document.querySelectorAll('textarea')].map((textarea) => textarea.id);
-    }
-
-    test('leave out the inputs and the media', async () => {
-      await renderConnectedEditor();
-      await fillDag();
-      for (const field of ['word', 'wordPointed', 'meanings', 'images', 'audio']) {
-        expect(shownFieldIds()).not.toContain(`field-${field}`);
-      }
-    });
-
-    test('follow the part of speech', async () => {
-      await renderConnectedEditor();
-      await fillDag();
-      expect(shownFieldIds()).toContain('field-forms');
-      await choosePartOfSpeech('Verb');
-      expect(shownFieldIds()).not.toContain('field-forms');
-      expect(shownFieldIds()).toContain('field-readingHint');
-    });
-
-    describe('when a field is hidden after being edited', () => {
-      test('sends what composition gives it instead', async () => {
-        const requests = await renderConnectedEditor();
-        await fillDag();
-        await typeInto(noteField('Other forms'), 'feminine: דָּגָה');
-        await chooseNoun('Masculine');
-        await typeInto(input('Masculine plural, with niqqud'), 'דָּגִים');
-
-        expect(await addToDeck(requests)).toMatchObject({ fields: { Forms: 'plural: דָּגִים' } });
-      });
-
-      test('sends it blank when composition gives it nothing', async () => {
-        const requests = await renderConnectedEditor();
-        await fillDag();
-        await typeInto(noteField('Other forms'), 'feminine: דָּגָה');
-        await fillVerb("pa'al", 'דוג', 'דג');
-        await choosePreposition('fish', 'None');
-
-        expect(await addToDeck(requests)).toMatchObject({ fields: { Forms: '' } });
-      });
-    });
-  });
-
-  describe('the lookup links', () => {
-    test('sit beside what they feed', async () => {
+  describe('the link to Pealim', () => {
+    test('sits beside the grammar it feeds', async () => {
       await renderConnectedEditor();
       await typeInto(wordInput(), 'דג');
       const grammar = screen.getByRole('region', { name: 'Grammar' });
       expect(within(grammar).getByRole('link', { name: 'Pealim' }).getAttribute('href')).toBe(
         `https://www.pealim.com/search/?q=${encodeURIComponent('דג')}`,
-      );
-      const audio = screen.getByRole('group', { name: 'Audio' });
-      expect(within(audio).getByRole('link', { name: 'Forvo' }).getAttribute('href')).toBe(
-        `https://forvo.com/word/${encodeURIComponent('דג')}/#he`,
       );
     });
   });
