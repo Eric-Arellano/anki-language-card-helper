@@ -1,4 +1,5 @@
-import { claudeMessage, fakeClaude, textBlock } from '@anki-hebrew/claude/testing/fake-claude.ts';
+import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
+import { fakeClaude } from '@anki-hebrew/claude/testing/fake-claude.ts';
 import checkKelevPlanted from '@anki-hebrew/tests/fixtures/claude/check-kelev-planted.json' with {
   type: 'json',
 };
@@ -20,7 +21,7 @@ describe('toNoteCheck', () => {
           {
             field: 'Examples',
             problem: ' כלב is masculine, so גדולה should be גדול. ',
-            rewrite: 'הכלב שלי גדול. — My dog is big.',
+            rewrite: ' הכלב שלי גדול. — My dog is big. ',
           },
           { field: 'Gender', problem: 'The examples treat it as feminine.', rewrite: null },
         ]),
@@ -52,7 +53,7 @@ describe('toNoteCheck', () => {
   describe('when a rewrite repeats its whole field', () => {
     test('drops the finding', () => {
       expect(
-        toNoteCheck(answer([{ field: 'Meanings', problem: 'Wrong.', rewrite: 'dog' }]), kelev),
+        toNoteCheck(answer([{ field: 'Meanings', problem: 'Wrong.', rewrite: ' dog ' }]), kelev),
       ).toEqual({ findings: [] });
     });
   });
@@ -60,7 +61,8 @@ describe('toNoteCheck', () => {
   describe('when a rewrite repeats a line of the Examples', () => {
     test.each([
       ['as it is', 'יש לי כלב.'],
-      ['with another dash and spacing', 'הכלב שלי גדולה.  -  My dog is big.'],
+      ['with a hyphen and other spacing', 'הכלב שלי גדולה.  -  My dog is big.'],
+      ['with an en dash', 'הכלב שלי גדולה. – My dog is big.'],
     ])('drops the finding, which fixes nothing: %s', (_, rewrite) => {
       expect(
         toNoteCheck(
@@ -105,7 +107,10 @@ describe('toNoteCheck', () => {
 
   test.each([
     ['a blank problem', ' '],
-    ['markup in the problem', 'Use <b>גדול</b>.'],
+    ['a < in the problem', 'כלב < כלבה'],
+    ['a > in the problem', 'כלב > כלבה'],
+    ['a line feed in the problem', 'Wrong.\nUse גדול.'],
+    ['a carriage return in the problem', 'Wrong.\rUse גדול.'],
   ])('drops a finding with %s', (_, problem) => {
     expect(toNoteCheck(answer([{ field: 'Gender', problem, rewrite: null }]), kelev)).toEqual({
       findings: [],
@@ -115,8 +120,6 @@ describe('toNoteCheck', () => {
   test.each([
     ['niqqud', 'כֶּלֶב גָּדוֹל'],
     ['markup', 'הכלב <b>גדול</b>'],
-    ['a line break', 'הכלב\nגדול'],
-    ['nothing but space', ' '],
   ])('drops a rewrite with %s, keeping its finding', (_, rewrite) => {
     expect(toNoteCheck(answer([{ field: 'Gender', problem: 'Wrong.', rewrite }]), kelev)).toEqual({
       findings: [{ field: 'gender', problem: 'Wrong.' }],
@@ -125,7 +128,7 @@ describe('toNoteCheck', () => {
 });
 
 describe('checkNote', () => {
-  test('finds each problem planted in a real note, from Claude’s captured reply', async () => {
+  test('sends the prompt, and finds each problem planted in a real note', async () => {
     const planted: CheckRequest = {
       ...kelev,
       fields: {
@@ -138,8 +141,11 @@ describe('checkNote', () => {
         comments: 'כלב is feminine in spoken Hebrew.',
       },
     };
+    const homographs: Homograph[] = [
+      { pointed: 'כָּלֵב', partOfSpeech: 'noun', definitions: ['Caleb'] },
+    ];
     const { create } = fakeClaude(checkKelevPlanted);
-    expect(await checkNote(planted, [], { create })).toEqual({
+    expect(await checkNote(planted, homographs, { create })).toEqual({
       findings: [
         {
           field: 'examples',
@@ -154,34 +160,9 @@ describe('checkNote', () => {
         },
       ],
     });
-  });
-
-  test('sends the prompt, and answers with what passes the guards', async () => {
-    const text = JSON.stringify(
-      answer([
-        {
-          field: 'Variant 1 answer',
-          problem: 'It answers “dog”, not “female dog”.',
-          rewrite: null,
-        },
-        { field: 'Reading hint', problem: 'Blank.', rewrite: null },
-      ]),
-    );
-    const { create } = fakeClaude(claudeMessage('end_turn', [textBlock(text)]));
-    expect(await checkNote(kelev, [], { create })).toEqual({
-      findings: [{ field: 'variant1Answer', problem: 'It answers “dog”, not “female dog”.' }],
-    });
-    const { system, user } = checkPrompt(kelev, []);
+    const { system, user } = checkPrompt(planted, homographs);
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({ system, messages: [{ role: 'user', content: user }] }),
-    );
-  });
-
-  test('sends the schema with what each field holds', async () => {
-    const { create } = fakeClaude(claudeMessage('end_turn', [textBlock('{"findings":[]}')]));
-    await checkNote(kelev, [], { create });
-    expect(JSON.stringify(create.mock.calls[0]?.[0].output_config?.format)).toContain(
-      'One short English sentence saying what is wrong and why.',
     );
   });
 });

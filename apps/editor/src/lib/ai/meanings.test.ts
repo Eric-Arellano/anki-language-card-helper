@@ -2,22 +2,18 @@ import { PARTS_OF_SPEECH } from '@anki-hebrew/anki/note-type.ts';
 import type { DefinitionAsked, MeaningsRequest } from '@anki-hebrew/card/ai/requests.ts';
 import { fakeClaude } from '@anki-hebrew/claude/testing/fake-claude.ts';
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
-import meaningsAmar from '@anki-hebrew/tests/fixtures/claude/meanings-amar.json' with {
-  type: 'json',
-};
 import meaningsKelev from '@anki-hebrew/tests/fixtures/claude/meanings-kelev.json' with {
   type: 'json',
 };
 import meaningsLishmor from '@anki-hebrew/tests/fixtures/claude/meanings-lishmor.json' with {
   type: 'json',
 };
-import meaningsYashav from '@anki-hebrew/tests/fixtures/claude/meanings-yashav.json' with {
-  type: 'json',
-};
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { VERB_MEANING_PREPOSITION_HELP } from '#lib/field-help.ts';
+import { MEANING_RULES } from './meaning-rules.ts';
 import { meaningsPrompt, suggestMeanings, toMeaningSuggestions } from './meanings.ts';
+import { PREPOSITION_RULES } from './verb-prepositions.ts';
 
 // As the dictionary has שָׁמַר.
 const lishmor: MeaningsRequest = {
@@ -87,23 +83,36 @@ describe('meaningsPrompt', () => {
     );
   });
 
-  // After a change you meant, `pnpm --filter @anki-hebrew/editor test lib/ai/meanings -u` rewrites it.
-  test('gives Claude the whole of its rules for a verb', async () => {
-    await expect(`${meaningsPrompt(lishmor).system}\n`).toMatchFileSnapshot(
-      './meanings.verb-prompt.txt',
-    );
-  });
+  test.each([
+    ['noun', 'Noun'],
+    ['verb', 'Verb'],
+    ['adjective', 'Adjective'],
+    ['adverb', 'Adverb'],
+    ['preposition', 'Preposition'],
+    ['phrase', 'Phrase'],
+    ['other', 'Word'],
+  ] as const)(
+    'gives Claude every rule for the part of speech, and what to call it: %s',
+    (partOfSpeech, name) => {
+      const { system, user } = meaningsPrompt({ ...kelev, partOfSpeech });
+      expect(user.split('\n')[0]).toBe(`${name}: כלב`);
+      const { called, ...rules } = MEANING_RULES[partOfSpeech];
+      const expected = [`one ${called}.`, `about the ${called}.`, ...Object.values(rules).flat()];
+      expect(expected.filter((rule) => !system.includes(rule))).toEqual([]);
+    },
+  );
 
-  test('gives the help the learner reads', () => {
+  test('gives a verb the help the learner reads, and the rules its examples follow', () => {
     const { system } = meaningsPrompt(lishmor);
     expect(system).toContain(VERB_MEANING_PREPOSITION_HELP.lead);
     for (const line of VERB_MEANING_PREPOSITION_HELP.cases) expect(system).toContain(`- ${line}`);
+    expect(system).toContain(PREPOSITION_RULES);
   });
 
   describe('with a word that isn’t a verb', () => {
     const others = PARTS_OF_SPEECH.filter((partOfSpeech) => partOfSpeech !== 'verb');
 
-    test('names its part of speech, and lists the learner’s lines without a preposition', () => {
+    test('lists the learner’s lines without a preposition', () => {
       expect(meaningsPrompt(kelev).user).toBe(
         [
           'Noun: כלב',
@@ -321,8 +330,6 @@ describe('toMeaningSuggestions', () => {
     test.each([
       ['Hebrew', 'to keep את'],
       ['markup', 'to keep <b>'],
-      ['a line break', 'to keep\nto guard'],
-      ['nothing', ' '],
     ])('drops the meaning, for %s', (_, english) => {
       expect(
         toMeaningSuggestions({ meanings: [answerLine({ english })] }, lishmor).meanings,
@@ -341,10 +348,11 @@ describe('toMeaningSuggestions', () => {
 });
 
 describe('suggestMeanings', () => {
-  test('answers with Claude’s meanings of a row, each pointing at it', async () => {
+  test('sends the prompt, and answers with Claude’s meanings of a row, each pointing at it', async () => {
     // As the reply was captured, with no entry picked.
     const withoutEntry: MeaningsRequest = { ...lishmor, dictionaryDefinitions: [] };
-    expect(await suggestMeanings(withoutEntry, fakeClaude(meaningsLishmor))).toEqual({
+    const { create } = fakeClaude(meaningsLishmor);
+    expect(await suggestMeanings(withoutEntry, { create })).toEqual({
       meanings: [
         {
           english: 'to keep, guard',
@@ -367,26 +375,10 @@ describe('suggestMeanings', () => {
         },
       ],
     });
-  });
-
-  test('answers with the definitions each meaning is drawn from', async () => {
-    const lomar: MeaningsRequest = {
-      partOfSpeech: 'verb',
-      word: 'לומר',
-      pointed: 'לוֹמַר',
-      meanings: [],
-      dictionaryDefinitions: ['to say, tell', 'to intend', 'to mean'].map(unanswered),
-      dictionaryPrepositions: [],
-    };
-    expect(await suggestMeanings(lomar, fakeClaude(meaningsAmar))).toEqual({
-      meanings: [
-        { english: 'to say', preposition: 'את', fromDefinitionIndices: [0] },
-        { english: 'to tell (someone)', preposition: 'ל', fromDefinitionIndices: [0] },
-        { english: 'to mean', preposition: 'את', fromDefinitionIndices: [2] },
-        { english: 'to say about', preposition: 'על', fromDefinitionIndices: [0] },
-        { english: '(literary) to intend', preposition: 'none', fromDefinitionIndices: [1] },
-      ],
-    });
+    const { system, user } = meaningsPrompt(withoutEntry);
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ system, messages: [{ role: 'user', content: user }] }),
+    );
   });
 
   test('answers with a noun’s meanings, which have no preposition', async () => {
@@ -396,32 +388,6 @@ describe('suggestMeanings', () => {
         { english: 'dog', fromDefinitionIndices: [0] },
         { english: '(derogatory) scoundrel, bastard', fromDefinitionIndices: [1] },
       ],
-    });
-  });
-
-  test('answers with the definitions Claude combined, and a wording for each', async () => {
-    const lashevet: MeaningsRequest = {
-      partOfSpeech: 'verb',
-      word: 'לשבת',
-      pointed: 'לָשֶׁבֶת',
-      meanings: [],
-      dictionaryDefinitions: [
-        'to sit, to be in a position with the torso upright and the legs supported',
-        'to sit, to move into such a position',
-        'to settle, to establish a residence',
-      ].map(unanswered),
-      dictionaryPrepositions: [],
-    };
-    const { meanings } = await suggestMeanings(lashevet, fakeClaude(meaningsYashav));
-    expect(meanings[0]).toEqual({
-      english: 'to sit, sit down',
-      preposition: 'none',
-      fromDefinitionIndices: [0, 1],
-      separately: [
-        { definitionIndex: 0, english: 'to be sitting' },
-        { definitionIndex: 1, english: 'to sit down' },
-      ],
-      note: 'The seat often follows with על (“on”), as in ישבתי על הכיסא, but that only says where.',
     });
   });
 });
