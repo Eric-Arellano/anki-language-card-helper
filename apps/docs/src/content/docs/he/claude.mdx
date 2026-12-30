@@ -1,25 +1,51 @@
 ---
 title: Get help from Claude
-description: What an optional AI can do for your cards, what it costs, and how to turn it on.
+description: How an optional AI can improve your cards and check your Hebrew, what it costs, and how to turn it on.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import check from '../../../assets/showcase/editor-claude-check.png';
 import examples from '../../../assets/showcase/editor-claude-examples.png';
+import meanings from '../../../assets/showcase/editor-claude-meanings.png';
 
-Claude is an AI that can write example sentences and check your Hebrew. You don't need Claude to make good
-cards. The card helper already looks up each word's grammar and writes its hint without AI.
+Some parts of a word are hard to get right while you're still learning: which meanings matter, which preposition
+follows a verb, and whether your own Hebrew is correct. Claude is an AI that can help with all of them.
 
-Setting up Claude takes more steps than anything else on this site, and each click costs about two cents. Try the
-card helper without Claude first. Come back if you find yourself wanting more example sentences, or wondering
-whether your own Hebrew is right.
+You can make good cards without Claude. The card helper looks up each word's grammar and writes its Reading hint
+without AI. Turning on Claude also takes some work. You need to buy at least $5 of credit, and create a key on a
+website made for programmers. So make about 10 words first. If you decide to keep going, come back and see whether
+the help below is worth the setup to you.
 
 ## What Claude can do
 
-**Claude writes examples and chooses prepositions.** Next to “Examples”, click “Write with Claude”. For a verb,
-the “Improve with Claude” button beside “Meanings” fills in each preposition. You can change or delete anything
-that Claude writes.
+### Improve a word's meanings
+
+Wiktionary's definitions can be long, and Wiktionary rarely says which preposition goes with which meaning. Click
+“Improve with Claude” beside “Meanings”, and Claude will do what the word needs:
+
+- **Shorten the wording.** Wiktionary's main definition of כלב is 24 words long. Claude makes it “dog”.
+- **Choose a verb's prepositions.** Each meaning gets the preposition that goes with it.
+- **Add meanings of a verb that you might not know about.** A new preposition can change what a verb means.
+- **Say which part of the English a word covers.** For example, לשאול is “to ask (a question)”, because asking for
+  a favor is לבקש.
+
+Here, you typed only “to keep, guard” for לשמור. Claude chose את, and added two meanings that take other
+prepositions:
+
+<Image
+  src={meanings}
+  width={446}
+  densities={[1, 2]}
+  alt="The meanings of לשמור. “to keep, guard” takes את, and a comment says that על is at least as common for “guard”. Two more meanings are marked “Added by Claude”: “to look after, protect, guard” takes על, and “to save, keep (for someone)” takes ל."
+/>
+
+You choose which meanings to keep, and you can change any of them.
+
+### Write examples
+
+Click “Write with Claude” beside “Examples”. Claude writes short examples that show how to use the meanings you
+chose, in simple Hebrew that suits a beginner. You can change or delete any of them.
 
 <Image
   src={examples}
@@ -28,8 +54,11 @@ that Claude writes.
   alt="Three examples Claude wrote for ספר, a book, marked “Written by Claude”: אני קורא ספר מעניין, “I'm reading an interesting book”; ספר בישול, “cookbook”; and הספרים על המדף, “the books are on the shelf”."
 />
 
-**Claude checks your Hebrew.** Say you write הכלב שלי גדולה ונחמדה, “my dog is big and nice”. Claude explains
-that כלב is masculine, so the adjectives should be masculine too.
+### Check your Hebrew
+
+You'll study a word for years, and a mistake in it is hard to notice while you're learning. Claude can read the
+whole word before you add it, and explain what is wrong. Say you write הכלב שלי גדולה ונחמדה, “my dog is big and
+nice”. Claude explains that כלב is masculine, so the adjectives should be masculine too.
 
 <Image
   src={check}
@@ -38,9 +67,18 @@ that כלב is masculine, so the adjectives should be masculine too.
   alt="What Claude found: “כלב is masculine, so the adjectives must be masculine: גדול ונחמד, not גדולה ונחמדה.” Below, it suggests הכלב שלי גדול ונחמד, “My dog is big and nice.”"
 />
 
+Claude looks for more than grammar:
+
+- Hebrew that an Israeli wouldn't say;
+- an English translation that doesn't match its Hebrew;
+- a meaning that could be misread, such as “bank”, which could be for money or beside a river;
+- a Reading hint that also fits another word.
+
 Once Claude is on, two buttons take the place of “Add”. “Check and add” asks Claude to look for mistakes first,
 and “Add without check” doesn't. When you change a word, the buttons are “Check and save” and “Save without
 check”.
+
+Claude can be wrong too. The check never changes your word, so fix only what you agree with.
 
 ## What Claude costs
 
@@ -52,9 +90,8 @@ You pay Anthropic, the company that makes Claude. The card helper itself is free
 - **Each click costs about two cents.** The buttons that ask Claude show the price, and nothing else
   costs money. Most words take one or two clicks, and a verb can take three.
 - **You pay ahead, and there's no subscription.** You buy credit, and each click uses up a little.
-  For example, $5 pays for about 250 clicks, enough for 100 words or more.
-- **Anthropic sets a minimum purchase.** Buy the smallest amount to start. Anthropic doesn't give
-  refunds, and credit expires a year after you buy it.
+  $5 pays for about 250 clicks, enough for 100 words or more.
+- **The smallest purchase is $5.** Start with that, because Anthropic doesn't give refunds, and credit expires a year after you buy it.
 
 If you already pay for Claude, you probably still need to buy credit. Claude Pro doesn't include any.
 Some other plans, such as Max, do include credit each month, and

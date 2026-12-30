@@ -23,7 +23,7 @@ describe('ClaudeStatus', () => {
     [
       'offers Claude without a key',
       { kind: 'noKey' },
-      'Claude is off. Claude could suggest examples and check each word, for ~$0.02 a click. Set up Claude in Settings.',
+      'Claude could improve meanings, write examples, and check words, for ~$0.02 a click. Set up Claude in Settings.',
     ],
     [
       'says where a refused key is replaced',

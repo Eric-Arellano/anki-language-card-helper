@@ -33,14 +33,14 @@ function buttonNames(): string[] {
 
 describe('CardEditor', () => {
   describe('without a Claude key', () => {
-    test('says once, in the header, that Claude is off', async () => {
+    test('offers Claude once, in the header', async () => {
       await renderWithoutKey();
       expect(
         screen
-          .getAllByText(/Claude is off/)
+          .getAllByText(/Claude could/)
           .map((line) => line.textContent?.replace(/\s+/g, ' ').trim()),
       ).toEqual([
-        'Claude is off. Claude could suggest examples and check each word, for ~$0.02 a click. Set up Claude in Settings.',
+        'Claude could improve meanings, write examples, and check words, for ~$0.02 a click. Set up Claude in Settings.',
       ]);
     });
 

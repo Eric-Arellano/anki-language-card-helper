@@ -258,6 +258,22 @@ test.describe('with Claude suggesting for ספר', () => {
   });
 });
 
+test.describe('with Claude improving the meanings of לשמור', () => {
+  test.use({ anki: { scenario: 'claude-meanings-lishmor' }, deviceScaleFactor: 2 });
+
+  test('editor-claude-meanings', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'לשמור');
+    await choosePartOfSpeech(page, 'Verb');
+    await typeEnglishMeaning(page, 'to keep, guard');
+    const meanings = sectionTitled(page, 'Meanings');
+    await meanings.getByRole('button', { name: 'Improve with Claude' }).click();
+    await expect(meanings.getByText('Added by Claude')).toHaveCount(2);
+    await fitWindowToPage(page, HALF);
+    const list = meanings.getByRole('group', { name: 'English meaning', exact: true });
+    await saveBetween(list, list, 'editor-claude-meanings');
+  });
+});
+
 test.describe('with Claude finding a fault in כלב', () => {
   test.use({ anki: { scenario: 'claude-check-kelev' }, deviceScaleFactor: 2 });
 
