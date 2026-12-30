@@ -30,8 +30,10 @@ README instead.
   words to go back to. A phone and a clearer voice work for every card at once, so they can wait.
   *Rejected: setting up everything first, because most people would quit before their first word. Rejected: only
   calling each one optional, because a learner would find out about recordings after making 50 words.*
-- Claude is one extra among several. Setting it up is hard enough that most learners won't, so a page in “Start
-  here” mentions Claude only where it says what to set up later, and `he/claude.mdx` describes the buttons it adds.
+- Claude is optional but useful, and a page that mentions it is honest about both. Setting it up is hard enough
+  that many learners won't, so a page in “Start here” mentions Claude only where it says what to set up later.
+  `he/claude.mdx` helps a learner decide: everything Claude does for a word, then the cost and the work of turning
+  it on. When Claude learns to do something new, add it there.
 - `he/adding-words.mdx` is the guide to the card helper. It takes the form in the order a learner fills
   it in, with only what a word needs, so a first word looks as short as it is. `he/better-cards.mdx` has the
   optional parts, and says when each is worth the time. Neither lists features, or repeats the help beside

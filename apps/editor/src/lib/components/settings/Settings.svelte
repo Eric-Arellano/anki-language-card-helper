@@ -26,7 +26,7 @@ let {
   ondone,
 }: {
   claude: ClaudeAccess;
-  // Whether the learner came to set up Claude, rather than to look through every setting.
+  // Whether the learner came to fix Claude's key, rather than to look through every setting.
   startAtClaude: boolean;
   onclaudechange: (access: ClaudeAccess) => void;
   cardTypesOff: readonly OptionalCardType[];
