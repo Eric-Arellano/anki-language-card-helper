@@ -28,20 +28,6 @@ test('hero', async ({ page }) => {
   await savePicture(page, 'hero');
 });
 
-test.describe('with מכונית and אוטו, two words for “car”', () => {
-  test.use({ anki: { scenario: 'same-meaning' } });
-
-  test('editor-same-meaning-hint', async ({ page }) => {
-    await typeWordIntoNewCard(page, 'רכב');
-    await choosePartOfSpeech(page, 'Noun');
-    await typeEnglishMeaning(page, 'car');
-    const hints = sectionTitled(page, 'Hints and examples');
-    await hints.getByLabel('Writing hint').fill('the formal word');
-    await expect(hints.getByText('Make sure your hint tells your word apart from:')).toBeVisible();
-    await captureSection(hints, 'editor-same-meaning-hint');
-  });
-});
-
 test('editor-other-readings', async ({ page }) => {
   await typeWordIntoNewCard(page, 'ספר');
   await pickWiktionaryEntry(page, 'book');
@@ -244,12 +230,11 @@ test.describe('the guide to extras', () => {
     await typeWordIntoNewCard(page, 'ספר');
     await pickWiktionaryEntry(page, 'book');
     await page.getByLabel('Reading hint').fill('קראתי ספר');
-    const lastOtherReading = page.getByRole('listitem').filter({ hasText: 'border, frontier' });
-    await expect(lastOtherReading).toBeVisible();
+    await expect(page.getByText("Make sure your hint doesn't also fit")).toBeVisible();
     await fitWindowToPage(page, HALF);
     await saveBetween(
       page.getByText('Reading hint', { exact: true }),
-      lastOtherReading,
+      page.getByLabel('Reading hint'),
       'extras-hint',
     );
   });

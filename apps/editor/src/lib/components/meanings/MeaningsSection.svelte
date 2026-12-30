@@ -13,7 +13,9 @@ import { tick } from 'svelte';
 import { askForMeanings } from '#lib/ai/ask.ts';
 import { createClaudeCall } from '#lib/ai/claude-call.svelte.ts';
 import ClaudeButton from '../ui/ClaudeButton.svelte';
+import ErrorMessage from '../ui/ErrorMessage.svelte';
 import Section from '../ui/Section.svelte';
+import type { DeckWords } from './deck-words.svelte.ts';
 import MeaningsInput from './MeaningsInput.svelte';
 import PrepositionHelp from './PrepositionHelp.svelte';
 
@@ -21,6 +23,7 @@ let {
   meanings = $bindable(),
   held,
   prepositions,
+  deckWords,
   claudeRequest,
   onclaudeoff,
 }: {
@@ -28,6 +31,8 @@ let {
   held: Held<readonly MeaningLine[]>;
   // Present for a verb.
   prepositions: VerbPrepositions | undefined;
+  // The deck's other words for the meanings, which the card names.
+  deckWords: DeckWords;
   // What “Improve with Claude” would ask, once there is a part of speech and while Claude is ready.
   claudeRequest: MeaningsRequest | undefined;
   onclaudeoff?: (access: ClaudeAccess) => void;
@@ -89,7 +94,13 @@ async function replaceLines(improved: MeaningLine[]) {
       />
     {/if}
   {/snippet}
-  <MeaningsInput bind:meanings {held} {prepositions} />
+  <MeaningsInput bind:meanings {held} {prepositions} deckWords={deckWords.others} />
+  {#if deckWords.problem !== undefined}
+    <ErrorMessage
+      lead="The card helper couldn't search your deck for other words with the same English."
+      problem={deckWords.problem}
+    />
+  {/if}
   {#if prepositions !== undefined}
     <PrepositionHelp suggested={prepositions.suggested} />
   {/if}

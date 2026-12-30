@@ -29,6 +29,7 @@ import {
   prepositionLabel,
   type VerbPrepositions,
 } from '@anki-hebrew/card/meanings/line.ts';
+import type { DeckWord } from '@anki-hebrew/card/meanings/other-words.ts';
 import {
   separatedLines,
   withLineSeparated,
@@ -41,17 +42,21 @@ import LinkButton from '../ui/LinkButton.svelte';
 import RemovedRow from '../ui/RemovedRow.svelte';
 import ClaudeOnMeaning from './ClaudeOnMeaning.svelte';
 import MeaningRow from './MeaningRow.svelte';
+import OtherWords from './OtherWords.svelte';
 
 let {
   meanings = $bindable(),
   held,
   prepositions,
+  deckWords,
 }: {
   meanings: MeaningLine[];
   // Marked meaning by meaning.
   held?: Held<readonly MeaningLine[]>;
   // Present for a verb, whose every meaning can take a preposition.
   prepositions: VerbPrepositions | undefined;
+  // The deck's other words for any of the meanings.
+  deckWords: readonly DeckWord[];
 } = $props();
 
 const rows = $derived(linesOnCard(meanings));
@@ -149,34 +154,43 @@ const pairing = $derived(
             </LinkButton>
           </p>
         {/if}
-        <div class="flex items-start gap-2">
-          {#if isOffered(line)}
-            {#snippet wording()}
-              {englishOrOffered(line)}
-              {#if prepositions !== undefined && !line.checked && line.preposition !== undefined}
-                <bdi
-                  lang={line.preposition === 'none' ? 'en' : 'he'}
-                  class={['chip px-2 py-0', line.preposition === 'none' ? 'text-sm' : 'text-lg']}
-                  >{prepositionLabel(line.preposition)}</bdi
-                >
-              {/if}
-            {/snippet}
-            <!-- As tall as the row's inputs while there is one, to sit level with them. -->
-            <div class={['flex items-center', line.checked && 'h-10.5 shrink-0']} lang="en">
-              <Checkbox
-                id={line === firstToCheck ? inputId('meanings') : undefined}
-                label={wording}
-                labelHidden={line.checked}
-                bind:checked={() => line.checked, (checked) => toggle(line, checked)}
-              />
-            </div>
-          {:else if offersLines}
-            <!-- Keeps a typed row in line with the checked ones. -->
-            <span class="w-5 shrink-0" aria-hidden="true"></span>
-          {/if}
-          {#if !isOffered(line) || line.checked}
-            <div class="min-w-0 grow">{@render meaningRow(line)}</div>
-          {/if}
+        <div>
+          <div class="flex items-start gap-2">
+            {#if isOffered(line)}
+              {#snippet wording()}
+                {englishOrOffered(line)}
+                {#if prepositions !== undefined && !line.checked && line.preposition !== undefined}
+                  <bdi
+                    lang={line.preposition === 'none' ? 'en' : 'he'}
+                    class={['chip px-2 py-0', line.preposition === 'none' ? 'text-sm' : 'text-lg']}
+                    >{prepositionLabel(line.preposition)}</bdi
+                  >
+                {/if}
+              {/snippet}
+              <!-- As tall as the row's inputs while there is one, to sit level with them. -->
+              <div class={['flex items-center', line.checked && 'h-10.5 shrink-0']} lang="en">
+                <Checkbox
+                  id={line === firstToCheck ? inputId('meanings') : undefined}
+                  label={wording}
+                  labelHidden={line.checked}
+                  bind:checked={() => line.checked, (checked) => toggle(line, checked)}
+                />
+              </div>
+            {:else if offersLines}
+              <!-- Keeps a typed row in line with the checked ones. -->
+              <span class="w-5 shrink-0" aria-hidden="true"></span>
+            {/if}
+            {#if !isOffered(line) || line.checked}
+              <div class="min-w-0 grow">{@render meaningRow(line)}</div>
+            {/if}
+          </div>
+          <!-- Present from the start, so a screen reader announces what arrives in it. Outside the
+               list's gaps, so it takes no room while empty. -->
+          <div aria-live="polite" class={['*:mt-1', { 'ps-7': offersLines }]}>
+            {#if !isOffered(line) || line.checked}
+              <OtherWords english={line.english.trim()} {deckWords} />
+            {/if}
+          </div>
         </div>
         {#if combined.length > 0 || (otherWording ?? origin ?? note) !== undefined}
           <!-- Under the English, past the checkbox. -->

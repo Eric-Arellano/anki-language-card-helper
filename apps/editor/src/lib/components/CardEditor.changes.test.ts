@@ -13,6 +13,7 @@ import {
   meaningsList,
   noteField,
   pressCmdEnter,
+  readingsLookedUp,
   renderConnectedEditor,
   saveBar,
   typeExample,
@@ -61,7 +62,7 @@ describe('CardEditor', () => {
     test('lists the fields a save would change', async () => {
       await renderConnectedEditor({}, kelevNote());
       await typeInto(input(PLURAL), 'כְּלָבוֹת');
-      expect(saveBar().getByText('Will change: Other forms')).toBeTruthy();
+      expect(await saveBar().findByText('Will change: Other forms')).toBeTruthy();
     });
 
     test('names each field the review changes as the editor does', async () => {
@@ -225,6 +226,7 @@ describe('CardEditor', () => {
       test('clears the markers', async () => {
         await renderConnectedEditor({ notes: [kelevNote()] }, kelevNote());
         await typeInto(input(PLURAL), 'כְּלָבוֹת');
+        await readingsLookedUp();
         await fireEvent.click(screen.getByRole('button', { name: 'Check and save' }));
         await claudeAnswered();
         await fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));

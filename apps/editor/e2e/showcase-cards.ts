@@ -1,7 +1,8 @@
 // The site's pictures of the cards, each as Anki renders it, taken by `pnpm showcase`.
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import {
   addToDeck,
+  choosePartOfSpeech,
   pickWiktionaryEntry,
   sectionTitled,
   typeEnglishMeaning,
@@ -58,7 +59,7 @@ test('card-reading-homograph', async ({ page, sandbox }) => {
   await typeWordIntoNewCard(page, 'ספר');
   await pickWiktionaryEntry(page, 'book');
   await typeEnglishMeaning(page, 'book');
-  await page.getByLabel('Reading hint').fill('קראתי ספר');
+  await expect(page.getByText('could also be read as:')).toBeVisible();
   await addToDeck(page);
   await captureCard(page, sandbox.url, 'card-reading-homograph', {
     word: 'ספר',
@@ -75,6 +76,24 @@ test('card-writing-feminine', async ({ page, sandbox }) => {
     word: 'עיר',
     cardType: 'Writing',
     typed: 'עיר טובה',
+  });
+});
+
+test.describe('with אוטו, another word for “car”', () => {
+  test.use({ anki: { scenario: 'same-meaning' } });
+
+  test('card-writing-other-word', async ({ page, sandbox }) => {
+    await typeWordIntoNewCard(page, 'רכב');
+    await typeEnglishMeaning(page, 'car');
+    await choosePartOfSpeech(page, 'Noun');
+    await page.getByText('Masculine', { exact: true }).click();
+    await page.getByLabel('Hebrew word, with niqqud').fill('רֶכֶב');
+    await addToDeck(page);
+    await captureCard(page, sandbox.url, 'card-writing-other-word', {
+      word: 'רכב',
+      cardType: 'Writing',
+      typed: 'רכב טוב',
+    });
   });
 });
 

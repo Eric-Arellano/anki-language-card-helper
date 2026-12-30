@@ -187,6 +187,19 @@ describe('askForNoteCheck', () => {
     expect(promptsSent[0]).not.toMatch(/\.jpg|\.mp3|sound:|<img/);
   });
 
+  test.each([
+    ['leaves out a reading hint that the app drafted', 'a noun, not “barber” or “border”', false],
+    ['sends one that the learner wrote', 'קראתי ספר', true],
+  ])('%s', async (_, readingHint, isSent) => {
+    const { promptsSent } = stubAddon(checkKelevPlanted);
+    const { word, pointed: wordPointed, partOfSpeech } = sefer;
+    await askForNoteCheck({
+      partOfSpeech,
+      fields: { word, wordPointed, meanings: 'book', readingHint },
+    });
+    expect(promptsSent[0]?.includes(`Reading hint: ${readingHint}`)).toBe(isSent);
+  });
+
   describe('when abandoned during the lookup', () => {
     test('never asks Claude', async () => {
       const { promptsSent } = stubAddon(checkKelevPlanted);

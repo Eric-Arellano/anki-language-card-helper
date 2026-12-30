@@ -1,14 +1,18 @@
-# Draft the Reading hint from Wiktionary
+# Let Claude improve the drafted Reading hint
 
 ## Context
 
 A Reading card shows ספר without niqqud and asks for “book”. The spelling is also “barber” and “he counted”, so the card
-needs a hint. Today the card helper lists the other readings and asks the learner for a short Hebrew phrase, like קראתי
-ספר. That is the hardest thing on the page to write, and many learners won't have Claude to write it.
+needs a hint. A short Hebrew phrase, like קראתי ספר, is the hardest thing on the page to write, and many learners won't
+have Claude to write it.
 
 The app already knows what the word is not. So it drafts the hint itself, as “a noun, not “barber” or “border””, for
-every word that needs one. The draft is good enough to keep, and nobody has to write anything. A learner who wants a
-better hint can write one, or have Claude turn the draft into a Hebrew phrase.
+every word that needs one. `reading-hint.ts` in `packages/card` writes the draft, and `fields/reading-hint.svelte.ts` in
+the editor fills it in and says whether the hint is still the draft. The draft is good enough to keep, and nobody has to
+write anything. A learner who wants a better hint can write one.
+
+What is left is to have Claude turn the draft into a Hebrew phrase. Until then, “Suggest with Claude” replaces the draft
+as it fills a blank hint.
 
 The Reading card shows a hint in Hebrew or English, and no other card shows it.
 
@@ -75,13 +79,13 @@ These are the drafts for some of my words:
 
 ### Replacing the draft
 
-- **The form says that the draft can be replaced, in one line**: “The card helper drafts this hint. Keep the draft, or
-  write a better one.” The line stays the same whoever wrote the hint. What makes a better hint is folded under it, with
-  קראתי ספר as the example.
+- **The form says why the word has a hint before it says who wrote it.** The other readings come first, then what the
+  hint does, then that the card helper drafted it and the learner can edit it or write their own. How to write one is
+  folded under that, with קראתי ספר as the example.
   *Rejected: a “Draft” tag beside the label, because it says that the hint is unfinished, and most learners should leave
-  it alone.*
-- **A learner can write the hint in either language.** Once the hint isn't the draft, the list of other readings asks
-  them to check it against each one: “Make sure your hint doesn't also fit:”.
+  it alone. Rejected: showing the advice only once the hint changes, because a learner may want it before they start.*
+- **A learner can write the hint in either language.** Once the hint isn't the draft, the form asks them to check it
+  against each other reading, in place of the line about the draft. A blank hint asks for one, or offers the draft back.
 - **Claude can improve the draft, with a button of its own.** “Improve with Claude” is beside the hint, and shows only
   while the hint is the draft or is blank. So Claude never replaces what a learner wrote. It costs a click on about 1 in
   4 of my words, and skipping it is fine.
@@ -98,12 +102,13 @@ These are the drafts for some of my words:
   part of speech and its meanings as they change. The app never touches any other text, whether the learner or Claude
   wrote it. So nothing needs to record who wrote it, and it works for a draft that was restored or a word opened from
   Anki.
-- **A new word that needs a hint can't be added without one.** It costs nothing, since the app fills the hint in. Only a
-  learner who clears it is stopped, and one click puts the draft back.
+- **A word that needs a hint can't be added or saved without one**, since its Reading card would have two right answers.
+  The app fills in a new word's hint, so only a learner who clears it is stopped, and one click puts the draft back.
 - **Opening a word from Anki never fills in its hint**, because that would be a change the learner didn't make. A blank
-  one that is needed is flagged in amber with the same button, and doesn't block a save.
-- **Adding waits for a search that is still running**, or Cmd+Enter could add ספר with no hint. A search that failed
-  doesn't block, because Wiktionary being unreadable shouldn't stop someone from adding a word.
+  one that is needed is flagged in amber with the same button.
+  *Rejected: letting other changes save without it, because the card would stay broken, and the fix is one click.*
+- **Adding or saving waits for a search that is still running**, or Cmd+Enter could add ספר with no hint. A
+  search that failed doesn't block, because Wiktionary being unreadable shouldn't stop someone from adding a word.
 - **Hebrew hints that are already in a deck stay.**
 
 ### Which readings count
@@ -123,34 +128,12 @@ These are the drafts for some of my words:
 - **An obscure reading counts too**, such as “marten” for דלק, because Wiktionary doesn't say how common a word is. This
   matters less now that nobody has to write the hint.
 
-## PR 1: Fill in the draft
-
-- `draftReadingHint` in `packages/card/src/reading-hint.ts` writes the draft from all that `homographsOf` answers.
-  `fetchHomographs` passes on only its `homographs` today, so it has to give the word's own parts of speech too.
-- `CardEditor.svelte` puts the draft in a new word's blank hint, and replaces it when the search answers again. While a
-  search runs again, the last draft holds. A hint that the learner cleared stays blank.
-- `OtherReadings.svelte` still lists the readings with their niqqud, under “ספר could also be read as:”. It is quiet
-  while there is a hint, and amber while there isn't, with a button: “Use “a noun, not “barber” or “border”””. Once the
-  hint isn't the draft, the list says “Make sure your hint doesn't also fit:”, as it does today.
-- `SaveOutcome.svelte` names a missing hint as it names any other missing input. It says so when it is waiting for the
-  search.
-- `field-help.ts` has the line from “Replacing the draft” as the help for a word with another reading. Any other word
-  keeps today's help, until `optional-parts-in-one-section.md` hides the field for it. The fold gives a phrase for each
-  part of speech, as today, with why it works: “For “book”, write “קראתי ספר”, which doesn't fit “barber”. Don't
-  translate the word, because the English is the answer.”
-- “Suggest with Claude” treats a hint that is the draft as blank, and so does `suggestBlocker`. Claude's phrase then
-  still replaces it, as it fills a blank one today, until PR 2 gives the hint its own button.
-- `/he/cards/`, `/he/better-cards/` and `/he/adding-words/` say that the card helper drafts this hint.
-  `/he/better-cards/` shows how to write a better one. Run `refresh-showcase`, whose cards type קראתי ספר today.
-- Tests, in the editor, since `reading-hint.test.ts` has what the draft says: a draft that follows a changed meaning,
-  one that was edited, cleared or put back, one that Claude replaced, a restored draft, a word from Anki with and
-  without a hint, a search still running, and one that failed. Screenshots of `hints-and-examples` and `save`.
-
-## PR 2: Let Claude improve the hint
+## PR 1: Let Claude improve the hint
 
 - The hint gets a request of its own, with its own prompt, answer schema and guards. Only this one looks up the other
   readings, and it doesn't wait for a verb's prepositions. `suggest.ts`, `SUGGESTED_HINTS` and `suggestBlocker` drop the
-  hint.
+  hint, and `HintsAndExamples.svelte` no longer passes them a drafted hint as a blank one. The button's title drops the
+  draft too.
 - Claude answers with a phrase, or with which of the listed readings to leave out, or with neither. A phrase has to be
   Hebrew without niqqud and use a form of the word, by the same `wordUsage` that checks the examples. The prompt has
   Claude try the phrase against each other reading, with הספר גדול as one that fails.
@@ -160,8 +143,8 @@ These are the drafts for some of my words:
   When there is nothing to change, the button says “Claude had nothing better than the draft.”
 - Each request keeps its own progress, failure and “You made changes while Claude was answering”, and both can run at
   once. When the answer lands and the button goes away, the focus moves to the hint, if the button had it.
-- `note-text.ts` leaves out a hint that is the draft, so Claude never argues with it. It still reads any other. The
-  rule in `check-prompt.ts` changes to allow English that doesn't translate the word.
+- `askForNoteCheck` already leaves out a hint that is the draft, so Claude never argues with it. The rule in
+  `check-prompt.ts` changes to allow a learner's own English that doesn't translate the word.
 - `pnpm eval` gains one for the hint, and `suggest` loses its Reading hint cases. The new one has ספר, דלק, זמר and פה,
   and a word whose readings are close enough that no phrase may work. `check` gains an English hint that should pass and
   one that translates the word. `suggest-sefer.json` becomes two recorded replies. **All of these cost money, so ask me
@@ -174,16 +157,16 @@ These are the drafts for some of my words:
 
 ## Verification
 
-- Every PR: `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job.
-- PR 2 changes a scenario, so also `pnpm build`, then `just lint && just check && just test`.
-- Each PR that changes the site: `pnpm site`, at a phone's width too.
-- Before PR 1 merges, I read the drafts for my 30 words and for 50 others. If more than a few mislead, the rule changes
-  first.
-- After PR 1, in `pnpm sandbox no-claude-key`: ספר gets its hint with no typing, and Cmd+Enter twice adds it.
-- After PR 1, watch my partner add ספר. If he doesn't notice that he can change the hint, that is fine. If he thinks he
-  has to, the line under “Reading hint” is wrong.
-- After PR 1, open אח from my deck. Its hint is flagged, and one click fills it in.
-- After PR 1, look at a drafted hint on a Reading card on my phone.
+- `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job.
+- PR 1 changes a scenario, so also `pnpm build`, then `just lint && just check && just test`. It changes the site, so
+  also `pnpm site`, at a phone's width too.
+
+These check the draft, which is already in the app:
+
+- Watch my partner add ספר. If he doesn't notice that he can change the hint, that is fine. If he thinks he has to, the
+  line under “Reading hint” is wrong.
+- Open אח from my deck. Its hint is flagged, nothing saves without it, and one click fills it in.
+- Look at a drafted hint on a Reading card on my phone.
 
 ## Left out
 

@@ -46,7 +46,7 @@ describe('fetchHomographs', () => {
     vi.stubGlobal('fetch', async (_path: string, init: RequestInit) =>
       Response.json(await localIndex(index)(JSON.parse(String(init.body)))),
     );
-    expect((await fetchHomographs(sefer)).map(({ pointed }) => pointed)).toEqual([
+    expect((await fetchHomographs(sefer)).homographs.map(({ pointed }) => pointed)).toEqual([
       'סַפָּר',
       'סָפַר',
       'סְפָר',

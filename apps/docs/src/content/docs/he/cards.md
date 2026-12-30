@@ -75,29 +75,35 @@ example sentence, "I'm waiting for the bus."](../../../assets/showcase/card-writ
 ## Words with the same Hebrew spelling
 
 The Reading card leaves out niqqud, and one spelling can then be several words. ספר can be a
-book, a barber, or "he counted". For a word like ספר, you write a “Reading hint”, a short Hebrew
-phrase that fits only one meaning. The phrase hints at the meaning without translating the word: only
-a book fits קראתי ספר, "I read a \_\_\_".
+book, a barber, or "he counted". So the card for a word like ספר shows a hint that tells you which word
+it means.
 
-![A Reading card for ספר. The front shows ספר with "Hint: קראתי ספר". The back adds "book",
+![A Reading card for ספר. The front shows ספר with "Hint: a noun, not “barber” or “border”". The back adds "book",
 סֵפֶר טוֹב in blue, and its plural.](../../../assets/showcase/card-reading-homograph.png)
 
-You don't have to know the other words yourself. The card helper looks them up in Wiktionary, a free
-dictionary, and lists them when your word needs a hint.
+You don't have to know the other words, or write the hint. The card helper looks the words up in
+Wiktionary, a free dictionary, and drafts the “Reading hint” for you. You can also
+[write your own hint](../better-cards/#tell-two-similar-words-apart).
 
-![The card helper's hints section for סֵפֶר, "book". Below the empty “Reading hint”, in amber: "Write a
-hint, because ספר could also be read as:" סַפָּר, "barber"; סָפַר, the past tense of "to count"; and סְפָר,
-"border, frontier".](../../../assets/showcase/editor-other-readings.png)
+![The card helper's hints section for סֵפֶר, "book". Under “Reading hint”, "Without niqqud, ספר could also be
+read as:" lists סַפָּר, "barber"; סָפַר, the past tense of "to count"; and סְפָר, "border, frontier". The box below is
+filled in: "a noun, not “barber” or “border”".](../../../assets/showcase/editor-other-readings.png)
 
 ## Words with the same English meaning
 
-מכונית and אוטו both mean "car", so a Writing card that asks for "car" could take either answer. You
-give each word a “Writing hint” that tells the two words apart without giving away the answer. When a
-new word means the same as a word in your deck, the card helper shows you the other word.
+One English word can be several Hebrew words. רכב, מכונית, and אוטו all mean "car", so you couldn't
+know which one a Writing card wants if it asked only for "car". When your deck has more than one, the
+Writing card says under "car" which words it doesn't want: "not מְכוֹנִית or אוֹטוֹ". The back of each card
+says "also" instead, so you see the words together.
 
-![The card helper's hints section for רכב, a new word meaning "car". The “Writing hint” reads "the
-formal word", and below it: "Make sure your hint tells your word apart from:" מְכוֹנִית and אוֹטוֹ, which
-also mean "car" and have no hint yet.](../../../assets/showcase/editor-same-meaning-hint.png)
+![A Writing card for רכב. The front shows "car", and under it "not מְכוֹנִית or אוֹטוֹ". The back shows
+"car", and under it "also מְכוֹנִית or אוֹטוֹ", with רכב טוב typed correctly.](../../../assets/showcase/card-writing-other-word.png)
+
+The card helper finds the other words in your deck when you add or save a word. An older word doesn't
+name a new one until you open the older word and save it.
+
+You may want to learn how the words differ, too. Add the difference to the English meaning in brackets,
+like "car (formal)". Your card will then show the brackets instead of naming the other word.
 
 ## Make your own cards
 

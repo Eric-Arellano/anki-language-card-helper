@@ -28,7 +28,7 @@ export type HomographSearch = {
   homographs: Homograph[];
 };
 
-const NOTHING_FOUND: HomographSearch = { ownPartsOfSpeech: [], homographs: [] };
+export const NOTHING_FOUND: HomographSearch = { ownPartsOfSpeech: [], homographs: [] };
 
 /**
  * The other words `note`'s word could be read as without niqqud, each with its everyday

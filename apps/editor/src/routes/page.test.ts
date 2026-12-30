@@ -14,12 +14,14 @@ import {
   addToDeck,
   choosePartOfSpeech,
   claudeAnswered,
+  clickAdd,
   dropFiles,
   fillDag,
   input,
   noteField,
   pickEntry,
   pressCmdEnter,
+  readingsLookedUp,
   typeInto,
   wordInput,
 } from '#lib/components/testing/editor-page.ts';
@@ -411,7 +413,7 @@ describe('the page', () => {
       const { reply, send } = heldReply<Response>();
       const requests = await renderPage({ addNote: (body) => reply(body) });
       await fillDag();
-      await fireEvent.click(screen.getByRole('button', { name: 'Check and add' }));
+      await clickAdd();
       await claudeAnswered();
       await fireEvent.click(screen.getByRole('button', { name: 'Add to deck' }));
       await waitFor(() => expect(addRequests(requests)).toHaveLength(1));
@@ -494,6 +496,7 @@ describe('the page', () => {
       await fireEvent.click(screen.getByRole('button', { name: 'Start a new word' }));
       expect(screen.getByRole('button', { name: 'Replace and start' })).toBeTruthy();
 
+      await readingsLookedUp();
       await fireEvent.click(screen.getByRole('button', { name: 'Check and save' }));
       await claudeAnswered();
       await fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));

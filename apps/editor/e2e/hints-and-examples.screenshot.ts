@@ -1,6 +1,5 @@
 import { expect, type Page } from '@playwright/test';
 import {
-  choosePartOfSpeech,
   openNoteFromDeck,
   pickWiktionaryEntry,
   sectionTitled,
@@ -80,47 +79,28 @@ test.describe('with Claude answering another question', () => {
   });
 });
 
+test('reading-hint-drafted', async ({ page }) => {
+  await startSefer(page);
+  await field(page, 'Reading hint').getByText('How to write your own hint').click();
+  await expectScreenshots(field(page, 'Reading hint'), 'reading-hint-drafted');
+});
+
 test('other-readings-without-a-hint', async ({ page }) => {
   await typeWordIntoNewCard(page, 'אוכל');
   await pickWiktionaryEntry(page, /food/);
   // A verb in each tense a reading can have.
   await expect(hints(page).getByText(/the past tense of/)).toBeVisible();
   await expect(hints(page).getByText(/the present tense of/)).toBeVisible();
+  await hints(page).getByLabel('Reading hint').fill('');
+  await expect(hints(page).getByRole('button', { name: /^Use the draft/ })).toBeVisible();
   await expectScreenshots(field(page, 'Reading hint'), 'other-readings-without-a-hint');
 });
 
 test('other-readings-with-a-hint', async ({ page }) => {
   await startSefer(page);
   await hints(page).getByLabel('Reading hint').fill('קראתי ספר');
-  await expect(hints(page).getByText("Make sure your hint doesn't also fit:")).toBeVisible();
+  await expect(hints(page).getByText("Make sure your hint doesn't also fit")).toBeVisible();
   await expectScreenshots(field(page, 'Reading hint'), 'other-readings-with-a-hint');
-});
-
-test.describe('with מכונית and אוטו, two words for “car”', () => {
-  test.use({ anki: { scenario: 'same-meaning' } });
-
-  test('same-meaning-without-a-hint', async ({ page }) => {
-    await startCar(page);
-    await expectScreenshots(field(page, 'Writing hint'), 'same-meaning-without-a-hint');
-  });
-
-  test('same-meaning-told-apart-by-meaning', async ({ page }) => {
-    await startCar(page);
-    await typeEnglishMeaning(page, 'car (any vehicle)');
-    await expect(
-      hints(page).getByText('Make sure your English meaning tells your word apart from:'),
-    ).toBeVisible();
-    await expectScreenshots(field(page, 'Writing hint'), 'same-meaning-told-apart-by-meaning');
-  });
-
-  test('same-meaning-with-a-hint', async ({ page }) => {
-    await startCar(page);
-    await hints(page).getByLabel('Writing hint').fill('the formal word');
-    await expect(
-      hints(page).getByText('Make sure your hint tells your word apart from:'),
-    ).toBeVisible();
-    await expectScreenshots(field(page, 'Writing hint'), 'same-meaning-with-a-hint');
-  });
 });
 
 // As the recorded suggestions for סֵפֶר were asked for.
@@ -134,13 +114,6 @@ async function startSefer(page: Page) {
 // So no capture is taken before the search for them answers.
 async function waitForOtherReadings(page: Page) {
   await expect(hints(page).getByText('could also be read as:')).toBeVisible();
-}
-
-async function startCar(page: Page) {
-  await typeWordIntoNewCard(page, 'רכב');
-  await choosePartOfSpeech(page, 'Noun');
-  await typeEnglishMeaning(page, 'car');
-  await expect(hints(page).getByText('Your deck has other words for this English')).toBeVisible();
 }
 
 function hints(page: Page) {

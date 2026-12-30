@@ -18,6 +18,7 @@ import {
   fillVerb,
   input,
   noteField,
+  readingsLookedUp,
   renderConnectedEditor,
   typeInto,
   wholeText,
@@ -218,6 +219,7 @@ describe('CardEditor', () => {
         expect(screen.getByText(/doesn't have the same letters/).textContent).toBe(
           "The past without niqqud doesn't have the same letters as הִגִּיד.",
         );
+        await readingsLookedUp();
         expect(addButton().disabled).toBe(false);
       });
     });

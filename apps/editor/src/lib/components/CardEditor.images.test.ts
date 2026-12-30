@@ -5,12 +5,12 @@ import { APP_BUG_MESSAGE } from '#lib/problem.ts';
 import { kelevNote } from '#tests/real-notes.ts';
 import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
 import {
-  addButton,
   addComment,
   addToDeck,
   addVariant,
   choosePartOfSpeech,
   claudeAnswered,
+  clickAdd,
   dropFiles,
   emptyTransfer,
   fillDag,
@@ -227,7 +227,7 @@ describe('CardEditor', () => {
         await pasteImage();
         await screen.findByRole('img');
 
-        await fireEvent.click(addButton());
+        await clickAdd();
         await claudeAnswered();
         await fireEvent.click(screen.getByRole('button', { name: 'Add to deck' }));
         await waitFor(() =>

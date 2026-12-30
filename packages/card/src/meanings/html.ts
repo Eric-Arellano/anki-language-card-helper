@@ -7,7 +7,17 @@
 //
 //   1. to keep <span class="prep"><bdi lang="he">אֶת</bdi></span><br>2. to go<span class="no-prep"></span>
 //
-// The marker shows nothing on any card. It is there so a None the human chose reads back as None,
+// Last come the deck's other words for the meaning, if it names any:
+//
+//   car<span class="other-words"><span class="plain"> (also </span><bdi lang="he">אוֹטוֹ</bdi><span class="plain">)</span></span>
+//
+// The Styling puts them on a line of their own, after “not” on the Writing front and “also” elsewhere.
+// It hides the plain text, which is for where it doesn't reach, such as Anki's Browse list.
+// *Rejected: after a comma, because a meaning's own commas make “not אוֹטוֹ” read as one more synonym.*
+//
+// The names are written on each save and never edited, so `meaningsFromHtml` leaves them out.
+//
+// The empty marker shows nothing on any card. It is there so a None the human chose reads back as None,
 // where a line with neither, like any verb saved before prepositions were per meaning, reads back
 // unchosen.
 // *Rejected: telling None from unchosen by what else the note holds, because a verb saved before
@@ -29,6 +39,7 @@ import {
 } from '@anki-hebrew/hebrew/preposition.ts';
 import type { Lines } from './filled.ts';
 import type { Meaning, PrepositionChoice } from './line.ts';
+import { NO_OTHER_WORDS, type OtherWords } from './other-words.ts';
 
 function prepositionHtml(preposition: PrepositionChoice | undefined): string {
   if (preposition === undefined) return '';
@@ -36,17 +47,39 @@ function prepositionHtml(preposition: PrepositionChoice | undefined): string {
   return ` <span class="prep"><bdi lang="he">${POINTED_PREPOSITIONS[preposition]}</bdi></span>`;
 }
 
-function lineHtml({ english, preposition }: Meaning): string {
-  return `${textToAnkiFieldHtml(english)}${prepositionHtml(preposition)}`;
+// “or” reads right after both “also” and “not”.
+const orList = new Intl.ListFormat('en', { type: 'disjunction' });
+
+function otherWordsHtml(words: readonly string[]): string {
+  if (words.length === 0) return '';
+  const list = orList
+    .formatToParts(words)
+    .map(({ type, value }) =>
+      type === 'element' ? `<bdi lang="he">${textToAnkiFieldHtml(value)}</bdi>` : value,
+    )
+    .join('');
+  return `<span class="other-words"><span class="plain"> (also </span>${list}<span class="plain">)</span></span>`;
 }
 
-export function meaningsToAnkiFieldHtml(meanings: Lines<Meaning>): string {
-  if (meanings.length === 1) return lineHtml(meanings[0]);
-  return meanings.map((meaning, index) => `${index + 1}. ${lineHtml(meaning)}`).join('<br>');
+export function meaningsToAnkiFieldHtml(
+  meanings: Lines<Meaning>,
+  otherWords: OtherWords = NO_OTHER_WORDS,
+): string {
+  const lines = meanings.map(({ english, preposition }) =>
+    [
+      textToAnkiFieldHtml(english),
+      prepositionHtml(preposition),
+      otherWordsHtml(otherWords.get(english) ?? []),
+    ].join(''),
+  );
+  if (lines.length === 1) return lines.join('');
+  return lines.map((line, index) => `${index + 1}. ${line}`).join('<br>');
 }
 
 const PILL = /\s*<span class="prep"><bdi lang="he">([^<]*)<\/bdi><\/span>\s*$/;
 const NO_PREP = /<span class="no-prep"><\/span>\s*$/;
+const OTHER_WORDS = /<span class="other-words">.*<\/span>\s*$/;
+const NAMED_WORD = /<bdi lang="he">([^<]*)<\/bdi>/g;
 
 function pointedPreposition(pointed: string): GovernedPreposition | undefined {
   return GOVERNED_PREPOSITIONS.find((preposition) =>
@@ -55,7 +88,7 @@ function pointedPreposition(pointed: string): GovernedPreposition | undefined {
 }
 
 // A pill holding a preposition no chip offers stays in the English, so the human sees it.
-function lineFromHtml(html: string): Meaning {
+function meaningFromHtml(html: string): Meaning {
   if (NO_PREP.test(html)) {
     return { english: ankiFieldHtmlToText(html.replace(NO_PREP, '')), preposition: 'none' };
   }
@@ -65,15 +98,46 @@ function lineFromHtml(html: string): Meaning {
   return { english: ankiFieldHtmlToText(html.replace(PILL, '')), preposition };
 }
 
-/** Each meaning in a `Meanings` field, without the numbers composition adds. */
-export function meaningsFromHtml(html: string): Meaning[] {
+type Line = { meaning: Meaning; otherWords: readonly string[] };
+
+// Names that someone edited in Anki stay in the English too, since a save would write over them.
+function lineFromHtml(html: string): Line {
+  const written = OTHER_WORDS.exec(html)?.[0].trim() ?? '';
+  const otherWords = [...written.matchAll(NAMED_WORD)].map(([, word]) =>
+    ankiFieldHtmlToText(word ?? ''),
+  );
+  if (otherWordsHtml(otherWords).normalize('NFC') !== written.normalize('NFC')) {
+    return { meaning: meaningFromHtml(html), otherWords: [] };
+  }
+  return { meaning: meaningFromHtml(html.replace(OTHER_WORDS, '')), otherWords };
+}
+
+// Without the numbers composition adds.
+function linesFromHtml(html: string): Line[] {
   const lines = splitAtLineBreaks(html)
     .map(lineFromHtml)
-    .filter(({ english }) => english !== '');
+    .filter(({ meaning }) => meaning.english !== '');
   // Only a list numbered from 1 is one composition wrote, so a meaning like `1. Kings` stays.
   const numbered =
-    lines.length > 1 && lines.every(({ english }, index) => english.startsWith(`${index + 1}. `));
-  return lines.map((line) =>
-    numbered ? { ...line, english: line.english.replace(/^\d+\. /, '') } : line,
+    lines.length > 1 &&
+    lines.every(({ meaning }, index) => meaning.english.startsWith(`${index + 1}. `));
+  if (!numbered) return lines;
+  return lines.map(({ meaning, otherWords }) => ({
+    meaning: { ...meaning, english: meaning.english.replace(/^\d+\. /, '') },
+    otherWords,
+  }));
+}
+
+/** Each meaning in a `Meanings` field, without the deck's other words that it names. */
+export function meaningsFromHtml(html: string): Meaning[] {
+  return linesFromHtml(html).map(({ meaning }) => meaning);
+}
+
+/** The deck's other words that a `Meanings` field names. */
+export function otherWordsFromHtml(html: string): OtherWords {
+  return new Map(
+    linesFromHtml(html)
+      .filter(({ otherWords }) => otherWords.length > 0)
+      .map(({ meaning, otherWords }) => [meaning.english, otherWords]),
   );
 }

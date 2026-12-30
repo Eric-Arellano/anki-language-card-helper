@@ -34,7 +34,7 @@ test.describe('with Claude suggesting for סֵפֶר', () => {
       .toBeGreaterThan(0);
     await expect(saveBar(page).getByText('Still needed')).toHaveCount(0);
     // The other readings, beside the hint Claude suggested.
-    await expect(page.getByText("Make sure your hint doesn't also fit:")).toBeVisible();
+    await expect(page.getByText("Make sure your hint doesn't also fit")).toBeVisible();
     // At one width, since it is long, and `empty` shows how the sections stack in a narrow window.
     await expectScreenshots(page, 'finished-card', ['desktop']);
   });

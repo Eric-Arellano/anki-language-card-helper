@@ -116,7 +116,7 @@ describe('CardEditor', () => {
       await openWith(ankiIsSetUp);
       expect(screen.queryByText(READY)).toBeNull();
       await fillDag();
-      expect(saveBar().getByText(READY)).toBeTruthy();
+      expect(await saveBar().findByText(READY)).toBeTruthy();
       await pressCmdEnter();
       expect(screen.queryByText(READY)).toBeNull();
       await pressCmdEnter();
