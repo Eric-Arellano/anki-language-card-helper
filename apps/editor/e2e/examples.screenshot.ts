@@ -1,32 +1,44 @@
 import { expect, type Page } from '@playwright/test';
 import {
+  addExample,
+  betterCardsRow,
   openNoteFromDeck,
   pickWiktionaryEntry,
   sectionTitled,
   typeEnglishMeaning,
+  typeExample,
   typeWordIntoNewCard,
 } from './lib/editor.ts';
 import { expectScreenshots } from './lib/screenshots.ts';
 import { test } from './lib/test.ts';
 
-test('suggest-waits-for-a-meaning', async ({ page }) => {
+test('waits-for-a-meaning', async ({ page }) => {
   await typeWordIntoNewCard(page, 'ספר');
   await pickWiktionaryEntry(page, 'book');
   await page.getByRole('checkbox', { name: 'book', exact: true }).uncheck();
   await expect(examples(page).getByText('Type the word and a meaning first.')).toBeVisible();
-  await expectScreenshots(suggestButton(page), 'suggest-waits-for-a-meaning');
+  await expectScreenshots(examples(page), 'waits-for-a-meaning');
+});
+
+test.describe('without Claude', () => {
+  test.use({ anki: { scenario: 'no-claude-key' } });
+
+  test('without-claude', async ({ page }) => {
+    await startSefer(page);
+    await expectScreenshots(examples(page), 'without-claude');
+  });
 });
 
 test('example-help', async ({ page }) => {
   await startSefer(page);
+  await addExample(page);
   await examples(page).getByText('For example').click();
   await expectScreenshots(examples(page), 'example-help');
 });
 
 test('example-without-the-word', async ({ page }) => {
   await startSefer(page);
-  await examples(page).getByLabel('Example 1 in Hebrew').fill('קראתי משהו טוב');
-  await examples(page).getByLabel('Example 1 in English').fill('I read something good');
+  await typeExample(page, 'קראתי משהו טוב', 'I read something good');
   await expect(examples(page).getByText("This example doesn't use any form of")).toBeVisible();
   await expectScreenshots(examples(page), 'example-without-the-word');
 });
@@ -47,14 +59,14 @@ test('example-edited-after-one-removed', async ({ page }) => {
   await expectScreenshots(examples(page), 'example-edited-after-one-removed');
 });
 
-test.describe('with Claude suggesting for סֵפֶר', () => {
+test.describe('with Claude writing for סֵפֶר', () => {
   test.use({ anki: { scenario: 'claude-suggest-sefer' } });
 
-  test('suggested', async ({ page }) => {
+  test('written-by-claude', async ({ page }) => {
     await startSefer(page);
-    await examples(page).getByRole('button', { name: 'Suggest with Claude' }).click();
-    await expect(examples(page).getByText('Suggested').first()).toBeVisible();
-    await expectScreenshots(examples(page), 'suggested');
+    await examples(page).getByRole('button', { name: 'Write with Claude' }).click();
+    await expect(examples(page).getByText('✓ Written by Claude')).toBeVisible();
+    await expectScreenshots(examples(page), 'written-by-claude');
   });
 });
 
@@ -62,11 +74,11 @@ test.describe('with Claude suggesting for סֵפֶר', () => {
 test.describe('with Claude answering another question', () => {
   test.use({ anki: { scenario: 'claude-meanings-kelev' } });
 
-  test('suggest-failed', async ({ page }) => {
+  test('claude-failed', async ({ page }) => {
     await startSefer(page);
-    await examples(page).getByRole('button', { name: 'Suggest with Claude' }).click();
-    await expect(examples(page).getByText("Claude couldn't suggest examples")).toBeVisible();
-    await expectScreenshots(suggestButton(page), 'suggest-failed');
+    await examples(page).getByRole('button', { name: 'Write with Claude' }).click();
+    await expect(examples(page).getByText("Claude couldn't write examples")).toBeVisible();
+    await expectScreenshots(examples(page), 'claude-failed');
   });
 });
 
@@ -80,10 +92,5 @@ async function startSefer(page: Page) {
 }
 
 function examples(page: Page) {
-  return sectionTitled(page, 'Examples');
-}
-
-// With the line under it.
-function suggestButton(page: Page) {
-  return examples(page).getByRole('button', { name: 'Suggest with Claude' }).locator('..');
+  return betterCardsRow(page, 'Examples');
 }

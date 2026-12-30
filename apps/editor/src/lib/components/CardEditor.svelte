@@ -32,22 +32,23 @@ import { keepWordInProgress, type WordInProgress } from '#lib/api/draft.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import { describeError } from '#lib/problem.ts';
 import type { NeededInput, SaveBlocker } from '#lib/save-messages.ts';
-import Comments from './fields/Comments.svelte';
-import ExamplesSection from './fields/ExamplesSection.svelte';
+import CommentsRow from './fields/CommentsRow.svelte';
+import ExamplesRow from './fields/ExamplesRow.svelte';
 import FieldGrid from './fields/FieldGrid.svelte';
 import { createOptionalFields } from './fields/optional-fields.svelte.ts';
 import ReadingHint from './fields/ReadingHint.svelte';
 import { createReadingHint } from './fields/reading-hint.svelte.ts';
 import TextField from './fields/TextField.svelte';
-import UnusualVariants from './fields/UnusualVariants.svelte';
+import VariantsRow from './fields/VariantsRow.svelte';
 import GrammarInputs from './grammar/GrammarInputs.svelte';
 import Header from './header/Header.svelte';
 import { createDeckWords } from './meanings/deck-words.svelte.ts';
 import MeaningsSection from './meanings/MeaningsSection.svelte';
-import MediaSection from './media/MediaSection.svelte';
+import MediaRows from './media/MediaRows.svelte';
 import SaveBar from './save/SaveBar.svelte';
 import ExternalLink from './ui/ExternalLink.svelte';
 import NewTabLink from './ui/NewTabLink.svelte';
+import Row from './ui/Row.svelte';
 import Section from './ui/Section.svelte';
 import WordSection from './word/WordSection.svelte';
 import { createWordLookup } from './word/word-lookup.svelte.ts';
@@ -116,7 +117,7 @@ const UNKNOWN_SETUP: AnkiSetup = {
   hasAddedWord: true,
 };
 let ankiSetup: AnkiSetup = $state.raw(UNKNOWN_SETUP);
-// Here rather than in “Examples”, which goes away while an undone pick leaves the word
+// Here rather than in the examples' row, which goes away while an undone pick leaves the word
 // without a part of speech.
 let suggested: Suggestions = $state.raw({});
 
@@ -308,69 +309,73 @@ $effect(() => keepWordInProgress(wordInProgress));
   {/if}
 
   {#if openedNote === undefined}
-    <p class="hint">
-      Your word needs only the parts above. Each section below makes its cards better.
-    </p>
+    <p class="hint">Your word needs only the parts above.</p>
   {/if}
 
-  <MediaSection
-    bind:media={draft.media}
-    held={held?.media}
-    listeningOn={!cardTypesOff.includes('Listening')}
-    {meanings}
-    word={{ unpointed: word, pointed: draft.inputs.wordPointed }}
-    verbPast={withVerbPast
-      ? { unpointed: draft.inputs.verb.pastUnpointed, pointed: draft.inputs.verb.pastPointed }
-      : undefined}
-  />
-
-  {#if draft.inputs.partOfSpeech !== undefined}
-    {@const partOfSpeech = draft.inputs.partOfSpeech}
-    <ExamplesSection
-      inputs={draft.inputs}
-      {partOfSpeech}
-      edits={draft.edits}
-      bind:examples={draft.examples}
-      {held}
-      {claudeReady}
-      bind:suggested
-      {onclaudeoff}
-    />
-    {#if optionalFields.variants.length > 0}
-      <UnusualVariants
-        {optionalFields}
-        {partOfSpeech}
-        edits={draft.edits}
-        {held}
-        bind:promptImages={draft.media.promptImages}
+  <Section title="Make your cards better">
+    <div>
+      <MediaRows
+        bind:media={draft.media}
+        held={held?.media}
+        listeningOn={!cardTypesOff.includes('Listening')}
+        {meanings}
+        word={{ unpointed: word, pointed: draft.inputs.wordPointed }}
+        verbPast={withVerbPast
+          ? { unpointed: draft.inputs.verb.pastUnpointed, pointed: draft.inputs.verb.pastPointed }
+          : undefined}
       />
-    {/if}
-    {#if optionalFields.commentsShown}
-      <Comments
-        {partOfSpeech}
-        edits={draft.edits}
-        held={held?.edits}
-        onedit={optionalFields.setEdit}
-      />
-    {/if}
-    <!-- Each label says what the field does, since its section and help don't show yet. Once a variant
-         shows, its section offers the next. -->
-    {@const offersVariant = optionalFields.variants.length === 0 && optionalFields.variantWaits}
-    {#if offersVariant || !optionalFields.commentsShown}
-      <div class="flex flex-wrap gap-2 text-sm">
-        {#if offersVariant}
-          <button type="button" onclick={optionalFields.showVariant}>
-            + Add a card for a tricky form
-          </button>
+      {#if draft.inputs.partOfSpeech !== undefined}
+        {@const partOfSpeech = draft.inputs.partOfSpeech}
+        <ExamplesRow
+          inputs={draft.inputs}
+          {partOfSpeech}
+          edits={draft.edits}
+          bind:examples={draft.examples}
+          {held}
+          {optionalFields}
+          {claudeReady}
+          bind:suggested
+          {onclaudeoff}
+        />
+        {#if optionalFields.variants.length > 0}
+          <VariantsRow
+            {optionalFields}
+            {partOfSpeech}
+            edits={draft.edits}
+            {held}
+            bind:promptImages={draft.media.promptImages}
+          />
         {/if}
-        {#if !optionalFields.commentsShown}
-          <button type="button" onclick={optionalFields.showComments}>
-            + Add a comment to show with the answer
-          </button>
+        {#if optionalFields.commentsShown}
+          <CommentsRow
+            {partOfSpeech}
+            edits={draft.edits}
+            held={held?.edits}
+            onedit={optionalFields.setEdit}
+          />
         {/if}
-      </div>
-    {/if}
-  {/if}
+        <!-- Each label says what the field does, since its row and help don't show yet. Once a variant
+             shows, its row offers the next. -->
+        {@const offersVariant = optionalFields.variants.length === 0 && optionalFields.variantWaits}
+        {#if offersVariant || !optionalFields.commentsShown}
+          <Row name="More">
+            <div class="flex flex-wrap gap-2 text-sm @lg:pt-1">
+              {#if offersVariant}
+                <button type="button" onclick={optionalFields.showVariant}>
+                  + Add a card for a tricky form
+                </button>
+              {/if}
+              {#if !optionalFields.commentsShown}
+                <button type="button" onclick={optionalFields.showComments}>
+                  + Add a comment to show with the answer
+                </button>
+              {/if}
+            </div>
+          </Row>
+        {/if}
+      {/if}
+    </div>
+  </Section>
 
   <!-- CC BY-SA asks for this wherever the entries are shown. Once here, not beside each entry. -->
   <footer>

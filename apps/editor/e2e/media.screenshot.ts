@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import {
   attachImages,
+  betterCardsRow,
   choosePartOfSpeech,
   fixtureMediaPath,
   openNoteFromDeck,
@@ -15,7 +16,7 @@ import { test, USER_AGENTS } from './lib/test.ts';
 test('images', async ({ page }) => {
   await startSefer(page);
   await attachImages(page, 'Images', 'tabby-cat.jpg', 'dirt-road.jpg');
-  await expectScreenshots(row(page, 'Images'), 'images');
+  await expectScreenshots(betterCardsRow(page, 'Images'), 'images');
 });
 
 // Without niqqud, ספר is read as a book, a barber, counting and a border.
@@ -28,14 +29,17 @@ test.describe('with a recording of ספר in Downloads', () => {
       media(page).getByText('Attach one only if it says the word you mean'),
     ).toBeVisible();
     await expectLoaded(media(page).locator('audio'));
-    await expectScreenshots(row(page, 'Audio'), 'homograph-recording-found-before-niqqud');
+    await expectScreenshots(
+      betterCardsRow(page, 'Audio'),
+      'homograph-recording-found-before-niqqud',
+    );
   });
 
   test('homograph-recording-found', async ({ page }) => {
     await startSefer(page);
     await expect(media(page).getByText('Attach a recording only if it says')).toBeVisible();
     await expectLoaded(media(page).locator('audio'));
-    await expectScreenshots(row(page, 'Audio'), 'homograph-recording-found');
+    await expectScreenshots(betterCardsRow(page, 'Audio'), 'homograph-recording-found');
   });
 
   test('homograph-recording-attached', async ({ page }) => {
@@ -45,7 +49,7 @@ test.describe('with a recording of ספר in Downloads', () => {
       .click();
     await expect(media(page).getByText('from Downloads')).toBeVisible();
     await expectLoaded(media(page).locator('audio'));
-    await expectScreenshots(row(page, 'Audio'), 'homograph-recording-attached');
+    await expectScreenshots(betterCardsRow(page, 'Audio'), 'homograph-recording-attached');
   });
 });
 
@@ -68,13 +72,13 @@ test.describe('with a Hebrew voice on the computer', () => {
   test('listen-button-ready', async ({ page }) => {
     await startSefer(page);
     await expect(media(page).getByRole('button', { name: 'Listen' })).toBeEnabled();
-    await expectScreenshots(row(page, 'Audio'), 'listen-button-ready');
+    await expectScreenshots(betterCardsRow(page, 'Audio'), 'listen-button-ready');
   });
 
   test('word-without-niqqud', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');
     await expect(media(page).getByText('To get a Listening card too')).toBeVisible();
-    await expectScreenshots(row(page, 'Audio'), 'word-without-niqqud');
+    await expectScreenshots(betterCardsRow(page, 'Audio'), 'word-without-niqqud');
   });
 
   test('verb-without-recordings', async ({ page }) => {
@@ -83,7 +87,7 @@ test.describe('with a Hebrew voice on the computer', () => {
     await page.getByLabel('Past for “he”, with niqqud').fill('הָלַךְ');
     await expect(media(page).getByRole('button', { name: 'Listen' })).toBeEnabled();
     await expectScreenshots(
-      [row(page, 'Infinitive audio'), row(page, 'Past audio')],
+      [betterCardsRow(page, 'Infinitive audio'), betterCardsRow(page, 'Past audio')],
       'verb-without-recordings',
     );
   });
@@ -94,7 +98,7 @@ test.describe('with a Hebrew voice on the computer', () => {
     await past.locator('input[type=file]').setInputFiles(fixtureMediaPath('tone.mp3'));
     await expectLoaded(past.locator('audio'));
     await expectScreenshots(
-      [row(page, 'Infinitive audio'), row(page, 'Past audio')],
+      [betterCardsRow(page, 'Infinitive audio'), betterCardsRow(page, 'Past audio')],
       'past-recording-only',
     );
   });
@@ -104,7 +108,7 @@ test('recording', async ({ page }) => {
   await startSefer(page);
   await box(page, 'Audio').locator('input[type=file]').setInputFiles(fixtureMediaPath('tone.mp3'));
   await expectLoaded(box(page, 'Audio').locator('audio'));
-  await expectScreenshots(row(page, 'Audio'), 'recording');
+  await expectScreenshots(betterCardsRow(page, 'Audio'), 'recording');
 });
 
 test('recording-refused', async ({ page }) => {
@@ -114,7 +118,7 @@ test('recording-refused', async ({ page }) => {
     .locator('input[type=file]')
     .setInputFiles({ name: 'sefer.wav', mimeType: 'audio/wav', buffer: Buffer.from('') });
   await expect(media(page).getByText('only takes MP3 recordings')).toBeVisible();
-  await expectScreenshots(row(page, 'Audio'), 'recording-refused');
+  await expectScreenshots(betterCardsRow(page, 'Audio'), 'recording-refused');
 });
 
 test.describe('on Windows', () => {
@@ -125,7 +129,7 @@ test.describe('on Windows', () => {
     await startSefer(page);
     await box(page, 'Images').locator('input[type=file]').focus();
     await expect(box(page, 'Images').getByText('Ctrl+V')).toBeVisible();
-    await expectScreenshots(row(page, 'Images'), 'paste-here-on-windows');
+    await expectScreenshots(betterCardsRow(page, 'Images'), 'paste-here-on-windows');
   });
 });
 
@@ -134,10 +138,13 @@ test.describe('with a אמא note holding a picture and a recording', () => {
 
   test('changes-to-a-note', async ({ page }) => {
     await openNoteFromDeck(page, 'אמא');
-    await media(page).getByRole('button', { name: 'Remove image 1' }).click();
+    await box(page, 'Images').getByRole('button', { name: 'Remove image 1' }).click();
     await media(page).getByRole('button', { name: 'Remove audio' }).click();
     await expect(media(page).getByText('Cleared. Was').first()).toBeVisible();
-    await expectScreenshots(media(page), 'changes-to-a-note');
+    await expectScreenshots(
+      [betterCardsRow(page, 'Images'), betterCardsRow(page, 'Audio')],
+      'changes-to-a-note',
+    );
   });
 });
 
@@ -148,7 +155,10 @@ test.describe('with recordings of ללכת and הלך in Downloads', () => {
     await startLalechet(page);
     await expect(media(page).getByText('from Downloads')).toHaveCount(2);
     for (const audio of await media(page).locator('audio').all()) await expectLoaded(audio);
-    await expectScreenshots(media(page), 'found-in-downloads');
+    await expectScreenshots(
+      [betterCardsRow(page, 'Infinitive audio'), betterCardsRow(page, 'Past audio')],
+      'found-in-downloads',
+    );
   });
 });
 
@@ -172,16 +182,11 @@ async function expectLoaded(audio: Locator) {
 }
 
 function media(page: Page) {
-  return sectionTitled(page, 'Media');
+  return sectionTitled(page, 'Make your cards better');
 }
 
 type Label = 'Images' | 'Audio' | 'Infinitive audio' | 'Past audio';
 
 function box(page: Page, label: Label) {
   return media(page).getByRole('group', { name: label, exact: true });
-}
-
-// The box with its name, which `Row.svelte` sets beside it.
-function row(page: Page, label: Label) {
-  return media(page).getByText(label, { exact: true }).locator('..');
 }

@@ -19,8 +19,7 @@ import { ankiIsSetUp, deckWasRenamed, heldReply, stubAddon } from './testing/stu
 const GUIDE_LINK = 'See how to add a word';
 const STUDYING_LINK = 'See how to study your deck';
 const READY = 'Ready to add.';
-const REQUIRED_PART_ENDS =
-  'Your word needs only the parts above. Each section below makes its cards better.';
+const REQUIRED_PART_ENDS = 'Your word needs only the parts above.';
 
 const importedDeck: AnkiSetup = { ...ankiIsSetUp, hasAddedWord: false };
 
@@ -101,8 +100,8 @@ describe('CardEditor', () => {
   describe('where the required part ends', () => {
     test('says so for a new word', async () => {
       await openWith(ankiIsSetUp);
-      const media = screen.getByRole('region', { name: 'Media' });
-      expect(media.previousElementSibling).toBe(screen.getByText(REQUIRED_PART_ENDS));
+      const optional = screen.getByRole('region', { name: 'Make your cards better' });
+      expect(optional.previousElementSibling).toBe(screen.getByText(REQUIRED_PART_ENDS));
     });
 
     test('says nothing for a word in the deck', async () => {

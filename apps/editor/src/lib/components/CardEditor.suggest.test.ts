@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
-import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
+import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { AddonError } from '#lib/api/http.ts';
 import { CLAUDE_CALL_COST } from '#lib/claude-cost.ts';
 import {
+  addExample,
   type ConnectedReplies,
   chooseNoun,
   choosePartOfSpeech,
@@ -33,10 +34,13 @@ const seferSuggestions: Suggestions = {
 
 const EXAMPLES = 'Examples';
 const newBook = { hebrew: 'ספר חדש.', english: 'A new book.' };
-const blankRow = [{ hebrew: '', english: '' }];
 
 function suggestButton() {
-  return screen.getByRole('button', { name: 'Suggest with Claude' }) as HTMLButtonElement;
+  return screen.getByRole('button', { name: 'Write with Claude' }) as HTMLButtonElement;
+}
+
+function querySuggestButton() {
+  return screen.queryByRole('button', { name: 'Write with Claude' });
 }
 
 function isMarkedSuggested(fieldName: string): boolean {
@@ -55,8 +59,9 @@ async function fillSefer() {
   await chooseNoun('Masculine');
 }
 
+// The button changes its label once Claude has written, and goes away for the learner's own examples.
 async function answered() {
-  await waitFor(() => expect(suggestButton().getAttribute('aria-busy')).toBe('false'));
+  await waitFor(() => expect(querySuggestButton()?.getAttribute('aria-busy')).not.toBe('true'));
 }
 
 async function clickSuggest() {
@@ -66,13 +71,41 @@ async function clickSuggest() {
 
 describe('CardEditor', () => {
   describe('suggesting', () => {
-    test('is offered in the section it fills', async () => {
+    test('opens the examples it writes, and keeps the button to say so', async () => {
       await renderWithSuggestions();
       await fillSefer();
-      const section = screen.getByRole('region', { name: 'Examples' });
-      expect(within(section).getByRole('button', { name: 'Suggest with Claude' })).toBe(
-        suggestButton(),
-      );
+      const examples = noteField(EXAMPLES);
+      expect(examples.contains(suggestButton())).toBe(true);
+      expect(exampleRows()).toEqual([]);
+
+      suggestButton().focus();
+      await clickSuggest();
+      expect(exampleRows()).toEqual(seferSuggestions.examples);
+      const done = screen.getByRole<HTMLButtonElement>('button', { name: '✓ Written by Claude' });
+      expect(done.disabled).toBe(true);
+      await waitFor(() => expect(document.activeElement).toBe(examples));
+    });
+
+    test('leaves the focus where the learner moved it', async () => {
+      const { reply: suggest, send } = heldReply<Suggestions>();
+      await renderWithSuggestions({ suggest });
+      await fillSefer();
+      suggestButton().focus();
+      await fireEvent.click(suggestButton());
+      input('English meaning').focus();
+      send(seferSuggestions);
+      await screen.findByRole('button', { name: '✓ Written by Claude' });
+      expect(document.activeElement).toBe(input('English meaning'));
+    });
+
+    test('is not offered once the learner writes an example', async () => {
+      await renderWithSuggestions();
+      await fillSefer();
+      await addExample();
+      expect(document.activeElement).toBe(input('Example 1 in Hebrew'));
+      expect(suggestButton().disabled).toBe(false);
+      await typeExample(1, newBook);
+      expect(querySuggestButton()).toBeNull();
     });
 
     test('says what asking costs, before the status line, which is blank until asked', async () => {
@@ -138,7 +171,7 @@ describe('CardEditor', () => {
         await typeInto(input('English meaning'), 'barber');
         send(seferSuggestions);
         await screen.findByText(/while Claude was answering/);
-        expect(exampleRows()).toEqual(blankRow);
+        expect(exampleRows()).toEqual([]);
       });
     });
 
@@ -158,10 +191,10 @@ describe('CardEditor', () => {
         });
         await fillSefer();
         await clickSuggest();
-        expect(screen.getByText(/Claude couldn't suggest/).textContent).toBe(
-          "Claude couldn't suggest examples. Claude declined to answer.",
+        expect(screen.getByText(/Claude couldn't write/).textContent).toBe(
+          "Claude couldn't write examples. Claude declined to answer.",
         );
-        expect(exampleRows()).toEqual(blankRow);
+        expect(exampleRows()).toEqual([]);
         expect(suggestButton().disabled).toBe(false);
       });
 

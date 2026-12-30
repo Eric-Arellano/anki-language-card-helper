@@ -1,13 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { type CardDraft, emptyCardDraft } from '../draft.ts';
 import type { Suggestions, SuggestRequest } from './requests.ts';
-import {
-  filledBlanks,
-  isUnreadSuggestion,
-  suggestBlocker,
-  suggestRequest,
-  suggestRequestBlocker,
-} from './suggest.ts';
+import { examplesSuggestion, isUnreadSuggestion, suggestRequest } from './suggest.ts';
 
 // As Claude's suggestions come back for סֵפֶר, from the captured reply in `tests/fixtures/claude/`.
 const seferSuggestions: Suggestions = {
@@ -45,67 +39,73 @@ function seferDraft(changes: Partial<CardDraft> = {}): CardDraft {
   };
 }
 
-describe('suggestRequestBlocker', () => {
-  test('asks for the word first', () => {
-    expect(suggestRequestBlocker({ ...seferRequest, word: '' })).toBe(
-      'Type the word and a meaning first.',
-    );
-  });
+describe('examplesSuggestion', () => {
+  const NEEDS_WORD_AND_MEANING = { kind: 'blocked', reason: 'Type the word and a meaning first.' };
 
-  test('asks for a meaning first', () => {
-    expect(suggestRequestBlocker({ ...seferRequest, meanings: [] })).toBe(
-      'Type the word and a meaning first.',
-    );
-  });
+  describe('while every example is blank', () => {
+    function suggestionFor(request: SuggestRequest) {
+      return examplesSuggestion(request, [blankRow], undefined);
+    }
 
-  test('allows asking with the word and a meaning', () => {
-    expect(suggestRequestBlocker(seferRequest)).toBeUndefined();
-  });
-
-  describe('for a verb', () => {
-    const lishmor: SuggestRequest = {
-      word: 'לשמור',
-      pointed: 'לִשְׁמֹר',
-      partOfSpeech: 'verb',
-      meanings: [{ english: 'to keep', preposition: 'את' }, { english: 'to guard' }],
-      forms: [],
-    };
-
-    test('asks for each meaning’s preposition first', () => {
-      expect(suggestRequestBlocker(lishmor)).toBe(
-        'Click “Improve with Claude” to fill in each preposition first, or choose them yourself.',
-      );
+    test('asks for the word first', () => {
+      expect(suggestionFor({ ...seferRequest, word: '' })).toEqual(NEEDS_WORD_AND_MEANING);
     });
 
-    test('allows asking once every meaning has one', () => {
+    test('asks for a meaning first', () => {
+      expect(suggestionFor({ ...seferRequest, meanings: [] })).toEqual(NEEDS_WORD_AND_MEANING);
+    });
+
+    test('is possible with the word and a meaning', () => {
+      expect(suggestionFor(seferRequest)).toEqual({ kind: 'possible' });
+    });
+
+    test('waits for the preposition of each of a verb’s meanings', () => {
+      const lishmor: SuggestRequest = {
+        word: 'לשמור',
+        pointed: 'לִשְׁמֹר',
+        partOfSpeech: 'verb',
+        meanings: [{ english: 'to keep', preposition: 'את' }, { english: 'to guard' }],
+        forms: [],
+      };
+      expect(suggestionFor(lishmor)).toEqual({
+        kind: 'blocked',
+        reason:
+          'Click “Improve with Claude” to fill in each preposition first, or choose them yourself.',
+      });
       expect(
-        suggestRequestBlocker({
+        suggestionFor({
           ...lishmor,
           meanings: [
             { english: 'to keep', preposition: 'את' },
             { english: 'to guard', preposition: 'none' },
           ],
         }),
-      ).toBeUndefined();
+      ).toEqual({ kind: 'possible' });
     });
   });
-});
 
-describe('suggestBlocker', () => {
-  test('refuses what the request itself can’t ask', () => {
-    expect(suggestBlocker({ ...seferRequest, word: '' }, [blankRow])).toBe(
-      'Type the word and a meaning first.',
-    );
+  describe('once Claude wrote them', () => {
+    const written = seferSuggestions.examples ?? [];
+
+    test('is done, even after an edit to one side of each', () => {
+      const edited = written.map(({ english }) => ({ hebrew: 'ספר טוב', english }));
+      expect(examplesSuggestion(seferRequest, written, written)).toEqual({ kind: 'done' });
+      expect(examplesSuggestion(seferRequest, edited, written)).toEqual({ kind: 'done' });
+    });
+
+    test('is possible again once they are cleared', () => {
+      expect(examplesSuggestion(seferRequest, [blankRow], written)).toEqual({ kind: 'possible' });
+    });
+
+    test('is nothing once the learner replaced them all', () => {
+      expect(examplesSuggestion(seferRequest, [newBook], written)).toBeUndefined();
+    });
   });
 
-  test('blocks once an example is filled', () => {
-    expect(suggestBlocker(seferRequest, [newBook])).toBe(
-      'This word already has examples. Clear them to have Claude suggest new ones.',
-    );
-  });
-
-  test('allows asking while every example is blank', () => {
-    expect(suggestBlocker(seferRequest, [blankRow])).toBeUndefined();
+  test('is nothing for the learner’s own, whatever the word lacks', () => {
+    expect(
+      examplesSuggestion({ ...seferRequest, word: '' }, [blankRow, newBook], undefined),
+    ).toBeUndefined();
   });
 });
 
@@ -175,20 +175,6 @@ describe('suggestRequest', () => {
         'noun',
       ).meanings,
     ).toEqual([{ english: 'book' }]);
-  });
-});
-
-describe('filledBlanks', () => {
-  test('fills the examples while every row is blank', () => {
-    expect(filledBlanks(seferSuggestions, [blankRow])).toEqual(seferSuggestions);
-  });
-
-  test('leaves the examples once any row is typed', () => {
-    expect(filledBlanks(seferSuggestions, [blankRow, newBook])).toEqual({});
-  });
-
-  test('fills nothing from an empty reply', () => {
-    expect(filledBlanks({}, [blankRow])).toEqual({});
   });
 });
 

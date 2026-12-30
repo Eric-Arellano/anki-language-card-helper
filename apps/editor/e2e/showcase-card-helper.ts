@@ -2,6 +2,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import {
   attachImages,
+  betterCardsRow,
   choosePartOfSpeech,
   openEditor,
   openNoteFromDeck,
@@ -10,6 +11,7 @@ import {
   saveBar,
   sectionTitled,
   typeEnglishMeaning,
+  typeExample,
   typeWordIntoNewCard,
 } from './lib/editor.ts';
 import { fitWindowToPage } from './lib/screenshots.ts';
@@ -153,8 +155,7 @@ test.describe('the guide to other words', () => {
   test('guide-save-changes', async ({ page }) => {
     await openNoteFromDeck(page, 'כלב');
     await choosePartOfSpeech(page, 'Noun');
-    await page.getByLabel('Example 1 in Hebrew').fill('הכלב שלי גדול ונחמד');
-    await page.getByLabel('Example 1 in English').fill('My dog is big and nice');
+    await typeExample(page, 'הכלב שלי גדול ונחמד', 'My dog is big and nice');
     await saveBar(page).getByRole('button', { name: 'Save' }).click();
     await expect(saveBar(page).getByRole('button', { name: 'Save changes' })).toBeVisible();
     await fitWindowToPage(page, HALF);
@@ -241,11 +242,13 @@ test.describe('the guide to extras', () => {
   test('extras-example', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');
     await pickWiktionaryEntry(page, 'book');
-    await page.getByLabel('Example 1 in Hebrew').fill('אני קורא ספר מעניין');
-    const english = page.getByLabel('Example 1 in English');
-    await english.fill("I'm reading an interesting book");
+    await typeExample(page, 'אני קורא ספר מעניין', "I'm reading an interesting book");
     await fitWindowToPage(page, HALF);
-    await saveBetween(sectionTitled(page, 'Examples'), english, 'extras-example');
+    await saveBetween(
+      betterCardsRow(page, 'Examples'),
+      page.getByLabel('Example 1 in English'),
+      'extras-example',
+    );
   });
 
   test('extras-variant', async ({ page }) => {
@@ -284,8 +287,8 @@ test.describe('with Claude suggesting for ספר', () => {
     await typeWordIntoNewCard(page, 'ספר');
     await pickWiktionaryEntry(page, 'book');
     await typeEnglishMeaning(page, 'book');
-    const examples = sectionTitled(page, 'Examples');
-    await examples.getByRole('button', { name: 'Suggest with Claude' }).click();
+    const examples = betterCardsRow(page, 'Examples');
+    await examples.getByRole('button', { name: 'Write with Claude' }).click();
     await expect(examples.getByText('Suggested').first()).toBeVisible();
     await fitWindowToPage(page, HALF);
     await saveBetween(
@@ -304,8 +307,7 @@ test.describe('with Claude finding a fault in כלב', () => {
   test('editor-claude-check', async ({ page }) => {
     await openNoteFromDeck(page, 'כלב');
     await choosePartOfSpeech(page, 'Noun');
-    await page.getByLabel('Example 1 in Hebrew').fill('הכלב שלי גדולה ונחמדה.');
-    await page.getByLabel('Example 1 in English').fill('My dog is big and nice.');
+    await typeExample(page, 'הכלב שלי גדולה ונחמדה.', 'My dog is big and nice.');
     await saveBar(page).getByRole('button', { name: 'Check only' }).click();
     const check = saveBar(page).getByRole('region', { name: "Claude's check" });
     await expect(check.getByText('Claude found these.')).toBeVisible();

@@ -1,4 +1,4 @@
-// What Suggest with Claude asks about, and what its reply may fill.
+// What “Write with Claude” asks about, and what its reply may fill.
 
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { CardDraft } from '../draft.ts';
@@ -6,14 +6,9 @@ import { type Example, isBlankExample } from '../examples.ts';
 import { hebrewWord } from '../inputs.ts';
 import { filledMeanings } from '../meanings/filled.ts';
 import { labeledForms } from '../word-forms.ts';
-import type { Suggestions, SuggestRequest } from './requests.ts';
+import type { SuggestRequest } from './requests.ts';
 
-/** Why `request` can't be asked, or `undefined` once the request can be asked. */
-export function suggestRequestBlocker({
-  word,
-  partOfSpeech,
-  meanings,
-}: SuggestRequest): string | undefined {
+function requestBlocker({ word, partOfSpeech, meanings }: SuggestRequest): string | undefined {
   if (word === '' || meanings.length === 0) return 'Type the word and a meaning first.';
   // The examples show each meaning with its preposition, so Claude needs every one.
   if (partOfSpeech === 'verb' && meanings.some(({ preposition }) => preposition === undefined)) {
@@ -22,17 +17,41 @@ export function suggestRequestBlocker({
   return undefined;
 }
 
-/** Why there is nothing to ask Claude for yet, or `undefined` once there is. */
-export function suggestBlocker(
+/** What Claude's button on the examples has to say. */
+export type ExamplesSuggestion =
+  | { kind: 'possible' }
+  | { kind: 'done' }
+  // `reason` tells the learner what to do first.
+  | { kind: 'blocked'; reason: string };
+
+/**
+ * Whether Claude can write a word's examples, or did. `undefined` for the learner's own, which have no
+ * button, since Claude neither adds to them nor replaces them.
+ */
+// *Rejected: graying the button out for the learner's own, because most words have examples when they
+// are opened again, and each would carry a dead button and its reason. Rejected: removing it once
+// Claude answers, because a button that goes away when clicked was confusing.*
+export function examplesSuggestion(
   request: SuggestRequest,
   examples: readonly Example[],
-): string | undefined {
-  const requestBlocker = suggestRequestBlocker(request);
-  if (requestBlocker !== undefined) return requestBlocker;
+  written: readonly Example[] | undefined,
+): ExamplesSuggestion | undefined {
   if (!examples.every(isBlankExample)) {
-    return 'This word already has examples. Clear them to have Claude suggest new ones.';
+    return holdsAnyOf(written ?? [], examples) ? { kind: 'done' } : undefined;
   }
-  return undefined;
+  const reason = requestBlocker(request);
+  return reason === undefined ? { kind: 'possible' } : { kind: 'blocked', reason };
+}
+
+// By either side, so an example is still Claude's after the learner fixes its Hebrew.
+function holdsAnyOf(written: readonly Example[], examples: readonly Example[]): boolean {
+  return examples.some(
+    (example) =>
+      !isBlankExample(example) &&
+      written.some(
+        ({ hebrew, english }) => hebrew === example.hebrew || english === example.english,
+      ),
+  );
 }
 
 export function suggestRequest(
@@ -49,14 +68,6 @@ export function suggestRequest(
     ),
     forms: labeledForms(inputs, edits.forms ?? ''),
   };
-}
-
-// Only while every row is still blank as the reply lands, so typing during the call wins.
-export function filledBlanks(
-  { examples: suggested }: Suggestions,
-  examples: readonly Example[],
-): Suggestions {
-  return suggested !== undefined && examples.every(isBlankExample) ? { examples: suggested } : {};
 }
 
 // Until the human edits what Claude wrote, so it's clear what hasn't been read yet.

@@ -225,7 +225,7 @@ describe('CardEditor', () => {
   describe('checking an edit', () => {
     test('shows the findings beside what will change', async () => {
       const requests = await renderWithClaude({ notes: [kelevNote()] }, kelevNote());
-      await screen.findByRole('button', { name: 'Suggest with Claude' });
+      await screen.findByRole('button', { name: 'Write with Claude' });
       await typeInto(input('English meaning'), 'hound');
       await pressCmdEnter();
       expect(screen.getByText('Saving will change these fields in Anki:')).toBeTruthy();
@@ -333,7 +333,7 @@ describe('CardEditor', () => {
           },
           kelevNote(),
         );
-        await screen.findByRole('button', { name: 'Suggest with Claude' });
+        await screen.findByRole('button', { name: 'Write with Claude' });
         await typeInto(input('English meaning'), 'hound');
         await pressCmdEnter();
         await within(checkSection()).findByText(/should be גדול/);
@@ -390,7 +390,7 @@ describe('CardEditor', () => {
   describe('skipping the check', () => {
     test('saves an edit on confirming, without asking Claude', async () => {
       const requests = await renderWithClaude({ notes: [kelevNote()] }, kelevNote());
-      await screen.findByRole('button', { name: 'Suggest with Claude' });
+      await screen.findByRole('button', { name: 'Write with Claude' });
       const skip = screen.getByRole('button', { name: 'Save without check' }) as HTMLButtonElement;
       expect(skip.disabled).toBe(true);
       await typeInto(input('English meaning'), 'hound');
@@ -407,7 +407,7 @@ describe('CardEditor', () => {
     test('abandons a check still running', async () => {
       const { reply: check, signal } = heldReply<NoteCheck>();
       await renderWithClaude({ check, notes: [kelevNote()] }, kelevNote());
-      await screen.findByRole('button', { name: 'Suggest with Claude' });
+      await screen.findByRole('button', { name: 'Write with Claude' });
       await typeInto(input('English meaning'), 'hound');
       await readingsLookedUp();
       await fireEvent.click(screen.getByRole('button', { name: 'Check only' }));
@@ -426,7 +426,7 @@ describe('CardEditor', () => {
 
     test('checks a loaded note with nothing changed, saving nothing', async () => {
       const requests = await renderWithClaude({ notes: [kelevNote()] }, kelevNote());
-      await screen.findByRole('button', { name: 'Suggest with Claude' });
+      await screen.findByRole('button', { name: 'Write with Claude' });
       expect(
         (screen.getByRole('button', { name: 'Check and save' }) as HTMLButtonElement).disabled,
       ).toBe(true);
@@ -441,7 +441,7 @@ describe('CardEditor', () => {
 
     test('says the answer is outdated once a field changes', async () => {
       await renderWithClaude({ notes: [kelevNote()] }, kelevNote());
-      await screen.findByRole('button', { name: 'Suggest with Claude' });
+      await screen.findByRole('button', { name: 'Write with Claude' });
       await fireEvent.click(checkOnly());
       await within(checkSection()).findByText(/should be גדול/);
       await typeInto(input('English meaning'), 'hound');

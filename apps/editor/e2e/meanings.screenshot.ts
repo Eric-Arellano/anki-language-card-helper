@@ -202,5 +202,5 @@ function row(page: Page, index: number) {
 
 // With the line under it.
 function improveButton(page: Page) {
-  return meanings(page).getByRole('button', { name: 'Improve with Claude' }).locator('..');
+  return meanings(page).getByRole('button', { name: 'Improve with Claude' }).locator('../..');
 }

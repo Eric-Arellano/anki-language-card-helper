@@ -27,7 +27,8 @@ A directory under `src/lib/` says what its files may touch, so put a module wher
 - `components/` is grouped by the section of the editor a component renders, with `ui/` for
   widgets no section owns. A section of one component stays beside `CardEditor`. A field that does
   more than hold text gets a component of its own in `fields/`, built on `Field` or `TextField`,
-  rather than a branch in either, so that removing the field deletes a file.
+  rather than a branch in either, so that removing the field deletes a file. Each part of “Make your
+  cards better” is a `ui/Row.svelte`, in `media/` or `fields/`.
 - State with rules of its own gets a `.svelte.ts` module beside the component that uses it, tested
   without rendering the editor, as `fields/optional-fields.svelte.ts` is. When existing state moves
   to one, the tests of its rules move with it. `CardEditor` only wires sections together.

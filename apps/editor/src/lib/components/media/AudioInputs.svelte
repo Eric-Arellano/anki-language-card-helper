@@ -148,5 +148,5 @@ function ondrop(event: DragEvent) {
 {/each}
 
 {#if refusal !== undefined}
-  <p role="alert" class="text-red-400">{refusal}</p>
+  <p role="alert" class="pb-3.5 text-red-400">{refusal}</p>
 {/if}

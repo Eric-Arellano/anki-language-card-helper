@@ -1,4 +1,4 @@
-// The examples of “Suggest with Claude”: what the prompt says of them, their part of the answer, and
+// The examples of “Write with Claude”: what the prompt says of them, their part of the answer, and
 // the guard on it.
 
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';

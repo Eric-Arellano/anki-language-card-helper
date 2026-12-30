@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { FIELD_HELP } from '#lib/field-help.ts';
 import {
   addComment,
+  addExample,
   addVariant,
   choosePartOfSpeech,
   descriptions,
@@ -72,12 +73,14 @@ describe('CardEditor', () => {
     test('explain when to fill a field, outside the field', async () => {
       await renderConnectedEditor();
       await choosePartOfSpeech('Other');
+      await addExample();
       expect(descriptions(noteField('Examples'))).toEqual([FIELD_HELP.examples.other.summary]);
     });
 
     test('fold the examples under the summary', async () => {
       await renderConnectedEditor();
       await choosePartOfSpeech('Other');
+      await addExample();
       const fold = screen.getByText(/נסענו ברכבת לחיפה/).closest('details');
       expect(fold?.open).toBe(false);
       expect(fold?.querySelector('summary')?.textContent).toBe('For example');
@@ -108,6 +111,7 @@ describe('CardEditor', () => {
         function clear() {
           return screen.getByRole('button', { name: 'Clear example 1' }) as HTMLButtonElement;
         }
+        await addExample();
         expect(clear().disabled).toBe(true);
         await typeExample(1, { hebrew: 'דג.', english: '' });
         await fireEvent.click(clear());
@@ -151,18 +155,27 @@ describe('CardEditor', () => {
       return screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
     }
 
-    test('wait for a part of speech before the note fields', async () => {
-      await renderConnectedEditor();
-      expect(sectionHeadings()).toEqual(['Word', 'Meanings', 'Grammar', 'Media']);
-    });
-
     test('come in workflow order', async () => {
       await renderConnectedEditor();
       await fillDag();
-      expect(sectionHeadings()).toEqual(['Word', 'Meanings', 'Grammar', 'Media', 'Examples']);
+      expect(sectionHeadings()).toEqual(['Word', 'Meanings', 'Grammar', 'Make your cards better']);
+    });
+
+    test('wait for a part of speech before the rows whose help depends on it', async () => {
+      await renderConnectedEditor();
+      const section = within(screen.getByRole('region', { name: 'Make your cards better' }));
+      function groups() {
+        return section.getAllByRole('group').map((group) => group.getAttribute('aria-label'));
+      }
+      expect(groups()).toEqual(['Images', 'Audio']);
+      expect(section.queryByText('More')).toBeNull();
+      await fillDag();
+      expect(groups()).toEqual(['Images', 'Audio', 'Examples']);
+      expect(section.getByText('More')).toBeTruthy();
+
       await addVariant();
       await addComment();
-      expect(sectionHeadings().slice(4)).toEqual(['Examples', 'Unusual variants', 'Comments']);
+      expect(section.queryByText('More')).toBeNull();
     });
 
     test('put the grammar fields with the forms', async () => {
