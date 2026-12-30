@@ -11,7 +11,6 @@ const PARTS_OF_SPEECH_WITH_VARIANTS = PARTS_OF_SPEECH.filter(
 
 /** The parts of speech that each field shows for, in the order of `FIELDS`. */
 export const SHOWN_FOR = {
-  writingHint: PARTS_OF_SPEECH,
   readingHint: PARTS_OF_SPEECH,
   examples: PARTS_OF_SPEECH,
   comments: PARTS_OF_SPEECH,

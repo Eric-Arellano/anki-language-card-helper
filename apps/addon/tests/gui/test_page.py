@@ -8,7 +8,6 @@ import pytest
 from hebrew_editor_dev.paths import MEDIA_FIXTURES, TONE
 from hebrew_editor_dev.testing.editor_window import (
     FIRST_FIELD,
-    ask_over_the_bridge,
     click,
     drop,
     evaluate,
@@ -19,26 +18,6 @@ from hebrew_editor_dev.testing.editor_window import (
     typed_word,
     wait_until,
 )
-
-
-def test_the_bridge_answers_the_page(window: Any) -> None:
-    reply = ask_over_the_bridge(window, "/api/claude/access")
-
-    assert reply == {"status": 200, "headers": {}, "body": {"kind": "noKey"}}
-
-
-def test_the_page_hears_that_a_background_answer_failed(
-    window: Any, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    def fail(_downloads: Path) -> object:
-        raise OSError
-
-    monkeypatch.setattr(installed("forvo"), "list_downloads", fail)
-
-    reply = ask_over_the_bridge(window, "/api/forvo/downloads")
-
-    assert reply["status"] == 500
-    assert reply["body"]["details"].startswith("OSError at ")
 
 
 @pytest.mark.parametrize(

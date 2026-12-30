@@ -46,7 +46,6 @@ describe('checkPrompt', () => {
   test('judges against the editor’s help for the part of speech', () => {
     const { system } = checkPrompt({ ...kelev, partOfSpeech: 'verb' }, []);
     expect(system).toContain(guidanceText(FIELD_HELP.examples.verb));
-    expect(system).toContain(guidanceText(FIELD_HELP.writingHint.verb));
     expect(system).toContain(guidanceText(FIELD_HELP.readingHint.verb));
     expect(system).toContain(VARIANTS_HELP);
   });
@@ -105,7 +104,7 @@ describe('checkPrompt', () => {
     const { system } = checkPrompt(kelev, []);
     expect(system).toContain('its niqqud, Gender, Binyan, Root and Forms come from Wiktionary');
     expect(system).toContain('wording may be their own, Wiktionary’s or Claude’s');
-    expect(system).toContain('or had Claude suggest the Examples or Writing hint');
+    expect(system).toContain('or had Claude suggest the Examples:');
     expect(system).toContain('A meaning in the Meanings that the word, as it is pointed');
     expect(system).toContain('A meaning that is right, however it is worded');
   });

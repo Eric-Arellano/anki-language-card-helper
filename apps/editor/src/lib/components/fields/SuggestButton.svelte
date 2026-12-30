@@ -1,10 +1,5 @@
 <script lang="ts">
-import type { FieldKey, FieldValues } from '@anki-hebrew/anki/note-type.ts';
-import {
-  SUGGESTED_HINTS,
-  type Suggestions,
-  type SuggestRequest,
-} from '@anki-hebrew/card/ai/requests.ts';
+import type { Suggestions, SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
 import { filledBlanks } from '@anki-hebrew/card/ai/suggest.ts';
 import type { Example } from '@anki-hebrew/card/examples.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
@@ -15,9 +10,7 @@ import ClaudeButton from '../ui/ClaudeButton.svelte';
 let {
   request,
   blocker,
-  edits,
   examples,
-  onedit,
   onexamples,
   onclaudeoff,
   suggested = $bindable(),
@@ -26,12 +19,10 @@ let {
   request: SuggestRequest;
   // Why there is nothing to ask for yet.
   blocker: string | undefined;
-  edits: FieldValues;
   examples: readonly Example[];
-  onedit: (field: FieldKey, value: string) => void;
   onexamples: (examples: Example[]) => void;
   onclaudeoff?: (access: ClaudeAccess) => void;
-  // What Claude last wrote into each field, which the field's badge compares with what it holds.
+  // What Claude last wrote, which the examples' badge compares with what they hold.
   suggested: Suggestions;
 } = $props();
 
@@ -46,24 +37,19 @@ async function suggest(): Promise<string | undefined> {
       'Click “Suggest with Claude” to ask again.'
     );
   }
-  const filled = filledBlanks(suggestions, edits, examples);
-  for (const field of SUGGESTED_HINTS) {
-    const value = filled[field];
-    if (value !== undefined) onedit(field, value);
-  }
-  if (filled.examples !== undefined) onexamples(filled.examples);
-  suggested = { ...suggested, ...filled };
-  return Object.keys(filled).length === 0
-    ? 'Claude had nothing to add to the blank fields.'
-    : undefined;
+  const filled = filledBlanks(suggestions, examples);
+  if (filled.examples === undefined) return 'Claude added no examples.';
+  onexamples(filled.examples);
+  suggested = filled;
+  return undefined;
 }
 </script>
 
 <ClaudeButton
   label="Suggest with Claude"
-  title="Claude fills in the Writing hint and the examples where they are blank. What Claude writes is marked “Suggested” until you edit it."
+  title="Claude writes examples for you. What Claude writes is marked “Suggested” until you edit it."
   {blocker}
   status={call.status}
-  failure="Claude couldn't suggest a Writing hint or examples."
+  failure="Claude couldn't suggest examples."
   onclick={() => call.run(suggest)}
 />

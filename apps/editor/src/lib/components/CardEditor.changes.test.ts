@@ -67,13 +67,17 @@ describe('CardEditor', () => {
 
     test('names each field the review changes as the editor does', async () => {
       await renderConnectedEditor({}, kelevNote());
-      await typeInto(noteField('Writing hint'), 'the animal that barks');
+      await typeInto(noteField('Variant 1: Hebrew answer, with niqqud'), 'כַּלְבָּה קְטַנָּה');
       await typeInto(input('Hebrew word, with niqqud'), 'כֶלֶב');
       await pressCmdEnter();
       const terms = saveBar()
         .getAllByRole('term')
         .map((term) => term.textContent);
-      expect(terms).toEqual(['Word, with niqqud', 'Writing hint', 'Answer to type, with niqqud']);
+      expect(terms).toEqual([
+        'Word, with niqqud',
+        'Variant 1: Hebrew answer, with niqqud',
+        'Answer to type, with niqqud',
+      ]);
     });
 
     test('marks a changed chip by its label, and restores it', async () => {

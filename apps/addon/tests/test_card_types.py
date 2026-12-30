@@ -13,8 +13,8 @@ def card_types_off(ask: Ask) -> object:
     return ask("GET", "/api/anki/card-types-off", b"").body
 
 
-def turn(ask: Ask, card_type: object, *, on: object) -> ApiResponse:
-    body = json.dumps({"cardType": card_type, "on": on}).encode()
+def turn(ask: Ask, card_type: object, *, on: object, **more: object) -> ApiResponse:
+    body = json.dumps({"cardType": card_type, "on": on, **more}).encode()
     return ask("POST", "/api/anki/card-types-off", body)
 
 
@@ -64,4 +64,11 @@ def test_a_choice_settings_does_not_offer_is_refused(
     collection: Collection, ask: Ask, card_type: object, on: object, details: str
 ) -> None:
     assert turn(ask, card_type, on=on) == ApiResponse(HTTPStatus.BAD_REQUEST, {"details": details})
+    assert collection.get_config(CONFIG_KEY) is None
+
+
+def test_a_choice_that_says_more_is_refused(collection: Collection, ask: Ask) -> None:
+    response = turn(ask, "Listening", on=False, deck="Hebrew")
+
+    assert response.status == HTTPStatus.BAD_REQUEST
     assert collection.get_config(CONFIG_KEY) is None

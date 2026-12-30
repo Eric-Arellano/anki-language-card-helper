@@ -130,7 +130,6 @@ describe('checkNote', () => {
       ...kelev,
       fields: {
         ...kelev.fields,
-        writingHint: 'the animal that barks, called כלב',
         examples:
           '<bdi lang="he">ה<b>כלב</b> שלי גדולה ונחמדה.</bdi><span class="sep"> — </span>' +
           '<span lang="en">My dog is big and nice.</span><br>' +
@@ -142,11 +141,6 @@ describe('checkNote', () => {
     const { create } = fakeClaude(checkKelevPlanted);
     expect(await checkNote(planted, [], { create })).toEqual({
       findings: [
-        {
-          field: 'writingHint',
-          problem: 'The hint contains the answer word כלב itself, giving it away.',
-          rewrite: 'the animal that barks',
-        },
         {
           field: 'examples',
           problem:

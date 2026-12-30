@@ -112,11 +112,11 @@
     {
       "name": "follows no redirect, and doesn't say where it led",
       "anthropicReply": {
-        "status": 307,
-        "headers": { "location": "https://example.com/v1/messages" },
+        "status": 302,
+        "headers": { "location": "https://another-site.invalid/v1/messages" },
         "bodyFixture": null
       },
-      "expectedAnswer": { "status": 307, "headers": {} }
+      "expectedAnswer": { "status": 302, "headers": {} }
     },
     {
       "name": "says when Anthropic can't be reached",

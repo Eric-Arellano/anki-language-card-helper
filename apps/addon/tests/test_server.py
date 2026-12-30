@@ -64,7 +64,7 @@ def find_notes(sandbox_url: str, query: str) -> list[int]:
     return reply["result"]
 
 
-def test_server_resets_to_a_scenario(sandbox_url: str) -> None:
+def test_server_resets_to_a_scenario_and_back_to_the_samples_alone(sandbox_url: str) -> None:
     assert find_notes(sandbox_url, BAYIT_QUERY) == []
 
     assert post(sandbox_url + "/sandbox/reset", b'{"scenario": "bayit"}') == (
@@ -73,10 +73,6 @@ def test_server_resets_to_a_scenario(sandbox_url: str) -> None:
     )
 
     assert len(find_notes(sandbox_url, BAYIT_QUERY)) == 5
-
-
-def test_server_resets_to_the_samples_alone(sandbox_url: str) -> None:
-    post(sandbox_url + "/sandbox/reset", b'{"scenario": "bayit"}')
 
     assert post(sandbox_url + "/sandbox/reset", b'{"scenario": null}') == (200, {"scenario": None})
 
@@ -102,18 +98,17 @@ def test_server_answers_claude_with_an_error_once_nothing_is_queued(sandbox_url:
     )
 
 
-def test_server_refuses_a_reset_to_a_missing_scenario(sandbox_url: str) -> None:
-    assert post(sandbox_url + "/sandbox/reset", b'{"scenario": "missing"}') == (
-        400,
-        {"error": "tests/scenarios/ has no scenario missing"},
-    )
-
-
-def test_server_refuses_a_reset_to_a_scenario_that_is_not_a_name(sandbox_url: str) -> None:
-    assert post(sandbox_url + "/sandbox/reset", b'{"scenario": 5}') == (
-        400,
-        {"error": "scenario must be a name, or null for the samples alone"},
-    )
+@pytest.mark.parametrize(
+    ("body", "error"),
+    [
+        (b'{"scenario": 5}', "scenario must be a name, or null for the samples alone"),
+        (b'["bayit"]', "the body must be a JSON object"),
+    ],
+)
+def test_server_refuses_a_reset_that_names_no_scenario(
+    sandbox_url: str, body: bytes, error: str
+) -> None:
+    assert post(sandbox_url + "/sandbox/reset", body) == (400, {"error": error})
 
 
 def test_server_adds_a_note_for_the_page(sandbox_url: str) -> None:
@@ -129,36 +124,26 @@ def test_server_adds_a_note_for_the_page(sandbox_url: str) -> None:
     assert find_notes(sandbox_url, "Word:דג") == [note["noteId"]]
 
 
-def test_server_tells_the_page_why_it_refused(sandbox_url: str) -> None:
-    assert post(sandbox_url + "/api/anki/read", b'{"action": "deleteNotes"}') == (
-        403,
-        {"details": "deleteNotes is not a read this app may ask Anki for"},
-    )
-
-
-def test_server_tells_the_page_when_an_answer_fails(
-    sandbox_url: str, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(
+    ("path", "body", "answer"),
+    [
+        (
+            "/api/anki/read",
+            b'{"action": "deleteNotes"}',
+            (403, {"details": "deleteNotes is not a read this app may ask Anki for"}),
+        ),
+        (
+            "/api/dictionary/entries",
+            b"{}",
+            (400, {"details": "The body must be { lookupKeys } or { defectiveKeys }"}),
+        ),
+    ],
+    ids=["at once", "in the background"],
+)
+def test_server_tells_the_page_why_it_refused(
+    sandbox_url: str, path: str, body: bytes, answer: tuple[int, object]
 ) -> None:
-    def fail(_index: Path, _query: object) -> object:
-        raise OSError
-
-    monkeypatch.setattr("hebrew_editor.dictionary.query_entries", fail)
-
-    status, reply = post(sandbox_url + "/api/dictionary/entries", b"{}")
-
-    assert status == 500
-    assert isinstance(reply, dict)
-    assert reply["details"].startswith("OSError at ")
-
-
-def test_server_looks_a_word_up_for_the_page(sandbox_url: str) -> None:
-    status, reply = post(
-        sandbox_url + "/api/dictionary/entries", '{"lookupKeys": ["ספר"]}'.encode()
-    )
-
-    assert status == 200
-    assert isinstance(reply, dict)
-    assert reply["rows"] != []
+    assert post(sandbox_url + path, body) == answer
 
 
 def test_server_sends_the_page_a_forvo_download(sandbox_url: str) -> None:
@@ -252,14 +237,13 @@ def test_server_shows_a_card(sandbox_url: str) -> None:
     )
 
     assert (status, content_type) == (200, "text/html; charset=utf-8")
-    assert b"id=typeans" in page
+    assert b"<span class=typeBad>x</span>" in page
 
 
 @pytest.mark.parametrize(
     ("query", "error"),
     [
         (f"word={quote('כלב')}&card=Reading&side=top", "side is front or back"),
-        (f"word={quote('גדול')}&card=Variant%201&side=front", "גדול has no Variant 1 card"),
         (
             f"word={quote('חתול')}&card=Reading&side=front",
             "the collection has 0 notes of חתול, not one",

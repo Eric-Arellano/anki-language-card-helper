@@ -3,8 +3,8 @@
 ## Context
 
 My partner found the word form a lot to face. Variants and comments now wait behind buttons, and
-`tell-same-english-words-apart.md` removes the Writing hint. What is left below “Grammar” is still long: “Hints and
-examples” shows a box and its help for hints and examples that a word may never get.
+the Writing hint is gone from the form. What is left below “Grammar” is still long: “Examples” shows a box and its
+help for examples that a word may never get.
 
 This plan makes everything optional one section, “Make your cards better”, with a row for each part. A row is short
 until it is used, and then grows where it is. The Reading hint isn't optional for a word that needs one, so it has a
@@ -17,7 +17,7 @@ that opens the examples is also the one that fills them in.
 
 - **My deck says little about a learner without Claude.** Of my 115 words, 99% have examples, but I have Claude to write
   them. 96% have an image and 95% a recording, which Claude doesn't add.
-- **Once the Writing hint is gone, about 3 words in 4 have nothing but examples** in that section. `homographsOf` finds another reading for 30 of my words.
+- **About 3 words in 4 need no hint.** `homographsOf` finds another reading for 30 of my words.
 - **One section is about half as tall as today's form.** I tried four layouts in a mockup on 2026-12-28, my artifact
   “Word form layouts”. These are its heights below “Grammar” for חתול, in a wide window. The first is the form of that
   day, before “Media” became rows:
@@ -85,19 +85,13 @@ The card helper drafts it, by the rules in `packages/card/src/reading-hint.ts`.
   deck never needed it. Three of my 30 hints weren't flagged, on כלב, אישה and לכתוב, and none tells apart a word that a
   learner would meet.*
 
-### Order
+## PR 1: Show Claude's button only while the examples are blank
 
-- **The Writing hint goes first.** This plan starts after “Remove the Writing hint” in
-  `tell-same-english-words-apart.md`, so no code is written to hide a field that is about to go.
-
-## PR 1: Put Claude's button beside the examples
-
-- Once the Writing hint is gone, “Suggest with Claude” writes only the examples, so it moves beside their label. It says “Write with Claude”.
+- “Suggest with Claude” writes only the examples, and is in the header of their section. It becomes “Write with Claude”.
 - It shows only while every example is blank. When its answer lands it goes away, and passes the focus to the first
   example, if it had the focus.
-- `/he/claude/` names “Suggest with Claude”, so it changes too.
 - Tests: the button with blank and filled examples, where the focus goes, and a verb without its prepositions. Screenshots
-  of `writing-hint-and-examples`.
+  of `examples`.
 
 ## PR 2: Make the optional parts one section
 
