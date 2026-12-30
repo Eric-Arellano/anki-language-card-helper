@@ -9,7 +9,7 @@ import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
 import { meaningsToAnkiFieldHtml } from '@anki-hebrew/card/meanings/html.ts';
 import type { Meaning, PrepositionChoice } from '@anki-hebrew/card/meanings/line.ts';
 import type { CheckRequest } from '#lib/ai/note-text.ts';
-import { SEFER_HOMOGRAPHS } from '../homographs.ts';
+import { DELEK_HOMOGRAPHS, SEFER_HOMOGRAPHS } from '../homographs.ts';
 
 /** A note to review, and the fields a right review faults: none when the note is clean. */
 export type CheckCase = {
@@ -526,6 +526,69 @@ export const CHECK_CASES: CheckCase[] = [
       ...sefer,
       meanings: 'book',
       readingHint: 'הוא ספר טוב',
+      examples: examples(['אני קורא ספר.', 'I am reading a book.']),
+    },
+    ['readingHint'],
+    SEFER_HOMOGRAPHS,
+  ),
+  // The app's draft for ספר also names “border”, which a beginner would hardly ever meet.
+  note(
+    'sefer, a Reading hint in English that leaves out the border',
+    'noun',
+    {
+      ...sefer,
+      meanings: 'book',
+      readingHint: 'a noun, not “barber”',
+      examples: examples(['אני קורא ספר.', 'I am reading a book.']),
+    },
+    [],
+    SEFER_HOMOGRAPHS,
+  ),
+  note(
+    'sefer, a Reading hint in the learner’s own English',
+    'noun',
+    {
+      ...sefer,
+      meanings: 'book',
+      readingHint: 'a thing, not a person or an action',
+      examples: examples(['אני קורא ספר.', 'I am reading a book.']),
+    },
+    [],
+    SEFER_HOMOGRAPHS,
+  ),
+  note(
+    'delek, a Reading hint in English that leaves out the marten',
+    'noun',
+    {
+      word: 'דלק',
+      wordPointed: 'דֶּלֶק',
+      meanings: 'fuel',
+      gender: 'm',
+      readingHint: 'a noun, not a verb',
+      examples: examples(['אין דלק באוטו.', 'There is no fuel in the car.']),
+    },
+    [],
+    DELEK_HOMOGRAPHS,
+  ),
+  note(
+    'sefer, a Reading hint that leaves out the barber',
+    'noun',
+    {
+      ...sefer,
+      meanings: 'book',
+      readingHint: 'a noun, not “border”',
+      examples: examples(['אני קורא ספר.', 'I am reading a book.']),
+    },
+    ['readingHint'],
+    SEFER_HOMOGRAPHS,
+  ),
+  note(
+    'sefer, a Reading hint that translates the word',
+    'noun',
+    {
+      ...sefer,
+      meanings: 'book',
+      readingHint: 'a book, not a barber',
       examples: examples(['אני קורא ספר.', 'I am reading a book.']),
     },
     ['readingHint'],

@@ -34,7 +34,7 @@ On 2026-12-28 I also looked up 216 in English.
 - **A picked entry nearly always fills in every part that a word needs**: 2,869 of 3,000 entries did. Most of the others
   are verbs whose infinitive Wiktionary gives only with niqqud.
 - **Claude's steps cost about $0.05 a word**: $0.022 for a verb's meanings, $0.013 for examples and $0.015 for the check.
-  A 12-word set is about $0.60. The Reading hint's own request isn't built yet, so it isn't counted.
+  A 12-word set is about $0.60.
 - **The check is never sent images or recordings, but adding one still makes it run again.** `createNoteCheck` compares
   every field, not only the ones it sends.
 - **A dictionary entry has no lasting ID.** Its `id` is its row in the index, which changes with each new dictionary. Its
@@ -64,7 +64,7 @@ On 2026-12-28 I also looked up 216 in English.
 
 ### One button for all of Claude's steps
 
-- **“Fill in the rest with Claude” runs them in order**: the meanings, the Reading hint, the examples, then the check.
+- **“Fill in the rest with Claude” runs them in order**: the meanings, the examples, then the check.
   Each uses what came before, since the examples follow the meanings, and the check reads everything.
 - **It is in the form too, for one word**, between “Grammar” and “Make your cards better”. The learner has seen the
   meanings by then, and can uncheck one before Claude writes an example for it. An example for a meaning unchecked later
@@ -134,8 +134,8 @@ On 2026-12-28 I also looked up 216 in English.
 
 ### Order
 
-- **PR 3 waits for “Make the optional parts one section”** in `optional-parts-in-one-section.md`, and for “Let Claude
-  improve the hint” in `draft-the-reading-hint.md`. By then each part has the button that this one stands in for.
+- **PR 3 waits for “Make the optional parts one section”** in `optional-parts-in-one-section.md`.
+  By then each part has the button that this one stands in for.
 - **PR 5 and PR 6 need only PR 2**, so topics can come before PR 3 and PR 4.
 
 ## What the learner sees
@@ -170,12 +170,12 @@ On 2026-12-28 I also looked up 216 in English.
 ## PR 3: Fill in the rest with Claude, in the form
 
 - A function runs the steps on a draft and returns it after each one, so that PR 4 can run it on a word that isn't open.
-  It decides what to skip with the same functions that show each part's button, such as `canImproveMeanings`.
+  It decides what to skip with the same functions that show each part's button, such as `meaningsImprovement`.
 - `createNoteCheck` compares only the text that Claude is sent, by `fieldTexts`, so a picture no longer makes an answer
   out of date. The form's button and the save bar share one check.
 - The button names the step under way. A step that fails says so there, and the ones before it stay.
 - In `AGENTS.md`, the rule on reaching Claude says that one click may make several calls. `/he/claude/` names the button
-  and its cost, which `claude-cost.ts` gains. Measure it with the hint's request included. **That costs money, so ask me
+  and its cost, which `claude-cost.ts` gains. Measure it. **That costs money, so ask me
   first.**
 - Tests: the order, each step skipped, a failure and then a second click, a meaning changed while Claude answers, and a
   picture added after the check. Screenshots of the button at rest, working and failed.

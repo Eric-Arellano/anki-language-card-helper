@@ -104,7 +104,7 @@ describe('checkPrompt', () => {
     const { system } = checkPrompt(kelev, []);
     expect(system).toContain('its niqqud, Gender, Binyan, Root and Forms come from Wiktionary');
     expect(system).toContain('wording may be their own, Wiktionary’s or Claude’s');
-    expect(system).toContain('or had Claude suggest the Examples or Reading hint');
+    expect(system).toContain('or had Claude suggest the Examples:');
     expect(system).toContain('A meaning in the Meanings that the word, as it is pointed');
     expect(system).toContain('A meaning that is right, however it is worded');
   });

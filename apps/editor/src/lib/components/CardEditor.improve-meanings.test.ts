@@ -97,7 +97,7 @@ function status() {
   return descriptions(improveButton()).at(-1);
 }
 
-/** Clicks the button, and waits for Claude's answer, which takes the button away if it did all. */
+/** Clicks the button, and waits for Claude's answer, which changes its label if Claude did it all. */
 async function clickImprove() {
   await fireEvent.click(improveButton());
   await waitFor(() => expect(queryImproveButton()?.getAttribute('aria-busy')).not.toBe('true'));
@@ -142,14 +142,9 @@ describe('CardEditor', () => {
         },
       ]);
       expect(queryImproveButton()).toBeNull();
+      const done = screen.getByRole<HTMLButtonElement>('button', { name: '✓ Improved by Claude' });
+      expect(done.disabled).toBe(true);
       expect(englishMeanings()).toEqual(['dog', '(derogatory) scoundrel, bastard']);
-    });
-
-    test('shows no button for a meaning the learner typed', async () => {
-      await renderConnectedEditor();
-      await fillInputs({ word: 'כלב', pointed: 'כֶּלֶב', gloss: 'dog' });
-      await choosePartOfSpeech('Noun');
-      expect(queryImproveButton()).toBeNull();
     });
   });
 
@@ -267,11 +262,6 @@ describe('CardEditor', () => {
         ).toBeTruthy();
       });
 
-      test('leaves nothing for the button to do', async () => {
-        await improveAmar();
-        expect(queryImproveButton()).toBeNull();
-      });
-
       test('goes with the rest once the entry is undone', async () => {
         await improveAmar();
         await fireEvent.click(screen.getByRole('button', { name: 'Undo and choose another' }));
@@ -353,7 +343,8 @@ describe('CardEditor', () => {
         await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
         expect(queryImproveButton()).toBeNull();
         await typeInto(input('English meaning 3'), 'to save');
-        expect(queryImproveButton()).not.toBeNull();
+        expect(improveButton().disabled).toBe(false);
+        expect(status()).toBe('');
       });
     });
 
@@ -426,19 +417,9 @@ describe('CardEditor', () => {
       });
     });
 
-    describe('before there is a meaning', () => {
-      test('shows no button', async () => {
-        await renderConnectedEditor();
-        await choosePartOfSpeech('Verb');
-        expect(queryImproveButton()).toBeNull();
-      });
-    });
-
-    describe('before there is a verb', () => {
+    describe('before there is a word', () => {
       test('is disabled, saying why', async () => {
         await renderConnectedEditor();
-        await choosePartOfSpeech('Verb');
-        await typeInto(input('English meaning'), 'to keep');
         expect(improveButton().disabled).toBe(true);
         expect(status()).toBe('Type the word first.');
       });

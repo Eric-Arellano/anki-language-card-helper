@@ -1,5 +1,11 @@
 // Drafts the hint on the front of a Reading card, which says which of the words with that spelling
 // it asks for. The card asks for the English, so the hint says what the word is not.
+//
+// *Rejected: a Hebrew sentence with a blank for the word, because one that a beginner can read often
+// gives the answer away, like “The car needs ___” for `דלק`, “fuel”.*
+// *Rejected: having Claude leave out the readings that few learners meet, because that could change the
+// hint of only 4% of everyday words, and for some words Claude left out different ones each time. A
+// reading too many costs a few words to read, but one too few leaves the card with two right answers.*
 
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import { sensesAsWritten } from '@anki-hebrew/dictionary/senses.ts';

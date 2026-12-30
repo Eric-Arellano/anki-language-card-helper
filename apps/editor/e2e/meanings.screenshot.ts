@@ -107,7 +107,7 @@ test.describe('with Claude improving the meanings of כלב', () => {
     await pickWiktionaryEntry(page, /^dog \(the species/);
     await improve(page);
     await expect(meanings(page).getByText('Wiktionary: “dog (the species')).toBeVisible();
-    await expectScreenshots(list(page), 'claude-shortened-a-noun');
+    await expectScreenshots(meanings(page), 'claude-shortened-a-noun');
   });
 });
 

@@ -1,6 +1,9 @@
 <script lang="ts">
 import { withMeaningsImproved } from '@anki-hebrew/card/ai/improved-meanings.ts';
-import { canImproveMeanings, isAboutSameWord } from '@anki-hebrew/card/ai/meanings-request.ts';
+import {
+  isAboutSameWord,
+  type MeaningsImprovement,
+} from '@anki-hebrew/card/ai/meanings-request.ts';
 import type { MeaningsRequest } from '@anki-hebrew/card/ai/requests.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import {
@@ -24,6 +27,7 @@ let {
   held,
   prepositions,
   deckWords,
+  improvement,
   claudeRequest,
   onclaudeoff,
 }: {
@@ -33,14 +37,16 @@ let {
   prepositions: VerbPrepositions | undefined;
   // The deck's other words for the meanings, which the card names.
   deckWords: DeckWords;
-  // What “Improve with Claude” would ask, once there is a part of speech and while Claude is ready.
+  // What is left for Claude to improve, while Claude is ready.
+  improvement: MeaningsImprovement | undefined;
+  // What “Improve with Claude” would ask, once there is a part of speech.
   claudeRequest: MeaningsRequest | undefined;
   onclaudeoff?: (access: ClaudeAccess) => void;
 } = $props();
 
 const call = createClaudeCall({ onclaudeoff: (access) => onclaudeoff?.(access) });
 
-async function improve(request: MeaningsRequest): Promise<string> {
+async function improve(request: MeaningsRequest): Promise<string | undefined> {
   const answer = await askForMeanings(request);
   if (claudeRequest === undefined || !isAboutSameWord(request, claudeRequest)) {
     return (
@@ -49,11 +55,10 @@ async function improve(request: MeaningsRequest): Promise<string> {
     );
   }
   await replaceLines(withMeaningsImproved(meanings, request, answer.meanings));
-  // Seen only while the button still shows, since it goes once Claude has nothing left to do.
-  return (
-    'Claude left a meaning without a preposition. ' +
-    'Click “Improve with Claude” to ask again, or leave “Not sure”.'
-  );
+  return improvement?.kind === 'possible'
+    ? 'Claude left a meaning without a preposition. ' +
+        'Click “Improve with Claude” to ask again, or leave “Not sure”.'
+    : undefined;
 }
 
 // The learner may be typing in the list when Claude answers. A typed line is keyed by its object, so
@@ -80,17 +85,17 @@ async function replaceLines(improved: MeaningLine[]) {
     : undefined}
 >
   {#snippet actions()}
-    {#if claudeRequest !== undefined &&
-      (call.status.kind === 'asking' || canImproveMeanings(meanings, claudeRequest.partOfSpeech))}
+    {#if improvement !== undefined}
       <ClaudeButton
         label="Improve with Claude"
-        title={claudeRequest.partOfSpeech === 'verb'
+        title={claudeRequest?.partOfSpeech === 'verb'
           ? 'Claude shortens the wording, fills in the prepositions, and may add meanings. You choose which ones to keep.'
           : 'Claude shortens the wording. You choose which meanings to keep.'}
-        blocker={claudeRequest.word === '' ? 'Type the word first.' : undefined}
+        blocker={improvement.kind === 'blocked' ? improvement.reason : undefined}
+        done={improvement.kind === 'done' ? 'Improved by Claude' : undefined}
         status={call.status}
         failure="Claude couldn't improve the meanings."
-        onclick={() => call.run(() => improve(claudeRequest))}
+        onclick={() => claudeRequest && call.run(() => improve(claudeRequest))}
       />
     {/if}
   {/snippet}
