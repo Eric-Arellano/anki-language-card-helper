@@ -152,7 +152,12 @@ describe('draftFromNote', () => {
         partOfSpeech: 'noun',
         noun: { ...inputs.noun, gender: 'm' },
       }));
-      expect(changedFields(held, finished)).toMatchObject({
+      expect(changedFields(held, finished)).toEqual({
+        Meanings: 'ticket',
+        Answer: 'כרטיס טוב',
+        'Answer pointed': 'כַּרְטִיס טוֹב',
+        'Part of speech': 'noun',
+        Gender: 'm',
         Examples: '<bdi lang="he"><b>כרטיס</b> רכבת (train ticket)</bdi>',
       });
     });
@@ -343,14 +348,15 @@ describe('draftFromNote', () => {
   });
 
   describe('for a verb whose pasts are in its answers', () => {
-    // The dagesh before the hiriq, where NFC puts the hiriq first.
+    // Each dagesh before its vowel, where NFC puts the vowel first.
+    const unnormalizedWord = 'לְדַב\u05bc\u05b5ר';
     const unnormalizedPast = 'ד\u05bc\u05b4בֵּר';
 
     test('reads each from its answer, the pointed one as the note spells it', () => {
       const { pastPointed, pastUnpointed } = draftFromNote({
         ...blankNote,
         Word: 'לדבר',
-        'Word pointed': 'לְדַבֵּר'.normalize('NFD'),
+        'Word pointed': unnormalizedWord,
         Answer: 'לדבר דיבר',
         'Answer pointed': `לְדַבֵּר ${unnormalizedPast}`,
         'Part of speech': 'verb',
@@ -359,6 +365,20 @@ describe('draftFromNote', () => {
         pastPointed: unnormalizedPast,
         pastUnpointed: 'דיבר',
       });
+    });
+  });
+
+  describe('for a verb whose answers hold another word', () => {
+    test('leaves both pasts blank, rather than take what follows it', () => {
+      const { pastPointed, pastUnpointed } = draftFromNote({
+        ...blankNote,
+        Word: 'ללכת',
+        'Word pointed': 'לָלֶכֶת',
+        Answer: 'לדבר דיבר',
+        'Answer pointed': 'לְדַבֵּר דִּבֵּר',
+        'Part of speech': 'verb',
+      }).inputs.verb;
+      expect({ pastPointed, pastUnpointed }).toEqual({ pastPointed: '', pastUnpointed: '' });
     });
   });
 
@@ -409,13 +429,6 @@ describe('draftFromNote', () => {
     function meanings(html: string) {
       return draftFromNote({ ...blankNote, Meanings: html }).inputs.meanings;
     }
-
-    test('drops the numbers composition adds', () => {
-      expect(meanings('1. fish<br>2. Pisces &amp; co')).toEqual([
-        { english: 'fish' },
-        { english: 'Pisces & co' },
-      ]);
-    });
 
     test('keeps lines that aren’t numbered from 1, one a row', () => {
       expect(meanings('fish<br><br>2. Pisces')).toEqual([

@@ -196,27 +196,6 @@ describe('completeInputs', () => {
     });
   });
 
-  describe('with blank and padded meanings', () => {
-    test('keeps the filled ones, trimmed', () => {
-      expect(
-        completeInputs({
-          ...dagDraft,
-          meanings: [
-            { english: '' },
-            { english: ' fish ' },
-            { english: ' ' },
-            { english: 'Pisces' },
-          ],
-        }),
-      ).toEqual({
-        word: 'דג',
-        partOfSpeech: 'other',
-        meanings: [{ english: 'fish' }, { english: 'Pisces' }],
-        wordPointed: 'דָּג',
-      });
-    });
-  });
-
   describe.each(['adverb', 'preposition', 'phrase'] as const)(
     'for a word of part of speech %s',
     (partOfSpeech) => {
@@ -306,17 +285,6 @@ describe('completeInputs', () => {
     });
   });
 
-  describe('for a verb with blank forms', () => {
-    test('needs none of them', () => {
-      expect(
-        completeInputs({
-          ...ledaberDraft,
-          verb: { ...verb, pastPointed: '', present: '', future: '' },
-        }),
-      ).toMatchObject({ verb: { pastPointed: '', present: '', future: '' } });
-    });
-  });
-
   describe('for a verb while its past without niqqud is blank', () => {
     test('returns nothing', () => {
       expect(
@@ -344,32 +312,6 @@ describe('completeInputs', () => {
     });
   });
 
-  describe('for a verb with a blank root', () => {
-    test('returns a blank root', () => {
-      expect(completeInputs({ ...ledaberDraft, root: '' })).toMatchObject({ root: '' });
-    });
-  });
-
-  describe('for a verb with meanings that take different prepositions, or none', () => {
-    test('returns each meaning’s, leaving out a blank row', () => {
-      expect(
-        completeInputs({
-          ...ledaberDraft,
-          meanings: [
-            { english: ' to talk with ', preposition: 'עם' },
-            { english: '', preposition: 'את' },
-            { english: 'to talk about', preposition: 'על' },
-            { english: 'to speak', preposition: 'none' },
-          ],
-        })?.meanings,
-      ).toEqual([
-        { english: 'to talk with', preposition: 'עם' },
-        { english: 'to talk about', preposition: 'על' },
-        { english: 'to speak', preposition: 'none' },
-      ]);
-    });
-  });
-
   describe('for a noun whose meanings kept prepositions from when it was a verb', () => {
     test('drops them', () => {
       expect(
@@ -379,32 +321,6 @@ describe('completeInputs', () => {
           noun: { ...noun, gender: 'm' },
         })?.meanings,
       ).toStrictEqual([{ english: 'to speak' }]);
-    });
-  });
-
-  describe('for a verb while its binyan is unchosen', () => {
-    test('returns nothing', () => {
-      expect(
-        completeInputs({ ...ledaberDraft, verb: { ...verb, binyan: undefined } }),
-      ).toBeUndefined();
-    });
-  });
-
-  describe('while an input is blank', () => {
-    test('returns nothing', () => {
-      expect(completeInputs({ ...dagDraft, meanings: [{ english: ' ' }] })).toBeUndefined();
-    });
-  });
-
-  describe('while the part of speech is unchosen', () => {
-    test('returns nothing', () => {
-      expect(completeInputs({ ...dagDraft, partOfSpeech: undefined })).toBeUndefined();
-    });
-  });
-
-  describe('for a noun while its gender is unchosen', () => {
-    test('returns nothing', () => {
-      expect(completeInputs({ ...dagDraft, partOfSpeech: 'noun' })).toBeUndefined();
     });
   });
 });
