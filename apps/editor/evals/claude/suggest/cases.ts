@@ -1,7 +1,5 @@
 import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
-import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
 import type { Meaning } from '@anki-hebrew/card/meanings/line.ts';
-import { SEFER_HOMOGRAPHS } from '../homographs.ts';
 
 /**
  * A word to suggest for. Only its writing hint is graded, where `writingHint` says
@@ -9,7 +7,6 @@ import { SEFER_HOMOGRAPHS } from '../homographs.ts';
  */
 export type SuggestCase = {
   request: SuggestRequest;
-  homographs: Homograph[];
   writingHint?: 'blank' | 'written';
 };
 
@@ -20,14 +17,12 @@ function word(
   partOfSpeech: SuggestRequest['partOfSpeech'],
   meaningLines: (string | Meaning)[],
   forms: SuggestRequest['forms'] = [],
-  homographs: Homograph[] = [],
 ): SuggestCase {
   const meanings = meaningLines.map((meaning) =>
     typeof meaning === 'string' ? { english: meaning } : meaning,
   );
   return {
     request: { word, pointed, partOfSpeech, meanings, forms },
-    homographs,
   };
 }
 
@@ -61,23 +56,8 @@ export const SUGGEST_CASES: SuggestCase[] = [
     { english: 'to name, call (someone something)', preposition: 'ל' },
     { english: 'to call out, shout', preposition: 'none' },
   ]),
-  word('ספר', 'סֵפֶר', 'noun', ['book'], [{ label: 'plural', form: 'סְפָרִים' }], SEFER_HOMOGRAPHS),
+  word('ספר', 'סֵפֶר', 'noun', ['book'], [{ label: 'plural', form: 'סְפָרִים' }]),
   word('עיר', 'עִיר', 'noun', ['city'], [{ label: 'plural', form: 'עָרִים' }]),
-  // Another word's alternative spelling.
-  word(
-    'פרה',
-    'פָּרָה',
-    'noun',
-    ['cow'],
-    [{ label: 'plural', form: 'פָּרוֹת' }],
-    [
-      {
-        pointed: 'פֶּרֶה',
-        partOfSpeech: 'noun',
-        definitions: ['wild ass (primarily Equus hemionus)', '(as a modifier) wild, untamed'],
-      },
-    ],
-  ),
   word('ילדה', 'יַלְדָּה', 'noun', ['girl', 'daughter'], [{ label: 'plural', form: 'יְלָדוֹת' }]),
   word('שמח', 'שָׂמֵחַ', 'adjective', ['happy, glad'], [{ label: 'feminine', form: 'שְׂמֵחָה' }]),
   word('כבר', 'כְּבָר', 'adverb', ['already']),

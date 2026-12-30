@@ -134,7 +134,7 @@ On 2026-12-28 I also looked up 216 in English.
 
 ### Order
 
-- **PR 3 waits for “Make the optional parts one section”** in `optional-parts-in-one-section.md`, and so for “Let Claude
+- **PR 3 waits for “Make the optional parts one section”** in `optional-parts-in-one-section.md`, and for “Let Claude
   improve the hint” in `draft-the-reading-hint.md`. By then each part has the button that this one stands in for.
 - **PR 5 and PR 6 need only PR 2**, so topics can come before PR 3 and PR 4.
 

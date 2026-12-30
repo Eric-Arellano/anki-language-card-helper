@@ -3,6 +3,9 @@ title: How the cards work
 description: The five kinds of card a word becomes, and how they drill what’s hard about Hebrew.
 ---
 
+import { Image } from 'astro:assets';
+import otherReadings from '../../../assets/showcase/editor-other-readings.png';
+
 Each word you add becomes up to five cards, and each card quizzes you in a different way. The cards
 also say the Hebrew aloud. You'll hear [a recording of a real person](../recordings/) if you add
 one. Otherwise, you'll hear your computer's or phone's own voice. If that voice sounds robotic, [see
@@ -85,9 +88,12 @@ You don't have to know the other words, or write the hint. The card helper looks
 Wiktionary, a free dictionary, and drafts the “Reading hint” for you. You can also
 [write your own hint](../better-cards/#tell-two-similar-words-apart).
 
-![The card helper's hints section for סֵפֶר, "book". Under “Reading hint”, "Without niqqud, ספר could also be
-read as:" lists סַפָּר, "barber"; סָפַר, the past tense of "to count"; and סְפָר, "border, frontier". The box below is
-filled in: "a noun, not “barber” or “border”".](../../../assets/showcase/editor-other-readings.png)
+<Image
+  src={otherReadings}
+  width={446}
+  densities={[1, 2]}
+  alt="The card helper's “Reading hint” section for סֵפֶר, “book”. “Without niqqud, ספר could also be read as:” lists סַפָּר, “barber”; סָפַר, the past tense of “to count”; and סְפָר, “border, frontier”. The box below is filled in: “a noun, not ‘barber’ or ‘border’”."
+/>
 
 ## Words with the same English meaning
 

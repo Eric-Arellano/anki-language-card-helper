@@ -1,5 +1,4 @@
 import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
-import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
 import { fakeClaude } from '@anki-hebrew/claude/testing/fake-claude.ts';
 import suggestSefer from '@anki-hebrew/tests/fixtures/claude/suggest-sefer.json' with {
   type: 'json',
@@ -27,69 +26,23 @@ const lishmor: SuggestRequest = {
   forms: [],
 };
 
-const seferHomographs: Homograph[] = [
-  { pointed: 'סַפָּר', partOfSpeech: 'noun', definitions: ['barber'] },
-  { pointed: 'סָפַר', form: 'past for he', partOfSpeech: 'verb', definitions: ['to count'] },
-  { pointed: 'סְפָר', partOfSpeech: 'noun', definitions: ['border, frontier'] },
-];
-
 describe('suggestPrompt', () => {
-  describe('with homographs', () => {
-    const request = suggestPrompt(sefer, seferHomographs);
-
-    test('lists them with their meanings', () => {
-      expect(request.user).toBe(
-        [
-          'Word: ספר',
-          'With niqqud: סֵפֶר',
-          'Part of speech: noun',
-          'Meanings:',
-          '- book',
-          '- (archaic) a writing',
-          'Without niqqud, its spelling could also be:',
-          '- סַפָּר (noun): barber',
-          '- סָפַר (verb): to count',
-          '- סְפָר (noun): border, frontier',
-        ].join('\n'),
-      );
-    });
-
-    test('gives the editor’s help for each field', () => {
-      expect(request.system).toContain(guidanceText(FIELD_HELP.examples.noun));
-      expect(request.system).toContain(guidanceText(FIELD_HELP.writingHint.noun));
-      expect(request.system).toContain(guidanceText(FIELD_HELP.readingHint.noun));
-    });
-
-    test('asks for a reading hint', () => {
-      expect(request.schema.safeParse({ examples: [], writingHint: null }).success).toBe(false);
-    });
-  });
-
-  describe('without homographs', () => {
-    const request = suggestPrompt({ ...sefer, pointed: '' }, []);
-
-    test('neither lists any nor asks for a reading hint', () => {
-      expect(request.user).toBe(
-        ['Word: ספר', 'Part of speech: noun', 'Meanings:', '- book', '- (archaic) a writing'].join(
-          '\n',
-        ),
-      );
-      expect(request.system).not.toContain('Reading hint');
-      expect(request.schema.parse({ examples: [], writingHint: null })).toEqual({
-        examples: [],
-        writingHint: null,
-      });
-    });
+  test('gives the word with its meanings, and leaves out blank niqqud', () => {
+    expect(suggestPrompt({ ...sefer, pointed: '' }).user).toBe(
+      ['Word: ספר', 'Part of speech: noun', 'Meanings:', '- book', '- (archaic) a writing'].join(
+        '\n',
+      ),
+    );
   });
 
   test('gives the help for the part of speech', () => {
-    const { system } = suggestPrompt(lishmor, []);
+    const { system } = suggestPrompt(lishmor);
     expect(system).toContain(guidanceText(FIELD_HELP.examples.verb));
     expect(system).toContain(guidanceText(FIELD_HELP.writingHint.verb));
   });
 
   describe('for a verb', () => {
-    const request = suggestPrompt(lishmor, []);
+    const request = suggestPrompt(lishmor);
 
     test('numbers its meanings, each with its preposition', () => {
       expect(request.user).toBe(
@@ -119,10 +72,10 @@ describe('suggestPrompt', () => {
   });
 
   test('gives another part of speech’s meanings without a preposition', () => {
-    const { user, system } = suggestPrompt(
-      { ...sefer, meanings: [{ english: 'book', preposition: 'את' }] },
-      [],
-    );
+    const { user, system } = suggestPrompt({
+      ...sefer,
+      meanings: [{ english: 'book', preposition: 'את' }],
+    });
     expect(user).toContain('Meanings:\n- book');
     expect(user).not.toContain('[את]');
     expect(system).not.toContain('so את appears');
@@ -130,18 +83,15 @@ describe('suggestPrompt', () => {
 
   describe('with forms', () => {
     test('lists each after the meanings, with its label where it has one', () => {
-      const { user } = suggestPrompt(
-        {
-          ...sefer,
-          pointed: '',
-          partOfSpeech: 'other',
-          forms: [
-            { label: 'f', form: 'שְׁתַּיִם' },
-            { label: '', form: 'שְׁנֵי' },
-          ],
-        },
-        [],
-      );
+      const { user } = suggestPrompt({
+        ...sefer,
+        pointed: '',
+        partOfSpeech: 'other',
+        forms: [
+          { label: 'f', form: 'שְׁתַּיִם' },
+          { label: '', form: 'שְׁנֵי' },
+        ],
+      });
       expect(user).toBe(
         [
           'Word: ספר',
@@ -159,7 +109,7 @@ describe('suggestPrompt', () => {
 
   describe('for the examples', () => {
     test('asks for one sentence per use, and at most six', () => {
-      const { system } = suggestPrompt(sefer, []);
+      const { system } = suggestPrompt(sefer);
       expect(system).toContain('each shows a use of the word the others don’t');
       expect(system).toContain('Write one for each distinct meaning, in their order');
       expect(system).toContain('Meanings that are shades of one sense share a sentence');
@@ -169,13 +119,13 @@ describe('suggestPrompt', () => {
     });
 
     test('asks for full sentences, punctuated in both languages', () => {
-      const { system } = suggestPrompt(sefer, []);
+      const { system } = suggestPrompt(sefer);
       expect(system).toContain('full sentences a native speaker would say');
       expect(system).toContain('End every sentence with `.`, `?` or `!`, in Hebrew and in English');
     });
 
     test('pitches everything but the word at the learner’s level', () => {
-      const { system } = suggestPrompt(sefer, []);
+      const { system } = suggestPrompt(sefer);
       expect(system).toContain('The learner’s Hebrew is around A1');
       expect(system).toContain('one short clause of about three to six words');
       expect(system).toContain('Let the word do the work, not a place or object beside it');
@@ -193,11 +143,11 @@ describe('suggestPrompt', () => {
       ['phrase', 'Its form never changes, so make each sentence a different kind'],
       ['other', 'whichever fits a simple sentence, from the forms listed.'],
     ] as const)('says how a %s varies', (partOfSpeech, line) => {
-      expect(suggestPrompt({ ...sefer, partOfSpeech }, []).system).toContain(line);
+      expect(suggestPrompt({ ...sefer, partOfSpeech }).system).toContain(line);
     });
 
     test('asks for a new form in each further sentence, not every form', () => {
-      const { system } = suggestPrompt(sefer, []);
+      const { system } = suggestPrompt(sefer);
       expect(system).toContain('You needn’t show every form. Just don’t repeat one');
     });
   });
@@ -207,7 +157,6 @@ describe('toSuggestions', () => {
   const kept = {
     examples: [{ hebrew: 'קראתי ספר', english: 'I read a book' }],
     writingHint: 'a thing you read',
-    readingHint: 'ספר טוב',
   };
 
   test('keeps each example, trimmed', () => {
@@ -222,7 +171,6 @@ describe('toSuggestions', () => {
         { hebrew: 'ספר בישול', english: 'cookbook' },
       ],
       writingHint: 'a thing you read',
-      readingHint: 'ספר טוב',
     });
   });
 
@@ -244,7 +192,7 @@ describe('toSuggestions', () => {
 
   test('leaves out what Claude answered null or nothing for', () => {
     expect(toSuggestions({ examples: [], writingHint: null })).toEqual({});
-    expect(toSuggestions({ ...kept, writingHint: null, readingHint: null })).toEqual({
+    expect(toSuggestions({ ...kept, writingHint: null })).toEqual({
       examples: kept.examples,
     });
   });
@@ -276,31 +224,19 @@ describe('toSuggestions', () => {
       expect(toSuggestions({ ...kept, writingHint })).not.toHaveProperty('writingHint');
     });
   });
-
-  describe('for the reading hint', () => {
-    test.each([
-      ['English, which translates', 'ספר (book)'],
-      ['niqqud', 'קָרָאתִי סֵפֶר'],
-      ['no Hebrew', '...'],
-      ['markup', 'קראתי <b>ספר</b>'],
-    ])('drops one with %s', (_, readingHint) => {
-      expect(toSuggestions({ ...kept, readingHint })).not.toHaveProperty('readingHint');
-    });
-  });
 });
 
 describe('suggest', () => {
   test('sends the prompt, and answers with what passes the guards', async () => {
     const { create } = fakeClaude(suggestSefer);
-    expect(await suggest(sefer, seferHomographs, { create })).toEqual({
+    expect(await suggest(sefer, { create })).toEqual({
       examples: [
         { hebrew: 'אני קורא ספר מעניין', english: "I'm reading an interesting book" },
         { hebrew: 'ספר בישול', english: 'cookbook' },
         { hebrew: 'הספרים על המדף', english: 'the books are on the shelf' },
       ],
-      readingHint: 'קראתי ספר',
     });
-    const { system, user } = suggestPrompt(sefer, seferHomographs);
+    const { system, user } = suggestPrompt(sefer);
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({ system, messages: [{ role: 'user', content: user }] }),
     );

@@ -37,7 +37,7 @@ export function suggestBlocker(
     !examples.every(isBlankExample) &&
     SUGGESTED_HINTS.every((field) => !isBlankHint(edits, field))
   ) {
-    return 'The examples and both hints are filled. Clear one to have it suggested again.';
+    return 'The Writing hint and the examples are filled. Clear one to have it suggested again.';
   }
   return undefined;
 }

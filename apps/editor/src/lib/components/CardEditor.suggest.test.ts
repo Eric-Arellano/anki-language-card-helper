@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
-import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { AddonError } from '#lib/api/http.ts';
@@ -21,7 +20,7 @@ import {
   typeInto,
 } from './testing/editor-page.ts';
 import { suggestRequests } from './testing/requests-made.ts';
-import { foundInDictionary, heldReply, throwClaudeDeclined } from './testing/stub-addon.ts';
+import { heldReply, throwClaudeDeclined } from './testing/stub-addon.ts';
 
 // As Claude's suggestions come back for סֵפֶר, from the captured reply in `tests/fixtures/claude/`.
 const seferSuggestions: Suggestions = {
@@ -30,14 +29,13 @@ const seferSuggestions: Suggestions = {
     { hebrew: 'ספר בישול', english: 'cookbook' },
     { hebrew: 'הספרים על המדף', english: 'the books are on the shelf' },
   ],
-  readingHint: 'קראתי ספר',
+  writingHint: 'something you read',
 };
 
 const EXAMPLES = 'Examples';
 const newBook = { hebrew: 'ספר חדש.', english: 'A new book.' };
 const blankRow = [{ hebrew: '', english: '' }];
 const WRITING_HINT = 'Writing hint';
-const READING_HINT = 'Reading hint';
 
 function suggestButton() {
   return screen.getByRole('button', { name: 'Suggest with Claude' }) as HTMLButtonElement;
@@ -73,7 +71,7 @@ describe('CardEditor', () => {
     test('is offered in the section it fills', async () => {
       await renderWithSuggestions();
       await fillSefer();
-      const section = screen.getByRole('region', { name: 'Hints and examples' });
+      const section = screen.getByRole('region', { name: 'Writing hint and examples' });
       expect(within(section).getByRole('button', { name: 'Suggest with Claude' })).toBe(
         suggestButton(),
       );
@@ -89,7 +87,7 @@ describe('CardEditor', () => {
       await renderWithSuggestions();
       await fillSefer();
       expect(suggestButton().title).toBe(
-        "Claude fills the blank hints and examples, and may replace the card helper's draft. Each one is marked “Suggested” until you edit it.",
+        'Claude fills in the Writing hint and the examples where they are blank. What Claude writes is marked “Suggested” until you edit it.',
       );
     });
 
@@ -119,18 +117,7 @@ describe('CardEditor', () => {
       send(seferSuggestions);
       await answered();
       expect(exampleRows()).toEqual([newBook]);
-      expect(noteField(READING_HINT).value).toBe('קראתי ספר');
-    });
-
-    test('replaces the drafted reading hint', async () => {
-      await renderWithSuggestions({
-        lookup: foundInDictionary(realEntry('ספר', 'noun'), realEntry('ספר', 'verb')),
-      });
-      await fillSefer();
-      await waitFor(() => expect(noteField(READING_HINT).value).toBe('a noun, not a verb'));
-      await clickSuggest();
-      expect(noteField(READING_HINT).value).toBe('קראתי ספר');
-      expect(isMarkedSuggested(READING_HINT)).toBe(true);
+      expect(noteField(WRITING_HINT).value).toBe('something you read');
     });
 
     describe('the Suggested badge', () => {
@@ -139,12 +126,11 @@ describe('CardEditor', () => {
         await fillSefer();
         await clickSuggest();
         expect(isMarkedSuggested(EXAMPLES)).toBe(true);
-        expect(isMarkedSuggested(READING_HINT)).toBe(true);
-        expect(isMarkedSuggested(WRITING_HINT)).toBe(false);
+        expect(isMarkedSuggested(WRITING_HINT)).toBe(true);
 
         await typeInto(input('Example 1 in English'), 'I’m reading a good book');
         expect(isMarkedSuggested(EXAMPLES)).toBe(false);
-        expect(isMarkedSuggested(READING_HINT)).toBe(true);
+        expect(isMarkedSuggested(WRITING_HINT)).toBe(true);
       });
     });
 
@@ -178,7 +164,7 @@ describe('CardEditor', () => {
         await fillSefer();
         await clickSuggest();
         expect(screen.getByText(/Claude couldn't suggest/).textContent).toBe(
-          "Claude couldn't suggest hints and examples. Claude declined to answer.",
+          "Claude couldn't suggest a Writing hint or examples. Claude declined to answer.",
         );
         expect(exampleRows()).toEqual(blankRow);
         expect(suggestButton().disabled).toBe(false);

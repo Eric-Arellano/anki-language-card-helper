@@ -47,7 +47,7 @@ describe('CardEditor', () => {
       await fillInputs({ word: 'דיבר', pointed: 'דִּבֵּר', gloss: 'speak' });
       await choosePartOfSpeech('Verb');
 
-      expect(screen.getByRole('heading', { name: 'Hints and examples' })).toBeTruthy();
+      expect(screen.getByRole('heading', { name: 'Writing hint and examples' })).toBeTruthy();
       expect(buttonNames().filter((name) => /Claude|[Cc]heck/.test(name))).toEqual([]);
       expect(screen.queryByText(CLAUDE_CALL_COST)).toBeNull();
       expect(screen.getByRole('button', { name: 'Add' })).toBeTruthy();

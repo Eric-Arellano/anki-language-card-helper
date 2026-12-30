@@ -7,11 +7,8 @@ import type { Example } from '../examples.ts';
 import type { Meaning, PrepositionChoice } from '../meanings/line.ts';
 import type { LabeledForm } from '../parts-of-speech/forms.ts';
 
-// The fields the dictionary can't fill, which Claude suggests, are the examples and these hints.
-export const SUGGESTED_HINTS = [
-  'writingHint',
-  'readingHint',
-] as const satisfies readonly FieldKey[];
+// What Claude suggests beside the examples. The app drafts the Reading hint itself.
+export const SUGGESTED_HINTS = ['writingHint'] as const satisfies readonly FieldKey[];
 
 // `pointed` may be blank. Only a verb's meanings carry a preposition, and every one of them does.
 export type SuggestRequest = {

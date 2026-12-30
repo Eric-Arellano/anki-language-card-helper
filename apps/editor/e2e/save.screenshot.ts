@@ -130,7 +130,7 @@ test.describe('with Claude off', () => {
   test('review-changes-each-kind', async ({ page }) => {
     await openNoteFromDeck(page, 'גדול');
     await typeEnglishMeaning(page, 'big');
-    await page.getByLabel('Writing hint').fill('');
+    await page.getByLabel('Writing hint', { exact: true }).fill('');
     await addComment(page);
     await page
       .getByRole('textbox', { name: 'Comments', exact: true })

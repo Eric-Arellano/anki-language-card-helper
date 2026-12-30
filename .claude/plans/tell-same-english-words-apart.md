@@ -17,8 +17,8 @@ The Writing hint does three jobs, and each has a better answer:
 | Two Hebrew words are both right | “here”: פה or כאן | Once the deck has both | The card names the other word |
 
 So with few words the meaning has to be exact, and with many the deck itself knows which words compete. No AI is needed
-for either, and the Writing hint goes away. `optional-parts-in-one-section.md` then lays out the Reading hint and the
-examples again, so this plan goes first.
+for either, and the Writing hint goes away. `optional-parts-in-one-section.md` then lays out the examples
+again, so this plan goes first.
 
 ### What was established
 
@@ -132,8 +132,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
   is deleted there, since a fixture is real data.
 - `find_fields_problem` in the add-on accepts a leftover “Writing hint”, and nothing else it doesn't know. So the card
   helper works before and after the field is deleted.
-- The site already names only the Reading hint, which stays in “Hints and examples” until
-  `optional-parts-in-one-section.md` moves it.
+- The site already names only the Reading hint. The section “Writing hint and examples” becomes “Examples”.
 
 ## PR 4: Say when Hebrew has another word, from our own list
 
@@ -165,8 +164,8 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`.
 - PR 1, 3 and 5: `pnpm build`, then `just lint && just check && just test`.
-- Each PR that changes the editor: the screenshot specs of `meanings`, `hints-and-examples` or `save`, looking at each
-  new image. Each PR that changes the site: `pnpm site`, at a phone's width too.
+- Each PR that changes the editor: the screenshot specs of `meanings`, `writing-hint-and-examples` or `save`,
+  looking at each new image. Each PR that changes the site: `pnpm site`, at a phone's width too.
 - In `pnpm sandbox same-meaning`, add רכב meaning “car”. The review names the words that will change, their Writing cards
   then say “not רכב”, and one Undo takes back everything.
 - For PR 5, read what the line says for 50 common words. If fewer than about 3 in 4 help, ship only our own list.

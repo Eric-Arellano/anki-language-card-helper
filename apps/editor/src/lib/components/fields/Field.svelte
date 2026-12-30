@@ -13,7 +13,6 @@ let {
   isGroup = false,
   namedByTitle = false,
   imagesFor,
-  aboveHelp,
   children,
 }: {
   field: FieldKey;
@@ -29,8 +28,6 @@ let {
   namedByTitle?: boolean;
   // The variant prompt whose images take a paste or drop here.
   imagesFor?: VariantPrompt;
-  // Shown between the label and the help, for what the help goes on from.
-  aboveHelp?: Snippet;
   // The input, which takes `inputId(field)` as its ID.
   children: Snippet<[{ labelId: string; describedBy: string | undefined }]>;
 } = $props();
@@ -73,13 +70,8 @@ const describedBy = $derived(
       </span>
     {/if}
   </div>
-  {#if aboveHelp !== undefined || help !== undefined}
-    <div>
-      {@render aboveHelp?.()}
-      {#if help !== undefined}
-        <GuidanceText guidance={help} id={helpId} />
-      {/if}
-    </div>
+  {#if help !== undefined}
+    <GuidanceText guidance={help} id={helpId} />
   {/if}
   <div class="space-y-2 sm:row-start-3">{@render children({ labelId, describedBy })}</div>
 </div>

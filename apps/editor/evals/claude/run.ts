@@ -74,8 +74,7 @@ const GRADERS: Record<string, () => Grader[]> = {
     ),
   suggest: () =>
     only(SUGGEST_CASES, (c) => c.request.word).map(
-      (c) => async (messages) =>
-        gradeSuggestions(c, await suggest(c.request, c.homographs, messages)),
+      (c) => async (messages) => gradeSuggestions(c, await suggest(c.request, messages)),
     ),
 };
 

@@ -16,7 +16,7 @@ const seferSuggestions: Suggestions = {
     { hebrew: 'ספר בישול', english: 'cookbook' },
     { hebrew: 'הספרים על המדף', english: 'the books are on the shelf' },
   ],
-  readingHint: 'קראתי ספר',
+  writingHint: 'something you read',
 };
 
 const seferRequest: SuggestRequest = {
@@ -99,33 +99,27 @@ describe('suggestBlocker', () => {
     );
   });
 
-  test('blocks once the examples and both hints are filled', () => {
+  test('blocks once the examples and the Writing hint are filled', () => {
     expect(
       suggestBlocker(
         seferRequest,
         seferDraft({
           examples: [newBook],
-          edits: { writingHint: 'something you read', readingHint: 'קראתי ספר' },
+          edits: { writingHint: 'a thing you read' },
         }),
       ),
-    ).toBe('The examples and both hints are filled. Clear one to have it suggested again.');
+    ).toBe('The Writing hint and the examples are filled. Clear one to have it suggested again.');
   });
 
-  test('allows asking while any of the three is blank', () => {
+  test('allows asking while either is blank', () => {
     expect(suggestBlocker(seferRequest, seferDraft())).toBeUndefined();
     expect(
-      suggestBlocker(seferRequest, seferDraft({ edits: { writingHint: 'a', readingHint: 'ב' } })),
+      suggestBlocker(seferRequest, seferDraft({ edits: { writingHint: 'a' } })),
     ).toBeUndefined();
     expect(
       suggestBlocker(
         seferRequest,
-        seferDraft({ examples: [newBook], edits: { writingHint: 'a' } }),
-      ),
-    ).toBeUndefined();
-    expect(
-      suggestBlocker(
-        seferRequest,
-        seferDraft({ examples: [newBook], edits: { writingHint: 'a', readingHint: ' ' } }),
+        seferDraft({ examples: [newBook], edits: { writingHint: ' ' } }),
       ),
     ).toBeUndefined();
   });
@@ -206,20 +200,20 @@ describe('filledBlanks', () => {
   });
 
   test('leaves a hint the human typed during the call', () => {
-    expect(filledBlanks(seferSuggestions, { readingHint: 'ספר טוב' }, [blankRow])).toEqual({
+    expect(filledBlanks(seferSuggestions, { writingHint: 'a novel' }, [blankRow])).toEqual({
       examples: seferSuggestions.examples,
     });
   });
 
   test('fills a hint of only spaces', () => {
-    expect(filledBlanks(seferSuggestions, { readingHint: '  ' }, [newBook])).toEqual({
-      readingHint: 'קראתי ספר',
+    expect(filledBlanks(seferSuggestions, { writingHint: '  ' }, [newBook])).toEqual({
+      writingHint: 'something you read',
     });
   });
 
   test('leaves the examples once any row is typed', () => {
     expect(filledBlanks(seferSuggestions, {}, [blankRow, newBook])).toEqual({
-      readingHint: 'קראתי ספר',
+      writingHint: 'something you read',
     });
   });
 
@@ -247,15 +241,15 @@ describe('isUnreadSuggestion', () => {
 
   describe('a hint', () => {
     test('is unread while it is as Claude wrote it', () => {
-      expect(isUnreadSuggestion(seferSuggestions.readingHint, 'קראתי ספר')).toBe(true);
+      expect(isUnreadSuggestion(seferSuggestions.writingHint, 'something you read')).toBe(true);
     });
 
     test('is read once edited', () => {
-      expect(isUnreadSuggestion(seferSuggestions.readingHint, 'קראתי')).toBe(false);
+      expect(isUnreadSuggestion(seferSuggestions.writingHint, 'something')).toBe(false);
     });
 
     test('is not a suggestion when Claude wrote none', () => {
-      expect(isUnreadSuggestion(seferSuggestions.writingHint, undefined)).toBe(false);
+      expect(isUnreadSuggestion(undefined, undefined)).toBe(false);
     });
   });
 });

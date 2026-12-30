@@ -101,9 +101,8 @@ About 2,200 lines.
   - `CardEditor.dictionary`: five tests of filling only the blanks of a word being edited, beside `entry-pick` and
     `prefill`.
   - Checks for `text-amber-400` in `CardEditor.same-meaning`.
-- **For PR 11**: keep `same-meaning-without-a-hint`, `same-meaning-told-apart-by-meaning` and
-  `other-readings-without-a-hint` in `hints-and-examples.screenshot.ts`, with one of their `-with-a-hint` images for each
-  hint. They are now all that shows when a notice turns amber.
+- **For PR 11**: keep `missing` and one of the others in `reading-hint.screenshot.ts`. `missing` is now all that shows
+  when a hint turns amber.
 
 ## PR 4 (done): Parts of speech
 

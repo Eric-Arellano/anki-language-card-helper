@@ -71,17 +71,17 @@ describe('CardEditor', () => {
     test('explain when to fill a field, outside the field', async () => {
       await renderConnectedEditor();
       await choosePartOfSpeech('Other');
-      const readingHint = noteField('Reading hint');
-      expect(readingHint.placeholder).toBe('');
+      const writingHint = noteField('Writing hint');
+      expect(writingHint.placeholder).toBe('');
       expect(
-        document.getElementById(readingHint.getAttribute('aria-describedby') ?? '')?.textContent,
-      ).toBe(FIELD_HELP.readingHint.other.summary);
+        document.getElementById(writingHint.getAttribute('aria-describedby') ?? '')?.textContent,
+      ).toBe(FIELD_HELP.writingHint.other.summary);
     });
 
     test('fold the examples under the summary', async () => {
       await renderConnectedEditor();
       await choosePartOfSpeech('Other');
-      const fold = screen.getByText(/ספר could be/).closest('details');
+      const fold = screen.getByText(/could be לשאול/).closest('details');
       expect(fold?.open).toBe(false);
       expect(fold?.querySelector('summary')?.textContent).toBe('For example');
     });
@@ -167,12 +167,12 @@ describe('CardEditor', () => {
         'Meanings',
         'Grammar',
         'Media',
-        'Hints and examples',
+        'Writing hint and examples',
       ]);
       await addVariant();
       await addComment();
       expect(sectionHeadings().slice(4)).toEqual([
-        'Hints and examples',
+        'Writing hint and examples',
         'Unusual variants',
         'Comments',
       ]);

@@ -31,15 +31,8 @@ function claudeThroughPassThrough(signal?: AbortSignal): ClaudeMessages {
   });
 }
 
-export async function askForSuggestions(request: SuggestRequest): Promise<Suggestions> {
-  // Looked up here, because the editor stops looking up once an entry is picked.
-  const { homographs } = await fetchHomographs({
-    word: request.word,
-    pointed: request.pointed,
-    partOfSpeech: request.partOfSpeech,
-    meanings: request.meanings.map(({ english }) => english),
-  });
-  return suggest(request, homographs, claudeThroughPassThrough());
+export function askForSuggestions(request: SuggestRequest): Promise<Suggestions> {
+  return suggest(request, claudeThroughPassThrough());
 }
 
 export function askForMeanings(request: MeaningsRequest): Promise<MeaningSuggestions> {

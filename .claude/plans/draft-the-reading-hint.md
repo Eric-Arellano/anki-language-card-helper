@@ -11,8 +11,8 @@ every word that needs one. `reading-hint.ts` in `packages/card` writes the draft
 the editor fills it in and says whether the hint is still the draft. The draft is good enough to keep, and nobody has to
 write anything. A learner who wants a better hint can write one.
 
-What is left is to have Claude turn the draft into a Hebrew phrase. Until then, “Suggest with Claude” replaces the draft
-as it fills a blank hint.
+What is left is to have Claude turn the draft into a Hebrew phrase. Until then, nothing asks Claude for a Reading hint.
+“Suggest with Claude” stopped writing it when the hint got its own section, in `fields/ReadingHint.svelte`.
 
 The Reading card shows a hint in Hebrew or English, and no other card shows it.
 
@@ -131,22 +131,20 @@ These are the drafts for some of my words:
 ## PR 1: Let Claude improve the hint
 
 - The hint gets a request of its own, with its own prompt, answer schema and guards. Only this one looks up the other
-  readings, and it doesn't wait for a verb's prepositions. `suggest.ts`, `SUGGESTED_HINTS` and `suggestBlocker` drop the
-  hint, and `HintsAndExamples.svelte` no longer passes them a drafted hint as a blank one. The button's title drops the
-  draft too.
+  readings, and it doesn't wait for a verb's prepositions. The old prompt and its guard are in git history, as
+  `suggest-reading-hint.ts`.
 - Claude answers with a phrase, or with which of the listed readings to leave out, or with neither. A phrase has to be
   Hebrew without niqqud and use a form of the word, by the same `wordUsage` that checks the examples. The prompt has
   Claude try the phrase against each other reading, with הספר גדול as one that fails.
 - `reading-hint.ts` writes the draft from the readings that are left. If Claude would leave out every reading, the draft
   stays as it was.
-- “Improve with Claude” sits beside the hint's label. What Claude writes is marked “Suggested”, as its examples are.
-  When there is nothing to change, the button says “Claude had nothing better than the draft.”
+- “Improve with Claude” sits in the header of the “Reading hint” section. What Claude writes is marked “Suggested”, as
+  its examples are. When there is nothing to change, the button says “Claude had nothing better than the draft.”
 - Each request keeps its own progress, failure and “You made changes while Claude was answering”, and both can run at
   once. When the answer lands and the button goes away, the focus moves to the hint, if the button had it.
 - `askForNoteCheck` already leaves out a hint that is the draft, so Claude never argues with it. The rule in
   `check-prompt.ts` changes to allow a learner's own English that doesn't translate the word.
-- `pnpm eval` gains one for the hint, and `suggest` loses its Reading hint cases. The new one has ספר, דלק, זמר and פה,
-  and a word whose readings are close enough that no phrase may work. `check` gains an English hint that should pass and
+- `pnpm eval` gains one for the hint. It has ספר, דלק, זמר and פה, and a word whose readings are close enough that no phrase may work. `check` gains an English hint that should pass and
   one that translates the word. `suggest-sefer.json` becomes two recorded replies. **All of these cost money, so ask me
   first.**
 - `/he/claude/` names both buttons, and says how many clicks most words take. Measure `CLAUDE_CALL_COST` again from the

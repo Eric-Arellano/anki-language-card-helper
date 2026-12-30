@@ -38,13 +38,23 @@ const NOT_A_NOUN = 'a verb, not a noun';
 
 let stop: () => void = () => {};
 
-function start({ text, isNewWord = true }: { text?: string; isNewWord?: boolean } = {}) {
+function start({
+  text,
+  inAnki,
+  isNewWord = true,
+}: {
+  text?: string;
+  inAnki?: string;
+  isNewWord?: boolean;
+} = {}) {
   const draft = $state(emptyCardDraft());
   if (text !== undefined) draft.edits.readingHint = text;
+  const held = inAnki === undefined ? undefined : emptyCardDraft();
+  if (held !== undefined) held.edits.readingHint = inAnki;
   let spelled: SpelledWord | undefined = $state.raw(book);
   let hint!: ReturnType<typeof createReadingHint>;
   stop = $effect.root(() => {
-    hint = createReadingHint({ draft, spelledWord: () => spelled, isNewWord });
+    hint = createReadingHint({ draft, held: () => held, spelledWord: () => spelled, isNewWord });
   });
   flushSync();
   return {
@@ -159,6 +169,48 @@ describe('createReadingHint', () => {
     expect(text()).toBe(NOT_A_NOUN);
   });
 
+  describe('the section', () => {
+    test('shows once the word has another reading, and holds while a search runs again', async () => {
+      const { hint, change } = start();
+      expect(hint.isShown).toBe(false);
+      await answered();
+      expect(hint.isShown).toBe(true);
+      change(unknown);
+      expect(hint.isShown).toBe(true);
+      await answered();
+      expect(hint.isShown).toBe(false);
+    });
+
+    test('stays for a hint of the learner’s that is no longer needed, even as it is cleared', async () => {
+      const { hint, type, change } = start();
+      await answered();
+      type('קראתי ספר');
+      change(unknown);
+      await answered();
+      expect(hint.isShown).toBe(true);
+      type('');
+      await answered();
+      expect(hint.isShown).toBe(true);
+    });
+
+    test('shows a restored hint before the first answer', () => {
+      expect(start({ text: 'קראתי ספר' }).hint.isShown).toBe(true);
+    });
+
+    test('shows a hint that Anki holds, even once the app takes it away', async () => {
+      const { hint, text, change } = start({
+        text: NOT_A_VERB,
+        inAnki: NOT_A_VERB,
+        isNewWord: false,
+      });
+      await answered();
+      change(unknown);
+      await answered();
+      expect(text()).toBeUndefined();
+      expect(hint.isShown).toBe(true);
+    });
+  });
+
   describe('for a word from Anki', () => {
     test('leaves a blank hint blank, and has a save wait to know that it is missing', async () => {
       const { hint, text } = start({ text: '', isNewWord: false });
@@ -184,6 +236,7 @@ describe('createReadingHint', () => {
       const { hint, text } = start();
       await answered();
       expect(hint.problem?.details).toBe('Error: Oops.');
+      expect(hint.isShown).toBe(true);
       expect(hint.isPending).toBe(false);
       expect(hint.isMissing).toBe(false);
       expect(text()).toBeUndefined();

@@ -8,7 +8,7 @@ import { renderConnectedEditor } from './testing/editor-page.ts';
 
 describe('CardEditor', () => {
   test.each([
-    { title: 'Hints and examples', count: 3 },
+    { title: 'Writing hint and examples', count: 2 },
     { title: 'Unusual variants', count: 4 },
   ])('keeps the order of the note type in “$title”', async ({ title, count }) => {
     await renderConnectedEditor({}, kelevNote({ 'Variant 2 prompt': 'dogs' }));

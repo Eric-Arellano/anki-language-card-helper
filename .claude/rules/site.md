@@ -17,7 +17,7 @@ README instead.
   pages. *Rejected: a group of everything optional, because a learner looks for a task.*
 - The home page, `he/index.mdx`, is a pitch with one idea: Hebrew flashcards without the busywork.
   A visitor tries the cards before reading about them. How the cards are designed goes on
-  `he/cards.md`. The card helper shows its own features, so a new one goes on the home page only if
+  `he/cards.mdx`. The card helper shows its own features, so a new one goes on the home page only if
   it changes the pitch.
 - `he/get-started.mdx` takes a learner from a link to the card helper's first screen. It ends with
   what to set up later, in a line or two each. It doesn't explain decks or settings. Fixing an installation and

@@ -3,6 +3,7 @@ import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
 import { AddonError } from '#lib/api/http.ts';
+import { FIELD_HELP } from '#lib/field-help.ts';
 import { loadedNote } from '#tests/real-notes.ts';
 import { outlastTypingPause } from '#tests/typing-pause.ts';
 import {
@@ -41,8 +42,8 @@ describe('CardEditor', () => {
       expect(screen.getByText(TO_COUNT)).toBeTruthy();
       expect(noteField('Reading hint').value).toBe(DRAFT);
       expect(descriptions(noteField('Reading hint'))).toEqual([
-        'This hint on your card shows which word you mean. The card helper drafted the hint, and ' +
-          'you can edit it or write your own.',
+        "Your card will show this hint, so you'll know which word to read. The card helper " +
+          'drafted the hint, and you can edit it.',
       ]);
       expect(await addToDeck(requests)).toMatchObject({ fields: { 'Reading hint': DRAFT } });
     });
@@ -53,8 +54,8 @@ describe('CardEditor', () => {
       await screen.findByText(LISTS_THE_READINGS);
       await typeInto(noteField('Reading hint'), 'קראתי ספר');
       expect(descriptions(noteField('Reading hint'))).toEqual([
-        "This hint on your card shows which word you mean. Make sure your hint doesn't also fit " +
-          'any word above.',
+        "Your card will show this hint, so you'll know which word to read. Make sure your hint " +
+          "doesn't also fit the other words.",
       ]);
       expect(screen.getByText(TO_COUNT)).toBeTruthy();
     });
@@ -138,12 +139,26 @@ describe('CardEditor', () => {
       ).toBeTruthy();
     });
 
-    test('says nothing while the word has no other reading', async () => {
+    test('has no section while the word has no other reading', async () => {
       await renderConnectedEditor({ lookup: foundInDictionary(book) });
       await pickEntry(book);
       await outlastTypingPause();
-      expect(screen.queryByText(LISTS_THE_READINGS)).toBeNull();
-      expect(noteField('Reading hint').value).toBe('');
+      expect(screen.queryByRole('region', { name: 'Reading hint' })).toBeNull();
+    });
+
+    test('shows a hint typed in Anki on a word that needs none', async () => {
+      const kelev = loadedNote('כלב');
+      await renderConnectedEditor(
+        {},
+        {
+          ...kelev,
+          fields: { ...kelev.fields, 'Part of speech': 'noun', 'Reading hint': 'כלב נובח' },
+        },
+      );
+      expect(noteField('Reading hint').value).toBe('כלב נובח');
+      expect(descriptions(noteField('Reading hint'))).toEqual([
+        FIELD_HELP.readingHint.noun.summary,
+      ]);
     });
 
     describe('without niqqud', () => {
