@@ -134,7 +134,7 @@ About 2,800 lines.
     `outlastTypingPause`.
   - Many parts of speech share the same help, so a test of which help shows has to compare text that differs.
 
-## PR 6: Claude's suggestions and meanings
+## PR 6 (done): Claude's suggestions and meanings
 
 About 2,600 lines.
 
@@ -144,6 +144,10 @@ About 2,600 lines.
   - What `CardEditor.suggest` and `.improve-meanings` each say of a failed call and of an answer with a message, beside
     `claude-call`.
   - Three tests in `ask` that differ only in which question they ask.
+- **For PR 7**: `ask` no longer reads the prompts it sends, except the check's. So `suggest` and `meanings` each keep
+  the test that their prompt is sent.
+- **For PR 11**: keep `claude-combined-meanings` in `meanings.screenshot.ts`. It is all that shows the list of
+  definitions that Claude combined.
 
 ## PR 7: Claude's prompts
 

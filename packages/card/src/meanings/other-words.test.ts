@@ -27,6 +27,13 @@ describe('otherWordsFor', () => {
       });
     });
 
+    test('shares senses only with the words it names', () => {
+      const linsoa: DeckWord = { word: 'לִנְסֹעַ', meanings: ['to travel (by car)'] };
+      const others = otherWordsFor('to go, travel (by car)', [linsoa, lalechet]);
+      expect(others.named).toEqual(['לִנְסֹעַ']);
+      expect(others.sharedSenses).toEqual(['to travel']);
+    });
+
     test('gives a word it tells apart only the meanings they share', () => {
       expect(otherWordsFor('to go (by car)', [lalechet]).toldApart).toEqual([
         { word: 'לָלֶכֶת', meanings: ['to walk, go'] },

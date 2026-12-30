@@ -50,7 +50,17 @@ describe('meaningsRequest', () => {
         { ...speak, english: 'to speak up' },
         { english: speak.key, isCovered: false },
       ],
-    ])('%s, sends it to be answered about, and no line', (_, line, expected) => {
+      [
+        'checked, then emptied',
+        { ...speak, english: '', checked: true },
+        { english: speak.key, isCovered: false },
+      ],
+      [
+        'unchecked since Claude answered about it',
+        { ...speak, claude: {} },
+        { english: speak.key, isCovered: true },
+      ],
+    ])('%s, sends it, and no line', (_, line, expected) => {
       const request = meaningsRequest(
         { partOfSpeech: 'verb', word: 'לדבר', pointed: '', meanings: [line] },
         diber,
@@ -62,6 +72,7 @@ describe('meaningsRequest', () => {
     test.each<[string, MeaningLine]>([
       ['edited', { ...speak, english: 'to speak up', checked: true }],
       ['Claude answered about', { ...speak, english: 'to speak', checked: true, claude: {} }],
+      ['whose wording Claude kept', { ...speak, checked: true, claude: {} }],
     ])('%s, sends the line in its place', (_, line) => {
       const request = meaningsRequest(
         { partOfSpeech: 'verb', word: 'לדבר', pointed: '', meanings: [line] },

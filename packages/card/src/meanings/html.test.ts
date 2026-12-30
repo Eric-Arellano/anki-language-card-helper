@@ -70,8 +70,6 @@ describe('meaningsToAnkiFieldHtml', () => {
 
 describe('meaningsFromHtml', () => {
   test.each<[string, Meaning[]]>([
-    ['one meaning with none', [{ english: 'to go', preposition: 'none' }]],
-    ['one meaning with one', [{ english: 'to wait', preposition: 'ל' }]],
     [
       'several meanings',
       [
@@ -85,7 +83,6 @@ describe('meaningsFromHtml', () => {
       [{ english: 'to go', preposition: 'none' }, { english: 'to wait' }],
     ],
     ['English with its own parentheses', [{ english: '(computing) to save', preposition: 'את' }]],
-    ['a meaning with nothing chosen', [{ english: 'fish & chips' }]],
   ])('reads back %s as composition wrote it', (_, meanings) => {
     const [first, ...rest] = meanings;
     if (first === undefined) throw new Error('No meanings');
@@ -96,6 +93,13 @@ describe('meaningsFromHtml', () => {
     expect(meaningsFromHtml(meaningsToAnkiFieldHtml([{ english: 'x', preposition }]))).toEqual([
       { english: 'x', preposition },
     ]);
+  });
+
+  describe('with numbers that composition didn’t write', () => {
+    test('leaves them in the English', () => {
+      const html = '1. Kings<br>1. Samuel';
+      expect(meaningsFromHtml(html)).toEqual([{ english: '1. Kings' }, { english: '1. Samuel' }]);
+    });
   });
 
   describe('with a pill whose marks are in another order', () => {
@@ -121,12 +125,15 @@ describe('otherWordsFromHtml', () => {
       { english: 'to go', preposition: 'ל' },
       { english: 'to leave', preposition: 'none' },
       { english: 'to walk' },
+      { english: 'cafe' },
     ];
     const otherWords = new Map([
       ['to go', ['לִנְסֹעַ', 'לָבוֹא', 'לַחְזֹר']],
       ['to leave', ['לַעֲזֹב']],
+      ['cafe', ['קפה & מאפה']],
     ]);
     const html = meaningsToAnkiFieldHtml(meanings, otherWords);
+    expect(html).toContain('<bdi lang="he">קפה &amp; מאפה</bdi>');
     expect(otherWordsFromHtml(html)).toEqual(otherWords);
     expect(meaningsFromHtml(html)).toStrictEqual(meanings);
   });

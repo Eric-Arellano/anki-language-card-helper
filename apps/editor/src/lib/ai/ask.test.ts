@@ -3,7 +3,6 @@
 import { fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
 import { realNote } from '@anki-hebrew/anki/testing/real-notes.ts';
 import type { MeaningsRequest, SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
-import { AiError, ClaudeOffError } from '@anki-hebrew/claude/client.ts';
 import { buildFixtureIndex } from '@anki-hebrew/dictionary/testing/dictionary-index.ts';
 import { localIndex } from '@anki-hebrew/dictionary/testing/local-index.ts';
 import contract from '@anki-hebrew/tests/contract/claude-pass-through.json' with { type: 'json' };
@@ -13,14 +12,12 @@ import checkKelevPlanted from '@anki-hebrew/tests/fixtures/claude/check-kelev-pl
 import meaningsLishmor from '@anki-hebrew/tests/fixtures/claude/meanings-lishmor.json' with {
   type: 'json',
 };
-import spendLimitReached from '@anki-hebrew/tests/fixtures/claude/spend-limit-reached.json' with {
-  type: 'json',
-};
 import suggestSefer from '@anki-hebrew/tests/fixtures/claude/suggest-sefer.json' with {
   type: 'json',
 };
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { AddonError } from '#lib/api/http.ts';
+import { stubPycmd } from '#lib/api/testing/stub-pycmd.ts';
 import { APP_BUG_MESSAGE } from '#lib/problem.ts';
 import { afterFailure, askForMeanings, askForNoteCheck, askForSuggestions } from './ask.ts';
 
@@ -58,7 +55,7 @@ const lishmor: MeaningsRequest = {
 };
 
 /** The add-on, with `reply` as what Claude answers, and the requests and prompts Claude is sent. */
-function stubAddon(reply: unknown, status = 200) {
+function stubAddon(reply: unknown) {
   const promptsSent: string[] = [];
   const requestsSent: { headers: Headers; body: Record<string, unknown> }[] = [];
   vi.stubGlobal('location', { origin: PAGE_ORIGIN });
@@ -72,7 +69,7 @@ function stubAddon(reply: unknown, status = 200) {
       const body = JSON.parse(String(init.body));
       promptsSent.push(body.messages[0].content);
       requestsSent.push({ headers: new Headers(init.headers), body });
-      return Response.json(reply, { status });
+      return Response.json(reply);
     }
     throw new Error(`the page asked for ${url}`);
   });
@@ -80,13 +77,29 @@ function stubAddon(reply: unknown, status = 200) {
 }
 
 describe('each question to Claude', () => {
-  test.each<[string, unknown, () => Promise<unknown>]>([
-    ['suggestions', suggestSefer, () => askForSuggestions(sefer)],
-    ['meanings', meaningsLishmor, () => askForMeanings(lishmor)],
-    ['a check', checkKelevPlanted, () => askForNoteCheck(kelevWithPlantedNotes)],
-  ])('asks for %s with the request the pass-through forwards', async (_, reply, ask) => {
+  // Each with the English that its answer starts with, or the field.
+  test.each<[string, unknown, () => Promise<unknown>, string]>([
+    [
+      'suggestions',
+      suggestSefer,
+      async () => (await askForSuggestions(sefer)).examples?.[0]?.english,
+      "I'm reading an interesting book",
+    ],
+    [
+      'meanings',
+      meaningsLishmor,
+      async () => (await askForMeanings(lishmor)).meanings[0]?.english,
+      'to keep, guard',
+    ],
+    [
+      'a check',
+      checkKelevPlanted,
+      async () => (await askForNoteCheck(kelevWithPlantedNotes)).findings[0]?.field,
+      'comments',
+    ],
+  ])('asks for %s with the request the pass-through forwards', async (_, reply, ask, answer) => {
     const { requestsSent } = stubAddon(reply);
-    await ask();
+    expect(await ask()).toBe(answer);
     expect(requestsSent).toHaveLength(1);
     const [sent] = requestsSent;
     const { headers, body } = contract.request;
@@ -106,51 +119,18 @@ describe('each question to Claude', () => {
   });
 });
 
-describe('askForSuggestions', () => {
-  test('answers with Claude’s suggestions', async () => {
-    const { promptsSent } = stubAddon(suggestSefer);
-    expect(await askForSuggestions(sefer)).toEqual({
-      examples: [
-        { hebrew: 'אני קורא ספר מעניין', english: "I'm reading an interesting book" },
-        { hebrew: 'ספר בישול', english: 'cookbook' },
-        { hebrew: 'הספרים על המדף', english: 'the books are on the shelf' },
-      ],
-    });
-    expect(promptsSent).toEqual([expect.stringContaining('Forms:\n- plural: סְפָרִים')]);
-  });
-
-  describe('when the account reached its spend limit', () => {
-    test('fails as a spend limit', async () => {
-      stubAddon(spendLimitReached, 400);
-      await expect(askForSuggestions(sefer)).rejects.toEqual(
-        new ClaudeOffError({ kind: 'spendLimit', limit: 'own' }),
-      );
-    });
-  });
-});
-
-describe('askForMeanings', () => {
-  test('answers with Claude’s meanings', async () => {
-    const { promptsSent } = stubAddon(meaningsLishmor);
-    const { meanings } = await askForMeanings(lishmor);
-    expect(meanings.map(({ english, preposition }) => [english, preposition])).toEqual([
-      ['to keep, guard', 'את'],
-      ['to look after, protect, guard', 'על'],
-      ['to save, keep (for someone)', 'ל'],
-    ]);
-    expect(promptsSent).toHaveLength(1);
+describe('inside Anki', () => {
+  test('asks over its bridge, and not the network', async () => {
+    stubAddon(suggestSefer);
+    vi.stubGlobal('fetch', vi.fn());
+    const pycmd = stubPycmd(() => ({ status: 200, headers: {}, body: suggestSefer }));
+    await askForSuggestions(sefer);
+    expect(JSON.parse(pycmd.mock.calls[0]?.[0] ?? '').path).toBe('/api/claude/v1/messages');
+    expect(fetch).not.toHaveBeenCalled();
   });
 });
 
 describe('askForNoteCheck', () => {
-  test('answers with findings, sending none of the note’s media', async () => {
-    const { promptsSent } = stubAddon(checkKelevPlanted);
-    const { findings } = await askForNoteCheck(kelevWithPlantedNotes);
-    expect(findings.map(({ field }) => field)).toEqual(['comments']);
-    expect(promptsSent).toEqual([expect.stringContaining('Variant 1 prompt: female dog\n')]);
-    expect(promptsSent[0]).not.toMatch(/\.jpg|\.mp3|sound:|<img/);
-  });
-
   test.each([
     ['leaves out a reading hint that the app drafted', 'a noun, not “barber” or “border”', false],
     ['sends one that the learner wrote', 'קראתי ספר', true],
@@ -162,6 +142,18 @@ describe('askForNoteCheck', () => {
       fields: { word, wordPointed, meanings: 'book', readingHint },
     });
     expect(promptsSent[0]?.includes(`Reading hint: ${readingHint}`)).toBe(isSent);
+  });
+
+  test.each([
+    ['its niqqud', { wordPointed: 'סֵפֶר', meanings: 'novel' }],
+    ['its meaning, without niqqud', { wordPointed: '', meanings: 'book' }],
+  ])('sends the other words spelled the same, telling the word by %s', async (_, fields) => {
+    const { promptsSent } = stubAddon(checkKelevPlanted);
+    const { word, partOfSpeech } = sefer;
+    await askForNoteCheck({ partOfSpeech, fields: { word, ...fields } });
+    expect(promptsSent[0]?.split('Without niqqud, its spelling could also be:')[1]).toBe(
+      '\n- סַפָּר (noun): barber\n- סָפַר (verb): to count\n- סְפָר (noun): border, frontier',
+    );
   });
 
   describe('when abandoned during the lookup', () => {
@@ -177,26 +169,12 @@ describe('askForNoteCheck', () => {
 });
 
 describe('afterFailure', () => {
-  test('gives the message, with access unchanged', () => {
-    expect(afterFailure(new AiError('Claude declined to answer.'))).toEqual({
-      failed: { kind: 'failed', message: 'Claude declined to answer.' },
-      access: undefined,
-    });
-  });
-
   test('gives the details a route refused with', () => {
     const refusal = new AddonError({ details: 'No index.' }, 503);
     expect(afterFailure(refusal).failed).toEqual({
       kind: 'failed',
       message: APP_BUG_MESSAGE,
       details: 'AddonError: No index.',
-    });
-  });
-
-  test('turns access off once a spend limit is reached', () => {
-    expect(afterFailure(new ClaudeOffError({ kind: 'spendLimit', limit: 'tier' })).access).toEqual({
-      kind: 'spendLimit',
-      limit: 'tier',
     });
   });
 });

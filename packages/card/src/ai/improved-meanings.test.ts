@@ -131,6 +131,25 @@ describe('withMeaningsImproved', () => {
       ]);
     });
 
+    test('leaves out one the learner typed already', () => {
+      const typed: MeaningLine = { english: toTell.english, preposition: 'ל' };
+      expect(improve([say, typed], [toSay, toTell], AMAR)).toEqual([
+        typed,
+        reworded(toSay, 'to say, tell'),
+      ]);
+    });
+
+    test('puts Claude’s note on the line it is about', () => {
+      const note = 'It comes before the person told.';
+      expect(improve([say], [toSay, { ...toTell, note }], AMAR)).toEqual([
+        reworded(toSay, 'to say, tell'),
+        {
+          ...added(toTell, ['to say, tell'], UNCHECKED),
+          claude: { english: toTell.english, note: { preposition: 'ל', text: note } },
+        },
+      ]);
+    });
+
     test('keeps the definition’s line for the preposition the learner chose', () => {
       const checked: OfferedLine = { ...say, checked: true, preposition: 'ל' };
       expect(improve([checked], [toSay, toTell], AMAR)).toEqual([
@@ -196,6 +215,20 @@ describe('withMeaningsImproved', () => {
       ]);
     });
 
+    test('checks it for the learner, if they checked only a later one', () => {
+      const lines = [
+        { ...intend, ...STARTED },
+        { ...mean, checked: true },
+      ];
+      expect(improve(lines, [toMeanIt], AMAR)).toEqual([
+        reworded(toMeanIt, 'to intend', {
+          checked: true,
+          definitions: ['to intend', 'to mean'],
+          parts: [part('to intend', 'to intend'), part('to intend', 'to mean')],
+        }),
+      ]);
+    });
+
     test('keeps Claude’s wording for each alone, and Wiktionary’s where Claude gave none', () => {
       const separately = [{ definitionIndex: 1, english: 'to plan (to do)' }];
       const [line] = improve([intend, mean], [{ ...toMeanIt, separately }], AMAR);
@@ -257,6 +290,36 @@ describe('withMeaningsImproved', () => {
     });
   });
 
+  describe('with a line drawn from a definition and one that has its own', () => {
+    const toSayOrMean: SuggestedMeaning = {
+      english: 'to say, mean',
+      preposition: 'ל',
+      fromDefinitionIndices: [0, 2],
+    };
+
+    test('takes the place of the definition it combines', () => {
+      const lines: MeaningLine[] = [
+        { ...say, checked: true },
+        { english: 'to order' },
+        { ...mean, checked: true },
+      ];
+      expect(improve(lines, [toSay, toSayOrMean], AMAR).map(({ english }) => english)).toEqual([
+        'to say',
+        'to order',
+        'to say, mean',
+      ]);
+    });
+
+    test('is from only the first, where the other keeps its line', () => {
+      const toMean = { ...toSay, english: 'to mean (something)', fromDefinitionIndices: [2] };
+      expect(improve([say, mean], [toSay, toMean, toSayOrMean], AMAR)).toEqual([
+        reworded(toSay, 'to say, tell'),
+        reworded(toMean, 'to mean'),
+        added(toSayOrMean, ['to say, tell'], UNCHECKED),
+      ]);
+    });
+  });
+
   describe('with a meaning the learner worded', () => {
     test('fills only its preposition, and offers what another preposition gives', () => {
       const typed: MeaningLine = { english: 'to say, tell' };
@@ -275,6 +338,31 @@ describe('withMeaningsImproved', () => {
       const fromRow = { ...toSay, fromRowIndex: 0, fromDefinitionIndices: [] };
       expect(improve([edited], [fromRow], AMAR)).toEqual([
         { ...edited, preposition: 'את', claude: {} },
+      ]);
+    });
+
+    test('takes the preposition of the one Claude worded the same', () => {
+      const typed: MeaningLine = { english: 'to tell (someone)' };
+      const fromRow = [toSay, toTell].map((each) => ({
+        ...each,
+        fromRowIndex: 0,
+        fromDefinitionIndices: [],
+      }));
+      expect(improve([typed], fromRow)).toEqual([
+        added(toSay),
+        { ...typed, preposition: 'ל', claude: {} },
+      ]);
+    });
+
+    test('fills the second of two alike, not an unchecked definition edited to match', () => {
+      const alike: Meaning = { english: 'to say' };
+      const edited: OfferedLine = { ...say, ...alike };
+      const lines: MeaningLine[] = [edited, { ...alike, preposition: 'ל' }, alike];
+      const fromRow = { ...toSay, fromRowIndex: 1, fromDefinitionIndices: [] };
+      expect(improve(lines, [fromRow], AMAR)).toEqual([
+        { ...alike, preposition: 'ל' },
+        { ...alike, preposition: 'את', claude: {} },
+        { ...edited, claude: {} },
       ]);
     });
 
@@ -366,6 +454,8 @@ describe('withMeaningsImproved', () => {
       expect(improve([chosen], [toDog], [dog, scoundrel])).toEqual([
         reworded({ ...toDog, preposition: 'ל' }, dog, { checked: true }),
       ]);
+      const typed: MeaningLine = { english: 'dog', preposition: 'ל' };
+      expect(improve([typed], [{ ...toDog, fromDefinitionIndices: [] }])).toEqual([typed]);
     });
   });
 
@@ -428,6 +518,32 @@ describe('withMeaningsImproved', () => {
       const [line] = improve([say], [toSay], AMAR) as [OfferedLine];
       const swapped = withWordingSwapped([line], line);
       expect(improve(swapped, [{ ...toSay, fromDefinitionIndices: [] }], AMAR)).toEqual(swapped);
+    });
+
+    test('fills a cleared preposition, keeping the wording and what it said before', () => {
+      const note = { preposition: 'ל', text: 'It comes before the person told.' } as const;
+      const lines: OfferedLine[] = [
+        { ...say, checked: true, claude: {} },
+        {
+          ...mean,
+          english: 'to intend to say',
+          checked: true,
+          claude: { english: 'to mean', note },
+        },
+      ];
+      const suggested = [0, 1].map((fromRowIndex) => ({
+        ...toSay,
+        fromRowIndex,
+        fromDefinitionIndices: [],
+      }));
+      expect(improve(lines, suggested, AMAR)).toEqual(
+        lines.map((line) => ({ ...line, preposition: 'את' })),
+      );
+    });
+
+    test('says nothing of a preposition chosen since it answered', () => {
+      const line = reworded({ ...toSay, preposition: 'ל' }, 'to say, tell', { checked: true });
+      expect(improve([line], [toSay], AMAR)).toEqual([line]);
     });
 
     test('offers nothing more beside a line it answered before', () => {
