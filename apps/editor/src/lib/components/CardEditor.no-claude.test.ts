@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { screen } from '@testing-library/svelte';
+import { screen, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
 import { CLAUDE_CALL_COST } from '#lib/claude-cost.ts';
 import { kelevNote } from '#tests/real-notes.ts';
 import {
   addButton,
+  addExample,
   CARDS_FOR_DAG,
   choosePartOfSpeech,
   descriptions,
@@ -17,6 +18,7 @@ import {
   renderWithoutKey,
   typeInto,
   wholeText,
+  wordInput,
 } from './testing/editor-page.ts';
 import { checkRequests, meaningsRequests, suggestRequests } from './testing/requests-made.ts';
 import { stubAddon } from './testing/stub-addon.ts';
@@ -51,6 +53,21 @@ describe('CardEditor', () => {
       expect(buttonNames().filter((name) => /Claude|[Cc]heck/.test(name))).toEqual([]);
       expect(screen.queryByText(CLAUDE_CALL_COST)).toBeNull();
       expect(screen.getByRole('button', { name: 'Add' })).toBeTruthy();
+    });
+
+    test("offers another site in place of each of Claude's buttons", async () => {
+      await renderWithoutKey();
+      await typeInto(wordInput(), 'לחכות');
+      await choosePartOfSpeech('Verb');
+      await addExample();
+
+      const meanings = within(screen.getByRole('region', { name: 'Meanings' }));
+      expect(meanings.getAllByRole('link').map((link) => link.textContent?.trim())).toEqual([
+        'Prepositions on Pealim',
+      ]);
+      expect(
+        screen.getAllByRole('link', { name: /Tatoeba/ }).map((link) => link.textContent?.trim()),
+      ).toEqual(['Sentences on Tatoeba']);
     });
 
     test('adds a note through the review, without asking Claude', async () => {

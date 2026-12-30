@@ -6,14 +6,16 @@ import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import { examplesWithoutWord } from '@anki-hebrew/card/checks/examples.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import { type Example, isBlankExample } from '@anki-hebrew/card/examples.ts';
-import { hebrewWord } from '@anki-hebrew/card/inputs.ts';
+import { hebrewWord, INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { type Snippet, tick } from 'svelte';
 import { askForSuggestions } from '#lib/ai/ask.ts';
 import { createClaudeCall } from '#lib/ai/claude-call.svelte.ts';
 import { fieldDisplay } from '#lib/field-help.ts';
 import { inputId } from '#lib/input-ids.ts';
+import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import ClaudeButton from '../ui/ClaudeButton.svelte';
+import ExternalLink from '../ui/ExternalLink.svelte';
 import Guidance from '../ui/Guidance.svelte';
 import Row from '../ui/Row.svelte';
 import Examples from './Examples.svelte';
@@ -101,6 +103,14 @@ async function keepFocus() {
   />
 {/snippet}
 
+{#snippet tatoebaLink(label: string)}
+  <ExternalLink {label} url={buildLinkUrl(LINKS.tatoeba, word)} blankInput={INPUT_NAMES.word} />
+{/snippet}
+
+{#snippet tatoebaInFold()}
+  You can find sentences with translations on {@render tatoebaLink(LINKS.tatoeba.label)}
+{/snippet}
+
 {#snippet writeYourOwn()}
   <button type="button" onclick={optionalFields.showExamples}>
     {claudeReady ? '+ Write your own' : '+ Add an example sentence'}
@@ -120,10 +130,18 @@ async function keepFocus() {
       {#if help !== undefined && helpShown}
         <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div class="min-w-0 flex-1 basis-72 @lg:pt-1.5">
-            <Guidance guidance={help} id="help-examples" />
+            <Guidance
+              guidance={help}
+              id="help-examples"
+              more={claudeReady ? tatoebaInFold : undefined}
+            />
           </div>
           {#if showsButton}
             {@render claudeButton('end')}
+          {:else if !claudeReady}
+            <div class="@lg:pt-1.5">
+              {@render tatoebaLink(`Sentences on ${LINKS.tatoeba.label}`)}
+            </div>
           {/if}
         </div>
       {:else if showsButton}
