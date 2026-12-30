@@ -1,13 +1,14 @@
 <script lang="ts">
 import type { FieldKey, PartOfSpeech, VariantPrompt } from '@anki-hebrew/anki/note-type.ts';
 import type { Snippet } from 'svelte';
-import { fieldDisplay } from '#lib/field-help.ts';
+import { fieldDisplay, type Guidance } from '#lib/field-help.ts';
 import { inputId } from '#lib/input-ids.ts';
-import Guidance from '../ui/Guidance.svelte';
+import GuidanceText from '../ui/Guidance.svelte';
 
 let {
   field,
   partOfSpeech,
+  help: helpInstead,
   unread = false,
   isGroup = false,
   namedByTitle = false,
@@ -16,6 +17,8 @@ let {
 }: {
   field: FieldKey;
   partOfSpeech: PartOfSpeech;
+  // Shown in place of the field's usual help.
+  help?: Guidance;
   // Whether it still holds just what Claude suggested.
   unread?: boolean;
   // Whether it has several inputs, which the label names together. It then spans the section.
@@ -29,7 +32,8 @@ let {
   children: Snippet<[{ labelId: string; describedBy: string | undefined }]>;
 } = $props();
 
-const { label, help } = $derived(fieldDisplay(field, partOfSpeech));
+const { label, help: usualHelp } = $derived(fieldDisplay(field, partOfSpeech));
+const help = $derived(helpInstead ?? usualHelp);
 const labelId = $derived(`label-${field}`);
 const helpId = $derived(`help-${field}`);
 const suggestedId = $derived(`suggested-${field}`);
@@ -67,7 +71,7 @@ const describedBy = $derived(
     {/if}
   </div>
   {#if help !== undefined}
-    <Guidance guidance={help} id={helpId} />
+    <GuidanceText guidance={help} id={helpId} />
   {/if}
   <div class="space-y-2 sm:row-start-3">{@render children({ labelId, describedBy })}</div>
 </div>

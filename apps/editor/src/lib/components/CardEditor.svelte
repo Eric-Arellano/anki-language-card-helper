@@ -4,7 +4,6 @@ import type { FieldKey } from '@anki-hebrew/anki/note-type.ts';
 import { meaningsRequest } from '@anki-hebrew/card/ai/meanings-request.ts';
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
-import type { SpelledWord } from '@anki-hebrew/card/checks/homographs.ts';
 import {
   type CardDraft,
   changedBeyondWord,
@@ -29,16 +28,16 @@ import { onMount, untrack } from 'svelte';
 import { openNote } from '#lib/anki/notes.ts';
 import { findSameMeaningNotes } from '#lib/anki/same-meaning-notes.ts';
 import { type AnkiSetup, fetchAnkiSetup, type LoadedNote, readOnlyAnki } from '#lib/api/anki.ts';
-import { fetchHomographs } from '#lib/api/dictionary.ts';
 import { keepWordInProgress, type WordInProgress } from '#lib/api/draft.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import { describeError } from '#lib/problem.ts';
-import type { SaveBlocker } from '#lib/save-messages.ts';
+import type { NeededInput, SaveBlocker } from '#lib/save-messages.ts';
 import { searchAfterTyping } from '#lib/search-after-typing.svelte.ts';
 import Comments from './fields/Comments.svelte';
 import FieldGrid from './fields/FieldGrid.svelte';
 import HintsAndExamples from './fields/HintsAndExamples.svelte';
 import { createOptionalFields } from './fields/optional-fields.svelte.ts';
+import { createReadingHint } from './fields/reading-hint.svelte.ts';
 import TextField from './fields/TextField.svelte';
 import UnusualVariants from './fields/UnusualVariants.svelte';
 import GrammarInputs from './grammar/GrammarInputs.svelte';
@@ -132,11 +131,15 @@ const draftBlocker = $derived.by((): SaveBlocker | undefined => {
   if (ankiSetup.problem !== undefined) return { kind: 'setupProblem' };
   if (isUntouched(draft)) return { kind: 'untouched' };
   const needed = missingInputs(draft.inputs);
-  if (needed.length > 0) {
-    const inputs = needed.map((input) => ({ input, name: inputName(input, draft.inputs) }));
-    return { kind: 'needed', inputs };
-  }
-  return undefined;
+  const inputs: NeededInput[] = [
+    ...needed.map((input) => ({ input, name: inputName(input, draft.inputs) })),
+    // Not for a word that Anki holds, since its learner may be fixing something else.
+    ...(inAnki === undefined && readingHint.isMissing
+      ? [{ input: 'readingHint' as const, name: 'reading hint' }]
+      : []),
+  ];
+  if (inputs.length > 0) return { kind: 'needed', inputs };
+  return readingHint.isPending ? { kind: 'lookingUpReadings' } : undefined;
 });
 
 const pickedEntry = $derived(lookup.picked?.candidate);
@@ -159,11 +162,15 @@ const sameMeaningSearch = searchAfterTyping(
     ),
 );
 // Looked up apart from `lookup.answer`, which stops once an entry is picked.
-const homographSearch = searchAfterTyping((): SpelledWord | undefined => {
-  const { partOfSpeech, wordPointed: pointed } = draft.inputs;
-  if (partOfSpeech === undefined || word.trim() === '') return undefined;
-  return { word: word.trim(), pointed, partOfSpeech, meanings };
-}, fetchHomographs);
+const readingHint = createReadingHint({
+  draft,
+  spelledWord: () => {
+    const { partOfSpeech, wordPointed: pointed } = draft.inputs;
+    if (partOfSpeech === undefined || word.trim() === '') return undefined;
+    return { word: word.trim(), pointed, partOfSpeech, meanings };
+  },
+  isNewWord: untrack(() => openedNote) === undefined,
+});
 // A new word's spelling alone is cheap to type again, but one retyped in a note is an edit.
 const replacesDraft = $derived(
   inAnki === undefined ? changedBeyondWord(blankDraft, draft) : hasChanged(inAnki.draft, draft),
@@ -311,7 +318,7 @@ $effect(() => keepWordInProgress(wordInProgress));
       bind:examples={draft.examples}
       {held}
       sameMeaningSearch={sameMeaningSearch.current}
-      homographSearch={homographSearch.current}
+      {readingHint}
       {claudeReady}
       bind:suggested
       onedit={optionalFields.setEdit}

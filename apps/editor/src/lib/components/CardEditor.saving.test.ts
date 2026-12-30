@@ -14,12 +14,14 @@ import {
   addButton,
   addComment,
   claudeAnswered,
+  clickAdd,
   dropFiles,
   fillDag,
   input,
   noteField,
   png,
   pressCmdEnter,
+  readingsLookedUp,
   renderConnectedEditor,
   renderEditor,
   typeInto,
@@ -58,7 +60,7 @@ describe('CardEditor', () => {
     };
 
     async function add() {
-      await fireEvent.click(addButton());
+      await clickAdd();
       await claudeAnswered();
       await fireEvent.click(screen.getByRole('button', { name: 'Add to deck' }));
     }
@@ -86,6 +88,7 @@ describe('CardEditor', () => {
         expect(screen.queryByRole('button', { name: 'Check and add' })).toBeNull();
 
         await typeInto(input('English meaning'), 'carp');
+        await readingsLookedUp();
         await fireEvent.click(saveButton());
         await claudeAnswered();
         await fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
@@ -178,7 +181,7 @@ describe('CardEditor', () => {
       test('refuses to add', async () => {
         const requests = await renderConnectedEditor();
         await fillDag();
-        await fireEvent.click(screen.getByRole('button', { name: 'Add without check' }));
+        await clickAdd('Add without check');
         await changeMeaning('');
         await pressCmdEnter();
         // An add under way would replace the button.

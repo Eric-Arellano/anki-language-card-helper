@@ -13,6 +13,7 @@ import Section from '../ui/Section.svelte';
 import Examples from './Examples.svelte';
 import FieldGrid from './FieldGrid.svelte';
 import ReadingHint from './ReadingHint.svelte';
+import type { ReadingHintState } from './reading-hint.svelte.ts';
 import SuggestButton from './SuggestButton.svelte';
 import WritingHint from './WritingHint.svelte';
 
@@ -23,7 +24,7 @@ let {
   examples = $bindable(),
   held,
   sameMeaningSearch,
-  homographSearch,
+  readingHint,
   claudeReady,
   suggested = $bindable(),
   onedit,
@@ -35,7 +36,7 @@ let {
   examples: Example[];
   held: Held<CardDraft>;
   sameMeaningSearch: ComponentProps<typeof WritingHint>['sameMeaningSearch'];
-  homographSearch: ComponentProps<typeof ReadingHint>['homographSearch'];
+  readingHint: ReadingHintState;
   claudeReady: boolean;
   // What Claude last wrote into each field.
   suggested: Suggestions;
@@ -44,14 +45,16 @@ let {
 } = $props();
 
 const request = $derived(suggestRequest({ inputs, edits }, partOfSpeech));
+// Claude's phrase replaces the app's draft as it fills a blank hint.
+const editsToFill = $derived(readingHint.isDraft ? { ...edits, readingHint: '' } : edits);
 const word = $derived(hebrewWord(inputs).trim());
 </script>
 
 {#snippet suggest()}
   <SuggestButton
     {request}
-    blocker={suggestBlocker(request, { edits, examples })}
-    {edits}
+    blocker={suggestBlocker(request, { edits: editsToFill, examples })}
+    edits={editsToFill}
     {examples}
     {onedit}
     onexamples={(filled) => (examples = filled)}
@@ -75,8 +78,7 @@ const word = $derived(hebrewWord(inputs).trim());
       {edits}
       held={held?.edits}
       suggestion={suggested.readingHint}
-      {word}
-      {homographSearch}
+      hint={readingHint}
       {onedit}
     />
     <Examples

@@ -78,6 +78,37 @@ const BOOK_READING_HINT = readingHintHelp(
   'ספר could be “book”, “barber” or “he counted”, so for “book” write “קראתי ספר”.',
 );
 
+// The same line whoever wrote the hint, since most learners should keep the draft.
+function draftedReadingHintHelp(example: string): Guidance {
+  return {
+    summary: 'The card helper drafts this hint. Keep the draft, or write a better one.',
+    example:
+      `A short Hebrew phrase can be better, because it shows the word in use. ${example} ` +
+      "Don't translate the word in your hint, because the English is the answer.",
+  };
+}
+
+const BOOK_DRAFTED_READING_HINT = draftedReadingHintHelp(
+  "For “book”, you could write “קראתי ספר” (I read a book), which doesn't fit “barber”.",
+);
+
+/** In place of the Reading hint's help in `FIELD_HELP`, for a word that the app drafts the hint of. */
+export const DRAFTED_READING_HINT_HELP: Record<PartOfSpeech, Guidance> = {
+  noun: BOOK_DRAFTED_READING_HINT,
+  verb: draftedReadingHintHelp(
+    "For “to turn”, you could write “לפנות ימינה” (to turn right), which doesn't fit “to clear”.",
+  ),
+  adjective: draftedReadingHintHelp(
+    "For “old”, you could write “בית ישן” (an old house), which doesn't fit “sleeping”.",
+  ),
+  adverb: BOOK_DRAFTED_READING_HINT,
+  preposition: draftedReadingHintHelp(
+    "For “with”, you could write “באתי עם חבר” (I came with a friend), which doesn't fit “a people”.",
+  ),
+  phrase: BOOK_DRAFTED_READING_HINT,
+  other: BOOK_DRAFTED_READING_HINT,
+};
+
 // An adverb's or phrase's form never changes.
 function examplesHelp(example: string, { varied = true } = {}): Guidance {
   const variety = varied ? ', and in a different form each time' : '';

@@ -14,6 +14,7 @@ import {
   addToDeck,
   choosePartOfSpeech,
   claudeAnswered,
+  clickAdd,
   dropFiles,
   fillDag,
   input,
@@ -485,7 +486,7 @@ describe('the page', () => {
       const { reply, send } = heldReply<Response>();
       const requests = await renderPage({ addNote: (body) => reply(body) });
       await fillDag();
-      await fireEvent.click(screen.getByRole('button', { name: 'Check and add' }));
+      await clickAdd();
       await claudeAnswered();
       await fireEvent.click(screen.getByRole('button', { name: 'Add to deck' }));
       await waitFor(() => expect(addRequests(requests)).toHaveLength(1));

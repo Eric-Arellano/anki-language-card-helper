@@ -1,5 +1,5 @@
 // The site's pictures of the cards, each as Anki renders it, taken by `pnpm showcase`.
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import {
   addToDeck,
   pickWiktionaryEntry,
@@ -58,7 +58,7 @@ test('card-reading-homograph', async ({ page, sandbox }) => {
   await typeWordIntoNewCard(page, 'ספר');
   await pickWiktionaryEntry(page, 'book');
   await typeEnglishMeaning(page, 'book');
-  await page.getByLabel('Reading hint').fill('קראתי ספר');
+  await expect(page.getByText('could also be read as:')).toBeVisible();
   await addToDeck(page);
   await captureCard(page, sandbox.url, 'card-reading-homograph', {
     word: 'ספר',

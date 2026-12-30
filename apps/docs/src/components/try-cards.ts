@@ -79,10 +79,10 @@ export const WORDS: readonly Word[] = [
       { label: 'Gender', field: 'Gender' },
       { label: 'Plural', field: 'Masculine plural, with niqqud' },
     ],
-    asks: 'This card asks for the English. ספר has several meanings, so a phrase shows which meaning to give.',
-    question: 'What does ספר mean in this phrase?',
-    right: { text: 'book', reply: 'Yes. קראתי ספר means “I read a book”.' },
-    wrong: { text: 'barber', reply: 'Not here. קראתי ספר means “I read a book”.' },
+    asks: 'This card asks for the English. ספר has several meanings, so a hint shows which meaning to give.',
+    question: 'What does ספר mean here?',
+    right: { text: 'book', reply: 'Yes. The hint rules out the other meanings of ספר.' },
+    wrong: { text: 'he counted', reply: 'Not here. The hint says that this ספר is a noun.' },
   },
 ];
 

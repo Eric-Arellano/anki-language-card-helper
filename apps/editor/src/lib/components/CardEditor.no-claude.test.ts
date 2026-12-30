@@ -12,6 +12,7 @@ import {
   fillInputs,
   input,
   pressCmdEnter,
+  readingsLookedUp,
   renderEditor,
   renderWithoutKey,
   typeInto,
@@ -83,6 +84,7 @@ describe('CardEditor', () => {
       stubAddon();
       const { rerender } = renderEditor();
       await fillDag();
+      await readingsLookedUp();
       const button = addButton();
       button.focus();
 

@@ -6,7 +6,7 @@ import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import type { ComponentProps } from 'svelte';
-import { vi } from 'vitest';
+import { expect, vi } from 'vitest';
 import type { LoadedNote } from '#lib/api/anki.ts';
 import CardEditor from '../CardEditor.svelte';
 import { addRequests } from './requests-made.ts';
@@ -169,9 +169,22 @@ export async function fillVerb(binyan: string, root: string, past = '') {
   if (past !== '') await typeInto(input('Past for “he”, without niqqud'), past);
 }
 
+/** Waits until the save bar no longer waits to know whether the word needs a hint. */
+export async function readingsLookedUp() {
+  // By the title of its buttons, since the bar's text may still say how the last save went.
+  await waitFor(() =>
+    expect(screen.queryAllByTitle('Checking whether your word needs a hint.')).toEqual([]),
+  );
+}
+
+export async function clickAdd(label: 'Check and add' | 'Add without check' = 'Check and add') {
+  await readingsLookedUp();
+  await fireEvent.click(screen.getByRole('button', { name: label }));
+}
+
 /** Clicks Check and add, then Add to deck, and answers with the body of the first add sent. */
 export async function addToDeck(requests: AddonRequest[]) {
-  await fireEvent.click(screen.getByRole('button', { name: 'Check and add' }));
+  await clickAdd();
   await claudeAnswered();
   await fireEvent.click(screen.getByRole('button', { name: 'Add to deck' }));
   await screen.findByText('Added to the deck.');
@@ -214,6 +227,7 @@ export async function claudeAnswered() {
 }
 
 export async function pressCmdEnter() {
+  await readingsLookedUp();
   await fireEvent.keyDown(window, { key: 'Enter', metaKey: true });
 }
 
