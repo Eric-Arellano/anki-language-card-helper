@@ -142,7 +142,7 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
     await expectScreenshots(page, 'rechev-writing-front-several-meanings', ['mobile']);
   });
 
-  test('rechev-variant-1, naming other words', async ({ page, sandbox }) => {
+  test('rechev-variant-1-front, naming other words', async ({ page, sandbox }) => {
     await typeWordIntoNewCard(page, 'רכב');
     await typeEnglishMeaning(page, 'car');
     await choosePartOfSpeech(page, 'Noun');
@@ -151,7 +151,8 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
     await page.getByRole('textbox', { name: 'Variant 1: English prompt' }).fill('good cars');
     await page.getByRole('textbox', { name: /^Variant 1: Hebrew answer/ }).fill('רְכָבִים טוֹבִים');
     await addToDeck(page);
-    await expectCard(page, sandbox.url, 'rechev-variant-1', { word: 'רכב', cardType: 'Variant 1' });
+    await openCard(page, sandbox.url, { word: 'רכב', cardType: 'Variant 1' }, 'front');
+    await expectScreenshots(page, 'rechev-variant-1-front', ['mobile']);
   });
 });
 
