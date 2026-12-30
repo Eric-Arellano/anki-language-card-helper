@@ -132,11 +132,11 @@ describe('CardEditor', () => {
       ]);
     });
 
-    test('shows the HTML when only the markup changes', async () => {
+    test('says when only the formatting changes', async () => {
       await renderWithoutKey(kelevNote({ Comments: 'Barks.' }));
-      await typeInto(noteField('Comments'), '<b>Barks.</b>');
+      await typeInto(noteField('Comments'), '<i>Barks.</i>');
       await pressCmdEnter();
-      expect(changedFields()).toEqual(['Comments Before: Barks. After: <b>Barks.</b>']);
+      expect(changedFields()).toEqual(['Comments Only the formatting will change, not the words.']);
     });
 
     test('names a card that saving adds', async () => {

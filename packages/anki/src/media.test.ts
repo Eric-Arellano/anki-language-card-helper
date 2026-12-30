@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   ankiFieldAsLines,
+  ankiFieldAsLinesOfRuns,
   imagesToAnkiFieldHtml,
   soundsInAnkiField,
   soundToAnkiField,
@@ -139,6 +140,26 @@ describe('ankiFieldAsLines', () => {
       'fish',
       'Recording: pronunciation_he_דג.mp3',
       'in the sea',
+    ]);
+  });
+});
+
+describe('ankiFieldAsLinesOfRuns', () => {
+  test('marks what is bold, and joins text that other tags split', () => {
+    const [first] = ankiFieldAsLinesOfRuns(realField('אמא', 'Examples'));
+    expect(first).toEqual([
+      { text: 'אמא', bold: true },
+      { text: ' שלי מבשלת ארוחת ערב. — My mom is cooking dinner.', bold: false },
+    ]);
+  });
+
+  test('keeps bold going over a line break', () => {
+    expect(ankiFieldAsLinesOfRuns('<strong>dog<br>hound</strong> cur')).toEqual([
+      [{ text: 'dog', bold: true }],
+      [
+        { text: 'hound', bold: true },
+        { text: ' cur', bold: false },
+      ],
     ]);
   });
 });

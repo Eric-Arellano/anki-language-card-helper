@@ -1,9 +1,8 @@
 <script lang="ts">
 import type { CardType } from '@anki-hebrew/anki/card-types.ts';
-import { ankiFieldAsLines } from '@anki-hebrew/anki/media.ts';
 import { DECK, type FieldValues, fieldKeyNamed } from '@anki-hebrew/anki/note-type.ts';
+import { type DiffLine, fieldDiff } from '@anki-hebrew/card/field-diff.ts';
 import type { OtherNoteChange } from '@anki-hebrew/card/meanings/other-notes.ts';
-import { isNoReadingHint } from '@anki-hebrew/card/reading-hint.ts';
 import type { LoadedNote } from '#lib/api/anki.ts';
 import { fieldLabelNamed } from '#lib/field-labels.ts';
 import { cardsNamed } from '#lib/save-messages.ts';
@@ -39,32 +38,28 @@ let {
 } = $props();
 </script>
 
-<!-- One side of a field's change, as the card shows it, unless only the markup changed, which the
-     text alone wouldn't show. `other` is the other side. -->
+<!-- One side of a field's change, with the lines that stay the same dimmed. -->
 {#snippet changeRow(
   side: 'Before' | 'After' | 'Added' | 'Removed',
   name: string,
-  html: string,
-  other: string,
+  lines: readonly DiffLine[],
 )}
-  {@const lines = ankiFieldAsLines(html)}
   <dd
     class={[
       'mt-1 flex gap-2 rounded px-2 py-1',
       side === 'Before' || side === 'Removed' ? 'bg-red-950/40' : 'bg-green-950/40',
     ]}
   >
-    <span class="shrink-0 text-taupe-400">{side}:</span>
+    <!-- Wide enough for the longest label, so Before and After line up. -->
+    <span class="w-20 shrink-0 text-taupe-400">{side}:</span>
     <div class="min-w-0">
-      {#if isNoReadingHint(html)}
-        No hint
-      {:else if JSON.stringify(lines) === JSON.stringify(ankiFieldAsLines(other))}
-        <code dir="auto" class="break-all whitespace-pre-wrap">{html}</code>
-      {:else}
-        {#each lines as line, index (index)}
-          <FieldLine field={fieldKeyNamed(name)} {line} class="block break-words" />
-        {/each}
-      {/if}
+      {#each lines as { runs, changed }, index (index)}
+        <FieldLine
+          field={fieldKeyNamed(name)}
+          line={runs}
+          class={['block break-words', !changed && 'text-taupe-400']}
+        />
+      {/each}
     </div>
   </dd>
 {/snippet}
@@ -89,13 +84,18 @@ let {
   <dl class="max-h-[40vh] basis-full space-y-3 overflow-y-auto">
     {#each Object.entries(changes) as [name, after] (name)}
       {@const before = heldNote.fields[name] ?? ''}
+      {@const diff = fieldDiff(name, before, after)}
       <div>
         <dt class="font-medium">{fieldLabelNamed(name)}</dt>
-        {#if before !== ''}
-          {@render changeRow(after === '' ? 'Removed' : 'Before', name, before, after)}
-        {/if}
-        {#if after !== ''}
-          {@render changeRow(before === '' ? 'Added' : 'After', name, after, before)}
+        {#if diff.kind === 'formattingOnly'}
+          <dd class="mt-1 text-taupe-400">Only the formatting will change, not the words.</dd>
+        {:else}
+          {#if before !== ''}
+            {@render changeRow(after === '' ? 'Removed' : 'Before', name, diff.before)}
+          {/if}
+          {#if after !== ''}
+            {@render changeRow(before === '' ? 'Added' : 'After', name, diff.after)}
+          {/if}
         {/if}
       </div>
     {/each}

@@ -138,6 +138,19 @@ test.describe('with Claude off', () => {
   });
 });
 
+test.describe('with an example of ללכת missing its bold', () => {
+  test.use({ anki: { scenario: 'example-without-bold' } });
+
+  test('review-changes-one-line', async ({ page }) => {
+    await openNoteFromDeck(page, 'ללכת');
+    await typeEnglishMeaning(page, 'to walk');
+    await saveBar(page).getByRole('button', { name: 'Save without check' }).click();
+    const review = saveBar(page).locator('dl');
+    await expect(review.getByText('Examples')).toBeVisible();
+    await expectScreenshots(review, 'review-changes-one-line');
+  });
+});
+
 test.describe('with Claude finding faults in כלב', () => {
   test.use({ anki: { scenario: 'claude-check-kelev' } });
 

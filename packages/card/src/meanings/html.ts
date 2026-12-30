@@ -41,9 +41,11 @@ import type { Lines } from './filled.ts';
 import type { Meaning, PrepositionChoice } from './line.ts';
 import { NO_OTHER_WORDS, type OtherWords } from './other-words.ts';
 
+const NO_PREP_MARKER = '<span class="no-prep"></span>';
+
 function prepositionHtml(preposition: PrepositionChoice | undefined): string {
   if (preposition === undefined) return '';
-  if (preposition === 'none') return '<span class="no-prep"></span>';
+  if (preposition === 'none') return NO_PREP_MARKER;
   return ` <span class="prep"><bdi lang="he">${POINTED_PREPOSITIONS[preposition]}</bdi></span>`;
 }
 
@@ -131,6 +133,11 @@ function linesFromHtml(html: string): Line[] {
 /** Each meaning in a `Meanings` field, without the deck's other words that it names. */
 export function meaningsFromHtml(html: string): Meaning[] {
   return linesFromHtml(html).map(({ meaning }) => meaning);
+}
+
+/** A `Meanings` field that says where a meaning takes no preposition, which its cards don't show. */
+export function withNoPrepositionShown(html: string): string {
+  return html.replaceAll(NO_PREP_MARKER, ' (no preposition)');
 }
 
 /** The deck's other words that a `Meanings` field names. */
