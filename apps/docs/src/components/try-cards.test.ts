@@ -1,117 +1,16 @@
 import { describe, expect, test } from 'vitest';
-import { facesOf, filledInFor, firstFaceId, WORDS } from './try-cards.ts';
+import { filledInFor, sidesOf, WORDS } from './try-cards.ts';
 
-describe('facesOf', () => {
-  const faces = facesOf(WORDS);
+// The words here and the answers `showcase-try-cards.ts` typed are written apart, so check they agree.
+test('says over the back what Anki marked as typed', () => {
+  const typed = WORDS.map(({ id, back }) => ({ back, answer: typedAnswer(sidesOf(id).back) }));
+  expect(typed.map(({ answer }) => answer)).toEqual(['עיר טובה', 'לשבת ישב', undefined, 'רכב טוב']);
+  expect(typed.filter(({ back, answer }) => answer && !back.includes(answer))).toEqual([]);
+});
 
-  test('gives each face an ID of its own', () => {
-    expect(new Set(faces.map((face) => face.id)).size).toBe(faces.length);
-  });
-
-  test('has every button lead to a face', () => {
-    const ids = faces.map((face) => face.id);
-    const targets = [
-      ...WORDS.map(firstFaceId),
-      ...faces.flatMap((face) => face.buttons.map((button) => button.shows)),
-    ];
-    expect(targets.filter((target) => !ids.includes(target))).toEqual([]);
-  });
-
-  test('offers each answer, and only “Show answer” where there is one', () => {
-    const labels = Object.fromEntries(
-      faces
-        .filter((face) => face.id.endsWith('-front'))
-        .map((face) => [face.id, face.buttons.map((button) => button.label)]),
-    );
-    expect(labels).toEqual({
-      'ir-front': ['עיר טוב', 'עיר טובה'],
-      'lashevet-front': ['Show answer'],
-      'sefer-front': ['book', 'he counted'],
-      'rechev-front': ['מכונית טובה', 'רכב טוב'],
-    });
-  });
-
-  test('orders a word’s answers by their text, whichever is right', () => {
-    const [word] = WORDS;
-    if (word.wrong === undefined) throw new Error('The first word needs a wrong answer');
-    const [front] = facesOf([{ ...word, right: word.wrong, wrong: word.right }]);
-    expect(front.buttons.map(({ label, shows }) => [label, shows])).toEqual([
-      ['עיר טוב', 'ir-right'],
-      ['עיר טובה', 'ir-wrong'],
-    ]);
-  });
-
-  test('replies to each answer, and leads back to the question or on to the next word', () => {
-    const backs = faces.filter((face) => !face.id.endsWith('-front'));
-    expect(backs.map(({ text }) => text)).toEqual(
-      WORDS.flatMap(({ right, wrong }) =>
-        (wrong ? [right, wrong] : [right])
-          .toSorted((a, b) => (a.text < b.text ? -1 : 1))
-          .map(({ reply }) => reply),
-      ),
-    );
-    expect(backs.map(({ buttons }) => buttons.map(({ label, shows }) => [label, shows]))).toEqual([
-      [
-        ['Again', 'ir-front'],
-        ['Next: ישב', 'lashevet-front'],
-      ],
-      [
-        ['Again', 'ir-front'],
-        ['Next: ישב', 'lashevet-front'],
-      ],
-      [
-        ['Again', 'lashevet-front'],
-        ['Next: ספר', 'sefer-front'],
-      ],
-      [
-        ['Again', 'sefer-front'],
-        ['Next: car', 'rechev-front'],
-      ],
-      [
-        ['Again', 'sefer-front'],
-        ['Next: car', 'rechev-front'],
-      ],
-      [
-        ['Again', 'rechev-front'],
-        ['Next: עיר', 'ir-front'],
-      ],
-      [
-        ['Again', 'rechev-front'],
-        ['Next: עיר', 'ir-front'],
-      ],
-    ]);
-  });
-
-  // The words here and the answers `showcase-try-cards.ts` typed are written apart, so check they
-  // agree.
-  test('shows the card Anki marked for the answer its button names', () => {
-    const typed = faces
-      .map((face) => ({ id: face.id, typed: typedAnswer(face.card) }))
-      .filter((face) => face.typed !== undefined);
-    expect(typed).toEqual([
-      // Anki marks a missing letter with a dash.
-      { id: 'ir-wrong', typed: 'עיר טוב-' },
-      { id: 'ir-right', typed: 'עיר טובה' },
-      { id: 'lashevet-right', typed: 'לשבת ישב' },
-      { id: 'rechev-wrong', typed: 'מכונית טובה' },
-      { id: 'rechev-right', typed: 'רכב טוב' },
-    ]);
-  });
-
-  test('has each answer say the word, and a verb its past too', () => {
-    const said = faces.flatMap(({ id, card }) =>
-      Array.from(card.matchAll(/data-says="(.*?)"/g), ([, says]) => [id, says]),
-    );
-    expect(said).toEqual([
-      ['ir-wrong', 'עִיר'],
-      ['ir-right', 'עִיר'],
-      ['lashevet-right', 'לָשֶׁבֶת יָשַׁב'],
-      ['sefer-right', 'סֵפֶר'],
-      ['sefer-wrong', 'סֵפֶר'],
-      ['rechev-wrong', 'רֶכֶב'],
-      ['rechev-right', 'רֶכֶב'],
-    ]);
-  });
+test('has each answer say the word, and a verb its past too', () => {
+  const said = WORDS.map(({ id }) => /data-says="(.*?)"/.exec(sidesOf(id).back)?.[1]);
+  expect(said).toEqual(['עִיר', 'לָשֶׁבֶת יָשַׁב', 'סֵפֶר', 'רֶכֶב']);
 });
 
 describe('filledInFor', () => {

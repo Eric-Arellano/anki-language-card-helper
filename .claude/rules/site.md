@@ -17,9 +17,10 @@ README instead.
   learner looks for a task.*
 - One page covers a task on every device, with a tab for each. The tabs share the key `device`, so a learner
   picks their device once. *Rejected: a page for each device, because the same task was then on two pages.*
-- The home page, `he/index.mdx`, is a pitch with one idea: flashcards made for Hebrew. A visitor tries the cards
-  before reading about them. Each word to try shows one thing that is hard about Hebrew, and nothing
-  below repeats it. How the cards are designed goes on `he/cards.mdx`. The card helper shows its own features,
+- The home page, `he/index.mdx`, is a pitch with one idea: flashcards made for Hebrew. It opens with
+  what is hard about Hebrew, and each problem follows one word from typed to studied. The page states a problem
+  and never asks a question of its own, since a visitor can't tell it from one the app asks. Nothing below
+  repeats a problem. How the cards are designed goes on `he/cards.mdx`. The card helper shows its own features,
   so a new one goes on the home page only if it changes the pitch.
 - `he/get-started.mdx` takes a learner from a link to the card helper's first screen. It ends with
   what to set up later, in a line or two each. It doesn't explain decks or settings. Fixing an installation and
