@@ -17,6 +17,10 @@ export const LINKS = {
     label: 'Pealim',
     url: (text) => `https://www.pealim.com/search/?q=${text}`,
   },
+  tatoeba: {
+    label: 'Tatoeba',
+    url: (text) => `https://tatoeba.org/en/sentences/search?from=heb&to=eng&query=${text}`,
+  },
   forvo: {
     label: 'Forvo',
     url: (text) => `https://forvo.com/word/${text}/#he`,

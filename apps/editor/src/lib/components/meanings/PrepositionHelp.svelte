@@ -1,11 +1,18 @@
 <script lang="ts">
+import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
 import { type GovernedPreposition, POINTED_PREPOSITIONS } from '@anki-hebrew/hebrew/preposition.ts';
 import { VERB_MEANING_PREPOSITION_HELP } from '#lib/field-help.ts';
+import { buildLinkUrl, LINKS } from '#lib/links.ts';
+import ExternalLink from '../ui/ExternalLink.svelte';
 import QuotedText from '../ui/QuotedText.svelte';
 
 let {
+  word,
+  claudeReady,
   suggested,
 }: {
+  word: string;
+  claudeReady: boolean;
   // From the dictionary, which names them for few verbs, and for the entry, not for a meaning.
   suggested: readonly GovernedPreposition[];
 } = $props();
@@ -32,6 +39,17 @@ let {
       {#each VERB_MEANING_PREPOSITION_HELP.cases as line (line)}
         <li><QuotedText text={line} /></li>
       {/each}
+      <!-- Without Claude, the section's corner has this link. -->
+      {#if claudeReady}
+        <li>
+          <ExternalLink
+            label={LINKS.pealim.label}
+            url={buildLinkUrl(LINKS.pealim, word)}
+            blankInput={INPUT_NAMES.word}
+          />
+          names the preposition for some verbs.
+        </li>
+      {/if}
     </ul>
   </details>
 </div>

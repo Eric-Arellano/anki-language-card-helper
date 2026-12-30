@@ -25,7 +25,7 @@ rather not, click “Don't Allow”. You can still add a recording with the “C
 
 **Unless you [set up Claude](../claude/), an optional AI, the card helper sends nothing.** The card helper talks
 only to Anki,
-on your own computer. Links to Wiktionary, Pealim, Forvo, and image search open in your browser only
+on your own computer. Links to other websites, such as Wiktionary and Forvo, open in your browser only
 when you click them.
 
 **With Claude, the card helper sends the text of the word you're working on** to Anthropic, the

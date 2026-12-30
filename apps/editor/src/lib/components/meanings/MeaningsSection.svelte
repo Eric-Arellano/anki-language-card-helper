@@ -6,6 +6,7 @@ import {
 } from '@anki-hebrew/card/ai/meanings-request.ts';
 import type { MeaningsRequest } from '@anki-hebrew/card/ai/requests.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
+import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
 import {
   isOffered,
   type MeaningLine,
@@ -15,14 +16,17 @@ import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { tick } from 'svelte';
 import { askForMeanings } from '#lib/ai/ask.ts';
 import { createClaudeCall } from '#lib/ai/claude-call.svelte.ts';
+import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import ClaudeButton from '../ui/ClaudeButton.svelte';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
+import ExternalLink from '../ui/ExternalLink.svelte';
 import Section from '../ui/Section.svelte';
 import type { DeckWords } from './deck-words.svelte.ts';
 import MeaningsInput from './MeaningsInput.svelte';
 import PrepositionHelp from './PrepositionHelp.svelte';
 
 let {
+  word,
   meanings = $bindable(),
   held,
   prepositions,
@@ -31,6 +35,7 @@ let {
   claudeRequest,
   onclaudeoff,
 }: {
+  word: string;
   meanings: MeaningLine[];
   held: Held<readonly MeaningLine[]>;
   // Present for a verb.
@@ -97,6 +102,13 @@ async function replaceLines(improved: MeaningLine[]) {
         failure="Claude couldn't improve the meanings."
         onclick={() => claudeRequest && call.run(() => improve(claudeRequest))}
       />
+    {:else if prepositions !== undefined}
+      <!-- Grammar links to Pealim too, but nothing there says that Pealim names prepositions. -->
+      <ExternalLink
+        label="Prepositions on {LINKS.pealim.label}"
+        url={buildLinkUrl(LINKS.pealim, word)}
+        blankInput={INPUT_NAMES.word}
+      />
     {/if}
   {/snippet}
   <MeaningsInput bind:meanings {held} {prepositions} deckWords={deckWords.others} />
@@ -107,6 +119,10 @@ async function replaceLines(improved: MeaningLine[]) {
     />
   {/if}
   {#if prepositions !== undefined}
-    <PrepositionHelp suggested={prepositions.suggested} />
+    <PrepositionHelp
+      {word}
+      claudeReady={improvement !== undefined}
+      suggested={prepositions.suggested}
+    />
   {/if}
 </Section>

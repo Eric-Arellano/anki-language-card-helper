@@ -195,6 +195,28 @@ describe('CardEditor', () => {
         `https://www.pealim.com/search/?q=${encodeURIComponent('דג')}`,
       );
     });
+
+    test("is in the help on a verb's prepositions too", async () => {
+      await renderConnectedEditor();
+      await typeInto(wordInput(), 'לחכות');
+      await choosePartOfSpeech('Verb');
+      const meanings = screen.getByRole('region', { name: 'Meanings' });
+      expect(within(meanings).getByRole('link', { name: 'Pealim' }).getAttribute('href')).toBe(
+        `https://www.pealim.com/search/?q=${encodeURIComponent('לחכות')}`,
+      );
+    });
+  });
+
+  describe('the link to Tatoeba', () => {
+    test('waits for the learner to open the examples to write one', async () => {
+      await renderConnectedEditor();
+      await fillDag();
+      expect(screen.queryByRole('link', { name: 'Tatoeba' })).toBeNull();
+      await addExample();
+      expect(screen.getByRole('link', { name: 'Tatoeba' }).getAttribute('href')).toBe(
+        `https://tatoeba.org/en/sentences/search?from=heb&to=eng&query=${encodeURIComponent('דג')}`,
+      );
+    });
   });
 
   describe('a link that needs an input still blank', () => {

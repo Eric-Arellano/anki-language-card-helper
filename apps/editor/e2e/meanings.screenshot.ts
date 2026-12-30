@@ -48,6 +48,17 @@ test('verb', async ({ page }) => {
   await expectScreenshots(meanings(page), 'verb');
 });
 
+test.describe('without Claude', () => {
+  test.use({ anki: { scenario: 'no-claude-key' } });
+
+  test('verb-without-claude', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'חיכה');
+    await pickWiktionaryEntry(page, /^to wait/);
+    await expect(meanings(page).getByText('Wiktionary lists')).toBeVisible();
+    await expectScreenshots(meanings(page), 'verb-without-claude');
+  });
+});
+
 test('preposition-help', async ({ page }) => {
   await typeWordIntoNewCard(page, 'חיכה');
   await pickWiktionaryEntry(page, /^to wait/);

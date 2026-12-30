@@ -243,6 +243,7 @@ $effect(() => keepWordInProgress(wordInProgress));
   />
 
   <MeaningsSection
+    {word}
     bind:meanings={draft.inputs.meanings}
     held={held?.inputs.meanings}
     {prepositions}

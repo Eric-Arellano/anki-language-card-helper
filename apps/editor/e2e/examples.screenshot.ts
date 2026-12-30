@@ -27,6 +27,12 @@ test.describe('without Claude', () => {
     await startSefer(page);
     await expectScreenshots(examples(page), 'without-claude');
   });
+
+  test('write-without-claude', async ({ page }) => {
+    await startSefer(page);
+    await addExample(page);
+    await expectScreenshots(examples(page), 'write-without-claude');
+  });
 });
 
 test('example-help', async ({ page }) => {
