@@ -21,8 +21,16 @@ export async function savePicture(target: Page | Locator, name: string): Promise
   await compress(file);
 }
 
-/** Saves the page's width from the top of `first` to the bottom of `last`, with a little room. */
-export async function saveBetween(first: Locator, last: Locator, name: string): Promise<void> {
+/**
+ * Saves the page's width from the top of `first` to the bottom of `last`, with a little room. `inset` is
+ * what it leaves out at each side, by default up to the inside of a section's border.
+ */
+export async function saveBetween(
+  first: Locator,
+  last: Locator,
+  name: string,
+  { inset = 17 }: { inset?: number } = {},
+): Promise<void> {
   const page = first.page();
   const window = page.viewportSize();
   const [top, bottom] = [await first.boundingBox(), await last.boundingBox()];
@@ -32,9 +40,9 @@ export async function saveBetween(first: Locator, last: Locator, name: string): 
   await page.screenshot({
     path: file,
     clip: {
-      x: 17,
+      x: inset,
       y: top.y - margin,
-      width: window.width - 34,
+      width: window.width - 2 * inset,
       height: bottom.y + bottom.height - top.y + 2 * margin,
     },
   });

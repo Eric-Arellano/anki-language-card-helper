@@ -4,6 +4,7 @@ import {
   attachImages,
   betterCardsRow,
   choosePartOfSpeech,
+  editorHeader,
   openEditor,
   openNoteFromDeck,
   openSettings,
@@ -274,6 +275,35 @@ test.describe('with Claude improving the meanings of לשמור', () => {
   });
 });
 
+test.describe('with Claude shortening the meanings of כלב', () => {
+  test.use({ anki: { scenario: 'claude-meanings-kelev' }, deviceScaleFactor: 2 });
+
+  test('editor-claude-shortened', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'כלב');
+    await pickWiktionaryEntry(page, /^dog \(the species/);
+    const meanings = sectionTitled(page, 'Meanings');
+    await meanings.getByRole('button', { name: 'Improve with Claude' }).click();
+    const definition = meanings.getByText('Wiktionary: “dog (the species');
+    await expect(definition).toBeVisible();
+    await fitWindowToPage(page, HALF);
+    // Only the first meaning, since the second is an insult.
+    await saveBetween(meanings, definition, 'editor-claude-shortened');
+  });
+});
+
+test.describe('with Claude ready to check', () => {
+  test.use({ deviceScaleFactor: 2 });
+
+  test('editor-claude-check-buttons', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'ספר');
+    await pickWiktionaryEntry(page, 'book');
+    await page.getByRole('checkbox', { name: 'book', exact: true }).check();
+    await expect(saveBar(page).getByRole('button', { name: 'Add without check' })).toBeEnabled();
+    await fitWindowToPage(page, HALF);
+    await saveBetween(saveBar(page), saveBar(page), 'editor-claude-check-buttons');
+  });
+});
+
 test.describe('with Claude finding a fault in כלב', () => {
   test.use({ anki: { scenario: 'claude-check-kelev' }, deviceScaleFactor: 2 });
 
@@ -289,6 +319,23 @@ test.describe('with Claude finding a fault in כלב', () => {
     await expect(check.getByRole('listitem')).toHaveCount(1);
     await fitWindowToPage(page, HALF);
     await saveBetween(check, check, 'editor-claude-check');
+  });
+});
+
+test.describe('with the Anthropic account out of credit', () => {
+  test.use({ anki: { scenario: 'claude-no-credit' }, deviceScaleFactor: 2 });
+
+  test('editor-claude-no-credit', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'ספר');
+    await pickWiktionaryEntry(page, 'book');
+    await page.getByRole('checkbox', { name: 'book', exact: true }).check();
+    await saveBar(page).getByRole('button', { name: 'Check and add' }).click();
+    const status = editorHeader(page).getByRole('status');
+    await expect(status.getByText('is out of credit')).toBeVisible();
+    await fitWindowToPage(page, HALF);
+    const header = editorHeader(page);
+    // The header has no border, and its text reaches its edges.
+    await saveBetween(header, header, 'editor-claude-no-credit', { inset: 4 });
   });
 });
 
