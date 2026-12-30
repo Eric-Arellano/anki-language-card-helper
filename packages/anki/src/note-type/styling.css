@@ -74,11 +74,17 @@ code#typeans { font-family: inherit; font-size: 1.1em; }
 .asks-prepositions .prep bdi { display: none; }
 .asks-prepositions .prep::before { content: "?"; font-weight: 600; }
 
-/* The deck's other words for a meaning, after an “also” that the Writing front turns into “not”. */
+/* The deck's other words for a meaning, on a line under it. The parentheses are for where this
+   Styling doesn't reach. */
 
-.other-words { font-size: .9em; opacity: .8; }
-.asks-prepositions .also { display: none; }
-.asks-prepositions .other-words::before { content: ", not"; }
+.other-words { display: block; font-size: .8em; line-height: 1.5; opacity: .7; }
+.other-words::before { content: "also "; }
+.asks-prepositions .other-words::before { content: "not "; }
+.other-words .plain, .other-words + br { display: none; }
+/* Level with the English, past its number. */
+.meanings:has(br) .other-words { padding-inline-start: 1.4em; }
+/* One meaning alone has no left edge to read down. */
+.meanings:has(.other-words):not(:has(br)) { text-align: center; }
 
 /* Answers */
 

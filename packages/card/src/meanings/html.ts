@@ -7,10 +7,13 @@
 //
 //   1. to keep <span class="prep"><bdi lang="he">אֶת</bdi></span><br>2. to go<span class="no-prep"></span>
 //
-// Last come the deck's other words for the meaning, if it names any. The Styling turns “also” into
-// “not” on the Writing front:
+// Last come the deck's other words for the meaning, if it names any:
 //
-//   car<span class="other-words"><span class="also">, also</span> <bdi lang="he">אוֹטוֹ</bdi></span>
+//   car<span class="other-words"><span class="plain"> (also </span><bdi lang="he">אוֹטוֹ</bdi><span class="plain">)</span></span>
+//
+// The Styling puts them on a line of their own, after “not” on the Writing front and “also” elsewhere.
+// It hides the plain text, which is for where it doesn't reach, such as Anki's Browse list.
+// *Rejected: after a comma, because a meaning's own commas make “not אוֹטוֹ” read as one more synonym.*
 //
 // The names are written on each save and never edited, so `meaningsFromHtml` leaves them out.
 //
@@ -55,7 +58,7 @@ function otherWordsHtml(words: readonly string[]): string {
       type === 'element' ? `<bdi lang="he">${textToAnkiFieldHtml(value)}</bdi>` : value,
     )
     .join('');
-  return `<span class="other-words"><span class="also">, also</span> ${list}</span>`;
+  return `<span class="other-words"><span class="plain"> (also </span>${list}<span class="plain">)</span></span>`;
 }
 
 export function meaningsToAnkiFieldHtml(

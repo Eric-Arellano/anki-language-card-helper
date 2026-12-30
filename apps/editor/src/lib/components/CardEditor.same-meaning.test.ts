@@ -20,8 +20,8 @@ import { ankiSearches, checkRequests, saveRequests } from './testing/requests-ma
 
 const mechonit = noteInfo('מכונית');
 const CAR_ALSO_MECHONIT =
-  'car<span class="other-words"><span class="also">, also</span> ' +
-  '<bdi lang="he">מְכוֹנִית</bdi></span>';
+  'car<span class="other-words"><span class="plain"> (also </span>' +
+  '<bdi lang="he">מְכוֹנִית</bdi><span class="plain">)</span></span>';
 
 const NOTICE =
   'Your deck also has מְכוֹנִית for “car”, so the Writing card will say “not מְכוֹנִית”. ' +
@@ -63,7 +63,7 @@ describe('CardEditor', () => {
       );
       await screen.findByText(/Your deck also has/);
       await fireEvent.click(screen.getByRole('button', { name: 'Save without check' }));
-      expect(saveBar().getByText('car, also מְכוֹנִית')).toBeTruthy();
+      expect(saveBar().getByText('car (also מְכוֹנִית)')).toBeTruthy();
       await fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
       await screen.findByText('Saved to Anki.');
       expect(saveRequests(requests)[0]?.body).toMatchObject({

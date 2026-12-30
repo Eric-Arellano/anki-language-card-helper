@@ -4,7 +4,8 @@ import { meaningsFromHtml, meaningsToAnkiFieldHtml, otherWordsFromHtml } from '.
 import type { Meaning } from './line.ts';
 
 const CAR_HTML =
-  'car<span class="other-words"><span class="also">, also</span> <bdi lang="he">אוֹטוֹ</bdi></span>';
+  'car<span class="other-words"><span class="plain"> (also </span><bdi lang="he">אוֹטוֹ</bdi>' +
+  '<span class="plain">)</span></span>';
 
 const LISHMOR_HTML =
   '1. to keep, save <span class="prep"><bdi lang="he">אֶת</bdi></span>' +
@@ -59,8 +60,9 @@ describe('meaningsToAnkiFieldHtml', () => {
         ),
       ).toBe(
         'to go <span class="prep"><bdi lang="he">לְ־</bdi></span>' +
-          '<span class="other-words"><span class="also">, also</span> ' +
-          '<bdi lang="he">לִנְסֹעַ</bdi> or <bdi lang="he">לָלֶכֶת</bdi></span>',
+          '<span class="other-words"><span class="plain"> (also </span>' +
+          '<bdi lang="he">לִנְסֹעַ</bdi> or <bdi lang="he">לָלֶכֶת</bdi>' +
+          '<span class="plain">)</span></span>',
       );
     });
   });
@@ -133,7 +135,7 @@ describe('otherWordsFromHtml', () => {
     test('leaves them in the English', () => {
       const html = CAR_HTML.replace('</bdi>', '</bdi> (slang)');
       expect(otherWordsFromHtml(html)).toEqual(new Map());
-      expect(meaningsFromHtml(html)).toStrictEqual([{ english: 'car, also אוֹטוֹ (slang)' }]);
+      expect(meaningsFromHtml(html)).toStrictEqual([{ english: 'car (also אוֹטוֹ (slang))' }]);
     });
   });
 });

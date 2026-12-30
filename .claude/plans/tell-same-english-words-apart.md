@@ -3,7 +3,7 @@
 ## Context
 
 A Writing card shows English and asks for the Hebrew, and one English word can be several Hebrew ones. A word that is
-added or saved now names the deck's other words on its cards, as “car, not אוטו”, but those words don't name it back.
+added or saved now names the deck's other words on its cards, as “not אוטו” under “car”, but those words don't name it back.
 For the rest, a learner is still meant to write a “Writing hint”, or brackets in the meaning. Both ask a beginner to know
 something they don't: that Hebrew splits “to know” into לדעת and להכיר, as Spanish does with *saber* and *conocer*, and how the two
 differ.
@@ -56,8 +56,9 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 
 ### Two words in the deck
 
-- **The card names the other word.** Where two words list the same English, the Writing front says “car, not אוטו”, and
-  every back says “car, also אוטו”. The card helper fills this in, since it is a fact about the deck and not a guess.
+- **The card names the other word.** Where two words list the same English, the Writing front says “not אוטו” in gray
+  under “car”, and every back says “also אוטו”. The card helper fills this in, since it is a fact about the deck and not
+  a guess.
   - *Rejected: brackets someone writes, because a beginner doesn't know the difference, and true synonyms have none.*
   - *Rejected: accepting either word, because the learner could always type the one they like.*
   - *Rejected: an example's English on the front, because it can't separate synonyms and makes every review longer.*
@@ -72,7 +73,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - **Only the names in another word's `Meanings` ever change**, and only where the field reads back exactly as the card
   helper writes it. The review says so when it leaves a word alone.
 - **The names live in `Meanings`**, as prepositions do, so there is no new field and no full sync. They read correctly
-  as “also אוטו” where our Styling doesn't reach, such as the Browse table or a Styling the learner edited.
+  as “car (also אוטו)” where our Styling doesn't reach, such as the Browse table or a Styling the learner edited.
   `otherWordsFromHtml` reads them back only where they are exactly as the card helper writes them.
 - **A name isn't the learner's to edit, so it is never in the draft.** Leaving a word whose names are out of date asks
   nothing, but Save is offered, so an older word can catch up. A word deleted in Anki stays named until the next save,
@@ -104,7 +105,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
   `Meanings`. `writes.py` takes no other field for them, checks each as `save_note` does, and refuses the whole request
   if one has changed in Anki. The page then searches again and goes back to the review.
 - A save compares the word's old meanings and its new ones, so a word that stops meaning “car” is no longer named.
-- `SaveReview.svelte` adds a line for each: “מכונית will change too. Its Writing card will say “car, not רכב”.” Two
+- `SaveReview.svelte` adds a line for each: “מכונית will change too. Its Writing card will say “not רכב”.” Two
   presses of Cmd+Enter still add the word.
 - The notice in `OtherWords.svelte` says that both cards will name each other, and `/he/cards/` no longer says to open an
   older word and save it. `AGENTS.md`'s rule on writes and `/he/privacy/` say that these buttons can change other words

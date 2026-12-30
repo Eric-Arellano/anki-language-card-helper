@@ -103,6 +103,22 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
       typed: 'רכב טוב',
     });
   });
+
+  test('rechev-writing-front, naming other words for one of several meanings', async ({
+    page,
+    sandbox,
+  }) => {
+    await typeWordIntoNewCard(page, 'רכב');
+    await typeEnglishMeaning(page, 'car');
+    const meanings = sectionTitled(page, 'Meanings');
+    await meanings.getByRole('button', { name: '+ Another meaning' }).click();
+    await typeEnglishMeaning(page, 'upper millstone', 1);
+    await choosePartOfSpeech(page, 'Noun');
+    await page.getByText('Masculine', { exact: true }).click();
+    await addToDeck(page);
+    await openCard(page, sandbox.url, { word: 'רכב', cardType: 'Writing' }, 'front');
+    await expectScreenshots(page, 'rechev-writing-front-several-meanings', ['mobile']);
+  });
 });
 
 // Slang that Wiktionary lacks, so its cards show the answer without niqqud and have nothing to play.

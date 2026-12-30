@@ -1,5 +1,5 @@
 // The deck's other words for a meaning. Where nothing in the English tells two words apart, each card
-// names the other: `car, not אוֹטוֹ` on a Writing front, and `car, also אוֹטוֹ` elsewhere.
+// names the other: “not אוֹטוֹ” under “car” on a Writing front, and “also אוֹטוֹ” elsewhere.
 // *Rejected: asking the learner for a hint, because a beginner doesn't know how the words differ, and
 // true synonyms don't.*
 // *Rejected: accepting either word as the answer, because the learner could always type the one they

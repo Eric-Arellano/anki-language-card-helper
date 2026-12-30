@@ -45,7 +45,7 @@ carry as comments.
 - **A variant's back names the word it is a form of**, from `Word pointed`, since the variant's
   answer alone doesn't say which card it belongs with.
 - **A class names the field it shows or its role on the card.** Gender and part of speech are
-  `data-` attributes, as the binyan is. `prep`, `no-prep`, `other-words`, `also` and `sep` are the
+  `data-` attributes, as the binyan is. `prep`, `no-prep`, `other-words`, `plain` and `sep` are the
   exceptions: the app writes them into `Meanings` and `Examples`, so renaming them would need every
   note rewritten. `.notes` shows `Comments`, a field that was once named “Notes”.
 - **Every `tts` tag names `voices=Apple_Carmit_(Enhanced)`.** Anki takes the first voice listed

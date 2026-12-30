@@ -93,11 +93,11 @@ hint, because ספר could also be read as:" סַפָּר, "barber"; סָפַר,
 
 One English word can be several Hebrew words. רכב, מכונית, and אוטו all mean "car", so you couldn't
 know which one a Writing card wants if it asked only for "car". When your deck has more than one, the
-Writing card names the others: "car, not מְכוֹנִית or אוֹטוֹ". The back of each card says "also" instead,
-so you see the words together.
+Writing card says under "car" which words it doesn't want: "not מְכוֹנִית or אוֹטוֹ". The back of each card
+says "also" instead, so you see the words together.
 
-![A Writing card for רכב. The front shows "car, not מְכוֹנִית or אוֹטוֹ". The back shows "car, also
-מְכוֹנִית or אוֹטוֹ", with רכב טוב typed correctly.](../../../assets/showcase/card-writing-other-word.png)
+![A Writing card for רכב. The front shows "car", and under it "not מְכוֹנִית or אוֹטוֹ". The back shows
+"car", and under it "also מְכוֹנִית or אוֹטוֹ", with רכב טוב typed correctly.](../../../assets/showcase/card-writing-other-word.png)
 
 The card helper finds the other words in your deck when you add or save a word. An older word doesn't
 name a new one until you open the older word and save it.
