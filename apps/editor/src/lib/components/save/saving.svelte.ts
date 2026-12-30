@@ -22,8 +22,8 @@ export type WordToSave = NoteToSave & { draft: CardDraft };
 // time, and two values could disagree.*
 export type SavingStatus =
   | { kind: 'idle' }
-  // `reopened` says why a confirmed review is open again, with Anki unchanged.
-  | { kind: 'reviewing'; withClaude: boolean; reopened?: string }
+  // `reopenedBecause` says why a confirmed review is open again, with Anki unchanged.
+  | { kind: 'reviewing'; withClaude: boolean; reopenedBecause?: string }
   // A check the human asked for outside a review, which saves nothing.
   | { kind: 'checked' }
   | { kind: 'sending' }
@@ -35,12 +35,12 @@ export type SavingStatus =
 
 // What Anki writes. A word that someone edited in Anki stays as it is.
 function notesToChange(changes: readonly OtherNoteChange[]): OtherNote[] {
-  return changes.flatMap(({ noteId, mod, meaningsHtml }) =>
-    meaningsHtml === undefined ? [] : { noteId, mod, meanings: meaningsHtml },
+  return changes.flatMap(({ noteId, mod, newMeaningsHtml }) =>
+    newMeaningsHtml === undefined ? [] : { noteId, mod, meanings: newMeaningsHtml },
   );
 }
 
-function includesAll(reviewed: readonly OtherNote[], found: readonly OtherNote[]): boolean {
+function wereAllReviewed(reviewed: readonly OtherNote[], found: readonly OtherNote[]): boolean {
   return found.every(({ noteId, meanings }) =>
     reviewed.some((other) => other.noteId === noteId && other.meanings === meanings),
   );
@@ -84,15 +84,15 @@ export function createSaving({
     const held = heldNote();
     const { draft, attachments, fieldsWith } = word();
     const suspended = cardTypesToSuspend();
-    const reviewed = notesToChange(deckWords().naming.otherNotes);
+    const reviewed = notesToChange(deckWords().naming.otherNoteChanges);
     const withClaude = status.kind === 'reviewing' && status.withClaude;
     status = { kind: 'sending' };
     try {
-      const { names, otherNotes: changes } = await deckWords().settledNaming();
-      const otherNotes = notesToChange(changes);
+      const { names, otherNoteChanges } = await deckWords().settledNaming();
+      const otherNotes = notesToChange(otherNoteChanges);
       // The learner confirmed before the search answered, and no other word changes unseen.
-      if (!includesAll(reviewed, otherNotes)) {
-        status = { kind: 'reviewing', withClaude, reopened: FOUND_SINCE_REVIEW };
+      if (!wereAllReviewed(reviewed, otherNotes)) {
+        status = { kind: 'reviewing', withClaude, reopenedBecause: FOUND_SINCE_REVIEW };
         return;
       }
       const withTheWord = { cardTypesToSuspend: suspended, otherNotes };
@@ -113,7 +113,7 @@ export function createSaving({
       }
       if (error instanceof AddonError && error.status === 412) {
         deckWords().searchAgain();
-        status = { kind: 'reviewing', withClaude, reopened: describeError(error).message };
+        status = { kind: 'reviewing', withClaude, reopenedBecause: describeError(error).message };
         return;
       }
       status = describeFailure(

@@ -4,7 +4,7 @@ import {
   meaningsFromHtml,
   meaningsToAnkiFieldHtml,
   otherWordsFromHtml,
-  withOtherWords,
+  replaceOtherWords,
 } from './html.ts';
 import type { Meaning } from './line.ts';
 
@@ -152,11 +152,11 @@ describe('otherWordsFromHtml', () => {
   });
 });
 
-describe('withOtherWords', () => {
+describe('replaceOtherWords', () => {
   test('replaces the names, and keeps the rest', () => {
-    expect(withOtherWords(CAR_HTML, new Map())).toBe('car');
-    expect(withOtherWords('car', new Map([['car', ['אוֹטוֹ']]]))).toBe(CAR_HTML);
-    expect(withOtherWords(LISHMOR_HTML, new Map())).toBe(LISHMOR_HTML);
+    expect(replaceOtherWords(CAR_HTML, new Map())).toBe('car');
+    expect(replaceOtherWords('car', new Map([['car', ['אוֹטוֹ']]]))).toBe(CAR_HTML);
+    expect(replaceOtherWords(LISHMOR_HTML, new Map())).toBe(LISHMOR_HTML);
   });
 
   test.each([
@@ -165,6 +165,6 @@ describe('withOtherWords', () => {
     { edit: 'numbers from 2', html: '2. car<br>3. cart' },
     { edit: 'nothing left', html: '' },
   ])('refuses a field that someone edited in Anki: $edit', ({ html }) => {
-    expect(withOtherWords(html, new Map([['car', ['אוֹטוֹ']]]))).toBeUndefined();
+    expect(replaceOtherWords(html, new Map([['car', ['אוֹטוֹ']]]))).toBeUndefined();
   });
 });

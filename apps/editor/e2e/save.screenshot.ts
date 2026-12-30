@@ -54,7 +54,7 @@ test.describe('with מכונית and אוטו in the deck for “car”', () => 
   test.use({ anki: { scenario: 'same-meaning' } });
 
   test('review-other-words', async ({ page }) => {
-    await reviewRechev(page);
+    await reviewAddingRechev(page);
     await expectScreenshots(saveBar(page), 'review-other-words');
   });
 
@@ -68,7 +68,7 @@ test.describe('with מכונית and אוטו in the deck for “car”', () => 
         },
       }),
     );
-    await reviewRechev(page);
+    await reviewAddingRechev(page);
     await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
     await expect(saveBar(page).getByRole('alert')).toBeVisible();
     await expectScreenshots(saveBar(page), 'review-again');
@@ -207,7 +207,7 @@ async function finishSefer(page: Page) {
   await expect(page.getByText('could also be read as:')).toBeVisible();
 }
 
-async function reviewRechev(page: Page) {
+async function reviewAddingRechev(page: Page) {
   await typeWordIntoNewCard(page, 'רכב');
   await pickWiktionaryEntry(page, /^vehicle/);
   await teachOnlyMeaning(page, 'car');

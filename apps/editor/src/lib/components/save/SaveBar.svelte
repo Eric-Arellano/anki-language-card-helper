@@ -173,8 +173,8 @@ function focusUnlessOutdated(element: HTMLElement) {
       {fields}
       {cardsToStudy}
       {changes}
-      otherNotes={deckWords.naming.otherNotes}
-      reopened={saving.status.reopened}
+      otherNoteChanges={deckWords.naming.otherNoteChanges}
+      reopenedBecause={saving.status.reopenedBecause}
       outdated={reviewOutdated}
     />
     {#if saving.status.withClaude && check.checking !== undefined}

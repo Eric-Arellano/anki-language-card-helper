@@ -40,15 +40,15 @@ describe('changesToOtherNotes', () => {
         noteId: 1,
         mod: 1,
         word: 'מְכוֹנִית',
-        effect: { kind: 'names', word: 'רֶכֶב' },
-        meaningsHtml: car('car', ['אוֹטוֹ', 'רֶכֶב']),
+        effect: { kind: 'startsNaming', word: 'רֶכֶב' },
+        newMeaningsHtml: car('car', ['אוֹטוֹ', 'רֶכֶב']),
       },
       {
         noteId: 2,
         mod: 1,
         word: 'אוֹטוֹ',
-        effect: { kind: 'names', word: 'רֶכֶב' },
-        meaningsHtml: car('(colloquial) car', ['מְכוֹנִית', 'רֶכֶב']),
+        effect: { kind: 'startsNaming', word: 'רֶכֶב' },
+        newMeaningsHtml: car('(colloquial) car', ['מְכוֹנִית', 'רֶכֶב']),
       },
     ]);
   });
@@ -75,7 +75,7 @@ describe('changesToOtherNotes', () => {
     const letayel = deckNote(2, 'לְטַיֵּל', 'to walk');
     const linsoa: SavedWord = { ...rechev(['to go']), word: 'לִנְסֹעַ', spellings: ['לנסוע'] };
     const [change] = changesToOtherNotes(linsoa, [lalechet, letayel]);
-    expect(change?.meaningsHtml).toBe(
+    expect(change?.newMeaningsHtml).toBe(
       meaningsToAnkiFieldHtml(
         [{ english: 'to go', preposition: 'ל' }, { english: 'to leave' }, { english: 'to walk' }],
         new Map([
@@ -89,7 +89,7 @@ describe('changesToOtherNotes', () => {
   test('gives no new field for one that someone edited in Anki', () => {
     const edited = { ...mechonit, meaningsHtml: '<b>car</b>' };
     expect(changesToOtherNotes(rechev(['car']), [edited])).toMatchObject([
-      { word: 'מְכוֹנִית', meaningsHtml: undefined },
+      { word: 'מְכוֹנִית', newMeaningsHtml: undefined },
     ]);
   });
 
@@ -109,7 +109,7 @@ describe('changesToOtherNotes', () => {
 
     test('takes its name away once it no longer means the same', () => {
       expect(changesToOtherNotes(rechev(['vehicle'], held), [namesRechev, held])).toMatchObject([
-        { effect: { kind: 'stopsNaming', word: 'רֶכֶב' }, meaningsHtml: 'car' },
+        { effect: { kind: 'stopsNaming', word: 'רֶכֶב' }, newMeaningsHtml: 'car' },
       ]);
     });
 
@@ -119,7 +119,7 @@ describe('changesToOtherNotes', () => {
       expect(
         changesToOtherNotes(rechev(['car'], unpointed), [namesUnpointed, unpointed]),
       ).toMatchObject([
-        { effect: { kind: 'names', word: 'רֶכֶב' }, meaningsHtml: car('car', ['רֶכֶב']) },
+        { effect: { kind: 'startsNaming', word: 'רֶכֶב' }, newMeaningsHtml: car('car', ['רֶכֶב']) },
       ]);
     });
 
@@ -127,10 +127,10 @@ describe('changesToOtherNotes', () => {
       expect(changesToOtherNotes(rechev(['car'], held), [namesRechev, oto, held])).toMatchObject([
         {
           word: 'מְכוֹנִית',
-          effect: { kind: 'catchesUp' },
-          meaningsHtml: car('car', ['אוֹטוֹ', 'רֶכֶב']),
+          effect: { kind: 'updatesOtherNames' },
+          newMeaningsHtml: car('car', ['אוֹטוֹ', 'רֶכֶב']),
         },
-        { word: 'אוֹטוֹ', effect: { kind: 'names', word: 'רֶכֶב' } },
+        { word: 'אוֹטוֹ', effect: { kind: 'startsNaming', word: 'רֶכֶב' } },
       ]);
     });
   });

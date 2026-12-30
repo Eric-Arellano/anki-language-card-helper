@@ -3,7 +3,7 @@
 
 import { sharedSenses } from '@anki-hebrew/dictionary/senses.ts';
 import { isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
-import { otherWordsFromHtml, withOtherWords } from './html.ts';
+import { otherWordsFromHtml, replaceOtherWords } from './html.ts';
 import { type DeckWord, otherWordsFor } from './other-words.ts';
 
 /** A word in the deck, with what a save needs to change it. */
@@ -32,18 +32,18 @@ export type OtherNoteChange = Pick<DeckNote, 'noteId' | 'mod' | 'word'> & {
    * The note's new `Meanings`, or `undefined` where someone edited the field in Anki, since writing it
    * again could lose what they did.
    */
-  meaningsHtml: string | undefined;
+  newMeaningsHtml: string | undefined;
 };
 
 /** What changes on the other note's cards, as far as the word being saved goes. */
 export type NamingEffect =
   // They start to name it, or its new spelling.
-  | { kind: 'names'; word: string }
+  | { kind: 'startsNaming'; word: string }
   | { kind: 'stopsNaming'; word: string }
   // They name it rightly already, but not the deck's other words for the same English.
-  | { kind: 'catchesUp' };
+  | { kind: 'updatesOtherNames' };
 
-type Names = { english: string; before: readonly string[]; after: readonly string[] };
+type NameChange = { english: string; before: readonly string[]; after: readonly string[] };
 
 function includesWord(words: readonly string[], word: string): boolean {
   return words.some((other) => isSamePointedText(other, word));
@@ -53,16 +53,24 @@ function areSameWords(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((word) => includesWord(b, word));
 }
 
-function effectOf(changed: readonly Names[], word: string, heldWord: string): NamingEffect {
-  if (changed.some(({ before, after }) => includesWord(after, word) && !includesWord(before, word)))
-    return { kind: 'names', word };
+function effectOf(
+  nameChanges: readonly NameChange[],
+  word: string,
+  wordInAnki: string,
+): NamingEffect {
   if (
-    changed.some(
-      ({ before, after }) => includesWord(before, heldWord) && !includesWord(after, heldWord),
+    nameChanges.some(
+      ({ before, after }) => includesWord(after, word) && !includesWord(before, word),
     )
   )
-    return { kind: 'stopsNaming', word: heldWord };
-  return { kind: 'catchesUp' };
+    return { kind: 'startsNaming', word };
+  if (
+    nameChanges.some(
+      ({ before, after }) => includesWord(before, wordInAnki) && !includesWord(after, wordInAnki),
+    )
+  )
+    return { kind: 'stopsNaming', word: wordInAnki };
+  return { kind: 'updatesOtherNames' };
 }
 
 /**
@@ -77,7 +85,7 @@ export function changesToOtherNotes(
   function isSaved({ noteId }: DeckNote): boolean {
     return noteId === saved.noteId;
   }
-  const heldWord = notes.find(isSaved)?.word ?? saved.word;
+  const wordInAnki = notes.find(isSaved)?.word ?? saved.word;
   // In its place, so that a name keeps its place in a list.
   const deck: readonly (DeckWord & { spelling?: string })[] = notes.some(isSaved)
     ? notes.map((note) => (isSaved(note) ? saved : note))
@@ -87,29 +95,29 @@ export function changesToOtherNotes(
     .filter((note) => !isSaved(note) && !saved.spellings.includes(note.spelling))
     .flatMap((note) => {
       const others = deck.filter(({ spelling }) => spelling !== note.spelling);
-      const held = otherWordsFromHtml(note.meaningsHtml);
-      const changed: Names[] = note.meanings
+      const namesNow = otherWordsFromHtml(note.meaningsHtml);
+      const nameChanges: NameChange[] = note.meanings
         .filter(
           (english) =>
             sharedSenses([english], [...saved.meaningsBefore, ...saved.meanings]).length > 0,
         )
         .map((english) => ({
           english,
-          before: held.get(english) ?? [],
+          before: namesNow.get(english) ?? [],
           after: otherWordsFor(english, others).named,
         }))
         .filter(({ before, after }) => !areSameWords(before, after));
-      if (changed.length === 0) return [];
+      if (nameChanges.length === 0) return [];
       const names = new Map([
-        ...held,
-        ...changed.map(({ english, after }) => [english, after] as const),
+        ...namesNow,
+        ...nameChanges.map(({ english, after }) => [english, after] as const),
       ]);
       return {
         noteId: note.noteId,
         mod: note.mod,
         word: note.word,
-        effect: effectOf(changed, saved.word, heldWord),
-        meaningsHtml: withOtherWords(note.meaningsHtml, names),
+        effect: effectOf(nameChanges, saved.word, wordInAnki),
+        newMeaningsHtml: replaceOtherWords(note.meaningsHtml, names),
       };
     });
 }

@@ -16,12 +16,12 @@ const mechonitChange: OtherNoteChange = {
   noteId: 1751762491688,
   mod: 1,
   word: 'מְכוֹנִית',
-  effect: { kind: 'names', word: 'רֶכֶב' },
-  meaningsHtml: 'car (also רֶכֶב)',
+  effect: { kind: 'startsNaming', word: 'רֶכֶב' },
+  newMeaningsHtml: 'car (also רֶכֶב)',
 };
 
-function naming(...otherNotes: OtherNoteChange[]): Naming {
-  return { names: NO_OTHER_WORDS, otherNotes };
+function naming(...otherNoteChanges: OtherNoteChange[]): Naming {
+  return { names: NO_OTHER_WORDS, otherNoteChanges };
 }
 
 /** The review of a new word, which shows `shown`, while the search under way finds `found`. */
@@ -66,12 +66,12 @@ describe('createSaving', () => {
     expect(saving.status).toEqual({
       kind: 'reviewing',
       withClaude: false,
-      reopened: FOUND_SINCE_REVIEW,
+      reopenedBecause: FOUND_SINCE_REVIEW,
     });
   });
 
   test('sends nothing for a word that someone edited in Anki', async () => {
-    const leftAlone = naming({ ...mechonitChange, meaningsHtml: undefined });
+    const leftAlone = naming({ ...mechonitChange, newMeaningsHtml: undefined });
     const { saving } = startReview({ shown: naming(), found: leftAlone });
     await saving.confirm();
     expect(vi.mocked(addNote).mock.calls[0]?.[1].otherNotes).toEqual([]);
@@ -86,6 +86,10 @@ describe('createSaving', () => {
     });
     await saving.confirm();
     expect(searchAgain).toHaveBeenCalledOnce();
-    expect(saving.status).toEqual({ kind: 'reviewing', withClaude: false, reopened: message });
+    expect(saving.status).toEqual({
+      kind: 'reviewing',
+      withClaude: false,
+      reopenedBecause: message,
+    });
   });
 });

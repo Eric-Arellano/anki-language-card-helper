@@ -93,7 +93,7 @@ describe('createDeckWords', () => {
     const { deckWords } = startCar({ ownNoteId: mechonit.noteId });
     await searchAnswers();
     expect(deckWords.others).toEqual([]);
-    expect(await deckWords.settledNaming()).toEqual({ names: new Map(), otherNotes: [] });
+    expect(await deckWords.settledNaming()).toEqual({ names: new Map(), otherNoteChanges: [] });
   });
 
   // Such a word names this one until the save.
@@ -113,7 +113,7 @@ describe('createDeckWords', () => {
     deckWords.searchAgain();
     const naming = deckWords.settledNaming();
     await searchAnswers();
-    expect((await naming).otherNotes.map(({ mod }) => mod)).toEqual([mechonit.mod + 1]);
+    expect((await naming).otherNoteChanges.map(({ mod }) => mod)).toEqual([mechonit.mod + 1]);
   });
 
   describe('when a save comes before the search answers', () => {

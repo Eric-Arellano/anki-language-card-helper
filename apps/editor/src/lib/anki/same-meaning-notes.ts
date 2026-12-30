@@ -47,13 +47,15 @@ export async function findSameMeaningNotes(
   anki: AnkiReadClient,
   meanings: readonly string[],
 ): Promise<DeckNote[]> {
-  const sharing = await notesSharingMeaning(anki, meanings);
-  const searched = senseKeys(meanings);
-  const theirSenses = senseKeys(
-    sharing.flatMap(meaningsOf).filter((theirs) => sharedSenses([theirs], meanings).length > 0),
-  ).filter((key) => !searched.includes(key));
-  const further = await notesSharingMeaning(anki, theirSenses);
-  const found = new Map([...sharing, ...further].map((note) => [note.noteId, note]));
+  const directMatches = await notesSharingMeaning(anki, meanings);
+  const searchedKeys = senseKeys(meanings);
+  const sensesOfMatches = senseKeys(
+    directMatches
+      .flatMap(meaningsOf)
+      .filter((theirs) => sharedSenses([theirs], meanings).length > 0),
+  ).filter((key) => !searchedKeys.includes(key));
+  const indirectMatches = await notesSharingMeaning(anki, sensesOfMatches);
+  const found = new Map([...directMatches, ...indirectMatches].map((note) => [note.noteId, note]));
   return [...found.values()]
     .toSorted((a, b) => a.noteId - b.noteId)
     .map((note) => ({

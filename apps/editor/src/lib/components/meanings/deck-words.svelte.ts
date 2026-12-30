@@ -26,7 +26,7 @@ export type Naming = {
   /** The words each meaning will name. */
   names: OtherWords;
   /** The other words whose cards name the wrong words after the save. */
-  otherNotes: readonly OtherNoteChange[];
+  otherNoteChanges: readonly OtherNoteChange[];
 };
 
 export function createDeckWords({
@@ -93,29 +93,34 @@ export function createDeckWords({
   });
 
   /** The word as it is now, which stays so while a save waits for a search. */
-  const saved = $derived({
+  const currentWord = $derived({
     word: word(),
     meanings: meanings(),
     noteId: ownNoteId(),
     spellings: ownWords().map(toComparisonKey),
     meaningsBefore: heldMeanings,
   });
-  type Saved = typeof saved;
+  type CurrentWord = typeof currentWord;
 
-  function withoutOwn(found: readonly DeckNote[], { noteId, spellings }: Saved): DeckWord[] {
+  function withoutOwnNotes(
+    found: readonly DeckNote[],
+    { noteId, spellings }: CurrentWord,
+  ): DeckWord[] {
     return found.filter((note) => note.noteId !== noteId && !spellings.includes(note.spelling));
   }
 
-  function namingFrom(found: readonly DeckNote[], saving: Saved): Naming {
+  function namingFrom(found: readonly DeckNote[], savedWord: CurrentWord): Naming {
     return {
-      names: otherWordsToName(saving.meanings, withoutOwn(found, saving)),
-      otherNotes: changesToOtherNotes(saving, found),
+      names: otherWordsToName(savedWord.meanings, withoutOwnNotes(found, savedWord)),
+      otherNoteChanges: changesToOtherNotes(savedWord, found),
     };
   }
 
-  const others = $derived(withoutOwn(answer ?? [], saved));
+  const others = $derived(withoutOwnNotes(answer ?? [], currentWord));
   const naming = $derived(
-    answer === undefined ? { names: heldNames, otherNotes: [] } : namingFrom(answer, saved),
+    answer === undefined
+      ? { names: heldNames, otherNoteChanges: [] }
+      : namingFrom(answer, currentWord),
   );
 
   return {
@@ -139,13 +144,13 @@ export function createDeckWords({
 
     /** As `naming`, once the search under way answers, for a save that may come before it does. */
     async settledNaming(): Promise<Naming> {
-      const asked = saved;
+      const wordWhenAsked = currentWord;
       const shown = naming;
       try {
         const found = await search.current;
-        return found === undefined ? shown : namingFrom(found, asked);
+        return found === undefined ? shown : namingFrom(found, wordWhenAsked);
       } catch {
-        return { names: heldNames, otherNotes: [] };
+        return { names: heldNames, otherNoteChanges: [] };
       }
     },
 

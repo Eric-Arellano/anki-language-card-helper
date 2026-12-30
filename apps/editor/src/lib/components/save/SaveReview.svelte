@@ -8,7 +8,7 @@ import type { LoadedNote } from '#lib/api/anki.ts';
 import { fieldLabelNamed } from '#lib/field-labels.ts';
 import { cardsNamed } from '#lib/save-messages.ts';
 import FieldLine from '../ui/FieldLine.svelte';
-import OtherNotes from './OtherNotes.svelte';
+import OtherNoteChanges from './OtherNoteChanges.svelte';
 
 let {
   heldNote,
@@ -16,8 +16,8 @@ let {
   fields,
   cardsToStudy,
   changes,
-  otherNotes,
-  reopened,
+  otherNoteChanges,
+  reopenedBecause,
   outdated,
 }: {
   // The note being edited, or `undefined` for a new one.
@@ -31,9 +31,9 @@ let {
   // What the save writes over `heldNote`, keyed by Anki field name.
   changes: Readonly<Record<string, string>>;
   // The other words that name the wrong words after the save.
-  otherNotes: readonly OtherNoteChange[];
+  otherNoteChanges: readonly OtherNoteChange[];
   // Why the review is open again, though the learner confirmed it.
-  reopened: string | undefined;
+  reopenedBecause: string | undefined;
   // The note has changed since Claude was asked about it.
   outdated: boolean;
 } = $props();
@@ -69,8 +69,8 @@ let {
   </dd>
 {/snippet}
 
-{#if reopened !== undefined}
-  <p role="alert" class="basis-full text-amber-400">{reopened}</p>
+{#if reopenedBecause !== undefined}
+  <p role="alert" class="basis-full text-amber-400">{reopenedBecause}</p>
 {/if}
 {#if heldNote === undefined}
   <!-- Not once outdated, since Check and add adds too, and the outdated line says what changed. -->
@@ -104,4 +104,4 @@ let {
     <p class="basis-full">Saving will also make {cardsNamed(cardsToStudy)}.</p>
   {/if}
 {/if}
-<OtherNotes changes={otherNotes} />
+<OtherNoteChanges changes={otherNoteChanges} />
