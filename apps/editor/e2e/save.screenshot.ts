@@ -8,6 +8,7 @@ import {
   pickWiktionaryEntry,
   plantKelevFaults,
   saveBar,
+  teachOnlyMeaning,
   typeEnglishMeaning,
   typeWordIntoNewCard,
 } from './lib/editor.ts';
@@ -47,6 +48,31 @@ test.describe('with nothing set up in Anki', () => {
     await expect(saveBar(page).getByText('Added to the deck.')).toBeVisible();
     await expect(saveBar(page).getByText('Ready to study?')).toBeVisible();
     await expectScreenshots(saveBar(page), 'added-first-word');
+  });
+});
+
+test.describe('with מכונית and אוטו in the deck for “car”', () => {
+  test.use({ anki: { scenario: 'same-meaning' } });
+
+  test('review-other-words', async ({ page }) => {
+    await reviewRechev(page);
+    await expectScreenshots(saveBar(page), 'review-other-words');
+  });
+
+  test('review-again', async ({ page }) => {
+    await page.route('**/api/anki/notes', (route) =>
+      route.fulfill({
+        status: 412,
+        json: {
+          message:
+            "Another word with the same English changed in Anki, so Anki didn't save anything. Try again.",
+        },
+      }),
+    );
+    await reviewRechev(page);
+    await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
+    await expect(saveBar(page).getByRole('alert')).toBeVisible();
+    await expectScreenshots(saveBar(page), 'review-again');
   });
 });
 
@@ -239,6 +265,15 @@ async function finishSefer(page: Page) {
   await expect(saveBar(page).getByText('Still needed')).toHaveCount(0);
   // It moves everything below it, the save bar included.
   await expect(page.getByText('could also be read as:')).toBeVisible();
+}
+
+async function reviewRechev(page: Page) {
+  await typeWordIntoNewCard(page, 'רכב');
+  await pickWiktionaryEntry(page, /^vehicle/);
+  await teachOnlyMeaning(page, 'car');
+  await expect(page.getByText('Your deck also has')).toBeVisible();
+  await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
+  await expect(saveBar(page).getByText('will change too.')).toBeVisible();
 }
 
 async function openKelev(page: Page) {

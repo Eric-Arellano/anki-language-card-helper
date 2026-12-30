@@ -1,36 +1,50 @@
 // @vitest-environment jsdom
+import type { NoteInfo } from '@anki-hebrew/anki/client.ts';
 import { noteInfo } from '@anki-hebrew/anki/testing/real-notes.ts';
+import { meaningsToAnkiFieldHtml } from '@anki-hebrew/card/meanings/html.ts';
 import { fireEvent, screen } from '@testing-library/svelte';
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test } from 'vitest';
 import { kelevNote } from '#tests/real-notes.ts';
 import { outlastTypingPause } from '#tests/typing-pause.ts';
 import {
   addToDeck,
   choosePartOfSpeech,
   choosePreposition,
+  claudeAnswered,
+  clickAdd,
   fillInputs,
   meaningsList,
+  pressCmdEnter,
   renderConnectedEditor,
   saveBar,
   typeInto,
   wholeText,
   wordInput,
 } from './testing/editor-page.ts';
-import { ankiSearches, checkRequests, saveRequests } from './testing/requests-made.ts';
+import { addRequests, ankiSearches, checkRequests, saveRequests } from './testing/requests-made.ts';
 
 const mechonit = noteInfo('מכונית');
-const CAR_ALSO_MECHONIT =
-  'car<span class="other-words"><span class="plain"> (also </span>' +
-  '<bdi lang="he">מְכוֹנִית</bdi><span class="plain">)</span></span>';
+const CAR_ALSO_MECHONIT = alsoNaming('car', 'מְכוֹנִית');
+
+function alsoNaming(english: string, word: string): string {
+  return meaningsToAnkiFieldHtml([{ english }], new Map([[english, [word]]]));
+}
+
+function withMeanings(note: NoteInfo, html: string): NoteInfo {
+  return { ...note, fields: { ...note.fields, Meanings: { value: html, order: 3 } } };
+}
 
 const NOTICE =
-  'Your deck also has מְכוֹנִית for “car”, so the Writing card will say “not מְכוֹנִית”. ' +
+  "Your deck also has מְכוֹנִית for “car”. Each word's Writing card will name the other, like “not מְכוֹנִית”. " +
   'To learn the difference instead, add it to the meaning in brackets, like “boat (small)”.';
 
 async function fillOto() {
   await fillInputs({ word: 'אוטו', pointed: 'אוֹטוֹ', gloss: 'car' });
   await choosePartOfSpeech('Other');
 }
+
+// A save searches the deck again after a pause, which would reach the next test's add-on.
+afterEach(outlastTypingPause);
 
 describe('CardEditor', () => {
   describe('when the deck has another word for the English', () => {
@@ -47,11 +61,73 @@ describe('CardEditor', () => {
       expect(meaningsList().getByText(wholeText('מְכוֹנִית, “car (formal register)”'))).toBeTruthy();
     });
 
-    test('names it on a word added before the search answers, but not to Claude', async () => {
+    test('has each word name the other once added, after the review says so', async () => {
       const requests = await renderConnectedEditor({ foundByMeaning: [mechonit] });
       await fillOto();
-      expect(await addToDeck(requests)).toMatchObject({ fields: { Meanings: CAR_ALSO_MECHONIT } });
+      await screen.findByText(/Your deck also has/);
+      await clickAdd();
+      await claudeAnswered();
+      expect(
+        saveBar().getByText(
+          wholeText('מְכוֹנִית will change too. Its Writing card will also say “not אוֹטוֹ”.'),
+        ),
+      ).toBeTruthy();
+      await fireEvent.click(screen.getByRole('button', { name: 'Add to deck' }));
+      await screen.findByText('Added to the deck.');
+      expect(addRequests(requests).map(({ body }) => body)).toMatchObject([
+        {
+          fields: { Meanings: CAR_ALSO_MECHONIT },
+          otherNotes: [
+            {
+              noteId: mechonit.noteId,
+              mod: mechonit.mod,
+              meanings: alsoNaming('car (formal register)', 'אוֹטוֹ'),
+            },
+          ],
+        },
+      ]);
+      // Claude checks only what the learner can change.
       expect(checkRequests().map(({ fields }) => fields.meanings)).toEqual(['car']);
+    });
+
+    test('says when another word’s card will stop naming this one', async () => {
+      const kelev = kelevNote({ Meanings: CAR_ALSO_MECHONIT });
+      const namesKelev = withMeanings(mechonit, alsoNaming('car', 'כֶּלֶב'));
+      const requests = await renderConnectedEditor(
+        { foundByMeaning: [namesKelev], notes: [kelev] },
+        kelev,
+        { kind: 'noKey' },
+      );
+      await screen.findByText(/Your deck also has/);
+      await typeInto(screen.getByLabelText('English meaning'), 'dog');
+      await outlastTypingPause();
+      await pressCmdEnter();
+      expect(
+        saveBar().getByText(
+          wholeText('מְכוֹנִית will change too. Its Writing card will no longer say “not כֶּלֶב”.'),
+        ),
+      ).toBeTruthy();
+      await pressCmdEnter();
+      await screen.findByText('Saved to Anki.');
+      expect(saveRequests(requests)[0]?.body).toMatchObject({
+        otherNotes: [{ noteId: mechonit.noteId, meanings: 'car' }],
+      });
+    });
+
+    test('says that it leaves alone a word edited in Anki', async () => {
+      const edited = withMeanings(mechonit, '<b>car</b>');
+      await renderConnectedEditor({ foundByMeaning: [edited] });
+      await fillOto();
+      await screen.findByText(/Your deck also has/);
+      await clickAdd();
+      expect(
+        saveBar().getByText(
+          wholeText(
+            "מְכוֹנִית won't change, because someone edited its English in Anki. To update the word, open and save it here.",
+          ),
+        ),
+      ).toBeTruthy();
+      expect(saveBar().queryByText(/will change too/)).toBeNull();
     });
 
     // So a word added before the other one can catch up.

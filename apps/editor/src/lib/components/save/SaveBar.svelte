@@ -32,7 +32,7 @@ let {
 }: {
   // The word as it is now.
   word: WordToSave;
-  // The deck's other words for its English, which its cards name.
+  // The deck's other words for its English, which its cards name and which name it back.
   deckWords: DeckWords;
   // Whether moving on would lose something typed, so “Next word” asks first.
   replacesDraft: boolean;
@@ -66,7 +66,7 @@ const unstored = $derived(new Map(word.attachments.map(({ filename }) => [filena
 const changes = $derived(
   heldNote === undefined
     ? {}
-    : changedFields(heldNote.fields, word.fieldsWith(unstored, deckWords.names)),
+    : changedFields(heldNote.fields, word.fieldsWith(unstored, deckWords.naming.names)),
 );
 // Without the deck's other words, since Claude checks only what the learner can change. A search that
 // answers late would also make Claude's answer outdated, and each check costs money.
@@ -99,7 +99,7 @@ onDestroy(check.abandon);
 
 const saving = createSaving({
   word: () => word,
-  otherWords: () => deckWords.settledNames(),
+  deckWords: () => deckWords,
   heldNote: () => heldNote,
   cardTypesToSuspend: () => cardTypesToSuspend,
   isBlocked: () => blocker !== undefined,
@@ -173,6 +173,8 @@ function focusUnlessOutdated(element: HTMLElement) {
       {fields}
       {cardsToStudy}
       {changes}
+      otherNotes={deckWords.naming.otherNotes}
+      reopened={saving.status.reopened}
       outdated={reviewOutdated}
     />
     {#if saving.status.withClaude && check.checking !== undefined}

@@ -21,7 +21,6 @@ import {
   missingInputs,
 } from '@anki-hebrew/card/inputs.ts';
 import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
-import { otherWordsFromHtml } from '@anki-hebrew/card/meanings/html.ts';
 import { fieldsShownFor } from '@anki-hebrew/card/shown-fields.ts';
 import { noteToSave } from '@anki-hebrew/card/to-note.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
@@ -154,10 +153,11 @@ const prepositions = $derived(
 const meanings = $derived(filledMeanings(draft.inputs.meanings).map(({ english }) => english));
 const deckWords = createDeckWords({
   anki: readOnlyAnki,
+  word: () => draft.inputs.wordPointed.trim() || word.trim(),
   meanings: () => meanings,
   ownWords: () => lookup.deckWords,
   ownNoteId: () => inAnki?.note.noteId,
-  heldNames: () => otherWordsFromHtml(inAnki?.note.fields[FIELDS.meanings.name] ?? ''),
+  heldMeaningsHtml: () => inAnki?.note.fields[FIELDS.meanings.name] ?? '',
 });
 // Looked up apart from `lookup.answer`, which stops once an entry is picked.
 const readingHint = createReadingHint({

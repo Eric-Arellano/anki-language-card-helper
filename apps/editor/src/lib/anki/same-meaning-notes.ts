@@ -6,13 +6,10 @@ import {
   searchForAny,
 } from '@anki-hebrew/anki/search.ts';
 import { meaningsFromHtml } from '@anki-hebrew/card/meanings/html.ts';
-import type { DeckWord } from '@anki-hebrew/card/meanings/other-words.ts';
+import type { DeckNote } from '@anki-hebrew/card/meanings/other-notes.ts';
 import { senseKeys, sharedSenses } from '@anki-hebrew/dictionary/senses.ts';
 import { toComparisonKey } from '@anki-hebrew/hebrew/normalize.ts';
 import { fieldHtml, fieldText } from '#lib/anki/notes.ts';
-
-/** The note of another word whose English is this one's. */
-export type SameMeaningNote = DeckWord & { noteId: number };
 
 function meaningsOf(note: NoteInfo): string[] {
   return meaningsFromHtml(fieldHtml(note, FIELDS.meanings)).map(({ english }) => english);
@@ -41,18 +38,30 @@ export async function notesSharingMeaning(
   return notes.filter((note) => sharedSenses(meanings, meaningsOf(note)).length > 0);
 }
 
-/** The notes that share a sense with `meanings`, other than the notes for any of `words`. */
+/**
+ * The notes that share a sense with `meanings`, and those that share one with a meaning of theirs that
+ * does, in the order they were made. So `car` finds a note for `car, vehicle`, and then one for
+ * `vehicle`, which the first has to name.
+ */
 export async function findSameMeaningNotes(
   anki: AnkiReadClient,
   meanings: readonly string[],
-  words: readonly string[],
-): Promise<SameMeaningNote[]> {
-  const wordKeys = words.map(toComparisonKey);
-  return (await notesSharingMeaning(anki, meanings))
-    .filter((note) => !wordKeys.includes(toComparisonKey(fieldText(note, FIELDS.word))))
+): Promise<DeckNote[]> {
+  const sharing = await notesSharingMeaning(anki, meanings);
+  const searched = senseKeys(meanings);
+  const theirSenses = senseKeys(
+    sharing.flatMap(meaningsOf).filter((theirs) => sharedSenses([theirs], meanings).length > 0),
+  ).filter((key) => !searched.includes(key));
+  const further = await notesSharingMeaning(anki, theirSenses);
+  const found = new Map([...sharing, ...further].map((note) => [note.noteId, note]));
+  return [...found.values()]
+    .toSorted((a, b) => a.noteId - b.noteId)
     .map((note) => ({
       noteId: note.noteId,
+      mod: note.mod,
       word: fieldText(note, FIELDS.wordPointed) || fieldText(note, FIELDS.word),
+      spelling: toComparisonKey(fieldText(note, FIELDS.word)),
       meanings: meaningsOf(note),
+      meaningsHtml: fieldHtml(note, FIELDS.meanings),
     }));
 }

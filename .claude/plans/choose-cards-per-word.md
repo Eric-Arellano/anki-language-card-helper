@@ -82,8 +82,8 @@ Tried in throwaway collections, 2026-12-26 and 2026-12-27:
 - `SaveReview.svelte` shows a checkbox for Writing and Listening where Settings has them on and the word makes
   them, and what Writing says for a rare word: “Wiktionary marks every meaning of this word as rare or old.”
 - The same place says when the deck already has a word for the English: “You already have a word for “why”: למה. If you
-  only need to understand מדוע, leave out its Writing card.” It uses the editor's `sameMeaningSearch`, and shows only for
-  a new word. The two words still name each other, as `tell-same-english-words-apart.md` decides, because מדוע stays a
+  only need to understand מדוע, leave out its Writing card.” It reads `deckWords.others` through `otherWordsFor`, and shows
+  only for a new word. The two words still name each other, as `tell-same-english-words-apart.md` decides, because מדוע stays a
   right answer to “why”.
 - `/he/study-settings/` says that the learner can leave out a card, beside what it says of Settings.
 - Tests: component tests for a rare word, a rare word before an ordinary one, a word whose English the deck
