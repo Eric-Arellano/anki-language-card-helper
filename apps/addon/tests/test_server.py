@@ -129,7 +129,12 @@ def test_server_adds_a_note_for_the_page(sandbox_url: str) -> None:
     status, note = post(
         sandbox_url + "/api/anki/notes",
         json.dumps(
-            {"fields": {"Word": "דג"}, "allowDuplicate": False, "cardTypesToSuspend": []}
+            {
+                "fields": {"Word": "דג"},
+                "allowDuplicate": False,
+                "cardTypesToSuspend": [],
+                "otherNotes": [],
+            }
         ).encode(),
     )
 

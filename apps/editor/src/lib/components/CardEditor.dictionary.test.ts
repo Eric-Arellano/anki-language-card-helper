@@ -51,6 +51,7 @@ describe('CardEditor', () => {
     expect(await addToDeck(requests)).toEqual({
       allowDuplicate: false,
       cardTypesToSuspend: [],
+      otherNotes: [],
       fields: {
         ...Object.fromEntries(fieldNames.map((name) => [name, ''])),
         Word: 'כלב',

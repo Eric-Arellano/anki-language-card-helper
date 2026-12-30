@@ -39,7 +39,12 @@ def test_each_card_type_is_on_until_the_learner_turns_it_off(ask: Ask) -> None:
 def test_turning_a_card_type_off_leaves_undo_and_the_schema_alone(
     collection: Collection, ask: Ask
 ) -> None:
-    word = {"fields": {"Word": "דג"}, "allowDuplicate": False, "cardTypesToSuspend": []}
+    word = {
+        "fields": {"Word": "דג"},
+        "allowDuplicate": False,
+        "cardTypesToSuspend": [],
+        "otherNotes": [],
+    }
     ask("POST", "/api/anki/notes", json.dumps(word).encode())
     schema = schema_time(collection)
 

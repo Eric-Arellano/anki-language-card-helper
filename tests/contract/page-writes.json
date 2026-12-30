@@ -1,5 +1,5 @@
 {
-  "description": "The page's writes, as the add-on answers them for a collection holding the samples, whose note 1751686072898 is the one in `fixtures/anki/notes-info-kelev-chatul-dag.json`. `expectedWrite` is the one change the request makes to the collection: a note added, a note's fields saved or a media file stored. A case without `expectedWrite` changes nothing. An `expectedAnswer` with no `body` answers with the note's id, `mod` and fields, as Anki holds it after the write.",
+  "description": "The page's writes, as the add-on answers them for a collection holding the samples, whose note 1751686072898 is the one in `fixtures/anki/notes-info-kelev-chatul-dag.json`. `expectedWrite` is the one change the request makes to the collection: a note added, a note's fields saved or a media file stored. Its `otherMeanings` are the new `Meanings` of the other notes that the request also changes, by id. A case without `expectedWrite` changes nothing. An `expectedAnswer` with no `body` answers with the note's id, `mod` and fields, as Anki holds it after the write.",
   "cases": [
     {
       "name": "adds a note, and answers with it as Anki holds it",
@@ -14,7 +14,8 @@
             "Part of speech": "noun"
           },
           "allowDuplicate": false,
-          "cardTypesToSuspend": []
+          "cardTypesToSuspend": [],
+          "otherNotes": []
         }
       },
       "expectedWrite": {
@@ -35,7 +36,12 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "fields": { "Word": "כלב" }, "allowDuplicate": false, "cardTypesToSuspend": [] }
+        "body": {
+          "fields": { "Word": "כלב" },
+          "allowDuplicate": false,
+          "cardTypesToSuspend": [],
+          "otherNotes": []
+        }
       },
       "expectedAnswer": {
         "status": 409,
@@ -47,7 +53,12 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "fields": { "Word": "כלב" }, "allowDuplicate": true, "cardTypesToSuspend": [] }
+        "body": {
+          "fields": { "Word": "כלב" },
+          "allowDuplicate": true,
+          "cardTypesToSuspend": [],
+          "otherNotes": []
+        }
       },
       "expectedWrite": {
         "kind": "noteAdded",
@@ -65,7 +76,8 @@
         "body": {
           "fields": { "Word": "", "Meanings": "fish" },
           "allowDuplicate": false,
-          "cardTypesToSuspend": []
+          "cardTypesToSuspend": [],
+          "otherNotes": []
         }
       },
       "expectedAnswer": {
@@ -81,7 +93,8 @@
         "body": {
           "fields": { "Word": "דג", "Tags": "x", "Hebrew": "דג" },
           "allowDuplicate": false,
-          "cardTypesToSuspend": []
+          "cardTypesToSuspend": [],
+          "otherNotes": []
         }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "Unknown fields: Tags, Hebrew" } }
@@ -91,12 +104,17 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "fields": { "Word": 1 }, "allowDuplicate": false, "cardTypesToSuspend": [] }
+        "body": {
+          "fields": { "Word": 1 },
+          "allowDuplicate": false,
+          "cardTypesToSuspend": [],
+          "otherNotes": []
+        }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, and the card types to suspend"
+          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, the card types to suspend, and the other notes to change"
         }
       }
     },
@@ -105,12 +123,17 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "fields": ["דג"], "allowDuplicate": false, "cardTypesToSuspend": [] }
+        "body": {
+          "fields": ["דג"],
+          "allowDuplicate": false,
+          "cardTypesToSuspend": [],
+          "otherNotes": []
+        }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, and the card types to suspend"
+          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, the card types to suspend, and the other notes to change"
         }
       }
     },
@@ -119,12 +142,12 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "allowDuplicate": false, "cardTypesToSuspend": [] }
+        "body": { "allowDuplicate": false, "cardTypesToSuspend": [], "otherNotes": [] }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, and the card types to suspend"
+          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, the card types to suspend, and the other notes to change"
         }
       }
     },
@@ -133,12 +156,12 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "fields": { "Word": "דג" }, "cardTypesToSuspend": [] }
+        "body": { "fields": { "Word": "דג" }, "cardTypesToSuspend": [], "otherNotes": [] }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, and the card types to suspend"
+          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, the card types to suspend, and the other notes to change"
         }
       }
     },
@@ -147,12 +170,17 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "fields": { "Word": "דג" }, "allowDuplicate": 1, "cardTypesToSuspend": [] }
+        "body": {
+          "fields": { "Word": "דג" },
+          "allowDuplicate": 1,
+          "cardTypesToSuspend": [],
+          "otherNotes": []
+        }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, and the card types to suspend"
+          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, the card types to suspend, and the other notes to change"
         }
       }
     },
@@ -165,13 +193,14 @@
           "fields": { "Word": "דג" },
           "allowDuplicate": false,
           "deckName": "Default",
-          "cardTypesToSuspend": []
+          "cardTypesToSuspend": [],
+          "otherNotes": []
         }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, and the card types to suspend"
+          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, the card types to suspend, and the other notes to change"
         }
       }
     },
@@ -180,12 +209,12 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "fields": { "Word": "דג" }, "allowDuplicate": false }
+        "body": { "fields": { "Word": "דג" }, "allowDuplicate": false, "otherNotes": [] }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, and the card types to suspend"
+          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, the card types to suspend, and the other notes to change"
         }
       }
     },
@@ -194,12 +223,17 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes",
-        "body": { "fields": { "Word": "דג" }, "allowDuplicate": false, "cardTypesToSuspend": [1] }
+        "body": {
+          "fields": { "Word": "דג" },
+          "allowDuplicate": false,
+          "cardTypesToSuspend": [1],
+          "otherNotes": []
+        }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, and the card types to suspend"
+          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, the card types to suspend, and the other notes to change"
         }
       }
     },
@@ -211,7 +245,8 @@
         "body": {
           "fields": { "Word": "דג" },
           "allowDuplicate": false,
-          "cardTypesToSuspend": ["Listening", "Reading", "Variant 1"]
+          "cardTypesToSuspend": ["Listening", "Reading", "Variant 1"],
+          "otherNotes": []
         }
       },
       "expectedAnswer": {
@@ -227,7 +262,8 @@
         "body": {
           "fields": { "Part of speech": "noun", "Meanings": "dog<br>hound" },
           "mod": 1793575634,
-          "cardTypesToSuspend": []
+          "cardTypesToSuspend": [],
+          "otherNotes": []
         }
       },
       "expectedWrite": {
@@ -245,7 +281,8 @@
         "body": {
           "fields": { "Part of speech": "noun" },
           "mod": 1793575633,
-          "cardTypesToSuspend": []
+          "cardTypesToSuspend": [],
+          "otherNotes": []
         }
       },
       "expectedAnswer": {
@@ -261,7 +298,8 @@
         "body": {
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
-          "cardTypesToSuspend": []
+          "cardTypesToSuspend": [],
+          "otherNotes": []
         }
       },
       "expectedAnswer": {
@@ -276,7 +314,12 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1751686072898",
-        "body": { "fields": { "Tags": "x" }, "mod": 1793575634, "cardTypesToSuspend": [] }
+        "body": {
+          "fields": { "Tags": "x" },
+          "mod": 1793575634,
+          "cardTypesToSuspend": [],
+          "otherNotes": []
+        }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "Unknown fields: Tags" } }
     },
@@ -285,7 +328,7 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1751686072898",
-        "body": { "fields": {}, "mod": 1793575634, "cardTypesToSuspend": [] }
+        "body": { "fields": {}, "mod": 1793575634, "cardTypesToSuspend": [], "otherNotes": [] }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "No fields to save" } }
     },
@@ -294,12 +337,17 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1751686072898",
-        "body": { "fields": { "Word": null }, "mod": 1793575634, "cardTypesToSuspend": [] }
+        "body": {
+          "fields": { "Word": null },
+          "mod": 1793575634,
+          "cardTypesToSuspend": [],
+          "otherNotes": []
+        }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, and the card types to suspend"
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, and the other notes to change"
         }
       }
     },
@@ -308,12 +356,16 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1751686072898",
-        "body": { "fields": { "Part of speech": "noun" }, "cardTypesToSuspend": [] }
+        "body": {
+          "fields": { "Part of speech": "noun" },
+          "cardTypesToSuspend": [],
+          "otherNotes": []
+        }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, and the card types to suspend"
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, and the other notes to change"
         }
       }
     },
@@ -322,12 +374,17 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1751686072898",
-        "body": { "fields": { "Part of speech": "noun" }, "mod": true, "cardTypesToSuspend": [] }
+        "body": {
+          "fields": { "Part of speech": "noun" },
+          "mod": true,
+          "cardTypesToSuspend": [],
+          "otherNotes": []
+        }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, and the card types to suspend"
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, and the other notes to change"
         }
       }
     },
@@ -340,13 +397,14 @@
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
           "tags": [],
-          "cardTypesToSuspend": []
+          "cardTypesToSuspend": [],
+          "otherNotes": []
         }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, and the card types to suspend"
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, and the other notes to change"
         }
       }
     },
@@ -355,12 +413,12 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1751686072898",
-        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634 }
+        "body": { "fields": { "Part of speech": "noun" }, "mod": 1793575634, "otherNotes": [] }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, and the card types to suspend"
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, and the other notes to change"
         }
       }
     },
@@ -372,7 +430,8 @@
         "body": {
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
-          "cardTypesToSuspend": ["Reading"]
+          "cardTypesToSuspend": ["Reading"],
+          "otherNotes": []
         }
       },
       "expectedAnswer": {
@@ -388,7 +447,8 @@
         "body": {
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
-          "cardTypesToSuspend": []
+          "cardTypesToSuspend": [],
+          "otherNotes": []
         }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
@@ -401,7 +461,8 @@
         "body": {
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
-          "cardTypesToSuspend": []
+          "cardTypesToSuspend": [],
+          "otherNotes": []
         }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
@@ -414,7 +475,8 @@
         "body": {
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
-          "cardTypesToSuspend": []
+          "cardTypesToSuspend": [],
+          "otherNotes": []
         }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
@@ -427,7 +489,8 @@
         "body": {
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
-          "cardTypesToSuspend": []
+          "cardTypesToSuspend": [],
+          "otherNotes": []
         }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
@@ -440,7 +503,8 @@
         "body": {
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
-          "cardTypesToSuspend": []
+          "cardTypesToSuspend": [],
+          "otherNotes": []
         }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
@@ -453,7 +517,8 @@
         "body": {
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
-          "cardTypesToSuspend": []
+          "cardTypesToSuspend": [],
+          "otherNotes": []
         }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
@@ -466,7 +531,8 @@
         "body": {
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
-          "cardTypesToSuspend": []
+          "cardTypesToSuspend": [],
+          "otherNotes": []
         }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
@@ -479,10 +545,263 @@
         "body": {
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
-          "cardTypesToSuspend": []
+          "cardTypesToSuspend": [],
+          "otherNotes": []
         }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "The note id must be a number" } }
+    },
+    {
+      "name": "adds a note and changes another's meanings",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes",
+        "body": {
+          "fields": { "Word": "דג" },
+          "allowDuplicate": false,
+          "cardTypesToSuspend": [],
+          "otherNotes": [{ "noteId": 1762227141403, "mod": 1798314282, "meanings": "big" }]
+        }
+      },
+      "expectedWrite": {
+        "kind": "noteAdded",
+        "noteType": "Hebrew",
+        "fields": { "Word": "דג" },
+        "tags": [],
+        "otherMeanings": { "1762227141403": "big" }
+      },
+      "expectedAnswer": { "status": 200 }
+    },
+    {
+      "name": "saves a note and changes another's meanings",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes/1751686072898",
+        "body": {
+          "fields": { "Meanings": "hound" },
+          "mod": 1793575634,
+          "cardTypesToSuspend": [],
+          "otherNotes": [{ "noteId": 1762227141403, "mod": 1798314282, "meanings": "big" }]
+        }
+      },
+      "expectedWrite": {
+        "kind": "fieldsSaved",
+        "noteId": 1751686072898,
+        "fields": { "Meanings": "hound" },
+        "otherMeanings": { "1762227141403": "big" }
+      },
+      "expectedAnswer": { "status": 200 }
+    },
+    {
+      "name": "refuses to add when another note changed in Anki since",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes",
+        "body": {
+          "fields": { "Word": "דג" },
+          "allowDuplicate": false,
+          "cardTypesToSuspend": [],
+          "otherNotes": [{ "noteId": 1762227141403, "mod": 1798314281, "meanings": "big" }]
+        }
+      },
+      "expectedAnswer": {
+        "status": 412,
+        "body": {
+          "message": "Another word with the same English changed in Anki, so Anki didn't save anything. Try again."
+        }
+      }
+    },
+    {
+      "name": "refuses to save when another note changed in Anki since",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes/1751686072898",
+        "body": {
+          "fields": { "Meanings": "hound" },
+          "mod": 1793575634,
+          "cardTypesToSuspend": [],
+          "otherNotes": [{ "noteId": 1762227141403, "mod": 1798314281, "meanings": "big" }]
+        }
+      },
+      "expectedAnswer": {
+        "status": 412,
+        "body": {
+          "message": "Another word with the same English changed in Anki, so Anki didn't save anything. Try again."
+        }
+      }
+    },
+    {
+      "name": "refuses to save when Anki no longer has another note",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes/1751686072898",
+        "body": {
+          "fields": { "Meanings": "hound" },
+          "mod": 1793575634,
+          "cardTypesToSuspend": [],
+          "otherNotes": [
+            { "noteId": 1762227141403, "mod": 1798314282, "meanings": "big" },
+            { "noteId": 1, "mod": 1798314282, "meanings": "big" }
+          ]
+        }
+      },
+      "expectedAnswer": {
+        "status": 412,
+        "body": {
+          "message": "Another word with the same English changed in Anki, so Anki didn't save anything. Try again."
+        }
+      }
+    },
+    {
+      "name": "refuses to add without the other notes",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes",
+        "body": { "fields": { "Word": "דג" }, "allowDuplicate": false, "cardTypesToSuspend": [] }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": {
+          "details": "The body must hold fields, mapping field names to text, whether to allow a duplicate, the card types to suspend, and the other notes to change"
+        }
+      }
+    },
+    {
+      "name": "refuses to save without the other notes",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes/1751686072898",
+        "body": { "fields": { "Meanings": "hound" }, "mod": 1793575634, "cardTypesToSuspend": [] }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": {
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, and the other notes to change"
+        }
+      }
+    },
+    {
+      "name": "refuses other notes that aren't a list",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes",
+        "body": {
+          "fields": { "Word": "דג" },
+          "allowDuplicate": false,
+          "cardTypesToSuspend": [],
+          "otherNotes": {}
+        }
+      },
+      "expectedAnswer": { "status": 400, "body": { "details": "otherNotes must be a list" } }
+    },
+    {
+      "name": "refuses to change another note's other fields",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes",
+        "body": {
+          "fields": { "Word": "דג" },
+          "allowDuplicate": false,
+          "cardTypesToSuspend": [],
+          "otherNotes": [
+            {
+              "noteId": 1762227141403,
+              "mod": 1798314282,
+              "meanings": "big",
+              "fields": { "Word": "קטן" }
+            }
+          ]
+        }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": { "details": "Each of otherNotes must be { noteId, mod, meanings }" }
+      }
+    },
+    {
+      "name": "refuses another note's meanings that aren't text",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes",
+        "body": {
+          "fields": { "Word": "דג" },
+          "allowDuplicate": false,
+          "cardTypesToSuspend": [],
+          "otherNotes": [{ "noteId": 1762227141403, "mod": 1798314282, "meanings": null }]
+        }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": { "details": "Each of otherNotes must be { noteId, mod, meanings }" }
+      }
+    },
+    {
+      "name": "refuses another note without its mod",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes",
+        "body": {
+          "fields": { "Word": "דג" },
+          "allowDuplicate": false,
+          "cardTypesToSuspend": [],
+          "otherNotes": [{ "noteId": 1762227141403, "meanings": "big" }]
+        }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": { "details": "Each of otherNotes must be { noteId, mod, meanings }" }
+      }
+    },
+    {
+      "name": "refuses another note's id past what JavaScript holds exactly",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes",
+        "body": {
+          "fields": { "Word": "דג" },
+          "allowDuplicate": false,
+          "cardTypesToSuspend": [],
+          "otherNotes": [{ "noteId": 9007199254740993, "mod": 1798314282, "meanings": "big" }]
+        }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": { "details": "Each of otherNotes must be { noteId, mod, meanings }" }
+      }
+    },
+    {
+      "name": "refuses to change another note twice",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes",
+        "body": {
+          "fields": { "Word": "דג" },
+          "allowDuplicate": false,
+          "cardTypesToSuspend": [],
+          "otherNotes": [
+            { "noteId": 1762227141403, "mod": 1798314282, "meanings": "big" },
+            { "noteId": 1762227141403, "mod": 1798314282, "meanings": "big" }
+          ]
+        }
+      },
+      "expectedAnswer": { "status": 400, "body": { "details": "otherNotes holds a note twice" } }
+    },
+    {
+      "name": "refuses the note to save among the others",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes/1751686072898",
+        "body": {
+          "fields": { "Meanings": "hound" },
+          "mod": 1793575634,
+          "cardTypesToSuspend": [],
+          "otherNotes": [{ "noteId": 1751686072898, "mod": 1793575634, "meanings": "big" }]
+        }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": { "details": "otherNotes holds the note to save" }
+      }
     },
     {
       "name": "stores a picture, and answers with its name",

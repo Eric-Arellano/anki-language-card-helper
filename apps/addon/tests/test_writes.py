@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from anki.collection import Collection
 from anki.consts import QUEUE_TYPE_SUSPENDED
-from anki.notes import NoteId
+from anki.notes import Note, NoteId
 
 from hebrew_editor.api_response import ApiResponse
 from hebrew_editor.note_type import DECK, FIELD_NAMES, NOTE_TYPE
@@ -21,6 +21,7 @@ from hebrew_editor_dev.testing.contract import Ask, load_contract
 
 PAGE_WRITES_CONTRACT = load_contract("page-writes")
 KELEV = saved_notes("notes-info-kelev-chatul-dag.json")[0]
+GADOL_ID = NoteId(1762227141403)
 
 
 @pytest.fixture
@@ -72,6 +73,8 @@ def test_writes_keep_the_contract(collection: Collection, ask: Ask, case: dict) 
             media[expected["body"]["filename"]] = base64.b64decode(data)
         case write:
             pytest.fail(f"no such kind of write: {write}")
+    for note_id, meanings in case.get("expectedWrite", {}).get("otherMeanings", {}).items():
+        notes[NoteId(int(note_id))]["Meanings"] = meanings
     assert notes_in(collection) == notes
     assert media_in(collection) == media
 
@@ -98,6 +101,7 @@ def test_add_note_puts_its_cards_in_the_deck(collection: Collection, ask: Ask) -
             "fields": {"Word": "דג", "Meanings": "fish"},
             "allowDuplicate": False,
             "cardTypesToSuspend": [],
+            "otherNotes": [],
         }
     ).encode()
 
@@ -109,7 +113,7 @@ def test_add_note_puts_its_cards_in_the_deck(collection: Collection, ask: Ask) -
     assert [collection.decks.name(card.did) for card in cards] == [DECK, DECK]
 
 
-def test_save_note_refuses_a_note_of_another_type(collection: Collection, ask: Ask) -> None:
+def add_basic_note(collection: Collection) -> Note:
     basic = collection.models.by_name("Basic")
     assert basic is not None
     note = collection.new_note(basic)
@@ -117,8 +121,13 @@ def test_save_note_refuses_a_note_of_another_type(collection: Collection, ask: A
     deck_id = collection.decks.id_for_name("Hebrew")
     assert deck_id is not None
     collection.add_note(note, deck_id)
+    return note
+
+
+def test_save_note_refuses_a_note_of_another_type(collection: Collection, ask: Ask) -> None:
+    note = add_basic_note(collection)
     body = json.dumps(
-        {"fields": {"Word": "חתול"}, "mod": note.mod, "cardTypesToSuspend": []}
+        {"fields": {"Word": "חתול"}, "mod": note.mod, "cardTypesToSuspend": [], "otherNotes": []}
     ).encode()
 
     response = ask("POST", f"/api/anki/notes/{note.id}", body)
@@ -131,7 +140,7 @@ POINTED_DAG = {"Word": "דג", "Word pointed": "דָּג", "Meanings": "fish"}
 
 def add(ask: Ask, fields: dict[str, str], suspend: list[str]) -> NoteId:
     body = json.dumps(
-        {"fields": fields, "allowDuplicate": False, "cardTypesToSuspend": suspend}
+        {"fields": fields, "allowDuplicate": False, "cardTypesToSuspend": suspend, "otherNotes": []}
     ).encode()
     response = ask("POST", "/api/anki/notes", body)
     assert response.status == HTTPStatus.OK
@@ -143,7 +152,9 @@ def save(
     collection: Collection, ask: Ask, note_id: NoteId, fields: dict[str, str], suspend: list[str]
 ) -> ApiResponse:
     mod = collection.get_note(note_id).mod
-    body = json.dumps({"fields": fields, "mod": mod, "cardTypesToSuspend": suspend}).encode()
+    body = json.dumps(
+        {"fields": fields, "mod": mod, "cardTypesToSuspend": suspend, "otherNotes": []}
+    ).encode()
     return ask("POST", f"/api/anki/notes/{note_id}", body)
 
 
@@ -220,4 +231,52 @@ def test_save_note_names_a_field_renamed_in_anki_and_changes_nothing(
             "click “Fields”."
         },
     )
+    assert notes_in(collection) == notes
+
+
+@pytest.mark.parametrize(
+    ("path", "body", "undo_name"),
+    [
+        ("/api/anki/notes", {"fields": POINTED_DAG, "allowDuplicate": False}, "Add Note"),
+        (
+            f"/api/anki/notes/{KELEV['noteId']}",
+            {"fields": {"Meanings": "hound"}, "mod": KELEV["mod"]},
+            "Update Note",
+        ),
+    ],
+    ids=["add", "save"],
+)
+def test_one_undo_takes_back_a_word_and_the_other_notes_it_changed(
+    collection: Collection, ask: Ask, path: str, body: dict, undo_name: str
+) -> None:
+    notes = notes_in(collection)
+    other = {"noteId": GADOL_ID, "mod": collection.get_note(GADOL_ID).mod, "meanings": "big"}
+
+    response = ask(
+        "POST", path, json.dumps(body | {"cardTypesToSuspend": [], "otherNotes": [other]}).encode()
+    )
+
+    assert response.status == HTTPStatus.OK
+    assert collection.get_note(GADOL_ID)["Meanings"] == "big"
+    assert collection.undo_status().undo == undo_name
+    collection.undo()
+    assert notes_in(collection) == notes
+
+
+def test_add_note_refuses_to_change_another_note_of_another_type(
+    collection: Collection, ask: Ask
+) -> None:
+    basic = add_basic_note(collection)
+    other = {"noteId": basic.id, "mod": basic.mod, "meanings": "big"}
+    body = {
+        "fields": POINTED_DAG,
+        "allowDuplicate": False,
+        "cardTypesToSuspend": [],
+        "otherNotes": [other],
+    }
+    notes = notes_in(collection)
+
+    response = ask("POST", "/api/anki/notes", json.dumps(body).encode())
+
+    assert response.status == HTTPStatus.PRECONDITION_FAILED
     assert notes_in(collection) == notes
