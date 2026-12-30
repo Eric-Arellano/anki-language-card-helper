@@ -143,10 +143,11 @@ describe('sensesAsWritten', () => {
 // Wiktionary's definitions.
 describe('mentionedKeys', () => {
   test.each<[string, string[]]>([
-    // For רופא, קשה, שנה, אמר, התלבש, גן and דוקטור.
+    // For רופא, קשה, שנה, רוח, אמר, התלבש, גן and דוקטור.
     ['medical doctor, physician', ['doctor']],
     ['hard (difficult)', ['difficult']],
     ['year (the time it takes for the Earth to complete one revolution)', []],
+    ['A direction, a cardinal direction: any of north, south, east, or west.', []],
     ['to say, tell', []],
     ['to get dressed', ['dressed']],
     ['(dated or formal) A garden.', []],
@@ -207,11 +208,6 @@ describe('asidesTellApart', () => {
     const theirs = ['to read', 'to call'];
     expect(asidesTellApart(['to read (a book)', 'to call'], theirs)).toBe(false);
     expect(asidesTellApart(['to read (a book)', 'to call (a friend)'], theirs)).toBe(true);
-  });
-
-  test('needs one for a sense that only a list’s first “to” makes a verb', () => {
-    expect(asidesTellApart(['to walk, go'], ['to go'])).toBe(false);
-    expect(asidesTellApart(['to walk, go (on foot)'], ['to go'])).toBe(true);
   });
 
   test('ignores an aside on a meaning the other word lacks', () => {

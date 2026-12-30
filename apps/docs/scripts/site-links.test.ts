@@ -31,6 +31,7 @@ describe('checkSiteLinks', () => {
         <a href="/anki-language-card-helper/studying/">b</a>
         <a href="../studying">c</a>
         <a href="https://eric-arellano.github.io/anki-language-card-helper/">d</a>
+        <a href="/anki-language-card-helper">e</a>
         <link rel="icon" href="/anki-language-card-helper/favicon.svg">`;
       expect(checkPage('voice/index.html', html).brokenLinks).toEqual([]);
     });
@@ -38,6 +39,19 @@ describe('checkSiteLinks', () => {
     it('fails when the page is missing', () => {
       expect(brokenLinksIn('voice/index.html', '<a href="../sharing/">Sharing</a>')).toEqual([
         { href: '../sharing/', reason: 'leads to no page or file' },
+      ]);
+    });
+
+    it('is listed once per page, however often the page links to it', () => {
+      const html = '<a href="../sharing/">a</a><a href="../sharing/">b</a>';
+      expect(brokenLinksIn('voice/index.html', html)).toHaveLength(1);
+    });
+
+    it('fails when it is not a URL, or its percent-encoding is broken', () => {
+      const html = '<a href="https://">a</a><a href="../100%/">b</a>';
+      expect(brokenLinksIn('voice/index.html', html)).toEqual([
+        { href: 'https://', reason: 'is not a valid URL' },
+        { href: '../100%/', reason: 'leads to no page or file' },
       ]);
     });
 
@@ -118,11 +132,19 @@ describe('checkSiteLinks', () => {
         <!-- <a href="gone/"> -->`;
       expect(checkPage('404.html', html).brokenLinks).toEqual([]);
     });
+  });
 
-    it('decodes entities in an attribute', () => {
-      expect(
-        checkPage('index.html', '<a href="https://example.com/?a=1&amp;b=2">a</a>').externalLinks,
-      ).toEqual(new Map([['https://example.com/?a=1&b=2', ['index.html']]]));
+  describe('an attribute', () => {
+    it.each([
+      ['with a named entity', '"https://example.com/?a=1&amp;b=2"'],
+      ['with a decimal entity', '"https://example.com/?a=1&#38;b=2"'],
+      ['with a hex entity', '"https://example.com/?a=1&#x26;b=2"'],
+      ['in single quotes', "'https://example.com/?a=1&amp;b=2'"],
+      ['without quotes', 'https://example.com/?a=1&amp;b=2'],
+    ])('is read %s', (_, value) => {
+      expect(checkPage('index.html', `<a href=${value}>a</a>`).externalLinks).toEqual(
+        new Map([['https://example.com/?a=1&b=2', ['index.html']]]),
+      );
     });
   });
 });

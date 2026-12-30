@@ -51,14 +51,6 @@ describe('irregularPlural', () => {
         expect(irregularPlural({ singular, plural, gender })).toBeUndefined();
       });
     });
-
-    describe('of a singular with a direction control', () => {
-      test('passes it', () => {
-        expect(
-          irregularPlural({ singular: 'פִּטְדָה\u202C', plural: 'פִּטְדוֹת', gender: 'f' }),
-        ).toBeUndefined();
-      });
-    });
   });
 
   describe('for a masculine noun whose plural ends in ות', () => {
@@ -112,6 +104,14 @@ describe('irregularPlural', () => {
       ])('still flags %s → %s', (singular, plural) => {
         expect(irregularPlural({ singular, plural, gender: 'm' })).toBe('changed-stem');
       });
+    });
+  });
+
+  describe('for a singular with what is special to a regex', () => {
+    test('reads it as text', () => {
+      expect(irregularPlural({ singular: 'כֶּלֶב(', plural: 'כְּלָבִים', gender: 'm' })).toBe(
+        'changed-stem',
+      );
     });
   });
 

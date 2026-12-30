@@ -46,8 +46,8 @@ describe('toComparisonKey', () => {
     expect(toComparisonKey('\u202Bהַרְשָׁאָה\u202C\u200F')).toBe('הרשאה');
   });
 
-  test('leaves an empty string empty', () => {
-    expect(toComparisonKey(' ')).toBe('');
+  test('reads a letter typed as one character with its dot', () => {
+    expect(toComparisonKey('\uFB2Aלום')).toBe('שלום');
   });
 });
 
@@ -85,6 +85,11 @@ describe('hasConsonantalYodOrVav', () => {
   ])('answers %s with %s', (text, expected) => {
     expect(hasConsonantalYodOrVav(text)).toBe(expected);
   });
+
+  test('answers the same whatever the order of combining marks', () => {
+    // The dagesh before the tsere.
+    expect(hasConsonantalYodOrVav('לְטַי\u05BC\u05B5ל')).toBe(true);
+  });
 });
 
 describe('hasUnwrittenYod', () => {
@@ -99,12 +104,14 @@ describe('hasUnwrittenYod', () => {
     ['לְהַגִּיד', false],
     ['לְדַבֵּר', false],
     ['לְהָבִין', false],
+    ['טִיֵּל', false],
   ])('answers %s with %s', (text, expected) => {
     expect(hasUnwrittenYod(text)).toBe(expected);
   });
 
-  test('answers the same in either Unicode form', () => {
-    expect(hasUnwrittenYod('לְהִשָּׁאֵר'.normalize('NFD'))).toBe(true);
+  test('answers the same whatever the order of combining marks', () => {
+    // The shin dot before the qamats and dagesh.
+    expect(hasUnwrittenYod('לְהִש\u05C1\u05B8\u05BCאֵר')).toBe(true);
   });
 });
 
@@ -119,8 +126,9 @@ describe('hasUnwrittenVav', () => {
     expect(hasUnwrittenVav(text)).toBe(expected);
   });
 
-  test('answers the same in either Unicode form', () => {
-    expect(hasUnwrittenVav('מְבֹרָךְ'.normalize('NFD'))).toBe(true);
+  test('answers the same whatever the order of combining marks', () => {
+    // בֹּשׁ, with the dagesh before the holam.
+    expect(hasUnwrittenVav('ב\u05BC\u05B9ש\u05C1')).toBe(true);
   });
 });
 
@@ -128,12 +136,16 @@ describe('isSameReading', () => {
   test.each([
     ['a meteg', 'סֵ\u05BDפֶר', 'סֵפֶר'],
     ['cantillation', `בְּרֵאשִׁ${String.fromCodePoint(0x596)}ית`, 'בְּרֵאשִׁית'],
+    ['a rafe', 'כָּתַב\u05BF', 'כָּתַב'],
+    ['a holam haser', 'עָו\u05BAן', 'עָוֹן'],
     ['a qamats qatan', 'ח\u05C7כְמָה', 'חָכְמָה'],
     ['a written holam', 'שָׁחוֹר', 'שָׁחֹר'],
     ['a written shuruk', 'שׁוּלְחָן', 'שֻׁלְחָן'],
     ['a written hiriq', 'דִּיבֵּר', 'דִּבֵּר'],
+    ['a written tsere', 'טְרֵיפָה', 'טְרֵפָה'],
     ['the order of a letter’s marks', 'ס\u05B7פ\u05BC\u05B8ר', 'סַפָּר'],
     ['a direction control', 'סֵפֶר\u200F', 'סֵפֶר'],
+    ['a space after it', 'סֵפֶר ', 'סֵפֶר'],
   ])('takes two pointings apart only by %s as one reading', (_, a, b) => {
     expect(isSameReading(a, b)).toBe(true);
   });
@@ -150,10 +162,6 @@ describe('isSameReading', () => {
 });
 
 describe('toLookupKey', () => {
-  test('strips points like a comparison key', () => {
-    expect(toLookupKey(' שֻׁלְחָן ')).toBe('שלחן');
-  });
-
   test('drops a maqaf at either end', () => {
     expect(toLookupKey('שְׁנַת־')).toBe('שנת');
     expect(toLookupKey('לְ־')).toBe('ל');

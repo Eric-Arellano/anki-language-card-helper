@@ -30,6 +30,45 @@ describe('facesOf', () => {
     });
   });
 
+  test('orders a word’s answers by their text, whichever is right', () => {
+    const [word] = WORDS;
+    if (word.wrong === undefined) throw new Error('The first word needs a wrong answer');
+    const [front] = facesOf([{ ...word, right: word.wrong, wrong: word.right }]);
+    expect(front.buttons.map(({ label, shows }) => [label, shows])).toEqual([
+      ['שולחן טוב', 'shulchan-wrong'],
+      ['שולחן טובה', 'shulchan-right'],
+    ]);
+  });
+
+  test('replies to each answer, and leads back to the question or on to the next word', () => {
+    const backs = faces.filter((face) => !face.id.endsWith('-front'));
+    expect(backs.map(({ text }) => text)).toEqual(
+      WORDS.flatMap(({ right, wrong }) => (wrong ? [right.reply, wrong.reply] : [right.reply])),
+    );
+    expect(backs.map(({ buttons }) => buttons.map(({ label, shows }) => [label, shows]))).toEqual([
+      [
+        ['Again', 'shulchan-front'],
+        ['Next: לשבת', 'lashevet-front'],
+      ],
+      [
+        ['Again', 'shulchan-front'],
+        ['Next: לשבת', 'lashevet-front'],
+      ],
+      [
+        ['Again', 'lashevet-front'],
+        ['Next: ספר', 'sefer-front'],
+      ],
+      [
+        ['Again', 'sefer-front'],
+        ['Next: שולחן', 'shulchan-front'],
+      ],
+      [
+        ['Again', 'sefer-front'],
+        ['Next: שולחן', 'shulchan-front'],
+      ],
+    ]);
+  });
+
   // The words here and the answers `showcase-try-cards.ts` typed are written apart, so check they
   // agree.
   test('shows the card Anki marked for the answer its button names', () => {
@@ -58,8 +97,28 @@ describe('facesOf', () => {
 });
 
 describe('filledInFor', () => {
-  test('finds every field the page names', () => {
-    expect(WORDS.map((word) => filledInFor(word).length)).toEqual([4, 6, 3]);
+  test('gives each field the page names its value, under the page’s label', () => {
+    expect(WORDS.map(filledInFor)).toEqual([
+      [
+        { label: 'With niqqud', value: 'שֻׁלְחָן' },
+        { label: 'Gender', value: 'Masculine' },
+        { label: 'Plural', value: 'שֻׁלְחָנוֹת' },
+        { label: 'Root', value: 'ש־ל־ח' },
+      ],
+      [
+        { label: 'To sit', value: 'לָשֶׁבֶת' },
+        { label: 'He sat', value: 'יָשַׁב' },
+        { label: 'He sits', value: 'יוֹשֵׁב' },
+        { label: 'He will sit', value: 'יֵשֵׁב' },
+        { label: 'Binyan', value: "pa'al" },
+        { label: 'Root', value: 'י־ש־ב' },
+      ],
+      [
+        { label: 'With niqqud', value: 'סֵפֶר' },
+        { label: 'Gender', value: 'Masculine' },
+        { label: 'Plural', value: 'סְפָרִים' },
+      ],
+    ]);
   });
 });
 

@@ -7,8 +7,8 @@ import { CARD_TYPES } from './card-types.ts';
 import {
   ANKI_FIELDS,
   DECK,
-  FIELD_NAMES,
   fieldKeyNamed,
+  fromAnkiFields,
   NOTE_TYPE,
   TAGS,
   toAnkiFields,
@@ -34,10 +34,9 @@ describe('toAnkiFields', () => {
   });
 });
 
-describe('FIELD_NAMES', () => {
-  // Two keys naming one field would make composition a guess about which one it fills.
-  test('names each field once', () => {
-    expect(new Set(FIELD_NAMES).size).toBe(FIELD_NAMES.length);
+describe('fromAnkiFields', () => {
+  test('leaves out a field either side lacks', () => {
+    expect(fromAnkiFields({ Word: 'דג', Mnemonic: 'dog' })).toStrictEqual({ word: 'דג' });
   });
 });
 

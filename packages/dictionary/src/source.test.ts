@@ -14,10 +14,9 @@ function entry(word: string, pos: string) {
 
 describe('readEntry', () => {
   test('takes each gloss from its raw form, and none from an alt-of sense', () => {
-    expect(entry('אדרבא', 'adv').facts).toMatchObject({
-      glosses: ['(Ashkenazi) by all means, definitely'],
-      altOf: ['אַדְּרַבָּה'],
-    });
+    const { glosses, altOf } = entry('אדרבא', 'adv').facts;
+    expect(glosses).toEqual(['(Ashkenazi) by all means, definitely']);
+    expect(altOf).toEqual(['אַדְּרַבָּה']);
   });
 
   describe('for a canonical form wrapped in a direction control', () => {
@@ -151,16 +150,6 @@ describe('readEntry', () => {
       expect(entry('גווע', 'verb').facts.infinitives).toEqual([
         { pointed: 'לִגְוֺעַ', unpointed: 'לגווע' },
       ]);
-    });
-  });
-
-  describe('for an adjective with two masculine plurals', () => {
-    test('takes both, and only its one feminine and feminine plural', () => {
-      expect(entry('ישראלי', 'adj').facts).toMatchObject({
-        feminines: ['יִשְׂרְאֵלִית'],
-        masculinePlurals: ['יִשְׂרְאֵלִים', 'יִשְׂרְאֵלִיִּים'],
-        femininePlurals: ['יִשְׂרְאֵלִיּוֹת'],
-      });
     });
   });
 

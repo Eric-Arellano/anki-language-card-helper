@@ -34,9 +34,8 @@ describe('englishKeysOf', () => {
 describe('englishFit', () => {
   test.each([
     ['(by extension) nurse', 'nurse', 'sense'],
-    ['To know (a fact).', 'to know', 'sense'],
+    ['co-wife, rival-wife, vexer', 'co wife', 'sense'],
     ['medical doctor, physician', 'Doctor', 'mention'],
-    ['hard (difficult)', 'difficult', 'mention'],
     ['sister', 'nurse', undefined],
     ['sister', ' ', undefined],
   ])('“%s” gives “%s” as: %s', (definition, english, expected) => {
@@ -62,8 +61,8 @@ describe('lookUpEnglish', () => {
   });
 
   test('finds only lemmas', async () => {
-    // Not שולחנות, “plural indefinite form of שולחן: tables”.
-    expect(await titlesFor('tables')).toEqual([]);
+    // Not פורץ, “(He/it) breaches, is breaching: …”.
+    expect(await titlesFor('is breaching')).toEqual([]);
   });
 
   test('finds nothing for a blank or for Hebrew', async () => {

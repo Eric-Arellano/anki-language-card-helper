@@ -48,7 +48,8 @@ describe('usageRanges', () => {
       ['the form after letters that are no prefix', 'ארכבת', ['רכבת']],
       ['more than four prefix letters', 'ושכשהרכבת', ['רכבת']],
       ['only the first word of a form of several', 'אני הולך לבית', ['בֵּית סֵפֶר']],
-      ['a form with no Hebrew', 'train ticket', ['', 'train']],
+      ['a form with no Hebrew', 'כרטיס רכבת', ['', 'train']],
+      ['a form that only its prefix letters spell', 'אני יודע שבבית חם', ['שָׁב']],
       ['no forms', 'רכבת', []],
     ])('misses %s', (_, text, forms) => {
       expect(used(text, { forms })).toEqual([]);
@@ -79,6 +80,7 @@ describe('usageRanges', () => {
   describe('for a weak root', () => {
     test.each([
       ['a last ה become י', 'קניתי לחם', 'ק־נ־ה', ['קניתי']],
+      ['a last ה become י before “we”', 'קנינו לחם', 'ק־נ־ה', ['קנינו']],
       ['a last ה become ת', 'היא קנתה לחם', 'ק־נ־ה', ['קנתה']],
       ['a last ה dropped before a ו', 'הם קנו לחם', 'ק־נ־ה', ['קנו']],
       ['a last ה dropped before a י', 'הם קונים לחם', 'ק־נ־ה', ['קונים']],
@@ -94,8 +96,9 @@ describe('usageRanges', () => {
       ['a first ה dropped after an infinitive’s ל', 'צריך ללכת', 'ה־ל־ך', ['ללכת']],
       ['a first י dropped after an infinitive’s ל', 'אפשר לשבת כאן', 'י־ש־ב', ['לשבת']],
       ['a first י become a hif’il’s ו', 'הוא מוציא כסף', 'י־צ־א', ['מוציא']],
-      ['a first נ dropped, with a י for it', 'מחר ניסע לים', 'נ־ס־ע', ['ניסע']],
+      ['a first נ dropped, with a י for it', 'היא תיסע לים', 'נ־ס־ע', ['תיסע']],
       ['a first נ dropped in a hif’il', 'אני מכיר אותו', 'נ־כ־ר', ['מכיר']],
+      ['a first נ dropped in a hif’il of a last ה', 'הוא מכה בתוף', 'נ־כ־ה', ['מכה']],
       ['a first ל dropped as a first נ is', 'מחר אקח ספר', 'ל־ק־ח', ['אקח']],
       ['a last נ dropped into a ת', 'נתתי לו ספר', 'נ־ת־ן', ['נתתי']],
       ['a first and a last נ both dropped', 'אפשר לתת לו', 'נ־ת־ן', ['לתת']],

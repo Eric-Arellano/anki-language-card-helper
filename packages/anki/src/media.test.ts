@@ -21,10 +21,6 @@ describe('imagesToAnkiFieldHtml', () => {
     );
   });
 
-  test('is blank with no images', () => {
-    expect(imagesToAnkiFieldHtml([])).toBe('');
-  });
-
   test('escapes a name so it stays inside the attribute', () => {
     expect(imagesToAnkiFieldHtml(['a&b"><script>.jpg'])).toBe(
       '<div><img src="a&amp;b&quot;&gt;&lt;script&gt;.jpg"></div>',
@@ -75,13 +71,6 @@ describe('splitImages', () => {
         images: ['white-puppy.jpg'],
       });
     });
-
-    test('reads what composition writes', () => {
-      expect(splitImages(`dog${imagesToAnkiFieldHtml(['a.jpg', 'b.jpg'])}`)).toEqual({
-        text: 'dog',
-        images: ['a.jpg', 'b.jpg'],
-      });
-    });
   });
 
   test('decodes a name, and finds it whatever quotes it', () => {
@@ -106,17 +95,9 @@ describe('splitImages', () => {
   test('leaves an image with no file in the text', () => {
     expect(splitImages('<img alt="lost">')).toEqual({ text: '<img alt="lost">', images: [] });
   });
-
-  test('is blank for a blank field', () => {
-    expect(splitImages('')).toEqual({ text: '', images: [] });
-  });
 });
 
 describe('soundToAnkiField', () => {
-  test('keeps a Hebrew name as it is', () => {
-    expect(soundToAnkiField('pronunciation_he_בית.mp3')).toBe('[sound:pronunciation_he_בית.mp3]');
-  });
-
   test('escapes a name the way Anki does', () => {
     expect(soundToAnkiField('a&b.mp3')).toBe('[sound:a&amp;b.mp3]');
   });
@@ -133,10 +114,6 @@ describe('soundsInAnkiField', () => {
     expect(soundsInAnkiField(`${soundToAnkiField('a&b.mp3')}${soundToAnkiField('c.mp3')}`)).toEqual(
       ['a&b.mp3', 'c.mp3'],
     );
-  });
-
-  test('is empty for a blank field', () => {
-    expect(soundsInAnkiField('')).toEqual([]);
   });
 });
 
@@ -156,13 +133,12 @@ describe('ankiFieldAsLines', () => {
     ]);
   });
 
-  test('names each recording by its file', () => {
-    expect(ankiFieldAsLines(soundToAnkiField('pronunciation_he_דג.mp3'))).toEqual([
+  test('names each recording by its file, on a line of its own', () => {
+    const recording = soundToAnkiField('pronunciation_he_דג.mp3');
+    expect(ankiFieldAsLines(`fish${recording}in the sea`)).toEqual([
+      'fish',
       'Recording: pronunciation_he_דג.mp3',
+      'in the sea',
     ]);
-  });
-
-  test('is empty for a blank field', () => {
-    expect(ankiFieldAsLines('')).toEqual([]);
   });
 });

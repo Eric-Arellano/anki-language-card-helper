@@ -55,18 +55,16 @@ describe('askForStructured', () => {
       const messages = fakeClaude(claudeMessage('end_turn', [textBlock('{"gender":"m"}')]));
 
       expect(await askForStructured(request, messages)).toEqual({ gender: 'm' });
-      expect(messages.create).toHaveBeenCalledWith(
-        expect.objectContaining({
-          model: 'claude-opus-5-5',
-          max_tokens: 1000,
-          system: 'Answer with the word’s gender.',
-          messages: [{ role: 'user', content: 'ספר' }],
-          output_config: expect.objectContaining({
-            effort: 'medium',
-            format: expect.objectContaining({ type: 'json_schema' }),
-          }),
-        }),
-      );
+      expect(messages.create).toHaveBeenCalledWith({
+        model: 'claude-opus-5-5',
+        max_tokens: 1000,
+        system: 'Answer with the word’s gender.',
+        messages: [{ role: 'user', content: 'ספר' }],
+        output_config: {
+          effort: 'medium',
+          format: expect.objectContaining({ type: 'json_schema' }),
+        },
+      });
     });
 
     test('reads the text block after a thinking block', async () => {
@@ -123,8 +121,8 @@ describe('askForStructured', () => {
         'Can’t reach the card helper. Wait a minute, then try again.',
       ],
     ])('rejects %o saying so', async (error, message) => {
-      await expect(askForStructured(request, failingClaude(error))).rejects.toThrow(
-        new AiError(message),
+      await expect(askForStructured(request, failingClaude(error))).rejects.toEqual(
+        new AiError(message, { cause: error }),
       );
     });
 
@@ -142,11 +140,35 @@ describe('askForStructured', () => {
 
     // Through the SDK itself, which picks the error's class from its status and code.
     test.each([
-      ['a limit the account set', 400, spendLimitReached, { kind: 'spendLimit', limit: 'own' }],
-      ['its tier’s monthly cap', 429, spendCapReached, { kind: 'spendLimit', limit: 'tier' }],
-      ['a spent balance', 400, creditBalanceSpent, { kind: 'noCredit' }],
-      ['a refused key', 401, invalidApiKey, { kind: 'keyRefused' }],
-    ])('rejects %s as Claude being off', async (_, status, body, access) => {
+      [
+        'a limit the account set',
+        400,
+        spendLimitReached,
+        { kind: 'spendLimit', limit: 'own' },
+        'Claude reached the Anthropic account’s spend limit.',
+      ],
+      [
+        'its tier’s monthly cap',
+        429,
+        spendCapReached,
+        { kind: 'spendLimit', limit: 'tier' },
+        'Claude reached the Anthropic account’s spend limit.',
+      ],
+      [
+        'a spent balance',
+        400,
+        creditBalanceSpent,
+        { kind: 'noCredit' },
+        'The Anthropic account is out of credit.',
+      ],
+      [
+        'a refused key',
+        401,
+        invalidApiKey,
+        { kind: 'keyRefused' },
+        'Anthropic refused your Claude key.',
+      ],
+    ])('rejects %s as Claude being off', async (_, status, body, access, message) => {
       const anthropicAnswering = new Anthropic({
         apiKey: 'test',
         maxRetries: 0,
@@ -156,6 +178,7 @@ describe('askForStructured', () => {
       const rejection = askForStructured(request, anthropicAnswering);
       await expect(rejection).rejects.toBeInstanceOf(ClaudeOffError);
       await expect(rejection).rejects.toHaveProperty('access', access);
+      await expect(rejection).rejects.toHaveProperty('message', message);
     });
 
     test('lets through an error that only a bug explains', async () => {

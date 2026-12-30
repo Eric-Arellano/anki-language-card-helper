@@ -71,9 +71,4 @@ describe('ankiFieldHtmlToTextarea', () => {
       'f: גְּדוֹלָה\nm.pl:&nbsp;<b>גְּדוֹלִים</b>\nf.pl',
     );
   });
-
-  test('round-trips through textareaToAnkiFieldHtml', () => {
-    const html = '<b>bold</b> &amp; more<br>next';
-    expect(textareaToAnkiFieldHtml(ankiFieldHtmlToTextarea(html))).toBe(html);
-  });
 });

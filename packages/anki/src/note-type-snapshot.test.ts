@@ -48,15 +48,10 @@ describe('hashPart', () => {
     expect(await hashPart(styling.css.replaceAll('\n', '\r\n'))).toBe(await hashPart(styling.css));
   });
 
-  test('tells apart texts that differ', async () => {
-    expect(await hashPart(templates.Reading.Front)).not.toBe(
-      await hashPart(templates.Reading.Back),
-    );
-  });
-
   test('is SHA-256 in hex', async () => {
-    expect(await hashPart('')).toBe(
-      'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+    // NIST's example for SHA-256.
+    expect(await hashPart('abc')).toBe(
+      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
     );
   });
 });
@@ -76,12 +71,6 @@ describe('parseVersions', () => {
 });
 
 describe('recordVersions', () => {
-  test('starts a new part with its one version', () => {
-    expect(recordVersions({}, { 'Reading.front.html': 'a1' })).toEqual({
-      'Reading.front.html': ['a1'],
-    });
-  });
-
   test('appends a changed part after its older versions', () => {
     expect(
       recordVersions({ 'styling.css': ['a1', 'b2'] }, { 'styling.css': 'c3' })['styling.css'],

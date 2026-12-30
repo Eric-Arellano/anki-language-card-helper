@@ -39,6 +39,7 @@ describe('rootsWithoutRootbox', () => {
 
   test.each([
     ['takes the stem where there is no category', 'דיבר', ['ד־ב־ר']],
+    ['lists a root once that both name', 'השתמש', ['ש־מ־ש']],
     ['takes only the category over a stem spelling its י with ו', 'נולד', ['י־ל־ד']],
     ['offers both a category and a stem that disagrees with it', 'קעקע', ['ק־ו־ע', 'ק־ע־ק־ע']],
   ])('%s', (_, word, roots) => {

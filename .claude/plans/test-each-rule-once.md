@@ -154,12 +154,16 @@ About 1,300 lines, by the rule under “Prompts”.
 - **Look first at**: the group “for the examples” in `suggest`, and the last test in `check-prompt`.
 - The prompts don't change, so no eval has to run.
 
-## PR 8: The shared packages and the site
+## PR 8 (done): The shared packages and the site
 
 About 3,100 lines, most of them tables that read fast.
 
 - **Tests**: `hebrew`, `dictionary`, `claude`, the site's, and what PR 2 leaves of `anki`.
 - **Look first at**: 21 partial matches in `lookup`, in `dictionary`.
+- **Two traps for the other PRs**:
+  - `toMatchObject` passes when the answer holds a field it shouldn't, such as a misspelled `unpointed`. To check one part
+    in full, use `toHaveProperty`.
+  - Hebrew is the same in NFC and NFD. To test that the order of combining marks doesn't matter, write them out of order.
 
 ## PR 9 (done): The add-on's requests
 
