@@ -12,7 +12,7 @@ import {
   attachImages,
   pickWiktionaryEntry,
   sectionTitled,
-  typeEnglishMeaning,
+  teachOnlyMeaning,
   typeExample,
   typeWordIntoNewCard,
 } from './lib/editor.ts';
@@ -29,35 +29,33 @@ type Word = {
   word?: string;
   picture?: string;
   example?: { hebrew: string; english: string };
-  // The one card the site shows. A Writing card is typed: `wrong` is an answer to show marked.
-  card: { type: 'Writing'; right: string; wrong?: string } | { type: 'Reading' };
+  // The one card the site shows. A Writing card is typed.
+  card: { type: 'Writing'; answer: string } | { type: 'Reading' };
 };
 
 type WordOnSite = {
-  // Each Grammar field Wiktionary filled in, by the field's label in the card helper.
+  // Each Grammar field Wiktionary filled in, and the drafted Reading hint, by the field's label in the
+  // card helper.
   filledIn: Record<string, string>;
-  // The HTML inside the card, as Anki rendered it. `back` is after typing the right answer, where
-  // the card is typed, and `wrongBack` after typing the wrong one.
+  // The HTML inside the card, as Anki rendered it. `back` is after typing the answer, where the card
+  // is typed.
   front: string;
   back: string;
-  wrongBack?: string;
 };
 
 const WORDS: Record<string, Word> = {
-  // *Rejected: חתול, because Apple's Hebrew voices leave out the ח of חָתוּל.*
-  shulchan: {
-    typed: 'שולחן',
-    entry: /^table/,
-    meaning: 'table',
-    picture: 'wooden-table.jpg',
-    card: { type: 'Writing', right: 'שולחן טוב', wrong: 'שולחן טובה' },
+  ir: {
+    typed: 'עיר',
+    entry: 'city',
+    meaning: 'city',
+    card: { type: 'Writing', answer: 'עיר טובה' },
   },
   lashevet: {
     typed: 'ישב',
     entry: /^to sit/,
     meaning: 'to sit',
     word: 'לשבת',
-    card: { type: 'Writing', right: 'לשבת ישב' },
+    card: { type: 'Writing', answer: 'לשבת ישב' },
   },
   sefer: {
     typed: 'ספר',
@@ -67,13 +65,27 @@ const WORDS: Record<string, Word> = {
     example: { hebrew: 'אני קורא ספר מעניין', english: "I'm reading an interesting book" },
     card: { type: 'Reading' },
   },
-  ir: {
-    typed: 'עיר',
-    entry: 'city',
-    meaning: 'city',
-    card: { type: 'Writing', right: 'עיר טובה' },
+  // The scenario's deck has מכונית and אוטו, which the card names.
+  rechev: {
+    typed: 'car',
+    entry: 'car',
+    meaning: 'car',
+    word: 'רכב',
+    card: { type: 'Writing', answer: 'רכב טוב' },
+  },
+  // Shown with everything a learner can add to a word.
+  // *Rejected: חתול, because Apple's Hebrew voices leave out the ח of חָתוּל.*
+  shulchan: {
+    typed: 'שולחן',
+    entry: /^table/,
+    meaning: 'table',
+    picture: 'wooden-table.jpg',
+    example: { hebrew: 'שמתי את המפתחות על השולחן.', english: 'I put the keys on the table.' },
+    card: { type: 'Writing', answer: 'שולחן טוב' },
   },
 };
+
+test.use({ anki: { scenario: 'same-meaning' } });
 
 test('try-cards', async ({ page, sandbox }) => {
   const words: Record<string, WordOnSite> = {};
@@ -85,15 +97,14 @@ test('try-cards', async ({ page, sandbox }) => {
       card: word.card.type,
       picture: `try-${id}.jpg`,
     };
-    const { right, wrong } = word.card.type === 'Writing' ? word.card : {};
+    const typed = word.card.type === 'Writing' ? word.card.answer : undefined;
     const front = await readCard(page, sandbox.url, { ...query, side: 'front' });
     // The same on every card.
     styling = front.styling;
     words[id] = {
       filledIn,
       front: front.html,
-      back: await readBack(page, sandbox.url, { ...query, typed: right }),
-      ...(wrong && { wrongBack: await readBack(page, sandbox.url, { ...query, typed: wrong }) }),
+      back: await readBack(page, sandbox.url, { ...query, typed }),
     };
   }
   await writeFile(
@@ -102,18 +113,22 @@ test('try-cards', async ({ page, sandbox }) => {
   );
 });
 
-/** Adds `word` as a learner would, and returns what Wiktionary filled in under Grammar. */
+/** Adds `word` as a learner would, and returns what the card helper filled in. */
 async function addWord(page: Page, word: Word): Promise<Record<string, string>> {
   await typeWordIntoNewCard(page, word.typed);
   await pickWiktionaryEntry(page, word.entry);
-  const filledIn = await grammarFilledIn(page);
+  const grammar = await grammarFilledIn(page);
 
   const meanings = sectionTitled(page, 'Meanings');
-  await typeEnglishMeaning(page, word.meaning);
-  for (const other of (await meanings.getByRole('checkbox').all()).slice(1)) await other.uncheck();
+  await teachOnlyMeaning(page, word.meaning);
   // Only a verb's meaning asks for one, and the one verb here takes none.
   const preposition = meanings.getByRole('combobox', { name: /^Preposition/ }).first();
   if (await preposition.isVisible()) await preposition.selectOption('None');
+
+  const hint = page.getByRole('textbox', { name: 'Reading hint' });
+  const filledIn = (await hint.isVisible())
+    ? { ...grammar, 'Reading hint': await hint.inputValue() }
+    : grammar;
 
   if (word.example) {
     await typeExample(page, word.example.hebrew, word.example.english);

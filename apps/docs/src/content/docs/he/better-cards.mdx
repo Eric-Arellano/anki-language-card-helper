@@ -1,13 +1,12 @@
 ---
-title: Make a word easier to remember
-description: What a picture, a recording, a hint, or an example adds to your cards, and when each is worth it.
+title: Add pictures, examples, and more
+description: What a picture, a recording, or an example adds to your cards, and when each is worth it.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import copyImage from '../../../assets/better-cards/copy-image.png';
 import example from '../../../assets/showcase/extras-example.png';
-import hint from '../../../assets/showcase/extras-hint.png';
 import picture from '../../../assets/showcase/extras-picture.png';
 import variant from '../../../assets/showcase/extras-variant.png';
 
@@ -47,28 +46,7 @@ something you can see, like a cat.
 ## Add a recording
 
 A recording lets you hear a real person say the word. A recording is worth adding to almost any word,
-because a computer voice can say the word wrong. [Get a recording for free](../recordings/).
-
-## Tell two similar words apart
-
-Some words are easy to mix up, though most aren't. When yours might be, the card helper lists the words
-to tell apart:
-
-- **[Words with the same Hebrew spelling](../cards/#words-with-the-same-hebrew-spelling)** need a
-  “Reading hint”. For example, ספר can be a book or a barber. The “Reading hint” section opens below
-  “Grammar” only for a word that needs one. The card helper drafts this hint, so you don't have to write
-  one. You can edit the draft, or write a short Hebrew phrase instead. Choose a phrase that fits only the
-  word you mean, like קראתי ספר, “I read a book”.
-- **[Words with the same English meaning](../cards/#words-with-the-same-english-meaning)** don't need a
-  hint, because the Writing card names the other word, like “not אוטו”. If you'd rather learn how the
-  words differ, add the difference to the English meaning in brackets, like “car (formal)”.
-
-<Image
-  src={hint}
-  width={446}
-  densities={[1, 2]}
-  alt="The “Reading hint” section for ספר, a book. “Without niqqud, ספר could also be read as:” lists סַפָּר, “barber”; סָפַר, the past tense of “to count”; and סְפָר, “border, frontier”. Below the list, it says “Make sure your hint doesn't also fit the other words.” The box holds קראתי ספר."
-/>
+because a computer voice can say the word wrong. [See how to add one for free](../recordings/).
 
 ## Show how a word is used
 
@@ -77,6 +55,7 @@ works well. You can also find one on [Tatoeba](https://tatoeba.org/en/), a free 
 write and translate sentences.
 
 Next to “Examples”, click “+ Add an example sentence”. Type the sentence in Hebrew, and then in English.
+If you'd rather not write sentences, [an AI called Claude can write them for you](../claude/).
 
 <Image
   src={example}
@@ -87,8 +66,9 @@ Next to “Examples”, click “+ Add an example sentence”. Type the sentence
 
 ## Practice an irregular form
 
-A variant is one more card, which quizzes you on a single form of the word. Add a variant when a form is
-easy to get wrong, such as an unusual plural.
+A variant is one more card, which [quizzes you on a single form of the
+word](../cards/#forms-that-are-easy-to-get-wrong). Add a variant when a form is easy to get wrong, such as an
+unusual plural.
 
 When a noun's plural is irregular, the card helper tells you so under “Grammar”. Click the button there,
 and the card helper will write the variant for you.
@@ -114,7 +94,7 @@ Whether Anki should also quiz you on the female form is up to you. If you'd like
 - **Add the female form as its own word**, to get a full set of cards. You might do this for אחות,
   “sister”. English has a separate word for a sister, and the plural, אחיות, is unusual.
 
-## Let Claude write examples
+## See a comment with the answer
 
-If you'd rather not write examples yourself, [set up Claude, an optional AI](../claude/). Then click
-“Write with Claude” next to “Examples”. To write one yourself, click “+ Write your own” instead.
+A comment is anything you want to remember about a word, such as another word it sounds like. Click “+ Add a
+comment to show with the answer”, and type your comment.

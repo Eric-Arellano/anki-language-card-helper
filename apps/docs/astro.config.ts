@@ -24,7 +24,10 @@ export default defineConfig({
   base: BASE,
   // Each language's pages sit under its code. A page that moves leaves a redirect here, since a
   // published URL never goes away. Astro doesn't add the base to a redirect's destination.
-  redirects: { '/': `${BASE}/he/` },
+  redirects: {
+    '/': `${BASE}/he/`,
+    '/he/voice/': `${BASE}/he/recordings/`,
+  },
   // The root's `_site/` is the whole Pages site, which the listening feed joins at `/listening/`.
   outDir: fileURLToPath(new URL('../../_site/', import.meta.url)),
   // Its menu fetches from astro.build, and the site reaches no host but its own.
@@ -32,47 +35,47 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Hebrew Card Helper',
-      description: 'Hebrew flashcards, and a card helper that fills them in for you.',
+      description: 'Flashcards made for Hebrew, and a card helper that fills them in for you.',
       favicon: '/favicon.svg',
       social: [{ icon: 'github', label: 'GitHub', href: REPO }],
-      // Listed by hand, in an order the previous and next links at each page's foot follow too. “About”
-      // explains the cards rather than says how to do something. Each group after it is a task, with
-      // the page every learner needs first.
+      // Listed by hand, in an order the previous and next links at each page's foot follow too. The first
+      // two pages are for a visitor deciding whether to use the card helper. “Start here” is what every
+      // learner needs, in the order they need it, and each group after it is a task.
       sidebar: [
+        { label: 'What it is', link: '/he/' },
+        { label: 'How the cards work', link: '/he/cards/' },
         {
-          label: 'About',
+          label: 'Start here',
           items: [
-            { label: 'What it is', link: '/he/' },
-            { label: 'How the cards work', link: '/he/cards/' },
+            { label: 'Install Anki and the card helper', link: '/he/get-started/' },
+            { label: 'Add a word', link: '/he/adding-words/' },
+            { label: 'Type in Hebrew', link: '/he/keyboard/' },
+            { label: 'Study each day', link: '/he/studying/' },
+          ],
+        },
+        {
+          label: 'Make better cards',
+          items: [
+            { label: 'Add pictures, examples, and more', link: '/he/better-cards/' },
+            { label: 'Hear your words', link: '/he/recordings/' },
+            { label: 'Get help from Claude', link: '/he/claude/' },
+          ],
+        },
+        {
+          label: 'Study your way',
+          items: [
+            { label: 'Choose your cards and study time', link: '/he/study-settings/' },
+            { label: 'Study on your phone', link: '/he/phone/' },
+            { label: 'Share your deck', link: '/he/sharing/' },
+          ],
+        },
+        {
+          label: 'Help',
+          items: [
+            { label: 'Fix a problem', link: '/he/help/' },
             { label: 'Your privacy', link: '/he/privacy/' },
           ],
         },
-        {
-          label: 'Set up',
-          items: [
-            { label: 'Install Anki and the card helper', link: '/he/get-started/' },
-            { label: 'Set up a Hebrew keyboard', link: '/he/keyboard/' },
-          ],
-        },
-        {
-          label: 'Make cards',
-          items: [
-            { label: 'Add a word', link: '/he/adding-words/' },
-            { label: 'Make a word easier to remember', link: '/he/better-cards/' },
-            { label: 'Get a recording of a word', link: '/he/recordings/' },
-            { label: 'Set up Claude', link: '/he/claude/' },
-          ],
-        },
-        {
-          label: 'Study',
-          items: [
-            { label: 'Study your deck', link: '/he/studying/' },
-            { label: 'Study on your phone', link: '/he/phone/' },
-            { label: 'Get a better backup voice', link: '/he/voice/' },
-          ],
-        },
-        { label: 'Share your deck', link: '/he/sharing/' },
-        { label: 'Get help', link: '/he/help/' },
       ],
       customCss: ['./src/styles/theme.css'],
       components: { Footer: './src/components/Footer.astro' },

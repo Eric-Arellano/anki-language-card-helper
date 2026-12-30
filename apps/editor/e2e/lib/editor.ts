@@ -121,6 +121,13 @@ export async function typeEnglishMeaning(page: Page, meaning: string, index = 0)
   await page.getByRole('textbox', { name: label, exact: true }).fill(meaning);
 }
 
+/** Teaches `meaning` alone, unchecking the rest of what Wiktionary offers. */
+export async function teachOnlyMeaning(page: Page, meaning: string): Promise<void> {
+  await typeEnglishMeaning(page, meaning);
+  const checkboxes = await sectionTitled(page, 'Meanings').getByRole('checkbox').all();
+  for (const other of checkboxes.slice(1)) await other.uncheck();
+}
+
 /** Adds the word that is ready, without asking Claude to check it. */
 export async function addToDeck(page: Page): Promise<void> {
   await saveBar(page).getByRole('button', { name: 'Add without check' }).click();

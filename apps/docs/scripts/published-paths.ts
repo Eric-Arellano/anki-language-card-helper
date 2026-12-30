@@ -15,6 +15,7 @@ export const PUBLISHED_PATHS: readonly string[] = [
   'he/privacy/',
   'he/recordings/',
   'he/sharing/',
+  'he/study-settings/',
   'he/studying/',
   'he/voice/',
 ];

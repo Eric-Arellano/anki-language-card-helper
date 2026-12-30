@@ -1,21 +1,18 @@
 ---
 title: Add a word
-description: How to turn a word into flashcards, step by step, and which parts you can skip.
-# The menu's next pages are optional.
-next:
-  label: Study your deck
-  link: ../studying/
+description: How to turn a word into flashcards, step by step.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import addToDeck from '../../../assets/showcase/guide-add-to-deck.png';
 import alreadyInDeck from '../../../assets/showcase/guide-already-in-deck.png';
+import grammar from '../../../assets/showcase/guide-grammar.png';
 import meanings from '../../../assets/showcase/guide-meanings.png';
 import pickWord from '../../../assets/showcase/guide-pick-word.png';
 import preposition from '../../../assets/showcase/guide-preposition.png';
+import readingHint from '../../../assets/showcase/guide-reading-hint.png';
 import saveChanges from '../../../assets/showcase/guide-save-changes.png';
-import grammar from '../../../assets/showcase/step-grammar.png';
 
 Type a word in Hebrew or English, and the card helper will look it up in Wiktionary, a free
 dictionary. You look over what Wiktionary says, and add the word to your deck. A red star marks each
@@ -52,7 +49,7 @@ If Wiktionary has no entry for your word, you can still add the word. Type the w
 its part of speech, such as “Noun” or “Phrase”. Then type the meaning, and fill in anything else that has
 a star.
 
-## Look over the meanings and grammar
+## Look over what the card helper filled in
 
 <Steps>
 
@@ -87,13 +84,23 @@ a star.
      alt="The grammar of סֵפֶר, filled in. “Masculine” is selected, and the plural is סְפָרִים."
    />
 
+4. Look over the “Reading hint”, if you see one. A word gets a hint only when it could be read as another
+   word without niqqud. The card helper writes the hint for you, and you can leave the hint as it is.
+
+   <Image
+     src={readingHint}
+     width={446}
+     densities={[1, 2]}
+     alt="The “Reading hint” section for סֵפֶר, “book”. “Without niqqud, ספר could also be read as:” lists סַפָּר, “barber”; סָפַר, the past tense of “to count”; and סְפָר, “border, frontier”. The box below is filled in: “a noun, not ‘barber’ or ‘border’”."
+   />
+
+   If you'd rather have a hint in Hebrew, write a short phrase that fits only the word you mean. For
+   example, קראתי ספר, “I read a book”, doesn't fit a barber.
+
 </Steps>
 
-That's all a word needs. If your word could be read as another word without niqqud, you'll see a “Reading
-hint” already filled in. You can leave the hint as it is.
-
-If you'd like a picture, a recording, or an example too, [see when each one helps](../better-cards/). You can
-also add them later.
+That's all a word needs. If you'd like a picture, a recording, or an example too, [see when each one
+helps](../better-cards/). You can also add them later.
 
 ## Add the word to your deck
 
@@ -101,9 +108,6 @@ also add them later.
 
 1. Click “Add” at the bottom of the window. If you can't click the button, the text
    beside the button says what the word still needs.
-
-   If you've set up Claude, you'll see two buttons instead. “Check and add” asks Claude to look for
-   mistakes first, and “Add without check” doesn't.
 
 2. Look over which cards the word will make, and click “Add to deck”.
 
@@ -118,10 +122,11 @@ also add them later.
 
 </Steps>
 
-Once you've added a few words, [start studying them](../studying/).
+About 10 words is plenty for your first few days. Next, [turn on a Hebrew keyboard](../keyboard/) if you can't
+type Hebrew yet, and then [start studying](../studying/).
 
-About 10 words is plenty for your first few days. Before you add many more, [decide whether you want
-recordings of real people, or help from an AI called Claude](../get-started/#what-to-set-up-later).
+Before you add many more words, [decide whether you want recordings of real people](../recordings/). You add
+recordings one word at a time, so the longer you wait, the more words you'll have to go back to.
 
 ## Change a word later
 
@@ -141,8 +146,7 @@ stay as it is.
      alt="כלב is typed. Under “Already in your deck: edit it instead?” is כֶּלֶב, “dog”, with “Edit” beside it."
    />
 
-3. Make your changes, and click “Save” at the bottom of the window. If you've set up Claude, click “Check
-   and save” or “Save without check” instead.
+3. Make your changes, and click “Save” at the bottom of the window.
 
 4. Look over what will change, and click “Save changes”.
 

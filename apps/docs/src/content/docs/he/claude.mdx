@@ -1,20 +1,51 @@
 ---
-title: Set up Claude
-description: What Claude does for your cards, what it costs, and how to turn it on.
+title: Get help from Claude
+description: What an optional AI can do for your cards, what it costs, and how to turn it on.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import check from '../../../assets/showcase/editor-claude-check.png';
+import examples from '../../../assets/showcase/editor-claude-examples.png';
 
-Claude is an AI. When you add a word, Claude can write example sentences and choose prepositions for
-you. Claude can also check your Hebrew before the word goes into your deck.
+Claude is an AI that can write example sentences and check your Hebrew. You don't need Claude to make good
+cards. The card helper already looks up each word's grammar and writes its hint without AI.
 
-Claude is optional, and the card helper works without it. If you're new to Anki, add about 10 words and
-study them for a few days before you pay for anything.
+Setting up Claude takes more steps than anything else on this site, and each click costs about two cents. Try the
+card helper without Claude first. Come back if you find yourself wanting more example sentences, or wondering
+whether your own Hebrew is right.
+
+## What Claude can do
+
+**Claude writes examples and chooses prepositions.** Next to “Examples”, click “Write with Claude”. For a verb,
+the “Improve with Claude” button beside “Meanings” fills in each preposition. You can change or delete anything
+that Claude writes.
+
+<Image
+  src={examples}
+  width={446}
+  densities={[1, 2]}
+  alt="Three examples Claude wrote for ספר, a book, marked “Written by Claude”: אני קורא ספר מעניין, “I'm reading an interesting book”; ספר בישול, “cookbook”; and הספרים על המדף, “the books are on the shelf”."
+/>
+
+**Claude checks your Hebrew.** Say you write הכלב שלי גדולה ונחמדה, “my dog is big and nice”. Claude explains
+that כלב is masculine, so the adjectives should be masculine too.
+
+<Image
+  src={check}
+  width={446}
+  densities={[1, 2]}
+  alt="What Claude found: “כלב is masculine, so the adjectives must be masculine: גדול ונחמד, not גדולה ונחמדה.” Below, it suggests הכלב שלי גדול ונחמד, “My dog is big and nice.”"
+/>
+
+Once Claude is on, two buttons take the place of “Add”. “Check and add” asks Claude to look for mistakes first,
+and “Add without check” doesn't. When you change a word, the buttons are “Check and save” and “Save without
+check”.
+
+## What Claude costs
 
 To set up Claude, you need a payment card and the computer where you make your cards. You don't need to know
 how to code.
-
-## What Claude costs
 
 You pay Anthropic, the company that makes Claude. The card helper itself is free.
 
@@ -91,8 +122,7 @@ Keep your key private, like any password. Anyone who has your key can spend your
 
 </Steps>
 
-Now [add a word](../adding-words/) in the card helper. Claude's buttons, such as “Write with
-Claude”, are there when you need them. You can change or delete anything Claude writes.
+Now [add a word](../adding-words/) in the card helper. Claude's buttons are there when you want them.
 
 Claude sees [only the text of the word you're working on](../privacy/#what-the-card-helper-sends).
 

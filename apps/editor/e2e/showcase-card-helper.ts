@@ -27,61 +27,11 @@ test('hero', async ({ page }) => {
   await savePicture(page, 'hero');
 });
 
-// A narrow window, whose text stays readable beside another picture on the home page, and on a phone.
+// A narrow window, whose text stays readable on a phone.
 const HALF = { width: 480, height: 800 };
 
-// The narrowest window, for the home page's three steps, side by side or on a phone, and for a section
-// that holds little.
+// The narrowest window, for a section that holds little.
 const NARROW = { width: 360, height: 800 };
-
-test.describe('a word with other readings', () => {
-  test.use({ deviceScaleFactor: 2 });
-
-  test('editor-other-readings', async ({ page }) => {
-    await typeWordIntoNewCard(page, 'ספר');
-    await pickWiktionaryEntry(page, 'book');
-    const hint = sectionTitled(page, 'Reading hint');
-    await expect(hint.getByText('could also be read as:')).toBeVisible();
-    await fitWindowToPage(page, HALF);
-    await saveBetween(hint, hint, 'editor-other-readings');
-  });
-});
-
-// The home page's three steps, each only the part of the card helper its step is about. Without a
-// key, so the last step has the buttons of someone who hasn't set up Claude.
-test.describe('making a card for ספר', () => {
-  test.use({ anki: { scenario: 'no-claude-key' }, deviceScaleFactor: 2 });
-
-  test.beforeEach(async ({ page }) => {
-    await typeWordIntoNewCard(page, 'ספר');
-  });
-
-  test('step-pick-word', async ({ page }) => {
-    const entries = sectionTitled(page, 'Dictionary').getByRole('button');
-    await fitWindowToPage(page, NARROW);
-    await saveBetween(
-      page.getByText('Word, in Hebrew or English'),
-      entries.nth(1),
-      'step-pick-word',
-    );
-  });
-
-  test('step-grammar', async ({ page }) => {
-    await pickWiktionaryEntry(page, 'book');
-    await fitWindowToPage(page, NARROW);
-    await saveBetween(
-      page.getByRole('group', { name: /^Gender\b/ }),
-      page.getByLabel('Masculine plural, with niqqud'),
-      'step-grammar',
-    );
-  });
-
-  test('step-add-to-deck', async ({ page }) => {
-    await reviewSefer(page);
-    await fitWindowToPage(page, NARROW);
-    await saveBetween(saveBar(page), saveBar(page), 'step-add-to-deck');
-  });
-});
 
 // The end of installing: the card helper as it first opens.
 test.describe('for a new learner', () => {
@@ -119,6 +69,24 @@ test.describe('the guide to adding ספר', () => {
     await fitWindowToPage(page, HALF);
     const meanings = sectionTitled(page, 'Meanings');
     await saveBetween(meanings, meanings, 'guide-meanings');
+  });
+
+  test('guide-grammar', async ({ page }) => {
+    await pickWiktionaryEntry(page, 'book');
+    await fitWindowToPage(page, NARROW);
+    await saveBetween(
+      page.getByRole('group', { name: /^Gender\b/ }),
+      page.getByLabel('Masculine plural, with niqqud'),
+      'guide-grammar',
+    );
+  });
+
+  test('guide-reading-hint', async ({ page }) => {
+    await pickWiktionaryEntry(page, 'book');
+    const hint = sectionTitled(page, 'Reading hint');
+    await expect(hint.getByText('could also be read as:')).toBeVisible();
+    await fitWindowToPage(page, HALF);
+    await saveBetween(hint, hint, 'guide-reading-hint');
   });
 
   test('guide-add-to-deck', async ({ page }) => {
@@ -163,20 +131,20 @@ test.describe('the guide to other words', () => {
   });
 });
 
-// The page on studying, where a learner chooses their cards and how long they study each day.
-test.describe('the guide to studying', () => {
+// The page where a learner chooses their cards and how long they study each day.
+test.describe('the guide to study settings', () => {
   test.use({ deviceScaleFactor: 2 });
 
-  test('studying-study-time', async ({ page }) => {
+  test('settings-study-time', async ({ page }) => {
     await openEditor(page);
     await openSettings(page);
     const studyTime = sectionTitled(page, 'Study time');
     await expect(studyTime).toBeVisible();
     await fitWindowToPage(page, HALF);
-    await saveBetween(studyTime, studyTime, 'studying-study-time');
+    await saveBetween(studyTime, studyTime, 'settings-study-time');
   });
 
-  test('studying-cards', async ({ page }) => {
+  test('settings-cards', async ({ page }) => {
     await openEditor(page);
     await openSettings(page);
     const cards = sectionTitled(page, 'Cards');
@@ -186,7 +154,7 @@ test.describe('the guide to studying', () => {
     await fitWindowToPage(page, HALF);
     // Or the pointer lands on “Writing” once the window narrows, and lights it up.
     await page.mouse.move(0, 0);
-    await saveBetween(cards, cards, 'studying-cards');
+    await saveBetween(cards, cards, 'settings-cards');
   });
 });
 
@@ -227,16 +195,6 @@ test.describe('the guide to extras', () => {
     await fitWindowToPage(page, NARROW);
     const images = page.getByRole('group', { name: 'Images', exact: true });
     await saveBetween(page.getByText('Images', { exact: true }), images, 'extras-picture');
-  });
-
-  test('extras-hint', async ({ page }) => {
-    await typeWordIntoNewCard(page, 'ספר');
-    await pickWiktionaryEntry(page, 'book');
-    await page.getByRole('textbox', { name: 'Reading hint' }).fill('קראתי ספר');
-    await expect(page.getByText("Make sure your hint doesn't also fit")).toBeVisible();
-    await fitWindowToPage(page, HALF);
-    const hint = sectionTitled(page, 'Reading hint');
-    await saveBetween(hint, hint, 'extras-hint');
   });
 
   test('extras-example', async ({ page }) => {

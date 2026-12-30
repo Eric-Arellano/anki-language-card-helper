@@ -1,29 +1,32 @@
 ---
-title: Get a recording of a word
-description: How to make your cards play a real person's voice, with a free recording from Forvo.
+title: Hear your words
+description: How to put a real person's voice on your cards, or download a clearer computer voice.
 ---
 
-import { Steps } from '@astrojs/starlight/components';
+import { Steps, TabItem, Tabs } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import attached from '../../../assets/showcase/recording-attached.png';
 import forvoLink from '../../../assets/showcase/recording-forvo-link.png';
 import found from '../../../assets/showcase/recording-found.png';
 
-A computer voice can say a Hebrew word wrong, and then you learn the mistake. With a recording, your
-cards will play a real person instead.
+Your cards say each word aloud. Without a recording, Anki reads the word in your computer's or phone's own
+voice. That voice gets some words wrong, and then you learn the mistake. For example, the voice on a Mac or an
+iPhone leaves out the ח of חָתוּל, “cat”.
 
-[Forvo](https://forvo.com/) is a website where people record words in their own language. A
-recording from Forvo takes only a few clicks. You'll also hear different people across your deck, so you
-learn to recognize a word whoever says it.
+You can hear your words better in two ways:
 
-A recording is optional. Without one, Anki can still read a word with niqqud aloud.
+- **[Add a recording](#add-a-recording-of-a-real-person)** to hear a real person. A recording takes a few
+  clicks for each word.
+- **[Download a clearer voice](#download-a-clearer-computer-voice)** for the words that have no recording. You
+  do this once on each device.
 
-## Make a Forvo account
+## Add a recording of a real person
+
+[Forvo](https://forvo.com/) is a website where people record words in their own language. You'll hear
+different people across your deck, so you learn to recognize a word whoever says it.
 
 Forvo lets you download a recording only when you're signed in. An account is free. Open
-[Forvo](https://forvo.com/), sign up, and stay signed in.
-
-## Add a recording to a word
+[Forvo](https://forvo.com/), sign up, and stay signed in. Then add a recording to a word:
 
 <Steps>
 
@@ -61,7 +64,7 @@ Forvo lets you download a recording only when you're signed in. An account is fr
 
 </Steps>
 
-## If you need to choose a recording
+### If you need to choose a recording
 
 Sometimes the card helper finds a recording but doesn't add it for you. You may have downloaded
 several recordings of the word. Or the word's spelling may have several pronunciations.
@@ -77,24 +80,149 @@ word.
   alt="The “Audio” box says “Found in Downloads”, and that a recording could say several words spelled ספר. Below a player is the button “Attach”."
 />
 
-## If your word is a verb
+### If your word is a verb
 
 A verb's cards play two forms: the infinitive, and the past tense for “he”. The card helper has a
 “Forvo” link for each form, beside “Infinitive audio” and “Past audio”.
 
 Get both recordings, or neither. If you add only one, your cards will play that form and skip the other.
 
-## If Forvo doesn't have your word
+### If Forvo doesn't have your word
 
 You can still add the word without a recording. If the word has niqqud, Anki will read the word aloud
 in your computer's or phone's own voice. Click “Listen” in the card helper to check how the voice says
 the word.
 
-If that voice sounds robotic, [see whether your device has a better one](../voice/).
+If that voice sounds robotic, [download a clearer one](#download-a-clearer-computer-voice).
 
-## If your recording doesn't appear
+### If your recording doesn't appear
 
 - **Your computer may block the Downloads folder.** If so, a message under “Audio” will tell you
   what to do.
 - **Your browser may save files in another folder.** Click “Choose file” beside “Audio”, and choose
   the recording yourself.
+
+## Download a clearer computer voice
+
+Each device has its own voices, so follow these steps on every device you study on. On a Mac or an iPhone, the
+Hebrew voice that comes with the device sounds robotic. Apple has a clearer version for free, called “Carmit
+(Enhanced)”. The clearer version still says some words wrong, but it's easier to listen to.
+
+<Tabs syncKey="device">
+<TabItem label="Mac">
+
+<Steps>
+
+1. Open System Settings, and click “Accessibility” in the sidebar.
+
+   ![The sidebar of System Settings, with “Accessibility” circled below
+   “General”.](../../../assets/recordings/mac-accessibility.png)
+
+2. Click “Read & Speak”. Before macOS 26, “Read & Speak” was called “Spoken Content”.
+
+   ![The Vision section of Accessibility, with “Read & Speak” circled below
+   “Motion”.](../../../assets/recordings/mac-read-and-speak.png)
+
+3. Click the ⓘ button beside “System voice”. If you don't see the ⓘ button, open the “System voice” menu and
+   choose “Manage Voices…”.
+
+   ![The “System voice” setting, with the ⓘ button at its right end
+   circled.](../../../assets/recordings/mac-system-voice.png)
+
+4. Click “Hebrew” in the list of languages.
+
+   ![The list of languages, each with its voice. “Hebrew” is
+   circled.](../../../assets/recordings/mac-hebrew.png)
+
+5. Click “Voice”.
+
+   ![The settings for Hebrew, with “Voice” circled at the top, above “Rate” and
+   “Pitch”.](../../../assets/recordings/mac-voice.png)
+
+6. Click the download button beside “Carmit (Enhanced)”.
+
+7. When the download finishes, quit Anki and open it again.
+
+</Steps>
+
+Leave “System voice” as it is. Your cards find the Hebrew voice themselves.
+
+The pictures come from a Mac that already has “Carmit (Enhanced)”, so your Mac may show “Carmit” instead.
+
+</TabItem>
+<TabItem label="Windows">
+
+Windows has one Hebrew voice, Asaf, and no clearer one to download. If a card without a recording stays
+silent, add Asaf.
+
+<Steps>
+
+1. Open Settings, and click “Time & language”.
+
+2. Click “Speech”.
+
+3. Under “Manage voices”, click “Add voices”.
+
+4. Choose “Hebrew”, and click “Add”.
+
+5. When the download finishes, close Anki and open it again.
+
+</Steps>
+
+</TabItem>
+<TabItem label="iPhone">
+
+The steps are the same on an iPad.
+
+<Steps>
+
+1. Open Settings, and tap “Accessibility”.
+
+   ![The Settings app, with “Accessibility” circled below
+   “General”.](../../../assets/recordings/iphone-accessibility.png)
+
+2. Tap “Read & Speak”. Before iOS 26, “Read & Speak” was called “Spoken Content”.
+
+   ![The Vision section of Accessibility, with “Read & Speak” circled below
+   “Motion”.](../../../assets/recordings/iphone-read-and-speak.png)
+
+3. Tap “Voices”.
+
+   ![The Voices section, with “Voices” circled above “Default
+   Language”.](../../../assets/recordings/iphone-voices.png)
+
+4. Tap “Hebrew”.
+
+   ![The list of languages, each with its voice. “Hebrew” is
+   circled.](../../../assets/recordings/iphone-hebrew.png)
+
+5. Tap “Voice”.
+
+   ![The settings for Hebrew, with “Voice” circled at the top, above
+   “Rate”.](../../../assets/recordings/iphone-voice.png)
+
+6. Tap the download button beside “Carmit (Enhanced)”.
+
+7. When the download finishes, close Anki and open it again.
+
+</Steps>
+
+If your cards stay silent, check that your iPhone isn't in silent mode.
+
+The pictures come from an iPhone that already has “Carmit (Enhanced)”, so your iPhone may show “Carmit”
+instead.
+
+</TabItem>
+<TabItem label="Android">
+
+AnkiDroid uses your phone's own text-to-speech voices. Which Hebrew voices you can get depends on
+your phone. Look for “Text-to-speech output” in your phone's Accessibility settings.
+
+{/* **Open:** drop this once AnkiDroid 2.26 is out, which has the fix:
+https://github.com/ankidroid/Anki-Android/pull/23162 */}
+
+On Android 14 or older, AnkiDroid can't read Hebrew aloud until version 2.26, which isn't out yet.
+Your recordings will still play.
+
+</TabItem>
+</Tabs>

@@ -1,37 +1,39 @@
 ---
-// Flashcards a visitor answers on the home page. Every view is in the page from the start, and a
-// button only says which one to show, so `try-cards.ts` holds everything there is to get wrong.
+// What is hard about Hebrew, and how one word goes from typed to studied. The page's own words stay
+// outside the cards, which show only what Anki shows.
+// *Rejected: a quiz with answers to pick, because visitors took its questions for the card helper's.*
 import AnkiCard from './AnkiCard.astro';
-import { facesOf, filledInFor, firstFaceId, WORDS } from './try-cards.ts';
+import { filledInFor, sidesOf, WORDS } from './try-cards.ts';
 
-const faces = facesOf(WORDS);
-const opening = faces.find((face) => face.id === firstFaceId(WORDS[0]));
+const [opening] = WORDS;
 ---
 
 <div class="try not-content">
-  <div class="type">
-    <h2><span class="step">1</span> You type a word</h2>
-    <p id="try-one">Try one of these words:</p>
-    <fieldset class="words" aria-labelledby="try-one">
-      {WORDS.map((word) => (
-        <button
-          type="button"
-          lang="he"
-          data-shows={firstFaceId(word)}
-          data-word={word.id}
-          aria-pressed={String(word.id === opening?.wordId)}
-        >
-          {word.hebrew}
-        </button>
-      ))}
-    </fieldset>
-  </div>
+  <fieldset class="problems" aria-label="What’s hard about Hebrew">
+    {WORDS.map((word) => (
+      <button type="button" data-word={word.id} aria-pressed={String(word === opening)}>
+        <span>{word.problem}</span>
+        <bdi>{word.typed}</bdi>
+      </button>
+    ))}
+  </fieldset>
 
-  <div class="fill-in">
-    <h2><span class="step">2</span> The card helper fills in the grammar</h2>
-    <div class="stacked">
-      {WORDS.map((word) => (
-        <dl data-word={word.id} hidden={word.id !== opening?.wordId}>
+  {WORDS.map((word) => (
+    <div class="story" data-word={word.id} hidden={word !== opening}>
+      <div class="type">
+        <h3>
+          <span class="step">1</span> You type a word
+        </h3>
+        <p class="typed">
+          <bdi>{word.typed}</bdi>
+        </p>
+      </div>
+
+      <div class="look-up">
+        <h3>
+          <span class="step">2</span> The card helper looks it up
+        </h3>
+        <dl>
           {filledInFor(word).map(({ label, value }) => (
             <div class="fact">
               <dt>{label}</dt>
@@ -39,95 +41,97 @@ const opening = faces.find((face) => face.id === firstFaceId(WORDS[0]));
             </div>
           ))}
         </dl>
-      ))}
-    </div>
-    <p>
-      The grammar comes from Wiktionary, a free dictionary. You can add a picture, a hint, or
-      example sentences if you like.
-    </p>
-  </div>
+      </div>
 
-  <div class="study">
-    <h2><span class="step">3</span> You study the cards in Anki</h2>
-    <div class="stacked">
-      {WORDS.map((word) => (
-        <p data-word={word.id} hidden={word.id !== opening?.wordId}>
-          {word.asks}
-        </p>
-      ))}
-    </div>
-    {faces.map((face) => (
-      <section
-        class="face"
-        id={face.id}
-        data-word={face.wordId}
-        tabindex="-1"
-        aria-label="Flashcard"
-        hidden={face !== opening}
-      >
-        <div class="screen">
-          <div class="card-host">
-            <AnkiCard html={face.card} />
-          </div>
-          <div class="reply">
-            <p>{face.text}</p>
-            <div>
-              {face.buttons.map((button) => (
-                <button type="button" class={button.kind} data-shows={button.shows}>
-                  {button.label}
-                </button>
-              ))}
+      <div class="study">
+        <h3>
+          <span class="step">3</span> Anki, a flashcard app, quizzes you
+        </h3>
+        <div class="sides">
+          <figure>
+            <figcaption>{word.front}</figcaption>
+            <div class="card-host">
+              <AnkiCard html={sidesOf(word.id).front} />
             </div>
-          </div>
+          </figure>
+          <figure>
+            <figcaption>{word.back}</figcaption>
+            <div class="card-host">
+              <AnkiCard html={sidesOf(word.id).back} />
+            </div>
+          </figure>
         </div>
-      </section>
-    ))}
-  </div>
+      </div>
+    </div>
+  ))}
 </div>
 
 <script>
 for (const demo of document.querySelectorAll<HTMLElement>('.try')) {
-  demo.addEventListener('click', (event) => {
-    if (!(event.target instanceof Element)) return;
-    const button = event.target.closest<HTMLElement>('[data-shows]');
-    const face = button && document.getElementById(button.dataset.shows ?? '');
-    if (!face) return;
-    for (const each of demo.querySelectorAll<HTMLElement>('.face')) each.hidden = each !== face;
-    for (const each of demo.querySelectorAll<HTMLElement>('.stacked > [data-word]')) {
-      each.hidden = each.dataset.word !== face.dataset.word;
-    }
-    for (const each of demo.querySelectorAll<HTMLElement>('.words button')) {
-      each.ariaPressed = String(each.dataset.word === face.dataset.word);
-    }
-    // A button on the old card went with it, so the keyboard and a screen reader move to the new
-    // card rather than to the top of the page.
-    if (button.closest('.face')) face.focus({ preventScroll: true });
-  });
+  const buttons = Array.from(demo.querySelectorAll<HTMLElement>('.problems button'));
+  const stories = Array.from(demo.querySelectorAll<HTMLElement>('.story'));
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      for (const each of buttons) each.ariaPressed = String(each === button);
+      for (const story of stories) story.hidden = story.dataset.word !== button.dataset.word;
+    });
+  }
 }
 </script>
 
 <style>
 .try {
-  display: grid;
-  grid-template: "type" "fill-in" "study" / minmax(0, 1fr);
-  gap: 2rem;
-}
-.type {
-  grid-area: type;
-}
-.fill-in {
-  grid-area: fill-in;
-}
-.study {
-  grid-area: study;
+  --try-accent: oklch(50% 0.134 242.749); /* sky-700 */
+  margin-top: 1.5rem;
 }
 
-h2 {
+.problems {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  padding: 0;
+  border: 0;
+}
+.problems button {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 0.5rem;
+  background: var(--sl-color-black);
+  color: var(--sl-color-white);
+  text-align: start;
+  font-size: var(--sl-text-sm);
+  line-height: 1.4;
+  cursor: pointer;
+}
+.problems bdi {
+  align-self: start;
+  font-size: 1.375rem;
+}
+.problems button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--try-accent);
+  color: white;
+}
+
+.story {
+  display: grid;
+  gap: 2rem;
+}
+.story[hidden] {
+  display: none;
+}
+
+h3 {
   display: flex;
   align-items: center;
   gap: 0.625rem;
   margin-bottom: 0.75rem;
-  font-size: var(--sl-text-xl);
+  font-size: var(--sl-text-lg);
   line-height: var(--sl-line-height-headings);
   color: var(--sl-color-white);
 }
@@ -135,114 +139,25 @@ h2 {
   display: grid;
   flex: none;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border-radius: 50%;
   background: var(--try-accent);
-  font-size: var(--sl-text-base);
-  color: white;
-}
-
-button {
-  min-height: 2.75rem;
-  padding: 0.375rem 1rem;
-  border: 1px solid var(--sl-color-gray-4);
-  border-radius: 0.5rem;
-  background: var(--sl-color-black);
-  color: var(--sl-color-white);
-  cursor: pointer;
-}
-
-.words {
-  display: flex;
-  padding: 0;
-  border: 0;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-.words button {
-  font-size: 1.375rem;
-}
-.words button[aria-pressed="true"] {
-  border-color: transparent;
-  background: var(--try-accent);
-  color: white;
-}
-
-.face {
-  width: min(100%, 23.75rem);
-  margin-inline: auto;
-}
-.face:focus {
-  outline: none;
-}
-
-/* A phone, always in Anki's light theme, whatever the site's. */
-.try {
-  --try-accent: oklch(50% 0.134 242.749); /* sky-700 */
-}
-.screen {
-  display: flex;
-  flex-direction: column;
-  min-height: 40rem;
-  overflow: hidden;
-  border: 0.75rem solid oklch(21.4% 0.009 43.1); /* taupe-900 */
-  border-radius: 2rem;
-  background: white;
-  color: oklch(21.4% 0.009 43.1);
-  color-scheme: light;
-  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.3);
-}
-.card-host {
-  flex: 1;
-}
-.reply {
-  display: grid;
-  align-content: center;
-  gap: 0.75rem;
-  min-height: 9rem;
-  padding: 0.75rem;
-  border-top: 1px solid oklch(86.8% 0.007 39.5); /* taupe-300 */
-  text-align: center;
   font-size: var(--sl-text-sm);
-  line-height: 1.5;
-}
-.reply > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  justify-content: center;
-}
-.reply button {
-  font-size: var(--sl-text-lg);
-}
-.reply button.main {
-  border-color: transparent;
-  background: var(--try-accent);
   color: white;
 }
-.reply button.quiet {
-  background: white;
-  color: inherit;
-}
 
-/* What the page says about each word shares one cell, as tall as the longest, so the card below
-   doesn't jump as a visitor goes from word to word. */
-.stacked {
-  display: grid;
-  margin-bottom: 1rem;
-}
-.stacked > * {
-  grid-area: 1 / 1;
-}
-.stacked > [hidden] {
-  display: block;
-  visibility: hidden;
+/* Like the card helper's box, but only to look at. */
+.typed {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 0.375rem;
+  font-size: 1.375rem;
+  color: var(--sl-color-white);
 }
 .fact {
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr);
+  grid-template-columns: 6.5rem minmax(0, 1fr);
   align-items: baseline;
 }
 dt {
@@ -254,11 +169,44 @@ dd {
   color: var(--sl-color-white);
 }
 
-/* Two columns only once both fit beside the menu, which Starlight shows from 50rem. */
+/* A caption and its card share rows with the other side's, so the two cards line up. */
+.sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem 1.5rem;
+}
+figure {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  margin: 0;
+}
+/* Always in Anki's light theme, whatever the site's. */
+.card-host {
+  overflow: hidden;
+  border: 1px solid var(--sl-color-hairline-light);
+  border-radius: 0.5rem;
+  background: white;
+  color-scheme: light;
+}
+
+/* Side by side only once they fit beside the menu, which Starlight shows from 50rem. */
 @media (min-width: 68rem) {
-  .try {
-    grid-template: "type study" auto "fill-in study" 1fr / minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 3rem;
+  .problems {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .story {
+    grid-template: "type study" auto "look-up study" 1fr / 18rem minmax(0, 1fr);
+    column-gap: 2.5rem;
+  }
+  .type {
+    grid-area: type;
+  }
+  .look-up {
+    grid-area: look-up;
+  }
+  .study {
+    grid-area: study;
   }
 }
 </style>
