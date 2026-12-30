@@ -1,14 +1,14 @@
 ---
 // Text beside the answer side of one of the words in `try-cards.json`. On a narrow page they stack.
 import AnkiCard from './AnkiCard.astro';
-import { backOf, type WordId } from './try-cards.ts';
+import { sidesOf, type WordId } from './try-cards.ts';
 
 type Props = { word: WordId };
 ---
 
 <div class="beside">
   <div><slot /></div>
-  <figure class="not-content"><AnkiCard html={backOf(Astro.props.word)} /></figure>
+  <figure class="not-content"><AnkiCard html={sidesOf(Astro.props.word).back} /></figure>
 </div>
 
 <style>

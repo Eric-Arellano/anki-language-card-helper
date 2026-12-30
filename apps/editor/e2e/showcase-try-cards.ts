@@ -29,19 +29,18 @@ type Word = {
   word?: string;
   picture?: string;
   example?: { hebrew: string; english: string };
-  // The one card the site shows. A Writing card is typed: `wrong` is an answer to show marked.
-  card: { type: 'Writing'; right: string; wrong?: string } | { type: 'Reading' };
+  // The one card the site shows. A Writing card is typed.
+  card: { type: 'Writing'; answer: string } | { type: 'Reading' };
 };
 
 type WordOnSite = {
   // Each Grammar field Wiktionary filled in, and the drafted Reading hint, by the field's label in the
   // card helper.
   filledIn: Record<string, string>;
-  // The HTML inside the card, as Anki rendered it. `back` is after typing the right answer, where
-  // the card is typed, and `wrongBack` after typing the wrong one.
+  // The HTML inside the card, as Anki rendered it. `back` is after typing the answer, where the card
+  // is typed.
   front: string;
   back: string;
-  wrongBack?: string;
 };
 
 const WORDS: Record<string, Word> = {
@@ -49,14 +48,14 @@ const WORDS: Record<string, Word> = {
     typed: 'עיר',
     entry: 'city',
     meaning: 'city',
-    card: { type: 'Writing', right: 'עיר טובה', wrong: 'עיר טוב' },
+    card: { type: 'Writing', answer: 'עיר טובה' },
   },
   lashevet: {
     typed: 'ישב',
     entry: /^to sit/,
     meaning: 'to sit',
     word: 'לשבת',
-    card: { type: 'Writing', right: 'לשבת ישב' },
+    card: { type: 'Writing', answer: 'לשבת ישב' },
   },
   sefer: {
     typed: 'ספר',
@@ -72,7 +71,7 @@ const WORDS: Record<string, Word> = {
     entry: 'car',
     meaning: 'car',
     word: 'רכב',
-    card: { type: 'Writing', right: 'רכב טוב', wrong: 'מכונית טובה' },
+    card: { type: 'Writing', answer: 'רכב טוב' },
   },
   // Shown with everything a learner can add to a word.
   // *Rejected: חתול, because Apple's Hebrew voices leave out the ח of חָתוּל.*
@@ -82,7 +81,7 @@ const WORDS: Record<string, Word> = {
     meaning: 'table',
     picture: 'wooden-table.jpg',
     example: { hebrew: 'שמתי את המפתחות על השולחן.', english: 'I put the keys on the table.' },
-    card: { type: 'Writing', right: 'שולחן טוב' },
+    card: { type: 'Writing', answer: 'שולחן טוב' },
   },
 };
 
@@ -98,15 +97,14 @@ test('try-cards', async ({ page, sandbox }) => {
       card: word.card.type,
       picture: `try-${id}.jpg`,
     };
-    const { right, wrong } = word.card.type === 'Writing' ? word.card : {};
+    const typed = word.card.type === 'Writing' ? word.card.answer : undefined;
     const front = await readCard(page, sandbox.url, { ...query, side: 'front' });
     // The same on every card.
     styling = front.styling;
     words[id] = {
       filledIn,
       front: front.html,
-      back: await readBack(page, sandbox.url, { ...query, typed: right }),
-      ...(wrong && { wrongBack: await readBack(page, sandbox.url, { ...query, typed: wrong }) }),
+      back: await readBack(page, sandbox.url, { ...query, typed }),
     };
   }
   await writeFile(
