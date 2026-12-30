@@ -356,6 +356,24 @@ describe('CardEditor', () => {
         await waitFor(() => expect(chosenPreposition('to keep, guard')).toBe('אֶת'));
         expect(englishMeanings()).toEqual(['to keep, guard', 'to save', 'to guard, look after']);
       });
+
+      test('isn’t done until Claude answers, even with every preposition chosen', async () => {
+        const { reply, send } = heldReply<MeaningSuggestions>();
+        const replies = [() => lishmorSplit, reply];
+        await renderConnectedEditor({
+          improveMeanings: (request) => replies.shift()?.(request) ?? { meanings: [] },
+        });
+        await typeVerb('לשמור', 'לִשְׁמֹר', 'to keep, guard');
+        await clickImprove();
+        await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
+        await typeInto(input('English meaning 3'), 'to save');
+        await fireEvent.click(improveButton());
+        await choosePreposition('to save', 'אֶת');
+        expect(improveButton().getAttribute('aria-busy')).toBe('true');
+
+        send({ meanings: [] });
+        expect(await screen.findByRole('button', { name: '✓ Improved by Claude' })).toBeTruthy();
+      });
     });
 
     describe('when the word changes while Claude answers', () => {
