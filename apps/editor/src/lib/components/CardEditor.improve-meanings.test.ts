@@ -125,6 +125,15 @@ function choices(): [string, boolean][] {
 }
 
 describe('CardEditor', () => {
+  test('says that improving a verb’s meanings costs more than another word’s', async () => {
+    await renderConnectedEditor();
+    await fillInputs({ word: 'שמר', pointed: 'שָׁמַר', gloss: 'to keep' });
+    await choosePartOfSpeech('Noun');
+    expect(descriptions(improveButton())[0]).toBe('~$0.01');
+    await choosePartOfSpeech('Verb');
+    expect(descriptions(improveButton())[0]).toBe('~$0.02');
+  });
+
   describe('improving a noun’s meanings', () => {
     test('asks with the picked entry’s definitions, and shortens them', async () => {
       await renderConnectedEditor({

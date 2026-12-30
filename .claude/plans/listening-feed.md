@@ -255,8 +255,8 @@ reason is under Decisions.
 - PR 5: the listening test's results are recorded in this plan.
 - PR 6: after merge, Pages deploys. Pasting the feed's URL into Pocket Casts' search subscribes.
   An episode downloads and plays offline, and its show notes read right to left.
-- Cost per episode, Claude plus Google, measured and noted beside `CLAUDE_CALL_COST`'s
-  measurement.
+- Cost per episode, Claude plus Google, measured and noted beside the measurements
+  in `claude-cost.ts`.
 
 ## Choosing the voices
 

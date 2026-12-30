@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { Attachment } from 'svelte/attachments';
+import { CHECK_COST } from '#lib/claude-cost.ts';
 import { shortcutKeys } from '#lib/shortcut.ts';
 import ClaudeCost from '../ui/ClaudeCost.svelte';
 
@@ -16,7 +17,7 @@ let {
 }: {
   label: string;
   primary?: boolean;
-  // Shows what asking costs. It may change while the button has focus, since Claude can turn off.
+  // Shows what a check costs. It may change while the button has focus, since Claude can turn off.
   asksClaude?: boolean;
   // Whether Cmd+Enter does what a click does. `SaveBar` listens for the keys.
   hasShortcut?: boolean;
@@ -42,7 +43,7 @@ const id = $props.id();
 >
   {label}
   {#if asksClaude}
-    <ClaudeCost id="{id}-cost" />
+    <ClaudeCost id="{id}-cost" cost={CHECK_COST} />
   {/if}
   {#if hasShortcut}
     <!-- Out of the button's name, as the cost is, since `aria-keyshortcuts` names the keys. -->

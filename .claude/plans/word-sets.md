@@ -33,8 +33,8 @@ On 2026-12-28 I also looked up 216 in English.
 
 - **A picked entry nearly always fills in every part that a word needs**: 2,869 of 3,000 entries did. Most of the others
   are verbs whose infinitive Wiktionary gives only with niqqud.
-- **Claude's steps cost about $0.05 a word**: $0.022 for a verb's meanings, $0.013 for examples and $0.015 for the check.
-  A 12-word set is about $0.60.
+- **Claude's steps cost about $0.05 for a verb, and less for another word**, by the measurements in `claude-cost.ts`.
+  A 12-word set is at most about $0.60.
 - **The check is never sent images or recordings, but adding one still makes it run again.** `createNoteCheck` compares
   every field, not only the ones it sends.
 - **A dictionary entry has no lasting ID.** Its `id` is its row in the index, which changes with each new dictionary. Its

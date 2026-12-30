@@ -11,6 +11,7 @@ import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { type Snippet, tick } from 'svelte';
 import { askForSuggestions } from '#lib/ai/ask.ts';
 import { createClaudeCall } from '#lib/ai/claude-call.svelte.ts';
+import { EXAMPLES_COST } from '#lib/claude-cost.ts';
 import { fieldDisplay } from '#lib/field-help.ts';
 import { inputId } from '#lib/input-ids.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
@@ -93,6 +94,7 @@ async function keepFocus() {
   <ClaudeButton
     label="Write with Claude"
     title="Claude writes examples for you to read over and fix."
+    cost={EXAMPLES_COST}
     blocker={suggestion?.kind === 'blocked' ? suggestion.reason : undefined}
     done={suggestion?.kind === 'done' ? 'Written by Claude' : undefined}
     status={call.status}

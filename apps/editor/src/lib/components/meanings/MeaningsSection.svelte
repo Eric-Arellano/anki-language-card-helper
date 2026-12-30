@@ -16,6 +16,7 @@ import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { tick } from 'svelte';
 import { askForMeanings } from '#lib/ai/ask.ts';
 import { createClaudeCall } from '#lib/ai/claude-call.svelte.ts';
+import { meaningsCost } from '#lib/claude-cost.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import ClaudeButton from '../ui/ClaudeButton.svelte';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
@@ -96,6 +97,7 @@ async function replaceLines(improved: MeaningLine[]) {
         title={claudeRequest?.partOfSpeech === 'verb'
           ? 'Claude shortens the wording, fills in the prepositions, and may add meanings. You choose which ones to keep.'
           : 'Claude shortens the wording. You choose which meanings to keep.'}
+        cost={meaningsCost(claudeRequest?.partOfSpeech)}
         blocker={improvement.kind === 'blocked' ? improvement.reason : undefined}
         done={improvement.kind === 'done' ? 'Improved by Claude' : undefined}
         status={call.status}

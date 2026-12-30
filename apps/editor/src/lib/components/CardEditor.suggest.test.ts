@@ -5,7 +5,7 @@ import { type ClaudeAccess, ClaudeOffError } from '@anki-hebrew/claude/client.ts
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { AddonError } from '#lib/api/http.ts';
-import { CLAUDE_CALL_COST } from '#lib/claude-cost.ts';
+import { EXAMPLES_COST } from '#lib/claude-cost.ts';
 import {
   addExample,
   type ConnectedReplies,
@@ -127,7 +127,7 @@ describe('CardEditor', () => {
       await typeExample(1, newBook);
       expect(suggestButton().disabled).toBe(true);
       expect(suggestButton().getAttribute('aria-busy')).toBe('true');
-      expect(descriptions(suggestButton())).toEqual([CLAUDE_CALL_COST, 'Asking Claude…']);
+      expect(descriptions(suggestButton())).toEqual([EXAMPLES_COST, 'Asking Claude…']);
       send(seferSuggestions);
       await waitFor(() => expect(querySuggestButton()).toBeNull());
       expect(exampleRows()).toEqual([newBook]);
@@ -232,7 +232,7 @@ describe('CardEditor', () => {
         await choosePartOfSpeech('Verb');
         expect(suggestButton().disabled).toBe(true);
         expect(descriptions(suggestButton())).toEqual([
-          CLAUDE_CALL_COST,
+          EXAMPLES_COST,
           'Click “Improve with Claude” to fill in each preposition first, or choose them yourself.',
         ]);
 
