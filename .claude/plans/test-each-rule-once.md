@@ -160,10 +160,9 @@ About 1,300 lines, by the rule under “Prompts”.
 About 3,100 lines, most of them tables that read fast.
 
 - **Tests**: `hebrew`, `dictionary`, `claude`, the site's, and what PR 2 leaves of `anki`.
-  something to change.
 - **Look first at**: 21 partial matches in `lookup`, in `dictionary`.
 
-## PR 9: The add-on's requests
+## PR 9 (done): The add-on's requests
 
 About 1,900 lines.
 
@@ -171,7 +170,11 @@ About 1,900 lines.
   `test_claude_key`, `test_claude_pass_through`, `test_dictionary`, `test_draft` and `test_forvo`, with `test_page`,
   `test_settings` and `test_web_exports` in `gui/`.
 - **Look first at**: `test_server`, where the sandbox answers a request of each kind over HTTP. It needs one that gives
-  JSON, one that gives a file and one that fails.
+  JSON, one that gives a file and one that fails at once or in the background.
+- **For PR 10**: no test resets the sandbox to a scenario that names a missing fixture, which `server.py` answers with
+  a 400.
+- **A trap for PR 10**: the `ask` fixture turns errors into answers itself, so a test that uses it can't notice when
+  `bridge.py` or the sandbox's `server.py` stops doing so.
 
 ## PR 10: The add-on's set-up and sandbox
 

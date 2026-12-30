@@ -5,20 +5,6 @@ from anki.collection import Collection
 from hebrew_editor.draft import draft_file, read_draft, write_draft
 
 
-def test_read_draft_answers_with_the_draft_last_written(tmp_path: Path) -> None:
-    file = tmp_path / "drafts" / "User 1.json"
-
-    write_draft(file, {"word": "כלב"})
-    write_draft(file, {"word": "כֶּלֶב"})
-
-    assert read_draft(file) == {"word": "כֶּלֶב"}
-    assert list(file.parent.iterdir()) == [file]
-
-
-def test_read_draft_answers_none_before_one_is_written(tmp_path: Path) -> None:
-    assert read_draft(tmp_path / "User 1.json") is None
-
-
 def test_read_draft_answers_none_for_a_file_it_cannot_read(tmp_path: Path) -> None:
     file = tmp_path / "User 1.json"
     file.write_bytes(b'{"word": "\xff')

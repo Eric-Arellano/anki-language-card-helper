@@ -9,20 +9,10 @@ from hebrew_editor.claude_key import check_key, claude_access, read_key, remove_
 from hebrew_editor_dev.testing.fake_anthropic import FakeAnthropic
 
 
-def test_a_key_is_kept_until_it_is_replaced_or_removed(tmp_path: Path) -> None:
-    private_folder = tmp_path / "private"
-    assert read_key(private_folder) is None
-    assert claude_access(private_folder) == {"kind": "noKey"}
+def test_a_key_already_removed_can_be_removed_again(tmp_path: Path) -> None:
+    remove_key(tmp_path)
 
-    save_key(private_folder, "sk-ant-first")
-    save_key(private_folder, "sk-ant-second")
-    assert read_key(private_folder) == "sk-ant-second"
-    assert claude_access(private_folder) == {"kind": "ready"}
-    assert [file.name for file in private_folder.iterdir()] == ["claude-key"]
-
-    remove_key(private_folder)
-    remove_key(private_folder)
-    assert read_key(private_folder) is None
+    assert read_key(tmp_path) is None
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Windows has no such modes")
@@ -71,13 +61,12 @@ def test_a_key_file_that_is_not_text_counts_as_no_key_until_it_is_replaced(tmp_p
 
 @pytest.mark.parametrize(
     ("status", "result"),
-    [(200, "accepted"), (401, "refused"), (307, "unclear"), (529, "unclear")],
+    [(200, "accepted"), (401, "refused"), (529, "unclear")],
 )
 def test_check_key_asks_anthropic_for_no_more_than_a_model(
     anthropic: FakeAnthropic, status: int, result: str
 ) -> None:
     anthropic.status = status
-    anthropic.headers = {"location": f"{anthropic.origin}/elsewhere"}
 
     assert check_key("sk-ant-key") == result
     [sent] = anthropic.requests
@@ -87,5 +76,11 @@ def test_check_key_asks_anthropic_for_no_more_than_a_model(
 
 def test_check_key_says_when_anthropic_cannot_be_reached(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(anthropic_api, "ORIGIN", "http://127.0.0.1:1")
+
+    assert check_key("sk-ant-key") == "unreachable"
+
+
+def test_check_key_counts_an_answer_cut_short_as_unreachable(anthropic: FakeAnthropic) -> None:
+    anthropic.headers = {"content-length": "5"}
 
     assert check_key("sk-ant-key") == "unreachable"

@@ -192,123 +192,27 @@ def test_save_note_suspends_only_a_card_the_save_makes(collection: Collection, a
     assert suspended_by_card_type(collection, note_id) == before
 
 
-def test_a_later_save_leaves_a_suspended_card_suspended(collection: Collection, ask: Ask) -> None:
-    note_id = add(ask, POINTED_DAG, ["Listening"])
-
-    save(collection, ask, note_id, {"Comments": "swims"}, suspend=[])
-
-    assert suspended_by_card_type(collection, note_id)["Listening"]
-
-
-ADD_DAG = (
-    "/api/anki/notes",
-    {"fields": {"Word": "דג"}, "allowDuplicate": False, "cardTypesToSuspend": []},
-)
-ADD_DAG_WITH_COMMENTS = (
-    "/api/anki/notes",
-    {
-        "fields": {"Word": "דג", "Comments": "swims"},
-        "allowDuplicate": False,
-        "cardTypesToSuspend": [],
-    },
-)
-SAVE_KELEV_WITH_COMMENTS = (
-    f"/api/anki/notes/{KELEV['noteId']}",
-    {
-        "fields": {"Meanings": "hound", "Comments": "barks"},
-        "mod": KELEV["mod"],
-        "cardTypesToSuspend": [],
-    },
-)
-
-
-@pytest.mark.parametrize(
-    ("renames", "write", "message"),
-    [
-        (
-            Renames(decks={"Hebrew": "Ivrit"}),
-            ADD_DAG,
-            "Anki has no deck named “Hebrew”. If you renamed that deck, rename it “Hebrew” again. "
-            "Otherwise, click “Create Deck” in Anki, and name the new deck “Hebrew”.",
-        ),
-        (
-            Renames(note_types={"Hebrew": "Ivrit"}),
-            ADD_DAG,
-            "Anki's “Hebrew” note type is now named “Ivrit”. The card helper finds your words only "
-            "under the name “Hebrew”. Choose “Tools › Manage Note Types”, select “Ivrit”, "
-            "click “Rename”, and enter “Hebrew”.",
-        ),
-        *(
-            (
-                Renames(fields={"Comments": "Notes"}),
-                write,
-                "Anki's “Hebrew” note type has no field named “Comments”. It also has a field "
-                "named “Notes” that the card helper doesn't know. If you renamed a field, rename "
-                "that field back in Anki. Choose “Tools › Manage Note Types”, select "
-                "“Hebrew”, and click “Fields”.",
-            )
-            for write in (ADD_DAG_WITH_COMMENTS, SAVE_KELEV_WITH_COMMENTS)
-        ),
-    ],
-    ids=["add-without-deck", "add-without-note-type", "add-without-field", "save-without-field"],
-)
-def test_a_write_names_what_was_renamed_in_anki_and_changes_nothing(
-    collection: Collection, ask: Ask, renames: Renames, write: tuple[str, dict], message: str
+def test_save_note_names_a_field_renamed_in_anki_and_changes_nothing(
+    collection: Collection, ask: Ask
 ) -> None:
-    rename(collection, renames)
+    rename(collection, Renames(fields={"Comments": "Notes"}))
     notes = notes_in(collection)
-    path, body = write
 
-    response = ask("POST", path, json.dumps(body).encode())
+    response = save(
+        collection,
+        ask,
+        NoteId(KELEV["noteId"]),
+        {"Meanings": "hound", "Comments": "barks"},
+        suspend=[],
+    )
 
-    assert response == ApiResponse(HTTPStatus.SERVICE_UNAVAILABLE, {"message": message})
+    assert response == ApiResponse(
+        HTTPStatus.SERVICE_UNAVAILABLE,
+        {
+            "message": "Anki's “Hebrew” note type has no field named “Comments”. It also has a "
+            "field named “Notes” that the card helper doesn't know. If you renamed a field, rename "
+            "that field back in Anki. Choose “Tools › Manage Note Types”, select “Hebrew”, and "
+            "click “Fields”."
+        },
+    )
     assert notes_in(collection) == notes
-
-
-@pytest.mark.parametrize(
-    ("write", "anki_function", "module"),
-    [
-        (ADD_DAG, "add_note", "writes.py"),
-        (SAVE_KELEV_WITH_COMMENTS, "update_note", "writes.py"),
-        (
-            ("/api/anki/media", {"filename": "dag.jpg", "data": "AA=="}),
-            "media.write_data",
-            "media.py",
-        ),
-    ],
-    ids=["add", "save", "media"],
-)
-def test_a_write_anki_fails_says_where_without_naming_a_path(
-    collection: Collection,
-    ask: Ask,
-    monkeypatch: pytest.MonkeyPatch,
-    write: tuple[str, dict],
-    anki_function: str,
-    module: str,
-) -> None:
-    media_folder = collection.media.dir()
-
-    def fail(*_: object) -> None:
-        raise OSError(f"Failed to write to {media_folder}")
-
-    *owner, name = anki_function.split(".")
-    monkeypatch.setattr(collection.media if owner else collection, name, fail)
-    path, body = write
-
-    response = ask("POST", path, json.dumps(body).encode())
-
-    assert response.status == HTTPStatus.INTERNAL_SERVER_ERROR
-    assert isinstance(response.body, dict)
-    details = response.body["details"]
-    assert details.startswith("OSError at ")
-    # With the space, so this file's own name doesn't count.
-    assert f" {module}:" in details
-    assert media_folder not in details
-
-
-def test_a_write_whose_body_is_not_json_is_refused(
-    ask: Ask,
-) -> None:
-    for path in ("/api/anki/notes", f"/api/anki/notes/{KELEV['noteId']}", "/api/anki/media"):
-        response = ask("POST", path, b"Word=\xff")
-        assert response.status == HTTPStatus.BAD_REQUEST
