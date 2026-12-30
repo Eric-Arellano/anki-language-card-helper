@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
 import type { MeaningSuggestions } from '@anki-hebrew/card/ai/requests.ts';
+import { type ClaudeAccess, ClaudeOffError } from '@anki-hebrew/claude/client.ts';
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import {
   choosePartOfSpeech,
   choosePreposition,
@@ -15,15 +16,20 @@ import {
   meaningsList,
   pickEntry,
   renderConnectedEditor,
+  renderEditor,
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
 import { meaningsRequests } from './testing/requests-made.ts';
-import { foundInDictionary, heldReply, throwClaudeDeclined } from './testing/stub-addon.ts';
+import {
+  foundInDictionary,
+  heldReply,
+  stubAddon,
+  throwClaudeDeclined,
+} from './testing/stub-addon.ts';
 
 const amarEntry = realEntry('אמר', 'verb');
 const yashavEntry = realEntry('ישב', 'verb');
-const chikaEntry = realEntry('חיכה', 'verb');
 const kelevEntry = realEntry('כלב', 'noun');
 
 // As Claude split “to keep, guard” for לִשְׁמֹר when the reply in `tests/fixtures/claude/` was
@@ -126,7 +132,9 @@ describe('CardEditor', () => {
         improveMeanings: () => kelevShortened,
       });
       await pickEntry(kelevEntry);
-      expect(improveButton().title).not.toMatch(/preposition/);
+      expect(improveButton().title).toBe(
+        'Claude shortens the wording. You choose which meanings to keep.',
+      );
       await clickImprove();
       expect(meaningsRequests()).toEqual([
         {
@@ -149,66 +157,6 @@ describe('CardEditor', () => {
   });
 
   describe('improving a verb’s meanings', () => {
-    test('asks with the verb, its niqqud, and each meaning with any preposition chosen', async () => {
-      await renderConnectedEditor({
-        improveMeanings: () => lishmorSplit,
-      });
-      await typeVerb('לעזור', 'לַעֲזֹר', 'to help');
-      await choosePreposition('to help', 'אֶת');
-      await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
-      await typeInto(input('English meaning 2'), 'to assist');
-      await clickImprove();
-      expect(meaningsRequests()).toEqual([
-        {
-          partOfSpeech: 'verb',
-          word: 'לעזור',
-          pointed: 'לַעֲזֹר',
-          meanings: [{ english: 'to help', preposition: 'את' }, { english: 'to assist' }],
-          dictionaryDefinitions: [],
-          dictionaryPrepositions: [],
-        },
-      ]);
-    });
-
-    test('asks without a preposition the human cleared', async () => {
-      await renderConnectedEditor({
-        improveMeanings: () => lishmorSplit,
-      });
-      await typeVerb('לעזור', 'לַעֲזֹר', 'to help');
-      await choosePreposition('to help', 'אֶת');
-      await choosePreposition('to help', 'Not sure');
-      expect(chosenPreposition('to help')).toBeUndefined();
-      await clickImprove();
-      expect(meaningsRequests()).toEqual([
-        {
-          partOfSpeech: 'verb',
-          word: 'לעזור',
-          pointed: 'לַעֲזֹר',
-          meanings: [{ english: 'to help' }],
-          dictionaryDefinitions: [],
-          dictionaryPrepositions: [],
-        },
-      ]);
-    });
-
-    test('asks with the picked entry’s definitions and prepositions', async () => {
-      await renderConnectedEditor({ lookup: foundInDictionary(chikaEntry) });
-      await pickEntry(chikaEntry);
-      await clickImprove();
-      expect(meaningsRequests()).toEqual([
-        {
-          partOfSpeech: 'verb',
-          word: 'לחכות',
-          pointed: 'לְחַכּוֹת',
-          meanings: [],
-          dictionaryDefinitions: [
-            { english: 'to wait, wait for [with לְ־ ‘for’]', isCovered: false },
-          ],
-          dictionaryPrepositions: ['ל'],
-        },
-      ]);
-    });
-
     describe('with a definition Claude makes two meanings of', () => {
       async function improveAmar() {
         await renderConnectedEditor({
@@ -240,6 +188,9 @@ describe('CardEditor', () => {
         expect(
           meaningsList().getAllByText(wholeText('Split by Claude from “to say, tell”')),
         ).toHaveLength(1);
+
+        await fireEvent.click(meaningsList().getByRole('checkbox', { name: 'to tell (someone)' }));
+        expect(choices()[1]).toEqual(['to tell (someone) לְ־', false]);
       });
 
       test('swaps between the two wordings, keeping an edit to each', async () => {
@@ -269,6 +220,24 @@ describe('CardEditor', () => {
       });
     });
 
+    describe('with a meaning that moves as Claude answers', () => {
+      test('keeps the focus on it', async () => {
+        // From the same reply as `amarSplit`.
+        const meanings: MeaningSuggestions['meanings'] = [
+          { english: 'to say', preposition: 'את', fromDefinitionIndices: [0] },
+          { english: 'to mean', preposition: 'את', fromDefinitionIndices: [2] },
+        ];
+        const { reply: improveMeanings, send } = heldReply<MeaningSuggestions>();
+        await renderConnectedEditor({ lookup: foundInDictionary(amarEntry), improveMeanings });
+        await pickEntry(amarEntry);
+        await fireEvent.click(improveButton());
+        input('English meaning 2').focus();
+        send({ meanings });
+        await waitFor(() => expect(englishMeanings()).toEqual(['to say', 'to mean', 'to intend']));
+        await waitFor(() => expect(document.activeElement).toBe(input('English meaning 3')));
+      });
+    });
+
     describe('with definitions Claude combines', () => {
       test('separates them and combines them again, keeping the focus on the way back', async () => {
         await renderConnectedEditor({
@@ -278,10 +247,13 @@ describe('CardEditor', () => {
         await pickEntry(yashavEntry);
         await clickImprove();
         const settle = 'to settle, to establish a residence';
-        expect(englishMeanings()).toEqual(['to sit, sit down', settle]);
+        await fireEvent.click(
+          meaningsList().getByRole('button', { name: 'Move English meaning 2 up' }),
+        );
+        expect(englishMeanings()).toEqual([settle, 'to sit, sit down']);
 
         await fireEvent.click(meaningsList().getByRole('button', { name: 'Separate' }));
-        expect(englishMeanings()).toEqual(['to be sitting', 'to sit down', settle]);
+        expect(englishMeanings()).toEqual([settle, 'to be sitting', 'to sit down']);
         expect(
           meaningsList().getByText(
             wholeText('Claude combined these 2 as “to sit, sit down” · Combine again'),
@@ -291,7 +263,7 @@ describe('CardEditor', () => {
         await waitFor(() => expect(document.activeElement).toBe(combineAgain));
 
         await fireEvent.click(combineAgain);
-        expect(englishMeanings()).toEqual(['to sit, sit down', settle]);
+        expect(englishMeanings()).toEqual([settle, 'to sit, sit down']);
         await waitFor(() =>
           expect(document.activeElement).toBe(
             meaningsList().getByRole('button', { name: 'Separate' }),
@@ -325,6 +297,7 @@ describe('CardEditor', () => {
         await renderConnectedEditor({ improveMeanings: () => lishmorSplit });
         await typeVerb('לשמור', 'לִשְׁמֹר', 'to keep, guard');
         const row = input('English meaning');
+        expect(improveButton().title).toMatch(/fills in the prepositions/);
         await fireEvent.click(improveButton());
         row.focus();
         await waitFor(() => expect(queryImproveButton()).toBeNull());
@@ -334,17 +307,6 @@ describe('CardEditor', () => {
         expect(meaningsList().getByText('Added by Claude')).toBeTruthy();
         expect(document.activeElement).toBe(row);
         expect(input('English meaning')).toBe(row);
-      });
-
-      test('brings the button back for another one', async () => {
-        await renderConnectedEditor({ improveMeanings: () => lishmorSplit });
-        await typeVerb('לשמור', 'לִשְׁמֹר', 'to keep, guard');
-        await clickImprove();
-        await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
-        expect(queryImproveButton()).toBeNull();
-        await typeInto(input('English meaning 3'), 'to save');
-        expect(improveButton().disabled).toBe(false);
-        expect(status()).toBe('');
       });
     });
 
@@ -358,6 +320,11 @@ describe('CardEditor', () => {
         await clickImprove();
         expect(chosenPreposition('to help')).toBe('אֶת');
         const note = 'Claude would choose “לְ־”. לעזור takes ל before the person helped (עוזר לו).';
+        expect(screen.getByText(wholeText(note))).toBeTruthy();
+
+        await choosePartOfSpeech('Other');
+        expect(screen.queryByText(wholeText(note))).toBeNull();
+        await choosePartOfSpeech('Verb');
         expect(screen.getByText(wholeText(note))).toBeTruthy();
 
         await choosePreposition('to help', 'לְ־');
@@ -414,6 +381,20 @@ describe('CardEditor', () => {
         await clickImprove();
         expect(status()).toBe("Claude couldn't improve the meanings. Claude declined to answer.");
         expect(improveButton().disabled).toBe(false);
+      });
+
+      test('says that Claude is off, once it is', async () => {
+        const access: ClaudeAccess = { kind: 'noCredit' };
+        stubAddon({
+          improveMeanings: () => {
+            throw new ClaudeOffError(access);
+          },
+        });
+        const onclaudeoff = vi.fn();
+        renderEditor({ onclaudeoff });
+        await typeVerb('לשמור', 'לִשְׁמֹר', 'to keep, guard');
+        await clickImprove();
+        expect(onclaudeoff).toHaveBeenCalledExactlyOnceWith(access);
       });
     });
 

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { type CardDraft, emptyCardDraft } from '../draft.ts';
+import type { Example } from '../examples.ts';
 import type { Suggestions, SuggestRequest } from './requests.ts';
 import { examplesSuggestion, suggestRequest } from './suggest.ts';
 
@@ -87,10 +88,13 @@ describe('examplesSuggestion', () => {
   describe('once Claude wrote them', () => {
     const written = seferSuggestions.examples ?? [];
 
-    test('is done, even after an edit to one side of each', () => {
-      const edited = written.map(({ english }) => ({ hebrew: 'ספר טוב', english }));
-      expect(examplesSuggestion(seferRequest, written, written)).toEqual({ kind: 'done' });
-      expect(examplesSuggestion(seferRequest, edited, written)).toEqual({ kind: 'done' });
+    test.each<[string, Example[]]>([
+      ['as Claude left them', written],
+      ['with the Hebrew of each edited', written.map((each) => ({ ...each, hebrew: 'ספר טוב' }))],
+      ['with the English of each edited', written.map((each) => ({ ...each, english: 'A book' }))],
+      ['with only one of them left', [newBook, ...written.slice(0, 1)]],
+    ])('is done %s', (_, examples) => {
+      expect(examplesSuggestion(seferRequest, examples, written)).toEqual({ kind: 'done' });
     });
 
     test('is possible again once they are cleared', () => {
@@ -119,6 +123,7 @@ describe('suggestRequest', () => {
           inputs: {
             ...draft.inputs,
             word: ' ספר ',
+            wordPointed: ' סֵפֶר ',
             meanings: [{ english: 'book' }, { english: ' ' }, { english: ' volume ' }],
             noun: { ...draft.inputs.noun, plural: 'סְפָרִים' },
           },
@@ -149,6 +154,9 @@ describe('suggestRequest', () => {
             ...draft,
             inputs: {
               ...draft.inputs,
+              partOfSpeech: 'verb',
+              word: 'לשמור',
+              wordPointed: 'לִשְׁמֹר',
               meanings: [
                 { english: 'to keep', preposition: 'את' },
                 { english: ' to guard ', preposition: 'על' },
@@ -156,12 +164,28 @@ describe('suggestRequest', () => {
             },
           },
           'verb',
-        ).meanings,
-      ).toEqual([
-        { english: 'to keep', preposition: 'את' },
-        { english: 'to guard', preposition: 'על' },
-      ]);
+        ),
+      ).toEqual({
+        word: 'לשמור',
+        pointed: 'לִשְׁמֹר',
+        partOfSpeech: 'verb',
+        meanings: [
+          { english: 'to keep', preposition: 'את' },
+          { english: 'to guard', preposition: 'על' },
+        ],
+        forms: [],
+      });
     });
+  });
+
+  test('sends the forms typed into Forms', () => {
+    const draft = seferDraft();
+    const lifnei: CardDraft = {
+      ...draft,
+      inputs: { ...draft.inputs, word: 'לפני', partOfSpeech: 'preposition' },
+      edits: { forms: 'me: לְפָנַי' },
+    };
+    expect(suggestRequest(lifnei, 'preposition').forms).toEqual([{ label: 'me', form: 'לְפָנַי' }]);
   });
 
   test('leaves out a preposition kept from when the word was a verb', () => {

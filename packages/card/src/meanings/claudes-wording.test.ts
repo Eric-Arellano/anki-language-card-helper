@@ -8,6 +8,12 @@ import {
 } from './claudes-wording.ts';
 import type { MeaningLine, OfferedLine } from './line.ts';
 
+const combined = offered(TO_SAY, {
+  english: 'to say, mean',
+  definitions: [TO_SAY, TO_MEAN],
+  claude: { english: 'to say, mean' },
+});
+
 // As Claude made the second line of “to say, tell”, after `toSay`.
 const toTell: OfferedLine = {
   ...toSay,
@@ -77,6 +83,11 @@ describe('swappableWording', () => {
     expect(swappableWording([edited, toTell], toTell)).toEqual(wiktionarys);
   });
 
+  test('is offered below lines that Claude made of other definitions', () => {
+    const toMean = offered(TO_MEAN, { english: 'to signify', claude: { english: 'to signify' } });
+    expect(swappableWording([toMean, combined, toSay], toSay)).toEqual(wiktionarys);
+  });
+
   test('says when the learner edited it', () => {
     const line = swap({ ...toSay, english: 'to say aloud' });
     expect(swappableWording([line], line)).toEqual({
@@ -88,16 +99,11 @@ describe('swappableWording', () => {
 });
 
 describe('combinedDefinitions', () => {
-  const combined = offered(TO_SAY, {
-    english: 'to say, mean',
-    definitions: [TO_SAY, TO_MEAN],
-    claude: { english: 'to say, mean' },
-  });
-
   test('is every definition Claude combined, under the first line it made of them', () => {
     const second = { ...combined, key: 'to mean ל' };
     expect(combinedDefinitions([combined, second], combined)).toEqual([TO_SAY, TO_MEAN]);
     expect(combinedDefinitions([combined, second], second)).toEqual([]);
+    expect(combinedDefinitions([toSay, combined], combined)).toEqual([TO_SAY, TO_MEAN]);
   });
 
   test.each<[string, MeaningLine]>([

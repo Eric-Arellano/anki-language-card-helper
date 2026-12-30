@@ -141,6 +141,11 @@ describe('withLineRestored', () => {
     ]);
   });
 
+  test('leaves its definition alone where that is on the card already', () => {
+    const reworded = offered(TO_SAY, { english: 'to tell', checked: true });
+    expect(withLineRestored([reworded], held, 1)).toEqual([reworded, { english: 'to say' }]);
+  });
+
   test('counts its place among the lines on the card', () => {
     const lines = [offered(TO_MEAN), { english: 'to tell' }, { english: 'to order' }];
     expect(withLineRestored(lines, { english: 'to say' }, 1)).toEqual([
@@ -153,8 +158,9 @@ describe('withLineRestored', () => {
 });
 
 describe('holdsMeaning', () => {
-  test('ignores the spaces around a row', () => {
+  test('ignores the spaces around a row or a meaning', () => {
     expect(holdsMeaning([{ english: `  ${TO_SAY} ` }], TO_SAY)).toBe(true);
+    expect(holdsMeaning([{ english: TO_SAY }], ` ${TO_SAY}  `)).toBe(true);
   });
 
   test('compares the Hebrew in a meaning after NFC', () => {

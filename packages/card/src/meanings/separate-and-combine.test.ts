@@ -72,6 +72,11 @@ describe('separating a line that combines definitions', () => {
       expect(separatedLines([second, first, typed], second)).toEqual([second, first]);
     });
 
+    test('leaves out those of another line separated next to it', () => {
+      const [other] = separate({ ...toSit, key: SIT_DOWN });
+      expect(separatedLines([first, second, other], first)).toEqual([first, second]);
+    });
+
     test('is none once another line is between them', () => {
       expect(separatedLines([first, typed, second], first)).toEqual([]);
     });
@@ -83,9 +88,9 @@ describe('separating a line that combines definitions', () => {
   });
 
   describe('withLinesCombined', () => {
-    test('gives back the line as it was', () => {
+    test('gives back the line as it was, where the first of them is', () => {
       const [first, second] = separate();
-      expect(withLinesCombined([typed, first, second], second)).toEqual([typed, toSit]);
+      expect(withLinesCombined([first, typed, second], second)).toEqual([toSit, typed]);
     });
 
     test('keeps the edits to each line for the next time it is separated', () => {
@@ -110,9 +115,10 @@ describe('separating a line that combines definitions', () => {
       const { startedChecked: _, ...chosen } = first;
       const off = { ...second, checked: false };
       const { startedChecked: __, ...toSitChosen } = toSit;
+      const bothOff = [{ ...first, checked: false }, off];
       expect(withLinesCombined([chosen, second], chosen)).toEqual([toSitChosen]);
       expect(withLinesCombined([first, off], first)[0]?.checked).toBe(true);
-      expect(withLinesCombined([{ ...first, checked: false }, off], off)[0]?.checked).toBe(false);
+      expect(withLinesCombined(bothOff, off)).toStrictEqual([{ ...toSitChosen, checked: false }]);
     });
 
     test('takes a preposition they agree on, and otherwise keeps its own', () => {
