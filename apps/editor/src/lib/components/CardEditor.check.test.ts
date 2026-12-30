@@ -9,7 +9,7 @@ import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import type { NoteCheck } from '#lib/ai/check.ts';
 import type { LoadedNote } from '#lib/api/anki.ts';
-import { CLAUDE_CALL_COST } from '#lib/claude-cost.ts';
+import { CHECK_COST } from '#lib/claude-cost.ts';
 import { kelevNote } from '#tests/real-notes.ts';
 import {
   CARDS_FOR_DAG,
@@ -65,7 +65,7 @@ describe('CardEditor', () => {
       await renderWithClaude();
       await fillDagReady();
       expect(descriptions(screen.getByRole('button', { name: 'Check and add' }))).toEqual([
-        CLAUDE_CALL_COST,
+        CHECK_COST,
       ]);
       expect(descriptions(screen.getByRole('button', { name: 'Add without check' }))).toEqual([]);
     });
@@ -269,7 +269,7 @@ describe('CardEditor', () => {
       expect(within(checkSection()).getByText(OUTDATED)).toBeTruthy();
       expect(within(checkSection()).getByText(/should be גדול/)).toBeTruthy();
       expect(buttonNames()).toEqual([
-        `Check and add ${CLAUDE_CALL_COST} ⌘↵`,
+        `Check and add ${CHECK_COST} ⌘↵`,
         'Add without check',
         'Cancel',
       ]);
@@ -339,9 +339,9 @@ describe('CardEditor', () => {
         await within(checkSection()).findByText(/should be גדול/);
         await typeInto(input('English meaning'), 'puppy');
         expect(buttonNames()).toEqual([
-          `Check and save ${CLAUDE_CALL_COST} ⌘↵`,
+          `Check and save ${CHECK_COST} ⌘↵`,
           'Save without check',
-          `Check only ${CLAUDE_CALL_COST}`,
+          `Check only ${CHECK_COST}`,
           'Cancel',
         ]);
 

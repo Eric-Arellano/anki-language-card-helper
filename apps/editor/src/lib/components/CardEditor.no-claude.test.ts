@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { screen, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
-import { CLAUDE_CALL_COST } from '#lib/claude-cost.ts';
 import { kelevNote } from '#tests/real-notes.ts';
 import {
   addButton,
@@ -40,7 +39,7 @@ describe('CardEditor', () => {
 
       expect(screen.getByRole('button', { name: '+ Add an example sentence' })).toBeTruthy();
       expect(buttonNames().filter((name) => /Claude|[Cc]heck/.test(name))).toEqual([]);
-      expect(screen.queryByText(CLAUDE_CALL_COST)).toBeNull();
+      expect(screen.queryByText(/\$0\.0/)).toBeNull();
       expect(screen.getByRole('button', { name: 'Add' })).toBeTruthy();
     });
 

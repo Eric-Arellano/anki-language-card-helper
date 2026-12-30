@@ -8,6 +8,7 @@ import Spinner from './Spinner.svelte';
 let {
   label,
   title,
+  cost,
   blocker,
   done,
   status,
@@ -19,6 +20,8 @@ let {
   label: string;
   // What a click does, in a tooltip rather than on every card.
   title: string;
+  // What a click costs, from `claude-cost.ts`.
+  cost: string;
   // Why there is nothing to ask for yet, which disables the button.
   blocker: string | undefined;
   // What Claude did, like “Improved by Claude”, which the disabled button says once nothing is left.
@@ -57,7 +60,7 @@ const isDone = $derived(done !== undefined && !busy);
         ✓ {done}
       {:else}
         {label}
-        <ClaudeCost id="{id}-cost" />
+        <ClaudeCost id="{id}-cost" {cost} />
       {/if}
     </button>
     {@render beside?.()}
