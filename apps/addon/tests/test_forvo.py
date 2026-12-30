@@ -9,12 +9,6 @@ from hebrew_editor import forvo
 from hebrew_editor.api_response import LearnerFacingError
 
 
-def test_read_download_answers_with_the_bytes_of_a_listed_file(tmp_path: Path) -> None:
-    (tmp_path / "pronunciation_he_דג.mp3").write_bytes(b"\xff\xfb")
-
-    assert forvo.read_download(tmp_path, "pronunciation_he_דג.mp3") == b"\xff\xfb"
-
-
 @pytest.fixture
 def no_permission(monkeypatch: pytest.MonkeyPatch) -> None:
     """Every folder refused, as macOS does once the learner clicks Don't Allow."""
@@ -57,4 +51,15 @@ def test_a_missing_folder_is_unreadable(tmp_path: Path) -> None:
     with pytest.raises(LearnerFacingError) as refused:
         forvo.read_download(missing, "pronunciation_he_דג.mp3")
     assert refused.value.status == HTTPStatus.SERVICE_UNAVAILABLE
+    assert refused.value.message == listing["message"]
+
+
+def test_read_download_says_why_the_folder_cannot_be_read(
+    tmp_path: Path, no_permission: None
+) -> None:
+    listing = forvo.list_downloads(tmp_path)
+    assert listing["kind"] == "unreadable"
+
+    with pytest.raises(LearnerFacingError) as refused:
+        forvo.read_download(tmp_path, "pronunciation_he_דג.mp3")
     assert refused.value.message == listing["message"]

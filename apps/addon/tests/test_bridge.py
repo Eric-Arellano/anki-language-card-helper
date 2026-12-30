@@ -89,6 +89,16 @@ def test_answer_message_answers_a_read_with_its_hebrew_intact(page: Page) -> Non
     assert page.changes == []
 
 
+def test_answer_message_answers_with_why_a_read_is_refused(page: Page) -> None:
+    page.ask("POST", "/api/anki/read", '{"action": "deleteNotes"}')
+
+    assert page.replies["/api/anki/read"] == {
+        "status": 403,
+        "headers": {},
+        "body": {"details": "deleteNotes is not a read this app may ask Anki for"},
+    }
+
+
 def test_answer_message_tells_what_adding_a_note_changed(page: Page) -> None:
     page.ask(
         "POST",

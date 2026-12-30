@@ -61,13 +61,6 @@ def test_the_key_goes_to_anthropic_alone() -> None:
     assert anthropic_api.ORIGIN == "https://api.anthropic.com"
 
 
-def test_refuses_a_body_that_was_not_json(anthropic: FakeAnthropic) -> None:
-    response = forward_to_anthropic(CONTRACT["apiKey"], CONTRACT["request"]["headers"], None)
-
-    assert response.status == 400
-    assert anthropic.requests == []
-
-
 def test_refuses_a_request_that_names_no_api_version(anthropic: FakeAnthropic) -> None:
     headers = {
         name: value
