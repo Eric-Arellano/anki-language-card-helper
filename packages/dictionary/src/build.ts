@@ -1,6 +1,14 @@
 // Builds the SQLite index that lookups read, from the dictionary file the human downloaded. The
 // file is large, so each line is written to the index as it is read, and none is kept.
-import { createReadStream, existsSync, renameSync, rmSync } from 'node:fs';
+import {
+  closeSync,
+  createReadStream,
+  existsSync,
+  fsyncSync,
+  openSync,
+  renameSync,
+  rmSync,
+} from 'node:fs';
 import { createInterface } from 'node:readline';
 import { DatabaseSync } from 'node:sqlite';
 import { toDefectiveKey, toLookupKey } from '@anki-hebrew/hebrew/normalize.ts';
@@ -50,8 +58,8 @@ export async function buildIndex({ source, index }: DictionaryPaths): Promise<Bu
   const db = new DatabaseSync(partial);
   let summary: BuildSummary;
   try {
-    // Don't wait for the disk after each write: a cut-off build starts over, and a busy CI disk took
-    // seconds, which timed tests out.
+    // Wait for the disk once, at the end, not after each write: a cut-off build starts over, and a
+    // busy CI disk took seconds, which timed tests out.
     db.exec('PRAGMA synchronous = OFF');
     db.exec(SCHEMA);
     db.exec('BEGIN');
@@ -63,8 +71,20 @@ export async function buildIndex({ source, index }: DictionaryPaths): Promise<Bu
   } finally {
     db.close();
   }
+  flushToDisk(partial);
   renameSync(partial, index);
   return summary;
+}
+
+/** So a power cut can't leave a half-written file under the index's name. */
+function flushToDisk(path: string): void {
+  // Windows only flushes a file opened for writing.
+  const file = openSync(path, 'r+');
+  try {
+    fsyncSync(file);
+  } finally {
+    closeSync(file);
+  }
 }
 
 function parseJson(line: string): unknown {
