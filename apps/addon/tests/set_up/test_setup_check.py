@@ -41,6 +41,16 @@ def test_an_empty_filtered_deck_is_left_alone(collection: Collection, ask: Ask) 
     assert_refuses(collection, ask, THEIR_DECK)
 
 
+def test_a_filtered_deck_is_left_alone_when_the_words_are_in_another(
+    collection: Collection, ask: Ask
+) -> None:
+    add(ask)
+    rename(collection, Renames(decks={"Hebrew": "Ivrit"}))
+    collection.decks.new_filtered("Hebrew")
+
+    assert_refuses(collection, ask, THEIR_DECK)
+
+
 def test_a_note_type_of_the_learners_own_is_left_alone(collection: Collection, ask: Ask) -> None:
     rename(collection, Renames(note_types={"Basic": "Hebrew"}))
 
