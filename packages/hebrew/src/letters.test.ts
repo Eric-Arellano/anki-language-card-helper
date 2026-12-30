@@ -15,7 +15,8 @@ describe('hasHebrewLetters', () => {
 
 describe('hasLatinLetters', () => {
   test('finds a letter in either case', () => {
-    expect(hasLatinLetters('קראתי Book')).toBe(true);
+    expect(hasLatinLetters('קראתי book')).toBe(true);
+    expect(hasLatinLetters('קניתי TV')).toBe(true);
   });
 
   test('ignores Hebrew, digits and punctuation', () => {

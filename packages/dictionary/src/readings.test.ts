@@ -29,8 +29,19 @@ describe('spellingReadings', () => {
     expect(spellingReadings(await lookupOf('פרה'), 'פרה')).toEqual(['פָּרָה', 'פֶּרֶה']);
   });
 
-  test('lists one reading for a spelling with one', async () => {
-    expect(spellingReadings(await lookupOf('כלב'), 'כלב')).toEqual(['כֶּלֶב']);
+  test('lists once a reading that two entries point differently', async () => {
+    const lookup = await lookupOf('כלב');
+    const withMeteg = lookup.candidates.map((candidate) => ({
+      ...candidate,
+      pointed: candidate.pointed?.replace('כֶּ', 'כֶּ\u05BD'),
+    }));
+    expect(
+      spellingReadings({ ...lookup, candidates: [...lookup.candidates, ...withMeteg] }, 'כלב'),
+    ).toEqual(['כֶּלֶב']);
+  });
+
+  test('reads the spelling as the lookup does', async () => {
+    expect(spellingReadings(await lookupOf(' כֶּלֶב'), ' כֶּלֶב')).toEqual(['כֶּלֶב']);
   });
 
   describe('for a verb’s present', () => {

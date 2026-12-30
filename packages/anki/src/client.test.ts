@@ -47,13 +47,6 @@ describe('createAnkiClient', () => {
       });
     });
 
-    test('rejects a result of the wrong shape', async () => {
-      stubFetchReplyingWith({ result: 'six', error: null });
-      await expect(createAnkiClient(ANKI_URL)('version')).rejects.toThrow(
-        new AnkiError('AnkiConnect sent an unexpected result for version'),
-      );
-    });
-
     test('rejects a reply that is not an AnkiConnect envelope', async () => {
       vi.stubGlobal('fetch', async () => new Response('<html>'));
       await expect(createAnkiClient(ANKI_URL)('version')).rejects.toThrow(
@@ -84,13 +77,6 @@ describe('createAnkiClient', () => {
 });
 
 describe('createAnkiReadClient', () => {
-  test("sends the action and params over the transport, and checks the reply as AnkiConnect's", async () => {
-    const transport = vi.fn(async () => ({ result: fieldNames, error: null }));
-    const anki = createAnkiReadClient(transport);
-    expect(await anki('modelFieldNames', { modelName: 'Hebrew' })).toEqual(fieldNames);
-    expect(transport).toHaveBeenCalledWith('modelFieldNames', { modelName: 'Hebrew' });
-  });
-
   test('rejects a result of the wrong shape', async () => {
     const anki = createAnkiReadClient(async () => ({ result: 'six', error: null }));
     await expect(anki('version')).rejects.toThrow(

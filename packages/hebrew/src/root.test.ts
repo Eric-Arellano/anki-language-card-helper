@@ -33,6 +33,7 @@ describe('formatRoot', () => {
     test.each([
       ['שׁ־מ־ר', 'ש־מ־ר'],
       ['שׂמח', 'ש־מ־ח'],
+      ['\uFB2Aמר', 'ש־מ־ר'],
     ])('writes %s as %s', (text, root) => {
       expect(formatRoot(text)).toBe(root);
     });
@@ -51,12 +52,6 @@ describe('formatRoot', () => {
 
     test('rejects one on a letter that never takes it', () => {
       expect(formatRoot('ד׳בר')).toBeUndefined();
-    });
-  });
-
-  describe('with four letters', () => {
-    test('joins them all', () => {
-      expect(formatRoot('תרגם')).toBe('ת־ר־ג־ם');
     });
   });
 

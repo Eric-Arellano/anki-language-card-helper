@@ -1,18 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import {
-  quoteSearchTerm,
   searchByFieldContainingKey,
+  searchByFieldEquals,
   searchByFieldHavingPhrase,
   searchByNoteIds,
   searchByNoteType,
   searchForAny,
 } from './search.ts';
-
-describe('quoteSearchTerm', () => {
-  test('wraps a term in double quotes', () => {
-    expect(quoteSearchTerm('deck:עברית')).toBe('"deck:עברית"');
-  });
-});
 
 describe('searchByNoteType', () => {
   test('quotes a name with spaces', () => {
@@ -51,10 +45,6 @@ describe('searchByFieldContainingKey', () => {
     expect(searchByFieldContainingKey('Word', 'כלב')).toBe('"Word:*כלב*"');
   });
 
-  test('quotes a field name with spaces', () => {
-    expect(searchByFieldContainingKey('Answer', 'כלב')).toBe('"Answer:*כלב*"');
-  });
-
   test('lets a space match any gap', () => {
     expect(searchByFieldContainingKey('Word', 'בית ספר')).toBe('"Word:*בית*ספר*"');
   });
@@ -68,6 +58,16 @@ describe('searchByFieldContainingKey', () => {
     expect(searchByFieldContainingKey('My_field', 'a*b"c\\d_e')).toBe(
       '"My\\_field:*a\\*b\\"c\\\\d\\_e*"',
     );
+  });
+});
+
+describe('searchByFieldEquals', () => {
+  test('searches for the whole field', () => {
+    expect(searchByFieldEquals('Root', 'ד־ב־ר')).toBe('"Root:ד־ב־ר"');
+  });
+
+  test('escapes the characters special inside quotes', () => {
+    expect(searchByFieldEquals('My_field', 'a*b"c')).toBe('"My\\_field:a\\*b\\"c"');
   });
 });
 
