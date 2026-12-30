@@ -76,6 +76,9 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
   - *Rejected: an example's English on the front, because it can't separate synonyms and makes every review longer.*
   - *Rejected: the first letter, because it teaches nothing, and in my old Spanish deck cards with such a hint still
     failed 9.1% of reviews, against 8.2% for Writing cards as a whole.*
+- **A variant card names them too**, from `Meanings`, so nothing more is written or kept up to date. It names those of
+  every meaning, whatever its prompt says. *Rejected: writing them into the prompt, because a save of another word would
+  have to change that too.*
 - **Each meaning names its own**, so לבוא says “not לרצות” only beside “to want”.
 - **Brackets win where only one word is right.** A meaning whose brackets already tell it apart, by `asidesTellApart`,
   names nothing. So “to know (a fact)” stands alone, and a plain “to know” beside it still names the other.

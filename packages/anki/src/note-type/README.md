@@ -44,6 +44,11 @@ carry as comments.
   `.listening-prompt`, which makes it large, since it is that card's one control.
 - **A variant's back names the word it is a form of**, from `Word pointed`, since the variant's
   answer alone doesn't say which card it belongs with.
+- **A variant names the deck's other words too**, from `Meanings`, where they are kept, so they stay
+  right when a save changes them. It shows those of every meaning, even when its prompt is about one.
+  Both of its sides hide the field themselves, so a Styling that someone edited doesn't show the
+  English a second time. *Rejected: writing the names into the prompt, because each later word with the
+  same English would have to change the prompt too.*
 - **A class names the field it shows or its role on the card.** Gender and part of speech are
   `data-` attributes, as the binyan is. `prep`, `no-prep`, `no-hint`, `other-words`, `plain` and `sep`
   are the exceptions: the app writes them into `Meanings`, `Reading hint` and `Examples`, so renaming

@@ -4,6 +4,7 @@
 import { expect, type Page } from '@playwright/test';
 import {
   addToDeck,
+  addVariant,
   choosePartOfSpeech,
   pickWiktionaryEntry,
   saveBar,
@@ -139,6 +140,18 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
     await addToDeck(page);
     await openCard(page, sandbox.url, { word: 'רכב', cardType: 'Writing' }, 'front');
     await expectScreenshots(page, 'rechev-writing-front-several-meanings', ['mobile']);
+  });
+
+  test('rechev-variant-1, naming other words', async ({ page, sandbox }) => {
+    await typeWordIntoNewCard(page, 'רכב');
+    await typeEnglishMeaning(page, 'car');
+    await choosePartOfSpeech(page, 'Noun');
+    await page.getByText('Masculine', { exact: true }).click();
+    await addVariant(page);
+    await page.getByRole('textbox', { name: 'Variant 1: English prompt' }).fill('good cars');
+    await page.getByRole('textbox', { name: /^Variant 1: Hebrew answer/ }).fill('רְכָבִים טוֹבִים');
+    await addToDeck(page);
+    await expectCard(page, sandbox.url, 'rechev-variant-1', { word: 'רכב', cardType: 'Variant 1' });
   });
 });
 
