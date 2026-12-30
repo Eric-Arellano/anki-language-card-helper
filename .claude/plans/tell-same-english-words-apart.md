@@ -16,8 +16,8 @@ The “Writing hint” did three jobs, and each has a better answer:
 | Hebrew splits what English doesn't | “to know”: לדעת or להכיר | From the first word, since the card teaches too much | An exact meaning on every card, and a line in the form that says so |
 | Two Hebrew words are both right | “here”: פה or כאן | Once the deck has both | The card names the other word |
 
-So with few words the meaning has to be exact, and with many the deck itself knows which words compete. No AI is needed
-for either. So the form no longer has a Writing hint, and Claude neither writes nor checks one. The note type and the Writing
+So with few words the meaning has to be exact, and with many the deck itself knows which words compete. The learner needs
+no AI for either. So the form no longer has a Writing hint, and Claude neither writes nor checks one. The note type and the Writing
 card still have the field. A save keeps what it holds, in `noteToSave`, and a new word leaves it blank.
 
 ### What was established
@@ -42,6 +42,20 @@ Measured on 2026-12-28, on my deck's 115 words (read-only), the local index and 
 - **An example's English on the Writing front settles only about half the words I looked at**: “I know the answer”, but
   not “We have a car”.
 
+Measured on 2026-12-30, on the same deck, the local index and a public list of the 50,000 most frequent Hebrew spellings:
+
+- **No card in my deck names another word yet**, because brackets that differ silence every clash. Most of them do tell the
+  words apart, as for boat, road, this and nurse. The three cars say only “(formal)”, “(colloquial)” and “(neutral
+  register)”, though all three are right for “car”.
+- **Counting such labels as no difference fixes just that.** Tried on my deck, the three cars name each other, and nothing
+  else changes but לרצות. It no longer names לבוא, whose “to want” is colloquial.
+- **930 English meanings belong to two or more of the common Hebrew words**, those among the 5,000 most frequent
+  spellings. In a sample of about 45, by my reading, 1 in 5 was a real split, so a list of them has about 200 entries.
+- **The Hebrew index has some of the splits that the English tables miss**, such as four verbs for “to wear” and
+  “to win (a prize)” for לזכות. It lacks לבקש under “to ask”.
+- **The index is too noisy to show as it is.** The other words with brackets that differ showed for 37 of my 115 words,
+  and by my reading about 15 were useful.
+
 Deleting the Writing hint from the note type, tried in throwaway collections on Anki 26.9:
 
 - **It needs a full sync on every device.** It keeps every card.
@@ -50,7 +64,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
   card first avoids this, and needs no full sync.
 - **Two learners must both delete it before they share a deck again.** Otherwise the imported words land in a second
   note type, “Hebrew+”, where the card helper can't find them.
-- **Two people have the add-on.** Its one release has two downloads, so this will never be cheaper.
+- **Few people have the add-on.** Its one release has 5 downloads, so this will never be cheaper.
 
 ## Decisions
 
@@ -65,8 +79,13 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
   - *Rejected: the first letter, because it teaches nothing, and in my old Spanish deck cards with such a hint still
     failed 9.1% of reviews, against 8.2% for Writing cards as a whole.*
 - **Each meaning names its own**, so לבוא says “not לרצות” only beside “to want”.
-- **Brackets still win.** A meaning whose brackets already tell it apart, by `asidesTellApart`, names nothing. So the
-  learner who writes “car (formal)” gets that on the card instead. A plain “car” beside it still names the other.
+- **Brackets win where only one word is right.** A meaning whose brackets already tell it apart, by `asidesTellApart`,
+  names nothing. So “to know (a fact)” stands alone, and a plain “to know” beside it still names the other.
+- **A label such as “(formal)” or “(colloquial)” doesn't tell words apart**, since both words are still right. The card
+  shows the label and the name: “car (formal)”, “not אוטו”. It makes the card a little easier, because the name rules out
+  one answer.
+- **No word names another for a meaning that starts with such a label**, or with one for old or rare Hebrew. Claude starts
+  only uncommon meanings with a label, and ends an everyday casual one with “(colloquial)”.
 - **Adding or saving a word updates the others too**, because a new רכב makes the older card of מכונית unclear as well.
   The review shows it first, and one Undo takes it all back. *Rejected: only the new word, because the learner must
   remember which came first. Rejected: a second click, because it would come up on too many words.*
@@ -93,14 +112,32 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - **The form says when Hebrew has another word, in one quiet line under the meaning.** It is never amber, since nothing
   is wrong. It isn't on the cards, where the meaning's own words do the job. It shows at most three words, and none
   that the deck's notice already names.
-- **The line comes from our own short list, and otherwise from Wiktionary.** Ours is for the well-known splits that
-  Wiktionary misses. A fluent Hebrew speaker checks each entry before it ships, because I can't.
-- **Wiktionary's are shown only when both directions agree**: the learner's word is in the English page's table, the
-  other word is in another row, and its Hebrew entry gives the same English. *Rejected: every Hebrew word with the same
-  English, because it is mostly noise and says nothing of the difference. Rejected: a list of frequent words to filter
-  by, because the agreement does most of that work with no more data to ship.*
+- **The line comes from a list of our own, checked in**, of about 200 splits between common words. The learner's page only
+  reads it. *Rejected: a second dictionary file from Wiktionary's English entries, because it adds a download, a license, a
+  release step and an index table for one gray line. Rejected: every Hebrew word with the same English, because it is mostly
+  noise and says nothing of the difference.*
+- **A developer's script makes the list, and Claude judges it.** The script finds the candidates in the index, and Claude
+  says which are real splits. Claude's answers vary from run to run, so what is stable is the list: a later run asks only
+  about candidates that are new or changed.
+- **Claude judges one English meaning per request**, since it does better with one thing to think about. *Rejected: a Claude
+  Code skill, because its context fills with the other words, and each session would judge differently.*
+- **An entry ships when two separate requests to Claude agree on it**, with Wiktionary's definitions in front of both. No
+  fluent speaker is available. The line only advises, and Claude already writes such brackets for a learner with a key.
+  When in doubt an entry is left out.
 
-## PR 1: Update the other words too
+## PR 1: Name words that only a label tells apart
+
+- `asidesTellApart` ignores an aside made only of words for a register, such as “formal”, “more informal” or “neutral
+  register”. `otherWordsFor` leaves out another word's meanings that start with a label for one, or that `isRareSense`
+  finds.
+- `OtherWords.svelte`'s example of brackets, “car (formal)”, becomes one that tells words apart, such as “boat (small)”. So
+  does the one on `/he/cards/`, which also says that a card can show a label and a name.
+- The comment on brackets in `ai/meanings.ts` still holds for a true synonym, so Claude's prompt doesn't change.
+- Tests: a label on either side or both, a label beside a real difference, and a meaning that starts with a label. They
+  replace the cases in `senses.test.ts` and `other-words.test.ts` where “(formal register)” tells words apart.
+  Screenshots of `meanings`.
+
+## PR 2: Update the other words too
 
 - `saving.svelte.ts` sends the other words to change as `otherNotes`, which is always empty today. `writes.py` already
   changes them with the word, as one Undo, and only their `Meanings`. It answers 412 and writes nothing if one has
@@ -114,9 +151,9 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - Tests: which words change and to what, a word that is no longer named, a `Meanings` edited by hand, and the review
   after a 412. The add-on's side is already tested.
 
-## PR 2: Remove the Writing hint from the note type
+## PR 3: Remove the Writing hint from the note type
 
-- It needs no other PR here. My deck has no words left that use the field.
+- Release it soon, before more people have the field. It needs no other PR here. My deck has no words left that use the field.
 - The field goes from `note-type.ts` and the Writing card's front and back, with a new recorded version of each, and
   from what still reads them, such as `field-labels.ts` and the line in `noteToSave` that keeps its value.
   `pnpm snapshot-note-type` and the fixtures are taken again from Anki after the field is deleted there, since a fixture
@@ -124,49 +161,70 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - `find_fields_problem` in the add-on accepts a leftover “Writing hint”, and nothing else it doesn't know. So the card
   helper works before and after the field is deleted.
 
-## PR 3: Say when Hebrew has another word, from our own list
+## PR 4: A script that makes the list of splits
 
-- A line under the meaning, beside `OtherWords.svelte`'s: “Hebrew has another word for “to ask”: לבקש, for something you
-  want.” When the meaning has no brackets, it goes on: “To say which one yours is, add to the meaning, like “to ask (a
-  question)”.”
-- The list is a typed constant in `packages/card/src/checks/`, by English, with each Hebrew word and when to use it.
-  It starts with the splits that Wiktionary misses: “to ask”, “to wear”, “to win”, “to meet” and “class”.
-- Claude can draft the entries once, while we build this. Nothing asks Claude as the learner works.
-- Tests: a word on the list, one whose other word the deck has, and one that isn't on the list. Screenshots of
+It has two commands, so that what the free one finds can be read before paying for the other:
+
+1. **`pnpm hebrew-splits:find-candidates`** reads the index and the list of frequent spellings, which I put
+   in `data/`. For each English sense, by `senseKeys`, that two or more common words give, it writes the words and their
+   definitions to `data/`. Rare senses are left out, by `isRareSense`. The same input always gives the same file.
+2. **`pnpm hebrew-splits:ask-claude`** asks Claude about each candidate that has no verdict yet: a split, synonyms,
+   or neither. For a split, Claude gives each word's brackets, and may add an everyday word that the candidate lacks, such
+   as לבקש for “to ask”. A second request, which doesn't see the first one's reasons, then checks each split. Whatever it
+   disputes is recorded as neither.
+
+- **The verdicts are one checked-in file**, a line per English meaning, with a hash of what Claude was asked. That includes
+  synonyms and neither, or each run would pay for them again. The page reads only the splits. The brackets are our own
+  words, so no Wiktionary text lands in git.
+- **What keeps it cheap**:
+  - The Batch API, at half price, since no one is waiting. Most of the cost is what Claude writes, which caching doesn't
+    help.
+  - The instructions come first and are the same in every request, with `cache_control` and a 1-hour lifetime. Within a
+    batch, cache hits aren't guaranteed, so the run prints how many it got.
+  - Only a split gets the second request.
+  - It prints an estimate and stops unless given `--yes`. `--limit 40` tries a sample.
+  - The batch's ID is saved in `data/`, so a run that was interrupted picks up its answers rather than paying again.
+- A full run is very roughly $5 to $10 with Opus at medium effort, as the app uses. Run 40 first, read them, and work out
+  the real cost from that. **Both cost money, so ask me first.**
+- A batch can't take `fallbacks`, so its settings are `REQUEST_SETTINGS` without that and its beta. A refused, failed or
+  unreadable answer is recorded nowhere, so the next run asks again.
+- The script lives in `apps/editor/scripts/`, which may import both the index and `packages/claude`. `.claude/settings.json`
+  asks before `pnpm hebrew-splits:ask-claude`, as it does before `pnpm eval`. The README says when to run both: after a
+  new dictionary.
+- Tests: the candidates from the fixture dictionary, which ones a second run asks about, and what each pair of answers
+  records. One test reads the checked-in file: each split has two or more words, and `asidesTellApart` holds between any
+  two of them. The script itself drops a word that isn't in the index, since CI has no index.
+
+## PR 5: Say when Hebrew has another word
+
+- A line under the meaning, beside `OtherWords.svelte`'s: “Hebrew has another word for “to ask”: לבקש, for a favor.” It
+  shows when the list has the learner's word under that English.
+- When the meaning has no brackets, a button beside it adds the list's: “Use “to ask (a question)””. So the learner needn't
+  know how the words differ.
+- Tests: a word on the list, one whose other word the deck has, one that isn't on the list, and the button. Screenshots of
   `meanings`.
-
-## PR 4: Fill in the rest from Wiktionary's translations
-
-- I download kaikki.org's English file into `data/`, as I do the Hebrew one. A script streams it, and keeps one line for
-  each row of a translation table that has Hebrew: the English word, its part of speech, the sense, and the Hebrew words.
-- That small extract is what a release ships. `dictionary-source.json`, `just upload-dictionary`, `release.yml`, the
-  license text and the README's steps cover it beside the Hebrew file.
-- The index gains a table of the rows where both directions agree, worked out as it is built, by `senseKeys`.
-  `INDEX_SCHEMA_VERSION` goes up by one, in `build.ts` and in the add-on's `dictionary.py`.
-- The page asks for them with a word's dictionary entries, in `entries.ts`, `dictionary.py` and
-  `testing/local-index.ts`. The other word shows as its Hebrew entry gives it, a verb by its infinitive, and the sense
-  is quoted: “Hebrew has another word for “to know”: להכיר, “be acquainted or familiar with”.”
-- `AGENTS.md`'s rule on the dictionary names the second file.
-- Tests: the contract cases in `tests/contract/page-files.json`, the Python test that both sides agree, and fixtures cut
-  from the real file for “know”, “why” and “spade”.
 
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`.
-- PR 1, 2 and 4: `pnpm build`, then `just lint && just check && just test`.
+- PR 2 and 3: `pnpm build`, then `just lint && just check && just test`.
 - Each PR that changes the editor: the screenshot specs of `meanings`, `examples` or `save`,
   looking at each new image. Each PR that changes the site: `pnpm site`, at a phone's width too.
 - In `pnpm sandbox same-meaning`, add רכב meaning “car”. The review names the words that will change, their Writing cards
   then say “not רכב”, and one Undo takes back everything.
-- For PR 4, read what the line says for 50 common words. If fewer than about 3 in 4 help, ship only our own list.
-- Before PR 2 is released, run the steps below in two `just sandbox-anki` profiles that share a deck.
+- For PR 4, read 50 of the splits. If fewer than about 3 in 4 would help a learner, change the prompt before the full run.
+- Before PR 3 is released, run the steps below in two `just sandbox-anki` profiles that share a deck.
 
 ## Moving our cards
 
-These are mine to do, in this order. My partner's Anki needs them too, on the same evening, with no deck shared until
-both are done.
+**Before PR 2 is released, fix the Styling in my Anki.** It is a draft from before #489 merged, which `versions.json`
+doesn't know, so the card helper takes it for one I edited and never updates it. A card that names a word would say “car,
+not (also אוטו)”. Paste `styling.css` over it in Tools › Manage Note Types › Cards, and check my partner's too.
 
-1. Install the release that has PR 2, and add or save a word. That updates the Writing card, which has to come before
+The rest is for the Writing hint. These are mine to do, in this order. My partner's Anki needs them too, on the same
+evening, with no deck shared until both are done.
+
+1. Install the release that has PR 3, and add or save a word. That updates the Writing card, which has to come before
    step 3.
 2. Sync every phone and computer.
 3. In Anki, choose Tools › Manage Note Types, select “Hebrew”, click “Fields”, and delete “Writing hint”. Then sync,
@@ -183,8 +241,5 @@ Then a last small PR has `find_fields_problem` stop accepting the old field.
 
 ## Open
 
-- **Open:** how large kaikki.org's English file is, and whether it gives each Hebrew translation its sense, as
-  Wiktionary's pages do. Look at one entry with `head` before building PR 4 on it.
-- **Open:** who checks our own list. PR 3 waits for them.
-- **Open:** whether anyone else installs a release that still has the Writing hint before PR 2 is out. If so, the check
-  in `anki-set-up-and-study-time.md` must tell them how to delete the field.
+- **Open:** whether anyone else installs a release that still has the Writing hint before PR 3 is out. If so, the check
+  in `check_up.py` must tell them how to delete the field.
