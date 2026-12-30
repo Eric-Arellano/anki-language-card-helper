@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { fireEvent, screen, within } from '@testing-library/svelte';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { kelevNote } from '#tests/real-notes.ts';
 import {
   addComment,
@@ -85,6 +85,12 @@ describe('CardEditor', () => {
       expect(screen.queryByRole('button', { name: 'Add to deck' })).toBeNull();
       await fireEvent.keyDown(window, { key: 'Enter', ctrlKey: true });
       expect(screen.getByRole('button', { name: 'Add to deck' })).toBeTruthy();
+    });
+
+    test('is on the button, as the learner’s computer names it', async () => {
+      vi.stubGlobal('navigator', { userAgent: 'Windows NT 10.0' });
+      await renderWithoutKey();
+      expect(screen.getByRole('button', { name: 'Add' }).textContent).toContain('Ctrl+Enter');
     });
   });
 

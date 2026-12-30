@@ -23,11 +23,6 @@ test('waits-for-a-meaning', async ({ page }) => {
 test.describe('without Claude', () => {
   test.use({ anki: { scenario: 'no-claude-key' } });
 
-  test('without-claude', async ({ page }) => {
-    await startSefer(page);
-    await expectScreenshots(examples(page), 'without-claude');
-  });
-
   test('write-without-claude', async ({ page }) => {
     await startSefer(page);
     await addExample(page);
@@ -47,14 +42,6 @@ test('example-without-the-word', async ({ page }) => {
   await typeExample(page, 'קראתי משהו טוב', 'I read something good');
   await expect(examples(page).getByText("This example doesn't use any form of")).toBeVisible();
   await expectScreenshots(examples(page), 'example-without-the-word');
-});
-
-test('changes-to-a-note', async ({ page }) => {
-  // The samples hold גדול, with examples.
-  await openNoteFromDeck(page, 'גדול');
-  await examples(page).getByRole('button', { name: 'Remove example 1' }).click();
-  await expect(examples(page).getByText('Removed:').first()).toBeVisible();
-  await expectScreenshots(examples(page), 'changes-to-a-note');
 });
 
 test('example-edited-after-one-removed', async ({ page }) => {

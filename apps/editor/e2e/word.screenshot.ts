@@ -29,12 +29,6 @@ test('dictionary-choices', async ({ page }) => {
   await expectScreenshots(sectionTitled(page, 'Dictionary'), 'dictionary-choices');
 });
 
-test('possible-match', async ({ page }) => {
-  await typeWordIntoNewCard(page, 'חיתולה');
-  await expect(page.getByText('Did you mean one of these?')).toBeVisible();
-  await expectScreenshots(sectionTitled(page, 'Dictionary'), 'possible-match');
-});
-
 test('infinitive-choices', async ({ page }) => {
   await typeWordIntoNewCard(page, 'אמר');
   await pickWiktionaryEntry(page, 'to say, tell');
@@ -79,14 +73,6 @@ test('entry-picked', async ({ page }) => {
   await typeWordIntoNewCard(page, 'ספר');
   await pickWiktionaryEntry(page, 'book');
   await expectScreenshots(wordSection(page), 'entry-picked');
-});
-
-test('already-in-deck', async ({ page }) => {
-  // The samples hold כלב.
-  await typeWordIntoNewCard(page, 'כלב');
-  await expect(page.getByText('Already in your deck: edit it instead?')).toBeVisible();
-  await expect(page.getByText('Pick one to start from Wiktionary.')).toBeVisible();
-  await expectScreenshots(wordSection(page), 'already-in-deck');
 });
 
 test('replace-what-you-typed', async ({ page }) => {

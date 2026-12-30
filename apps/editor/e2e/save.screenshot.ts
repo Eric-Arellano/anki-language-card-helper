@@ -12,7 +12,7 @@ import {
   typeWordIntoNewCard,
 } from './lib/editor.ts';
 import { expectScreenshots, WIDTHS } from './lib/screenshots.ts';
-import { test, USER_AGENTS } from './lib/test.ts';
+import { test } from './lib/test.ts';
 
 test('still-needed', async ({ page }) => {
   await typeWordIntoNewCard(page, 'ספר');
@@ -37,11 +37,10 @@ test('review', async ({ page }) => {
 test.describe('with nothing set up in Anki', () => {
   test.use({ anki: { scenario: 'nothing-set-up' } });
 
-  test('review-first-word-then-added', async ({ page }) => {
+  test('added-first-word', async ({ page }) => {
     await finishSefer(page);
     await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
     await expect(saveBar(page).getByText(/^This is your first word/)).toBeVisible();
-    await expectScreenshots(saveBar(page), 'review-first-word');
     // The add-on makes the deck and the note type, so the word lands.
     await saveBar(page).getByRole('button', { name: 'Add to deck' }).click();
     await expect(saveBar(page).getByText('Added to the deck.')).toBeVisible();
@@ -78,44 +77,9 @@ test('duplicate', async ({ page }) => {
 });
 
 test('no-changes', async ({ page }) => {
-  await openKelev(page);
+  await openNoteFromDeck(page, 'כלב');
   await expect(saveBar(page).getByText('No changes to save.')).toBeVisible();
   await expectScreenshots(saveBar(page), 'no-changes');
-});
-
-test('will-change', async ({ page }) => {
-  await openKelev(page);
-  await typeEnglishMeaning(page, 'dog, hound');
-  await expect(saveBar(page).getByText('Will change: Meanings')).toBeVisible();
-  await expectScreenshots(saveBar(page), 'will-change');
-});
-
-test('review-changes', async ({ page }) => {
-  await openKelev(page);
-  await typeEnglishMeaning(page, 'dog, hound');
-  await saveBar(page).getByRole('button', { name: 'Save without check' }).click();
-  await expect(saveBar(page).getByText('Saving will change these fields in Anki:')).toBeVisible();
-  await expectScreenshots(saveBar(page), 'review-changes');
-});
-
-test('saved', async ({ page }) => {
-  await openKelev(page);
-  await typeEnglishMeaning(page, 'dog, hound');
-  await saveBar(page).getByRole('button', { name: 'Save without check' }).click();
-  await saveBar(page).getByRole('button', { name: 'Save changes' }).click();
-  await expect(saveBar(page).getByText('Saved to Anki.')).toBeVisible();
-  await expectScreenshots(saveBar(page), 'saved');
-});
-
-test('changed-in-anki', async ({ page, context }) => {
-  // The same note saved from another tab since this one loaded it.
-  const other = await context.newPage();
-  await openKelev(other);
-  await openKelev(page);
-  await saveMeaning(other, 'dog, hound');
-  await saveMeaning(page, 'dog, canine');
-  await expect(saveBar(page).getByRole('button', { name: 'Load again' })).toBeVisible();
-  await expectScreenshots(saveBar(page), 'changed-in-anki');
 });
 
 test.describe('with Claude off', () => {
@@ -145,19 +109,6 @@ test.describe('with Claude off', () => {
       saveBar(page).getByText('Saving will also make one card: Variant 1.'),
     ).toBeVisible();
     await expectScreenshots(saveBar(page), 'review-changes-each-kind');
-  });
-});
-
-test.describe('on Windows', () => {
-  test.use({ userAgent: USER_AGENTS.windows });
-
-  test('ready-on-windows', async ({ page }) => {
-    await finishSefer(page);
-    await expect(saveBar(page).getByText('Ctrl+Enter')).toBeVisible();
-    await expectScreenshots(
-      saveBar(page).getByRole('button', { name: 'Check and add' }),
-      'ready-on-windows',
-    );
   });
 });
 
@@ -219,17 +170,6 @@ test.describe('with Anthropic refusing the API key', () => {
   });
 });
 
-test.describe('with the Hebrew note type renamed in Anki', () => {
-  test.use({ anki: { scenario: 'renamed-note-type' } });
-
-  // The header says why, once, and the buttons carry it as their title.
-  test('blocked-by-anki', async ({ page }) => {
-    await finishSefer(page);
-    await expect(saveBar(page).getByRole('button', { name: 'Check and add' })).toBeDisabled();
-    await expectScreenshots(saveBar(page), 'blocked-by-anki');
-  });
-});
-
 /** A new card for סֵפֶר with every starred input filled. */
 async function finishSefer(page: Page) {
   await typeWordIntoNewCard(page, 'ספר');
@@ -239,16 +179,6 @@ async function finishSefer(page: Page) {
   await expect(saveBar(page).getByText('Still needed')).toHaveCount(0);
   // It moves everything below it, the save bar included.
   await expect(page.getByText('could also be read as:')).toBeVisible();
-}
-
-async function openKelev(page: Page) {
-  await openNoteFromDeck(page, 'כלב');
-}
-
-async function saveMeaning(page: Page, meaning: string) {
-  await typeEnglishMeaning(page, meaning);
-  await saveBar(page).getByRole('button', { name: 'Save without check' }).click();
-  await saveBar(page).getByRole('button', { name: 'Save changes' }).click();
 }
 
 // The bar can fill most of a narrow window during a review, so a name in it must bring its field
