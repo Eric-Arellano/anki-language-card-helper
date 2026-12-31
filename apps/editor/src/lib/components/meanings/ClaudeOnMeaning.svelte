@@ -1,6 +1,7 @@
 <script lang="ts">
 import type {
   NewFromClaude,
+  swappableRewording,
   swappableWording,
 } from '@anki-hebrew/card/meanings/claudes-wording.ts';
 import { type PrepositionNote, prepositionLabel } from '@anki-hebrew/card/meanings/line.ts';
@@ -12,6 +13,8 @@ let {
   origin,
   otherWording,
   onswap,
+  rewording,
+  onreword,
   note,
 }: {
   // The definitions of Wiktionary's that Claude combined into the meaning, if it did.
@@ -21,6 +24,9 @@ let {
   origin: NewFromClaude | undefined;
   otherWording: ReturnType<typeof swappableWording>;
   onswap: () => void;
+  // For a meaning the learner worded: Claude's wording, or theirs once the meaning uses Claude's.
+  rewording: ReturnType<typeof swappableRewording>;
+  onreword: () => void;
   note: PrepositionNote | undefined;
 } = $props();
 </script>
@@ -58,6 +64,16 @@ let {
       ? ', with your edits'
       : ''}: “<bdi class="break-words" lang="en">{otherWording.english}</bdi>” ·
     <LinkButton aria-label="Use this wording: {otherWording.english}" onclick={onswap}>
+      Use this
+    </LinkButton>
+  </p>
+{/if}
+{#if rewording !== undefined}
+  <p class="hint">
+    {rewording.source === 'claude' ? 'Claude' : 'Yours'}: “<bdi class="break-words" lang="en"
+      >{rewording.english}</bdi
+    >” ·
+    <LinkButton aria-label="Use this wording: {rewording.english}" onclick={onreword}>
       Use this
     </LinkButton>
   </p>

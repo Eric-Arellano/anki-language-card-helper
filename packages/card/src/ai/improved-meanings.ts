@@ -1,8 +1,9 @@
 // How Claude's answer to “Improve with Claude” improves the list of a word's meanings.
 //
 // Claude edits the list, and the learner chooses from it. So an answer never takes a definition out
-// of the list, or changes what the learner typed, checked or unchecked. A line Claude adds starts
-// checked, as Wiktionary's do, but for a rare sense or part of a definition the learner unchecked.
+// of the list, or changes what the learner typed, checked or unchecked. Better wording for what they
+// typed waits under it. A line Claude adds starts checked, as Wiktionary's do, but for a rare sense or
+// part of a definition the learner unchecked.
 // *Rejected: leaving Claude's new lines unchecked, because a card then quietly loses half of a
 // meaning that Claude split.*
 // *Rejected: replacing the meanings with the answer whole, because which meanings to learn is the
@@ -22,6 +23,7 @@ import {
   type OtherWording,
   type PrepositionChoice,
   type PrepositionNote,
+  type Rewording,
   standsForAny,
 } from '../meanings/line.ts';
 import { startingMeanings } from '../meanings/rare-senses.ts';
@@ -175,14 +177,23 @@ function combinesInto(
 
 function improvedLine(
   line: MeaningLine,
-  { suggestion, alone }: Placed,
+  placed: Placed,
   combined: readonly OfferedLine[],
   starts: boolean,
 ): MeaningLine {
+  const { suggestion, alone } = placed;
   const preposition = line.preposition ?? suggestion.preposition;
   const note = noteOn(preposition, suggestion) ?? line.claude?.note;
   const claude = { ...line.claude, ...(note && { note }) };
-  if (!hasWiktionarysWording(line)) return { ...line, ...(preposition && { preposition }), claude };
+  if (!hasWiktionarysWording(line)) {
+    const rewording = rewordingOf(line, placed);
+    return {
+      ...line,
+      ...(preposition && { preposition }),
+      claude,
+      ...(rewording && { rewording }),
+    };
+  }
   const { english } = suggestion;
   const definitions = [...line.definitions, ...combined.flatMap((other) => other.definitions)];
   return {
@@ -195,6 +206,38 @@ function improvedLine(
     ...wiktionarysWording(definitions, english),
     ...partsOf(line.key, definitions, alone),
   };
+}
+
+// None for wording that is Claude's already, or that the learner has beside the line.
+function rewordingOf(line: MeaningLine, { suggestion, alone }: Placed): Rewording | undefined {
+  const claudes =
+    suggestion.fromRowIndex === undefined
+      ? wordingOfTyped(line, suggestion, alone)
+      : suggestion.rewording;
+  const isClaudes = [line.claude?.english, line.rewording?.claudes].some(
+    (wording) => wording !== undefined && holdsEnglish(line, wording),
+  );
+  if (claudes === undefined || isClaudes) return undefined;
+  const known = [
+    line.english,
+    line.otherWording?.english,
+    line.rewording?.claudes,
+    line.rewording?.learners,
+  ];
+  return known.some((english) => english !== undefined && holdsEnglish({ english }, claudes))
+    ? undefined
+    : { claudes };
+}
+
+// A typed line that holds a definition word for word is asked about as that definition. One edited
+// since is left alone.
+function wordingOfTyped(
+  line: MeaningLine,
+  { english }: SuggestedMeaning,
+  alone: Placed['alone'],
+): string | undefined {
+  if (isOffered(line)) return undefined;
+  return [...alone].find(([definition]) => holdsEnglish(line, definition))?.[1] ?? english;
 }
 
 type Check = Pick<OfferedLine, 'checked' | 'startedChecked'>;

@@ -347,6 +347,21 @@ describe('toMeaningSuggestions', () => {
   });
 });
 
+describe('a rewording', () => {
+  test.each<[string, Partial<AnswerLine>, string | undefined]>([
+    ['of one of the learner’s lines, trimmed', { from: 1, rewording: ' to guard ' }, 'to guard'],
+    [
+      'of a definition, which `english` words',
+      { definitions: [1], rewording: 'to guard' },
+      undefined,
+    ],
+    ['that fails a guard', { from: 1, rewording: 'to <b>guard</b>' }, undefined],
+  ])('is kept only for a line: %s', (_, line, expected) => {
+    const { meanings } = toMeaningSuggestions({ meanings: [answerLine(line)] }, lishmor);
+    expect(meanings[0]?.rewording).toBe(expected);
+  });
+});
+
 describe('suggestMeanings', () => {
   test('sends the prompt, and answers with Claude’s meanings of a row, each pointing at it', async () => {
     // As the reply was captured, with no entry picked.

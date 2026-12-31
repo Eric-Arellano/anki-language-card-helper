@@ -1,11 +1,14 @@
 import { isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
 import {
   englishOrOffered,
+  holdsEnglish,
+  isBlankMeaning,
   isOffered,
   type MeaningLine,
   type OfferedLine,
   type OtherWording,
   offeredWording,
+  type Rewording,
 } from './line.ts';
 
 /** The lines with `line` in its other wording, keeping the edits to the one it had. */
@@ -15,8 +18,10 @@ export function withWordingSwapped(
 ): MeaningLine[] {
   if (line.otherWording === undefined) return [...lines];
   const { source, english } = line.otherWording;
+  // Claude's rewording was of the wording that goes.
+  const { rewording: _, ...rest } = line;
   const swapped: OfferedLine = {
-    ...line,
+    ...rest,
     english,
     otherWording: {
       source: source === 'claude' ? 'wiktionary' : 'claude',
@@ -35,6 +40,27 @@ export function swappableWording(
   const { source, english } = line.otherWording;
   const original = source === 'claude' ? line.claude?.english : line.definitions[0];
   return { source, english, isEdited: !isSamePointedText(english, original ?? '') };
+}
+
+/** What `line` changes to in the wording that `rewording` holds, keeping its own in its place. */
+export function rewordingSwapped(line: MeaningLine): { english: string; rewording?: Rewording } {
+  const { english, rewording } = line;
+  if (rewording === undefined) return { english };
+  const { claudes, learners } = rewording;
+  return learners === undefined
+    ? { english: claudes, rewording: { claudes, learners: english } }
+    : { english: learners, rewording: { claudes: isBlankMeaning(line) ? claudes : english } };
+}
+
+/** The wording to offer under `line` that its rewording holds, and whose it is. */
+export function swappableRewording(
+  line: MeaningLine,
+): { source: 'claude' | 'learner'; english: string } | undefined {
+  if (line.rewording === undefined) return undefined;
+  const { claudes, learners } = line.rewording;
+  const english = learners ?? claudes;
+  if (isBlankMeaning({ english }) || holdsEnglish(line, english)) return undefined;
+  return { source: learners === undefined ? 'claude' : 'learner', english };
 }
 
 /** Wiktionary's definitions to list under `line`, where Claude combined several into it. */

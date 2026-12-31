@@ -3,6 +3,8 @@ import { offered, swap, TO_MEAN, TO_SAY, toSay } from '../testing/meaning-lines.
 import {
   combinedDefinitions,
   newFromClaude,
+  rewordingSwapped,
+  swappableRewording,
   swappableWording,
   withWordingSwapped,
 } from './claudes-wording.ts';
@@ -40,6 +42,10 @@ describe('withWordingSwapped', () => {
     const swapped = swap(line);
     expect(swapped.english).toBe('to say, tell, utter');
     expect(swap(swapped)).toEqual(line);
+  });
+
+  test('drops Claude’s rewording of the wording that goes', () => {
+    expect(swap({ ...toSay, rewording: { claudes: 'to state' } }).rewording).toBeUndefined();
   });
 
   test('gives an emptied wording back as it was offered', () => {
@@ -130,5 +136,34 @@ describe('newFromClaude', () => {
     ['Claude hasn’t reworded', offered(TO_SAY, { claude: {} })],
   ])('is nothing for a line %s', (_, line) => {
     expect(newFromClaude([line], line)).toBeUndefined();
+  });
+});
+
+describe('a rewording', () => {
+  const typed: MeaningLine = { english: 'to say things', rewording: { claudes: 'to say' } };
+  const reworded = { ...typed, ...rewordingSwapped(typed) };
+
+  test('swaps with the learner’s wording and back', () => {
+    expect(swappableRewording(typed)).toEqual({ source: 'claude', english: 'to say' });
+    expect(reworded.english).toBe('to say');
+    expect(swappableRewording(reworded)).toEqual({ source: 'learner', english: 'to say things' });
+    expect({ ...reworded, ...rewordingSwapped(reworded) }).toEqual(typed);
+  });
+
+  test('keeps the learner’s edits to Claude’s wording, but not an emptied one', () => {
+    expect(rewordingSwapped({ ...reworded, english: 'to say it' }).rewording).toEqual({
+      claudes: 'to say it',
+    });
+    expect(rewordingSwapped({ ...reworded, english: ' ' }).rewording).toEqual({
+      claudes: 'to say',
+    });
+  });
+
+  test.each<[string, MeaningLine]>([
+    ['the line says it already', { ...typed, english: 'to say' }],
+    ['the learner’s was blank', { ...typed, rewording: { claudes: 'to say', learners: '' } }],
+    ['Claude gave none', { english: 'to say' }],
+  ])('isn’t offered where %s', (_, line) => {
+    expect(swappableRewording(line)).toBeUndefined();
   });
 });

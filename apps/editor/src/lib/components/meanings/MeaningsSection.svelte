@@ -95,8 +95,8 @@ async function replaceLines(improved: MeaningLine[]) {
       <ClaudeButton
         label="Improve with Claude"
         title={claudeRequest?.partOfSpeech === 'verb'
-          ? 'Claude shortens the wording, fills in the prepositions, and may add meanings. You choose which ones to keep.'
-          : 'Claude shortens the wording. You choose which meanings to keep.'}
+          ? 'Claude shortens Wiktionary’s wording, suggests changes to yours, fills in the prepositions, and may add meanings. You choose what to keep.'
+          : 'Claude shortens Wiktionary’s wording, and suggests changes to yours. You choose what to keep.'}
         cost={meaningsCost(claudeRequest?.partOfSpeech)}
         blocker={improvement.kind === 'blocked' ? improvement.reason : undefined}
         done={improvement.kind === 'done' ? 'Improved by Claude' : undefined}

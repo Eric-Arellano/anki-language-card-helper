@@ -41,6 +41,12 @@ export type PrepositionNote = {
 /** The wording a line isn't using, with any edits the learner made while it was. */
 export type OtherWording = { source: 'wiktionary' | 'claude'; english: string };
 
+/**
+ * Claude's wording for a meaning the learner worded, which they can swap with their own. `learners`
+ * holds theirs while the line uses Claude's.
+ */
+export type Rewording = { claudes: string; learners?: string };
+
 // A meaning the learner checks to put on the card, from Wiktionary or added by Claude. Its English
 // may be edited, and keeps the edits while unchecked.
 export type OfferedLine = Meaning & {
@@ -57,6 +63,7 @@ export type OfferedLine = Meaning & {
   claude?: ClaudeAnswered;
   /** There once Claude rewords a single definition, for the learner to swap with `english`. */
   otherWording?: OtherWording;
+  rewording?: Rewording;
   /** On a line that combines definitions: a line for each alone, with any edits, to separate into. */
   parts?: readonly OfferedLine[];
   /** On one of those lines, while they are separated: the line to combine them into again. */
@@ -71,6 +78,7 @@ type TypedLine = Meaning & {
   startedChecked?: never;
   claude?: ClaudeAnswered;
   otherWording?: never;
+  rewording?: Rewording;
   parts?: never;
   combinedAs?: never;
 };

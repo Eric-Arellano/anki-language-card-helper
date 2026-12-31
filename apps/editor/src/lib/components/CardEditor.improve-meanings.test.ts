@@ -142,7 +142,7 @@ describe('CardEditor', () => {
       });
       await pickEntry(kelevEntry);
       expect(improveButton().title).toBe(
-        'Claude shortens the wording. You choose which meanings to keep.',
+        'Claude shortens Wiktionary’s wording, and suggests changes to yours. You choose what to keep.',
       );
       await clickImprove();
       expect(meaningsRequests()).toEqual([
@@ -316,6 +316,30 @@ describe('CardEditor', () => {
         expect(meaningsList().getByText('Added by Claude')).toBeTruthy();
         expect(document.activeElement).toBe(row);
         expect(input('English meaning')).toBe(row);
+      });
+
+      test('offers Claude’s wording under the learner’s, and swaps the two', async () => {
+        const toKeep: MeaningSuggestions['meanings'][number] = {
+          english: 'to keep, guard',
+          preposition: 'את',
+          rewording: 'to keep',
+          fromRowIndex: 0,
+          fromDefinitionIndices: [],
+        };
+        await renderConnectedEditor({ improveMeanings: () => ({ meanings: [toKeep] }) });
+        await typeVerb('לשמור', 'לִשְׁמֹר', 'to keep, guard');
+        await clickImprove();
+        expect(englishMeanings()).toEqual(['to keep, guard']);
+        expect(meaningsList().getByText(wholeText('Claude: “to keep” · Use this'))).toBeTruthy();
+
+        const useThis = meaningsList().getByRole('button', { name: /^Use this/ });
+        useThis.focus();
+        await fireEvent.click(useThis);
+        expect(englishMeanings()).toEqual(['to keep']);
+        expect(
+          meaningsList().getByText(wholeText('Yours: “to keep, guard” · Use this')),
+        ).toBeTruthy();
+        expect(document.activeElement).toBe(useThis);
       });
     });
 

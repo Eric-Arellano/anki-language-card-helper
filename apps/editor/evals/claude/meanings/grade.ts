@@ -10,7 +10,7 @@ function isSameSet(a: readonly number[], b: readonly number[]): boolean {
 }
 
 export function gradeMeanings(
-  { name, request, expected, combined, uncommon, first }: MeaningsCase,
+  { name, request, expected, reworded, combined, uncommon, first }: MeaningsCase,
   { meanings }: MeaningSuggestions,
 ): Graded {
   const expectationProblems = expected.flatMap((want) => {
@@ -77,6 +77,14 @@ export function gradeMeanings(
       : [`REWORDED ${name}: “${english}”`],
   );
 
+  const rewordedRows = meanings.flatMap(({ fromRowIndex, rewording }) =>
+    fromRowIndex === undefined || rewording === undefined ? [] : [fromRowIndex],
+  );
+  const rewordingProblems = request.meanings.flatMap(({ english }, index) => {
+    if (reworded.includes(index) === rewordedRows.includes(index)) return [];
+    return [`${reworded.includes(index) ? 'LEFT POOR' : 'NITPICKED'} ${name}: “${english}”`];
+  });
+
   const firstProblems =
     first === undefined || meanings[0]?.fromDefinitionIndices.includes(first)
       ? []
@@ -96,11 +104,21 @@ export function gradeMeanings(
   const lines = [
     `${name}:`,
     ...meanings.flatMap(
-      ({ english, preposition, fromRowIndex, fromDefinitionIndices, separately = [], note }) => [
+      ({
+        english,
+        preposition,
+        fromRowIndex,
+        fromDefinitionIndices,
+        separately = [],
+        rewording,
+        note,
+      }) => [
         `  ${english}${preposition === undefined ? '' : ` [${preposition}]`} from ${[
           ...(fromRowIndex === undefined ? [] : [`line ${fromRowIndex + 1}`]),
           ...fromDefinitionIndices.map((index) => `definition ${index + 1}`),
-        ].join(', ')}${note === undefined ? '' : ` | ${note}`}`,
+        ].join(
+          ', ',
+        )}${rewording === undefined ? '' : ` | better: ${rewording}`}${note === undefined ? '' : ` | ${note}`}`,
         ...separately.map((one) => `    ${one.definitionIndex + 1}: ${one.english}`),
       ],
     ),
@@ -115,6 +133,7 @@ export function gradeMeanings(
       ...longProblems,
       ...addedProblems,
       ...rowProblems,
+      ...rewordingProblems,
     ],
     lines,
   };
