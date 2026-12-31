@@ -9,7 +9,10 @@ A set holds the words until they are in the deck. The learner types them, in Eng
 them for a topic. Each word then opens in the form, already looked up, and the learner finishes it and adds it. With
 Claude on, one button first does everything that Claude can for the whole set, which leaves the pictures and recordings.
 
-A typed set needs no AI, so it comes first. Claude's parts build on it.
+A typed set needs no AI, so it comes first, and I want it for my textbook. Claude's parts build on it.
+
+`ready-made-word-sets.md` adds sets that ship with their cards made, such as animals. They share this plan's tab and list,
+and come after the first PRs here.
 
 ### What was established
 
@@ -31,6 +34,13 @@ On 2026-12-28 I also looked up 216 in English.
   | Where the app files it | All 13 countries came out as Other, which never quizzes gender. |
   | A word with two meanings | אחות is “sister” in one set and “nurse” in another. |
 
+- **A line with both languages usually settles the entry.** On 2026-12-31 I looked up my deck's 115 words again, each with one
+  English word from its card, as a textbook's list would give. 62 have several entries in Hebrew, and the English left one
+  for 55 of them. 53 of those are the entry I kept. A textbook's wording will match less often, since some of mine came from
+  Wiktionary.
+- **Only four parts of a word need me.** Of my 115 words, 105 match an entry by niqqud and part of speech. 104 of those keep the
+  gender, binyan and root that Wiktionary fills in, but 91 have other meanings than it does. Nearly all 115 have a picture, a
+  recording and an example.
 - **A picked entry nearly always fills in every part that a word needs**: 2,869 of 3,000 entries did. Most of the others
   are verbs whose infinitive Wiktionary gives only with niqqud.
 - **Claude's steps cost about $0.05 for a verb, and less for another word**, by the measurements in `claude-cost.ts`.
@@ -53,11 +63,20 @@ On 2026-12-28 I also looked up 216 in English.
 - **Several sets can be unfinished at once.** Each has a name, such as “Lesson 7”. A topic names its own set, and a set
   left unnamed goes by its first words. It stays until the learner removes it, which asks first if any word isn't added.
   *Rejected: one running list, because a lesson's words and a topic's would mix.*
-- **The learner types one word per line, in either language**, so a list can be pasted. More can be added later.
+- **The learner types one word per line, in either language or in both**, so a textbook's list can be pasted. More can be
+  added later.
+- **With both, such as “ספר book”, the Hebrew finds the entries and the English picks one**, when only one entry shares that
+  meaning, by `sharedSenses`. Only that meaning then starts checked, and the others stay in the form to add. The
+  row shows what was picked, and the learner can change it. Where the English fits no entry or several, the row asks.
 - **The learner picks each typed word's entry in the list.** It is free, works without Claude, and comes just after they
   met the word. A word with only one match is already picked, and the learner can change it.
   *Rejected: Claude picking, because every typed set would then cost money and a wait. Rejected: picking in the form,
   because Claude couldn't fill in a word before it opened.*
+- **A row links to Forvo until its word is added**, once for each recording the word takes. So the learner can download a whole
+  lesson's recordings in one go. Each attaches itself when its word opens, as one does today, because the card helper looks
+  in Downloads for the word's spelling.
+- **A row with every required part unfolds to show the word's cards**, as in a ready-made set, with the tabs and frames of
+  `card-preview.md`. This lets the learner read through what Claude filled in before opening each word.
 - **A choice can wait.** A word without a pick, or that Wiktionary lacks, opens in the form as if it had been typed there.
 - **A word already in the deck says so**, and opens that word instead. Claude's steps skip it.
 - *Rejected: a page to browse every word, because Anki's Browse does that, and typing a word already opens it.*
@@ -125,21 +144,25 @@ On 2026-12-28 I also looked up 216 in English.
   - *Rejected: a button on the “New word” screen, because it is out of reach once a word is started.*
   - *Rejected: a home screen to choose from, because it adds a click before every word.*
   - *Rejected: a window of its own, because the two would have to keep in step.*
-- **Both tabs always show**, whether or not Claude is on, and even before the learner's first word.
+- **Both tabs always show**, whether or not Claude is on, and even before the learner's first word. The learner's own sets come
+  first in “Word sets”, and the ready-made ones under them.
 - **A set's word opens in the “Word” tab**, so there is only ever one form and one word in progress. A line above the word
   names the set and how far along it is, and links back to it. Opening a word while another is unfinished asks first, as
   “Start a new word” does.
   - *Rejected: a form inside the “Word sets” tab, because it would need a second word in progress.*
   - *Rejected: the list in a column beside the word, because the form uses nearly the whole window.*
+  - **Open:** whether today's form is the best place to finish a set's words. See “Open” below.
 
 ### Order
 
-- **PR 5 and PR 6 need only PR 2**, so topics can come before PR 3 and PR 4.
+- **PR 1 and PR 2 come before anything in `ready-made-word-sets.md`**, so that I can start on my textbook.
+- **PR 5 and PR 6 need only PR 2**, so topics can come before PR 3 and PR 4. A ready-made set may cover the topic a learner
+  wants, so see which topics are still missed before building them.
 
 ## What the learner sees
 
 1. **The “Word sets” tab** has a box to type words in, a name for them, and each unfinished set, with how many of its
-   words are left. With Claude on, it also offers to suggest words for a topic.
+   words are left. With Claude on, it also offers to suggest words for a topic. The ready-made sets are at the bottom.
 2. **A set's list** has a row for each word: what was typed, the Hebrew and its meaning, or the choices to pick from.
    Claude's questions, if any, are at the top. Under the list are the box for more words and Claude's button.
 3. **Each row then says how far along the word is**: whether it needs a choice, is being filled in, is ready, or was added.
@@ -159,9 +182,13 @@ On 2026-12-28 I also looked up 216 in English.
 
 - The two tabs, the list, picking in a row, “Open” and “Next word”. The tab that is hidden stays mounted, as with
   Settings, and the hidden form hears nothing on the whole window (`keepFromHiddenEditor` in `+page.svelte`).
+- One function splits a line into its Hebrew and its English, whatever stands between them, such as a tab, a dash or an equals
+  sign. Another picks the entry. Both are pure, in `packages/card`, since `ready-made-word-sets.md` reads its lists with them.
+- The links to Forvo in each row.
 - A pick is kept by what names its entry, above. If a new dictionary no longer has it, the row asks again.
 - `/he/adding-words/` says how to add several words, and `/he/privacy/` that the card helper keeps them on the computer.
-- Tests: English and Hebrew in one list, one match, several and none, a word already in the deck, a pick whose entry is
+- Tests: unit tests for splitting a line and for picking by its English, with one match, several and none. Component tests for
+  English, Hebrew and both in one list, a word already in the deck, a pick whose entry is
   gone, an unfinished word in the way, and a set that goes on after a restart. Screenshots of a new `word-sets` spec, and
   of `header`.
 
@@ -169,7 +196,7 @@ On 2026-12-28 I also looked up 216 in English.
 
 - A function runs the steps on a draft and returns it after each one, so that PR 4 can run it on a word that isn't open.
   It decides what to skip with the same functions that show each part's button, such as `meaningsImprovement` and
-  `examplesSuggestion`.
+  `examplesSuggestion`. It stays clear of `$app/*`, so that the script in `ready-made-word-sets.md` can run it too.
 - `createNoteCheck` compares only the text that Claude is sent, by `fieldTexts`, so a picture no longer makes an answer
   out of date. The form's button and the save bar share one check.
 - The button names the step under way. A step that fails says so there, and the ones before it stay.
@@ -185,6 +212,7 @@ On 2026-12-28 I also looked up 216 in English.
   stop them. A word that fails says so, and can be tried again.
 - Each filled-in word is kept as its note's fields, with the check's answer. *Rejected: keeping drafts, because an update
   of the add-on drops them, and here that would lose work the learner paid for.*
+- A filled-in row unfolds to its cards, once `card-preview.md` has landed.
 - Opening one uses `draftFromNote`, then picks its entry again as for a word being edited. That fills only blanks, and
   offers the definitions left out.
 - Work that Anki interrupted waits for a click, since it costs money.
@@ -232,7 +260,20 @@ The home page says what a set is, with a picture from `pnpm showcase`, and that 
 
 ## Open
 
-- **Open:** whether a set says how long its words take to come up. At about 10 minutes a day (`study_time.py`), a learner
-  starts 5 new cards a day and only 1 Writing card, so the Writing cards of a 20-word set take 20 days. A learner may
-  expect to study the whole set tonight.
+- **Open:** where the learner finishes a set's words. For now it is the whole form, one word at a time. I plan to redesign the
+  form in a plan of its own, so settle this there. What to weigh:
+  - The form as it is needs nothing new. But the learner scrolls past the grammar on every word, which almost never needs a
+    change.
+  - A shorter form could fold the grammar into one line once an entry fills it in. That leaves the four parts above, with the
+    word's cards under them, and helps a word that isn't in a set too.
+  - A row in the list could unfold to those four parts, so the learner never leaves the set. But that is a second form to keep
+    in step with the first, and a set would then hold several unfinished words with their pictures.
+  - If the form changes before PR 3, “Fill in the rest with Claude” goes wherever the four parts are.
+- **Open:** whether new Writing cards should come up along with the others. The presets that `set_up.py` makes leave Anki's
+  “New card gather order” on “Deck”, so no new Writing card comes up while enough new Reading and Listening cards wait. In
+  simulations on 2026-12-31, the first Writing card of a 40-word set came up on day 17, and the last on day 56. With
+  “Ascending position”, which my own “Hebrew” preset has, they came up from day 2 to day 41, and the last word was first seen
+  on day 19 instead of day 15. “Ascending position” looks better for new learners,
+  since a word is only half learned until they can write it. It would be a small PR in `deck_options.py`, and
+  `study_time.py` would need its minutes measured again. A preset that a learner already has stays as it is.
 - **Open:** whether to remember a learner's answers for their next topic. Wait to see whether the same questions come back.
