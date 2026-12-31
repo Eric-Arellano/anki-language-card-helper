@@ -17,20 +17,9 @@ describe('englishPlural', () => {
     ['a door', 'doors'],
     ['school bus', 'school buses'],
     ['piece of cake', 'pieces of cake'],
+    ['mother-in-law', 'mothers-in-law'],
   ])('makes %s %s', (meaning, plural) => {
     expect(englishPlural(meaning)).toBe(plural);
-  });
-
-  describe('for several synonyms', () => {
-    test('makes each plural', () => {
-      expect(englishPlural(' table, desk, ')).toBe('tables, desks');
-    });
-  });
-
-  describe('for a meaning with a note', () => {
-    test('leaves the note alone', () => {
-      expect(englishPlural('car (formal register)')).toBe('cars (formal register)');
-    });
   });
 });
 

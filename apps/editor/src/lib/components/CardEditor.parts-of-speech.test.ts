@@ -418,21 +418,6 @@ describe('CardEditor', () => {
       });
     });
 
-    describe('of a noun of both genders', () => {
-      test('offers an answer in each', async () => {
-        await renderConnectedEditor();
-        await fillInputs({ word: 'עיר', pointed: 'עִיר', gloss: 'city' });
-        await chooseNoun('Both');
-        await typeInto(input('Plural, with niqqud'), 'עָרִים');
-
-        const hint = within(screen.getByRole('region', { name: 'Irregular plural' }));
-        expect(hint.getAllByRole('button').map((button) => button.textContent?.trim())).toEqual([
-          'Use עָרִים טוֹבִים as Variant 1',
-          'Use עָרִים טוֹבוֹת as Variant 1',
-        ]);
-      });
-    });
-
     describe('once both variants hold other answers', () => {
       test('says so, and offers nothing', async () => {
         await renderConnectedEditor();

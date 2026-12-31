@@ -24,7 +24,9 @@ export function irregularPlural({
   // Duals end in ־ַיִם too, so `עַיִן` → `עֵינַיִם` counts.
   if (gender === 'm' && pluralWord.endsWith('ות')) return 'masculine-with-ot';
   if (gender === 'f' && pluralWord.endsWith('ים')) return 'feminine-with-im';
-  return stems(singularWord, gender).some((stem) => addsOnlyAnEnding(pluralWord, stem))
+  const singularStems = stems(singularWord, gender);
+  return singularStems.some((stem) => addsOnlyAnEnding(pluralWord, stem)) &&
+    (endsInUt(singular) || !gainsYod(pluralWord, singularStems))
     ? undefined
     : 'changed-stem';
 }
@@ -53,11 +55,11 @@ function stems(singular: string, gender: Gender): string[] {
     .map((stem) => stem.replace(/[ךםןףץ](?=׳?$)/, (final) => MEDIAL_BY_FINAL[final] ?? final));
 }
 
-// The plural may write out a holam or hiriq the singular leaves unwritten, as in `כְּתֹבֶת` →
-// `כְּתוֹבוֹת` and `אָחוֹת` → `אֲחָיוֹת`, so a ו or י may come between the stem's letters. Only the
-// plural gains them: a singular's vowel letter missing from its plural is the irregular `יוֹם` →
-// `יָמִים`. So it still flags the few regular plurals that drop a vowel letter the singular writes
-// out, like `עוֹרֵב` → `עֹרְבִים` and `אֵיבוּס` → `אֵבוּסִים`.
+// The plural may write out a vowel the singular leaves unwritten, as in `כְּתֹבֶת` → `כְּתוֹבוֹת` and
+// `טְרֵפָה` → `טְרֵיפוֹת`, so a ו or י may come between the stem's letters. Only the plural gains them: a
+// singular's vowel letter missing from its plural is the irregular `יוֹם` → `יָמִים`. So it still flags
+// the few regular plurals that drop a vowel letter the singular writes out, like `עוֹרֵב` → `עֹרְבִים`
+// and `אֵיבוּס` → `אֵבוּסִים`.
 //
 // After the stem comes only the ending: ־ים or ־ות, the ־י of a construct like `כַּרְטִיסֵי אַשְׁרַאי`, or
 // nothing the spelling shows, as in `כְּלִי טַיִס` → `כְּלֵי טַיִס`. Any other letter there is the stem
@@ -66,4 +68,16 @@ function stems(singular: string, gender: Gender): string[] {
 function addsOnlyAnEnding(pluralWord: string, stem: string): boolean {
   const letters = [...stem].map((letter) => letter.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&'));
   return new RegExp(`^${letters.join('[וי]*')}[וי]*[םת]?$`).test(pluralWord);
+}
+
+// A י straight before the ending is a consonant there, so it is heard: `אוֹת` → `אוֹתִיּוֹת` and `אָחוֹת`
+// → `אֲחָיוֹת`. The י of `מְכוֹנִית` → `מְכוֹנִיּוֹת` is the singular's own.
+function gainsYod(pluralWord: string, singularStems: readonly string[]): boolean {
+  return /י(ות|ים)$/.test(pluralWord) && !singularStems.some((stem) => stem.endsWith('י'));
+}
+
+// A feminine noun in ־וּת always gains a י, so its plural is regular: `חֲנוּת` → `חֲנֻיּוֹת`. The ending is
+// read from the pointed text, since `firstWord` drops the shuruk.
+function endsInUt(singular: string): boolean {
+  return /^\s*[^\s־]*ו\u05BCת([\s־]|$)/.test(singular.normalize('NFC'));
 }

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   asidesTellApart,
   mentionedKeys,
+  rewordFirstSense,
   senseKeys,
   sensesAsWritten,
   sharedSenses,
@@ -229,5 +230,42 @@ describe('asidesTellApart', () => {
 
   test('ignores an aside on a meaning the other word lacks', () => {
     expect(asidesTellApart(['car', 'vehicle (any)'], ['car'])).toBe(false);
+  });
+});
+
+describe('rewordFirstSense', () => {
+  function shout(sense: string): string {
+    return sense.toUpperCase();
+  }
+
+  test.each([
+    ['table', 'TABLE'],
+    ['to learn, to study', 'TO LEARN'],
+    ['a road or street, especially a highway', 'A ROAD'],
+    ['To want.', 'TO WANT'],
+    [' ', ''],
+  ])('of %j leaves out the other senses', (meaning, reworded) => {
+    expect(rewordFirstSense(meaning, shout)).toBe(reworded);
+  });
+
+  test.each([
+    ['(Modern Israeli) street', '(Modern Israeli) STREET'],
+    ['table (piece of furniture), desk', 'TABLE (piece of furniture)'],
+    ['infant, baby (male)', 'INFANT (male)'],
+    ['basil (a plant (Ocimum basilicum))', 'BASIL (a plant (Ocimum basilicum))'],
+    [
+      '(countable) night (the time when the Sun is below the horizon when the sky is dark)',
+      '(countable) NIGHT (the time when the Sun is below the horizon when the sky is dark)',
+    ],
+    ['Day: the period between dawn and dusk.', 'DAY: the period between dawn and dusk'],
+    ['A time: an instance, an occurrence.', 'A TIME: an instance, an occurrence'],
+    [
+      'light, visible light: electromagnetic radiation of a frequency perceptible to the eye',
+      'LIGHT: electromagnetic radiation of a frequency perceptible to the eye',
+    ],
+    ['interjection: correct', 'interjection: CORRECT'],
+    ['(semantics)', '(semantics)'],
+  ])('of %j keeps what may tell two words apart', (meaning, reworded) => {
+    expect(rewordFirstSense(meaning, shout)).toBe(reworded);
   });
 });

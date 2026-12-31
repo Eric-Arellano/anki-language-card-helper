@@ -36,6 +36,7 @@ function pluralWord(word: string): string {
   if (irregular !== undefined) return word[0] + irregular.slice(1);
   // policeman, but not human.
   if (lower.endsWith('man') && lower !== 'human') return `${word.slice(0, -3)}men`;
+  if (lower.endsWith('-in-law')) return `${pluralWord(word.slice(0, -7))}${word.slice(-7)}`;
   if (/(s|x|z|ch|sh)$/.test(lower)) return `${word}es`;
   if (/[^aeiou]y$/.test(lower)) return `${word.slice(0, -1)}ies`;
   return `${word}s`;
@@ -53,25 +54,10 @@ export function englishSingulars(word: string): string[] {
   return [...new Set([...irregular, ...regular])].filter((singular) => singular !== word);
 }
 
-// The last word of a noun phrase is its head, except before “of”: “piece of cake”.
-function pluralPhrase(phrase: string): string {
+/** The plural of a noun phrase, whose last word is its head, except before “of”: “piece of cake”. */
+export function englishPlural(phrase: string): string {
   const words = phrase.replace(/^(a|an|the) /i, '').split(' ');
   const of = words.indexOf('of');
   const head = of > 0 ? of - 1 : words.length - 1;
   return words.map((word, index) => (index === head ? pluralWord(word) : word)).join(' ');
-}
-
-/**
- * `meaning` with each of its comma-separated synonyms plural, leaving a trailing note alone:
- * “table, desk (furniture)” → “tables, desks (furniture)”.
- */
-export function englishPlural(meaning: string): string {
-  const [, synonyms = '', note = ''] = /^([^(]*?)(\s*\(.*)?$/.exec(meaning.trim()) ?? [];
-  return (
-    synonyms
-      .split(',')
-      .filter((synonym) => synonym.trim() !== '')
-      .map((synonym) => pluralPhrase(synonym.trim()))
-      .join(', ') + note
-  );
 }

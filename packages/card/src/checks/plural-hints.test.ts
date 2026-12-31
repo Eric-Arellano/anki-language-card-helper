@@ -18,7 +18,7 @@ describe('pluralHints', () => {
       {
         plural: 'שֻׁלְחָנוֹת',
         reason: 'masculine-with-ot',
-        answers: ['שֻׁלְחָנוֹת טוֹבִים'],
+        answer: 'שֻׁלְחָנוֹת טוֹבִים',
         prompt: 'good tables',
       },
     ]);
@@ -39,7 +39,7 @@ describe('pluralHints', () => {
           table,
         ),
       ).toEqual([
-        { plural: 'כַּלְבִּים', reason: 'feminine-with-im', answers: ['כַּלְבִּים טוֹבוֹת'], prompt: '' },
+        { plural: 'כַּלְבִּים', reason: 'feminine-with-im', answer: 'כַּלְבִּים טוֹבוֹת', prompt: '' },
       ]);
     });
   });
@@ -53,7 +53,7 @@ describe('pluralHints', () => {
         {
           plural: 'שֻׁלְחָנוֹת',
           reason: 'masculine-with-ot',
-          answers: ['שֻׁלְחָנוֹת טוֹבִים'],
+          answer: 'שֻׁלְחָנוֹת טוֹבִים',
           prompt: 'good tables',
         },
       ]);
@@ -72,23 +72,28 @@ describe('pluralHints', () => {
     });
   });
 
-  describe('for a noun of both genders', () => {
-    test('offers both answers', () => {
-      expect(pluralHints({ ...shulchan, gender: 'mf', plural: 'עָרִים' }, 'עִיר', table)).toEqual([
-        {
-          plural: 'עָרִים',
-          reason: 'changed-stem',
-          answers: ['עָרִים טוֹבִים', 'עָרִים טוֹבוֹת'],
-          prompt: 'good tables',
-        },
-      ]);
+  describe('for a plural whose letters change', () => {
+    test('asks for it alone', () => {
+      expect(
+        pluralHints({ ...shulchan, plural: 'בָּתִּים' }, 'בַּיִת', [{ english: 'house, home' }]),
+      ).toEqual([{ plural: 'בָּתִּים', reason: 'changed-stem', answer: 'בָּתִּים', prompt: 'houses' }]);
+    });
+  });
+
+  describe('for a meaning with a label', () => {
+    test('puts “good” after the label', () => {
+      expect(
+        pluralHints({ ...shulchan, plural: 'רְחוֹבוֹת' }, 'רְחוֹב', [
+          { english: '(Modern Israeli) street' },
+        ]).map(({ prompt }) => prompt),
+      ).toEqual(['(Modern Israeli) good streets']);
     });
   });
 
   describe('while the meanings are blank', () => {
     test('leaves the prompt blank', () => {
       expect(pluralHints(shulchan, 'שֻׁלְחָן', [{ english: ' ' }])).toEqual([
-        { plural: 'שֻׁלְחָנוֹת', reason: 'masculine-with-ot', answers: ['שֻׁלְחָנוֹת טוֹבִים'], prompt: '' },
+        { plural: 'שֻׁלְחָנוֹת', reason: 'masculine-with-ot', answer: 'שֻׁלְחָנוֹת טוֹבִים', prompt: '' },
       ]);
     });
   });
@@ -101,7 +106,7 @@ describe('pluralHints', () => {
         {
           plural: 'שֻׁלְחָנוֹת',
           reason: 'masculine-with-ot',
-          answers: ['שֻׁלְחָנוֹת טוֹבִים'],
+          answer: 'שֻׁלְחָנוֹת טוֹבִים',
           prompt: 'good tables',
         },
       ]);

@@ -87,6 +87,43 @@ export function senseKeys(meanings: readonly string[]): string[] {
   return [...new Set(meanings.flatMap(sensesOf).map((sense) => sense.key))];
 }
 
+// Stands in for each character of an aside, so that nothing inside one reads as the end of a sense.
+const MASK = '\uFFFC';
+
+/**
+ * `meaning` with `reword` applied to its first sense, and its other senses left out. Labels, asides and
+ * an explanation stay where they were, since they may be all that tells two words apart: `(colloquial)
+ * car`, or `time: an instance`. The first sense keeps its own asides, or else those that end the list,
+ * which may be about every sense, as in `infant, baby (male)`.
+ */
+export function rewordFirstSense(meaning: string, reword: (sense: string) => string): string {
+  const text = tidySpaces(meaning).replace(/\.$/, '');
+  const masked = text.replace(ASIDES, (aside) => MASK.repeat(aside.length));
+  const unlabeled = masked
+    .replace(/^[\uFFFC\s]+/, '')
+    .replace(LABEL, '')
+    .replace(/^[\uFFFC\s]+/, '');
+  const start = masked.length - unlabeled.length;
+  const explanationAt = EXPLANATION.exec(unlabeled)?.index ?? unlabeled.length;
+  const senses = unlabeled.slice(0, explanationAt);
+  const [first = ''] = senses.split(/[,;/]/);
+  const sense = text.slice(start, start + withoutLastAsides(first).length);
+  if (sense === '') return text;
+
+  const asides = [first, senses]
+    .map((part) => text.slice(start + withoutLastAsides(part).length, start + part.length).trim())
+    .find((found) => found !== '');
+  const reworded = reword(TWO_WORDS.exec(sense)?.[1] ?? sense);
+  return (
+    [text.slice(0, start).trim(), reworded, asides].filter(Boolean).join(' ') +
+    text.slice(start + explanationAt)
+  );
+}
+
+function withoutLastAsides(masked: string): string {
+  return masked.replace(/[\uFFFC\s]+$/, '');
+}
+
 // Few enough words to be another way to say the sense, as in `hard (difficult)`, not an explanation of
 // it, as in `year (the time it takes for the Earth to …)`.
 const MAX_WORDS_IN_SYNONYM = 2;
