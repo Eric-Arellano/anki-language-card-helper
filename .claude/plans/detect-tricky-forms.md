@@ -104,8 +104,8 @@ Tried in throwaway collections on Anki 26.09.5:
   - Labels, brackets and what follows a colon all stay, where they were: “(Modern Israeli) good streets”, “days: the period between
     dawn and dusk”. The learner can shorten the English, and already chose this wording for the word's other cards.
   - *Rejected: leaving out what seems only to explain the word. “(intransitive) to change” is השתנה and “to change” is שינה, and
-    פעם would ask for “good times”, which could be זמנים. The front wouldn't warn of it either: it names other words by the whole
-    meaning, so it names none that the brackets tell apart.*
+    פעם would ask for “good times”, which could be זמנים. Where brackets tell two words apart, the front wouldn't warn of it
+    either, because it chooses which words to name by the whole meaning.*
 - **A compound stays quiet when the deck has its first word**, so בית ספר says nothing once the deck has בית. If the search of
   the deck fails, the offer shows.
 - **A future is predicted when it is the infinitive with its ל replaced**: לְדַבֵּר → יְדַבֵּר, לְהַגִּיד → יַגִּיד, לִרְצוֹת → יִרְצֶה.
@@ -176,8 +176,9 @@ A prefactor. Only names change.
   word silently gets no card.
 - `choose-cards-per-word.md` says that a variant has no checkbox. It now means none in the review.
 - Tests: a unit test for the English, with the definitions of יום, רחוב, אות and אבא, which has a label and brackets. One for the
-  two-offer limit and the order. A module test for checking, unchecking, and a form that Anki has a card for. A component test that a checked box reaches the note, and one for a compound with and without its first word in the deck. They
-  replace the tests of the “Use … as” button.
+  two-offer limit and the order. A module test for checking, unchecking, and a form that Anki has a card for. A component test
+  that a checked box reaches the note, and one for a compound with and without its first word in the deck. They replace the tests
+  of the “Use … as” button.
 - Screenshots: the `unusual-variants` spec becomes `tricky-forms`. It has an offer, a checked offer and a form that Anki has a
   card for, at both widths.
 - The site: “Practice an irregular form” in `better-cards.mdx`, “Forms that are easy to get wrong” in `cards.mdx`, and
