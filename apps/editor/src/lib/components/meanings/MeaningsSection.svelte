@@ -1,14 +1,13 @@
 <script lang="ts">
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
-import { showsNothingNew, withMeaningsImproved } from '@anki-hebrew/card/ai/improved-meanings.ts';
+import { withMeaningsImproved } from '@anki-hebrew/card/ai/improved-meanings.ts';
 import {
-  isAboutSameWord,
-  lacksPreposition,
   type MeaningsAnswered,
+  type MeaningsOutcome,
   meaningsAnswered,
   meaningsImprovement,
-  meaningsRequest,
-} from '@anki-hebrew/card/ai/meanings-request.ts';
+} from '@anki-hebrew/card/ai/meanings-improvement.ts';
+import { isAboutSameWord, meaningsRequest } from '@anki-hebrew/card/ai/meanings-request.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
 import {
@@ -20,7 +19,7 @@ import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
 import { tick } from 'svelte';
 import { askForMeanings } from '#lib/ai/ask.ts';
-import { createClaudeCall } from '#lib/ai/claude-call.svelte.ts';
+import { type ClaudeCallStatus, createClaudeCall } from '#lib/ai/claude-call.svelte.ts';
 import { meaningsCost } from '#lib/claude-cost.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import ClaudeButton from '../ui/ClaudeButton.svelte';
@@ -58,10 +57,41 @@ let {
 } = $props();
 
 const call = createClaudeCall({ onclaudeoff: (access) => onclaudeoff?.(access) });
-// Claude's last answer, and whether it gave the learner anything to look at.
-let last: { answered: MeaningsAnswered; nothingNew: boolean } | undefined = $state.raw();
+let answered: MeaningsAnswered | undefined = $state.raw();
 const improvement = $derived(
-  meaningsImprovement({ word, pointed, partOfSpeech, meanings, answered: last?.answered }),
+  meaningsImprovement({ word, pointed, partOfSpeech, meanings, answered }),
+);
+
+const DONE: Record<MeaningsOutcome, string> = {
+  improved: 'Improved by Claude',
+  suggested: 'Claude suggested changes',
+  unchanged: 'Claude suggested no changes',
+};
+
+// What a click does for the meanings listed, since only a picked entry lists Wiktionary's.
+const title = $derived.by(() => {
+  const isVerb = partOfSpeech === 'verb';
+  if (pickedEntry === undefined) {
+    return isVerb
+      ? 'Claude suggests clearer wording, fills in missing prepositions, and may add meanings. You choose what to keep.'
+      : 'Claude suggests clearer wording for your meanings. You choose what to keep.';
+  }
+  return isVerb
+    ? 'Claude shortens Wiktionary’s wording, suggests changes to yours, fills in missing prepositions, and may add meanings. You choose what to keep.'
+    : 'Claude shortens Wiktionary’s wording, and suggests changes to yours. You choose what to keep.';
+});
+
+// Worked out from the meanings rather than kept from the answer, so that it goes once the learner
+// chooses the preposition.
+const status: ClaudeCallStatus = $derived(
+  call.status.kind === 'idle' && improvement.kind === 'prepositionMissing'
+    ? {
+        kind: 'answered',
+        message:
+          'A meaning still has no preposition. ' +
+          'Click “Improve with Claude” to ask again, or leave “Not sure”.',
+      }
+    : call.status,
 );
 
 function requestNow() {
@@ -79,16 +109,11 @@ async function improve(): Promise<string | undefined> {
       'Click “Improve with Claude” to ask about the new one.'
     );
   }
-  const before = $state.snapshot(meanings);
-  await replaceLines(withMeaningsImproved(meanings, request, answer.meanings));
-  last = {
-    answered: meaningsAnswered(request, meanings),
-    nothingNew: showsNothingNew(before, meanings),
-  };
-  return partOfSpeech !== undefined && lacksPreposition(partOfSpeech, meanings)
-    ? 'Claude left a meaning without a preposition. ' +
-        'Click “Improve with Claude” to ask again, or leave “Not sure”.'
-    : undefined;
+  const improved = withMeaningsImproved(meanings, request, answer.meanings);
+  // First, since `replaceLines` changes the typed lines in place.
+  answered = meaningsAnswered(request, meanings, improved);
+  await replaceLines(improved);
+  return undefined;
 }
 
 // The learner may be typing in the list when Claude answers. A typed line is keyed by its object, so
@@ -118,17 +143,11 @@ async function replaceLines(improved: MeaningLine[]) {
     {#if claudeReady}
       <ClaudeButton
         label="Improve with Claude"
-        title={partOfSpeech === 'verb'
-          ? 'Claude shortens Wiktionary’s wording, suggests changes to yours, fills in the prepositions, and may add meanings. You choose what to keep.'
-          : 'Claude shortens Wiktionary’s wording, and suggests changes to yours. You choose what to keep.'}
+        {title}
         cost={meaningsCost(partOfSpeech)}
         blocker={improvement.kind === 'blocked' ? improvement.reason : undefined}
-        done={improvement.kind === 'done'
-          ? last?.nothingNew
-            ? 'Claude suggested no changes'
-            : 'Improved by Claude'
-          : undefined}
-        status={call.status}
+        done={improvement.kind === 'done' ? DONE[improvement.outcome] : undefined}
+        {status}
         failure="Claude couldn't improve the meanings."
         onclick={() => call.run(improve)}
       />

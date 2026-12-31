@@ -183,6 +183,19 @@ describe('CardEditor', () => {
       await typeInto(input('English meaning'), 'dog');
       expect(screen.getByRole('button', { name })).toBeTruthy();
     });
+
+    test('says when Claude only suggested something, without Wiktionary’s wording to shorten', async () => {
+      function improveMeanings(): MeaningSuggestions {
+        return { meanings: [{ english: 'dog', rewording: 'dog (animal)', ...row }] };
+      }
+      await renderConnectedEditor({ improveMeanings }, kelevNote());
+      expect(improveButton().title).toBe(
+        'Claude suggests clearer wording for your meanings. You choose what to keep.',
+      );
+      await clickImprove();
+      expect(englishMeanings()).toEqual(['dog']);
+      expect(screen.getByRole('button', { name: '✓ Claude suggested changes' })).toBeTruthy();
+    });
   });
 
   describe('improving a verb’s meanings', () => {
@@ -326,7 +339,7 @@ describe('CardEditor', () => {
         await renderConnectedEditor({ improveMeanings: () => lishmorSplit });
         await typeVerb('לשמור', 'לִשְׁמֹר', 'to keep, guard');
         const row = input('English meaning');
-        expect(improveButton().title).toMatch(/fills in the prepositions/);
+        expect(improveButton().title).toMatch(/fills in missing prepositions/);
         await fireEvent.click(improveButton());
         row.focus();
         await waitFor(() => expect(queryImproveButton()).toBeNull());
@@ -386,14 +399,16 @@ describe('CardEditor', () => {
     });
 
     describe('when a meaning is still without a preposition', () => {
-      test('says so by the button', async () => {
+      test('says so by the button until the learner chooses one', async () => {
         await renderConnectedEditor({ improveMeanings: () => ({ meanings: [] }) });
         await typeVerb('לשמור', 'לִשְׁמֹר', 'to keep, guard');
         await clickImprove();
         expect(status()).toBe(
-          'Claude left a meaning without a preposition. ' +
+          'A meaning still has no preposition. ' +
             'Click “Improve with Claude” to ask again, or leave “Not sure”.',
         );
+        await choosePreposition('to keep, guard', 'אֶת');
+        expect(status()).toBe('');
       });
     });
 

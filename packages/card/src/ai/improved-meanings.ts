@@ -13,7 +13,6 @@
 
 import { isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
 import {
-  currentNote,
   holdsEnglish,
   isBlankMeaning,
   isLearnersChoice,
@@ -359,17 +358,4 @@ function inClaudesOrder(ranked: readonly Ranked[]): MeaningLine[] {
     .filter(isLearnersChoice);
   const places = ordered.filter(isLearnersChoice);
   return ordered.map((line) => chosen[places.indexOf(line)] ?? line);
-}
-
-/** Whether the learner sees no difference between the lines before Claude's answer and after it. */
-export function showsNothingNew(
-  before: readonly MeaningLine[],
-  after: readonly MeaningLine[],
-): boolean {
-  return JSON.stringify(before.map(whatShows)) === JSON.stringify(after.map(whatShows));
-}
-
-function whatShows(line: MeaningLine) {
-  const { english, preposition, checked, otherWording, rewording } = line;
-  return [english, preposition, checked, otherWording, rewording, currentNote(line)];
 }
