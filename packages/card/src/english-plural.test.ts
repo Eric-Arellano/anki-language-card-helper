@@ -15,6 +15,7 @@ describe('englishPlural', () => {
     ['fish', 'fish'],
     ['Child', 'Children'],
     ['a door', 'doors'],
+    ['A side.', 'sides'],
     ['school bus', 'school buses'],
     ['piece of cake', 'pieces of cake'],
   ])('makes %s %s', (meaning, plural) => {
@@ -22,14 +23,24 @@ describe('englishPlural', () => {
   });
 
   describe('for several synonyms', () => {
-    test('makes each plural', () => {
-      expect(englishPlural(' table, desk, ')).toBe('tables, desks');
+    test.each([
+      [' table, desk, ', 'tables'],
+      ['path/journey', 'paths'],
+      ['table (piece of furniture), desk', 'tables (piece of furniture)'],
+      ['infant, baby (male)', 'infants (male)'],
+    ])('makes the first of %j plural, with the brackets', (meaning, plural) => {
+      expect(englishPlural(meaning)).toBe(plural);
     });
   });
 
-  describe('for a meaning with a note', () => {
-    test('leaves the note alone', () => {
-      expect(englishPlural('car (formal register)')).toBe('cars (formal register)');
+  describe('for a meaning with brackets', () => {
+    test.each([
+      ['car (formal register)', 'cars (formal register)'],
+      ['basil (a plant (Ocimum basilicum))', 'basils (a plant (Ocimum basilicum))'],
+      ['(semantics) word', 'words (semantics)'],
+      ['(semantics)', '(semantics)'],
+    ])('leaves the brackets of %j alone', (meaning, plural) => {
+      expect(englishPlural(meaning)).toBe(plural);
     });
   });
 });

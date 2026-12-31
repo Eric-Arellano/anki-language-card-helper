@@ -61,17 +61,20 @@ function pluralPhrase(phrase: string): string {
   return words.map((word, index) => (index === head ? pluralWord(word) : word)).join(' ');
 }
 
+// Wiktionary nests parentheses, one level deep. The last may still be being typed.
+const BRACKETS = /\((?:[^()]|\([^()]*\))*\)?/g;
+
 /**
- * `meaning` with each of its comma-separated synonyms plural, leaving a trailing note alone:
- * “table, desk (furniture)” → “tables, desks (furniture)”.
+ * The first synonym in `meaning`, plural, with the meaning's first brackets, which say something of
+ * every synonym: “table, desk (furniture)” → “tables (furniture)”.
  */
 export function englishPlural(meaning: string): string {
-  const [, synonyms = '', note = ''] = /^([^(]*?)(\s*\(.*)?$/.exec(meaning.trim()) ?? [];
-  return (
-    synonyms
-      .split(',')
-      .filter((synonym) => synonym.trim() !== '')
-      .map((synonym) => pluralPhrase(synonym.trim()))
-      .join(', ') + note
-  );
+  const [brackets] = meaning.match(BRACKETS) ?? [];
+  const synonym = meaning
+    .replace(BRACKETS, ' ')
+    .split(/[,;/]/)
+    .map((text) => text.replace(/\s+/g, ' ').trim().replace(/\.$/, ''))
+    .find((text) => text !== '');
+  if (synonym === undefined) return meaning.trim();
+  return brackets === undefined ? pluralPhrase(synonym) : `${pluralPhrase(synonym)} ${brackets}`;
 }

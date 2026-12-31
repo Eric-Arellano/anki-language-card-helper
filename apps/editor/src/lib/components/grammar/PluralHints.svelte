@@ -68,13 +68,9 @@ function use(answer: string, prompt: string) {
     {:else if freeVariant === undefined}
       <p class="hint">Both variants are in use.</p>
     {:else}
-      <div class="flex flex-wrap gap-2">
-        {#each hint.answers as answer (answer)}
-          <button type="button" class="text-sm" onclick={() => use(answer, hint.prompt)}>
-            Use <bdi lang="he" class="text-lg">{answer}</bdi> as Variant {freeVariant.number}
-          </button>
-        {/each}
-      </div>
+      <button type="button" class="text-sm" onclick={() => use(hint.answer, hint.prompt)}>
+        Use <bdi lang="he" class="text-lg">{hint.answer}</bdi> as Variant {freeVariant.number}
+      </button>
     {/if}
   </section>
 {/each}

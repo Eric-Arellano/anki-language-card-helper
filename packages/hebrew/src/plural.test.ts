@@ -10,6 +10,7 @@ describe('irregularPlural', () => {
       ['מוֹרֶה', 'מוֹרִים', 'm'],
       ['מֶלֶךְ', 'מְלָכִים', 'm'],
       ['חֲנוּת', 'חֲנֻיּוֹת', 'f'],
+      ['חֲנוּת סְפָרִים', 'חֲנֻיּוֹת סְפָרִים', 'f'],
       ['סֶנְדְוִיץ׳', 'סֶנְדְוִיצִ׳ים', 'm'],
       ['כַּרְטִיס אַשְׁרַאי', 'כַּרְטִיסֵי אַשְׁרַאי', 'm'],
       ['רוּחַ', 'רוּחוֹת', 'mf'],
@@ -28,7 +29,6 @@ describe('irregularPlural', () => {
         ['כְּתֹבֶת', 'כְּתוֹבוֹת', 'f'],
         ['טְרֵפָה', 'טְרֵיפוֹת', 'f'],
         ['שֹׁד', 'שׁוֹדִים', 'm'],
-        ['אָחוֹת', 'אֲחָיוֹת', 'f'],
       ] as const)('passes %s → %s', (singular, plural, gender) => {
         expect(irregularPlural({ singular, plural, gender })).toBeUndefined();
       });
@@ -91,6 +91,16 @@ describe('irregularPlural', () => {
         ['צֵל', 'צְלָלִים', 'm'],
         ['צַד', 'צְדָדִים', 'm'],
         ['דֻּגְמָה', 'דֻּגְמָאוֹת', 'f'],
+      ] as const)('flags %s → %s', (singular, plural, gender) => {
+        expect(irregularPlural({ singular, plural, gender })).toBe('changed-stem');
+      });
+    });
+
+    describe('by a י before the ending', () => {
+      test.each([
+        ['אוֹת', 'אוֹתִיּוֹת', 'f'],
+        ['אָחוֹת', 'אֲחָיוֹת', 'f'],
+        ['סְנֶה', 'סְנָיִים', 'm'],
       ] as const)('flags %s → %s', (singular, plural, gender) => {
         expect(irregularPlural({ singular, plural, gender })).toBe('changed-stem');
       });

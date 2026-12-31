@@ -1,13 +1,12 @@
 import { describe, expect, test } from 'vitest';
-import { answerTov, pluralVariantAnswers, pointedAnswerTov } from './tov.ts';
+import { answerTov, pluralWithTov, pointedAnswerTov } from './tov.ts';
 
-describe('pluralVariantAnswers', () => {
+describe('pluralWithTov', () => {
   test.each([
-    ['m', ['אָבוֹת טוֹבִים']],
-    ['f', ['אָבוֹת טוֹבוֹת']],
-    ['mf', ['אָבוֹת טוֹבִים', 'אָבוֹת טוֹבוֹת']],
-  ] as const)('agrees with gender %s', (gender, answers) => {
-    expect(pluralVariantAnswers(' אָבוֹת ', gender)).toEqual(answers);
+    ['אָבוֹת', 'm', 'אָבוֹת טוֹבִים'],
+    ['שָׁנִים', 'f', 'שָׁנִים טוֹבוֹת'],
+  ] as const)('gives %s the טוב of gender %s', (plural, gender, answer) => {
+    expect(pluralWithTov(plural, gender)).toBe(answer);
   });
 });
 
