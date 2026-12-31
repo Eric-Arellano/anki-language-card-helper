@@ -1,6 +1,6 @@
-import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
+import { realEntries, realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { onlyEntryFor } from './own-entry.ts';
 
 const kelev = realEntry('כלב', 'noun');
@@ -11,13 +11,17 @@ function found(...candidates: DictionaryCandidate[]): DictionaryLookup {
 }
 
 test('finds the entry with the word’s niqqud and part of speech', () => {
-  const word = { wordPointed: ' כֶּלֶב ', partOfSpeech: 'noun' } as const;
+  const word = { wordPointed: ' כֶּלֶב ', partOfSpeech: 'noun', meanings: ['hound'] } as const;
   expect(onlyEntryFor(found(amar, kelev), word)).toBe(kelev);
 });
 
 test('finds a verb by its infinitive, since its entry is titled with the past', () => {
   const [infinitive] = amar.verb.infinitives;
-  const word = { wordPointed: infinitive?.pointed ?? '', partOfSpeech: 'verb' } as const;
+  const word = {
+    wordPointed: infinitive?.pointed ?? '',
+    partOfSpeech: 'verb',
+    meanings: [],
+  } as const;
   expect(onlyEntryFor(found(kelev, amar), word)).toBe(amar);
 });
 
@@ -26,10 +30,19 @@ test.each([
   ['no niqqud', { wordPointed: '', partOfSpeech: 'noun' }],
   ['another part of speech', { wordPointed: 'כֶּלֶב', partOfSpeech: 'adjective' }],
 ] as const)('finds none for a word with %s', (_, word) => {
-  expect(onlyEntryFor(found(kelev), word)).toBeUndefined();
+  expect(onlyEntryFor(found(kelev), { ...word, meanings: ['dog'] })).toBeUndefined();
 });
 
-test('finds none where two entries fit, since only the learner knows which they mean', () => {
-  const word = { wordPointed: 'כֶּלֶב', partOfSpeech: 'noun' } as const;
-  expect(onlyEntryFor(found(kelev, { ...kelev, id: -1 }), word)).toBeUndefined();
+describe('where two entries have its niqqud and part of speech', () => {
+  const [trouble, coWife] = realEntries('צרה', 'noun');
+
+  test.each([
+    ['the one with a meaning of the card’s', ['hardship', 'trouble'], trouble],
+    ['the other by its own meaning', ['co-wife'], coWife],
+    ['none when the card’s meanings are in neither', ['hardship'], undefined],
+    ['none when the card has meanings of both', ['trouble', 'co-wife'], undefined],
+  ])('finds %s', (_, meanings, entry) => {
+    const word = { wordPointed: 'צָרָה', partOfSpeech: 'noun', meanings } as const;
+    expect(onlyEntryFor(found(...realEntries('צרה', 'noun')), word)).toBe(entry);
+  });
 });

@@ -482,5 +482,45 @@
       "feminineSingulars": ["רוֹפְאָה"],
       "femininePlurals": []
     }
+  },
+  {
+    "id": 92,
+    "title": "צרה",
+    "pointed": "צָרָה",
+    "wiktionaryPartOfSpeech": "noun",
+    "definitions": ["tragedy, trouble, misfortune, distress"],
+    "roots": [],
+    "alternatives": [],
+    "etymologyNumber": "1",
+    "partOfSpeech": "noun",
+    "noun": {
+      "gender": {
+        "gender": "f",
+        "pluralOnly": false
+      },
+      "plurals": ["צָרוֹת"],
+      "feminineSingulars": [],
+      "femininePlurals": []
+    }
+  },
+  {
+    "id": 94,
+    "title": "צרה",
+    "pointed": "צָרָה",
+    "wiktionaryPartOfSpeech": "noun",
+    "definitions": ["co-wife, rival-wife, vexer"],
+    "roots": [],
+    "alternatives": [],
+    "etymologyNumber": "2",
+    "partOfSpeech": "noun",
+    "noun": {
+      "gender": {
+        "gender": "f",
+        "pluralOnly": false
+      },
+      "plurals": ["צָרוֹת"],
+      "feminineSingulars": [],
+      "femininePlurals": []
+    }
   }
 ]
