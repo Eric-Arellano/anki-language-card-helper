@@ -31,6 +31,8 @@ describe('promptImageSearches', () => {
     ['sisters, nurses', ['sisters', 'nurses']],
     ['good paths/journeys', ['paths', 'journeys']],
     ['good streets (not כביש)', ['streets']],
+    ['(Modern Israeli) good streets', ['streets']],
+    ['Days: the period between dawn and dusk', ['Days']],
     ['cars (formal register, plural)', ['cars']],
   ])('for “%s” are %j', (prompt, searches) => {
     expect(promptImageSearches(prompt)).toEqual(searches);

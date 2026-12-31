@@ -23,22 +23,23 @@ spellings in film subtitles:
   17. It misses כלבה, which PR 4 finds, and מכוניות, which is regular. No word has a second variant.
 - **All 4 suggestions I left were compounds of בית**, such as בית ספר, whose plural I already practice with בית.
 - **I drop the “good” where the ending agrees with the gender.** I wrote “houses” for בתים, not “good houses”.
-- **About 1 in 7 common nouns has an irregular plural by the rule in `plural.ts`**, of the 469 that have a plural and a
-  gender among the 3,000 most frequent spellings.
+- **About 1 in 6 common nouns has an irregular plural by the rule in `plural.ts`**: 81 of the 492 that have a plural and a gender,
+  among the 3,000 most frequent spellings.
 - **The infinitive doesn't predict the future of about 1 in 10 common verbs**, by the rule in “Decisions”. It is 7 of my 18,
   because beginner verbs are the irregular ones.
 - **“I” is said more than “he” in the future**, for the two verbs I counted: אלך 27,035 times and ילך 5,779, and אקח 23,370
   times and ייקח or יקח 17,272.
 - **Wiktionary gives exactly one pointed “I” future for 2,032 of 2,118 verbs.** The index doesn't hold it yet.
 - **15 adjectives change “o” to “u” in the feminine**, as אדום → אדומה does. Most are beginner words.
-- **6 nouns change their first vowel in the feminine**, as כלב → כלבה does.
+- **8 nouns change their first vowel in the feminine**: 7 as כלב → כלבה does, and דוב → דובה.
 - **Every number from 1 to 19 has both genders in Wiktionary.** Typing שלוש or “three” fills in the masculine שלושה today.
+  Wiktionary also files עָשָׂר, “-teen”, as a number whose feminine is עֶשְׂרֵה.
 - **Wiktionary's definitions aren't ready to be a prompt.** Of the 81 common nouns with an irregular plural, 25 start with a
   label, 5 have a colon and 6 have a long explanation in brackets. About 1 in 4 common verbs starts with a label, as in
-  “(transitive) to …”.
-- **That extra text often tells two words apart.** Of 151 common words with a label, a colon or long brackets, 45 share their
-  first synonym with another common word. For 34 of those, the cards don't name at least one such word, mostly because the
-  brackets already tell the two apart.
+  “(transitive) to …”, and about 1 in 7 verbs is written “To want.”, with a capital.
+- **That extra text often tells two words apart.** It is in the first definition of 198 common verbs, adjectives and nouns with an
+  irregular plural, and 67 of those share their first synonym with another common word. For 54, the cards wouldn't name at least
+  one such word, because the brackets already tell the two apart.
 - **Wiktionary lacks some prepositions with “me”**: it has איתי, אותי and אליי, but not ממני, כמוני or לפניי.
 - **Phrases can't be detected.** Wiktionary lists another form for 3 of its 350, and ברוך הבא is the only common one.
 
@@ -100,7 +101,8 @@ Tried in throwaway collections on Anki 26.09.5:
 - **טוב joins a plural only where the ending misleads**, since that is where it teaches something. A plural whose letters change
   is asked for alone.
 - **The English comes from the first synonym of the first meaning**: “good fathers”, not “good fathers, dads”. Where the app
-  can't write it, the box still adds the Hebrew, and asks for the English.
+  can't write it, the box still adds the Hebrew, and asks for the English. `rewordFirstSense` does
+  this, for every kind that takes its English from a meaning.
   - Labels, brackets and what follows a colon all stay, where they were: “(Modern Israeli) good streets”, “days: the period between
     dawn and dusk”. The learner can shorten the English, and already chose this wording for the word's other cards.
   - *Rejected: leaving out what seems only to explain the word. “(intransitive) to change” is השתנה and “to change” is שינה, and
@@ -108,7 +110,8 @@ Tried in throwaway collections on Anki 26.09.5:
     either, because it chooses which words to name by the whole meaning.*
 - **A compound stays quiet when the deck has its first word**, so בית ספר says nothing once the deck has בית. If the search of
   the deck fails, the offer shows.
-- **A future is predicted when it is the infinitive with its ל replaced**: לְדַבֵּר → יְדַבֵּר, לְהַגִּיד → יַגִּיד, לִרְצוֹת → יִרְצֶה.
+- **A future is predicted when it is the infinitive with its ל replaced**, as in לְדַבֵּר → יְדַבֵּר. Two changes that a class teaches
+  don't count: the ה of a binyan goes, as in לְהַגִּיד → יַגִּיד, and a last ־וֹת becomes ־ֶה, as in לִרְצוֹת → יִרְצֶה.
   A verb is also left alone when its only change is the “a” that א, ה, ח or ע brings, as in לִשְׁמֹעַ → יִשְׁמַע, because a class
   teaches that as a pattern. This replaces the note in `verb.ts` that rejects suggestions for verbs. That note was about a check
   that flagged להגיע and missed לאכול, and this rule gets both right.
@@ -168,17 +171,13 @@ A prefactor. Only names change.
   offers and checkboxes above. The button for blank boxes still works until PR 8.
 - `pluralHints` becomes one kind in a function for all kinds, in `packages/card/src/checks/`, so that PRs 4 to 7 each add a kind.
   A kind gives the form, its reason, the English and the answer.
-- One function rewords the first synonym of a meaning in place, drops the other synonyms, and keeps the rest, by the rule in
-  “Decisions”. Every kind builds its English on it. `englishPlural` then only makes that synonym plural. Today it keeps only the
-  first brackets, and turns “Day: the period between dawn and dusk.” into “Day: the period between dawn and dusks”.
 - A compound asks Anki once whether the deck has its first word, through the allowlisted `findNotes`.
 - A checked form with no English says so: “Write the English for כַּלְבָּה. Without the English, Anki won't make the card.” Today such a
   word silently gets no card.
 - `choose-cards-per-word.md` says that a variant has no checkbox. It now means none in the review.
-- Tests: a unit test for the English, with the definitions of יום, רחוב, אות and אבא, which has a label and brackets. One for the
-  two-offer limit and the order. A module test for checking, unchecking, and a form that Anki has a card for. A component test
-  that a checked box reaches the note, and one for a compound with and without its first word in the deck. They replace the tests
-  of the “Use … as” button.
+- Tests: a unit test for the two-offer limit and the order. A module test for checking, unchecking, and a form that Anki has a card
+  for. A component test that a checked box reaches the note, and one for a compound with and without its first word in the deck.
+  They replace the tests of the “Use … as” button.
 - Screenshots: the `unusual-variants` spec becomes `tricky-forms`. It has an offer, a checked offer and a form that Anki has a
   card for, at both widths.
 - The site: “Practice an irregular form” in `better-cards.mdx`, “Forms that are easy to get wrong” in `cards.mdx`, and
@@ -188,39 +187,44 @@ A prefactor. Only names change.
 
 - One function compares a masculine and its feminine, for nouns and adjectives. It flags “o” that becomes “u”, and a first
   segol that becomes another sound. A segol that becomes a tsere isn't flagged, since both are “e”.
-- A feminine that is another word, such as אם for אב, isn't offered. The site already tells the learner to add it as its own word.
+- A feminine that is another word, such as אם for אב or בת זוג for בן זוג, isn't offered. The site already tells the learner to add it
+  as its own word. Its letters show it: they aren't the masculine's with an ending added.
 - The English for a noun is the first definition of the feminine's own entry, which `candidate.ts` already reads for its plural. So
-  כלבה needs its entry picked. An adjective's is the meaning with “(feminine)”. Both use PR 3's function.
+  כלבה needs an entry, picked or found by `onlyEntryFor`. An adjective's is the meaning with
+  “(feminine)” after its first synonym: “sweet (feminine): having a pleasant taste”.
 - A feminine's own irregular plural, which today is offered with blank English, gets the same treatment.
 - The reasons: “כַּלְבָּה starts with a different vowel from כֶּלֶב.” “אֲדֻמָּה is said with “u”, but אָדֹם is said with “o”.”
-- Tests: unit tests for כלב, מלך, אדום and מתוק, and for חתול, גדול and שף, which aren't flagged. One for a noun whose feminine has
-  no entry.
+- Tests: unit tests for כלב, מלך, דוב, אדום and מתוק, and for חתול, גדול, שף and בן זוג, which aren't flagged. One for a noun whose
+  feminine has no entry.
 
 ## PR 5: Offer a verb's future
 
 - The index keeps the pointed future for “I”, so `INDEX_SCHEMA_VERSION` and the add-on's copy go up, and a release needs the new
   dictionary, as the README says.
-- The rule compares the infinitive with the future for “he”, which the word already holds. The offer needs a picked entry for the
-  “I” form. A verb already in the deck gets its offer once the learner picks its entry.
-- The English is the meaning with “to” replaced by “I will”, through PR 3's function: “to know (a fact)” → “I will know (a fact)”.
-  The “to” can follow a label, as it does for 1 in 4 common verbs: “(intransitive) to change” → “(intransitive) I will change”.
-  Without a “to”, the English stays blank.
+- The rule compares the infinitive with the future for “he”, which the word already holds. The offer needs an entry for the
+  “I” form. For a verb already in the deck, `onlyEntryFor` finds the entry when just one has its niqqud. Otherwise the offer
+  waits until the learner picks one.
+- The English is the meaning with “to”, or “To”, replaced by “I will”: “to know (a fact)” → “I will know (a fact)”, and
+  “(intransitive) to change” → “(intransitive) I will change”. Without a “to”, the English stays blank.
 - The reason: “You can't tell the future, אֶלְמַד, from לִלְמֹד.”
 - The `*Rejected:*` note in `verb.ts` goes.
 - Wiktionary points a few of these differently from what I believe is standard, such as אֵקַּח for אֶקַּח. Both sound the same, and the
   card shows its source's niqqud.
 - Tests: unit tests for ללמוד, לאכול, לאהוב, ללכת and לתת, and for לדבר, להגיד, לרצות and לשמוע, which aren't flagged. One each for a verb with
-  two “I” forms, a meaning that starts with a label and one without “to”. The dictionary's own test covers the new fact.
+  two “I” forms, a verb in the deck with no entry picked, a meaning with “To” and one without “to”. The
+  dictionary's own test covers the new fact.
 
 ## PR 6: Make a number's feminine the word
 
 - For a Wiktionary number with a feminine, `candidate.ts` makes the feminine the word. Its spelling without niqqud is the title of
   the feminine's own entry. שמונה has no entry for its feminine, but both genders share one spelling there. Without either, the
   masculine stays the word.
+- The entry for “-teen”, עָשָׂר, keeps its masculine, since it isn't a number that anyone counts with. Typing עשר should lead with עֶשֶׂר,
+  “ten”.
 - Picking the entry fills “Other forms” with “masculine: שְׁלוֹשָׁה”, so every back shows it. The offer reads that line, so it also
   works for a number already in the deck. A pick fills only inputs today, so this is new.
 - The reason: “Counting uses שָׁלוֹשׁ, but a masculine noun takes שְׁלוֹשָׁה.”
-- Tests: שלוש, שלושה and “three” all fill in שלוש. One each for שמונה, 13, which has two spellings of its feminine, and 20, which has one
+- Tests: שלוש, שלושה and “three” all fill in שלוש. One each for שמונה, עשר, 13, which has two spellings of its feminine, and 20, which has one
   form.
 
 ## PR 7: Offer a preposition with “me”
@@ -262,8 +266,8 @@ helper stops at a field whose name it doesn't know, and an import can rename the
 2. Install the release that has PRs 1 and 2, and add or save any word. That renames the fields and updates the cards. It needs no
    full sync.
 3. Check in Browse that a card is named “Tricky form 1”. Then sync every device.
-4. Once PR 5 is released, open these 7 verbs, pick each one's Wiktionary entry, and check the box for its future: ללמוד, לאכול, ללכת,
-   לשבת, לדעת, לקחת and לתת.
+4. Once PR 5 is released, open these 7 verbs, and check the box for each one's future: ללמוד, לאכול, ללכת, לשבת, לדעת, לקחת and לתת.
+   Where no box shows, pick the verb's Wiktionary entry first.
 5. Change אישה to ask for “good women”, נָשִׁים טוֹבוֹת. Its plural ends in ־ים, and only an answer with טוֹבוֹת gets the line that says so.
 6. Decide whether מכוניות is worth its card, since the plural is regular. To drop the card, empty both fields, save, and then
    choose Tools › Empty Cards in Anki.

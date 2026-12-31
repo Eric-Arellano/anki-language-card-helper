@@ -80,6 +80,16 @@ describe('pluralHints', () => {
     });
   });
 
+  describe('for a meaning with a label', () => {
+    test('puts “good” after the label', () => {
+      expect(
+        pluralHints({ ...shulchan, plural: 'רְחוֹבוֹת' }, 'רְחוֹב', [
+          { english: '(Modern Israeli) street' },
+        ]).map(({ prompt }) => prompt),
+      ).toEqual(['(Modern Israeli) good streets']);
+    });
+  });
+
   describe('while the meanings are blank', () => {
     test('leaves the prompt blank', () => {
       expect(pluralHints(shulchan, 'שֻׁלְחָן', [{ english: ' ' }])).toEqual([

@@ -56,10 +56,10 @@ function stems(singular: string, gender: Gender): string[] {
 }
 
 // The plural may write out a vowel the singular leaves unwritten, as in `כְּתֹבֶת` → `כְּתוֹבוֹת` and
-// `טְרֵפָה` → `טְרֵיפוֹת`, so a ו or י may come between the stem's letters. Only the
-// plural gains them: a singular's vowel letter missing from its plural is the irregular `יוֹם` →
-// `יָמִים`. So it still flags the few regular plurals that drop a vowel letter the singular writes
-// out, like `עוֹרֵב` → `עֹרְבִים` and `אֵיבוּס` → `אֵבוּסִים`.
+// `טְרֵפָה` → `טְרֵיפוֹת`, so a ו or י may come between the stem's letters. Only the plural gains them: a
+// singular's vowel letter missing from its plural is the irregular `יוֹם` → `יָמִים`. So it still flags
+// the few regular plurals that drop a vowel letter the singular writes out, like `עוֹרֵב` → `עֹרְבִים`
+// and `אֵיבוּס` → `אֵבוּסִים`.
 //
 // After the stem comes only the ending: ־ים or ־ות, the ־י of a construct like `כַּרְטִיסֵי אַשְׁרַאי`, or
 // nothing the spelling shows, as in `כְּלִי טַיִס` → `כְּלֵי טַיִס`. Any other letter there is the stem
@@ -76,8 +76,8 @@ function gainsYod(pluralWord: string, singularStems: readonly string[]): boolean
   return /י(ות|ים)$/.test(pluralWord) && !singularStems.some((stem) => stem.endsWith('י'));
 }
 
-// Every noun in ־וּת gains a י, so its plural is regular: `חֲנוּת` → `חֲנֻיּוֹת`. It is read from the
-// pointed text, since `firstWord` drops the shuruk.
+// A feminine noun in ־וּת always gains a י, so its plural is regular: `חֲנוּת` → `חֲנֻיּוֹת`. The ending is
+// read from the pointed text, since `firstWord` drops the shuruk.
 function endsInUt(singular: string): boolean {
   return /^\s*[^\s־]*ו\u05BCת([\s־]|$)/.test(singular.normalize('NFC'));
 }

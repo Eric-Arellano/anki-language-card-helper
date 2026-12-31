@@ -1,3 +1,4 @@
+import { rewordFirstSense } from '@anki-hebrew/dictionary/senses.ts';
 import type { Gender } from '@anki-hebrew/hebrew/gender.ts';
 import { isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
 import { type IrregularPlural, irregularPlural } from '@anki-hebrew/hebrew/plural.ts';
@@ -30,7 +31,7 @@ export function pluralHints(
       singular: pointed,
       plural: noun.plural,
       gender: noun.gender,
-      english: meaning === undefined ? '' : englishPlural(meaning.english),
+      english: meaning?.english ?? '',
     },
     // A feminine counterpart is a noun in its own right: `אֵם` → `אִמָּהוֹת`. Its English is
     // nowhere in the note, and “female dogs” would be wrong for מלכה.
@@ -71,9 +72,11 @@ function cardFor({
   gender: Gender;
   english: string;
 }): Pick<PluralHint, 'answer' | 'prompt'> {
-  if (reason === 'changed-stem') return { answer: plural, prompt: english };
+  if (reason === 'changed-stem') {
+    return { answer: plural, prompt: rewordFirstSense(english, englishPlural) };
+  }
   return {
     answer: pluralWithTov(plural, gender),
-    prompt: english === '' ? '' : `good ${english}`,
+    prompt: rewordFirstSense(english, (sense) => `good ${englishPlural(sense)}`),
   };
 }
