@@ -53,6 +53,9 @@ README instead.
 - Say what the learner need not know how to do. Where the card helper asks for something hard,
   such as a preposition, the page says it's optional. Where the card helper does the hard part, such as the
   Reading hint, the page says so.
+- `he/privacy.md` makes a few short promises, for a visitor deciding whether to trust the card helper. Change it only
+  when a promise would stop being true, such as when Claude gets something new. It doesn't list each button that
+  changes the deck, or each thing the card helper keeps on the computer.
 - Its pages are Markdown in `src/content/docs/`, in a folder per language. A page becomes
   `.mdx` only to use a component: Starlight's, such as Steps, or ours in `src/components/`. The
   logic of one of ours goes in a `.ts` file beside it, since `pnpm check` doesn't read `.astro`.

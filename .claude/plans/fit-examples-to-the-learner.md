@@ -57,10 +57,11 @@ the words around the new one are familiar.
   them.
 - The new word itself is left out. The known words aren't part of what decides whether an answer still fits, so adding a
   word elsewhere never makes one out of date.
-- `/he/privacy/` changes in the same PR. Among what Claude gets: “up to 150 Hebrew words that you've studied, when
-  Claude writes examples, so that the examples use words you know”. The last sentence becomes: “Your pictures, your
-  recordings, and everything else in your deck stay on your computer.” `ask.ts` says at its top what a request holds,
-  and changes too.
+- `/he/privacy/` changes in the same PR, since it promises that Claude never gets the rest of the deck. It gains one
+  sentence: “When Claude writes examples, it also gets up to 150 Hebrew words you've studied, so that the examples use
+  words you know.” The promise after it becomes: “Claude never gets your pictures, your recordings, or anything else in
+  your deck.” `/he/claude/` says that Claude sees only the word you're working on, and changes too. So does the top of
+  `ask.ts`, which says what a request holds.
 - `pnpm eval suggest` gives half its cases a list of known words, and prints which of them each example uses. I read
   whether the sentences still sound natural. **About $0.10, so ask me first.** If “Score any Hebrew text against my
   deck” (#241) has landed, its matching can count the known words, conjugated ones included.
