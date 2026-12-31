@@ -2,7 +2,7 @@ import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { describe, expect, test } from 'vitest';
 import type { MeaningLine } from '../meanings/line.ts';
 import { offered } from '../testing/meaning-lines.ts';
-import { isAboutSameWord, meaningsImprovement, meaningsRequest } from './meanings-request.ts';
+import { isAboutSameWord, meaningsRequest } from './meanings-request.ts';
 import type { MeaningsRequest } from './requests.ts';
 
 const diber = realEntry('דיבר', 'verb');
@@ -124,58 +124,6 @@ describe('meaningsRequest', () => {
       expect(request.dictionaryDefinitions).toEqual([]);
       expect(request.dictionaryPrepositions).toEqual([]);
     });
-  });
-});
-
-describe('meaningsImprovement', () => {
-  const possible = { kind: 'possible' };
-  const done = { kind: 'done' };
-  function blocked(reason: string) {
-    return { kind: 'blocked', reason };
-  }
-
-  test.each<[string, MeaningLine[], object]>([
-    ['a definition Claude hasn’t been asked about', [offered('to mean')], possible],
-    ['a typed meaning with no preposition', [{ english: 'to talk' }], possible],
-    [
-      'a checked one with no preposition',
-      [offered('to mean', { checked: true, claude: {} })],
-      possible,
-    ],
-    ['only an unchecked one with no preposition', [offered('to mean', { claude: {} })], done],
-    [
-      'a typed meaning whose preposition Claude chose',
-      [{ english: 'to talk', preposition: 'עם', claude: {} }],
-      done,
-    ],
-    [
-      'every preposition chosen by the learner',
-      [{ english: 'to talk', preposition: 'עם' }],
-      blocked('Each meaning already has its preposition.'),
-    ],
-    ['nothing but a blank row', [{ english: '' }], blocked('Type a meaning first.')],
-  ])('for a verb, with %s', (_, meanings, expected) => {
-    expect(meaningsImprovement({ word: 'לדבר', partOfSpeech: 'verb', meanings })).toEqual(expected);
-  });
-
-  test.each<[string, MeaningLine[], object]>([
-    ['a definition Claude hasn’t been asked about', [offered('wing')], possible],
-    ['only one Claude answered about', [offered('wing', { checked: true, claude: {} })], done],
-    [
-      'only a typed meaning',
-      [{ english: 'wing' }],
-      blocked('Claude improves only the meanings from Wiktionary.'),
-    ],
-  ])('for a noun, with %s', (_, meanings, expected) => {
-    expect(meaningsImprovement({ word: 'כנף', partOfSpeech: 'noun', meanings })).toEqual(expected);
-  });
-
-  test('asks for the word, then the part of speech', () => {
-    const typed = { partOfSpeech: undefined, meanings: [{ english: 'wing' }] };
-    expect(meaningsImprovement({ ...typed, word: ' ' })).toEqual(blocked('Type the word first.'));
-    expect(meaningsImprovement({ ...typed, word: 'כנף' })).toEqual(
-      blocked('Choose the part of speech first.'),
-    );
   });
 });
 

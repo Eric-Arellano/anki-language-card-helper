@@ -6,52 +6,11 @@ import { filledMeanings } from '../meanings/filled.ts';
 import {
   holdsAny,
   isBlankMeaning,
-  isOffered,
   linesOnCard,
   type MeaningLine,
   standsForAny,
 } from '../meanings/line.ts';
 import type { DefinitionAsked, MeaningsRequest } from './requests.ts';
-
-/** Whether Claude has something to do for a word's meanings, and if not, whether it did it all. */
-// *Rejected: hiding the button when there is nothing to ask, because nothing then says why it went.*
-export type MeaningsImprovement =
-  | { kind: 'possible' }
-  | { kind: 'done' }
-  // `reason` tells the learner why there is nothing to ask for.
-  | { kind: 'blocked'; reason: string };
-
-export function meaningsImprovement({
-  word,
-  partOfSpeech,
-  meanings: lines,
-}: {
-  word: string;
-  partOfSpeech: PartOfSpeech | undefined;
-  meanings: readonly MeaningLine[];
-}): MeaningsImprovement {
-  if (word.trim() === '') return { kind: 'blocked', reason: 'Type the word first.' };
-  if (partOfSpeech === undefined) {
-    return { kind: 'blocked', reason: 'Choose the part of speech first.' };
-  }
-  const isVerb = partOfSpeech === 'verb';
-  const filled = filledMeanings(lines);
-  if (
-    lines.some((line) => isOffered(line) && line.claude === undefined) ||
-    (isVerb && filled.some(({ preposition }) => preposition === undefined))
-  ) {
-    return { kind: 'possible' };
-  }
-  if (lines.some((line) => line.claude !== undefined)) return { kind: 'done' };
-  if (!isVerb) {
-    return { kind: 'blocked', reason: 'Claude improves only the meanings from Wiktionary.' };
-  }
-  return {
-    kind: 'blocked',
-    reason:
-      filled.length === 0 ? 'Type a meaning first.' : 'Each meaning already has its preposition.',
-  };
-}
 
 export function meaningsRequest(
   {

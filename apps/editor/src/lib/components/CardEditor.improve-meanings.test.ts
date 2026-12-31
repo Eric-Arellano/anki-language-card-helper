@@ -5,6 +5,7 @@ import { type ClaudeAccess, ClaudeOffError } from '@anki-hebrew/claude/client.ts
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
+import { kelevNote } from '#tests/real-notes.ts';
 import {
   choosePartOfSpeech,
   choosePreposition,
@@ -165,6 +166,38 @@ describe('CardEditor', () => {
     });
   });
 
+  describe('improving a word opened from Anki', () => {
+    const row = { fromRowIndex: 0, fromDefinitionIndices: [] };
+
+    test('says when Claude suggested nothing, until the learner edits a meaning', async () => {
+      function improveMeanings(): MeaningSuggestions {
+        return { meanings: [{ english: 'dog', ...row }] };
+      }
+      await renderConnectedEditor({ improveMeanings }, kelevNote());
+      await clickImprove();
+      const name = '✓ Claude suggested no changes';
+      expect(screen.getByRole<HTMLButtonElement>('button', { name }).disabled).toBe(true);
+
+      await typeInto(input('English meaning'), 'hound');
+      expect(improveButton().disabled).toBe(false);
+      await typeInto(input('English meaning'), 'dog');
+      expect(screen.getByRole('button', { name })).toBeTruthy();
+    });
+
+    test('says when Claude only suggested something, without Wiktionary’s wording to shorten', async () => {
+      function improveMeanings(): MeaningSuggestions {
+        return { meanings: [{ english: 'dog', rewording: 'dog (animal)', ...row }] };
+      }
+      await renderConnectedEditor({ improveMeanings }, kelevNote());
+      expect(improveButton().title).toBe(
+        'Claude suggests clearer wording for your meanings. You choose what to keep.',
+      );
+      await clickImprove();
+      expect(englishMeanings()).toEqual(['dog']);
+      expect(screen.getByRole('button', { name: '✓ Claude suggested changes' })).toBeTruthy();
+    });
+  });
+
   describe('improving a verb’s meanings', () => {
     describe('with a definition Claude makes two meanings of', () => {
       async function improveAmar() {
@@ -306,7 +339,7 @@ describe('CardEditor', () => {
         await renderConnectedEditor({ improveMeanings: () => lishmorSplit });
         await typeVerb('לשמור', 'לִשְׁמֹר', 'to keep, guard');
         const row = input('English meaning');
-        expect(improveButton().title).toMatch(/fills in the prepositions/);
+        expect(improveButton().title).toMatch(/fills in missing prepositions/);
         await fireEvent.click(improveButton());
         row.focus();
         await waitFor(() => expect(queryImproveButton()).toBeNull());
@@ -366,14 +399,16 @@ describe('CardEditor', () => {
     });
 
     describe('when a meaning is still without a preposition', () => {
-      test('says so by the button', async () => {
+      test('says so by the button until the learner chooses one', async () => {
         await renderConnectedEditor({ improveMeanings: () => ({ meanings: [] }) });
         await typeVerb('לשמור', 'לִשְׁמֹר', 'to keep, guard');
         await clickImprove();
         expect(status()).toBe(
-          'Claude left a meaning without a preposition. ' +
+          'A meaning still has no preposition. ' +
             'Click “Improve with Claude” to ask again, or leave “Not sure”.',
         );
+        await choosePreposition('to keep, guard', 'אֶת');
+        expect(status()).toBe('');
       });
     });
 
@@ -404,7 +439,8 @@ describe('CardEditor', () => {
         await choosePreposition('to save', 'אֶת');
         expect(improveButton().getAttribute('aria-busy')).toBe('true');
 
-        send({ meanings: [] });
+        const toSave = { english: 'to save', fromRowIndex: 2, fromDefinitionIndices: [] };
+        send({ meanings: [{ ...toSave, preposition: 'ל' }] });
         expect(await screen.findByRole('button', { name: '✓ Improved by Claude' })).toBeTruthy();
       });
     });

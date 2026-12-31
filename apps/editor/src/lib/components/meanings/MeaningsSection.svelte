@@ -1,10 +1,13 @@
 <script lang="ts">
+import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import { withMeaningsImproved } from '@anki-hebrew/card/ai/improved-meanings.ts';
 import {
-  isAboutSameWord,
-  type MeaningsImprovement,
-} from '@anki-hebrew/card/ai/meanings-request.ts';
-import type { MeaningsRequest } from '@anki-hebrew/card/ai/requests.ts';
+  type MeaningsAnswered,
+  type MeaningsOutcome,
+  meaningsAnswered,
+  meaningsImprovement,
+} from '@anki-hebrew/card/ai/meanings-improvement.ts';
+import { isAboutSameWord, meaningsRequest } from '@anki-hebrew/card/ai/meanings-request.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
 import {
@@ -13,9 +16,10 @@ import {
   type VerbPrepositions,
 } from '@anki-hebrew/card/meanings/line.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
+import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
 import { tick } from 'svelte';
 import { askForMeanings } from '#lib/ai/ask.ts';
-import { createClaudeCall } from '#lib/ai/claude-call.svelte.ts';
+import { type ClaudeCallStatus, createClaudeCall } from '#lib/ai/claude-call.svelte.ts';
 import { meaningsCost } from '#lib/claude-cost.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import ClaudeButton from '../ui/ClaudeButton.svelte';
@@ -28,43 +32,88 @@ import PrepositionHelp from './PrepositionHelp.svelte';
 
 let {
   word,
+  pointed,
+  partOfSpeech,
   meanings = $bindable(),
   held,
   prepositions,
   deckWords,
-  improvement,
-  claudeRequest,
+  pickedEntry,
+  claudeReady,
   onclaudeoff,
 }: {
   word: string;
+  pointed: string;
+  partOfSpeech: PartOfSpeech | undefined;
   meanings: MeaningLine[];
   held: Held<readonly MeaningLine[]>;
   // Present for a verb.
   prepositions: VerbPrepositions | undefined;
   // The deck's other words for the meanings, which the card names.
   deckWords: DeckWords;
-  // What is left for Claude to improve, while Claude is ready.
-  improvement: MeaningsImprovement | undefined;
-  // What “Improve with Claude” would ask, once there is a part of speech.
-  claudeRequest: MeaningsRequest | undefined;
+  pickedEntry: DictionaryCandidate | undefined;
+  claudeReady: boolean;
   onclaudeoff?: (access: ClaudeAccess) => void;
 } = $props();
 
 const call = createClaudeCall({ onclaudeoff: (access) => onclaudeoff?.(access) });
+let answered: MeaningsAnswered | undefined = $state.raw();
+const improvement = $derived(
+  meaningsImprovement({ word, pointed, partOfSpeech, meanings, answered }),
+);
 
-async function improve(request: MeaningsRequest): Promise<string | undefined> {
+const DONE: Record<MeaningsOutcome, string> = {
+  improved: 'Improved by Claude',
+  suggested: 'Claude suggested changes',
+  unchanged: 'Claude suggested no changes',
+};
+
+// What a click does for the meanings listed, since only a picked entry lists Wiktionary's.
+const title = $derived.by(() => {
+  const isVerb = partOfSpeech === 'verb';
+  if (pickedEntry === undefined) {
+    return isVerb
+      ? 'Claude suggests clearer wording, fills in missing prepositions, and may add meanings. You choose what to keep.'
+      : 'Claude suggests clearer wording for your meanings. You choose what to keep.';
+  }
+  return isVerb
+    ? 'Claude shortens Wiktionary’s wording, suggests changes to yours, fills in missing prepositions, and may add meanings. You choose what to keep.'
+    : 'Claude shortens Wiktionary’s wording, and suggests changes to yours. You choose what to keep.';
+});
+
+// Worked out from the meanings rather than kept from the answer, so that it goes once the learner
+// chooses the preposition.
+const status: ClaudeCallStatus = $derived(
+  call.status.kind === 'idle' && improvement.kind === 'prepositionMissing'
+    ? {
+        kind: 'answered',
+        message:
+          'A meaning still has no preposition. ' +
+          'Click “Improve with Claude” to ask again, or leave “Not sure”.',
+      }
+    : call.status,
+);
+
+function requestNow() {
+  return partOfSpeech && meaningsRequest({ partOfSpeech, word, pointed, meanings }, pickedEntry);
+}
+
+async function improve(): Promise<string | undefined> {
+  const request = requestNow();
+  if (request === undefined) return undefined;
   const answer = await askForMeanings(request);
-  if (claudeRequest === undefined || !isAboutSameWord(request, claudeRequest)) {
+  const now = requestNow();
+  if (now === undefined || !isAboutSameWord(request, now)) {
     return (
       'You changed the word while Claude was answering. ' +
       'Click “Improve with Claude” to ask about the new one.'
     );
   }
-  await replaceLines(withMeaningsImproved(meanings, request, answer.meanings));
-  return improvement?.kind === 'possible'
-    ? 'Claude left a meaning without a preposition. ' +
-        'Click “Improve with Claude” to ask again, or leave “Not sure”.'
-    : undefined;
+  const improved = withMeaningsImproved(meanings, request, answer.meanings);
+  // First, since `replaceLines` changes the typed lines in place.
+  answered = meaningsAnswered(request, meanings, improved);
+  await replaceLines(improved);
+  return undefined;
 }
 
 // The learner may be typing in the list when Claude answers. A typed line is keyed by its object, so
@@ -79,7 +128,7 @@ async function replaceLines(improved: MeaningLine[]) {
     return before === undefined ? line : Object.assign(before, line);
   });
   await tick();
-  if (focused instanceof HTMLElement && focused !== document.activeElement) focused.focus();
+  if (focused instanceof HTMLElement && document.activeElement === document.body) focused.focus();
 }
 </script>
 
@@ -91,18 +140,16 @@ async function replaceLines(improved: MeaningLine[]) {
     : undefined}
 >
   {#snippet actions()}
-    {#if improvement !== undefined}
+    {#if claudeReady}
       <ClaudeButton
         label="Improve with Claude"
-        title={claudeRequest?.partOfSpeech === 'verb'
-          ? 'Claude shortens Wiktionary’s wording, suggests changes to yours, fills in the prepositions, and may add meanings. You choose what to keep.'
-          : 'Claude shortens Wiktionary’s wording, and suggests changes to yours. You choose what to keep.'}
-        cost={meaningsCost(claudeRequest?.partOfSpeech)}
+        {title}
+        cost={meaningsCost(partOfSpeech)}
         blocker={improvement.kind === 'blocked' ? improvement.reason : undefined}
-        done={improvement.kind === 'done' ? 'Improved by Claude' : undefined}
-        status={call.status}
+        done={improvement.kind === 'done' ? DONE[improvement.outcome] : undefined}
+        {status}
         failure="Claude couldn't improve the meanings."
-        onclick={() => claudeRequest && call.run(() => improve(claudeRequest))}
+        onclick={() => call.run(improve)}
       />
     {:else if prepositions !== undefined}
       <!-- Grammar links to Pealim too, but nothing there says that Pealim names prepositions. -->
@@ -121,10 +168,6 @@ async function replaceLines(improved: MeaningLine[]) {
     />
   {/if}
   {#if prepositions !== undefined}
-    <PrepositionHelp
-      {word}
-      claudeReady={improvement !== undefined}
-      suggested={prepositions.suggested}
-    />
+    <PrepositionHelp {word} {claudeReady} suggested={prepositions.suggested} />
   {/if}
 </Section>
