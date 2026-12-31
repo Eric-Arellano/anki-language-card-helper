@@ -37,19 +37,18 @@ What others' terms allow, read the same day:
 | Google Images | No. A picture belongs to whoever took it. |
 | Forvo | No. It reportedly replaced its Creative Commons license with a stricter one in 2019. Its license page refused my request, so I haven't read it. |
 
-Tried in throwaway collections on Anki 26.09.5, at the 10 minutes a day that a learner starts with, and with every card
-answered right:
+Tried in throwaway collections on Anki 26.09.5, at the 10 minutes a day that a learner starts with, with every card
+answered right, and with the preset that `bring-up-writing-cards-early.md` makes:
 
 - **A big set buries the words that a learner types next.** Anki shows new cards in the order they were added. With four
-  sets of 20 words, 5 words typed on day 3 first came up on day 33.
+  sets of 20 words, 5 words typed on day 3 first came up on day 40.
 - **Placing a set's cards at position 500,000 and up fixes that.** The same 5 words then came up on day 3. Later words
   still get ordinary positions, and Anki's Check Database leaves the high ones alone.
 - **One Undo can take back a whole set, if it is added in few steps.** Anki keeps a short history. Adding and placing 16 words
   one at a time pushed out the first step, so they could no longer be merged into it. Anki's `add_notes` adds every word in
   one step, and one Undo then took back 25.
-- **How long a set takes to come up can be worked out**: its Reading and Listening cards, divided by the new cards a day.
-  That came within a day of each simulation, and a set of 20 words takes about a week. If Writing cards come up along the
-  way, which `word-sets.md` leaves open, take them out of the day's new cards first.
+- **How long a set takes to come up can be worked out**: its Reading and Listening cards, divided by the new cards a day
+  that aren't Writing. That came within a day of each simulation. The last of 20 words came up on day 9.
 
 ## Decisions
 
@@ -60,7 +59,7 @@ answered right:
   for so little space.*
 - *Rejected: a shared deck to import, because the learner can't review it word by word, its words wouldn't name the
   deck's others, and a learner who made a word first would end up with two note types.*
-- **A set is 12 to 20 everyday words**, about a week of new ones.
+- **A set is 12 to 20 everyday words**, which take about 6 to 10 days to come up.
 - **Each word is kept as the form's inputs, not as a note's fields.** A change to how a field is composed then reaches the
   sets by itself, and “Edit” can open a word in the form. *Rejected: filling in the grammar from the dictionary when a set
   opens, because a newer dictionary would change words I had read.*

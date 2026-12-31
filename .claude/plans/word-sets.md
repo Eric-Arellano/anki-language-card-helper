@@ -156,6 +156,8 @@ On 2026-12-28 I also looked up 216 in English.
 ### Order
 
 - **PR 1 and PR 2 come before anything in `ready-made-word-sets.md`**, so that I can start on my textbook.
+- **`bring-up-writing-cards-early.md` lands before PR 2 is released.** A set adds many words at once, which today keeps a new
+  learner's Writing cards waiting for weeks.
 - **PR 5 and PR 6 need only PR 2**, so topics can come before PR 3 and PR 4. A ready-made set may cover the topic a learner
   wants, so see which topics are still missed before building them.
 
@@ -269,11 +271,4 @@ The home page says what a set is, with a picture from `pnpm showcase`, and that 
   - A row in the list could unfold to those four parts, so the learner never leaves the set. But that is a second form to keep
     in step with the first, and a set would then hold several unfinished words with their pictures.
   - If the form changes before PR 3, “Fill in the rest with Claude” goes wherever the four parts are.
-- **Open:** whether new Writing cards should come up along with the others. The presets that `set_up.py` makes leave Anki's
-  “New card gather order” on “Deck”, so no new Writing card comes up while enough new Reading and Listening cards wait. In
-  simulations on 2026-12-31, the first Writing card of a 40-word set came up on day 17, and the last on day 56. With
-  “Ascending position”, which my own “Hebrew” preset has, they came up from day 2 to day 41, and the last word was first seen
-  on day 19 instead of day 15. “Ascending position” looks better for new learners,
-  since a word is only half learned until they can write it. It would be a small PR in `deck_options.py`, and
-  `study_time.py` would need its minutes measured again. A preset that a learner already has stays as it is.
 - **Open:** whether to remember a learner's answers for their next topic. Wait to see whether the same questions come back.
