@@ -147,7 +147,6 @@ answered right, and with the preset that `bring-up-writing-cards-early.md` makes
 - The line on “New word”, shown with the help for a first word.
 - `/he/get-started/` ends with adding a set or typing about 10 words. `/he/adding-words/` says how to review a set.
   `/he/recordings/` says that some words in a set have no recording, and how to add one.
-- `/he/privacy/` says that “Add 14 words” changes the deck too.
 - The home page says that ready-made sets exist, since they change the pitch: a newcomer needn't type anything to start.
 - Tests: the line shows before a first word and not after. Pictures from `pnpm showcase`.
 

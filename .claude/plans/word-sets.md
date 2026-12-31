@@ -188,7 +188,7 @@ On 2026-12-28 I also looked up 216 in English.
   sign. Another picks the entry. Both are pure, in `packages/card`, since `ready-made-word-sets.md` reads its lists with them.
 - The links to Forvo in each row.
 - A pick is kept by what names its entry, above. If a new dictionary no longer has it, the row asks again.
-- `/he/adding-words/` says how to add several words, and `/he/privacy/` that the card helper keeps them on the computer.
+- `/he/adding-words/` says how to add several words.
 - Tests: unit tests for splitting a line and for picking by its English, with one match, several and none. Component tests for
   English, Hebrew and both in one list, a word already in the deck, a pick whose entry is
   gone, an unfinished word in the way, and a set that goes on after a restart. Screenshots of a new `word-sets` spec, and
@@ -218,7 +218,7 @@ On 2026-12-28 I also looked up 216 in English.
 - Opening one uses `draftFromNote`, then picks its entry again as for a word being edited. That fills only blanks, and
   offers the definitions left out.
 - Work that Anki interrupted waits for a click, since it costs money.
-- Removing a set asks first if Claude has filled in a word that isn't added. `/he/privacy/` says what is sent.
+- Removing a set asks first if Claude has filled in a word that isn't added.
 - Tests: a word that lacks a required part, one that fails, one opened while others run, and a restart halfway.
 
 ## PR 5: Claude settles a topic's words
@@ -238,7 +238,7 @@ The prompt, the answer's schema, the guards on it and the rounds, with no UI yet
 - The box for a topic, Claude's questions above the list, “Update the list”, and the box for changes. All of it shows only
   while Claude is on.
 - The set also keeps its topic, the questions and answers, and the words the learner removed.
-- `/he/claude/` and `/he/privacy/` say what a topic sends.
+- `/he/claude/` says what a topic sends. `/he/privacy/` adds only that Claude also gets the topic.
 - Screenshot tests need recorded replies, which cost a few calls. Ask first.
 
 ## PR 7: The site shows a set

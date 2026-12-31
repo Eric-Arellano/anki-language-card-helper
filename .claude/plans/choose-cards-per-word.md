@@ -70,8 +70,7 @@ Tried in throwaway collections, 2026-12-26 and 2026-12-27:
 - The button in Settings, and a request in `writes.py` that suspends or wakes every card of one type. It
   reaches only our note type, and one Undo takes it back.
 - The add-on counts the cards, so the page needs no new read of Anki.
-- `AGENTS.md`'s rule covers this button too. So does `/he/privacy/`, which says that only “Add to deck” and
-  “Save changes” change the deck.
+- `AGENTS.md`'s rule covers this button too.
 - The lines in “Cards” and on `/he/study-settings/` that say words already in the deck keep their cards make way for the
   button.
 - Tests: the count and what changes, a word tagged `leech`, a card of another note type left alone, and one
