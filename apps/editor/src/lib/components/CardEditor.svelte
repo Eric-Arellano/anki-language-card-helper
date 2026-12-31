@@ -249,7 +249,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     held={held?.inputs.meanings}
     {prepositions}
     {deckWords}
-    {pickedEntry}
+    {lookup}
     {claudeReady}
     {onclaudeoff}
   />
