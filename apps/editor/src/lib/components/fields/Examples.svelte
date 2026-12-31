@@ -1,7 +1,7 @@
 <script lang="ts">
 import { type Held, pairRows, textChange, withoutRow } from '@anki-hebrew/card/changed-from.ts';
 import { blankExample, type Example, isBlankExample } from '@anki-hebrew/card/examples.ts';
-import { untrack } from 'svelte';
+import { type Snippet, untrack } from 'svelte';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
 import RemovedRow from '../ui/RemovedRow.svelte';
 
@@ -10,6 +10,7 @@ let {
   held,
   word,
   withoutWord,
+  addWithClaude,
 }: {
   examples: Example[];
   // Marked row by row.
@@ -18,6 +19,8 @@ let {
   word: string;
   // The index of each row whose Hebrew uses no form of the word.
   withoutWord: readonly number[];
+  // Claude's button, for a learner who has Claude.
+  addWithClaude: Snippet | undefined;
 } = $props();
 
 // Each row's index when Anki's version was last loaded or saved, when the rows lined up with it.
@@ -103,11 +106,15 @@ function restore(row: Example, at: number) {
       — <bdi lang="en">{row.english}</bdi>
     </RemovedRow>
   {/each}
-  <button
-    type="button"
-    class="justify-self-start text-sm"
-    onclick={() => (examples = [...examples, blankExample()])}
-  >
-    + Another example
-  </button>
+  <!-- Both ways to add, where what they add shows up.
+       *Rejected: Claude's button above the examples, because it seemed to rewrite them.* -->
+  <div class="flex flex-wrap items-start gap-2 text-sm">
+    <button type="button" onclick={() => (examples = [...examples, blankExample()])}>
+      + Another example
+    </button>
+    {#if addWithClaude}
+      <!-- The basis keeps a long status from pushing the button onto a line of its own. -->
+      <div class="min-w-0 flex-1 basis-60">{@render addWithClaude()}</div>
+    {/if}
+  </div>
 </div>

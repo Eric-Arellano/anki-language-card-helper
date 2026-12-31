@@ -63,9 +63,9 @@ export function createOptionalFields({
       await focusField('examples');
     },
 
-    /** Shows `examples`, in place of what is there. */
-    fillExamples(examples: Example[]): void {
-      draft.examples = examples;
+    /** Shows `examples` after those already written. */
+    addExamples(examples: readonly Example[]): void {
+      draft.examples = [...draft.examples.filter((each) => !isBlankExample(each)), ...examples];
       examplesShown = true;
       examplesHelpShown = false;
     },
