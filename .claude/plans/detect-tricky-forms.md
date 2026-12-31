@@ -35,7 +35,10 @@ spellings in film subtitles:
 - **Every number from 1 to 19 has both genders in Wiktionary.** Typing שלוש or “three” fills in the masculine שלושה today.
 - **Wiktionary's definitions aren't ready to be a prompt.** Of the 81 common nouns with an irregular plural, 25 start with a
   label, 5 have a colon and 6 have a long explanation in brackets. About 1 in 4 common verbs starts with a label, as in
-  “(transitive) to …”. With the rule in “Decisions”, all 81 nouns read well.
+  “(transitive) to …”.
+- **That extra text often tells two words apart.** Of 151 common words with a label, a colon or long brackets, 45 share their
+  first synonym with another common word. For 34 of those, the cards don't name at least one such word, mostly because the
+  brackets already tell the two apart.
 - **Wiktionary lacks some prepositions with “me”**: it has איתי, אותי and אליי, but not ממני, כמוני or לפניי.
 - **Phrases can't be detected.** Wiktionary lists another form for 3 of its 350, and ברוך הבא is the only common one.
 
@@ -98,10 +101,11 @@ Tried in throwaway collections on Anki 26.09.5:
   is asked for alone.
 - **The English comes from the first synonym of the first meaning**: “good fathers”, not “good fathers, dads”. Where the app
   can't write it, the box still adds the Hebrew, and asks for the English.
-  - What only explains the word is left out: a label that starts the meaning, as in “(Modern Israeli) street”, and what follows
-    a colon, as in “Day: the period between dawn and dusk.”
-  - Other brackets stay when they are short, up to about six words: “letters (symbol)”, but not “birds (an animal of the clade …)”.
-    *Rejected: dropping them all, because the learner may have written them to tell two words apart.*
+  - Labels, brackets and what follows a colon all stay, where they were: “(Modern Israeli) good streets”, “days: the period between
+    dawn and dusk”. The learner can shorten the English, and already chose this wording for the word's other cards.
+  - *Rejected: leaving out what seems only to explain the word. “(intransitive) to change” is השתנה and “to change” is שינה, and
+    פעם would ask for “good times”, which could be זמנים. The front wouldn't warn of it either: it names other words by the whole
+    meaning, so it names none that the brackets tell apart.*
 - **A compound stays quiet when the deck has its first word**, so בית ספר says nothing once the deck has בית. If the search of
   the deck fails, the offer shows.
 - **A future is predicted when it is the infinitive with its ל replaced**: לְדַבֵּר → יְדַבֵּר, לְהַגִּיד → יַגִּיד, לִרְצוֹת → יִרְצֶה.
@@ -164,16 +168,15 @@ A prefactor. Only names change.
   offers and checkboxes above. The button for blank boxes still works until PR 8.
 - `pluralHints` becomes one kind in a function for all kinds, in `packages/card/src/checks/`, so that PRs 4 to 7 each add a kind.
   A kind gives the form, its reason, the English and the answer.
-- One function gives the first synonym and the brackets to keep, by the rule in “Decisions”, for every kind to build its English
-  on. `sensesAsWritten` in `packages/dictionary` already finds the synonym, without labels or what follows a colon.
-  `englishPlural` then only makes that synonym plural, so its own handling of synonyms and brackets goes. Today it turns “Day: the
-  period between dawn and dusk.” into “Day: the period between dawn and dusks”.
+- One function rewords the first synonym of a meaning in place, drops the other synonyms, and keeps the rest, by the rule in
+  “Decisions”. Every kind builds its English on it. `englishPlural` then only makes that synonym plural. Today it keeps only the
+  first brackets, and turns “Day: the period between dawn and dusk.” into “Day: the period between dawn and dusks”.
 - A compound asks Anki once whether the deck has its first word, through the allowlisted `findNotes`.
 - A checked form with no English says so: “Write the English for כַּלְבָּה. Without the English, Anki won't make the card.” Today such a
   word silently gets no card.
 - `choose-cards-per-word.md` says that a variant has no checkbox. It now means none in the review.
-- Tests: a unit test for the English, with the definitions of יום, רחוב, אות and עוף, and one for the two-offer limit and the order. A module test for checking, unchecking, and a form that Anki has a card for. A
-  component test that a checked box reaches the note, and one for a compound with and without its first word in the deck. They
+- Tests: a unit test for the English, with the definitions of יום, רחוב, אות and אבא, which has a label and brackets. One for the
+  two-offer limit and the order. A module test for checking, unchecking, and a form that Anki has a card for. A component test that a checked box reaches the note, and one for a compound with and without its first word in the deck. They
   replace the tests of the “Use … as” button.
 - Screenshots: the `unusual-variants` spec becomes `tricky-forms`. It has an offer, a checked offer and a form that Anki has a
   card for, at both widths.
@@ -186,7 +189,7 @@ A prefactor. Only names change.
   segol that becomes another sound. A segol that becomes a tsere isn't flagged, since both are “e”.
 - A feminine that is another word, such as אם for אב, isn't offered. The site already tells the learner to add it as its own word.
 - The English for a noun is the first definition of the feminine's own entry, which `candidate.ts` already reads for its plural. So
-  כלבה needs its entry picked. An adjective's is the meaning with “(feminine)”. Both go through PR 3's function first.
+  כלבה needs its entry picked. An adjective's is the meaning with “(feminine)”. Both use PR 3's function.
 - A feminine's own irregular plural, which today is offered with blank English, gets the same treatment.
 - The reasons: “כַּלְבָּה starts with a different vowel from כֶּלֶב.” “אֲדֻמָּה is said with “u”, but אָדֹם is said with “o”.”
 - Tests: unit tests for כלב, מלך, אדום and מתוק, and for חתול, גדול and שף, which aren't flagged. One for a noun whose feminine has
@@ -198,8 +201,9 @@ A prefactor. Only names change.
   dictionary, as the README says.
 - The rule compares the infinitive with the future for “he”, which the word already holds. The offer needs a picked entry for the
   “I” form. A verb already in the deck gets its offer once the learner picks its entry.
-- The English is what PR 3's function gives, with “to” replaced by “I will”: “to know (a fact)” → “I will know (a fact)”. Without
-  a “to”, the English stays blank. That is checked after the label is gone, or 1 in 4 common verbs would get no English.
+- The English is the meaning with “to” replaced by “I will”, through PR 3's function: “to know (a fact)” → “I will know (a fact)”.
+  The “to” can follow a label, as it does for 1 in 4 common verbs: “(intransitive) to change” → “(intransitive) I will change”.
+  Without a “to”, the English stays blank.
 - The reason: “You can't tell the future, אֶלְמַד, from לִלְמֹד.”
 - The `*Rejected:*` note in `verb.ts` goes.
 - Wiktionary points a few of these differently from what I believe is standard, such as אֵקַּח for אֶקַּח. Both sound the same, and the
