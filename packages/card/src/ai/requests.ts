@@ -14,6 +14,8 @@ export type SuggestRequest = {
   partOfSpeech: PartOfSpeech;
   meanings: Meaning[];
   forms: LabeledForm[];
+  /** What the card already has, which Claude adds to. */
+  examples: Example[];
 };
 
 // The examples are missing where Claude had none, or every one it wrote failed a guard.

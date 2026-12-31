@@ -13,6 +13,7 @@ const sefer: SuggestRequest = {
   partOfSpeech: 'noun',
   meanings: [{ english: 'book' }],
   forms: [],
+  examples: [],
 };
 
 describe('gradeSuggestions', () => {

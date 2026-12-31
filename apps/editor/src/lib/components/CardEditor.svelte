@@ -2,7 +2,7 @@
 import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import { FIELDS, type FieldKey } from '@anki-hebrew/anki/note-type.ts';
 import { meaningsImprovement, meaningsRequest } from '@anki-hebrew/card/ai/meanings-request.ts';
-import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
+import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import {
   type CardDraft,
@@ -118,7 +118,7 @@ const UNKNOWN_SETUP: AnkiSetup = {
 let ankiSetup: AnkiSetup = $state.raw(UNKNOWN_SETUP);
 // Here rather than in the examples' row, which goes away while an undone pick leaves the word
 // without a part of speech.
-let suggested: Suggestions = $state.raw({});
+let examplesAnswered: SuggestRequest | undefined = $state.raw();
 
 const shownFields: readonly FieldKey[] = $derived(fieldsShownFor(draft.inputs.partOfSpeech));
 const withVerbPast = $derived(holdsVerbPast(draft.inputs));
@@ -335,7 +335,7 @@ $effect(() => keepWordInProgress(wordInProgress));
           {held}
           {optionalFields}
           {claudeReady}
-          bind:suggested
+          bind:answered={examplesAnswered}
           {onclaudeoff}
         />
         {#if optionalFields.variants.length > 0}

@@ -2,7 +2,7 @@
 
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { CardDraft } from '../draft.ts';
-import { type Example, isBlankExample } from '../examples.ts';
+import { isBlankExample } from '../examples.ts';
 import { hebrewWord } from '../inputs.ts';
 import { filledMeanings } from '../meanings/filled.ts';
 import { labeledForms } from '../word-forms.ts';
@@ -25,37 +25,29 @@ export type ExamplesSuggestion =
   | { kind: 'blocked'; reason: string };
 
 /**
- * Whether Claude can write a word's examples, or did. `undefined` for the learner's own, which have no
- * button, since Claude neither adds to them nor replaces them.
+ * Whether Claude can write examples, or did. `answered` is what the word was once Claude's were added,
+ * and until it changes, asking again would pay for more of the same.
  */
-// *Rejected: graying the button out for the learner's own, because most words have examples when they
-// are opened again, and each would carry a dead button and its reason. Rejected: removing it once
-// Claude answers, because a button that goes away when clicked was confusing.*
+// *Rejected: hiding the button for the learner's own examples, because a word made before they had
+// Claude could then get no help. Rejected: removing it once Claude answers, because a button that goes
+// away when clicked was confusing.*
 export function examplesSuggestion(
   request: SuggestRequest,
-  examples: readonly Example[],
-  written: readonly Example[] | undefined,
-): ExamplesSuggestion | undefined {
-  if (!examples.every(isBlankExample)) {
-    return holdsAnyOf(written ?? [], examples) ? { kind: 'done' } : undefined;
-  }
+  answered: SuggestRequest | undefined,
+): ExamplesSuggestion {
   const reason = requestBlocker(request);
-  return reason === undefined ? { kind: 'possible' } : { kind: 'blocked', reason };
+  if (reason !== undefined) return { kind: 'blocked', reason };
+  const isDone = JSON.stringify(request) === JSON.stringify(answered);
+  return { kind: isDone ? 'done' : 'possible' };
 }
 
-// By either side, so an example is still Claude's after the learner fixes its Hebrew.
-function holdsAnyOf(written: readonly Example[], examples: readonly Example[]): boolean {
-  return examples.some(
-    (example) =>
-      !isBlankExample(example) &&
-      written.some(
-        ({ hebrew, english }) => hebrew === example.hebrew || english === example.english,
-      ),
-  );
+/** Whether an answer to `asked` still fits. Examples typed since don't matter, since Claude's go after. */
+export function isStillAsked(asked: SuggestRequest, now: SuggestRequest): boolean {
+  return JSON.stringify({ ...asked, examples: [] }) === JSON.stringify({ ...now, examples: [] });
 }
 
 export function suggestRequest(
-  { inputs, edits }: Pick<CardDraft, 'inputs' | 'edits'>,
+  { inputs, edits, examples }: Pick<CardDraft, 'inputs' | 'edits' | 'examples'>,
   partOfSpeech: PartOfSpeech,
 ): SuggestRequest {
   return {
@@ -67,5 +59,8 @@ export function suggestRequest(
       partOfSpeech === 'verb' && preposition !== undefined ? { english, preposition } : { english },
     ),
     forms: labeledForms(inputs, edits.forms ?? ''),
+    examples: examples
+      .filter((example) => !isBlankExample(example))
+      .map(({ hebrew, english }) => ({ hebrew: hebrew.trim(), english: english.trim() })),
   };
 }

@@ -37,6 +37,7 @@ const sefer: SuggestRequest = {
   partOfSpeech: 'noun',
   meanings: [{ english: 'book' }],
   forms: [{ label: 'plural', form: 'סְפָרִים' }],
+  examples: [],
 };
 
 // With the Notes that `check-kelev-planted.json`'s request planted, which Claude faulted.

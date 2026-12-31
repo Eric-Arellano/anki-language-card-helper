@@ -11,6 +11,7 @@ const sefer: SuggestRequest = {
   partOfSpeech: 'noun',
   meanings: [{ english: 'book' }, { english: '(archaic) a writing' }],
   forms: [],
+  examples: [],
 };
 
 const lishmor: SuggestRequest = {
@@ -22,6 +23,7 @@ const lishmor: SuggestRequest = {
     { english: 'to guard, look after', preposition: 'על' },
   ],
   forms: [],
+  examples: [],
 };
 
 describe('suggestPrompt', () => {
@@ -56,6 +58,16 @@ describe('suggestPrompt', () => {
   test('gives another part of speech’s meanings without a preposition', () => {
     const meanings = [{ english: 'book', preposition: 'את' as const }];
     expect(suggestPrompt({ ...sefer, meanings }).user).toMatch(/\nMeanings:\n- book$/);
+  });
+
+  describe('with examples on the card', () => {
+    test('lists them last, and says to add to them', () => {
+      const examples = [{ hebrew: 'ספר חדש.', english: 'A new book.' }];
+      const { system, user } = suggestPrompt({ ...sefer, examples });
+      expect(user).toMatch(/\nExamples already on the card:\n- ספר חדש\. \| A new book\.$/);
+      expect(system).toContain('The card already has examples');
+      expect(suggestPrompt(sefer).system).not.toContain('The card already has examples');
+    });
   });
 
   describe('with forms', () => {
@@ -113,9 +125,12 @@ describe('toSuggestions', () => {
 
   test('keeps each example, trimmed', () => {
     expect(
-      toSuggestions({
-        examples: [...kept.examples, { hebrew: ' ספר בישול ', english: 'cookbook ' }],
-      }),
+      toSuggestions(
+        {
+          examples: [...kept.examples, { hebrew: ' ספר בישול ', english: 'cookbook ' }],
+        },
+        sefer,
+      ),
     ).toEqual({
       examples: [
         { hebrew: 'קראתי ספר', english: 'I read a book' },
@@ -135,11 +150,22 @@ describe('toSuggestions', () => {
       'שבעה ספרים',
     ].map((hebrew) => ({ hebrew, english: 'books' }));
     const dropped = { hebrew: 'קראתי <b>ספר</b>', english: 'I read a book' };
-    expect(toSuggestions({ examples: [dropped, ...books] }).examples).toEqual(books.slice(0, 6));
+    expect(toSuggestions({ examples: [dropped, ...books] }, sefer).examples).toEqual(
+      books.slice(0, 6),
+    );
   });
 
   test('leaves out the examples when Claude wrote none', () => {
-    expect(toSuggestions({ examples: [] })).toEqual({});
+    expect(toSuggestions({ examples: [] }, sefer)).toEqual({});
+  });
+
+  test('leaves out one the card already has', () => {
+    const [held] = kept.examples;
+    const cookbook = { hebrew: 'ספר בישול', english: 'cookbook' };
+    const asked = { ...sefer, examples: [{ hebrew: held?.hebrew ?? '', english: 'My own.' }] };
+    expect(toSuggestions({ examples: [...kept.examples, cookbook] }, asked)).toEqual({
+      examples: [cookbook],
+    });
   });
 
   describe('for an example', () => {
@@ -149,7 +175,7 @@ describe('toSuggestions', () => {
       ['Hebrew in the English', { hebrew: 'קראתי ספר', english: 'I read a ספר' }],
       ['parentheses in the English', { hebrew: 'קראתי ספר', english: 'I read (a) book' }],
     ])('drops one with %s, keeping the rest', (_, example) => {
-      expect(toSuggestions({ examples: [example, ...kept.examples] }).examples).toEqual(
+      expect(toSuggestions({ examples: [example, ...kept.examples] }, sefer).examples).toEqual(
         kept.examples,
       );
     });

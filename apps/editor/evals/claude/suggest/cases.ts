@@ -8,11 +8,12 @@ function word(
   partOfSpeech: SuggestRequest['partOfSpeech'],
   meaningLines: (string | Meaning)[],
   forms: SuggestRequest['forms'] = [],
+  examples: SuggestRequest['examples'] = [],
 ): SuggestRequest {
   const meanings = meaningLines.map((meaning) =>
     typeof meaning === 'string' ? { english: meaning } : meaning,
   );
-  return { word, pointed, partOfSpeech, meanings, forms };
+  return { word, pointed, partOfSpeech, meanings, forms, examples };
 }
 
 // Nothing here has one right answer, so what Claude writes is printed to read.
@@ -45,4 +46,13 @@ export const SUGGEST_CASES: SuggestRequest[] = [
   word('ילדה', 'יַלְדָּה', 'noun', ['girl', 'daughter'], [{ label: 'plural', form: 'יְלָדוֹת' }]),
   word('שמח', 'שָׂמֵחַ', 'adjective', ['happy, glad'], [{ label: 'feminine', form: 'שְׂמֵחָה' }]),
   word('כבר', 'כְּבָר', 'adverb', ['already']),
+  // To add to: one meaning of the two has an example.
+  word(
+    'ילדה',
+    'יַלְדָּה',
+    'noun',
+    ['girl', 'daughter'],
+    [{ label: 'plural', form: 'יְלָדוֹת' }],
+    [{ hebrew: 'הילדה קוראת ספר.', english: 'The girl is reading a book.' }],
+  ),
 ];

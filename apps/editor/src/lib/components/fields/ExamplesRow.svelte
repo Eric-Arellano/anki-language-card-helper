@@ -1,11 +1,11 @@
 <script lang="ts">
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
-import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
-import { examplesSuggestion, suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
+import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
+import { examplesSuggestion, isStillAsked, suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import { examplesWithoutWord } from '@anki-hebrew/card/checks/examples.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
-import { type Example, isBlankExample } from '@anki-hebrew/card/examples.ts';
+import type { Example } from '@anki-hebrew/card/examples.ts';
 import { hebrewWord, INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { type Snippet, tick } from 'svelte';
@@ -30,7 +30,7 @@ let {
   held,
   optionalFields,
   claudeReady,
-  suggested = $bindable(),
+  answered = $bindable(),
   onclaudeoff,
 }: {
   inputs: CardDraft['inputs'];
@@ -40,41 +40,35 @@ let {
   held: Held<CardDraft>;
   optionalFields: OptionalFields;
   claudeReady: boolean;
-  // What Claude last wrote.
-  suggested: Suggestions;
+  // The word as it was once Claude's last examples were added.
+  answered: SuggestRequest | undefined;
   onclaudeoff?: (access: ClaudeAccess) => void;
 } = $props();
 
 let box: HTMLFieldSetElement;
 
 const { label, help } = $derived(fieldDisplay('examples', partOfSpeech));
-const request = $derived(suggestRequest({ inputs, edits }, partOfSpeech));
+const request = $derived(suggestRequest({ inputs, edits, examples }, partOfSpeech));
 const helpShown = $derived(help !== undefined && optionalFields.examplesHelpShown);
 const word = $derived(hebrewWord(inputs).trim());
 
 // Here rather than beside the button, which moves as the row opens.
 const call = createClaudeCall({ onclaudeoff: (access) => onclaudeoff?.(access) });
-const suggestion = $derived(examplesSuggestion(request, examples, suggested.examples));
-// While Claude answers, the button stays to say so, even once the learner types an example.
-const showsButton = $derived(
-  claudeReady && (suggestion !== undefined || call.status.kind === 'asking'),
-);
+const suggestion = $derived(examplesSuggestion(request, answered));
 
 async function suggest(): Promise<string | undefined> {
-  const asked = JSON.stringify(request);
+  const asked = request;
   const hadFocus = box.contains(document.activeElement);
-  const suggestions = await askForSuggestions(request);
-  if (JSON.stringify(request) !== asked) {
+  const suggestions = await askForSuggestions(asked);
+  if (!isStillAsked(asked, request)) {
     return (
       'You made changes while Claude was answering, so Claude filled in nothing. ' +
       'Click “Write with Claude” to ask again.'
     );
   }
-  // What the learner typed meanwhile wins.
-  if (!examples.every(isBlankExample)) return undefined;
   if (suggestions.examples === undefined) return 'Claude added no examples.';
-  optionalFields.fillExamples(suggestions.examples);
-  suggested = suggestions;
+  optionalFields.addExamples(suggestions.examples);
+  answered = request;
   if (hadFocus) await keepFocus();
   return undefined;
 }
@@ -93,10 +87,12 @@ async function keepFocus() {
 {#snippet claudeButton(align: 'start' | 'end', beside?: Snippet)}
   <ClaudeButton
     label="Write with Claude"
-    title="Claude writes examples for you to read over and fix."
+    title={request.examples.length === 0
+      ? 'Claude writes examples for you to read over and fix.'
+      : 'Claude adds examples for you to read over and fix. The ones you have stay as they are.'}
     cost={EXAMPLES_COST}
-    blocker={suggestion?.kind === 'blocked' ? suggestion.reason : undefined}
-    done={suggestion?.kind === 'done' ? 'Written by Claude' : undefined}
+    blocker={suggestion.kind === 'blocked' ? suggestion.reason : undefined}
+    done={suggestion.kind === 'done' ? 'Written by Claude' : undefined}
     status={call.status}
     failure="Claude couldn't write examples."
     onclick={() => call.run(suggest)}
@@ -138,15 +134,15 @@ async function keepFocus() {
               more={claudeReady ? tatoebaInFold : undefined}
             />
           </div>
-          {#if showsButton}
+          {#if claudeReady}
             {@render claudeButton('end')}
-          {:else if !claudeReady}
+          {:else}
             <div class="@lg:pt-1.5">
               {@render tatoebaLink(`Sentences on ${LINKS.tatoeba.label}`)}
             </div>
           {/if}
         </div>
-      {:else if showsButton}
+      {:else if claudeReady}
         <!-- Where it was before the examples opened, so it stays under the pointer that clicked it. -->
         {@render claudeButton('start')}
       {/if}
@@ -156,7 +152,7 @@ async function keepFocus() {
         {word}
         withoutWord={examplesWithoutWord({ examples, inputs, formsField: edits.forms ?? '' })}
       />
-    {:else if showsButton}
+    {:else if claudeReady}
       {@render claudeButton('start', writeYourOwn)}
     {:else}
       {@render writeYourOwn()}

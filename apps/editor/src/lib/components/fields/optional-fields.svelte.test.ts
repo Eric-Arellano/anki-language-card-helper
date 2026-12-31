@@ -64,11 +64,15 @@ describe('createOptionalFields', () => {
     expect(optionalFields.variants).toEqual(['variant1Prompt']);
   });
 
-  test('shows the examples it is filled with, and keeps them once emptied', () => {
+  test('shows the examples it adds, after those already there, and keeps them once emptied', () => {
     const draft = $state(blankNoun());
     const optionalFields = createOptionalFields({ draft, inAnki: undefined });
-    optionalFields.fillExamples([{ hebrew: 'ספר בישול', english: 'cookbook' }]);
-    expect(draft.examples).toEqual([{ hebrew: 'ספר בישול', english: 'cookbook' }]);
+    const cookbook = { hebrew: 'ספר בישול', english: 'cookbook' };
+    const newBook = { hebrew: 'ספר חדש.', english: 'A new book.' };
+    optionalFields.addExamples([cookbook]);
+    expect(draft.examples).toEqual([cookbook]);
+    optionalFields.addExamples([newBook]);
+    expect(draft.examples).toEqual([cookbook, newBook]);
     expect(optionalFields.examplesShown).toBe(true);
     draft.examples = [blankExample()];
     expect(optionalFields.examplesShown).toBe(true);
@@ -79,7 +83,7 @@ describe('createOptionalFields', () => {
     expect(optionalFields.examplesHelpShown).toBe(false);
     await optionalFields.showExamples();
     expect(optionalFields.examplesHelpShown).toBe(true);
-    optionalFields.fillExamples([{ hebrew: 'ספר בישול', english: 'cookbook' }]);
+    optionalFields.addExamples([{ hebrew: 'ספר בישול', english: 'cookbook' }]);
     expect(optionalFields.examplesHelpShown).toBe(false);
   });
 

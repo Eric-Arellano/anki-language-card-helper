@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 
 import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
+import { examplesToAnkiFieldHtml } from '@anki-hebrew/card/examples.ts';
 import { type ClaudeAccess, ClaudeOffError } from '@anki-hebrew/claude/client.ts';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { AddonError } from '#lib/api/http.ts';
 import { EXAMPLES_COST } from '#lib/claude-cost.ts';
+import { kelevNote } from '#tests/real-notes.ts';
 import {
   addExample,
   type ConnectedReplies,
@@ -57,7 +59,7 @@ async function fillSefer() {
   await chooseNoun('Masculine');
 }
 
-// The button changes its label once Claude has written, and goes away for the learner's own examples.
+// The button changes its label once Claude has written.
 async function answered() {
   await waitFor(() => expect(querySuggestButton()?.getAttribute('aria-busy')).not.toBe('true'));
 }
@@ -117,7 +119,7 @@ describe('CardEditor', () => {
       ]);
     });
 
-    test('leaves examples typed before the reply lands', async () => {
+    test('adds its examples after one typed before the reply lands', async () => {
       const { reply: suggest, send } = heldReply<Suggestions>();
       await renderWithSuggestions({ suggest });
       await fillSefer();
@@ -130,7 +132,20 @@ describe('CardEditor', () => {
       expect(descriptions(suggestButton())).toEqual([EXAMPLES_COST, 'Asking Claude…']);
       send(seferSuggestions);
       await waitFor(() => expect(querySuggestButton()).toBeNull());
-      expect(exampleRows()).toEqual([newBook]);
+      expect(exampleRows()).toEqual([newBook, ...(seferSuggestions.examples ?? [])]);
+    });
+
+    test('adds to the examples of a word opened from Anki, until one changes', async () => {
+      const held = [{ hebrew: 'הכלב שלי גדול.', english: 'My dog is big.' }];
+      const note = kelevNote({ Examples: examplesToAnkiFieldHtml(held, { forms: ['כלב'] }) });
+      await renderConnectedEditor({ suggest: () => ({ examples: [newBook] }) }, note);
+      await clickSuggest();
+      expect(suggestRequests().map(({ examples }) => examples)).toEqual([held]);
+      expect(exampleRows()).toEqual([...held, newBook]);
+      expect(screen.getByRole('button', { name: '✓ Written by Claude' })).toBeTruthy();
+
+      await typeInto(input('Example 1 in English'), 'My dog is huge.');
+      expect(suggestButton().disabled).toBe(false);
     });
 
     describe('when the word changes while Claude answers', () => {
@@ -245,6 +260,7 @@ describe('CardEditor', () => {
             partOfSpeech: 'verb',
             meanings: [{ english: 'to keep', preposition: 'את' }],
             forms: [],
+            examples: [],
           },
         ]);
       });
