@@ -248,12 +248,12 @@ test.describe('with Claude suggesting for ספר', () => {
     await typeEnglishMeaning(page, 'book');
     const examples = betterCardsRow(page, 'Examples');
     await examples.getByRole('button', { name: 'Write with Claude' }).click();
-    const written = examples.getByRole('button', { name: '✓ Written by Claude' });
+    const written = examples.getByRole('button', { name: '✓ Added by Claude' });
     await expect(written).toBeVisible();
     await fitWindowToPage(page, HALF);
     await saveBetween(
+      examples.getByLabel('Example 1 in Hebrew'),
       written,
-      examples.getByLabel('Example 3 in English'),
       'editor-claude-examples',
     );
   });

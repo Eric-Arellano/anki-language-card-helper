@@ -58,7 +58,7 @@ test.describe('with Claude writing for סֵפֶר', () => {
   test('written-by-claude', async ({ page }) => {
     await startSefer(page);
     await examples(page).getByRole('button', { name: 'Write with Claude' }).click();
-    await expect(examples(page).getByText('✓ Written by Claude')).toBeVisible();
+    await expect(examples(page).getByText('✓ Added by Claude')).toBeVisible();
     await expectScreenshots(examples(page), 'written-by-claude');
   });
 });

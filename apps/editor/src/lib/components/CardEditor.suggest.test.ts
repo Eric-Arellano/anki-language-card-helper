@@ -37,14 +37,15 @@ const seferSuggestions: Suggestions = {
 };
 
 const EXAMPLES = 'Examples';
+const SUGGEST = /^(Write|Add more) with Claude$/;
 const newBook = { hebrew: 'ספר חדש.', english: 'A new book.' };
 
 function suggestButton() {
-  return screen.getByRole('button', { name: 'Write with Claude' }) as HTMLButtonElement;
+  return screen.getByRole('button', { name: SUGGEST }) as HTMLButtonElement;
 }
 
 function querySuggestButton() {
-  return screen.queryByRole('button', { name: 'Write with Claude' });
+  return screen.queryByRole('button', { name: SUGGEST });
 }
 
 async function renderWithSuggestions(replies: ConnectedReplies = {}) {
@@ -75,13 +76,15 @@ describe('CardEditor', () => {
       await renderWithSuggestions();
       await fillSefer();
       const examples = noteField(EXAMPLES);
-      expect(examples.contains(suggestButton())).toBe(true);
+      expect(examples.contains(screen.getByRole('button', { name: 'Write with Claude' }))).toBe(
+        true,
+      );
       expect(exampleRows()).toEqual([]);
 
       suggestButton().focus();
       await clickSuggest();
       expect(exampleRows()).toEqual(seferSuggestions.examples);
-      const done = screen.getByRole<HTMLButtonElement>('button', { name: '✓ Written by Claude' });
+      const done = screen.getByRole<HTMLButtonElement>('button', { name: '✓ Added by Claude' });
       expect(done.disabled).toBe(true);
       expect(descriptions(examples)).toEqual([]);
       await waitFor(() => expect(document.activeElement).toBe(examples));
@@ -95,7 +98,7 @@ describe('CardEditor', () => {
       await fireEvent.click(suggestButton());
       input('English meaning').focus();
       send(seferSuggestions);
-      await screen.findByRole('button', { name: '✓ Written by Claude' });
+      await screen.findByRole('button', { name: '✓ Added by Claude' });
       expect(document.activeElement).toBe(input('English meaning'));
     });
 
@@ -104,7 +107,7 @@ describe('CardEditor', () => {
       await fillSefer();
       input('Hebrew word, without niqqud').blur();
       await clickSuggest();
-      await screen.findByRole('button', { name: '✓ Written by Claude' });
+      await screen.findByRole('button', { name: '✓ Added by Claude' });
       expect(document.activeElement).toBe(document.body);
     });
 
@@ -139,10 +142,11 @@ describe('CardEditor', () => {
       const held = [{ hebrew: 'הכלב שלי גדול.', english: 'My dog is big.' }];
       const note = kelevNote({ Examples: examplesToAnkiFieldHtml(held, { forms: ['כלב'] }) });
       await renderConnectedEditor({ suggest: () => ({ examples: [newBook] }) }, note);
+      expect(screen.getByRole('button', { name: 'Add more with Claude' })).toBeTruthy();
       await clickSuggest();
       expect(suggestRequests().map(({ examples }) => examples)).toEqual([held]);
       expect(exampleRows()).toEqual([...held, newBook]);
-      expect(screen.getByRole('button', { name: '✓ Written by Claude' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: '✓ Added by Claude' })).toBeTruthy();
 
       await typeInto(input('Example 1 in English'), 'My dog is huge.');
       expect(suggestButton().disabled).toBe(false);

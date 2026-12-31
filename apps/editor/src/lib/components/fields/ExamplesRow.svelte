@@ -55,6 +55,8 @@ const word = $derived(hebrewWord(inputs).trim());
 // Here rather than beside the button, which moves as the row opens.
 const call = createClaudeCall({ onclaudeoff: (access) => onclaudeoff?.(access) });
 const suggestion = $derived(examplesSuggestion(request, answered));
+const hasExamples = $derived(request.examples.length > 0);
+const claudeLabel = $derived(hasExamples ? 'Add more with Claude' : 'Write with Claude');
 
 async function suggest(): Promise<string | undefined> {
   const asked = request;
@@ -63,7 +65,7 @@ async function suggest(): Promise<string | undefined> {
   if (!isStillAsked(asked, request)) {
     return (
       'You made changes while Claude was answering, so Claude filled in nothing. ' +
-      'Click “Write with Claude” to ask again.'
+      `Click “${claudeLabel}” to ask again.`
     );
   }
   if (suggestions.examples === undefined) return 'Claude added no examples.';
@@ -84,19 +86,19 @@ async function keepFocus() {
 }
 </script>
 
-{#snippet claudeButton(align: 'start' | 'end', beside?: Snippet)}
+{#snippet claudeButton(beside?: Snippet)}
   <ClaudeButton
-    label="Write with Claude"
-    title={request.examples.length === 0
-      ? 'Claude writes examples for you to read over and fix.'
-      : 'Claude adds examples for you to read over and fix. The ones you have stay as they are.'}
+    label={claudeLabel}
+    title={hasExamples
+      ? 'Claude adds examples for you to read over and fix. The ones you have stay as they are.'
+      : 'Claude writes examples for you to read over and fix.'}
     cost={EXAMPLES_COST}
     blocker={suggestion.kind === 'blocked' ? suggestion.reason : undefined}
-    done={suggestion.kind === 'done' ? 'Written by Claude' : undefined}
+    done={suggestion.kind === 'done' ? 'Added by Claude' : undefined}
     status={call.status}
     failure="Claude couldn't write examples."
     onclick={() => call.run(suggest)}
-    {align}
+    align="start"
     {beside}
   />
 {/snippet}
@@ -134,26 +136,22 @@ async function keepFocus() {
               more={claudeReady ? tatoebaInFold : undefined}
             />
           </div>
-          {#if claudeReady}
-            {@render claudeButton('end')}
-          {:else}
+          {#if !claudeReady}
             <div class="@lg:pt-1.5">
               {@render tatoebaLink(`Sentences on ${LINKS.tatoeba.label}`)}
             </div>
           {/if}
         </div>
-      {:else if claudeReady}
-        <!-- Where it was before the examples opened, so it stays under the pointer that clicked it. -->
-        {@render claudeButton('start')}
       {/if}
       <Examples
         bind:examples
         held={held?.examples}
         {word}
         withoutWord={examplesWithoutWord({ examples, inputs, formsField: edits.forms ?? '' })}
+        addWithClaude={claudeReady ? claudeButton : undefined}
       />
     {:else if claudeReady}
-      {@render claudeButton('start', writeYourOwn)}
+      {@render claudeButton(writeYourOwn)}
     {:else}
       {@render writeYourOwn()}
     {/if}
