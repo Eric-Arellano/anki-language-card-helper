@@ -112,7 +112,7 @@ reason is under Decisions.
   - *Rejected: Azure first, because two voices can't voice two characters of the same gender.*
 - **One rendition per episode, at natural speed.** Pocket Casts slows playback when I want it
   slower. *Rejected: a slow rendition in the file, because the player already does that.*
-- **Claude writes and reviews, through the existing `askForStructured`.** Both use Opus 5.5 with
+- **Claude writes and reviews, through the existing `askForStructured`.** Both use Opus 5.6 with
   the server-side fallback the editor already uses.
   - Both start at `high` effort, since each runs once per episode; PR 7's eval tunes it.
   - The reviewer runs in a fresh context, with its own prompt and my tutor's corrections as
