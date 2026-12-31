@@ -71,13 +71,16 @@ export function createWordLookup({
 
     /**
      * The entry to ask Claude about the word with: the one picked, or for a word in Anki, the only one
-     * that fits it. A new word's learner still has the entries in front of them to pick from.
+     * that fits it and the English `meanings` on its card. A new word's learner still has the entries in
+     * front of them to pick from.
      */
-    async entryToAskWith(): Promise<DictionaryCandidate | undefined> {
+    async entryToAskWith(meanings: readonly string[]): Promise<DictionaryCandidate | undefined> {
       if (picked !== undefined || !isInAnki()) return picked?.candidate;
       try {
         const answer = await search.current;
-        return answer?.language === 'hebrew' ? onlyEntryFor(answer, draft.inputs) : undefined;
+        return answer?.language === 'hebrew'
+          ? onlyEntryFor(answer, { ...draft.inputs, meanings })
+          : undefined;
       } catch {
         // The word's own section says that the lookup failed.
         return undefined;

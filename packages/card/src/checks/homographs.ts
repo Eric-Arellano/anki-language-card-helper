@@ -97,7 +97,11 @@ function ownEntries(
   );
 }
 
-function meansTheSame(candidate: DictionaryCandidate, { meanings }: SpelledWord): boolean {
+/** Whether some sense of `candidate` is among the English `meanings`. */
+export function meansTheSame(
+  candidate: DictionaryCandidate,
+  { meanings }: Pick<SpelledWord, 'meanings'>,
+): boolean {
   return sharedSenses(meanings, candidate.definitions).length > 0;
 }
 

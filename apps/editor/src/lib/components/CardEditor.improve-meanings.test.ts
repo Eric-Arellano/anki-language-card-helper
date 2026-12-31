@@ -2,7 +2,7 @@
 
 import type { MeaningSuggestions } from '@anki-hebrew/card/ai/requests.ts';
 import { type ClaudeAccess, ClaudeOffError } from '@anki-hebrew/claude/client.ts';
-import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
+import { realEntries, realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { AddonError } from '#lib/api/http.ts';
@@ -197,6 +197,24 @@ describe('CardEditor', () => {
       await renderConnectedEditor({ lookup }, kelevNote());
       await clickImprove();
       expect(meaningsRequests()).toMatchObject([{ dictionaryDefinitions: [] }]);
+    });
+
+    test('asks with the entry the card’s English fits, even if reworded while Claude answers', async () => {
+      const entries = realEntries('צרה', 'noun');
+      const { reply: improveMeanings, send } = heldReply<MeaningSuggestions>();
+      await renderConnectedEditor(
+        { lookup: foundInDictionary(...entries), improveMeanings },
+        kelevNote({ Word: 'צרה', 'Word pointed': 'צָרָה', Meanings: 'co-wife' }),
+      );
+      await fireEvent.click(improveButton());
+      await waitFor(() => expect(meaningsRequests()).toHaveLength(1));
+      expect(meaningsRequests()).toMatchObject([
+        { dictionaryDefinitions: [{ english: 'co-wife, rival-wife, vexer' }] },
+      ]);
+      await typeInto(input('English meaning'), 'second wife');
+      send({ meanings: [{ english: 'co-wife, rival wife', fromDefinitionIndices: [0] }] });
+      await waitFor(() => expect(choices()).toEqual([['co-wife, rival wife', false]]));
+      expect(englishMeanings()).toEqual(['second wife']);
     });
 
     test('asks with no entry where the lookup failed', async () => {

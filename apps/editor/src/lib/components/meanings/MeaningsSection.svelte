@@ -17,6 +17,7 @@ import {
 import {
   isOffered,
   type MeaningLine,
+  meaningsOnCard,
   type VerbPrepositions,
 } from '@anki-hebrew/card/meanings/line.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
@@ -119,11 +120,13 @@ function askingWith(entry: DictionaryCandidate | undefined) {
 }
 
 async function improve(): Promise<string | undefined> {
-  const asked = askingWith(await lookup.entryToAskWith())?.request;
+  // As they are now, since rewording one while Claude answers doesn't make it another word.
+  const english = meaningsOnCard(meanings).map((meaning) => meaning.english);
+  const asked = askingWith(await lookup.entryToAskWith(english))?.request;
   if (asked === undefined) return undefined;
   const answer = await askForMeanings(asked);
   // The entry is found again, since the learner may have undone the pick or changed the niqqud.
-  const now = askingWith(await lookup.entryToAskWith());
+  const now = askingWith(await lookup.entryToAskWith(english));
   if (now === undefined || !isAboutSameWord(asked, now.request)) {
     return (
       'You changed the word while Claude was answering. ' +

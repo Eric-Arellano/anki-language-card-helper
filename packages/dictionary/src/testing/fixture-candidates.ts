@@ -3,8 +3,8 @@ import type { DictionaryCandidate } from '../types.ts';
 import { buildFixtureIndex } from './dictionary-index.ts';
 import { localIndex } from './local-index.ts';
 
-// The entries `real-entries.ts` can give a test, by title and pointed spelling. To add one, list it
-// here and run `pnpm candidates:update`.
+// The entries `real-entries.ts` can give a test, by title and pointed spelling, which two words can
+// share, like צָרָה, “trouble” and “co-wife”. To add one, list it here and run `pnpm candidates:update`.
 const ENTRIES = [
   ['כלב', 'כֶּלֶב'],
   ['שולחן', 'שֻׁלְחָן'],
@@ -28,20 +28,22 @@ const ENTRIES = [
   ['שאל', 'שָׁאַל'],
   ['דוקטור', 'דּוֹקְטוֹר'],
   ['רופא', 'רוֹפֵא'],
+  ['צרה', 'צָרָה'],
 ] as const;
 
 /** What `lookUp` answers for each entry, from the fixture dictionary. */
 export async function lookUpFixtureCandidates(): Promise<DictionaryCandidate[]> {
   const index = await buildFixtureIndex();
   try {
-    return await Promise.all(
+    const found = await Promise.all(
       ENTRIES.map(async ([title, pointed]) => {
         const { candidates } = await lookUp(title, localIndex(index));
-        const found = candidates.find((other) => other.pointed === pointed);
-        if (found === undefined) throw new Error(`${title} found no ${pointed}`);
-        return found;
+        const alike = candidates.filter((other) => other.pointed === pointed);
+        if (alike.length === 0) throw new Error(`${title} found no ${pointed}`);
+        return alike;
       }),
     );
+    return found.flat();
   } finally {
     index.remove();
   }
