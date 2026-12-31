@@ -439,6 +439,18 @@ describe('CardEditor', () => {
       expect(saveRequests(requests)).toEqual([]);
     });
 
+    test('grays out while its answer holds, keeping the focus', async () => {
+      await renderWithClaude({ notes: [kelevNote()] }, kelevNote());
+      await screen.findByRole('button', { name: 'Write with Claude' });
+      checkOnly().focus();
+      await fireEvent.click(checkOnly());
+      const done = await screen.findByRole('button', { name: '✓ Checked by Claude' });
+      expect(done.getAttribute('aria-disabled')).toBe('true');
+      expect(document.activeElement).toBe(done);
+      await typeInto(input('English meaning'), 'hound');
+      expect(checkOnly().getAttribute('aria-disabled')).toBeNull();
+    });
+
     test('says the answer is outdated once a field changes', async () => {
       await renderWithClaude({ notes: [kelevNote()] }, kelevNote());
       await screen.findByRole('button', { name: 'Write with Claude' });

@@ -63,7 +63,7 @@
   /* A file picker is a button too: its label stands in for the input it hides. */
   button,
   label:has(> input[type="file"]) {
-    @apply cursor-pointer rounded-md border border-taupe-700 bg-taupe-800 px-3 py-1 hover:bg-taupe-700 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply cursor-pointer rounded-md border border-taupe-700 bg-taupe-800 px-3 py-1 hover:bg-taupe-700 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50;
   }
   kbd {
     @apply rounded border border-taupe-600 bg-taupe-900 px-1.5 text-sm text-taupe-300;

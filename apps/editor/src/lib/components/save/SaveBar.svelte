@@ -111,6 +111,10 @@ const saving = createSaving({
 // Only for an edit, where it checks a note with nothing to save. A new word's check stops at the
 // review anyway, where a fix can be checked again.
 const checksOnly = $derived(claudeReady && partOfSpeech !== undefined && heldNote !== undefined);
+// While Claude's answer shows and still holds, checking again would only show it again.
+const isChecked = $derived(
+  saving.status.kind === 'checked' && check.checking?.kind === 'checked' && !check.outdated,
+);
 const checkLabel = $derived(heldNote === undefined ? 'Check and add' : 'Check and save');
 // The button that skips Claude's check, which says so only beside one that checks.
 const skipCheckLabel = $derived.by(() => {
@@ -234,8 +238,9 @@ function focusUnlessOutdated(element: HTMLElement) {
     {/if}
     {#if checksOnly}
       <SaveBarButton
-        label="Check only"
-        asksClaude
+        label={isChecked ? '✓ Checked by Claude' : 'Check only'}
+        asksClaude={!isChecked}
+        done={isChecked}
         disabled={saving.status.kind === 'sending'}
         onclick={saving.checkOnly}
       />
