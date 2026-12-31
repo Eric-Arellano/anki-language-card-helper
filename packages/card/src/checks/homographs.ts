@@ -109,7 +109,8 @@ function hasPresentReadAs(candidate: DictionaryCandidate, pointed: string): bool
   );
 }
 
-function readingsOf(candidate: DictionaryCandidate): string[] {
+/** Every way `candidate` is pointed as a word of its own. */
+export function readingsOf(candidate: DictionaryCandidate): string[] {
   return [
     ...(candidate.pointed === undefined ? [] : [candidate.pointed]),
     ...candidate.alternatives,

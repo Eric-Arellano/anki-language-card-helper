@@ -11,6 +11,10 @@ import { isAboutSameWord, meaningsRequest } from '@anki-hebrew/card/ai/meanings-
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
 import {
+  withDefinitionsAppended,
+  withoutRepeatedOffers,
+} from '@anki-hebrew/card/meanings/edit-list.ts';
+import {
   isOffered,
   type MeaningLine,
   type VerbPrepositions,
@@ -26,6 +30,7 @@ import ClaudeButton from '../ui/ClaudeButton.svelte';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
 import Section from '../ui/Section.svelte';
+import type { WordLookup } from '../word/word-lookup.svelte.ts';
 import type { DeckWords } from './deck-words.svelte.ts';
 import MeaningsInput from './MeaningsInput.svelte';
 import PrepositionHelp from './PrepositionHelp.svelte';
@@ -38,7 +43,7 @@ let {
   held,
   prepositions,
   deckWords,
-  pickedEntry,
+  lookup,
   claudeReady,
   onclaudeoff,
 }: {
@@ -51,7 +56,8 @@ let {
   prepositions: VerbPrepositions | undefined;
   // The deck's other words for the meanings, which the card names.
   deckWords: DeckWords;
-  pickedEntry: DictionaryCandidate | undefined;
+  // Whose entry Claude is asked with.
+  lookup: Pick<WordLookup, 'picked' | 'entryToAskWith'>;
   claudeReady: boolean;
   onclaudeoff?: (access: ClaudeAccess) => void;
 } = $props();
@@ -68,10 +74,14 @@ const DONE: Record<MeaningsOutcome, string> = {
   unchanged: 'Claude suggested no changes',
 };
 
-// What a click does for the meanings listed, since only a picked entry lists Wiktionary's.
+// What a click does for the meanings listed, since only a picked entry lists Wiktionary's. A word in
+// Anki may still have an entry that fits, which is looked for on the click.
 const title = $derived.by(() => {
   const isVerb = partOfSpeech === 'verb';
-  if (pickedEntry === undefined) {
+  if (lookup.picked === undefined) {
+    if (!isVerb && held !== undefined) {
+      return 'Claude suggests clearer wording for your meanings, and may add meanings. You choose what to keep.';
+    }
     return isVerb
       ? 'Claude suggests clearer wording, fills in missing prepositions, and may add meanings. You choose what to keep.'
       : 'Claude suggests clearer wording for your meanings. You choose what to keep.';
@@ -94,25 +104,37 @@ const status: ClaudeCallStatus = $derived(
     : call.status,
 );
 
-function requestNow() {
-  return partOfSpeech && meaningsRequest({ partOfSpeech, word, pointed, meanings }, pickedEntry);
+// What to ask about `entry`, and the lines to improve, which list its definitions even where the
+// learner didn't pick it.
+function askingWith(entry: DictionaryCandidate | undefined) {
+  if (partOfSpeech === undefined) return undefined;
+  const lines =
+    lookup.picked === undefined
+      ? withDefinitionsAppended(meanings, entry?.definitions ?? [])
+      : meanings;
+  return {
+    lines,
+    request: meaningsRequest({ partOfSpeech, word, pointed, meanings: lines }, entry),
+  };
 }
 
 async function improve(): Promise<string | undefined> {
-  const request = requestNow();
-  if (request === undefined) return undefined;
-  const answer = await askForMeanings(request);
-  const now = requestNow();
-  if (now === undefined || !isAboutSameWord(request, now)) {
+  const asked = askingWith(await lookup.entryToAskWith())?.request;
+  if (asked === undefined) return undefined;
+  const answer = await askForMeanings(asked);
+  // The entry is found again, since the learner may have undone the pick or changed the niqqud.
+  const now = askingWith(await lookup.entryToAskWith());
+  if (now === undefined || !isAboutSameWord(asked, now.request)) {
     return (
       'You changed the word while Claude was answering. ' +
       'Click “Improve with Claude” to ask about the new one.'
     );
   }
-  const improved = withMeaningsImproved(meanings, request, answer.meanings);
+  const improved = withMeaningsImproved(now.lines, asked, answer.meanings);
+  const listed = lookup.picked === undefined ? withoutRepeatedOffers(improved) : improved;
   // First, since `replaceLines` changes the typed lines in place.
-  answered = meaningsAnswered(request, meanings, improved);
-  await replaceLines(improved);
+  answered = meaningsAnswered(asked, meanings, listed);
+  await replaceLines(listed);
   return undefined;
 }
 

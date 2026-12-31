@@ -14,6 +14,7 @@ import {
 } from '@anki-hebrew/card/english-word.ts';
 import { type EntryPick, inputsForAnotherWord, pickEntry } from '@anki-hebrew/card/entry-pick.ts';
 import { hebrewWord } from '@anki-hebrew/card/inputs.ts';
+import { onlyEntryFor } from '@anki-hebrew/card/own-entry.ts';
 import { NO_CHOICES, type PrefillChoices } from '@anki-hebrew/card/prefill.ts';
 import { lookUpEnglish } from '@anki-hebrew/dictionary/english.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
@@ -66,6 +67,21 @@ export function createWordLookup({
 
     get picked(): EntryPick | undefined {
       return picked;
+    },
+
+    /**
+     * The entry to ask Claude about the word with: the one picked, or for a word in Anki, the only one
+     * that fits it. A new word's learner still has the entries in front of them to pick from.
+     */
+    async entryToAskWith(): Promise<DictionaryCandidate | undefined> {
+      if (picked !== undefined || !isInAnki()) return picked?.candidate;
+      try {
+        const answer = await search.current;
+        return answer?.language === 'hebrew' ? onlyEntryFor(answer, draft.inputs) : undefined;
+      } catch {
+        // The word's own section says that the lookup failed.
+        return undefined;
+      }
     },
 
     /** What the picked entry offers beside the inputs. */

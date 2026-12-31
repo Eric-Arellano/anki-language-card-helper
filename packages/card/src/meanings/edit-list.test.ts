@@ -2,13 +2,15 @@ import { describe, expect, test } from 'vitest';
 import { offered, swap, TO_MEAN, TO_SAY, toSay } from '../testing/meaning-lines.ts';
 import {
   holdsMeaning,
+  withDefinitionsAppended,
   withDefinitionsOffered,
   withLineChecked,
   withLineMoved,
   withLineOffCard,
   withLineRestored,
+  withoutRepeatedOffers,
 } from './edit-list.ts';
-import type { OfferedLine } from './line.ts';
+import type { MeaningLine, OfferedLine } from './line.ts';
 
 // Wiktionary's definitions, as the dictionary gives them for חִכָּה and דַּבֵּר.
 const TO_WAIT = 'to wait, wait for [with לְ־ ‘for’]';
@@ -37,6 +39,13 @@ describe('withDefinitionsOffered', () => {
     ]);
   });
 
+  test('adds no definition that Claude reworded a line for', () => {
+    expect(withDefinitionsOffered([{ english: 'to talk' }, toSay], [TO_SAY])).toEqual([
+      { english: 'to talk' },
+      toSay,
+    ]);
+  });
+
   test('keeps a preposition chosen before the pick only for an only definition', () => {
     const blank = { english: '', preposition: 'ל' as const };
     expect(withDefinitionsOffered([blank], [TO_WAIT])).toEqual([
@@ -46,6 +55,39 @@ describe('withDefinitionsOffered', () => {
       offered(TO_SAY, STARTED),
       offered(TO_MEAN, STARTED),
     ]);
+  });
+});
+
+describe('withDefinitionsAppended', () => {
+  test('leaves a blank row, and starts nothing checked', () => {
+    expect(withDefinitionsAppended([{ english: '' }], [TO_SAY])).toEqual([
+      { english: '' },
+      offered(TO_SAY),
+    ]);
+  });
+});
+
+describe('withoutRepeatedOffers', () => {
+  const typed: MeaningLine = {
+    english: 'to say',
+    preposition: 'את',
+    rewording: { claudes: 'to say (something)' },
+  };
+
+  test.each<[string, Partial<OfferedLine>]>([
+    ['the learner’s wording', { english: 'to say', preposition: 'את' }],
+    ['Claude’s wording for it', { english: 'to say (something)', preposition: 'את' }],
+  ])('leaves out an unchecked line in %s', (_, line) => {
+    expect(withoutRepeatedOffers([typed, { ...toSay, ...line }])).toEqual([typed]);
+  });
+
+  test.each<[string, Partial<OfferedLine>]>([
+    ['another meaning', { english: 'to mean', preposition: 'את' }],
+    ['another preposition', { english: 'to say', preposition: 'ל' }],
+    ['a check', { english: 'to say', preposition: 'את', checked: true }],
+  ])('keeps a line with %s', (_, line) => {
+    const lines = [typed, { ...toSay, ...line }];
+    expect(withoutRepeatedOffers(lines)).toEqual(lines);
   });
 });
 
