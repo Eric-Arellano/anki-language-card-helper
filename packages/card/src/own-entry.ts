@@ -1,21 +1,28 @@
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { isSameReading } from '@anki-hebrew/hebrew/normalize.ts';
-import { readingsOf } from './checks/homographs.ts';
+import { meansTheSame, readingsOf, type SpelledWord } from './checks/homographs.ts';
 import type { CardInputsDraft } from './inputs.ts';
 
 /**
- * The entry for a word whose learner picked none: the only one with its niqqud and part of speech.
- * `undefined` where none has both, or several do, since only the learner knows which they mean.
+ * The entry for a word whose learner picked none: the only one with its niqqud and part of speech, or
+ * where several have both, like גֶּזֶר, “carrot” and “shred”, the only one that shares some of its English
+ * `meanings`. `undefined` where that leaves none or several, since only the learner knows which they mean.
  */
 export function onlyEntryFor(
   { candidates }: DictionaryLookup,
-  { wordPointed, partOfSpeech }: Pick<CardInputsDraft, 'wordPointed' | 'partOfSpeech'>,
+  {
+    wordPointed,
+    partOfSpeech,
+    meanings,
+  }: Pick<CardInputsDraft, 'wordPointed' | 'partOfSpeech'> & Pick<SpelledWord, 'meanings'>,
 ): DictionaryCandidate | undefined {
   if (wordPointed.trim() === '') return undefined;
-  const [entry, ...others] = candidates.filter(
+  const fitting = candidates.filter(
     (candidate) =>
       candidate.partOfSpeech === partOfSpeech &&
       readingsOf(candidate).some((reading) => isSameReading(reading, wordPointed.trim())),
   );
+  if (fitting.length <= 1) return fitting[0];
+  const [entry, ...others] = fitting.filter((candidate) => meansTheSame(candidate, { meanings }));
   return others.length === 0 ? entry : undefined;
 }
