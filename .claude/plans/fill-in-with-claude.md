@@ -1,0 +1,181 @@
+# Fill in the rest of a word with one click
+
+## Context
+
+I add nearly every word the same way: choose the word, have Claude improve the meanings, have Claude write examples, add
+a recording and a picture, have Claude check it, and read it over. Claude's three parts are three buttons in three
+places, and each makes me wait before I can go on.
+
+One button should do all of Claude's work while I find the picture and the recording. `word-sets.md` then runs the same
+steps on a whole set of words.
+
+The save bar already feels full, and `choose-cards-per-word.md` and `card-preview.md` add to it. They mostly add to the
+review, which opens after the bar's main button. So the bar has room for this, as long as it takes a button's place
+rather than adding one.
+
+### What was established
+
+On 2026-12-31 I ran the meanings, examples and check prompts in order on 20 words from my deck, each starting from its
+Wiktionary entry. It used Claude Opus 5.6 at medium effort, and cost $0.78. `opus-5-6-and-evals.md` has the price of
+each step.
+
+- **The check found nothing in any of the 20 words.** Claude, reading the 53 examples again for this plan, saw no
+  mistake that the check had missed. No fluent speaker has read them. With 20 words, problems in as many as 1 word in 7
+  could still have gone unseen by chance.
+- **Without the check, a verb costs about $0.033 and another word $0.022.** The check adds about half as much again, but
+  only about a second to a wait of 4 to 9 seconds. The longest waits were 14 to 20 seconds.
+- **For 6 of the 20 words, the card got meanings that I hadn't kept on mine**, and most of those meanings got an example
+  too. חדר came with “cheder” and “ventricle” beside “room”, and ללכת with seven meanings where I have four. Every
+  meaning starts checked, unless Wiktionary's label says that it is old or rare.
+- **Adding a picture makes Claude's check out of date**, although Claude is never sent one. `createNoteCheck` compares
+  every field, not only those it sends. So today, checking before I add the picture means paying twice.
+- **Of my deck's 115 words, 12 have a comment**, such as “אמר for past and present” on להגיד. All 115 have at least two
+  examples.
+
+## Decisions
+
+### The button
+
+- **It is the save bar's main button until the word has examples**, in place of “Check and add”. The bar is always in
+  view, it is where the learner looks for what to do next, and Cmd+Enter already presses its main button. *Rejected: a
+  button between “Grammar” and “Make your cards better”, because it would be one more button in a form that has enough,
+  and it would move whenever the form changes. Rejected: a button under the word, because the learner hasn't seen the
+  meanings yet.*
+- **It never adds a button to the bar.** A new word has two before the review, and only one once Claude is done:
+
+  | When | What the bar shows |
+  | --- | --- |
+  | The word has no examples | “Fill in the rest with Claude ~$0.02”, “Add without Claude” |
+  | A required part is missing | The same two, grayed out, with what is still needed |
+  | Claude is working | “Claude is writing examples…”, “Add without Claude” |
+  | Claude is done | “Add”, and “Filled in by Claude. Read the card over first.” |
+  | The learner then types something | “Check and add ~$0.02”, “Add without check” |
+
+- **A saved word with no examples gets it too**, with “Save” for “Add”, even when nothing has changed. “Check only”
+  waits until the word has examples.
+- **It runs the meanings, then the examples.** The examples need the final meanings, and each verb's preposition.
+  *Rejected: one request for everything, because each prompt is tuned and graded by itself, and a learner can still ask
+  for one part.*
+- **Each part keeps its own button**, for a learner who wants only that. A step runs only when its own button would have
+  something to do, so nothing the learner wrote is replaced.
+- **The price is that of the steps left to run.** After a failure, a second click goes on from the step that failed.
+- **The learner can go on working while it runs**, and can add the word without waiting, which stops the steps that are
+  left.
+- **Nothing is added by itself.** The review still opens before every add, as today.
+
+### The check
+
+- **The button leaves the check out**, because the check found nothing in what Claude had just written.
+  `pnpm eval fill`, planned in `opus-5-6-and-evals.md`, keeps asking that question whenever a prompt or the model changes.
+  *Rejected: checking anyway, because it costs half as much again, and unchecking a meaning afterward would offer to
+  check a second time.*
+- **The bar offers a check only when the word holds text that the learner typed**, since that is where the mistakes are.
+  Text from Wiktionary or Claude doesn't count, nor does a reading hint that the card helper wrote. Unchecking or
+  reordering a meaning, deleting an example, and adding a picture or recording aren't typing. Choosing another
+  preposition for a verb is, since it can be wrong.
+- **A word opened from the deck counts as typed**, and so does one brought back after Anki restarts, since nothing
+  records who wrote what. *Rejected: recording it, because the note has no field for it, and one unneeded offer to check
+  does no harm.*
+
+### Meanings the learner doesn't want
+
+- **Unchecking a meaning also takes away the example Claude wrote for it, and checking it again brings the example
+  back.** An example stays while any meaning that it shows is still checked, and always once the learner edits it.
+  - *Rejected: stopping after the meanings for the learner to choose, because every word would need a second click and a
+    second wait.*
+  - *Rejected for now: having Claude leave the less common meanings unchecked, because it would sometimes leave out one
+    that I want. Unchecking is one click, and the other way round is easy to miss.*
+
+### Comments
+
+- **Claude fills in a comment when the word needs one**, and most words get none, as in my deck. It goes straight into
+  the field, for the learner to edit or delete. It is about what a learner would get wrong without it: a more common
+  word, a formal or casual twin, a second spelling, or a word that sounds the same.
+- **It never repeats what the card already says**, such as brackets in a meaning, or another word with the same English,
+  which the card names by itself.
+- **It comes with the examples**, not in a request of its own.
+
+## PR 1: An example goes with its meaning
+
+- Claude's answer says which meanings each example shows, by their number in the request. The guard drops a number that
+  names none, and an example without a meaning always shows.
+- The draft keeps that on the example, by the meaning's `key`, and keeps an example whose meanings are all unchecked, as
+  it keeps unchecked meanings. The form hides it, and `noteToSave` leaves it out. Editing the example forgets its
+  meanings. A meaning the learner typed has no checkbox, so its example always shows.
+- An answer still fits when the learner only unchecked a meaning while Claude was writing, so `isStillAsked` allows it.
+- It works with “Write with Claude” as it is today, so it doesn't wait for the new button.
+- **It changes the examples prompt, so run `pnpm eval suggest`, for about $0.10. Ask me first.** The eval also grades
+  that each example names the right meanings, for cases with two or more.
+- Tests: unit tests for what shows after unchecking, checking again, editing and deleting, and for an example that shows
+  two meanings. One component test that unchecking a meaning hides its example.
+
+## PR 2: Offer a check only for what the learner typed
+
+- `createNoteCheck` compares only the text that Claude is sent, by `fieldTexts`, so a picture no longer makes an answer
+  out of date.
+- A pure function in `ai/` says whether a word holds typed text. It is given the lines that Wiktionary and Claude
+  provided: each offered meaning in every wording, each example, and the comment. Anything else in `fieldTexts` is
+  typed.
+- `SaveBar` asks it where it now asks only whether Claude is on. With nothing typed, a new word's bar shows only “Add”.
+- `/he/claude/` says when the check is offered.
+- Tests: unit tests for each thing above that is typing and each that isn't. A component test each for a word with
+  nothing typed, and a picture added after a check. They replace the tests in `CardEditor.check.test.ts` whose word has
+  only Wiktionary's and Claude's text. Screenshots of `save`.
+
+## PR 3: Run each of Claude's steps on a draft
+
+- Two functions, one for the meanings and one for the examples. Each takes a draft and the word's entry, asks Claude,
+  and returns the draft with the answer in it. The code comes from `improve()` in `MeaningsSection.svelte` and
+  `suggest()` in `ExamplesRow.svelte`, which then call them.
+- What Claude last answered about moves out of those components too, since the save bar needs it to know what is left to
+  do.
+- They stay clear of `$app/*`, so that `word-sets.md` can run them on a word that isn't open, and the script in
+  `ready-made-word-sets.md` and `pnpm eval fill` can run them without a page.
+- Nothing the learner sees changes. The tests of the rules that move go with them.
+
+## PR 4: “Fill in the rest with Claude” in the save bar
+
+- A `.svelte.ts` module beside `saving.svelte.ts` holds where the fill stands: which steps are left, by
+  `meaningsImprovement` and `examplesSuggestion`; which is running; and what failed.
+- The button shows until the word has examples or a fill has finished, so deleting every example doesn't bring it back.
+- While it runs, the parts' own buttons are grayed out, so that nothing is asked twice. The page doesn't scroll, and the
+  focus stays where it was.
+- A failure names its step: “Claude couldn't write examples.”, then the reason. What the steps before it did stays. A
+  verb that is still missing a preposition stops there, and says to choose it.
+- `claude-cost.ts` gains the price: about $0.03 for a verb and $0.02 for another word, or less with fewer steps left.
+- In `AGENTS.md`, the rule on reaching Claude says that one click may ask more than once.
+- `/he/claude/` leads with this button, and describes the others after it. “What Claude costs” and the home page say
+  what a word costs, where they now count clicks. Take the showcase pictures again with `/refresh-showcase`.
+- Tests: in the module, the order, each step skipped, a failure and then a second click, a meaning unchecked while
+  Claude writes, a word changed while Claude writes, and an add that stops it. One component test from the click to
+  “Add”. Screenshots of `save` for each row of the table above that looks different. A sandbox scenario queues the
+  replies, which are recorded from real calls: **about $0.05, so ask me first.**
+
+## PR 5: Claude writes a comment where one helps
+
+- The examples' answer gains a comment, or null, asked for only while the Comments field is blank. The guard keeps one
+  short line whose Hebrew has no niqqud.
+- `pnpm eval suggest` gains my 12 words that have a comment and 20 that don't. It grades only whether there is a
+  comment, and prints each one for me to read. It costs about $0.40 with the cases it has. **Ask me first.**
+- **Open:** how many wrong comments are too many. A comment shows at every review, the button doesn't check it, and the
+  trial had none. If the eval writes even one wrong comment, ask me whether to offer it with “Use this” instead of
+  filling it in.
+- `/he/claude/` gives an example. Tests: the guard, a comment the learner already has, and one screenshot of `comments`.
+
+## PR 6: “Use this” on what the check finds
+
+- Each rewrite gains “Use this”, as Claude's wording of a meaning has. Today the learner retypes it, and Hebrew is slow
+  to type for a beginner. It replaces the meaning, example, reading hint or comment that the finding is about.
+- Claude's answer says which meaning or example that is, by its number, since a finding now names only the field.
+- A rewrite that was used is Claude's text, so by PR 2's rule it doesn't offer another check.
+- **It changes the check prompt, so run `pnpm eval check`, for about $0.80. Ask me first.**
+- Tests: one for each kind of text it replaces, and a line changed since the check, which offers no “Use this”.
+
+## Verification
+
+- Every PR: `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job. A PR that changes the site: `pnpm site`,
+  at a phone's width too.
+- After PR 4, in `pnpm sandbox`, add a word with the keyboard alone: choose it, press Cmd+Enter, paste a picture while
+  Claude works, and press Cmd+Enter twice more. Then do the same at 390 pixels wide.
+- After PR 4, with my key and asking first, add my next lesson's words with it. If I keep unchecking the same kind of
+  meaning, reconsider having Claude leave those unchecked.
