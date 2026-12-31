@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { offered, swap, TO_MEAN, TO_SAY, toSay } from '../testing/meaning-lines.ts';
 import {
   holdsMeaning,
+  withDefinitionsAppended,
   withDefinitionsOffered,
   withLineChecked,
   withLineMoved,
@@ -53,6 +54,15 @@ describe('withDefinitionsOffered', () => {
     expect(withDefinitionsOffered([blank], [TO_SAY, TO_MEAN])).toEqual([
       offered(TO_SAY, STARTED),
       offered(TO_MEAN, STARTED),
+    ]);
+  });
+});
+
+describe('withDefinitionsAppended', () => {
+  test('leaves a blank row, and starts nothing checked', () => {
+    expect(withDefinitionsAppended([{ english: '' }], [TO_SAY])).toEqual([
+      { english: '' },
+      offered(TO_SAY),
     ]);
   });
 });

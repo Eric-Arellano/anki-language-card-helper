@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { withWordingSwapped } from '../meanings/claudes-wording.ts';
 import type { Meaning, MeaningLine, OfferedLine } from '../meanings/line.ts';
 import { offered, toSay as sayInClaudes, swap } from '../testing/meaning-lines.ts';
-import { showsNothingNew, withMeaningsImproved } from './improved-meanings.ts';
+import { withMeaningsImproved } from './improved-meanings.ts';
 import { meaningsRequest } from './meanings-request.ts';
 import type { MeaningsRequest, SuggestedMeaning } from './requests.ts';
 
@@ -634,21 +634,5 @@ describe('withMeaningsImproved', () => {
       'to order',
       '',
     ]);
-  });
-});
-
-describe('showsNothingNew', () => {
-  const typed: MeaningLine = { english: 'to say', preposition: 'את' };
-
-  test('is so when Claude only answered', () => {
-    expect(showsNothingNew([typed], [{ ...typed, claude: {} }])).toBe(true);
-  });
-
-  test.each<[string, MeaningLine[]]>([
-    ['a meaning', [typed, offered('to mean')]],
-    ['a wording', [{ ...typed, rewording: { claudes: 'to tell' } }]],
-    ['a note', [{ ...typed, claude: { note: { preposition: 'את', instead: 'ל' } } }]],
-  ])('isn’t with %s to look at', (_, after) => {
-    expect(showsNothingNew([typed], after)).toBe(false);
   });
 });

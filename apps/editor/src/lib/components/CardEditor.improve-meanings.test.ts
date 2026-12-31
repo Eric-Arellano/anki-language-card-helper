@@ -189,7 +189,7 @@ describe('CardEditor', () => {
       ]);
       expect(englishMeanings()).toEqual(['dog']);
       expect(choices()).toEqual([['(derogatory) scoundrel, bastard', false]]);
-      expect(screen.getByRole('button', { name: '✓ Improved by Claude' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: '✓ Claude suggested changes' })).toBeTruthy();
     });
 
     test('asks with no entry where several fit', async () => {
@@ -206,6 +206,37 @@ describe('CardEditor', () => {
       expect(meaningsRequests()).toMatchObject([{ dictionaryDefinitions: [] }]);
     });
 
+    test('keeps a row the learner adds while Claude answers', async () => {
+      const { reply: improveMeanings, send } = heldReply<MeaningSuggestions>();
+      await renderConnectedEditor(
+        { lookup: foundInDictionary(kelevEntry), improveMeanings },
+        kelevNote(),
+      );
+      await fireEvent.click(improveButton());
+      await waitFor(() => expect(meaningsRequests()).toHaveLength(1));
+      await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
+      const added = input('English meaning 2');
+      added.focus();
+      send(kelevShortened);
+      await waitFor(() => expect(queryImproveButton()).toBeNull());
+      expect(englishMeanings()).toEqual(['dog', '']);
+      expect(document.activeElement).toBe(added);
+    });
+
+    test('drops the answer once the niqqud is another word’s', async () => {
+      const { reply: improveMeanings, send } = heldReply<MeaningSuggestions>();
+      await renderConnectedEditor(
+        { lookup: foundInDictionary(kelevEntry), improveMeanings },
+        kelevNote(),
+      );
+      await fireEvent.click(improveButton());
+      await waitFor(() => expect(meaningsRequests()).toHaveLength(1));
+      await typeInto(input('Hebrew word, with niqqud'), 'כַּלָּב');
+      send(kelevShortened);
+      await waitFor(() => expect(status()).toMatch(/^You changed the word while Claude/));
+      expect(choices()).toEqual([]);
+    });
+
     test('says when Claude suggested nothing, until the learner edits a meaning', async () => {
       function improveMeanings(): MeaningSuggestions {
         return { meanings: [{ english: 'dog', ...row }] };
@@ -219,6 +250,19 @@ describe('CardEditor', () => {
       expect(improveButton().disabled).toBe(false);
       await typeInto(input('English meaning'), 'dog');
       expect(screen.getByRole('button', { name })).toBeTruthy();
+    });
+
+    test('says when Claude only suggested something, without Wiktionary’s wording to shorten', async () => {
+      function improveMeanings(): MeaningSuggestions {
+        return { meanings: [{ english: 'dog', rewording: 'dog (animal)', ...row }] };
+      }
+      await renderConnectedEditor({ improveMeanings }, kelevNote());
+      expect(improveButton().title).toBe(
+        'Claude suggests clearer wording for your meanings, and may add meanings. You choose what to keep.',
+      );
+      await clickImprove();
+      expect(englishMeanings()).toEqual(['dog']);
+      expect(screen.getByRole('button', { name: '✓ Claude suggested changes' })).toBeTruthy();
     });
   });
 
@@ -363,7 +407,7 @@ describe('CardEditor', () => {
         await renderConnectedEditor({ improveMeanings: () => lishmorSplit });
         await typeVerb('לשמור', 'לִשְׁמֹר', 'to keep, guard');
         const row = input('English meaning');
-        expect(improveButton().title).toMatch(/fills in the prepositions/);
+        expect(improveButton().title).toMatch(/fills in missing prepositions/);
         await fireEvent.click(improveButton());
         row.focus();
         await waitFor(() => expect(queryImproveButton()).toBeNull());
@@ -423,14 +467,16 @@ describe('CardEditor', () => {
     });
 
     describe('when a meaning is still without a preposition', () => {
-      test('says so by the button', async () => {
+      test('says so by the button until the learner chooses one', async () => {
         await renderConnectedEditor({ improveMeanings: () => ({ meanings: [] }) });
         await typeVerb('לשמור', 'לִשְׁמֹר', 'to keep, guard');
         await clickImprove();
         expect(status()).toBe(
-          'Claude left a meaning without a preposition. ' +
+          'A meaning still has no preposition. ' +
             'Click “Improve with Claude” to ask again, or leave “Not sure”.',
         );
+        await choosePreposition('to keep, guard', 'אֶת');
+        expect(status()).toBe('');
       });
     });
 
@@ -477,6 +523,20 @@ describe('CardEditor', () => {
         send(lishmorSplit);
         await waitFor(() => expect(status()).toMatch(/^You changed the word while Claude/));
         expect(chosenPreposition('to keep, guard')).toBeUndefined();
+        expect(choices()).toEqual([]);
+      });
+
+      test('drops the answer about an entry since undone', async () => {
+        const { reply: improveMeanings, send } = heldReply<MeaningSuggestions>();
+        await renderConnectedEditor({ lookup: foundInDictionary(kelevEntry), improveMeanings });
+        await fillInputs({ word: 'כלב', pointed: 'כֶּלֶב', gloss: 'dog' });
+        await choosePartOfSpeech('Noun');
+        await pickEntry(kelevEntry);
+        await fireEvent.click(improveButton());
+        await waitFor(() => expect(meaningsRequests()).toHaveLength(1));
+        await fireEvent.click(screen.getByRole('button', { name: 'Undo and choose another' }));
+        send(kelevShortened);
+        await waitFor(() => expect(status()).toMatch(/^You changed the word while Claude/));
         expect(choices()).toEqual([]);
       });
     });

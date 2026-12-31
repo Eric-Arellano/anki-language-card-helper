@@ -33,21 +33,39 @@ export function withDefinitionsOffered(
   const preposition = isOnlyMeaning
     ? lines.find((line) => line.preposition)?.preposition
     : undefined;
-  const offered = definitions.map(
-    (definition): OfferedLine => ({
-      english: definition,
-      ...(preposition && { preposition }),
-      key: definition,
-      definitions: [definition],
-      ...(starting.has(definition) ? { checked: true, startedChecked: true } : { checked: false }),
-    }),
-  );
-  // An entry can repeat a definition, and Claude may have reworded a line that stands for one.
-  const unheld = offered.filter(({ english }, index) => {
+  const offered = definitions.map((definition) => ({
+    ...uncheckedOffer(definition),
+    ...(preposition && { preposition }),
+    ...(starting.has(definition) && { checked: true, startedChecked: true as const }),
+  }));
+  const unlisted = withoutListed(offered, lines);
+  return unlisted.length === 0 && filled.length === 0 ? [...lines] : [...filled, ...unlisted];
+}
+
+/**
+ * The lines, then each of `definitions` that none of them holds yet, unchecked. A blank row stays, since
+ * the learner may be about to type in it.
+ */
+export function withDefinitionsAppended(
+  lines: readonly MeaningLine[],
+  definitions: readonly string[],
+): MeaningLine[] {
+  return [...lines, ...withoutListed(definitions.map(uncheckedOffer), lines)];
+}
+
+function uncheckedOffer(definition: string): OfferedLine {
+  return { english: definition, key: definition, definitions: [definition], checked: false };
+}
+
+// An entry can repeat a definition, and Claude may have reworded a line that stands for one.
+function withoutListed(
+  offered: readonly OfferedLine[],
+  lines: readonly MeaningLine[],
+): OfferedLine[] {
+  return offered.filter(({ english }, index) => {
     const others = [...lines, ...offered.slice(0, index)];
     return !holdsMeaning(others, english) && !others.some((line) => standsForAny(line, [english]));
   });
-  return unheld.length === 0 && filled.length === 0 ? [...lines] : [...filled, ...unheld];
 }
 
 export function withLineChecked(lines: readonly MeaningLine[], line: OfferedLine): MeaningLine[] {
