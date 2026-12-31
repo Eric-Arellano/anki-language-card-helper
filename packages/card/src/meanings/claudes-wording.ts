@@ -4,6 +4,7 @@ import {
   holdsEnglish,
   isBlankMeaning,
   isOffered,
+  linesOnCard,
   type MeaningLine,
   type OfferedLine,
   type OtherWording,
@@ -52,15 +53,24 @@ export function rewordingSwapped(line: MeaningLine): { english: string; rewordin
     : { english: learners, rewording: { claudes: isBlankMeaning(line) ? claudes : english } };
 }
 
-/** The wording to offer under `line` that its rewording holds, and whose it is. */
+/**
+ * The wording to offer under `line` that its rewording holds, and whose it is. Claude's isn't offered
+ * while another line puts it on the card, which would then say it twice.
+ */
 export function swappableRewording(
+  lines: readonly MeaningLine[],
   line: MeaningLine,
 ): { source: 'claude' | 'learner'; english: string } | undefined {
   if (line.rewording === undefined) return undefined;
   const { claudes, learners } = line.rewording;
   const english = learners ?? claudes;
   if (isBlankMeaning({ english }) || holdsEnglish(line, english)) return undefined;
-  return { source: learners === undefined ? 'claude' : 'learner', english };
+  if (learners !== undefined) return { source: 'learner', english };
+  const isOnCard = linesOnCard(lines).some(
+    (other) =>
+      other !== line && other.preposition === line.preposition && holdsEnglish(other, english),
+  );
+  return isOnCard ? undefined : { source: 'claude', english };
 }
 
 /** Wiktionary's definitions to list under `line`, where Claude combined several into it. */

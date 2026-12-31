@@ -98,6 +98,14 @@ function other(
 // The definitions are Wiktionary's, as the dictionary holds them.
 const LISHMOR: [string, string] = ['לשמור', 'לִשְׁמֹר'];
 const LISHMOR_DEFINITIONS = ['to guard', '(by extension) to keep', '(computing) to save'];
+const KELEV: [string, string] = ['כלב', 'כֶּלֶב'];
+const KELEV_DEFINITIONS = [
+  'dog (the species Canis familiaris (sometimes designated Canis lupus familiaris), ' +
+    'domesticated for thousands of years and of highly variable appearance because of human ' +
+    'breeding)',
+  '(derogatory) scoundrel, bitch',
+];
+const KELEV_TOO_LONG = { english: 'dog, an animal that people keep as a pet at home' };
 // Brackets say how much of the English the Hebrew covers, or there are none to say it.
 const BRACKETED = /\(/;
 const BARE = /^[^(]*$/;
@@ -282,6 +290,8 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     ],
     [{ english: 'to see' }, { english: 'to watch' }],
     [{ meaning: 'see', takes: ['את', 'ב'] }],
+    // לראות is “to watch” only for a show or a game, since watching a person is להסתכל.
+    { reworded: [1] },
   ),
   verb(
     'lehitkasher, blank',
@@ -378,13 +388,8 @@ export const MEANINGS_CASES: MeaningsCase[] = [
   other(
     'kelev, for its long definition',
     'noun',
-    ['כלב', 'כֶּלֶב'],
-    [
-      'dog (the species Canis familiaris (sometimes designated Canis lupus familiaris), ' +
-        'domesticated for thousands of years and of highly variable appearance because of human ' +
-        'breeding)',
-      '(derogatory) scoundrel, bitch',
-    ],
+    KELEV,
+    KELEV_DEFINITIONS,
     [{ meaning: 'dog', wording: BARE }, 'scoundrel'],
     { uncommon: [1] },
   ),
@@ -439,10 +444,18 @@ export const MEANINGS_CASES: MeaningsCase[] = [
   other('nachon, typed and fine', 'adjective', ['נכון', 'נָכוֹן'], ['Right, correct.'], ['correct'], {
     lines: [{ english: 'correct' }],
   }),
-  other('kelev, typed too long', 'noun', ['כלב', 'כֶּלֶב'], [], ['dog'], {
-    lines: [{ english: 'dog, an animal that people keep as a pet at home' }],
+  other('kelev, typed too long', 'noun', KELEV, [], ['dog'], {
+    lines: [KELEV_TOO_LONG],
     reworded: [0],
   }),
+  other(
+    'kelev, typed too long beside its definitions',
+    'noun',
+    KELEV,
+    KELEV_DEFINITIONS,
+    ['dog', 'scoundrel'],
+    { lines: [KELEV_TOO_LONG], reworded: [0], uncommon: [1] },
+  ),
   other('sefer, typed wrong', 'noun', ['ספר', 'סֵפֶר'], [], ['library'], {
     lines: [{ english: 'library' }],
     reworded: [0],

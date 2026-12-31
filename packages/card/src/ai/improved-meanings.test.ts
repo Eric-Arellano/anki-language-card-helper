@@ -395,18 +395,22 @@ describe('withMeaningsImproved', () => {
 
       test.each<[string, MeaningLine]>([
         ['is the learner’s already', { english: 'to say' }],
-        ['is beside a definition already', { ...swap(sayInClaudes), checked: true }],
+        [
+          'is beside a definition already',
+          { ...swap(sayInClaudes), english: 'to say out loud', checked: true },
+        ],
       ])('offers nothing where the wording %s', (_, line) => {
         expect(improve([line], [rewordedRow])[0]?.rewording).toBeUndefined();
       });
 
       test.each<[string, MeaningLine]>([
-        ['gave a definition', { ...sayInClaudes, checked: true }],
+        ['Claude gave a definition', { ...sayInClaudes, checked: true }],
+        ['Wiktionary gave', { ...swap(sayInClaudes), checked: true }],
         [
-          'offered for a typed meaning',
+          'Claude offered for a typed meaning',
           { english: 'to say', rewording: { claudes: 'to say', learners: 'to speak' } },
         ],
-      ])('never rewords the wording Claude %s', (_, line) => {
+      ])('never rewords the wording %s', (_, line) => {
         const [improved] = improve([line], [{ ...rewordedRow, rewording: 'to utter' }]);
         expect(improved?.rewording).toEqual(line.rewording);
       });

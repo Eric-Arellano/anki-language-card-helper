@@ -31,6 +31,13 @@ let {
 } = $props();
 </script>
 
+{#snippet swappable(source: string, english: string, onuse: () => void)}
+  <p class="hint">
+    {source}: “<bdi class="break-words" lang="en">{english}</bdi>” ·
+    <LinkButton aria-label="Use this wording: {english}" onclick={onuse}>Use this</LinkButton>
+  </p>
+{/snippet}
+
 <!-- Wiktionary's words are isolated, since a definition can quote Hebrew. -->
 {#if combined.length > 0}
   <div class="hint">
@@ -59,24 +66,19 @@ let {
   </p>
 {/if}
 {#if otherWording !== undefined}
-  <p class="hint">
-    {otherWording.source === 'claude' ? 'Claude' : 'Wiktionary'}{otherWording.isEdited
-      ? ', with your edits'
-      : ''}: “<bdi class="break-words" lang="en">{otherWording.english}</bdi>” ·
-    <LinkButton aria-label="Use this wording: {otherWording.english}" onclick={onswap}>
-      Use this
-    </LinkButton>
-  </p>
+  {@const source = otherWording.source === 'claude' ? 'Claude' : 'Wiktionary'}
+  {@render swappable(
+    otherWording.isEdited ? `${source}, with your edits` : source,
+    otherWording.english,
+    onswap,
+  )}
 {/if}
 {#if rewording !== undefined}
-  <p class="hint">
-    {rewording.source === 'claude' ? 'Claude' : 'Yours'}: “<bdi class="break-words" lang="en"
-      >{rewording.english}</bdi
-    >” ·
-    <LinkButton aria-label="Use this wording: {rewording.english}" onclick={onreword}>
-      Use this
-    </LinkButton>
-  </p>
+  {@render swappable(
+    rewording.source === 'claude' ? 'Claude' : 'Yours',
+    rewording.english,
+    onreword,
+  )}
 {/if}
 {#if note !== undefined}
   <p class="hint">

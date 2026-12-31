@@ -21,6 +21,7 @@ import {
   type MeaningLine,
   type OfferedLine,
   type OtherWording,
+  offeredWording,
   type PrepositionChoice,
   type PrepositionNote,
   type Rewording,
@@ -208,16 +209,17 @@ function improvedLine(
   };
 }
 
-// None for wording that is Claude's already, or that the learner has beside the line.
+// None for wording that is Claude's or Wiktionary's, or that the learner has beside the line.
 function rewordingOf(line: MeaningLine, { suggestion, alone }: Placed): Rewording | undefined {
   const claudes =
     suggestion.fromRowIndex === undefined
       ? wordingOfTyped(line, suggestion, alone)
       : suggestion.rewording;
-  const isClaudes = [line.claude?.english, line.rewording?.claudes].some(
-    (wording) => wording !== undefined && holdsEnglish(line, wording),
-  );
-  if (claudes === undefined || isClaudes) return undefined;
+  const isGiven = [
+    isOffered(line) ? offeredWording(line) : undefined,
+    line.rewording?.claudes,
+  ].some((wording) => wording !== undefined && holdsEnglish(line, wording));
+  if (claudes === undefined || isGiven) return undefined;
   const known = [
     line.english,
     line.otherWording?.english,

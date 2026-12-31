@@ -126,7 +126,7 @@ const pairing = $derived(
     {#each meanings as line (line.key ?? line)}
       {@const combined = combinedDefinitions(meanings, line)}
       {@const otherWording = swappableWording(meanings, line)}
-      {@const rewording = swappableRewording(line)}
+      {@const rewording = swappableRewording(meanings, line)}
       {@const origin = newFromClaude(meanings, line)}
       {@const note = prepositions && currentNote(line)}
       {@const separated = separatedLines(meanings, line)}

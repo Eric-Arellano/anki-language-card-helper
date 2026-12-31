@@ -144,9 +144,12 @@ describe('a rewording', () => {
   const reworded = { ...typed, ...rewordingSwapped(typed) };
 
   test('swaps with the learner’s wording and back', () => {
-    expect(swappableRewording(typed)).toEqual({ source: 'claude', english: 'to say' });
+    expect(swappableRewording([typed], typed)).toEqual({ source: 'claude', english: 'to say' });
     expect(reworded.english).toBe('to say');
-    expect(swappableRewording(reworded)).toEqual({ source: 'learner', english: 'to say things' });
+    expect(swappableRewording([reworded], reworded)).toEqual({
+      source: 'learner',
+      english: 'to say things',
+    });
     expect({ ...reworded, ...rewordingSwapped(reworded) }).toEqual(typed);
   });
 
@@ -164,6 +167,14 @@ describe('a rewording', () => {
     ['the learner’s was blank', { ...typed, rewording: { claudes: 'to say', learners: '' } }],
     ['Claude gave none', { english: 'to say' }],
   ])('isn’t offered where %s', (_, line) => {
-    expect(swappableRewording(line)).toBeUndefined();
+    expect(swappableRewording([line], line)).toBeUndefined();
+  });
+
+  test('of Claude’s isn’t offered while another line puts it on the card', () => {
+    const claudes = { source: 'claude', english: 'to say' };
+    expect(swappableRewording([typed, { ...toSay, checked: true }], typed)).toBeUndefined();
+    expect(swappableRewording([typed, toSay], typed)).toEqual(claudes);
+    const withAnotherPreposition: MeaningLine = { english: 'to say', preposition: 'ל' };
+    expect(swappableRewording([typed, withAnotherPreposition], typed)).toEqual(claudes);
   });
 });
