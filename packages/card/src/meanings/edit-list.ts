@@ -8,6 +8,7 @@ import {
   type Meaning,
   type MeaningLine,
   type OfferedLine,
+  standsForAny,
   toMeaning,
 } from './line.ts';
 import { startingMeanings } from './rare-senses.ts';
@@ -41,10 +42,11 @@ export function withDefinitionsOffered(
       ...(starting.has(definition) ? { checked: true, startedChecked: true } : { checked: false }),
     }),
   );
-  // An entry can repeat a definition.
-  const unheld = offered.filter(
-    ({ english }, index) => !holdsMeaning([...lines, ...offered.slice(0, index)], english),
-  );
+  // An entry can repeat a definition, and Claude may have reworded a line that stands for one.
+  const unheld = offered.filter(({ english }, index) => {
+    const others = [...lines, ...offered.slice(0, index)];
+    return !holdsMeaning(others, english) && !others.some((line) => standsForAny(line, [english]));
+  });
   return unheld.length === 0 && filled.length === 0 ? [...lines] : [...filled, ...unheld];
 }
 
@@ -106,5 +108,24 @@ export function withLineRestored(
     next === undefined ? others.length : others.indexOf(next),
     0,
     offered === undefined ? toMeaning(row) : { ...row },
+  );
+}
+
+/**
+ * The lines without each unchecked one that says what a line on the card does, or would in Claude's
+ * wording for it.
+ */
+export function withoutRepeatedOffers(lines: readonly MeaningLine[]): MeaningLine[] {
+  const onCard = linesOnCard(lines);
+  return lines.filter(
+    (line) =>
+      !isOffered(line) ||
+      line.checked ||
+      !onCard.some(
+        (other) =>
+          (line.preposition === undefined || line.preposition === other.preposition) &&
+          (holdsEnglish(line, other.english) ||
+            (other.rewording !== undefined && holdsEnglish(line, other.rewording.claudes))),
+      ),
   );
 }

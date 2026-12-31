@@ -12,6 +12,10 @@ import {
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
 import {
+  withDefinitionsOffered,
+  withoutRepeatedOffers,
+} from '@anki-hebrew/card/meanings/edit-list.ts';
+import {
   isOffered,
   type MeaningLine,
   type VerbPrepositions,
@@ -27,6 +31,7 @@ import ClaudeButton from '../ui/ClaudeButton.svelte';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
 import Section from '../ui/Section.svelte';
+import type { WordLookup } from '../word/word-lookup.svelte.ts';
 import type { DeckWords } from './deck-words.svelte.ts';
 import MeaningsInput from './MeaningsInput.svelte';
 import PrepositionHelp from './PrepositionHelp.svelte';
@@ -39,7 +44,7 @@ let {
   held,
   prepositions,
   deckWords,
-  pickedEntry,
+  lookup,
   claudeReady,
   onclaudeoff,
 }: {
@@ -52,7 +57,8 @@ let {
   prepositions: VerbPrepositions | undefined;
   // The deck's other words for the meanings, which the card names.
   deckWords: DeckWords;
-  pickedEntry: DictionaryCandidate | undefined;
+  // Whose entry Claude is asked with.
+  lookup: Pick<WordLookup, 'picked' | 'entryToAskWith'>;
   claudeReady: boolean;
   onclaudeoff?: (access: ClaudeAccess) => void;
 } = $props();
@@ -64,15 +70,22 @@ const improvement = $derived(
   meaningsImprovement({ word, pointed, partOfSpeech, meanings, answered: last?.answered }),
 );
 
-function requestNow() {
-  return partOfSpeech && meaningsRequest({ partOfSpeech, word, pointed, meanings }, pickedEntry);
+function requestWith(lines: readonly MeaningLine[], entry: DictionaryCandidate | undefined) {
+  return partOfSpeech && meaningsRequest({ partOfSpeech, word, pointed, meanings: lines }, entry);
 }
 
 async function improve(): Promise<string | undefined> {
-  const request = requestNow();
+  const entry = await lookup.entryToAskWith();
+  // The definitions of an entry the learner didn't pick aren't in the list yet.
+  function withEntry(lines: readonly MeaningLine[]) {
+    return lookup.picked === undefined && entry !== undefined
+      ? withDefinitionsOffered(lines, entry.definitions)
+      : lines;
+  }
+  const request = requestWith(withEntry(meanings), entry);
   if (request === undefined) return undefined;
   const answer = await askForMeanings(request);
-  const now = requestNow();
+  const now = requestWith(meanings, lookup.picked?.candidate ?? entry);
   if (now === undefined || !isAboutSameWord(request, now)) {
     return (
       'You changed the word while Claude was answering. ' +
@@ -80,7 +93,10 @@ async function improve(): Promise<string | undefined> {
     );
   }
   const before = $state.snapshot(meanings);
-  await replaceLines(withMeaningsImproved(meanings, request, answer.meanings));
+  const improved = withMeaningsImproved(withEntry(meanings), request, answer.meanings);
+  await replaceLines(
+    lookup.picked === undefined && entry !== undefined ? withoutRepeatedOffers(improved) : improved,
+  );
   last = {
     answered: meaningsAnswered(request, meanings),
     nothingNew: showsNothingNew(before, meanings),

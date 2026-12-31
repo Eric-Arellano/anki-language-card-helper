@@ -5,6 +5,7 @@ import { type ClaudeAccess, ClaudeOffError } from '@anki-hebrew/claude/client.ts
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
+import { AddonError } from '#lib/api/http.ts';
 import { kelevNote } from '#tests/real-notes.ts';
 import {
   choosePartOfSpeech,
@@ -167,7 +168,43 @@ describe('CardEditor', () => {
   });
 
   describe('improving a word opened from Anki', () => {
+    const [longDog = '', scoundrel = ''] = kelevEntry.definitions;
     const row = { fromRowIndex: 0, fromDefinitionIndices: [] };
+
+    test('asks with the only entry that fits, and offers what the card lacks', async () => {
+      const lookup = foundInDictionary(kelevEntry, amarEntry);
+      function improveMeanings(): MeaningSuggestions {
+        return {
+          meanings: [{ english: 'dog', ...row }, ...kelevShortened.meanings],
+        };
+      }
+      await renderConnectedEditor({ lookup, improveMeanings }, kelevNote());
+      expect(improveButton().disabled).toBe(false);
+      await clickImprove();
+      expect(meaningsRequests()).toMatchObject([
+        {
+          meanings: [{ english: 'dog' }],
+          dictionaryDefinitions: [longDog, scoundrel].map((english) => ({ english })),
+        },
+      ]);
+      expect(englishMeanings()).toEqual(['dog']);
+      expect(choices()).toEqual([['(derogatory) scoundrel, bastard', false]]);
+      expect(screen.getByRole('button', { name: '✓ Improved by Claude' })).toBeTruthy();
+    });
+
+    test('asks with no entry where several fit', async () => {
+      const lookup = foundInDictionary(kelevEntry, { ...kelevEntry, id: -1 });
+      await renderConnectedEditor({ lookup }, kelevNote());
+      await clickImprove();
+      expect(meaningsRequests()).toMatchObject([{ dictionaryDefinitions: [] }]);
+    });
+
+    test('asks with no entry where the lookup failed', async () => {
+      const lookup = new AddonError({ details: 'The add-on has no dictionary index.' }, 503);
+      await renderConnectedEditor({ lookup }, kelevNote());
+      await clickImprove();
+      expect(meaningsRequests()).toMatchObject([{ dictionaryDefinitions: [] }]);
+    });
 
     test('says when Claude suggested nothing, until the learner edits a meaning', async () => {
       function improveMeanings(): MeaningSuggestions {
