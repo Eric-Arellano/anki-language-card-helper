@@ -8,6 +8,7 @@ remembers the rest. At other times I want a topic, such as colors, and have no l
 A set holds the words until they are in the deck. The learner types them, in English or Hebrew, or has Claude suggest
 them for a topic. Each word then opens in the form, already looked up, and the learner finishes it and adds it. With
 Claude on, one button first does everything that Claude can for the whole set, which leaves the pictures and recordings.
+`fill-in-with-claude.md` builds that button for one word.
 
 A typed set needs no AI, so it comes first, and I want it for my textbook. Claude's parts build on it.
 
@@ -43,10 +44,8 @@ On 2026-12-28 I also looked up 216 in English.
   recording and an example.
 - **A picked entry nearly always fills in every part that a word needs**: 2,869 of 3,000 entries did. Most of the others
   are verbs whose infinitive Wiktionary gives only with niqqud.
-- **Claude's steps cost about $0.05 for a verb, and less for another word**, by the measurements in `claude-cost.ts`.
-  A 12-word set is at most about $0.60.
-- **The check is never sent images or recordings, but adding one still makes it run again.** `createNoteCheck` compares
-  every field, not only the ones it sends.
+- **Filling in a verb costs about $0.03, and another word $0.02**, by the trial in `fill-in-with-claude.md`. A 12-word
+  set is at most about $0.40.
 - **A dictionary entry has no lasting ID.** Its `id` is its row in the index, which changes with each new dictionary. Its
   title, niqqud, part of speech and first definition together name one entry, with no two alike.
 - **A note's fields are enough to open a word in the form.** `draftFromNote` turns them back into a draft, and
@@ -81,20 +80,15 @@ On 2026-12-28 I also looked up 216 in English.
 - **A word already in the deck says so**, and opens that word instead. Claude's steps skip it.
 - *Rejected: a page to browse every word, because Anki's Browse does that, and typing a word already opens it.*
 
-### One button for all of Claude's steps
+### Claude fills in the whole set
 
-- **“Fill in the rest with Claude” runs them in order**: the meanings, the examples, then the check.
-  Each uses what came before, since the examples follow the meanings, and the check reads everything.
-- **It is in the form too, for one word**, between “Grammar” and “Make your cards better”. The learner has seen the
-  meanings by then, and can uncheck one before Claude writes an example for it. An example for a meaning unchecked later
-  is theirs to delete.
-- **Each part keeps its own button**, for a learner who wants only that.
-- **A step runs only when its own button would have something to do.** So nothing the learner wrote is replaced, and a
-  second click after a failure goes on from there without paying again.
-- **For a set, it fills in every word that has all its required parts**, and shows the cost first. Any other word says
-  what it needs. Once the learner fills that in, the form's button does the rest.
-- **The check's answer waits with the word**, and shows when it opens. Adding a picture or a recording doesn't make the
-  check run again, but changing any text does, as today.
+- **“Fill in the rest with Claude” does for each word what the save bar's button does for one.**
+  `fill-in-with-claude.md` decides which steps run and in what order. *Rejected: checking each word too, for the reasons
+  there.*
+- **It fills in every word that has all its required parts**, and shows the cost first. Any other word says what it
+  needs. Once the learner fills that in, the save bar's button does the rest.
+- **A word it filled in opens as if it had been filled in there.** Unchecking a meaning takes its example away, and the
+  bar offers no check until the learner types something.
 - **The learner picks every picture.** *Rejected: searching Google Images for them, because its robots.txt disallows it;
   Image Playground, because macOS 27 no longer lets a program ask for an image; and emoji or Wikipedia's lead photo,
   because I'd rather choose.* Forvo stays by hand too, since it refuses automated requests.
@@ -108,7 +102,7 @@ On 2026-12-28 I also looked up 216 in English.
   pointed text. A variant that is a phrase is several such picks.
 - **The words land in the same list as typed ones.** Claude is told the words the learner typed, so that it doesn't
   repeat them, and it never changes them.
-- **The deck isn't sent to Claude.** The app itself marks a word that is already there.
+- **A topic doesn't send the deck to Claude.** The app itself marks a word that is already there.
 - **Each call holds everything Claude needs, in one message**: the topic, the list so far with Wiktionary's numbered
   entries, what the learner removed, and their answers. So the pass-through's rules don't change, and a set can go on
   after a restart. *Rejected: sending the conversation back each time, because it grows with each turn and says less
@@ -158,7 +152,8 @@ On 2026-12-28 I also looked up 216 in English.
 - **PR 1 and PR 2 come before anything in `ready-made-word-sets.md`**, so that I can start on my textbook.
 - **`bring-up-writing-cards-early.md` lands before PR 2 is released.** A set adds many words at once, which today keeps a new
   learner's Writing cards waiting for weeks.
-- **PR 5 and PR 6 need only PR 2**, so topics can come before PR 3 and PR 4. A ready-made set may cover the topic a learner
+- **PR 3 needs `fill-in-with-claude.md`'s “Fill in the rest with Claude” in the save bar.**
+- **PR 4 and PR 5 need only PR 2**, so topics can come before PR 3. A ready-made set may cover the topic a learner
   wants, so see which topics are still missed before building them.
 
 ## What the learner sees
@@ -194,26 +189,13 @@ On 2026-12-28 I also looked up 216 in English.
   gone, an unfinished word in the way, and a set that goes on after a restart. Screenshots of a new `word-sets` spec, and
   of `header`.
 
-## PR 3: Fill in the rest with Claude, in the form
-
-- A function runs the steps on a draft and returns it after each one, so that PR 4 can run it on a word that isn't open.
-  It decides what to skip with the same functions that show each part's button, such as `meaningsImprovement` and
-  `examplesSuggestion`. It stays clear of `$app/*`, so that the script in `ready-made-word-sets.md` can run it too.
-- `createNoteCheck` compares only the text that Claude is sent, by `fieldTexts`, so a picture no longer makes an answer
-  out of date. The form's button and the save bar share one check.
-- The button names the step under way. A step that fails says so there, and the ones before it stay.
-- In `AGENTS.md`, the rule on reaching Claude says that one click may make several calls. `/he/claude/` names the button
-  and its cost, which `claude-cost.ts` gains. Measure it. **That costs money, so ask me
-  first.**
-- Tests: the order, each step skipped, a failure and then a second click, a meaning changed while Claude answers, and a
-  picture added after the check. Screenshots of the button at rest, working and failed.
-
-## PR 4: Fill in a whole set with Claude
+## PR 3: Fill in a whole set with Claude
 
 - The button under the list, with the number of words and the cost. A few words run at once, and leaving the list doesn't
   stop them. A word that fails says so, and can be tried again.
-- Each filled-in word is kept as its note's fields, with the check's answer. *Rejected: keeping drafts, because an update
-  of the add-on drops them, and here that would lose work the learner paid for.*
+- Each filled-in word is kept as its note's fields, with what a note can't hold: which text came from Wiktionary or
+  Claude, and which meanings each example shows. *Rejected: keeping drafts, because an update of the add-on drops them,
+  and here that would lose work the learner paid for.*
 - A filled-in row unfolds to its cards, once `card-preview.md` has landed.
 - Opening one uses `draftFromNote`, then picks its entry again as for a word being edited. That fills only blanks, and
   offers the definitions left out.
@@ -221,7 +203,7 @@ On 2026-12-28 I also looked up 216 in English.
 - Removing a set asks first if Claude has filled in a word that isn't added.
 - Tests: a word that lacks a required part, one that fails, one opened while others run, and a restart halfway.
 
-## PR 5: Claude settles a topic's words
+## PR 4: Claude settles a topic's words
 
 The prompt, the answer's schema, the guards on it and the rounds, with no UI yet.
 
@@ -233,7 +215,7 @@ The prompt, the answer's schema, the guards on it and the rounds, with no UI yet
 - The eval also measures what a round costs, for the buttons to show, and how many words fit in one. **It costs money, so
   ask me first.**
 
-## PR 6: Suggest words for a topic
+## PR 5: Suggest words for a topic
 
 - The box for a topic, Claude's questions above the list, “Update the list”, and the box for changes. All of it shows only
   while Claude is on.
@@ -241,13 +223,13 @@ The prompt, the answer's schema, the guards on it and the rounds, with no UI yet
 - `/he/claude/` says what a topic sends. `/he/privacy/` adds only that Claude also gets the topic.
 - Screenshot tests need recorded replies, which cost a few calls. Ask first.
 
-## PR 7: The site shows a set
+## PR 6: The site shows a set
 
 The home page says what a set is, with a picture from `pnpm showcase`, and that it works without Claude.
 
 ## Verification
 
-- Every PR: `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job. PR 1 changes the add-on, and PR 6 the
+- Every PR: `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job. PR 1 changes the add-on, and PR 5 the
   scenarios, so also `pnpm build`, then `just lint && just check && just test`.
 - Each PR that changes the site: `pnpm site`, at a phone's width too.
 - After PR 2, in `pnpm sandbox no-claude-key`, type a set of ten words, half in English, and add two.
@@ -255,8 +237,8 @@ The home page says what a set is, with a picture from `pnpm showcase`, and that 
   change that first.
 - In `just sandbox-anki`, choose File → Switch Profile halfway through a set, open the profile again, and confirm it is all
   there.
-- With my key, asking first, fill in a real set. Then add a picture to one word, and confirm that “Check and add” makes no
-  request.
+- With my key, asking first, fill in a real set. Then add a picture to one word, and confirm that the bar still says
+  “Add”.
 - With my key, asking first, make a set for each kind in the table and two plain ones. Confirm that the questions are ones
   I'd want, and that a plain set has none.
 
@@ -270,5 +252,5 @@ The home page says what a set is, with a picture from `pnpm showcase`, and that 
     word's cards under them, and helps a word that isn't in a set too.
   - A row in the list could unfold to those four parts, so the learner never leaves the set. But that is a second form to keep
     in step with the first, and a set would then hold several unfinished words with their pictures.
-  - If the form changes before PR 3, “Fill in the rest with Claude” goes wherever the four parts are.
+  - “Fill in the rest with Claude” is in the save bar, so it stays where it is however the form changes.
 - **Open:** whether to remember a learner's answers for their next topic. Wait to see whether the same questions come back.

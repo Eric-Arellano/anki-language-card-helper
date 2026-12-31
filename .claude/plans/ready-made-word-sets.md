@@ -2,8 +2,9 @@
 
 **Order**: PRs 1 and 2 in parallel, then PRs 3 and 4 in sequence, then PRs 5 to 8 in parallel.
 
-This comes after `word-sets.md`'s “Make a set by typing its words” and “Fill in the rest with Claude, in the form”, and
-after `card-preview.md`. My textbook's words come first, since only my partner and I use the app so far.
+This comes after `word-sets.md`'s “Make a set by typing its words” and `fill-in-with-claude.md`'s “Run each of Claude's
+steps on a draft”, and after `card-preview.md`. My textbook's words come first, since only my partner and I use the app
+so far.
 
 ## Context
 
@@ -109,11 +110,12 @@ answered right, and with the preset that `bring-up-writing-cards-early.md` makes
 ## PR 1: Make the first set, animals
 
 - `pnpm word-sets:make animals` reads a list with a word per line, such as “כלב dog”. It picks each entry as a typed set
-  does, runs the steps of “Fill in the rest with Claude”, and writes the set's file. A word with several matches, or a
-  finding from the check, is printed for me to settle.
+  does, runs the steps of `fill-in-with-claude.md` and then Claude's check, since many people will learn from these
+  cards, and writes the set's file. A word with several matches, or a finding from the check, is printed for me to
+  settle.
 - A second run keeps every word already in the file, so nothing I corrected is lost or paid for again.
-- By `claude-cost.ts`, a word that isn't a verb costs about $0.04, so five sets cost about $3. The script prints an
-  estimate and stops unless given `--yes`. `.claude/settings.json` asks before it runs. **It costs money, so ask me first.**
+- A word that isn't a verb costs about $0.035 with its check, so five sets cost about $3. The script prints an estimate
+  and stops unless given `--yes`. `.claude/settings.json` asks before it runs. **It costs money, so ask me first.**
 - The pictures and recordings are added by hand, beside the set's file in `apps/editor/`. A recording from Commons is a WAV,
   so it is converted to MP3, the only kind of recording that `media.py` stores. File names start with
   `hebrew-card-helper-`, so they never meet a learner's own file in Anki's media folder.

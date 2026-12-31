@@ -116,7 +116,8 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
 - **Claude adds such brackets where everyday Hebrew uses another word for part of the English**, or where the word is
   casual. Its check asks for them on a meaning that lacks them. It adds none to a true synonym, since
   `asidesTellApart` would take them for a difference, and the card would stop naming the other word.
-- **Claude isn't told what is in the deck**, because it knows the other words, and the cards handle the deck's own.
+- **Claude isn't told what is in the deck when it words a meaning**, because it knows the other words, and the cards
+  handle the deck's own.
 - **The form says when Hebrew has another word, in one quiet line under the meaning.** It is never amber, since nothing
   is wrong. It isn't on the cards, where the meaning's own words do the job. It shows at most three words, and none
   that the deck's notice already names.
