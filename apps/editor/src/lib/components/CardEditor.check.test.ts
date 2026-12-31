@@ -50,6 +50,12 @@ function checkSection() {
   return screen.getByRole('region', { name: "Claude's check" });
 }
 
+function buttonNames() {
+  return saveBar()
+    .getAllByRole('button')
+    .map((button) => button.textContent?.replace(/\s+/g, ' ').trim());
+}
+
 async function renderWithClaude(replies: ConnectedReplies = {}, note?: LoadedNote) {
   return renderConnectedEditor({ check: () => wrongGender, ...replies }, note);
 }
@@ -258,12 +264,6 @@ describe('CardEditor', () => {
       return requests;
     }
 
-    function buttonNames() {
-      return saveBar()
-        .getAllByRole('button')
-        .map((button) => button.textContent?.replace(/\s+/g, ' ').trim());
-    }
-
     test("keeps Claude's findings, saying they are outdated, and offers the bar's choices", async () => {
       await reviewThenFix();
       expect(within(checkSection()).getByText(OUTDATED)).toBeTruthy();
@@ -444,11 +444,36 @@ describe('CardEditor', () => {
       await screen.findByRole('button', { name: 'Write with Claude' });
       checkOnly().focus();
       await fireEvent.click(checkOnly());
-      const done = await screen.findByRole('button', { name: '✓ Checked by Claude' });
+      const done = await screen.findByRole('button', { name: 'Checked by Claude' });
       expect(done.getAttribute('aria-disabled')).toBe('true');
       expect(document.activeElement).toBe(done);
       await typeInto(input('English meaning'), 'hound');
       expect(checkOnly().getAttribute('aria-disabled')).toBeNull();
+    });
+
+    test('ticks the button only when Claude finds nothing', async () => {
+      await renderWithClaude(
+        { notes: [kelevNote()], check: () => ({ findings: [] }) },
+        kelevNote(),
+      );
+      await screen.findByRole('button', { name: 'Write with Claude' });
+      await fireEvent.click(checkOnly());
+      expect(await screen.findByRole('button', { name: '✓ Checked by Claude' })).toBeTruthy();
+    });
+
+    test('leaves one button to save with, which reviews with the same answer', async () => {
+      await renderWithClaude({ notes: [kelevNote()] }, kelevNote());
+      await screen.findByRole('button', { name: 'Write with Claude' });
+      await typeInto(input('English meaning'), 'hound');
+      await readingsLookedUp();
+      await fireEvent.click(checkOnly());
+      await within(checkSection()).findByText(/should be גדול/);
+      expect(buttonNames()).toEqual(['Save ⌘↵', 'Checked by Claude']);
+
+      await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      expect(screen.getByText('Saving will change these fields in Anki:')).toBeTruthy();
+      expect(within(checkSection()).getByText(/should be גדול/)).toBeTruthy();
+      expect(checkRequests()).toHaveLength(1);
     });
 
     test('says the answer is outdated once a field changes', async () => {
