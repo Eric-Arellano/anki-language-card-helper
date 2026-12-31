@@ -5,15 +5,90 @@ import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
 import { filledMeanings } from '../meanings/filled.ts';
 import {
   holdsAny,
+  holdsEnglish,
   isBlankMeaning,
   isOffered,
   linesOnCard,
+  type Meaning,
   type MeaningLine,
+  offeredWording,
   standsForAny,
 } from '../meanings/line.ts';
 import type { DefinitionAsked, MeaningsRequest } from './requests.ts';
 
-/** Whether Claude has something to do for a word's meanings, and if not, whether it did it all. */
+/**
+ * What Claude last answered about: the word, and every wording of a meaning that Claude has seen or
+ * offered, with its preposition.
+ */
+export type MeaningsAnswered = { word: string; seen: ReadonlySet<string> };
+
+type WordAsked = Pick<MeaningsRequest, 'word' | 'pointed' | 'partOfSpeech'>;
+
+/** What Claude's answer to `asked` covers, once it has improved the list into `lines`. */
+export function meaningsAnswered(
+  asked: MeaningsRequest,
+  lines: readonly MeaningLine[],
+): MeaningsAnswered {
+  const answered = lines.filter((line) => line.claude !== undefined);
+  return {
+    word: wordKey(asked),
+    seen: new Set([
+      ...asked.meanings.map((meaning) => seenKey(meaning, asked.partOfSpeech)),
+      ...answered.flatMap((line) => {
+        const prepositions = [line.preposition, line.claude?.note?.instead];
+        const wordings = isEditedSince(asked, line) ? otherWordingsOf(line) : wordingsOf(line);
+        return wordings.flatMap((english) =>
+          prepositions.map((preposition) =>
+            seenKey({ english, ...(preposition && { preposition }) }, asked.partOfSpeech),
+          ),
+        );
+      }),
+    ]),
+  };
+}
+
+function wordKey({ word, pointed, partOfSpeech }: WordAsked): string {
+  return JSON.stringify([word.trim(), pointed.trim(), partOfSpeech]);
+}
+
+function seenKey({ english, preposition }: Meaning, partOfSpeech: PartOfSpeech): string {
+  return JSON.stringify([
+    english.trim().normalize('NFC'),
+    partOfSpeech === 'verb' ? (preposition ?? null) : null,
+  ]);
+}
+
+// The learner can edit a line while Claude answers, which leaves Claude's earlier answer on it.
+function isEditedSince(asked: MeaningsRequest, line: MeaningLine): boolean {
+  const isAsked = asked.meanings.some(({ english }) => holdsEnglish(line, english));
+  return !isAsked && !(isOffered(line) && holdsEnglish(line, offeredWording(line)));
+}
+
+function wordingsOf(line: MeaningLine): string[] {
+  return [line.english, ...otherWordingsOf(line)];
+}
+
+// Every wording that a click on the line can bring to the card in place of its own.
+function otherWordingsOf({
+  otherWording,
+  rewording,
+  parts = [],
+  combinedAs,
+}: MeaningLine): string[] {
+  return [
+    ...(otherWording === undefined ? [] : [otherWording.english]),
+    ...(rewording === undefined ? [] : [rewording.claudes]),
+    ...(rewording?.learners === undefined ? [] : [rewording.learners]),
+    ...[...parts, ...(combinedAs === undefined ? [] : [combinedAs])].flatMap(wordingsOf),
+  ];
+}
+
+/**
+ * Whether Claude has something to do for a word's meanings. It is done until the learner edits what
+ * Claude answered about, so that a second click doesn't pay for the same answer. Choosing among the
+ * wordings and meanings offered isn't an edit. `answered` lasts only as long as the editor is open,
+ * so a word opened again can always be improved.
+ */
 // *Rejected: hiding the button when there is nothing to ask, because nothing then says why it went.*
 export type MeaningsImprovement =
   | { kind: 'possible' }
@@ -23,34 +98,51 @@ export type MeaningsImprovement =
 
 export function meaningsImprovement({
   word,
+  pointed,
   partOfSpeech,
   meanings: lines,
+  answered,
 }: {
   word: string;
+  pointed: string;
   partOfSpeech: PartOfSpeech | undefined;
   meanings: readonly MeaningLine[];
+  answered: MeaningsAnswered | undefined;
 }): MeaningsImprovement {
   if (word.trim() === '') return { kind: 'blocked', reason: 'Type the word first.' };
   if (partOfSpeech === undefined) {
     return { kind: 'blocked', reason: 'Choose the part of speech first.' };
   }
-  const isVerb = partOfSpeech === 'verb';
-  const filled = filledMeanings(lines);
-  if (
-    lines.some((line) => isOffered(line) && line.claude === undefined) ||
-    (isVerb && filled.some(({ preposition }) => preposition === undefined))
-  ) {
-    return { kind: 'possible' };
+  if (filledMeanings(lines).length === 0 && !lines.some(isOffered)) {
+    return { kind: 'blocked', reason: 'Type a meaning first.' };
   }
-  if (lines.some((line) => line.claude !== undefined)) return { kind: 'done' };
-  if (!isVerb) {
-    return { kind: 'blocked', reason: 'Claude improves only the meanings from Wiktionary.' };
-  }
-  return {
-    kind: 'blocked',
-    reason:
-      filled.length === 0 ? 'Type a meaning first.' : 'Each meaning already has its preposition.',
-  };
+  const isDone =
+    answered?.word === wordKey({ word, pointed, partOfSpeech }) &&
+    !lacksPreposition(partOfSpeech, lines) &&
+    !lines.some((line) => isUnseen(line, partOfSpeech, answered.seen));
+  return { kind: isDone ? 'done' : 'possible' };
+}
+
+/** Whether a meaning on a verb's card has no preposition chosen, nor None. */
+export function lacksPreposition(
+  partOfSpeech: PartOfSpeech,
+  lines: readonly MeaningLine[],
+): boolean {
+  return (
+    partOfSpeech === 'verb' &&
+    filledMeanings(lines).some(({ preposition }) => preposition === undefined)
+  );
+}
+
+function isUnseen(
+  line: MeaningLine,
+  partOfSpeech: PartOfSpeech,
+  seen: MeaningsAnswered['seen'],
+): boolean {
+  if (isBlankMeaning(line)) return false;
+  // An edit to a line off the card changes nothing the learner will study.
+  if (isOffered(line) && !line.checked) return line.claude === undefined;
+  return !seen.has(seenKey(line, partOfSpeech));
 }
 
 export function meaningsRequest(

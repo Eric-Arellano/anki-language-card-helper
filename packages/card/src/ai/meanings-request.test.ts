@@ -1,8 +1,14 @@
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { describe, expect, test } from 'vitest';
 import type { MeaningLine } from '../meanings/line.ts';
-import { offered } from '../testing/meaning-lines.ts';
-import { isAboutSameWord, meaningsImprovement, meaningsRequest } from './meanings-request.ts';
+import { withLineSeparated } from '../meanings/separate-and-combine.ts';
+import { offered, swap } from '../testing/meaning-lines.ts';
+import {
+  isAboutSameWord,
+  meaningsAnswered,
+  meaningsImprovement,
+  meaningsRequest,
+} from './meanings-request.ts';
 import type { MeaningsRequest } from './requests.ts';
 
 const diber = realEntry('דיבר', 'verb');
@@ -130,52 +136,135 @@ describe('meaningsRequest', () => {
 describe('meaningsImprovement', () => {
   const possible = { kind: 'possible' };
   const done = { kind: 'done' };
+  const verb = { word: 'לדבר', pointed: 'לְדַבֵּר', partOfSpeech: 'verb' } as const;
+  const noun = { word: 'כנף', pointed: 'כָּנָף', partOfSpeech: 'noun' } as const;
+  type Word = { word: string; pointed: string; partOfSpeech: 'verb' | 'noun' };
+
   function blocked(reason: string) {
     return { kind: 'blocked', reason };
   }
 
-  test.each<[string, MeaningLine[], object]>([
-    ['a definition Claude hasn’t been asked about', [offered('to mean')], possible],
-    ['a typed meaning with no preposition', [{ english: 'to talk' }], possible],
-    [
-      'a checked one with no preposition',
-      [offered('to mean', { checked: true, claude: {} })],
-      possible,
-    ],
-    ['only an unchecked one with no preposition', [offered('to mean', { claude: {} })], done],
-    [
-      'a typed meaning whose preposition Claude chose',
-      [{ english: 'to talk', preposition: 'עם', claude: {} }],
-      done,
-    ],
-    [
-      'every preposition chosen by the learner',
-      [{ english: 'to talk', preposition: 'עם' }],
-      blocked('Each meaning already has its preposition.'),
-    ],
-    ['nothing but a blank row', [{ english: '' }], blocked('Type a meaning first.')],
-  ])('for a verb, with %s', (_, meanings, expected) => {
-    expect(meaningsImprovement({ word: 'לדבר', partOfSpeech: 'verb', meanings })).toEqual(expected);
-  });
-
-  test.each<[string, MeaningLine[], object]>([
-    ['a definition Claude hasn’t been asked about', [offered('wing')], possible],
-    ['only one Claude answered about', [offered('wing', { checked: true, claude: {} })], done],
-    [
-      'only a typed meaning',
-      [{ english: 'wing' }],
-      blocked('Claude improves only the meanings from Wiktionary.'),
-    ],
-  ])('for a noun, with %s', (_, meanings, expected) => {
-    expect(meaningsImprovement({ word: 'כנף', partOfSpeech: 'noun', meanings })).toEqual(expected);
-  });
-
-  test('asks for the word, then the part of speech', () => {
-    const typed = { partOfSpeech: undefined, meanings: [{ english: 'wing' }] };
-    expect(meaningsImprovement({ ...typed, word: ' ' })).toEqual(blocked('Type the word first.'));
-    expect(meaningsImprovement({ ...typed, word: 'כנף' })).toEqual(
-      blocked('Choose the part of speech first.'),
+  /** What is left to improve in `now`, once Claude answered about `word` with `lines`. */
+  function leftAfter(word: Word, lines: MeaningLine[], now: MeaningLine[], nowWord: Word = word) {
+    const answered = meaningsAnswered(
+      meaningsRequest({ ...word, meanings: lines }, undefined),
+      lines,
     );
+    return meaningsImprovement({ ...nowWord, meanings: now, answered });
+  }
+
+  describe('before Claude answers', () => {
+    test.each<[string, Word, MeaningLine[]]>([
+      ['a noun’s typed meaning, as a word opened from Anki has', noun, [{ english: 'wing' }]],
+      ['a verb’s, with its preposition', verb, [{ english: 'to talk', preposition: 'עם' }]],
+      ['a definition not checked', noun, [offered('wing')]],
+      ['a line from Claude’s answer in another window', noun, [offered('wing', { claude: {} })]],
+    ])('is possible for %s', (_, word, meanings) => {
+      expect(meaningsImprovement({ ...word, meanings, answered: undefined })).toEqual(possible);
+    });
+
+    test('asks for the word, then the part of speech, then a meaning', () => {
+      const nothing = { pointed: '', meanings: [{ english: '' }], answered: undefined };
+      expect(meaningsImprovement({ ...nothing, word: ' ', partOfSpeech: undefined })).toEqual(
+        blocked('Type the word first.'),
+      );
+      expect(meaningsImprovement({ ...nothing, word: 'כנף', partOfSpeech: undefined })).toEqual(
+        blocked('Choose the part of speech first.'),
+      );
+      expect(meaningsImprovement({ ...nothing, word: 'כנף', partOfSpeech: 'noun' })).toEqual(
+        blocked('Type a meaning first.'),
+      );
+    });
+  });
+
+  describe('once Claude answered', () => {
+    const typed: MeaningLine = {
+      english: 'wing thing',
+      claude: {},
+      rewording: { claudes: 'wing' },
+    };
+    const extra = offered('a wing of a building', {
+      english: 'wing (of a building)',
+      claude: { english: 'wing (of a building)' },
+      otherWording: { source: 'wiktionary', english: 'a wing of a building' },
+    });
+
+    test.each<[string, MeaningLine[]]>([
+      ['nothing', [typed, extra]],
+      ['the order', [extra, typed]],
+      ['which are checked', [typed, { ...extra, checked: true }]],
+      ['which wording a typed meaning uses', [{ ...typed, english: 'wing' }, extra]],
+      ['which wording a definition uses', [typed, { ...swap(extra), checked: true }]],
+      ['a meaning removed', [extra]],
+      ['a blank row', [typed, extra, { english: '' }]],
+      ['an edit to a meaning off the card', [typed, { ...extra, english: 'annex' }]],
+    ])('is done when the learner changes only: %s', (_, now) => {
+      expect(leftAfter(noun, [typed, extra], now)).toEqual(done);
+    });
+
+    test.each<[string, MeaningLine[]]>([
+      ['a meaning is reworded', [{ ...typed, english: 'bird wing' }, extra]],
+      ['a meaning is added', [typed, extra, { english: 'flank' }]],
+      ['an entry’s definition joins the list', [typed, extra, offered('side')]],
+    ])('is possible again once %s', (_, now) => {
+      expect(leftAfter(noun, [typed, extra], now)).toEqual(possible);
+    });
+
+    test('is possible again once the word, its niqqud or its part of speech changes', () => {
+      expect(leftAfter(noun, [typed], [typed], verb)).toEqual(possible);
+      expect(leftAfter(noun, [typed], [typed], { ...noun, pointed: 'כְּנָף' })).toEqual(possible);
+    });
+
+    test('counts what it was asked about as seen, even where Claude said nothing of it', () => {
+      const asked = meaningsRequest({ ...noun, meanings: [{ english: 'wing' }] }, undefined);
+      const meanings = [{ english: 'wing' }];
+      const answered = meaningsAnswered(asked, meanings);
+      expect(meaningsImprovement({ ...noun, meanings, answered })).toEqual(done);
+    });
+
+    test('is possible again once a meaning is reworded while Claude answers again', () => {
+      const asked = meaningsRequest({ ...noun, meanings: [typed, extra] }, undefined);
+      const meanings = [{ ...typed, english: 'bird wing' }, extra];
+      const answered = meaningsAnswered(asked, meanings);
+      expect(meaningsImprovement({ ...noun, meanings, answered })).toEqual(possible);
+    });
+
+    test('is done whether definitions are combined or separated', () => {
+      const parts = [offered('wing', { claude: {} }), offered('flank', { claude: {} })];
+      const combined = offered('wing', {
+        english: 'wing, flank',
+        checked: true,
+        definitions: ['wing', 'flank'],
+        claude: { english: 'wing, flank' },
+        parts,
+      });
+      const separated = withLineSeparated([combined], combined);
+      expect(leftAfter(noun, [combined], separated)).toEqual(done);
+      expect(leftAfter(noun, separated, [combined])).toEqual(done);
+    });
+
+    describe('about a verb', () => {
+      const talk: MeaningLine = {
+        english: 'to talk',
+        preposition: 'את',
+        claude: { note: { preposition: 'את', instead: 'עם' } },
+      };
+
+      test('is done once the learner takes the preposition Claude would choose', () => {
+        expect(leftAfter(verb, [talk], [{ ...talk, preposition: 'עם' }])).toEqual(done);
+      });
+
+      test('is possible again with any other preposition', () => {
+        expect(leftAfter(verb, [talk], [{ ...talk, preposition: 'על' }])).toEqual(possible);
+      });
+
+      test('is possible while a meaning on the card has no preposition', () => {
+        const unsure = offered('to mean', { claude: {} });
+        expect(leftAfter(verb, [unsure], [unsure])).toEqual(done);
+        const checked = { ...unsure, checked: true };
+        expect(leftAfter(verb, [checked], [checked])).toEqual(possible);
+      });
+    });
   });
 });
 

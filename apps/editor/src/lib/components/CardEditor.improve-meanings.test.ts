@@ -5,6 +5,7 @@ import { type ClaudeAccess, ClaudeOffError } from '@anki-hebrew/claude/client.ts
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
+import { kelevNote } from '#tests/real-notes.ts';
 import {
   choosePartOfSpeech,
   choosePreposition,
@@ -162,6 +163,25 @@ describe('CardEditor', () => {
       const done = screen.getByRole<HTMLButtonElement>('button', { name: '✓ Improved by Claude' });
       expect(done.disabled).toBe(true);
       expect(englishMeanings()).toEqual(['dog', '(derogatory) scoundrel, bastard']);
+    });
+  });
+
+  describe('improving a word opened from Anki', () => {
+    const row = { fromRowIndex: 0, fromDefinitionIndices: [] };
+
+    test('says when Claude suggested nothing, until the learner edits a meaning', async () => {
+      function improveMeanings(): MeaningSuggestions {
+        return { meanings: [{ english: 'dog', ...row }] };
+      }
+      await renderConnectedEditor({ improveMeanings }, kelevNote());
+      await clickImprove();
+      const name = '✓ Claude suggested no changes';
+      expect(screen.getByRole<HTMLButtonElement>('button', { name }).disabled).toBe(true);
+
+      await typeInto(input('English meaning'), 'hound');
+      expect(improveButton().disabled).toBe(false);
+      await typeInto(input('English meaning'), 'dog');
+      expect(screen.getByRole('button', { name })).toBeTruthy();
     });
   });
 
@@ -404,7 +424,8 @@ describe('CardEditor', () => {
         await choosePreposition('to save', 'אֶת');
         expect(improveButton().getAttribute('aria-busy')).toBe('true');
 
-        send({ meanings: [] });
+        const toSave = { english: 'to save', fromRowIndex: 2, fromDefinitionIndices: [] };
+        send({ meanings: [{ ...toSave, preposition: 'ל' }] });
         expect(await screen.findByRole('button', { name: '✓ Improved by Claude' })).toBeTruthy();
       });
     });
