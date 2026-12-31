@@ -30,6 +30,7 @@ const lashevet: MeaningsCase = {
   name: 'lashevet',
   request,
   expected: [{ meaning: 'sit', takes: ['none'] }],
+  reworded: [],
   combined: [[0, 1]],
   uncommon: [2],
 };
@@ -190,6 +191,7 @@ describe('gradeMeanings', () => {
         dictionaryPrepositions: [],
       },
       expected: [],
+      reworded: [],
       combined: [],
       uncommon: [],
     };
@@ -198,5 +200,25 @@ describe('gradeMeanings', () => {
       problems: [],
       lines: ['kelev:', '  dog from line 1'],
     });
+  });
+
+  test('names a line Claude should have worded better, and one it shouldn’t', () => {
+    const lines: Partial<MeaningsCase> = {
+      request: { ...request, meanings: [{ english: 'to sit' }] },
+      expected: [],
+      combined: [],
+      uncommon: [],
+    };
+    const row = { english: 'to sit', fromRowIndex: 0, fromDefinitionIndices: [0, 1, 2] };
+    function rewordingProblems(rewording: string | undefined, reworded: number[]) {
+      const meaning = { ...row, ...(rewording && { rewording }) };
+      return gradeMeanings(
+        { ...lashevet, ...lines, reworded },
+        { meanings: [meaning] },
+      ).problems.filter((problem) => /^(LEFT POOR|NITPICKED)/.test(problem));
+    }
+    expect(rewordingProblems(undefined, [0])).toEqual(['LEFT POOR lashevet: “to sit”']);
+    expect(rewordingProblems('to be seated', [])).toEqual(['NITPICKED lashevet: “to sit”']);
+    expect(rewordingProblems('to be seated', [0])).toEqual([]);
   });
 });

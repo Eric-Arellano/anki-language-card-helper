@@ -2,7 +2,7 @@ import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { describe, expect, test } from 'vitest';
 import { withWordingSwapped } from '../meanings/claudes-wording.ts';
 import type { Meaning, MeaningLine, OfferedLine } from '../meanings/line.ts';
-import { offered } from '../testing/meaning-lines.ts';
+import { offered, toSay as sayInClaudes, swap } from '../testing/meaning-lines.ts';
 import { withMeaningsImproved } from './improved-meanings.ts';
 import { meaningsRequest } from './meanings-request.ts';
 import type { MeaningsRequest, SuggestedMeaning } from './requests.ts';
@@ -366,10 +366,54 @@ describe('withMeaningsImproved', () => {
       ]);
     });
 
-    test('fills a typed line that holds a definition word for word', () => {
-      expect(
-        improve([{ english: 'to mean' }], [{ ...toSay, fromDefinitionIndices: [2] }], AMAR),
-      ).toEqual([{ english: 'to mean', preposition: 'את', claude: {} }]);
+    test('fills a typed line that holds a definition word for word, and offers Claude’s', () => {
+      const [definition = ''] = AMAR;
+      expect(improve([{ english: definition }], [toSay], AMAR.slice(0, 1))).toEqual([
+        {
+          english: definition,
+          preposition: 'את',
+          claude: {},
+          rewording: { claudes: 'to say' },
+        },
+      ]);
+    });
+
+    describe('and Claude words better', () => {
+      const rewordedRow: SuggestedMeaning = {
+        ...toSay,
+        rewording: 'to say',
+        fromRowIndex: 0,
+        fromDefinitionIndices: [],
+      };
+
+      test('keeps the learner’s, and offers Claude’s under it', () => {
+        const typed: MeaningLine = { english: 'to say things', preposition: 'את' };
+        expect(improve([typed], [rewordedRow])).toEqual([
+          { ...typed, claude: {}, rewording: { claudes: 'to say' } },
+        ]);
+      });
+
+      test.each<[string, MeaningLine]>([
+        ['is the learner’s already', { english: 'to say' }],
+        [
+          'is beside a definition already',
+          { ...swap(sayInClaudes), english: 'to say out loud', checked: true },
+        ],
+      ])('offers nothing where the wording %s', (_, line) => {
+        expect(improve([line], [rewordedRow])[0]?.rewording).toBeUndefined();
+      });
+
+      test.each<[string, MeaningLine]>([
+        ['Claude gave a definition', { ...sayInClaudes, checked: true }],
+        ['Wiktionary gave', { ...swap(sayInClaudes), checked: true }],
+        [
+          'Claude offered for a typed meaning',
+          { english: 'to say', rewording: { claudes: 'to say', learners: 'to speak' } },
+        ],
+      ])('never rewords the wording %s', (_, line) => {
+        const [improved] = improve([line], [{ ...rewordedRow, rewording: 'to utter' }]);
+        expect(improved?.rewording).toEqual(line.rewording);
+      });
     });
   });
 

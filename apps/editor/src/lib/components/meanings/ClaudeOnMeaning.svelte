@@ -1,6 +1,7 @@
 <script lang="ts">
 import type {
   NewFromClaude,
+  swappableRewording,
   swappableWording,
 } from '@anki-hebrew/card/meanings/claudes-wording.ts';
 import { type PrepositionNote, prepositionLabel } from '@anki-hebrew/card/meanings/line.ts';
@@ -12,6 +13,8 @@ let {
   origin,
   otherWording,
   onswap,
+  rewording,
+  onreword,
   note,
 }: {
   // The definitions of Wiktionary's that Claude combined into the meaning, if it did.
@@ -21,9 +24,19 @@ let {
   origin: NewFromClaude | undefined;
   otherWording: ReturnType<typeof swappableWording>;
   onswap: () => void;
+  // For a meaning the learner worded: Claude's wording, or theirs once the meaning uses Claude's.
+  rewording: ReturnType<typeof swappableRewording>;
+  onreword: () => void;
   note: PrepositionNote | undefined;
 } = $props();
 </script>
+
+{#snippet swappable(source: string, english: string, onuse: () => void)}
+  <p class="hint">
+    {source}: “<bdi class="break-words" lang="en">{english}</bdi>” ·
+    <LinkButton aria-label="Use this wording: {english}" onclick={onuse}>Use this</LinkButton>
+  </p>
+{/snippet}
 
 <!-- Wiktionary's words are isolated, since a definition can quote Hebrew. -->
 {#if combined.length > 0}
@@ -53,14 +66,19 @@ let {
   </p>
 {/if}
 {#if otherWording !== undefined}
-  <p class="hint">
-    {otherWording.source === 'claude' ? 'Claude' : 'Wiktionary'}{otherWording.isEdited
-      ? ', with your edits'
-      : ''}: “<bdi class="break-words" lang="en">{otherWording.english}</bdi>” ·
-    <LinkButton aria-label="Use this wording: {otherWording.english}" onclick={onswap}>
-      Use this
-    </LinkButton>
-  </p>
+  {@const source = otherWording.source === 'claude' ? 'Claude' : 'Wiktionary'}
+  {@render swappable(
+    otherWording.isEdited ? `${source}, with your edits` : source,
+    otherWording.english,
+    onswap,
+  )}
+{/if}
+{#if rewording !== undefined}
+  {@render swappable(
+    rewording.source === 'claude' ? 'Claude' : 'Yours',
+    rewording.english,
+    onreword,
+  )}
 {/if}
 {#if note !== undefined}
   <p class="hint">

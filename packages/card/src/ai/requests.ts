@@ -55,6 +55,8 @@ export type SuggestedMeaning = {
   preposition?: PrepositionChoice;
   /** The index of the request's row this keeps, or gives another preposition. */
   fromRowIndex?: number;
+  /** For a row, wording that Claude thinks is better than the learner's. */
+  rewording?: string;
   /** The indices of the request's `dictionaryDefinitions` this is drawn from, each once. */
   fromDefinitionIndices: number[];
   /** Where this combines definitions, a short wording for each one alone. */

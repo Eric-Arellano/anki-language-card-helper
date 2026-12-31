@@ -35,6 +35,7 @@ const meaningSchema = z.object({
   definitions: z.array(z.number().int()),
   english: z.string(),
   separately: z.array(z.object({ definition: z.number().int(), english: z.string() })),
+  rewording: z.string().optional(),
 });
 const verbMeaningSchema = meaningSchema.extend({
   preposition: z.enum(PREPOSITION_CHOICES),
@@ -75,6 +76,11 @@ function systemPrompt(rules: MeaningRules): string {
     section(`The learner’s lines${rules.lineFormat ?? ''}:`, [
       'Keep each of them, in order, before the dictionary’s, with its exact wording, and set ' +
         '`from` to its number.',
+      'Suggest a `rewording` for a line that would make a poor flashcard: its English is wrong for ' +
+        `the ${rules.called}, is longer than it needs to be, or doesn’t say which sense or how much ` +
+        'of the English it means. The learner sees your wording beside theirs, and chooses. Keep to ' +
+        'the sense they wrote, and leave any other sense to a meaning of its own. Most lines are ' +
+        'fine, so suggest nothing for a mere matter of taste.',
       ...rules.lines,
     ]),
     ...rules.adding,
@@ -106,6 +112,8 @@ function systemPrompt(rules: MeaningRules): string {
       '`separately`: an empty list, unless the meaning combines definitions. Then, for each ' +
         'definition, its number and the short English it would have as a meaning of its own, worded ' +
         'to tell it from the others.',
+      '`rewording`: only for one of the learner’s lines that needs it, the English you would give it, ' +
+        'written as the deck writes it. Otherwise, leave it out.',
       ...rules.answerFields,
     ]),
   ].join('\n\n');
@@ -207,15 +215,23 @@ function separateWordings(
 /**
  * What of `answer` passes the guards, with Claude's 1-based numbers turned into indices among the
  * request's rows and definitions. A meaning whose English fails is dropped, and so is one only from
- * definitions that are covered. A note or a separate wording that fails is left off. A meaning
- * Claude gives both a row and a definition becomes one for each, since each has a line.
+ * definitions that are covered. A note, a rewording or a separate wording that fails is left off. A
+ * meaning Claude gives both a row and a definition becomes one for each, since each has a line.
  */
 export function toMeaningSuggestions(
   answer: Answer,
   { meanings: rows, dictionaryDefinitions }: MeaningsRequest,
 ): MeaningSuggestions {
   const meanings = answer.meanings.flatMap(
-    ({ from, definitions, english, separately, preposition, note }): SuggestedMeaning[] => {
+    ({
+      from,
+      definitions,
+      english,
+      separately,
+      rewording,
+      preposition,
+      note,
+    }): SuggestedMeaning[] => {
       if (!isEnglishLine(english)) return [];
       const fromRowIndex = indexOf(from, rows.length);
       const fromDefinitionIndices = [...new Set(definitions)].flatMap((number) => {
@@ -228,7 +244,17 @@ export function toMeaningSuggestions(
         ...(note != null && isPlainLine(note) ? { note: note.trim() } : {}),
       };
       const onRow =
-        fromRowIndex === undefined ? [] : [{ ...meaning, fromRowIndex, fromDefinitionIndices: [] }];
+        fromRowIndex === undefined
+          ? []
+          : [
+              {
+                ...meaning,
+                fromRowIndex,
+                fromDefinitionIndices: [],
+                ...(rewording !== undefined &&
+                  isEnglishLine(rewording) && { rewording: rewording.trim() }),
+              },
+            ];
       const isFromNone = fromDefinitionIndices.length === 0;
       if (isFromNone && (onRow.length > 0 || definitions.length > 0)) return onRow;
       const alone = separateWordings(separately, fromDefinitionIndices);

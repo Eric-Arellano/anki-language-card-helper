@@ -8,6 +8,8 @@ import { type Held, pairRows } from '@anki-hebrew/card/changed-from.ts';
 import {
   combinedDefinitions,
   newFromClaude,
+  rewordingSwapped,
+  swappableRewording,
   swappableWording,
   withWordingSwapped,
 } from '@anki-hebrew/card/meanings/claudes-wording.ts';
@@ -124,6 +126,7 @@ const pairing = $derived(
     {#each meanings as line (line.key ?? line)}
       {@const combined = combinedDefinitions(meanings, line)}
       {@const otherWording = swappableWording(meanings, line)}
+      {@const rewording = swappableRewording(meanings, line)}
       {@const origin = newFromClaude(meanings, line)}
       {@const note = prepositions && currentNote(line)}
       {@const separated = separatedLines(meanings, line)}
@@ -192,7 +195,7 @@ const pairing = $derived(
             {/if}
           </div>
         </div>
-        {#if combined.length > 0 || (otherWording ?? origin ?? note) !== undefined}
+        {#if combined.length > 0 || (otherWording ?? rewording ?? origin ?? note) !== undefined}
           <!-- Under the English, past the checkbox. -->
           <div class={{ 'ps-7': offersLines }}>
             <ClaudeOnMeaning
@@ -201,6 +204,8 @@ const pairing = $derived(
               {origin}
               {otherWording}
               onswap={() => (meanings = withWordingSwapped(meanings, line))}
+              {rewording}
+              onreword={() => Object.assign(line, rewordingSwapped(line))}
               {note}
             />
           </div>

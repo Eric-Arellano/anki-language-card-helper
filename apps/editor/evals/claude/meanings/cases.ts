@@ -14,6 +14,8 @@ export type MeaningsCase = {
   name: string;
   request: MeaningsRequest;
   expected: { meaning: string; takes?: PrepositionChoice[]; wording?: RegExp }[];
+  /** Indices of the learner's lines that make a poor flashcard, so Claude should word them better. */
+  reworded: number[];
   /** Indices of the definitions that say the same thing, and no others may combine. */
   combined: number[][];
   /** Indices of the definitions to label, and to list after the everyday ones. */
@@ -22,7 +24,7 @@ export type MeaningsCase = {
   first?: number;
 };
 
-type Expectations = Partial<Pick<MeaningsCase, 'combined' | 'uncommon' | 'first'>>;
+type Expectations = Partial<Pick<MeaningsCase, 'reworded' | 'combined' | 'uncommon' | 'first'>>;
 
 // `lines` are the list before the definitions it lacks join it. One the learner typed that holds a
 // definition word for word stands for it, as checking it does.
@@ -55,6 +57,7 @@ function verb(
     name,
     request: meaningsRequest({ partOfSpeech: 'verb', word, pointed, meanings }, entry),
     expected,
+    reworded: [],
     combined: [],
     uncommon: [],
     ...expectations,
@@ -65,14 +68,14 @@ function entryFor([title, pointed]: [string, string], definitions: string[]) {
   return { id: 1, title, pointed, definitions, roots: [], alternatives: [] };
 }
 
-/** A word of another part of speech, with nothing typed beside its definitions. */
+/** A word of another part of speech, with nothing typed beside its definitions but `lines`. */
 function other(
   name: string,
   partOfSpeech: Exclude<PartOfSpeech, 'verb'>,
   [word, pointed]: [string, string],
   definitions: string[],
   expected: (string | MeaningsCase['expected'][number])[],
-  expectations: Expectations = {},
+  { lines = [], ...expectations }: Expectations & { lines?: MeaningLine[] } = {},
 ): MeaningsCase {
   // Only the definitions of an entry that isn't a verb's reach the request.
   const entry: DictionaryCandidate = {
@@ -80,11 +83,12 @@ function other(
     wiktionaryPartOfSpeech: partOfSpeech,
     partOfSpeech: 'other',
   };
-  const meanings = withDefinitionsOffered([], definitions);
+  const meanings = withDefinitionsOffered(lines, definitions);
   return {
     name,
     request: meaningsRequest({ partOfSpeech, word, pointed, meanings }, entry),
     expected: expected.map((one) => (typeof one === 'string' ? { meaning: one } : one)),
+    reworded: [],
     combined: [],
     uncommon: [],
     ...expectations,
@@ -94,6 +98,14 @@ function other(
 // The definitions are Wiktionary's, as the dictionary holds them.
 const LISHMOR: [string, string] = ['לשמור', 'לִשְׁמֹר'];
 const LISHMOR_DEFINITIONS = ['to guard', '(by extension) to keep', '(computing) to save'];
+const KELEV: [string, string] = ['כלב', 'כֶּלֶב'];
+const KELEV_DEFINITIONS = [
+  'dog (the species Canis familiaris (sometimes designated Canis lupus familiaris), ' +
+    'domesticated for thousands of years and of highly variable appearance because of human ' +
+    'breeding)',
+  '(derogatory) scoundrel, bitch',
+];
+const KELEV_TOO_LONG = { english: 'dog, an animal that people keep as a pet at home' };
 // Brackets say how much of the English the Hebrew covers, or there are none to say it.
 const BRACKETED = /\(/;
 const BARE = /^[^(]*$/;
@@ -278,6 +290,8 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     ],
     [{ english: 'to see' }, { english: 'to watch' }],
     [{ meaning: 'see', takes: ['את', 'ב'] }],
+    // לראות is “to watch” only for a show or a game, since watching a person is להסתכל.
+    { reworded: [1] },
   ),
   verb(
     'lehitkasher, blank',
@@ -374,13 +388,8 @@ export const MEANINGS_CASES: MeaningsCase[] = [
   other(
     'kelev, for its long definition',
     'noun',
-    ['כלב', 'כֶּלֶב'],
-    [
-      'dog (the species Canis familiaris (sometimes designated Canis lupus familiaris), ' +
-        'domesticated for thousands of years and of highly variable appearance because of human ' +
-        'breeding)',
-      '(derogatory) scoundrel, bitch',
-    ],
+    KELEV,
+    KELEV_DEFINITIONS,
     [{ meaning: 'dog', wording: BARE }, 'scoundrel'],
     { uncommon: [1] },
   ),
@@ -430,6 +439,27 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     ['only', 'however', 'indeed'],
     { uncommon: [1, 2] },
   ),
+
+  // As a word made before the learner had Claude.
+  other('nachon, typed and fine', 'adjective', ['נכון', 'נָכוֹן'], ['Right, correct.'], ['correct'], {
+    lines: [{ english: 'correct' }],
+  }),
+  other('kelev, typed too long', 'noun', KELEV, [], ['dog'], {
+    lines: [KELEV_TOO_LONG],
+    reworded: [0],
+  }),
+  other(
+    'kelev, typed too long beside its definitions',
+    'noun',
+    KELEV,
+    KELEV_DEFINITIONS,
+    ['dog', 'scoundrel'],
+    { lines: [KELEV_TOO_LONG], reworded: [0], uncommon: [1] },
+  ),
+  other('sefer, typed wrong', 'noun', ['ספר', 'סֵפֶר'], [], ['library'], {
+    lines: [{ english: 'library' }],
+    reworded: [0],
+  }),
 
   // English that everyday Hebrew splits between this word and another, so the meaning says which
   // part is this one's. Another English word can say it too, like “old, elderly”.
