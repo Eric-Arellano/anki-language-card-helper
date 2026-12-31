@@ -111,10 +111,24 @@ const saving = createSaving({
 // Only for an edit, where it checks a note with nothing to save. A new word's check stops at the
 // review anyway, where a fix can be checked again.
 const checksOnly = $derived(claudeReady && partOfSpeech !== undefined && heldNote !== undefined);
+// While Claude's answer shows and still holds, checking again would only show it again.
+const isChecked = $derived(
+  saving.status.kind === 'checked' && check.checking?.kind === 'checked' && !check.outdated,
+);
+// The tick only when Claude found nothing, since above a list of problems it would say that the word
+// passed.
+const checkedLabel = $derived(
+  check.checking?.kind === 'checked' && check.checking.findings.length === 0
+    ? '✓ Checked by Claude'
+    : 'Checked by Claude',
+);
+// Whether the bar offers to ask Claude before a save. The review reuses an answer that still holds,
+// so then a save costs nothing.
+const offersCheck = $derived(claudeReady && !isChecked);
 const checkLabel = $derived(heldNote === undefined ? 'Check and add' : 'Check and save');
 // The button that skips Claude's check, which says so only beside one that checks.
 const skipCheckLabel = $derived.by(() => {
-  if (!claudeReady) return heldNote === undefined ? 'Add' : 'Save';
+  if (!offersCheck) return heldNote === undefined ? 'Add' : 'Save';
   return heldNote === undefined ? 'Add without check' : 'Save without check';
 });
 // Until the human changes the note they just added or saved, moving on is what's left to do.
@@ -212,17 +226,17 @@ function focusUnlessOutdated(element: HTMLElement) {
     {/if}
     <button type="button" onclick={saving.cancel}>Cancel</button>
   {:else}
-    <!-- One button with or without Claude, so it keeps its focus when Claude turns off. -->
+    <!-- One button whether or not it checks, so it keeps its focus when Claude answers or turns off. -->
     <SaveBarButton
-      label={claudeReady ? checkLabel : skipCheckLabel}
+      label={offersCheck ? checkLabel : skipCheckLabel}
       primary={!nextWordLeads}
-      asksClaude={claudeReady}
+      asksClaude={offersCheck}
       hasShortcut
       disabled={!saving.canReview}
       title={blockerTitle}
       onclick={() => saving.review({ withClaude: claudeReady })}
     />
-    {#if claudeReady}
+    {#if offersCheck}
       <button
         type="button"
         disabled={!saving.canReview}
@@ -234,8 +248,9 @@ function focusUnlessOutdated(element: HTMLElement) {
     {/if}
     {#if checksOnly}
       <SaveBarButton
-        label="Check only"
-        asksClaude
+        label={isChecked ? checkedLabel : 'Check only'}
+        asksClaude={!isChecked}
+        done={isChecked}
         disabled={saving.status.kind === 'sending'}
         onclick={saving.checkOnly}
       />

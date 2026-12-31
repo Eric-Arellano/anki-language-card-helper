@@ -11,6 +11,7 @@ let {
   asksClaude = false,
   hasShortcut = false,
   disabled = false,
+  done = false,
   title,
   onmount,
   onclick,
@@ -22,6 +23,8 @@ let {
   // Whether Cmd+Enter does what a click does. `SaveBar` listens for the keys.
   hasShortcut?: boolean;
   disabled?: boolean;
+  // Grayed out as `disabled` is, but keeps the focus, for a click that would only repeat the last one.
+  done?: boolean;
   title?: string;
   // Runs again whenever a new function is passed.
   onmount?: Attachment<HTMLButtonElement>;
@@ -35,11 +38,12 @@ const id = $props.id();
   type="button"
   class={primary ? 'button-primary' : undefined}
   {disabled}
+  aria-disabled={done || undefined}
   {title}
   aria-describedby={asksClaude ? `${id}-cost` : undefined}
   aria-keyshortcuts={hasShortcut ? 'Meta+Enter Control+Enter' : undefined}
   {@attach onmount}
-  {onclick}
+  onclick={done ? undefined : onclick}
 >
   {label}
   {#if asksClaude}
