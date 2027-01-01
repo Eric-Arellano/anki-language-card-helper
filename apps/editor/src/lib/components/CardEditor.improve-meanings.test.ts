@@ -166,6 +166,21 @@ describe('CardEditor', () => {
       expect(done.disabled).toBe(true);
       expect(englishMeanings()).toEqual(['dog', '(derogatory) scoundrel, bastard']);
     });
+
+    test('still offers a picked entry’s definition that a typed meaning covers', async () => {
+      const [longDog, scoundrel] = kelevEntry.definitions;
+      await renderConnectedEditor({
+        lookup: foundInDictionary(kelevEntry),
+        improveMeanings: () => ({
+          meanings: [{ english: 'dog', fromRowIndex: 0, fromDefinitionIndices: [0] }],
+        }),
+      });
+      await typeInto(input('English meaning'), 'dog');
+      await pickEntry(kelevEntry);
+      await clickImprove();
+      expect(englishMeanings()).toEqual(['dog']);
+      expect(offeredMeanings()).toEqual([longDog, scoundrel]);
+    });
   });
 
   test('searches for pictures with Claude’s phrase, until the meaning is reworded', async () => {
@@ -197,7 +212,10 @@ describe('CardEditor', () => {
       const lookup = foundInDictionary(kelevEntry, amarEntry);
       function improveMeanings(): MeaningSuggestions {
         return {
-          meanings: [{ english: 'dog', ...row }, ...kelevShortened.meanings],
+          meanings: [
+            { english: 'dog', fromRowIndex: 0, fromDefinitionIndices: [0] },
+            ...kelevShortened.meanings.slice(1),
+          ],
         };
       }
       await renderConnectedEditor({ lookup, improveMeanings }, kelevNote());

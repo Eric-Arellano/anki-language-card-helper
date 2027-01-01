@@ -31,8 +31,8 @@ const toTell: SuggestedMeaning = {
 const STARTED = { checked: true, startedChecked: true } as const;
 const UNCHECKED = { checked: false } as const;
 
-const NEW = { isSaved: false };
-const SAVED = { isSaved: true };
+const NEW = { isSaved: false, isEntryPicked: true };
+const SAVED = { isSaved: true, isEntryPicked: false };
 
 /** A definition's line after Claude answered, which skipped it unless `line` says more. */
 function answered(definition: string, line: Partial<OfferedLine> = {}): OfferedLine {
@@ -426,6 +426,43 @@ describe('withMeaningsImproved', () => {
         const [improved] = improve([line], [{ ...rewordedRow, rewording: 'to utter' }]);
         expect(improved?.rewording).toEqual(line.rewording);
       });
+    });
+  });
+
+  describe('with a definition that a line of the learner’s covers', () => {
+    const typed: MeaningLine = { english: 'to say', preposition: 'את' };
+    const covering = { ...toSay, fromRowIndex: 0 };
+    const PICKED = { isSaved: true, isEntryPicked: true };
+
+    test.each<[string, Partial<OfferedLine>, Partial<OfferedLine>]>([
+      ['offers it still, where the learner picked the entry', UNCHECKED, UNCHECKED],
+      ['takes it off the card, where it only started there', STARTED, UNCHECKED],
+      ['leaves it on the card, where the learner added it', { checked: true }, { checked: true }],
+    ])('%s', (_, before, after) => {
+      expect(improve([typed, { ...say, ...before }], [covering], AMAR, PICKED)).toEqual(
+        expect.arrayContaining([{ ...typed, claude: {} }, answered('to say, tell', after)]),
+      );
+    });
+
+    test('doesn’t offer it, where the learner didn’t pick the entry', () => {
+      expect(improve([typed, say, intend], [covering], AMAR, SAVED)).toEqual([
+        { ...typed, claude: {} },
+        answered('to intend'),
+      ]);
+    });
+
+    test('offers what it means with another preposition', () => {
+      expect(improve([typed, say], [covering, toTell], AMAR, SAVED)).toEqual([
+        { ...typed, claude: {} },
+        reworded(toTell, 'to say, tell'),
+      ]);
+    });
+
+    test('offers it, where the line has been edited since', () => {
+      const edited: MeaningLine = { english: 'to shout' };
+      expect(
+        withMeaningsImproved([edited, say], requestFor([typed, say], AMAR), [covering], SAVED),
+      ).toEqual([edited, answered('to say, tell')]);
     });
   });
 

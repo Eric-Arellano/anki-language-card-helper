@@ -57,7 +57,10 @@ export type SuggestedMeaning = {
   fromRowIndex?: number;
   /** For a row, wording that Claude thinks is better than the learner's. */
   rewording?: string;
-  /** The indices of the request's `dictionaryDefinitions` this is drawn from, each once. */
+  /**
+   * The indices of the request's `dictionaryDefinitions` this is drawn from, each once. For a row, those
+   * that say nothing it doesn't.
+   */
   fromDefinitionIndices: number[];
   /** Where this combines definitions, a short wording for each one alone. */
   separately?: { definitionIndex: number; english: string }[];

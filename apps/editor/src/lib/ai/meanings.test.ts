@@ -242,14 +242,19 @@ describe('toMeaningSuggestions', () => {
     });
   });
 
-  describe('a meaning of both a row and a definition', () => {
-    test('is one for each', () => {
+  describe('a meaning of both a row and definitions', () => {
+    test('is the row’s, which covers them and needs no wording for each', () => {
+      const separately = [
+        { definition: 1, english: 'to guard' },
+        { definition: 2, english: 'to keep' },
+      ];
       expect(
-        toMeaningSuggestions({ meanings: [answerLine({ from: 1, definitions: [2] })] }, lishmor)
-          .meanings,
+        toMeaningSuggestions(
+          { meanings: [answerLine({ from: 1, definitions: [1, 2], separately })] },
+          lishmor,
+        ).meanings,
       ).toEqual([
-        { english: 'to keep', preposition: 'את', fromRowIndex: 0, fromDefinitionIndices: [] },
-        { english: 'to keep', preposition: 'את', fromDefinitionIndices: [1] },
+        { english: 'to keep', preposition: 'את', fromRowIndex: 0, fromDefinitionIndices: [0, 1] },
       ]);
     });
   });

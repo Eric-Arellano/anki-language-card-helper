@@ -100,6 +100,7 @@ async function fillWord(
   const improved = await suggestMeanings(asked, claude);
   const meanings = withMeaningsImproved(started.meanings, asked, improved.meanings, {
     isSaved: false,
+    isEntryPicked: true,
   });
   const inputs = { ...started, meanings };
 

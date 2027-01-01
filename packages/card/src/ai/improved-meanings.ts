@@ -1,10 +1,11 @@
 // How Claude's answer to “Improve with Claude” improves the list of a word's meanings.
 //
 // Claude edits the list, and the learner chooses from it. So an answer never takes a definition out
-// of the list, or changes what the learner typed, added or removed. Better wording for what they typed
-// waits under it. On a new word, a line Claude adds starts on the card, as Wiktionary's do, but for a
-// rare sense or part of a definition the learner removed. On a saved word it is only offered, since the
-// learner already chose what that card teaches.
+// of the list of an entry they picked, or changes what the learner typed, added or removed. Better
+// wording for what they typed waits under it. On a new word, a line Claude adds starts on the card, as
+// Wiktionary's do, but for a rare sense or part of a definition the learner removed. On a saved word it
+// is only offered, since the learner already chose what that card teaches. A definition that says only
+// what a line of theirs does never starts on the card, and isn't offered unless they picked its entry.
 // *Rejected: only offering Claude's new lines on a new word too, because a card then quietly loses half
 // of a meaning that Claude split.*
 // *Rejected: replacing the meanings with the answer whole, because which meanings to learn is the
@@ -36,6 +37,8 @@ import type { MeaningsRequest, SuggestedMeaning } from './requests.ts';
 type Placed = {
   suggestion: SuggestedMeaning;
   definitions: readonly string[];
+  /** For one of the learner's lines, the definitions that say nothing it doesn't. */
+  covers: readonly string[];
   /** Claude's wording for each definition alone, where it gave one. */
   alone: ReadonlyMap<string, string>;
   about: MeaningLine | undefined;
@@ -44,13 +47,14 @@ type Placed = {
 /**
  * The lines improved by Claude's answer to `asked`. They may have changed since Claude was asked, so
  * the answer applies to each line as it is now, and what Claude said of a line since gone is dropped.
- * The typed lines are all still there, in the same order. `isSaved` is whether Anki holds the word.
+ * The typed lines are all still there, in the same order. `isSaved` is whether Anki holds the word, and
+ * `isEntryPicked` whether the learner asked to see the entry's definitions.
  */
 export function withMeaningsImproved(
   lines: readonly MeaningLine[],
   asked: MeaningsRequest,
   suggested: readonly SuggestedMeaning[],
-  { isSaved }: { isSaved: boolean },
+  { isSaved, isEntryPicked }: { isSaved: boolean; isEntryPicked: boolean },
 ): MeaningLine[] {
   const placed = suggested.map((suggestion) => place(suggestion, lines, asked));
   const used = placed.filter((each) => isUsed(each, placed, lines));
@@ -76,11 +80,15 @@ export function withMeaningsImproved(
     };
   });
   const gone = new Set<MeaningLine>(improved.flatMap(({ combined }) => combined));
-  const untouched = lines.flatMap((line, was) =>
-    reworked.has(line) || gone.has(line)
-      ? []
-      : [{ line: isOffered(line) ? { claude: {}, ...line } : line, rank: rankSkipped(line), was }],
-  );
+  const covered = used.flatMap(({ covers }) => covers);
+  const untouched = lines.flatMap((line, was) => {
+    if (reworked.has(line) || gone.has(line)) return [];
+    const isRepeat = isOffered(line) && standsForAny(line, covered);
+    const left = isRepeat ? { ...withoutCheck(line), ...checkAmong([line], false) } : line;
+    if (isRepeat && !left.checked && !isEntryPicked) return [];
+    const answered = isOffered(left) ? { claude: {}, ...left } : left;
+    return [{ line: answered, rank: rankSkipped(answered), was }];
+  });
   return inClaudesOrder([...improved, ...untouched]);
 }
 
@@ -89,9 +97,11 @@ function place(
   lines: readonly MeaningLine[],
   asked: MeaningsRequest,
 ): Placed {
-  const definitions = suggestion.fromDefinitionIndices.flatMap(
+  const named = suggestion.fromDefinitionIndices.flatMap(
     (index) => asked.dictionaryDefinitions[index]?.english ?? [],
   );
+  const isRow = suggestion.fromRowIndex !== undefined;
+  const definitions = isRow ? [] : named;
   const drawnFrom = lines.filter(
     (line) => line.claude === undefined && standsForAny(line, definitions),
   );
@@ -102,6 +112,7 @@ function place(
   return {
     suggestion,
     definitions,
+    covers: isRow ? named : [],
     alone: new Map(alone),
     about:
       lineAsked(lines, asked, suggestion.fromRowIndex) ?? linesOnCard(drawnFrom)[0] ?? drawnFrom[0],
@@ -286,7 +297,8 @@ const UNCHECKED: Check = { checked: false };
 const STARTS_CHECKED: Check = { checked: true, startedChecked: true };
 
 // For a line in place of `lines`, which stays checked if the learner checked one of them or chose
-// its preposition. One that only started checked goes off the card once Claude labels it rare.
+// its preposition. One that only started checked goes off the card unless it still `starts`, which a
+// rare sense doesn't, nor one that a line of the learner's covers.
 function checkAmong(lines: readonly OfferedLine[], starts: boolean): Check {
   const checked = lines.filter((line) => line.checked);
   if (checked.some(isLearnersChoice)) return { checked: true };

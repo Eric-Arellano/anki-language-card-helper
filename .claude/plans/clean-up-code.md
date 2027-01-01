@@ -30,7 +30,6 @@ Surveyed on 2026-12-31, at #546:
 - **Each later PR lands before the feature that builds on it:**
   - PR 1 before “An example goes with its meaning” in `fill-in-with-claude.md` and “Choose your Hebrew level” in
     `fit-examples-to-the-learner.md`.
-  - PR 5 before “No meaning twice” in `stop-claude-repeating-meanings.md`.
   - PR 6 before “Offer tricky forms in one place” in `detect-tricky-forms.md`.
   - PR 8 before “Offer a check only for what the learner typed” in `fill-in-with-claude.md`.
   - PRs 9 and 10 before “Add many words at once” in `ready-made-word-sets.md`.

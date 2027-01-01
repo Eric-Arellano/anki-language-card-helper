@@ -141,6 +141,7 @@ async function improve(): Promise<string | undefined> {
   }
   const improved = withMeaningsImproved(now.lines, asked, answer.meanings, {
     isSaved: held !== undefined,
+    isEntryPicked: lookup.picked !== undefined,
   });
   const listed = withRowToFill(
     lookup.picked === undefined ? withoutRepeatedOffers(improved) : improved,
