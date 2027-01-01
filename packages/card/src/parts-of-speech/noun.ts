@@ -107,11 +107,14 @@ export function nounDraftFrom({
   };
 }
 
-export function labeledNounForms({ plural, feminine, femininePlural }: NounDraft): LabeledForm[] {
+export function labeledNounForms(noun: NounInputs): LabeledForm[] {
+  if (noun.pluralOnly) return [];
+  const plural = { label: 'plural', form: noun.plural };
+  if (noun.gender !== 'm') return [plural];
   return [
-    { label: 'plural', form: plural },
-    { label: 'feminine', form: feminine },
-    { label: 'feminine plural', form: femininePlural },
+    plural,
+    { label: 'feminine', form: noun.feminine },
+    { label: 'feminine plural', form: noun.femininePlural },
   ];
 }
 

@@ -3,7 +3,7 @@ import type { WordUsage } from '@anki-hebrew/hebrew/usage.ts';
 import type { CardInputsDraft } from './inputs.ts';
 import { labeledAdjectiveForms } from './parts-of-speech/adjective.ts';
 import { type LabeledForm, labeledLine } from './parts-of-speech/forms.ts';
-import { labeledNounForms } from './parts-of-speech/noun.ts';
+import { completeNoun, labeledNounForms } from './parts-of-speech/noun.ts';
 import { labeledVerbForms } from './parts-of-speech/verb.ts';
 
 // A preposition's and other's are typed into `Forms` by hand, one `label: form` line each. Unlike
@@ -14,8 +14,10 @@ function formsFieldLines(formsField: string): LabeledForm[] {
 
 function allLabeledForms(inputs: CardInputsDraft, formsField: string): LabeledForm[] {
   switch (inputs.partOfSpeech) {
-    case 'noun':
-      return labeledNounForms(inputs.noun);
+    case 'noun': {
+      const noun = completeNoun(inputs.noun);
+      return noun === undefined ? [] : labeledNounForms(noun);
+    }
     case 'verb':
       return labeledVerbForms(inputs.verb);
     case 'adjective':
@@ -30,7 +32,10 @@ function allLabeledForms(inputs: CardInputsDraft, formsField: string): LabeledFo
   }
 }
 
-/** The word's other forms that the inputs and `Forms` hold, trimmed, leaving out the blank. */
+/**
+ * The word's other forms that the inputs and `Forms` hold, trimmed, leaving out the blank and any that
+ * the grammar hides.
+ */
 export function labeledForms(inputs: CardInputsDraft, formsField: string): LabeledForm[] {
   return allLabeledForms(inputs, formsField)
     .map(({ label, form }) => ({ label, form: form.trim() }))

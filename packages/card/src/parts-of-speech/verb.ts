@@ -178,9 +178,14 @@ export function verbDraftFrom({
   };
 }
 
-export function labeledVerbForms({ pastPointed, present, future }: VerbDraft): LabeledForm[] {
+export function labeledVerbForms({
+  binyan,
+  pastPointed,
+  present,
+  future,
+}: VerbDraft): LabeledForm[] {
   return [
-    { label: 'past (he)', form: pastPointed },
+    ...(hasInfinitive(binyan) ? [{ label: 'past (he)', form: pastPointed }] : []),
     { label: 'present (he)', form: present },
     { label: 'future (he)', form: future },
   ];
