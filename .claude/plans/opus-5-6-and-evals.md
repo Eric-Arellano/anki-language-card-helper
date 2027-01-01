@@ -56,9 +56,12 @@ The evals say whether a prompt works, and `fill-in-with-claude.md`, `fit-example
 - `check/grade.ts` also grades the rewrite, for the cases with one right fix. Today it grades only which field was
   named.
 - **`pnpm eval fill` runs the steps in order on about 20 words**, each step on what the last one gave. It prints each
-  card, then has the check read it, and any finding is a problem. This is the trial above, kept:
-  `fill-in-with-claude.md` leaves the check out of its button because the check found nothing, and this says when that
-  stops being true. Its words come from the fixture dictionary.
+  card, then has the check read it, and any finding is a problem. This is the trial above, kept. Its words come from the
+  fixture dictionary, and כלב is one of them, because the check found a mistake in what Claude wrote for it.
+- **One run of `fill` on 60 words then decides whether the button in `fill-in-with-claude.md` ends with a check.** That
+  plan says how. The trial's 20 words were too few to tell. The run costs about $2.40, so **ask me first.** All
+  60 are words outside the usual 20, which the fixture dictionary has enough of. Counting כלב, picked because Claude got
+  it wrong, would skew the answer.
 - The README says what a run of each costs. By the trial's prices, before caching: about $1 for `meanings`, $0.80 for
   `check`, $0.10 for `suggest` and $0.80 for `fill`.
 - Tests: the graders' new rules, and a run with a failed call in it, through a fake `ClaudeMessages`. **Trying it for
