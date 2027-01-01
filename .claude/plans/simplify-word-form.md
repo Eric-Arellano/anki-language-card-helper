@@ -108,8 +108,7 @@ subtitles:
 
 ### Comments
 
-- **Comments stays in “Make your cards better”, with a row of its own from the start**, like Examples. Today it waits behind
-  a button in the “More” row, which holds nothing else.
+- **Comments stays in “Make your cards better”, with a row of its own from the start**, like Examples.
 - **The row starts as buttons, and the field shows once it holds text or the learner clicks to write**, since most words have
   no comment:
 
@@ -119,8 +118,9 @@ subtitles:
   adds, as it does today: “+ Add a comment to show with the answer”.
 - **It is called a comment everywhere**, so the card says “Comment:” in place of “Note:”. *Rejected: “Tip”, because a comment is
   more like a note on how the word is used. Rejected: “Usage”, because it doesn't fit 4 of my 12.*
-- **The help shows the most common use**, which word to choose: “סטודנט is for university students” for תלמיד. Today's example
-  is a homophone, which is a word to look up, and only 1 of my 12.
+- **The help shows the most common use**, which word to choose: “use סטודנט for university students” for תלמיד. *Rejected:
+  “סטודנט is for university students”, because a quote that starts in Hebrew is laid out right to left, which scrambles it.
+  Rejected: a homophone, because it is a word to look up, and only 1 of my 12.*
 
 ### The order of the form
 
@@ -180,16 +180,17 @@ subtitles:
     first.
   - Screenshots: `page/empty`, and `word` for the chips under the entries and for a word without any.
 
-## PR 4: Give Comments a row of its own
+## PR 4 (done): Give Comments a row of its own
 
 - `CommentsRow.svelte` always shows once the word has a part of speech, with its button until the field shows. The “More” row goes,
   since nothing else is in it.
-- The row takes Claude's button the way `ExamplesRow.svelte` does, so adding it later moves nothing.
+- Claude's button goes before the row's own, as in `ExamplesRow.svelte`, which then says “+ Write your own”. `CommentsRow.svelte`
+  has no place for it until `fill-in-with-claude.md` adds it.
 - The three backs that say “Note:” say “Comment:”, with a new recorded
   version of each.
 - `field-help.ts` gets the new example, and so does “See a comment with the answer” in `better-cards.mdx`.
-- Tests: `CardEditor.comments.test.ts` opens the field from the row. Screenshots of `comments` and `better-cards`, and of one card's
-  back with a comment.
+- Tests: `CardEditor.comments.test.ts` opens the field from the row. Screenshots of `comments` and `better-cards`. אמא already has a
+  comment, so its backs in `cards` show the new label.
 
 ## Verification
 
