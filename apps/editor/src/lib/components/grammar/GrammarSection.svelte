@@ -57,7 +57,7 @@ let {
     {/if}
   {/snippet}
   {#if grammarFields.isOpen}
-    <GrammarInputs bind:inputs held={held?.inputs} choices={lookup.choices} {unoffered} />
+    <GrammarInputs bind:inputs held={held?.inputs} {lookup} {unoffered} />
     {#if inputs.partOfSpeech !== undefined && fieldsShownFor(inputs.partOfSpeech).includes('forms')}
       <FieldGrid>
         <TextField
@@ -70,14 +70,16 @@ let {
       </FieldGrid>
     {/if}
   {:else}
-    <GrammarSummary facts={grammarSummary(inputs, edits.forms, lookup.choices)} />
+    <GrammarSummary facts={grammarSummary(inputs, edits.forms, lookup)} />
     {#if lookup.picked !== undefined}
       {@const { entry } = lookup.picked}
-      {#each formsToChoose(inputs, lookup.choices) as form (form.name.one)}
+      {#each formsToChoose(inputs, lookup.choices) as form (form.key)}
         <FormChoices
           {form}
           word={entry.pointed ?? entry.title}
+          isDeclined={lookup.declinedForms.includes(form.key)}
           onchoose={(chosen) => (inputs = chosen)}
+          ondecline={() => lookup.declineForm(form.key)}
         />
       {/each}
     {/if}

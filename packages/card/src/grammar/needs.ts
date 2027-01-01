@@ -3,6 +3,7 @@
 import { hasInfinitive } from '@anki-hebrew/hebrew/binyan.ts';
 import { spellsWord } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
+import type { EntryPick } from '../entry/entry-pick.ts';
 import type { PrefillChoices } from '../entry/prefill.ts';
 import { type CardInputsDraft, hebrewWord, missingInputs } from '../inputs.ts';
 import { type GrammarForm, shownForms, shownRoot } from './forms.ts';
@@ -56,6 +57,16 @@ function isAmong(value: string, offered: readonly string[]): boolean {
 export function formsToChoose(inputs: CardInputsDraft, choices: PrefillChoices): GrammarForm[] {
   return [...shownForms(inputs, choices), ...shownRoot(inputs, choices)].filter(
     ({ value, offered }) => offered.length > 1 && (value.trim() === '' || isAmong(value, offered)),
+  );
+}
+
+/** The forms still blank that Wiktionary lists several of, until the learner chooses one or none. */
+export function unansweredForms(
+  inputs: CardInputsDraft,
+  { choices, declinedForms }: Pick<EntryPick, 'choices' | 'declinedForms'>,
+): GrammarForm[] {
+  return formsToChoose(inputs, choices).filter(
+    ({ key, value }) => value.trim() === '' && !declinedForms.includes(key),
   );
 }
 

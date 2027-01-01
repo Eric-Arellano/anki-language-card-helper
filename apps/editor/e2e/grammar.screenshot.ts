@@ -25,8 +25,17 @@ test('verb-summary', async ({ page }) => {
 test('two-plurals', async ({ page }) => {
   await typeWordIntoNewCard(page, 'כנף');
   await pickWiktionaryEntry(page, /wing$/);
-  await expect(grammar(page).getByText(/Choose one:/)).toBeVisible();
+  await expect(grammar(page).getByText('Choose one')).toBeVisible();
   await expectScreenshots(grammar(page), 'two-plurals');
+  await grammar(page).getByRole('button', { name: 'Neither' }).click();
+  await expectScreenshots(grammar(page), 'neither-plural');
+});
+
+test('two-plurals-in-the-fields', async ({ page }) => {
+  await typeWordIntoNewCard(page, 'כנף');
+  await pickWiktionaryEntry(page, /wing$/);
+  await editGrammar(page);
+  await expectScreenshots(grammar(page), 'two-plurals-in-the-fields');
 });
 
 test('noun-with-feminine', async ({ page }) => {

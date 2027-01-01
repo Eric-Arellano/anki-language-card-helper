@@ -27,13 +27,14 @@ export function createGrammarFields({
     ...grammarNeeds(draft.inputs, lookup.choices),
     ...(lookup.picked === undefined && !isInAnki() ? (['filledInByHand'] as const) : []),
   ]);
-  let before = untrack(() => ({ picked: lookup.picked, needs }));
+  let before = untrack(() => ({ entry: lookup.picked?.entry, needs }));
   let isOpen = $state(before.needs.length > 0);
 
   // Before the page updates, so the fields never show for a moment and go.
   $effect.pre(() => {
-    const now = { picked: lookup.picked, needs };
-    if (now.picked !== before.picked) isOpen = now.needs.length > 0;
+    // By entry, since answering “Neither” changes the pick, and isn't another one.
+    const now = { entry: lookup.picked?.entry, needs };
+    if (now.entry !== before.entry) isOpen = now.needs.length > 0;
     // Only a new need, or “Done” couldn't close the fields of a word filled in by hand.
     else if (now.needs.some((need) => !before.needs.includes(need))) isOpen = true;
     before = now;

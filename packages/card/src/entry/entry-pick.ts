@@ -1,6 +1,7 @@
 import type { DictionaryEntry } from '@anki-hebrew/dictionary/types.ts';
 import { isEnglish } from '@anki-hebrew/hebrew/letters.ts';
 import { toDefectiveKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
+import type { GrammarFormKey } from '../grammar/forms.ts';
 import { type CardInputsDraft, hebrewWord } from '../inputs.ts';
 import { type PrefillChoices, prefillBlanks, prefillDraft } from './prefill.ts';
 
@@ -10,6 +11,10 @@ export type EntryPick = {
   // Whether it kept every input already filled in.
   onlyBlanks: boolean;
   choices: PrefillChoices;
+  // The forms that the learner wants none of the choices for, so that a blank one counts as answered.
+  // *Rejected: taking a question left alone to mean none, because nothing tells that from a learner who
+  // didn't see it.*
+  declinedForms: readonly GrammarFormKey[];
   // Meanings too, since one entry's definitions are wrong for another.
   before: CardInputsDraft;
   filledWord: string;
@@ -32,7 +37,7 @@ export function pickEntry(
   );
   return {
     inputs: draft,
-    picked: { entry, onlyBlanks, choices, before, filledWord: draft.word },
+    picked: { entry, onlyBlanks, choices, declinedForms: [], before, filledWord: draft.word },
   };
 }
 

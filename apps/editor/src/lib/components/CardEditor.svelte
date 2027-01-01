@@ -275,6 +275,6 @@ $effect(() => keepWordInProgress(wordInProgress));
     onlink={grammarFields.show}
     {claudeReady}
     {onclaudeoff}
-    draftBlocker={draftBlocker(draft, ankiSetup.current, readingHint)}
+    draftBlocker={draftBlocker(draft, lookup.picked, ankiSetup.current, readingHint)}
   />
 </main>

@@ -3,7 +3,7 @@ import type { DictionaryEntry } from '@anki-hebrew/dictionary/types.ts';
 import { describe, expect, test } from 'vitest';
 import { NO_CHOICES, prefillBlanks, prefillDraft } from '../entry/prefill.ts';
 import { type CardInputsDraft, emptyInputsDraft } from '../inputs.ts';
-import { formsToChoose, grammarNeeds } from './needs.ts';
+import { formsToChoose, grammarNeeds, unansweredForms } from './needs.ts';
 
 const kanaf = realEntry('כנף', 'noun');
 const chika = realEntry('חיכה', 'verb');
@@ -64,6 +64,27 @@ describe('grammarNeeds', () => {
     ])('has %s that Wiktionary gives differently', (_, change) => {
       expect(pickedFor({ ...held, ...change }, kanaf)).toEqual(['differs']);
     });
+  });
+});
+
+describe('unansweredForms', () => {
+  const { draft, choices } = picked(kanaf);
+
+  function unanswered(plural: string, declinedForms: readonly 'plural'[] = []) {
+    const inputs = { ...draft, noun: { ...draft.noun, plural } };
+    return unansweredForms(inputs, { choices, declinedForms }).map(({ key }) => key);
+  }
+
+  test('has a form with several, until the learner chooses, types or declines one', () => {
+    expect(unanswered(' ')).toEqual(['plural']);
+    expect(unanswered('כְּנָפַיִם')).toEqual([]);
+    expect(unanswered('כָּנָף')).toEqual([]);
+    expect(unanswered('', ['plural'])).toEqual([]);
+  });
+
+  test('has none for a noun that Wiktionary lists no plural of', () => {
+    const barber = picked(realEntry('ספר', 'noun', 'סַפָּר'));
+    expect(unansweredForms(barber.draft, { ...barber, declinedForms: [] })).toEqual([]);
   });
 });
 

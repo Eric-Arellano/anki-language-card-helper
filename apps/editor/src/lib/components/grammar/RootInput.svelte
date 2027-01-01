@@ -2,15 +2,18 @@
 import { formatRoot } from '@anki-hebrew/hebrew/root.ts';
 import { inputId } from '#lib/input-ids.ts';
 import TextInput from '../ui/TextInput.svelte';
+import type { NoneOfThese } from '../ui/WiktionaryHas.svelte';
 
 let {
   root = $bindable(),
   held,
   choices,
+  none,
 }: {
   root: string;
   held: string | undefined;
   choices: readonly string[] | undefined;
+  none: NoneOfThese;
 } = $props();
 
 const formattedRoot = $derived(formatRoot(root));
@@ -23,6 +26,7 @@ const formattedRoot = $derived(formatRoot(root));
     lang="he"
     required={false}
     {choices}
+    {none}
     {held}
     bind:value={root}
   />
