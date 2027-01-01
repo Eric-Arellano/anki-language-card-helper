@@ -14,6 +14,7 @@ import {
   choosePreposition,
   chosenPreposition,
   descriptions,
+  editGrammar,
   englishMeanings,
   fillInputs,
   imagesWidget,
@@ -289,6 +290,7 @@ describe('CardEditor', () => {
       );
       await fireEvent.click(improveButton());
       await waitFor(() => expect(meaningsRequests()).toHaveLength(1));
+      await editGrammar();
       await typeInto(input('Hebrew word, with niqqud'), 'כַּלָּב');
       send(kelevShortened);
       await waitFor(() => expect(status()).toMatch(/^You changed the word while Claude/));

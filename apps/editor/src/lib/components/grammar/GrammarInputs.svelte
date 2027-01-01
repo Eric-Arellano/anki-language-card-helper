@@ -1,10 +1,10 @@
 <script lang="ts">
 import type { PrefillChoices } from '@anki-hebrew/card/entry/prefill.ts';
+import { misspellsWord } from '@anki-hebrew/card/grammar/needs.ts';
 import { inputName, wordLabel } from '@anki-hebrew/card/input-names.ts';
-import { type CardInputsDraft, hebrewWord, requiresPointedWord } from '@anki-hebrew/card/inputs.ts';
+import { type CardInputsDraft, requiresPointedWord } from '@anki-hebrew/card/inputs.ts';
 import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
 import type { UnofferedValues } from '@anki-hebrew/card/note/from-note.ts';
-import { spellsWord } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { inputId } from '#lib/input-ids.ts';
 import TextInput from '../ui/TextInput.svelte';
 import AdjectiveInputs from './AdjectiveInputs.svelte';
@@ -23,13 +23,6 @@ let {
   // What a loaded note holds for a chip that no chip offers.
   unoffered: UnofferedValues;
 } = $props();
-
-// Only a warning, since a correct spelling can fail the comparison.
-const misspellsWord = $derived(
-  hebrewWord(inputs).trim() !== '' &&
-    inputs.wordPointed.trim() !== '' &&
-    !spellsWord(inputs.wordPointed, inputs.word),
-);
 </script>
 
 <div class="space-y-4">
@@ -46,7 +39,7 @@ const misspellsWord = $derived(
         held={held?.wordPointed}
         bind:value={inputs.wordPointed}
       />
-      {#if misspellsWord}
+      {#if misspellsWord(inputs)}
         <p class="text-sm text-amber-400" aria-live="polite">
           The {inputName('wordPointed', inputs)} doesn't have the same letters as
           <bdi lang="he">{inputs.word.trim()}</bdi>.

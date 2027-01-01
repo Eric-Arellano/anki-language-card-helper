@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { Checking } from '#lib/ai/note-check.svelte.ts';
 import { FIELD_LABELS } from '#lib/field-labels.ts';
+import type { LinkedInput } from '#lib/input-ids.ts';
 import CopyDetails from '../ui/CopyDetails.svelte';
 import FieldLine from '../ui/FieldLine.svelte';
 import InputLink from '../ui/InputLink.svelte';
@@ -9,10 +10,12 @@ import Spinner from '../ui/Spinner.svelte';
 let {
   checking,
   outdated,
+  onlink,
 }: {
   checking: Checking;
   // The note has changed since Claude was asked about it.
   outdated: boolean;
+  onlink: (input: LinkedInput) => void;
 } = $props();
 </script>
 
@@ -44,7 +47,9 @@ let {
     <ul class="space-y-2">
       {#each checking.findings as { field, problem, rewrite }, index (index)}
         <li>
-          <span class="font-medium"><InputLink input={field} name={FIELD_LABELS[field]} />:</span>
+          <span class="font-medium"
+            ><InputLink input={field} name={FIELD_LABELS[field]} {onlink} />:</span
+          >
           {problem}
           {#if rewrite !== undefined}
             <span class="block">

@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import {
   choosePartOfSpeech,
+  editGrammar,
   openNoteFromDeck,
   pickWiktionaryEntry,
   sectionTitled,
@@ -9,15 +10,36 @@ import {
 import { expectScreenshots } from './lib/screenshots.ts';
 import { test } from './lib/test.ts';
 
+test('noun-line', async ({ page }) => {
+  await typeWordIntoNewCard(page, 'ספר');
+  await pickWiktionaryEntry(page, 'book');
+  await expectScreenshots(grammar(page), 'noun-line');
+});
+
+test('verb-line', async ({ page }) => {
+  await typeWordIntoNewCard(page, 'חיכה');
+  await pickWiktionaryEntry(page, /^to wait/);
+  await expectScreenshots(grammar(page), 'verb-line');
+});
+
+test('two-plurals', async ({ page }) => {
+  await typeWordIntoNewCard(page, 'כנף');
+  await pickWiktionaryEntry(page, /wing$/);
+  await expect(grammar(page).getByText(/Choose one:/)).toBeVisible();
+  await expectScreenshots(grammar(page), 'two-plurals');
+});
+
 test('noun-with-feminine', async ({ page }) => {
   await typeWordIntoNewCard(page, 'חתול');
   await pickWiktionaryEntry(page, 'cat');
+  await editGrammar(page);
   await expectScreenshots(grammar(page), 'noun-with-feminine');
 });
 
 test('noun-only-plural', async ({ page }) => {
   await typeWordIntoNewCard(page, 'מים');
   await pickWiktionaryEntry(page, /water/);
+  await editGrammar(page);
   await expectScreenshots(grammar(page), 'noun-only-plural');
 });
 
@@ -36,23 +58,27 @@ test('letters-differ', async ({ page }) => {
 test('verb', async ({ page }) => {
   await typeWordIntoNewCard(page, 'חיכה');
   await pickWiktionaryEntry(page, /^to wait/);
+  await editGrammar(page);
   await expectScreenshots(grammar(page), 'verb');
 });
 
 test('verb-without-infinitive', async ({ page }) => {
   await typeWordIntoNewCard(page, 'דובר');
   await pickWiktionaryEntry(page, 'to be spoken');
+  await editGrammar(page);
   await expectScreenshots(grammar(page), 'verb-without-infinitive');
 });
 
 test('adjective', async ({ page }) => {
   await typeWordIntoNewCard(page, 'אחר');
   await pickWiktionaryEntry(page, /^other/);
+  await editGrammar(page);
   await expectScreenshots(grammar(page), 'adjective');
 });
 
 test('changes-to-a-note', async ({ page }) => {
   await openNoteFromDeck(page, 'כלב');
+  await editGrammar(page);
   await grammar(page).getByText('Feminine', { exact: true }).click();
   await page.getByLabel('Root, like').fill('כלב');
   await expect(grammar(page).getByText('Was “Masculine”')).toBeVisible();

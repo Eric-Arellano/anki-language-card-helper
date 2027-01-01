@@ -102,6 +102,11 @@ export function infinitiveChoices(
   return differs ? [...infinitives] : choicesAmong(infinitives);
 }
 
+/** The forms with niqqud that the editor shows for a verb, beside its word. */
+export function verbFormsShown({ binyan }: VerbDraft): ('pastPointed' | 'present' | 'future')[] {
+  return hasInfinitive(binyan) ? ['pastPointed', 'present', 'future'] : ['present', 'future'];
+}
+
 // The past comes before the binyan in the editor's row of forms, and is there only while the
 // binyan has an infinitive to go beside.
 export function missingVerbInputs({
