@@ -202,7 +202,8 @@ describe('CardEditor', () => {
           body: { filename: FILENAME, data: BASE64 },
         },
       ]);
-      expect(requests.at(-1)?.path).toBe('/api/anki/notes');
+      const writes = requests.filter(({ method }) => method === 'POST');
+      expect(writes.at(-1)?.path).toBe('/api/anki/notes');
     });
 
     describe('when storing fails', () => {

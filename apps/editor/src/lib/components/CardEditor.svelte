@@ -1,6 +1,6 @@
 <script lang="ts">
-import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
-import { FIELDS, type FieldKey } from '@anki-hebrew/anki/note-type.ts';
+import { cardsAddedBy, type OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
+import { FIELDS, type FieldKey, fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
 import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import {
@@ -20,6 +20,7 @@ import {
   missingInputs,
 } from '@anki-hebrew/card/inputs.ts';
 import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
+import { sameEnglishAs } from '@anki-hebrew/card/meanings/other-words.ts';
 import { isRareWord } from '@anki-hebrew/card/meanings/rare-senses.ts';
 import { fieldsShownFor } from '@anki-hebrew/card/shown-fields.ts';
 import { noteToSave } from '@anki-hebrew/card/to-note.ts';
@@ -44,7 +45,10 @@ import Header from './header/Header.svelte';
 import { createDeckWords } from './meanings/deck-words.svelte.ts';
 import MeaningsSection from './meanings/MeaningsSection.svelte';
 import MediaRows from './media/MediaRows.svelte';
+import { createCardChoice } from './save/card-choice.svelte.ts';
+import { createHeldCards } from './save/held-cards.svelte.ts';
 import SaveBar from './save/SaveBar.svelte';
+import { fieldsToReview } from './save/saving.svelte.ts';
 import ExternalLink from './ui/ExternalLink.svelte';
 import NewTabLink from './ui/NewTabLink.svelte';
 import Row from './ui/Row.svelte';
@@ -170,9 +174,25 @@ const readingHint = createReadingHint({
   },
   isNewWord: untrack(() => openedNote) === undefined,
 });
+const heldCards = createHeldCards(() => inAnki?.note);
+const cardChoice = createCardChoice({
+  word: () => draft.inputs.word,
+  heldNote: () => inAnki?.note,
+  heldCards: () => heldCards.current,
+  cardsMade: () =>
+    cardsAddedBy(
+      fromAnkiFields(inAnki?.note.fields ?? {}),
+      fromAnkiFields(fieldsToReview(wordToSave)),
+    ),
+  cardTypesOff: () => cardTypesOff,
+  isRareWord: () => pickedEntry !== undefined && isRareWord(pickedEntry.definitions),
+  sameEnglish: () => sameEnglishAs(meanings, deckWords.others),
+});
 // A new word's spelling alone is cheap to type again, but one retyped in a note is an edit.
 const replacesDraft = $derived(
-  inAnki === undefined ? changedBeyondWord(blankDraft, draft) : hasChanged(inAnki.draft, draft),
+  inAnki === undefined
+    ? changedBeyondWord(blankDraft, draft)
+    : hasChanged(inAnki.draft, draft) || cardChoice.hasChanges,
 );
 // Not while Anki has a problem, since the header then says what to do first.
 const isFirstWord = $derived(
@@ -383,8 +403,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     {replacesDraft}
     {onnextcard}
     heldNote={inAnki?.note}
-    {cardTypesOff}
-    isRareWord={pickedEntry !== undefined && isRareWord(pickedEntry.definitions)}
+    {cardChoice}
     makesDeck={ankiSetup.makesDeck}
     hasAddedWord={ankiSetup.hasAddedWord}
     onsaved={saved}

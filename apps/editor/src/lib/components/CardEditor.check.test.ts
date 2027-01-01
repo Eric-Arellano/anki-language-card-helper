@@ -468,7 +468,7 @@ describe('CardEditor', () => {
       await readingsLookedUp();
       await fireEvent.click(checkOnly());
       await within(checkSection()).findByText(/should be גדול/);
-      expect(buttonNames()).toEqual(['Save ⌘↵', 'Checked by Claude']);
+      expect(buttonNames()).toEqual(['Change', 'Save ⌘↵', 'Checked by Claude']);
 
       await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
       expect(screen.getByText('Saving will change these fields in Anki:')).toBeTruthy();

@@ -32,6 +32,7 @@ function startReview({ shown, found }: { shown: Naming; found: Naming }) {
     deckWords: () => ({ naming: shown, settledNaming: async () => found, searchAgain }),
     heldNote: () => undefined,
     cardTypesToSuspend: () => [],
+    cardTypesToUnsuspend: () => [],
     isBlocked: () => false,
     check: { checking: undefined, outdated: false, ask: async () => {}, abandon: () => {} },
     onsaved: () => {},

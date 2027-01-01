@@ -140,7 +140,7 @@ Tried in throwaway collections on Anki 26.09.5:
 - A compound asks Anki once whether the deck has its first word, through the allowlisted `findNotes`.
 - A checked form with no English says so: “Write the English for כַּלְבָּה. Without the English, Anki won't make the card.” Today such a
   word silently gets no card.
-- `choose-cards-per-word.md` says that a tricky form has no checkbox. It now means none in the review.
+- A tricky form still has no checkbox among the cards that the save bar offers, in `card-choice.svelte.ts`.
 - Tests: a unit test for the two-offer limit and the order. A module test for checking, unchecking, and a form that Anki has a card
   for. A component test that a checked box reaches the note, and one for a compound with and without its first word in the deck.
   They replace the tests of the “Use … as” button.

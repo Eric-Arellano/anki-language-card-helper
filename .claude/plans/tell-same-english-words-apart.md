@@ -93,8 +93,8 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
   - **The older word names what it would if it were saved itself**, by `changesToOtherNotes`, so it catches up with the
     whole deck. Only a meaning that the two words share changes.
   - **The review says so in one sentence, however many words change**, in `OtherNoteChanges.svelte`: “מכונית and אוטו will change
-    too. Their Writing cards will also say “not רכב”.” `choose-cards-per-word.md` and `card-preview.md` add more to the same
-    review, which has to fit a phone. *Rejected: a line for each word, because the lines read alike.*
+    too. Their Writing cards will also say “not רכב”.” The review also names the word's cards, and
+    `card-preview.md` adds more to it. It has to fit a phone. *Rejected: a line for each word, because the lines read alike.*
   - **No word changes unseen.** When a search finds one only after the learner confirms, or one changed in Anki since, the
     save writes nothing and goes back to the review.
 - **Only the names in another word's `Meanings` ever change**, and only where the field reads back exactly as the card

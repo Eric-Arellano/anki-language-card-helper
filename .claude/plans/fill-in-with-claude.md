@@ -9,9 +9,9 @@ places, and each makes me wait before I can go on.
 One button should do all of Claude's work while I find the picture and the recording. `word-sets.md` then runs the same
 steps on a whole set of words.
 
-The save bar already feels full, and `choose-cards-per-word.md` and `card-preview.md` add to it. They mostly add to the
-review, which opens after the bar's main button. So the bar has room for this, as long as it takes a button's place
-rather than adding one.
+The save bar already feels full. For a word in the deck, it has a line that names the word's cards, and `card-preview.md`
+adds to the review, which opens after the bar's main button. So the bar has room for this only if it takes a button's
+place rather than adding one.
 
 ### What was established
 

@@ -103,7 +103,13 @@ describe('CardEditor', () => {
           {
             method: 'POST',
             path: '/api/anki/notes/1',
-            body: { fields: { Meanings: 'carp' }, mod: 1, cardTypesToSuspend: [], otherNotes: [] },
+            body: {
+              fields: { Meanings: 'carp' },
+              mod: 1,
+              cardTypesToSuspend: [],
+              cardTypesToUnsuspend: [],
+              otherNotes: [],
+            },
           },
         ]);
       });
@@ -234,6 +240,7 @@ describe('CardEditor', () => {
             fields: { Meanings: 'hound' },
             mod: kelev.mod,
             cardTypesToSuspend: [],
+            cardTypesToUnsuspend: [],
             otherNotes: [],
           },
         },
@@ -421,6 +428,7 @@ describe('CardEditor', () => {
           fields: { Comments: 'freshwater' },
           mod: written.mod,
           cardTypesToSuspend: [],
+          cardTypesToUnsuspend: [],
           otherNotes: [],
         });
       });

@@ -4,6 +4,7 @@ import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import { changedFields } from '@anki-hebrew/anki/changed-fields.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import type { OtherNoteChange } from '@anki-hebrew/card/meanings/other-notes.ts';
+import type { OtherWords } from '@anki-hebrew/card/meanings/other-words.ts';
 import type { NoteToSave } from '@anki-hebrew/card/to-note.ts';
 import type { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
 import { addNote, type LoadedNote, type OtherNote, saveNote } from '#lib/api/anki.ts';
@@ -46,12 +47,21 @@ function wereAllReviewed(reviewed: readonly OtherNote[], found: readonly OtherNo
   );
 }
 
+/**
+ * The fields of `word` as a review shows them, where a new file goes by the name requested, since it
+ * isn't stored yet.
+ */
+export function fieldsToReview({ attachments, fieldsWith }: WordToSave, otherWords?: OtherWords) {
+  return fieldsWith(new Map(attachments.map(({ filename }) => [filename, filename])), otherWords);
+}
+
 /** Adds `word` to Anki, or saves it to `heldNote` once there is one. */
 export function createSaving({
   word,
   deckWords,
   heldNote,
   cardTypesToSuspend,
+  cardTypesToUnsuspend,
   isBlocked,
   check,
   onsaved,
@@ -63,6 +73,7 @@ export function createSaving({
   deckWords: () => Pick<DeckWords, 'naming' | 'settledNaming' | 'searchAgain'>;
   heldNote: () => LoadedNote | undefined;
   cardTypesToSuspend: () => readonly OptionalCardType[];
+  cardTypesToUnsuspend: () => readonly OptionalCardType[];
   isBlocked: () => boolean;
   check: ReturnType<typeof createNoteCheck>;
   // Once Anki holds the note. `heldNote` has to return it from then on, so that the next save
@@ -84,6 +95,7 @@ export function createSaving({
     const held = heldNote();
     const { draft, attachments, fieldsWith } = word();
     const suspended = cardTypesToSuspend();
+    const unsuspended = cardTypesToUnsuspend();
     const reviewed = notesToChange(deckWords().naming.otherNoteChanges);
     const withClaude = status.kind === 'reviewing' && status.withClaude;
     status = { kind: 'sending' };
@@ -100,7 +112,10 @@ export function createSaving({
       const note =
         held === undefined
           ? await addNote(fields, { allowDuplicate, ...withTheWord })
-          : await saveNote(held, changedFields(held.fields, fields), withTheWord);
+          : await saveNote(held, changedFields(held.fields, fields), {
+              ...withTheWord,
+              cardTypesToUnsuspend: unsuspended,
+            });
       onsaved(note, draft);
       // The other words have since changed too, which a next save has to go by.
       deckWords().searchAgain();

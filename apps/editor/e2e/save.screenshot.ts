@@ -115,7 +115,27 @@ test('duplicate', async ({ page }) => {
 test('no-changes', async ({ page }) => {
   await openNoteFromDeck(page, 'כלב');
   await expect(saveBar(page).getByText('No changes to save.')).toBeVisible();
+  await expect(saveBar(page).getByText(/^You study כלב with/)).toBeVisible();
   await expectScreenshots(saveBar(page), 'no-changes');
+});
+
+test('cards-in-deck', async ({ page }) => {
+  await openNoteFromDeck(page, 'כלב');
+  await saveBar(page).getByRole('button', { name: 'Change cards' }).click();
+  await saveBar(page)
+    .getByRole('checkbox', { name: /^Writing/ })
+    .uncheck();
+  await expectScreenshots(saveBar(page), 'cards-in-deck');
+  await saveBar(page).getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(saveBar(page).getByText('Saving will turn off the Writing card.')).toBeVisible();
+  await expectScreenshots(saveBar(page), 'review-turning-off-a-card');
+  await saveBar(page).getByRole('button', { name: 'Save changes' }).click();
+  await expect(saveBar(page).getByText('Saved to Anki.')).toBeVisible();
+  // Opened again, so the line says what Anki now holds.
+  await page.reload();
+  await openNoteFromDeck(page, 'כלב');
+  await expect(saveBar(page).getByText('The Writing card is off.')).toBeVisible();
+  await expectScreenshots(saveBar(page), 'card-off-in-deck');
 });
 
 test.describe('with Claude off', () => {

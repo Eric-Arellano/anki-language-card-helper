@@ -1,6 +1,6 @@
 // Our `/api/anki/` endpoints: what each answers, and the browser's one way to call each.
 
-import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
+import type { CardType, OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import { createAnkiReadClient } from '@anki-hebrew/anki/client.ts';
 import { toBase64 } from '#lib/api/base64.ts';
 import { getJson, postJsonForReply } from '#lib/api/http.ts';
@@ -104,6 +104,14 @@ export type LoadedNote = { noteId: number; mod: number; fields: Record<string, s
 /** Another word to change along with the one added or saved. `mod` is the note's when it was found. */
 export type OtherNote = { noteId: number; mod: number; meanings: string };
 
+/** The cards a word has in Anki, and whether each is on, which Anki calls not suspended. */
+export type HeldCards = Partial<Record<CardType, boolean>>;
+
+/** Reads the cards of a word that Anki holds. */
+export function fetchHeldCards(noteId: number): Promise<HeldCards> {
+  return getJson(`/api/anki/notes/${noteId}/cards`);
+}
+
 /** What a request that adds or saves a word also changes. An `AddonError` with status 412 means one
  * of `otherNotes` changed in Anki since it was found, so Anki wrote nothing. */
 type WithTheWord = {
@@ -113,18 +121,24 @@ type WithTheWord = {
 
 /**
  * Writes `fields`, keyed by Anki field name, to the note as `held` loaded it, and answers with the
- * note as Anki now holds it. Of the cards the save makes, Anki suspends those of the types in
- * `cardTypesToSuspend`. An `AddonError` with status 409 means the note changed in Anki since.
+ * note as Anki now holds it. Anki suspends the note's cards of the types in `cardTypesToSuspend`, and
+ * brings back those in `cardTypesToUnsuspend`. An `AddonError` with status 409 means the note changed
+ * in Anki since.
  */
 export function saveNote(
   held: LoadedNote,
   fields: Record<string, string>,
-  { cardTypesToSuspend, otherNotes }: WithTheWord,
+  {
+    cardTypesToSuspend,
+    cardTypesToUnsuspend,
+    otherNotes,
+  }: WithTheWord & { cardTypesToUnsuspend: readonly OptionalCardType[] },
 ): Promise<LoadedNote> {
   return postJsonForReply(`/api/anki/notes/${held.noteId}`, {
     fields,
     mod: held.mod,
     cardTypesToSuspend,
+    cardTypesToUnsuspend,
     otherNotes,
   });
 }

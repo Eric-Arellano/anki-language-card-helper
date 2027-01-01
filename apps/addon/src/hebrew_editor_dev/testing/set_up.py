@@ -49,6 +49,7 @@ def save(collection: Collection, ask: Ask, fields: dict[str, str]) -> ApiRespons
             "fields": fields,
             "mod": collection.get_note(note_id).mod,
             "cardTypesToSuspend": [],
+            "cardTypesToUnsuspend": [],
             "otherNotes": [],
         }
     ).encode()

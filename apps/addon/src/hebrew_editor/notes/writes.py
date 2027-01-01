@@ -1,6 +1,8 @@
-"""Adding a note and saving one, with the checks that keep the collection safe. The page can't skip
-them, and nothing here can delete a note. Of any other word, a write changes only the `Meanings`, as
-the review showed. The cases in `tests/contract/page-writes.json` are their spec.
+"""Adding a note, saving one, and reading which of its cards are on, with the checks that keep the
+collection safe. The page can't skip them, and nothing here can delete a note. A save
+turns off or on only the word's own cards that the page names. Of any other word, a write changes
+only the `Meanings`, as the review showed. The cases in `tests/contract/page-writes.json` are their
+spec.
 """
 
 import re
@@ -9,11 +11,16 @@ from http import HTTPStatus
 from typing import TypedDict
 
 from anki.collection import Collection, OpChanges
+from anki.consts import QUEUE_TYPE_SUSPENDED
 from anki.errors import NotFoundError
 from anki.notes import Note, NoteFieldsCheckResult, NoteId
 
 from ..api_response import ApiResponse, AppBug, LearnerFacingError
-from ..cards.card_types import refuse_required_card_types, suspend_card_types
+from ..cards.card_types import (
+    refuse_required_card_types,
+    suspend_card_types,
+    unsuspend_card_types,
+)
 from ..note_type import DECK, FIELD_NAMES, NOTE_TYPE, TAGS
 from ..request_checks import is_list_of_text, is_text_by_name, refuse_unknown_fields
 from ..set_up.first_add import has_added_word, note_added_word
@@ -63,6 +70,7 @@ class SaveRequest:
     # The note's `mod` when the page loaded it.
     mod: float
     card_types_to_suspend: list[str]
+    card_types_to_unsuspend: list[str]
     other_notes: list[OtherNote]
 
 
@@ -135,17 +143,26 @@ def save_note(collection: Collection, note_id_in_path: str, body: object) -> Api
 
     other_notes = _with_new_meanings(collection, request.other_notes)
 
-    card_ids_before = note.card_ids()
-    undo_entry = set_up(collection, collection.tr.actions_update_note(), is_first_add=False)
+    undo_name = collection.tr.actions_update_note()
+    undo_entry = set_up(collection, undo_name, is_first_add=False)
+    if undo_entry is None and (request.card_types_to_suspend or request.card_types_to_unsuspend):
+        # Before the update, which adds no entry of its own when no field changes.
+        undo_entry = collection.add_custom_undo_entry(undo_name)
     changes = collection.update_notes([note, *other_notes])
-    update_step = collection.undo_status().last_step
-    # Never a card the word already had, which the learner may be studying.
-    cards_made = [card for card in note.cards() if card.id not in card_ids_before]
-    if suspend_card_types(collection, cards_made, request.card_types_to_suspend):
-        undo_entry = undo_entry or update_step
+    suspend_card_types(collection, note.cards(), request.card_types_to_suspend)
+    unsuspend_card_types(collection, note.cards(), request.card_types_to_unsuspend)
     if undo_entry is not None:
         changes = collection.merge_undo_entries(undo_entry)
     return _answer_with_note(collection, note.id, changes)
+
+
+def read_word_cards(collection: Collection, note_id_in_path: str) -> dict[str, bool]:
+    """Each of the word's cards by its type, and whether it is on, which is to say not suspended."""
+    note = _get_note(collection, _parse_note_id(note_id_in_path))
+    return {
+        str(card.template()["name"]): card.queue != QUEUE_TYPE_SUSPENDED
+        for card in sorted(note.cards(), key=lambda card: card.ord)
+    }
 
 
 def _check_add_request(body: object) -> AddRequest:
@@ -177,6 +194,7 @@ def _check_save_request(body: object) -> SaveRequest:
             "fields": fields,
             "mod": int() | float() as mod,
             "cardTypesToSuspend": card_types_to_suspend,
+            "cardTypesToUnsuspend": card_types_to_unsuspend,
             "otherNotes": other_notes,
             **rest,
         } if (
@@ -184,17 +202,25 @@ def _check_save_request(body: object) -> SaveRequest:
             and is_text_by_name(fields)
             and not isinstance(mod, bool)
             and is_list_of_text(card_types_to_suspend)
+            and is_list_of_text(card_types_to_unsuspend)
         ):
             refuse_unknown_fields(fields)
-            refuse_required_card_types(card_types_to_suspend)
-            if not fields:
-                raise AppBug(HTTPStatus.BAD_REQUEST, "No fields to save")
-            return SaveRequest(fields, mod, card_types_to_suspend, _check_other_notes(other_notes))
+            refuse_required_card_types([*card_types_to_suspend, *card_types_to_unsuspend])
+            if not (fields or card_types_to_suspend or card_types_to_unsuspend):
+                raise AppBug(HTTPStatus.BAD_REQUEST, "Nothing to save")
+            return SaveRequest(
+                fields,
+                mod,
+                card_types_to_suspend,
+                card_types_to_unsuspend,
+                _check_other_notes(other_notes),
+            )
         case _:
             raise AppBug(
                 HTTPStatus.BAD_REQUEST,
                 "The body must hold fields, mapping field names to text, the mod the note loaded "
-                "with, the card types to suspend, and the other notes to change",
+                "with, the card types to suspend, those to unsuspend, and the other notes to "
+                "change",
             )
 
 
