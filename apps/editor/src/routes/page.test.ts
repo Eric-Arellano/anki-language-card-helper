@@ -25,7 +25,7 @@ import {
   typeInto,
   wordInput,
 } from '#lib/components/testing/editor-page.ts';
-import { addRequests } from '#lib/components/testing/requests-made.ts';
+import { addRequests, checkRequests } from '#lib/components/testing/requests-made.ts';
 import {
   type AddonReplies,
   foundInDictionary,
@@ -237,6 +237,27 @@ describe('the page', () => {
       const requests = await addWithCheckFindingOff({ kind: 'spendLimit', limit: 'own' });
       expect(screen.getAllByText(/Claude is off/)).toHaveLength(1);
       expect(addRequests(requests)).toHaveLength(1);
+    });
+
+    test('adds a word edited during the review, without asking Claude again', async () => {
+      const requests = await renderPage({
+        check: () => {
+          throw new ClaudeOffError({ kind: 'noCredit' });
+        },
+      });
+      await fillDag();
+      await clickAdd();
+      await claudeAnswered();
+      await typeInto(input('English meaning'), 'a fish');
+      expect(screen.queryByRole('button', { name: 'Check and add' })).toBeNull();
+
+      const confirm = screen.getByRole('button', { name: 'Add to deck' }) as HTMLButtonElement;
+      // The edit has the card helper look up the word's readings again.
+      await waitFor(() => expect(confirm.disabled).toBe(false));
+      await pressCmdEnter();
+      await screen.findByText('Added to the deck.');
+      expect(addRequests(requests)).toHaveLength(1);
+      expect(checkRequests()).toHaveLength(1);
     });
 
     test('keeps Claude off for the next word', async () => {

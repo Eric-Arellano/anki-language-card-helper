@@ -63,6 +63,7 @@ export function createSaving({
   cardTypesToSuspend,
   cardTypesToUnsuspend,
   isBlocked,
+  claudeReady,
   check,
   onsaved,
   onloadagain,
@@ -75,6 +76,7 @@ export function createSaving({
   cardTypesToSuspend: () => readonly OptionalCardType[];
   cardTypesToUnsuspend: () => readonly OptionalCardType[];
   isBlocked: () => boolean;
+  claudeReady: () => boolean;
   check: ReturnType<typeof createNoteCheck>;
   // Once Anki holds the note. `heldNote` has to return it from then on, so that the next save
   // updates it rather than adding another.
@@ -86,7 +88,7 @@ export function createSaving({
   // In closures, since outside one TypeScript narrows `status` to its initial value.
   const canReview = $derived.by(() => !isBlocked() && status.kind !== 'sending');
   const reviewOutdated = $derived.by(
-    () => status.kind === 'reviewing' && status.withClaude && check.outdated,
+    () => claudeReady() && status.kind === 'reviewing' && status.withClaude && check.outdated,
   );
 
   // Attachments are stored here rather than on attach, so an abandoned draft leaves nothing in Anki.
@@ -153,7 +155,10 @@ export function createSaving({
       return canReview;
     },
 
-    /** Whether the note changed after Claude was asked about it in this review. */
+    /**
+     * Whether the note changed after Claude was asked about it in this review. Never once Claude is
+     * off, since it can't check the change.
+     */
     get reviewOutdated(): boolean {
       return reviewOutdated;
     },
