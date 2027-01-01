@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
-import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry } from '@anki-hebrew/dictionary/types.ts';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
 import {
@@ -19,7 +19,7 @@ import { foundInDictionary } from './testing/stub-addon.ts';
 const amarEntry = realEntry('אמר', 'verb');
 const chikaEntry = realEntry('חיכה', 'verb');
 
-async function renderAndPick(entry: DictionaryCandidate) {
+async function renderAndPick(entry: DictionaryEntry) {
   await renderConnectedEditor({ lookup: foundInDictionary(entry) });
   await pickEntry(entry);
 }

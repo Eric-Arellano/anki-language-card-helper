@@ -20,7 +20,7 @@ describe('pickEntry', () => {
     const { draft, choices } = prefillDraft(typed, kelev);
     expect(pickEntry(typed, kelev, { onlyBlanks: false })).toEqual({
       inputs: draft,
-      picked: { candidate: kelev, onlyBlanks: false, choices, before: typed, filledWord: 'כלב' },
+      picked: { entry: kelev, onlyBlanks: false, choices, before: typed, filledWord: 'כלב' },
     });
   });
 
@@ -28,7 +28,7 @@ describe('pickEntry', () => {
     const { draft, choices } = prefillBlanks(typed, kelev);
     expect(pickEntry(typed, kelev, { onlyBlanks: true })).toEqual({
       inputs: draft,
-      picked: { candidate: kelev, onlyBlanks: true, choices, before: typed, filledWord: 'כלבים' },
+      picked: { entry: kelev, onlyBlanks: true, choices, before: typed, filledWord: 'כלבים' },
     });
   });
 

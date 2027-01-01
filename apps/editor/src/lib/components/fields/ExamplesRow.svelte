@@ -47,7 +47,7 @@ let {
   claudeReady: boolean;
   // The word as it was once Claude's last examples were added.
   answered: ExamplesRequest | undefined;
-  onclaudeoff?: (access: ClaudeAccess) => void;
+  onclaudeoff: (access: ClaudeAccess) => void;
 } = $props();
 
 let box: HTMLFieldSetElement;
@@ -58,7 +58,7 @@ const helpShown = $derived(help !== undefined && optionalFields.examplesHelpShow
 const word = $derived(hebrewWord(inputs).trim());
 
 // Here rather than beside the button, which moves as the row opens.
-const call = createClaudeCall({ onclaudeoff: (access) => onclaudeoff?.(access) });
+const call = createClaudeCall({ onclaudeoff: (access) => onclaudeoff(access) });
 const claudeStatus = $derived(examplesStatus(request, answered));
 const hasExamples = $derived(request.examples.length > 0);
 const claudeLabel = $derived(hasExamples ? 'Add more with Claude' : 'Write with Claude');
@@ -152,7 +152,7 @@ async function keepFocus() {
         bind:examples
         held={held?.examples}
         {word}
-        withoutWord={examplesWithoutWord({ examples, inputs, formsField: edits.forms ?? '' })}
+        withoutWord={examplesWithoutWord({ examples, inputs, formsField: edits.forms })}
         addWithClaude={claudeReady ? claudeButton : undefined}
       />
     {:else if claudeReady}

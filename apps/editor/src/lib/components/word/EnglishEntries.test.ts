@@ -7,8 +7,8 @@ import EnglishEntries from './EnglishEntries.svelte';
 
 // Whichever words, since how many there are decides what shows.
 const matches: EnglishMatch[] = ['כלב', 'שולחן', 'כנף', 'רמקול', 'ספר', 'מים'].map((title) => {
-  const candidate = realEntry(title, 'noun');
-  return { candidate, definition: candidate.definitions[0] ?? '' };
+  const entry = realEntry(title, 'noun');
+  return { entry, definition: entry.definitions[0] ?? '' };
 });
 
 function renderOthers(others: EnglishMatch[], exact: EnglishMatch[] = []) {

@@ -1,4 +1,4 @@
-import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { isSameReading } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import type { CardInputsDraft } from '../inputs.ts';
 import { meansTheSame, readingsOf, type SpelledWord } from '../reading-hint/homographs.ts';
@@ -9,20 +9,20 @@ import { meansTheSame, readingsOf, type SpelledWord } from '../reading-hint/homo
  * `meanings`. `undefined` where that leaves none or several, since only the learner knows which they mean.
  */
 export function onlyEntryFor(
-  { candidates }: DictionaryLookup,
+  { entries }: DictionaryLookup,
   {
     wordPointed,
     partOfSpeech,
     meanings,
   }: Pick<CardInputsDraft, 'wordPointed' | 'partOfSpeech'> & Pick<SpelledWord, 'meanings'>,
-): DictionaryCandidate | undefined {
+): DictionaryEntry | undefined {
   if (wordPointed.trim() === '') return undefined;
-  const fitting = candidates.filter(
-    (candidate) =>
-      candidate.partOfSpeech === partOfSpeech &&
-      readingsOf(candidate).some((reading) => isSameReading(reading, wordPointed.trim())),
+  const fitting = entries.filter(
+    (entry) =>
+      entry.partOfSpeech === partOfSpeech &&
+      readingsOf(entry).some((reading) => isSameReading(reading, wordPointed.trim())),
   );
   if (fitting.length <= 1) return fitting[0];
-  const [entry, ...others] = fitting.filter((candidate) => meansTheSame(candidate, { meanings }));
-  return others.length === 0 ? entry : undefined;
+  const [only, ...others] = fitting.filter((entry) => meansTheSame(entry, { meanings }));
+  return others.length === 0 ? only : undefined;
 }

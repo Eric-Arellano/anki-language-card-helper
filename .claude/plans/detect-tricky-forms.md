@@ -155,7 +155,7 @@ Tried in throwaway collections on Anki 26.09.5:
   segol that becomes another sound. A segol that becomes a tsere isn't flagged, since both are “e”.
 - A feminine that is another word, such as אם for אב or בת זוג for בן זוג, isn't offered. The site already tells the learner to add it
   as its own word. Its letters show it: they aren't the masculine's with an ending added.
-- The English for a noun is the first definition of the feminine's own entry, which `candidate.ts` already reads for its plural. So
+- The English for a noun is the first definition of the feminine's own entry, which `dictionary-entry.ts` already reads for its plural. So
   כלבה needs an entry, picked or found by `onlyEntryFor`. An adjective's is the meaning with
   “(feminine)” after its first synonym: “sweet (feminine): having a pleasant taste”.
 - A feminine's own irregular plural, which today is offered with blank English, gets the same treatment.
@@ -190,7 +190,7 @@ Tried in throwaway collections on Anki 26.09.5:
 
 ## PR 4: Make a number's feminine the word
 
-- For a Wiktionary number with a feminine, `candidate.ts` makes the feminine the word. Its spelling without niqqud is the title of
+- For a Wiktionary number with a feminine, `dictionary-entry.ts` makes the feminine the word. Its spelling without niqqud is the title of
   the feminine's own entry. שמונה has no entry for its feminine, but both genders share one spelling there. Without either, the
   masculine stays the word.
 - The entry for “-teen”, עָשָׂר, keeps its masculine, since it isn't a number that anyone counts with. Typing עשר should lead with עֶשֶׂר,

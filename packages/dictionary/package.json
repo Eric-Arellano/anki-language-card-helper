@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build-index": "node scripts/build-index.ts",
-    "candidates:update": "node scripts/update-candidates.ts && biome format --write ../../tests/fixtures/dictionary/candidates.json",
+    "entries:update": "node scripts/update-entries.ts && biome format --write ../../tests/fixtures/dictionary/entries.json",
     "check": "tsc",
     "test": "vitest run"
   },

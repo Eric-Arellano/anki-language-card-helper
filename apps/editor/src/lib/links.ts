@@ -4,7 +4,7 @@ import {
   linesOnCard,
   type MeaningLine,
 } from '@anki-hebrew/card/meanings/line.ts';
-import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { toComparisonKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 
 type Link = {
@@ -111,7 +111,7 @@ export function wiktionaryPage({
   word: string;
   // The unpointed past for “he”, while the note holds one.
   verbPast: string | undefined;
-  picked: DictionaryCandidate | undefined;
+  picked: DictionaryEntry | undefined;
   // `undefined` until a lookup answers, or when it fails.
   lookup: DictionaryLookup | undefined;
 }): WiktionaryPage {
@@ -128,7 +128,7 @@ export function wiktionaryPage({
 
   // A spelling that only differs isn't the word, and lemmas of two titles leave the choice open.
   const lemmaTitles = new Set(
-    lookup?.match === 'exact' ? lookup.candidates.map((candidate) => candidate.title) : [],
+    lookup?.match === 'exact' ? lookup.entries.map((entry) => entry.title) : [],
   );
   const [lemmaTitle] = lemmaTitles;
   if (lemmaTitles.size === 1 && lemmaTitle !== undefined) {

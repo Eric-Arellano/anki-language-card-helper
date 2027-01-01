@@ -58,7 +58,7 @@ export function examplesRequest(
     meanings: filledMeanings(inputs.meanings).map(({ english, preposition }) =>
       partOfSpeech === 'verb' && preposition !== undefined ? { english, preposition } : { english },
     ),
-    forms: labeledForms(inputs, edits.forms ?? ''),
+    forms: labeledForms(inputs, edits.forms),
     examples: examples
       .filter((example) => !isBlankExample(example))
       .map(({ hebrew, english }) => ({ hebrew: hebrew.trim(), english: english.trim() })),

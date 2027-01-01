@@ -2,7 +2,7 @@ import type { FieldValues } from '@anki-hebrew/anki/note-type.ts';
 import type { DictionaryNoun } from '@anki-hebrew/dictionary/types.ts';
 import type { Gender } from '@anki-hebrew/hebrew/gender.ts';
 import { type Choices, choicesAmong, onlyValue } from './entry-values.ts';
-import { type FormLine, type FormsByLabel, formsHtml, type LabeledForm } from './forms.ts';
+import { type FormLabel, type FormsByLabel, formsHtml, type LabeledForm } from './forms.ts';
 import { answerTov, isPluralTov, pointedAnswerTov } from './tov.ts';
 
 // The forms are pointed, as the learner copies them from a dictionary, and any may be blank. A noun
@@ -120,14 +120,14 @@ export function labeledNounForms(noun: NounInputs): LabeledForm[] {
 
 // The plural alone, as דג has, or all three forms once a masculine noun has a feminine counterpart,
 // as כלב has כלבה.
-function formLines(noun: NounInputs): FormLine[] {
+function formLines(noun: NounInputs): LabeledForm<FormLabel>[] {
   if (noun.pluralOnly) return [];
   if (noun.gender !== 'm' || (noun.feminine.trim() === '' && noun.femininePlural.trim() === '')) {
-    return [['plural', noun.plural]];
+    return [{ label: 'plural', form: noun.plural }];
   }
   return [
-    ['feminine', noun.feminine],
-    ['masculine plural', noun.plural],
-    ['feminine plural', noun.femininePlural],
+    { label: 'feminine', form: noun.feminine },
+    { label: 'masculine plural', form: noun.plural },
+    { label: 'feminine plural', form: noun.femininePlural },
   ];
 }

@@ -1,6 +1,6 @@
 <script lang="ts">
 import { type DeckWord, otherWordsFor } from '@anki-hebrew/card/meanings/other-words.ts';
-import { quotedList } from '#lib/quoted-list.ts';
+import { quotedList } from '#lib/english-lists.ts';
 import WordList from '../ui/WordList.svelte';
 
 let {

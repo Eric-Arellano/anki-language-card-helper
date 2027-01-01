@@ -81,7 +81,7 @@ export function createReadingHint({
   // it does when the learner corrects the niqqud.
   let unchecked: ReadonlySet<string> = $state.raw(new Set());
 
-  const text = $derived(draft.edits.readingHint ?? '');
+  const text = $derived(draft.edits.readingHint);
   const others = $derived.by(() => (answer?.kind === 'found' ? answer.others : undefined));
   const checked = $derived.by(() => others && partsInReadingHint(text, others.parts));
   const isTheApps = $derived.by(() => checked !== undefined || text === written);
@@ -113,11 +113,7 @@ export function createReadingHint({
     answer = next;
     const hint = others && writeReadingHint(stillChecked(others.parts));
     written = follows ? (hint ?? '') : undefined;
-    if (follows) {
-      // Deleted rather than blank, so that a word emptied again counts as untouched.
-      if (hint === undefined) delete draft.edits.readingHint;
-      else draft.edits.readingHint = hint;
-    }
+    if (follows) draft.edits.readingHint = hint ?? '';
     isExtra = others === undefined && !isBlank && !isDeclined;
     rememberUnchecked();
   }

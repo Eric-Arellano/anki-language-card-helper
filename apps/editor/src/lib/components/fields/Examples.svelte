@@ -1,14 +1,10 @@
 <script lang="ts">
 import { blankExample, type Example, isBlankExample } from '@anki-hebrew/card/examples.ts';
-import {
-  type Held,
-  pairRows,
-  textChange,
-  withoutRow,
-} from '@anki-hebrew/card/note/changed-from.ts';
-import { type Snippet, untrack } from 'svelte';
+import { type Held, textChange, withoutRow } from '@anki-hebrew/card/note/changed-from.ts';
+import type { Snippet } from 'svelte';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
 import RemovedRow from '../ui/RemovedRow.svelte';
+import { createRowPairing } from '../ui/row-pairing.svelte.ts';
 
 let {
   examples = $bindable(),
@@ -28,17 +24,12 @@ let {
   addWithClaude: Snippet | undefined;
 } = $props();
 
-// Each row's index when Anki's version was last loaded or saved, when the rows lined up with it.
-const began = $derived(held && untrack(() => new Map(examples.map((row, index) => [row, index]))));
-
-const pairing = $derived(
-  held &&
-    pairRows(held, examples, {
-      fields: (row) => [row.hebrew, row.english],
-      isBlank: isBlankExample,
-      began: (row) => began?.get(row),
-    }),
-);
+const pairing = createRowPairing({
+  held: () => held,
+  rows: () => examples,
+  fields: (row) => [row.hebrew, row.english],
+  isBlank: isBlankExample,
+});
 
 // A copy, since a restored row's inputs write into it.
 function restore(row: Example, at: number) {
@@ -58,8 +49,11 @@ function restore(row: Example, at: number) {
           <ChangedFrom
             label="Example {number} in Hebrew"
             lang="he"
-            change={textChange(pairing && (pairing.was[index]?.hebrew ?? ''), example.hebrew)}
-            onrestore={() => (example.hebrew = pairing?.was[index]?.hebrew ?? '')}
+            change={textChange(
+              pairing.current && (pairing.current.was[index]?.hebrew ?? ''),
+              example.hebrew,
+            )}
+            onrestore={() => (example.hebrew = pairing.current?.was[index]?.hebrew ?? '')}
           >
             <input
               class="font-hebrew text-xl"
@@ -76,8 +70,11 @@ function restore(row: Example, at: number) {
           <ChangedFrom
             label="Example {number} in English"
             lang="en"
-            change={textChange(pairing && (pairing.was[index]?.english ?? ''), example.english)}
-            onrestore={() => (example.english = pairing?.was[index]?.english ?? '')}
+            change={textChange(
+              pairing.current && (pairing.current.was[index]?.english ?? ''),
+              example.english,
+            )}
+            onrestore={() => (example.english = pairing.current?.was[index]?.english ?? '')}
           >
             <input
               class="text-base sm:text-xl"
@@ -105,7 +102,7 @@ function restore(row: Example, at: number) {
       {/if}
     </div>
   {/each}
-  {#each pairing?.removed ?? [] as { index, row, at } (index)}
+  {#each pairing.current?.removed ?? [] as { index, row, at } (index)}
     <RemovedRow label="example {index + 1}" onrestore={() => restore(row, at)}>
       <bdi lang="he">{row.hebrew}</bdi>
       — <bdi lang="en">{row.english}</bdi>

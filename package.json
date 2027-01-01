@@ -13,7 +13,7 @@
     "sandbox": "pnpm --filter @anki-hebrew/editor run sandbox",
     "build": "pnpm --filter @anki-hebrew/editor run build",
     "build-index": "pnpm --filter @anki-hebrew/dictionary run build-index",
-    "candidates:update": "pnpm --filter @anki-hebrew/dictionary run candidates:update",
+    "entries:update": "pnpm --filter @anki-hebrew/dictionary run entries:update",
     "snapshot-note-type": "pnpm --filter @anki-hebrew/anki run snapshot-note-type",
     "eval": "pnpm --filter @anki-hebrew/editor run eval",
     "check": "pnpm --recursive --no-sort check",

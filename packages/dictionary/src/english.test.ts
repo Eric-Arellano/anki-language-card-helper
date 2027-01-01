@@ -45,10 +45,10 @@ describe('englishFit', () => {
 
 describe('lookUpEnglish', () => {
   test('answers with each lemma as a Hebrew lookup does', async () => {
-    const { candidates } = await lookUp('כלב', localIndex(index));
+    const { entries } = await lookUp('כלב', localIndex(index));
     const found = await lookUpEnglish(['dog'], localIndex(index));
     expect(found.find(({ title }) => title === 'כלב')).toEqual(
-      candidates.find(({ title }) => title === 'כלב'),
+      entries.find(({ title }) => title === 'כלב'),
     );
   });
 

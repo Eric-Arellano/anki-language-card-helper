@@ -1,4 +1,4 @@
-import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry } from '@anki-hebrew/dictionary/types.ts';
 import { isEnglish } from '@anki-hebrew/hebrew/letters.ts';
 import { toDefectiveKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { type CardInputsDraft, hebrewWord } from '../inputs.ts';
@@ -6,7 +6,7 @@ import { type PrefillChoices, prefillBlanks, prefillDraft } from './prefill.ts';
 
 /** The dictionary entry the inputs were last filled from, and what undoes it. */
 export type EntryPick = {
-  candidate: DictionaryCandidate;
+  entry: DictionaryEntry;
   // Whether it kept every input already filled in.
   onlyBlanks: boolean;
   choices: PrefillChoices;
@@ -16,23 +16,23 @@ export type EntryPick = {
 };
 
 /**
- * `before` filled from `candidate`: or only its blanks, for a word Anki holds. English in the word
+ * `before` filled from `entry`: or only its blanks, for a word Anki holds. English in the word
  * counts as blank, since it only found the entry.
  * *Rejected: checking only the meaning typed in English, because then the two languages would follow
  * different rules.*
  */
 export function pickEntry(
   before: CardInputsDraft,
-  candidate: DictionaryCandidate,
+  entry: DictionaryEntry,
   { onlyBlanks }: { onlyBlanks: boolean },
 ): { inputs: CardInputsDraft; picked: EntryPick } {
   const { draft, choices } = (onlyBlanks ? prefillBlanks : prefillDraft)(
     { ...before, word: hebrewWord(before) },
-    candidate,
+    entry,
   );
   return {
     inputs: draft,
-    picked: { candidate, onlyBlanks, choices, before, filledWord: draft.word },
+    picked: { entry, onlyBlanks, choices, before, filledWord: draft.word },
   };
 }
 

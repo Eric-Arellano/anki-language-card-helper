@@ -1,5 +1,5 @@
 <script lang="ts">
-import { ENGLISH_FIELDS, type FieldKey, type FieldValues } from '@anki-hebrew/anki/note-type.ts';
+import { ENGLISH_FIELDS } from '@anki-hebrew/anki/note-type.ts';
 import { type Held, textChange } from '@anki-hebrew/card/note/changed-from.ts';
 import type { ComponentProps, Snippet } from 'svelte';
 import { FIELD_LABELS } from '#lib/field-labels.ts';
@@ -9,15 +9,15 @@ import Field from './Field.svelte';
 
 let {
   field,
-  edits,
+  value,
   held,
   onedit,
   below,
   ...frame
 }: Omit<ComponentProps<typeof Field>, 'children'> & {
-  edits: FieldValues;
-  held: Held<FieldValues>;
-  onedit: (field: FieldKey, value: string) => void;
+  value: string;
+  held: Held<string>;
+  onedit: (value: string) => void;
   // What the field shows under its textarea.
   below?: Snippet;
 } = $props();
@@ -28,8 +28,8 @@ let {
     <!-- The value is Anki HTML, except that a new line becomes `<br>` on save. -->
     <ChangedFrom
       label={FIELD_LABELS[field]}
-      change={textChange(held && (held[field] ?? ''), edits[field] ?? '')}
-      onrestore={() => onedit(field, held?.[field] ?? '')}
+      change={textChange(held, value)}
+      onrestore={() => onedit(held ?? '')}
     >
       <!-- One line tall while empty, growing as the learner types, where the browser sizes a
            field to its content. Elsewhere it keeps two rows and a resize handle. -->
@@ -39,8 +39,8 @@ let {
         rows="2"
         class="w-full field-sizing-content font-hebrew text-xl supports-[field-sizing:content]:resize-none"
         aria-describedby={describedBy}
-        value={edits[field] ?? ''}
-        oninput={(event) => onedit(field, event.currentTarget.value)}
+        {value}
+        oninput={(event) => onedit(event.currentTarget.value)}
       ></textarea>
     </ChangedFrom>
     {@render below?.()}

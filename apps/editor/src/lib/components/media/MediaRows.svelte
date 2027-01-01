@@ -9,6 +9,7 @@ import ChangedFrom from '../ui/ChangedFrom.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
 import Row from '../ui/Row.svelte';
 import AudioInputs from './AudioInputs.svelte';
+import ImageSearchLinks from './ImageSearchLinks.svelte';
 import ImagesInput from './ImagesInput.svelte';
 
 type Spelled = ComponentProps<typeof AudioInputs>['word'];
@@ -31,8 +32,6 @@ let {
   // While the note holds one.
   verbPast: Spelled | undefined;
 } = $props();
-
-const searches = $derived(meaningImageSearches(meanings));
 </script>
 
 <Row name="Images">
@@ -47,13 +46,7 @@ const searches = $derived(meaningImageSearches(meanings));
     <ImagesInput label="Images" bind:images={media.images}>
       <!-- A card usually has one image per meaning, so each meaning gets its own search. -->
       {#snippet links()}
-        {#each searches.length === 0 ? [''] : searches as search, index (index)}
-          <ExternalLink
-            label={search || LINKS['images-en'].label}
-            url={buildLinkUrl(LINKS['images-en'], search)}
-            blankInput="meaning"
-          />
-        {/each}
+        <ImageSearchLinks searches={meaningImageSearches(meanings)} blankInput="meaning" />
         <ExternalLink
           label={word.unpointed.trim() || LINKS['images-he'].label}
           url={buildLinkUrl(LINKS['images-he'], word.unpointed)}

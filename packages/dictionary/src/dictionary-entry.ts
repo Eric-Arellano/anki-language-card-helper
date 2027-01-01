@@ -4,16 +4,19 @@ import { toLookupKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { isSamePointedText, uniquePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import { governedPreposition, nounGender, partOfSpeechOf } from './convert.ts';
 import {
-  type Entry,
   entriesWithKey,
+  type IndexedEntry,
   type IndexRow,
   type QueryEntries,
   rowsFiledUnder,
 } from './entries.ts';
-import type { DictionaryCandidate } from './types.ts';
+import type { DictionaryEntry } from './types.ts';
 
 // `counterpartRows` are the index's rows for the lemmas' feminines.
-function toCandidate(counterpartRows: readonly IndexRow[], lemma: Entry): DictionaryCandidate {
+function toDictionaryEntry(
+  counterpartRows: readonly IndexRow[],
+  lemma: IndexedEntry,
+): DictionaryEntry {
   const { facts } = lemma;
   const shared = {
     id: lemma.id,
@@ -81,10 +84,10 @@ function toCandidate(counterpartRows: readonly IndexRow[], lemma: Entry): Dictio
   }
 }
 
-export async function toCandidates(
+export async function toDictionaryEntries(
   queryEntries: QueryEntries,
-  lemmas: readonly Entry[],
-): Promise<DictionaryCandidate[]> {
+  lemmas: readonly IndexedEntry[],
+): Promise<DictionaryEntry[]> {
   const counterpartRows = await rowsFiledUnder(
     queryEntries,
     'key',
@@ -92,13 +95,16 @@ export async function toCandidates(
       .filter((lemma) => partOfSpeechOf(lemma.pos) === 'noun' && lemma.pointed !== null)
       .flatMap((lemma) => lemma.facts.feminines.map(toLookupKey)),
   );
-  return lemmas.map((lemma) => toCandidate(counterpartRows, lemma));
+  return lemmas.map((lemma) => toDictionaryEntry(counterpartRows, lemma));
 }
 
 // A masculine noun almost never lists its feminine counterpart's plural: that is on the
 // feminine's own entry, the one whose `m` names this noun. `חתולה` has two entries, and only
 // `חֲתוּלָה` names `חָתוּל`.
-function counterpartPlurals(counterpartRows: readonly IndexRow[], masculine: Entry): string[] {
+function counterpartPlurals(
+  counterpartRows: readonly IndexRow[],
+  masculine: IndexedEntry,
+): string[] {
   const { pointed } = masculine;
   if (pointed === null) return [];
   return masculine.facts.feminines.flatMap((feminine) =>

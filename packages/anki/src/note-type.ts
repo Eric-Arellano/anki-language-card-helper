@@ -139,18 +139,16 @@ export const FIELDS = {
   },
 } as const satisfies Record<string, Field>;
 
-// Each tricky form prompt, which holds images after its text, and the answer that gates its card: the
+// Each tricky form's prompt, which holds images after its text, and the answer that gates its card: the
 // template shows a tricky form only once its answer is filled, so a prompt may be only an image.
-export const TRICKY_FORM_ANSWERS = {
-  trickyForm1Prompt: 'trickyForm1Answer',
-  trickyForm2Prompt: 'trickyForm2Answer',
-} as const satisfies Partial<Record<FieldKey, FieldKey>>;
+export const TRICKY_FORM_FIELDS = [
+  { prompt: 'trickyForm1Prompt', answer: 'trickyForm1Answer' },
+  { prompt: 'trickyForm2Prompt', answer: 'trickyForm2Answer' },
+] as const satisfies readonly { prompt: FieldKey; answer: FieldKey }[];
 
-export type TrickyFormPrompt = keyof typeof TRICKY_FORM_ANSWERS;
+export type TrickyFormFields = (typeof TRICKY_FORM_FIELDS)[number];
 
-export function isTrickyFormPrompt(key: FieldKey): key is TrickyFormPrompt {
-  return Object.hasOwn(TRICKY_FORM_ANSWERS, key);
-}
+export type TrickyFormPrompt = TrickyFormFields['prompt'];
 
 export type FieldKey = keyof typeof FIELDS;
 

@@ -6,7 +6,7 @@
 //
 // Meanings gain a line for each of the entry's definitions, for the learner to choose from.
 
-import type { DictionaryCandidate, DictionaryInfinitive } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry, DictionaryInfinitive } from '@anki-hebrew/dictionary/types.ts';
 import { hasInfinitive } from '@anki-hebrew/hebrew/binyan.ts';
 import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import type { CardInputsDraft } from '../inputs.ts';
@@ -33,39 +33,39 @@ export const NO_CHOICES: PrefillChoices = { noun: {}, verb: {}, adjective: {} };
 
 export function prefillDraft(
   draft: CardInputsDraft,
-  candidate: DictionaryCandidate,
+  entry: DictionaryEntry,
 ): { draft: CardInputsDraft; choices: PrefillChoices } {
-  const { draft: filled, choices } = prefillForms(draft, candidate);
-  const meanings = withDefinitionsOffered(draft.meanings, candidate.definitions);
+  const { draft: filled, choices } = prefillForms(draft, entry);
+  const meanings = withDefinitionsOffered(draft.meanings, entry.definitions);
   return { draft: { ...filled, meanings }, choices };
 }
 
 function prefillForms(
   draft: CardInputsDraft,
-  candidate: DictionaryCandidate,
+  entry: DictionaryEntry,
 ): { draft: CardInputsDraft; choices: PrefillChoices } {
-  const { partOfSpeech } = candidate;
+  const { partOfSpeech } = entry;
   // The page title is the dictionary's own unpointed spelling, so `ערים` typed becomes `עיר`.
-  const word = { word: candidate.title, wordPointed: candidate.pointed ?? '' };
-  const root = onlyValue(candidate.roots);
-  const sharedChoices = { ...NO_CHOICES, root: choicesAmong(candidate.roots) };
+  const word = { word: entry.title, wordPointed: entry.pointed ?? '' };
+  const root = onlyValue(entry.roots);
+  const sharedChoices = { ...NO_CHOICES, root: choicesAmong(entry.roots) };
   switch (partOfSpeech) {
     case 'noun': {
-      const { noun, choices } = nounFromEntry(candidate.noun);
+      const { noun, choices } = nounFromEntry(entry.noun);
       return {
         draft: { ...draft, ...word, partOfSpeech, root, noun },
         choices: { ...sharedChoices, noun: choices },
       };
     }
     case 'verb': {
-      const { choices, infinitives, ...inputs } = verbFromEntry(candidate, draft.word);
+      const { choices, infinitives, ...inputs } = verbFromEntry(entry, draft.word);
       return {
         draft: { ...draft, ...inputs, partOfSpeech, root },
         choices: { ...sharedChoices, infinitives, verb: choices },
       };
     }
     case 'adjective': {
-      const { adjective, choices } = adjectiveFromEntry(candidate.adjective);
+      const { adjective, choices } = adjectiveFromEntry(entry.adjective);
       return {
         draft: { ...draft, ...word, partOfSpeech, root, adjective },
         choices: { ...sharedChoices, adjective: choices },
@@ -85,9 +85,9 @@ function prefillForms(
  */
 export function prefillBlanks(
   draft: CardInputsDraft,
-  candidate: DictionaryCandidate,
+  entry: DictionaryEntry,
 ): { draft: CardInputsDraft; choices: PrefillChoices } {
-  const { draft: filled, choices } = prefillDraft(draft, candidate);
+  const { draft: filled, choices } = prefillDraft(draft, entry);
   const { word, wordPointed, partOfSpeech, root } = filled;
   const shared = fillBlanks(draft, { word, wordPointed, partOfSpeech, root }, choices);
   const { pluralOnly, ...nounInputs } = filled.noun;
@@ -109,11 +109,11 @@ export function prefillBlanks(
       ...shared.choices,
       // A verb's word and pointed word are its infinitive, which is offered as a pair, unless it has
       // none.
-      ...(candidate.partOfSpeech === 'verb' &&
-        hasInfinitive(candidate.verb.binyan) && {
+      ...(entry.partOfSpeech === 'verb' &&
+        hasInfinitive(entry.verb.binyan) && {
           word: undefined,
           wordPointed: undefined,
-          infinitives: infinitiveChoices(draft.wordPointed, candidate.verb.infinitives),
+          infinitives: infinitiveChoices(draft.wordPointed, entry.verb.infinitives),
         }),
       noun: noun.choices,
       verb: verb.choices,

@@ -15,7 +15,7 @@ let {
   // Whether starting over would lose something typed.
   replacesDraft: boolean;
   onmount?: Attachment<HTMLButtonElement>;
-  onstart?: () => void;
+  onstart: () => void;
 } = $props();
 
 // Starts again whenever `replacesDraft` changes. A save leaves nothing to ask about, and typing after
@@ -27,7 +27,7 @@ let confirming = $derived.by((): boolean => {
 
 function askToStart() {
   if (replacesDraft) confirming = true;
-  else onstart?.();
+  else onstart();
 }
 </script>
 

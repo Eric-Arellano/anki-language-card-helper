@@ -59,12 +59,12 @@ let {
   claude: ClaudeAccess;
   cardTypesOffForNewWords: readonly OptionalCardType[];
   // Called when a reply says Claude can no longer answer, such as at a spend limit.
-  onclaudeoff?: (access: ClaudeAccess) => void;
+  onclaudeoff: (access: ClaudeAccess) => void;
   // Called when the learner says Claude can answer again.
-  onclaudeon?: () => void;
-  onsettings?: () => void;
-  onnextcard?: () => void;
-  onopennote?: (note: LoadedNote) => void;
+  onclaudeon: () => void;
+  onsettings: () => void;
+  onnextcard: () => void;
+  onopennote: (note: LoadedNote) => void;
 } = $props();
 
 type InAnki = { note: LoadedNote; draft: CardDraft };
@@ -103,7 +103,7 @@ const wordToSave = $derived.by(() => {
   const copy = copyDraft(draft);
   return { draft: copy, ...noteToSave(copy, inAnki?.note.fields) };
 });
-const pickedEntry = $derived(lookup.picked?.candidate);
+const pickedEntry = $derived(lookup.picked?.entry);
 const meanings = $derived(filledMeanings(draft.inputs.meanings).map(({ english }) => english));
 const deckWords = createDeckWords({
   anki: readOnlyAnki,
@@ -163,7 +163,7 @@ function saved(note: LoadedNote, savedDraft: CardDraft) {
 }
 
 async function loadAgain() {
-  if (inAnki !== undefined) onopennote?.(await openNote(readOnlyAnki, inAnki.note.noteId));
+  if (inAnki !== undefined) onopennote(await openNote(readOnlyAnki, inAnki.note.noteId));
 }
 
 // This runs as a new word starts too, which drops the one the learner left unfinished.
@@ -218,20 +218,21 @@ $effect(() => keepWordInProgress(wordInProgress));
 
   <GrammarSection
     bind:inputs={draft.inputs}
-    edits={draft.edits}
+    bind:edits={draft.edits}
+    trickyForms={draft.trickyForms}
     {held}
     choices={lookup.choices}
     {unoffered}
-    onedit={optionalFields.setEdit}
+    onusetrickyform={optionalFields.fillTrickyForm}
   />
 
   {#if draft.inputs.partOfSpeech !== undefined}
     <ReadingHint
       partOfSpeech={draft.inputs.partOfSpeech}
-      edits={draft.edits}
-      held={held?.edits}
+      value={draft.edits.readingHint}
+      held={held?.edits.readingHint}
       hint={readingHint}
-      onedit={optionalFields.setEdit}
+      onedit={(value) => (draft.edits.readingHint = value)}
     />
   {/if}
 
@@ -241,7 +242,8 @@ $effect(() => keepWordInProgress(wordInProgress));
 
   <BetterCardsSection
     inputs={draft.inputs}
-    edits={draft.edits}
+    bind:edits={draft.edits}
+    bind:trickyForms={draft.trickyForms}
     bind:media={draft.media}
     bind:examples={draft.examples}
     {held}

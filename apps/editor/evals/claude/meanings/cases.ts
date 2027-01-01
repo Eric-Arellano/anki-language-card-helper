@@ -2,7 +2,7 @@ import { meaningsRequest } from '@anki-hebrew/card/ai/meanings-request.ts';
 import type { MeaningsRequest } from '@anki-hebrew/card/ai/requests.ts';
 import { withDefinitionsOffered } from '@anki-hebrew/card/meanings/edit-list.ts';
 import type { MeaningLine, PrepositionChoice } from '@anki-hebrew/card/meanings/line.ts';
-import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry } from '@anki-hebrew/dictionary/types.ts';
 import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import type { GovernedPreposition } from '@anki-hebrew/hebrew/preposition.ts';
 
@@ -52,7 +52,7 @@ function verb(
     ...expectations
   }: Expectations & { prepositions?: GovernedPreposition[] } = {},
 ): MeaningsCase {
-  const entry: DictionaryCandidate = {
+  const entry: DictionaryEntry = {
     ...entryFor([word, wordPointed], definitions),
     wiktionaryPartOfSpeech: 'verb',
     partOfSpeech: 'verb',
@@ -93,7 +93,7 @@ function other(
   { lines = [], ...expectations }: Expectations & { lines?: MeaningLine[] } = {},
 ): MeaningsCase {
   // Only the definitions of an entry that isn't a verb's reach the request.
-  const entry: DictionaryCandidate = {
+  const entry: DictionaryEntry = {
     ...entryFor([word, wordPointed], definitions),
     wiktionaryPartOfSpeech: partOfSpeech,
     partOfSpeech: 'other',

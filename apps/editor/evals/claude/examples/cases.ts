@@ -1,5 +1,6 @@
 import { examplesRequest } from '@anki-hebrew/card/ai/examples-request.ts';
 import type { ExamplesRequest } from '@anki-hebrew/card/ai/requests.ts';
+import { emptyCardDraft } from '@anki-hebrew/card/draft.ts';
 import type { Example } from '@anki-hebrew/card/examples.ts';
 import { type CardInputsDraft, emptyInputsDraft } from '@anki-hebrew/card/inputs.ts';
 import type { Meaning } from '@anki-hebrew/card/meanings/line.ts';
@@ -38,7 +39,7 @@ function word(
   return {
     name: examples.length === 0 ? word : `${word}, adding to its examples`,
     inputs,
-    request: examplesRequest({ inputs, edits: {}, examples }, partOfSpeech),
+    request: examplesRequest({ inputs, edits: emptyCardDraft().edits, examples }, partOfSpeech),
   };
 }
 
