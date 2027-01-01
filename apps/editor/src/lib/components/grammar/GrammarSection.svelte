@@ -1,7 +1,6 @@
 <script lang="ts">
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
-import { grammarLine } from '@anki-hebrew/card/grammar/line.ts';
-import { formsToChoose } from '@anki-hebrew/card/grammar/needs.ts';
+import type { PrefillChoices } from '@anki-hebrew/card/entry/prefill.ts';
 import { INPUT_NAMES } from '@anki-hebrew/card/input-names.ts';
 import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
 import type { UnofferedValues } from '@anki-hebrew/card/note/from-note.ts';
@@ -11,25 +10,19 @@ import FieldGrid from '../fields/FieldGrid.svelte';
 import TextField from '../fields/TextField.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
 import Section from '../ui/Section.svelte';
-import type { WordLookup } from '../word/word-lookup.svelte.ts';
-import FormChoices from './FormChoices.svelte';
 import GrammarInputs from './GrammarInputs.svelte';
-import GrammarLine from './GrammarLine.svelte';
-import type { GrammarFields } from './grammar-fields.svelte.ts';
 
 let {
   inputs = $bindable(),
   edits = $bindable(),
   held,
-  lookup,
-  grammarFields,
+  choices,
   unoffered,
 }: {
   inputs: CardDraft['inputs'];
   edits: CardDraft['edits'];
   held: Held<CardDraft>;
-  lookup: WordLookup;
-  grammarFields: GrammarFields;
+  choices: PrefillChoices;
   // What a loaded note holds for a chip that no chip offers.
   unoffered: UnofferedValues;
 } = $props();
@@ -42,44 +35,17 @@ let {
       url={buildLinkUrl(LINKS.pealim, inputs.word)}
       blankInput={INPUT_NAMES.word}
     />
-    {#if inputs.partOfSpeech !== undefined}
-      <!-- One button, so it keeps the focus when clicked. Each of the deck's words has an “Edit”
-           too, so a screen reader hears what this one edits. -->
-      <button
-        type="button"
-        class="text-sm"
-        aria-label={grammarFields.isOpen ? undefined : 'Edit grammar'}
-        disabled={grammarFields.isOpen && !grammarFields.canClose}
-        onclick={grammarFields.toggle}
-      >
-        {grammarFields.isOpen ? 'Done' : 'Edit'}
-      </button>
-    {/if}
   {/snippet}
-  {#if grammarFields.isOpen}
-    <GrammarInputs bind:inputs held={held?.inputs} choices={lookup.choices} {unoffered} />
-    {#if inputs.partOfSpeech !== undefined && fieldsShownFor(inputs.partOfSpeech).includes('forms')}
-      <FieldGrid>
-        <TextField
-          field="forms"
-          partOfSpeech={inputs.partOfSpeech}
-          value={edits.forms}
-          held={held?.edits.forms}
-          onedit={(value) => (edits.forms = value)}
-        />
-      </FieldGrid>
-    {/if}
-  {:else}
-    <GrammarLine parts={grammarLine(inputs, edits.forms, lookup.choices)} />
-    {#if lookup.picked !== undefined}
-      {@const { entry } = lookup.picked}
-      {#each formsToChoose(inputs, lookup.choices) as form (form.name.one)}
-        <FormChoices
-          {form}
-          word={entry.pointed ?? entry.title}
-          onchoose={(chosen) => (inputs = chosen)}
-        />
-      {/each}
-    {/if}
+  <GrammarInputs bind:inputs held={held?.inputs} {choices} {unoffered} />
+  {#if inputs.partOfSpeech !== undefined && fieldsShownFor(inputs.partOfSpeech).includes('forms')}
+    <FieldGrid>
+      <TextField
+        field="forms"
+        partOfSpeech={inputs.partOfSpeech}
+        value={edits.forms}
+        held={held?.edits.forms}
+        onedit={(value) => (edits.forms = value)}
+      />
+    </FieldGrid>
   {/if}
 </Section>

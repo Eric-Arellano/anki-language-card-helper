@@ -9,7 +9,7 @@ import { type GrammarForm, shownForms, shownRoot } from './forms.ts';
 
 export type GrammarNeed = 'missing' | 'differs' | 'misspelled';
 
-/** Why the grammar needs the learner to see its fields. Empty when its line is enough. */
+/** Why the grammar needs the learner to see its fields. Empty when its summary is enough. */
 export function grammarNeeds(inputs: CardInputsDraft, choices: PrefillChoices): GrammarNeed[] {
   return [
     ...(isMissingGrammar(inputs, choices) ? (['missing'] as const) : []),

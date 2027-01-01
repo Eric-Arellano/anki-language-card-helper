@@ -7,7 +7,6 @@ import { onDestroy, untrack } from 'svelte';
 import { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
 import type { LoadedNote } from '#lib/api/anki/notes.ts';
 import { fieldLabelNamed } from '#lib/field-labels.ts';
-import type { LinkedInput } from '#lib/input-ids.ts';
 import { blockerMessage, type SaveBlocker } from '#lib/save-messages.ts';
 import type { DeckWords } from '../meanings/deck-words.svelte.ts';
 import CardsInDeck from './CardsInDeck.svelte';
@@ -30,7 +29,6 @@ let {
   hasAddedWord,
   onsaved,
   onloadagain,
-  onlink,
   claudeReady,
   onclaudeoff,
   draftBlocker,
@@ -56,8 +54,6 @@ let {
   onsaved: (note: LoadedNote, draft: CardDraft) => void;
   // Replaces the draft with the note as Anki now holds it.
   onloadagain: () => Promise<void>;
-  // Called before the page moves to an input that the bar names.
-  onlink: (input: LinkedInput) => void;
   // Without Claude, the bar offers no check, so its buttons don't mention one.
   claudeReady: boolean;
   onclaudeoff: (access: ClaudeAccess) => void;
@@ -184,7 +180,7 @@ function focusUnlessOutdated(element: HTMLElement) {
       outdated={saving.reviewOutdated}
     />
     {#if saving.status.withClaude && check.checking !== undefined}
-      <ClaudeCheck checking={check.checking} outdated={check.outdated} {onlink} />
+      <ClaudeCheck checking={check.checking} outdated={check.outdated} />
     {/if}
   {:else if heldNote !== undefined && saving.status.kind !== 'sending' && !nextWordLeads}
     <!-- The word in Anki, since `fields` is blank while a required input is. -->
@@ -200,12 +196,11 @@ function focusUnlessOutdated(element: HTMLElement) {
     />
   {/each}
   {#if saving.status.kind === 'checked' && check.checking !== undefined}
-    <ClaudeCheck checking={check.checking} outdated={check.outdated} {onlink} />
+    <ClaudeCheck checking={check.checking} outdated={check.outdated} />
   {:else if saving.status.kind !== 'reviewing'}
     <SaveOutcome
       {saving}
       {blocker}
-      {onlink}
       {willChange}
       {hasAddedWord}
       {nextWordLeads}

@@ -85,11 +85,6 @@ export async function openNoteFromDeck(page: Page, word: string): Promise<void> 
   await waitForWiktionaryLookup(page);
 }
 
-/** Shows the grammar's fields, which wait behind a line once an entry is picked. */
-export async function editGrammar(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Edit grammar' }).click();
-}
-
 export async function choosePartOfSpeech(page: Page, label: string): Promise<void> {
   // The legend's required mark is part of the group's name.
   await page

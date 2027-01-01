@@ -62,9 +62,6 @@ Give each thing one name, the same everywhere:
   fold doesn't repeat it. A field whose label already says enough gets no guidance. Only guidance
   folds. The examples show theirs only to a learner who opens them to write, since examples that Claude
   or the learner already wrote need no help.
-- **The grammar that Wiktionary filled in shows as one line**, with “Edit” for its fields, because a learner
-  rarely changes it. The line names a blank that most words of its kind fill. The fields open by themselves
-  when they need the learner.
 - **A field that most words leave blank waits behind a button**, whose label says what the field adds:
   “+ Add a comment to show with the answer”. The field shows once it holds text, whoever wrote it, or
   once the word needs it. Images and recordings always show, because they do the most for a card and an

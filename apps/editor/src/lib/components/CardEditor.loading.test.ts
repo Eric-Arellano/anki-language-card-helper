@@ -6,7 +6,6 @@ import {
   choosePartOfSpeech,
   choosePreposition,
   chosenPreposition,
-  editGrammar,
   input,
   noteField,
   renderConnectedEditor,
@@ -31,7 +30,6 @@ describe('CardEditor', () => {
       await renderConnectedEditor({}, kelevNote());
       expect(wordInput().value).toBe('כלב');
       expect(input('English meaning').value).toBe('dog');
-      await editGrammar();
       expect(input('Hebrew word, with niqqud').value).toBe('כֶּלֶב');
       expect((screen.getByRole('radio', { name: 'Masculine' }) as HTMLInputElement).checked).toBe(
         true,

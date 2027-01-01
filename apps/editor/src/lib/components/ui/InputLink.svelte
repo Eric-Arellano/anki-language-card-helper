@@ -1,17 +1,7 @@
 <script lang="ts">
-import { tick } from 'svelte';
 import { inputId, type LinkedInput } from '#lib/input-ids.ts';
 
-let {
-  input,
-  name,
-  onlink,
-}: {
-  input: LinkedInput;
-  name: string;
-  // Called before the page moves to the input, to show one that waits behind a button.
-  onlink: (input: LinkedInput) => void;
-} = $props();
+let { input, name }: { input: LinkedInput; name: string } = $props();
 
 const id = $derived(inputId(input));
 
@@ -28,12 +18,10 @@ function focusable(target: HTMLElement): HTMLElement | null {
 // To the middle of what the sticky save bar leaves of the window, which the bar's scroll padding
 // marks out. The flash marks where the page went, since a chip or an attachment box shows no focus
 // ring after a click.
-async function jump(event: MouseEvent) {
-  event.preventDefault();
-  onlink(input);
-  await tick();
+function jump(event: MouseEvent) {
   const target = document.getElementById(id);
   if (target === null) return;
+  event.preventDefault();
   target.scrollIntoView({ block: 'center' });
   focusable(target)?.focus({ preventScroll: true });
   target.animate(

@@ -87,12 +87,8 @@ describe('CardEditor', () => {
       expect(document.activeElement).toBe(noteField('Comments'));
     });
 
-    test('shows the grammar’s fields, and moves to the chosen chip', async () => {
+    test('moves to the chosen chip when clicked', async () => {
       await checkKelev();
-      expect(screen.queryByRole('radio', { name: 'Masculine' })).toBeNull();
-      await clickName('Gender');
-      expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Masculine' }));
-
       // The second chip, since the first is where a choice not made goes.
       const feminine = screen.getByRole('radio', { name: 'Feminine' });
       await fireEvent.click(feminine);

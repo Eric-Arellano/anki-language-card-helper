@@ -3,7 +3,6 @@ import {
   addComment,
   addToDeck,
   attachImages,
-  editGrammar,
   openNoteFromDeck,
   pickWiktionaryEntry,
   plantKelevFaults,
@@ -150,7 +149,6 @@ test.describe('with Claude off', () => {
   test('review-changes-each-kind', async ({ page }) => {
     await openNoteFromDeck(page, 'גדול');
     await typeEnglishMeaning(page, 'big');
-    await editGrammar(page);
     await page.getByLabel('Root, like').fill('');
     await addComment(page);
     await page

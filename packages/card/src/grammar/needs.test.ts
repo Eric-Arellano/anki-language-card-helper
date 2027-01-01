@@ -22,7 +22,7 @@ describe('grammarNeeds', () => {
   test.each([
     ['a noun', realEntry('ספר', 'noun')],
     ['a verb', chika],
-    ['a noun with two plurals, which the line asks about', kanaf],
+    ['a noun with two plurals, which the form asks about by itself', kanaf],
     ['a verb with two infinitives, which the word asks about', realEntry('אמר', 'verb')],
   ])('has none for %s', (_, entry) => {
     const { draft, choices } = picked(entry);

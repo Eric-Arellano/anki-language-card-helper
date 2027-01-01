@@ -1,6 +1,5 @@
 <script lang="ts">
 import { untrack } from 'svelte';
-import type { LinkedInput } from '#lib/input-ids.ts';
 import { blockerMessage, type SaveBlocker, STILL_NEEDED } from '#lib/save-messages.ts';
 import { STUDYING_PAGE_URL } from '#lib/site.ts';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
@@ -14,7 +13,6 @@ import type { createSaving } from './saving.svelte.ts';
 let {
   saving,
   blocker,
-  onlink,
   willChange,
   hasAddedWord,
   nextWordLeads,
@@ -24,7 +22,6 @@ let {
   saving: ReturnType<typeof createSaving>;
   // Why the word can't be saved yet.
   blocker: SaveBlocker | undefined;
-  onlink: (input: LinkedInput) => void;
   // What a save would change of a word Anki holds, as the learner knows each. Empty for a new word.
   willChange: readonly string[];
   // Whether the learner had added a word before this one.
@@ -77,7 +74,7 @@ function focusUnlessEdited(element: HTMLElement) {
   <p class="text-taupe-400">
     {STILL_NEEDED}
     {#each blocker.inputs as { input, name }, index (input)}
-      {index === 0 ? '' : ', '}<InputLink {input} {name} {onlink} />
+      {index === 0 ? '' : ', '}<InputLink {input} {name} />
     {/each}
   </p>
 {:else if blocker !== undefined}
