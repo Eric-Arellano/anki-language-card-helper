@@ -20,65 +20,61 @@
         "value": "",
         "order": 3
       },
-      "Writing hint": {
+      "Reading hint": {
         "value": "",
         "order": 4
       },
-      "Reading hint": {
-        "value": "",
-        "order": 5
-      },
       "Images": {
         "value": "<div><img alt=\"a boarding pass\" src=\"paste-2bdfe949b5c694fba9870569e3b56e8095bea0fa.jpg\"></div><div><img alt=\"a theatre ticket\" src=\"theatre-ticket.jpg\"></div>",
-        "order": 6
+        "order": 5
       },
       "Audio": {
         "value": "[sound:pronunciation_he_כרטיס.mp3]",
-        "order": 7
+        "order": 6
       },
       "Part of speech": {
         "value": "",
-        "order": 8
+        "order": 7
       },
       "Gender": {
         "value": "",
-        "order": 9
+        "order": 8
       },
       "Forms": {
         "value": "",
-        "order": 10
+        "order": 9
       },
       "Binyan": {
         "value": "",
-        "order": 11
+        "order": 10
       },
       "Root": {
         "value": "",
-        "order": 12
+        "order": 11
       },
       "Tricky form 1 prompt": {
         "value": "",
-        "order": 13
+        "order": 12
       },
       "Tricky form 1 answer": {
         "value": "",
-        "order": 14
+        "order": 13
       },
       "Tricky form 2 prompt": {
         "value": "",
-        "order": 15
+        "order": 14
       },
       "Tricky form 2 answer": {
         "value": "",
-        "order": 16
+        "order": 15
       },
       "Examples": {
         "value": "כרטיס רכבת (train ticket)",
-        "order": 17
+        "order": 16
       },
       "Comments": {
         "value": "",
-        "order": 18
+        "order": 17
       }
     },
     "modelName": "Hebrew",
@@ -106,65 +102,61 @@
         "value": "",
         "order": 3
       },
-      "Writing hint": {
+      "Reading hint": {
         "value": "",
         "order": 4
       },
-      "Reading hint": {
-        "value": "",
-        "order": 5
-      },
       "Images": {
         "value": "<img alt=\"a path across a meadow\" src=\"dirt-road.jpg\"><br><img alt=\"a fork in a road, from above\" src=\"fork-in-the-road.jpg\">",
-        "order": 6
+        "order": 5
       },
       "Audio": {
         "value": "[sound:pronunciation_he_דרך.mp3]",
-        "order": 7
+        "order": 6
       },
       "Part of speech": {
         "value": "",
-        "order": 8
+        "order": 7
       },
       "Gender": {
         "value": "",
-        "order": 9
+        "order": 8
       },
       "Forms": {
         "value": "",
-        "order": 10
+        "order": 9
       },
       "Binyan": {
         "value": "",
-        "order": 11
+        "order": 10
       },
       "Root": {
         "value": "",
-        "order": 12
+        "order": 11
       },
       "Tricky form 1 prompt": {
         "value": "",
-        "order": 13
+        "order": 12
       },
       "Tricky form 1 answer": {
         "value": "",
-        "order": 14
+        "order": 13
       },
       "Tricky form 2 prompt": {
         "value": "",
-        "order": 15
+        "order": 14
       },
       "Tricky form 2 answer": {
         "value": "",
-        "order": 16
+        "order": 15
       },
       "Examples": {
         "value": "",
-        "order": 17
+        "order": 16
       },
       "Comments": {
         "value": "",
-        "order": 18
+        "order": 17
       }
     },
     "modelName": "Hebrew",
@@ -192,65 +184,61 @@
         "value": "",
         "order": 3
       },
-      "Writing hint": {
+      "Reading hint": {
         "value": "",
         "order": 4
       },
-      "Reading hint": {
-        "value": "",
-        "order": 5
-      },
       "Images": {
         "value": "<div><img alt=\"houses along a street\" src=\"paste-a3fdf5984f0fdf990de3ad910b5c7f379e227fe0.jpg\"></div><div><div><img alt=\"a suburb from the air\" src=\"paste-2e8eb9af03728028e2141d8e0d7a01d1ebc84a74.jpg\"></div></div>",
-        "order": 6
+        "order": 5
       },
       "Audio": {
         "value": "[sound:pronunciation_he_שכונה.mp3]",
-        "order": 7
+        "order": 6
       },
       "Part of speech": {
         "value": "",
-        "order": 8
+        "order": 7
       },
       "Gender": {
         "value": "",
-        "order": 9
+        "order": 8
       },
       "Forms": {
         "value": "",
-        "order": 10
+        "order": 9
       },
       "Binyan": {
         "value": "",
-        "order": 11
+        "order": 10
       },
       "Root": {
         "value": "",
-        "order": 12
+        "order": 11
       },
       "Tricky form 1 prompt": {
         "value": "",
-        "order": 13
+        "order": 12
       },
       "Tricky form 1 answer": {
         "value": "",
-        "order": 14
+        "order": 13
       },
       "Tricky form 2 prompt": {
         "value": "",
-        "order": 15
+        "order": 14
       },
       "Tricky form 2 answer": {
         "value": "",
-        "order": 16
+        "order": 15
       },
       "Examples": {
         "value": "",
-        "order": 17
+        "order": 16
       },
       "Comments": {
         "value": "",
-        "order": 18
+        "order": 17
       }
     },
     "modelName": "Hebrew",
@@ -278,65 +266,61 @@
         "value": "boy, girl, children",
         "order": 3
       },
-      "Writing hint": {
+      "Reading hint": {
         "value": "",
         "order": 4
       },
-      "Reading hint": {
-        "value": "",
-        "order": 5
-      },
       "Images": {
         "value": "<img alt=\"a child on the rocks of a stream\" src=\"boy-by-a-stream.jpg\"><img src=\"paste-7d99cd0a8447a41edf80eab9f3c4951a7034b6c8.jpg\">",
-        "order": 6
+        "order": 5
       },
       "Audio": {
         "value": "[sound:pronunciation_he_ילד.mp3]",
-        "order": 7
+        "order": 6
       },
       "Part of speech": {
         "value": "",
-        "order": 8
+        "order": 7
       },
       "Gender": {
         "value": "",
-        "order": 9
+        "order": 8
       },
       "Forms": {
         "value": "",
-        "order": 10
+        "order": 9
       },
       "Binyan": {
         "value": "",
-        "order": 11
+        "order": 10
       },
       "Root": {
         "value": "",
-        "order": 12
+        "order": 11
       },
       "Tricky form 1 prompt": {
         "value": "",
-        "order": 13
+        "order": 12
       },
       "Tricky form 1 answer": {
         "value": "",
-        "order": 14
+        "order": 13
       },
       "Tricky form 2 prompt": {
         "value": "",
-        "order": 15
+        "order": 14
       },
       "Tricky form 2 answer": {
         "value": "",
-        "order": 16
+        "order": 15
       },
       "Examples": {
         "value": "",
-        "order": 17
+        "order": 16
       },
       "Comments": {
         "value": "",
-        "order": 18
+        "order": 17
       }
     },
     "modelName": "Hebrew",

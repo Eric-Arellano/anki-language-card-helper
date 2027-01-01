@@ -24,16 +24,16 @@ test.describe('with the Hebrew note type renamed in Anki', () => {
 test.describe('with a field of the Hebrew note type renamed in Anki', () => {
   test.use({ anki: { scenario: 'renamed-field' } });
 
-  test('anki-fields-disagree', async ({ page }) => {
-    await expectAnkiProblem(page, 'anki-fields-disagree');
+  test('anki-lacks-a-field', async ({ page }) => {
+    await expectAnkiProblem(page, 'anki-lacks-a-field');
   });
 
-  test('anki-fields-disagree-details-without-clipboard', async ({ page }) => {
+  test('anki-lacks-a-field-details-without-clipboard', async ({ page }) => {
     await openEditor(page);
     await refuseClipboard(page);
     await editorHeader(page).getByRole('button', { name: 'Copy details' }).click();
-    await expect(editorHeader(page).getByText('disagree on fields')).toBeVisible();
-    await expectScreenshots(editorHeader(page), 'anki-fields-disagree-details-without-clipboard');
+    await expect(editorHeader(page).getByText('lacks fields of')).toBeVisible();
+    await expectScreenshots(editorHeader(page), 'anki-lacks-a-field-details-without-clipboard');
   });
 });
 

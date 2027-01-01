@@ -17,8 +17,7 @@ The “Writing hint” did three jobs, and each has a better answer:
 | Two Hebrew words are both right | “here”: פה or כאן | Once the deck has both | The card names the other word |
 
 So with few words the meaning has to be exact, and with many the deck itself knows which words compete. The learner needs
-no AI for either. So the form no longer has a Writing hint, and Claude neither writes nor checks one. The note type and the Writing
-card still have the field. A save keeps what it holds, in `noteToSave`, and a new word leaves it blank.
+no AI for either. So neither the form nor the note type has a Writing hint any more.
 
 ### What was established
 
@@ -53,16 +52,6 @@ Measured on 2026-12-30, on the same deck, the local index and a public list of t
   “to win (a prize)” for לזכות. It lacks לבקש under “to ask”.
 - **The index is too noisy to show as it is.** The other words with brackets that differ showed for 37 of my 115 words,
   and by my reading about 15 were useful.
-
-Deleting the Writing hint from the note type, tried in throwaway collections on Anki 26.9:
-
-- **It needs a full sync on every device.** It keeps every card.
-- **Anki rewrites a card that still names a deleted field.** The Writing card then matches no version that
-  `set_up.py` knows, so the card helper takes it for one the learner edited, and never updates it again. Updating the
-  card first avoids this, and needs no full sync.
-- **Two learners must both delete it before they share a deck again.** Otherwise the imported words land in a second
-  note type, “Hebrew+”, where the card helper can't find them.
-- **Few people have the add-on.** Its one release has 5 downloads, so this will never be cheaper.
 
 ## Decisions
 
@@ -134,17 +123,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
   fluent speaker is available. The line only advises, and Claude already writes such brackets for a learner with a key.
   When in doubt an entry is left out.
 
-## PR 1: Remove the Writing hint from the note type
-
-- Release it soon, before more people have the field. It needs no other PR here. My deck has no words left that use the field.
-- The field goes from `note-type.ts` and the Writing card's front and back, with a new recorded version of each, and
-  from what still reads them, such as `field-labels.ts` and the line in `noteToSave` that keeps its value.
-  `pnpm snapshot-note-type` and the fixtures are taken again from Anki after the field is deleted there, since a fixture
-  is real data.
-- `find_fields_problem` in the add-on accepts a leftover “Writing hint”, and nothing else it doesn't know. So the card
-  helper works before and after the field is deleted.
-
-## PR 2: A script that makes the list of splits
+## PR 1: A script that makes the list of splits
 
 It has two commands, so that what the free one finds can be read before paying for the other:
 
@@ -167,9 +146,9 @@ It has two commands, so that what the free one finds can be read before paying f
   - Only a split gets the second request.
   - It prints an estimate and stops unless given `--yes`. `--limit 40` tries a sample.
   - The batch's ID is saved in `data/`, so a run that was interrupted picks up its answers rather than paying again.
-- **A sample of 40 decides whether the list is made at all.** I read its verdicts before the full run is paid for or PR 3 is
+- **A sample of 40 decides whether the list is made at all.** I read its verdicts before the full run is paid for or PR 2 is
   started. If fewer than about 3 in 4 of its splits would help a learner, even after a change to the prompt, drop the list and
-  PR 3.
+  PR 2.
 - A full run is very roughly $5 to $10 with Opus at medium effort, as the app uses. Run 40 first, read them, and work out
   the real cost from that. **Both cost money, so ask me first.**
 - A batch can't take `fallbacks`, so its settings are `REQUEST_SETTINGS` without that and its beta. A refused, failed or
@@ -181,7 +160,7 @@ It has two commands, so that what the free one finds can be read before paying f
   records. One test reads the checked-in file: each split has two or more words, and `asidesTellApart` holds between any
   two of them. The script itself drops a word that isn't in the index, since CI has no index.
 
-## PR 3: Say when Hebrew has another word
+## PR 2: Say when Hebrew has another word
 
 - A line under the meaning, beside `OtherWords.svelte`'s: “Hebrew has another word for “to ask”: לבקש, for a favor.” It
   shows when the list has the learner's word under that English.
@@ -202,29 +181,9 @@ It has two commands, so that what the free one finds can be read before paying f
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`.
-- PR 1: `pnpm build`, then `just lint && just check && just test`.
 - Each PR that changes the editor: the screenshot specs of `meanings`, `examples` or `save`,
   looking at each new image. Each PR that changes the site: `pnpm site`, at a phone's width too.
-- For PR 2, read every verdict in the sample of 40. About 8 of them will be splits, so try more if they don't settle it.
-- Before PR 1 is released, run the steps below in two `just sandbox-anki` profiles that share a deck.
-
-## Moving our cards
-
-**Before the next release, fix the Styling in my Anki.** It is a draft from before #489 merged, which `versions.json`
-doesn't know, so the card helper takes it for one I edited and never updates it. A card that names a word would say “car,
-not (also אוטו)”. Paste `styling.css` over it in Tools › Manage Note Types › Cards, and check my partner's too.
-It also has the rule for `.no-hint`, which the snapshot in PR 3 must keep.
-
-The rest is for the Writing hint. These are mine to do, in this order. My partner's Anki needs them too, on the same
-evening, with no deck shared until both are done.
-
-1. Install the release that has PR 1, and add or save a word. That updates the Writing card, which has to come before
-   step 3.
-2. Sync every phone and computer.
-3. In Anki, choose Tools › Manage Note Types, select “Hebrew”, click “Fields”, and delete “Writing hint”. Then sync,
-   and choose to upload. On the phone, choose to download.
-
-Then a last small PR has `find_fields_problem` stop accepting the old field.
+- For PR 1, read every verdict in the sample of 40. About 8 of them will be splits, so try more if they don't settle it.
 
 ## Left out
 
@@ -232,8 +191,3 @@ Then a last small PR has `find_fields_problem` stop accepting the old field.
   word like it is saved.
 - **Noticing in a review that the learner typed the other word.** Add-ons don't run on a phone, and the card already
   names it.
-
-## Open
-
-- **Open:** whether anyone else installs a release that still has the Writing hint before PR 1 is out. If so, the check
-  in `check_up.py` must tell them how to delete the field.

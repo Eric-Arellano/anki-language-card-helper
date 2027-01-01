@@ -20,65 +20,61 @@
         "value": "dog",
         "order": 3
       },
-      "Writing hint": {
+      "Reading hint": {
         "value": "",
         "order": 4
       },
-      "Reading hint": {
-        "value": "",
-        "order": 5
-      },
       "Images": {
         "value": "<img alt=\"a dog on a beach\" src=\"dog-on-a-beach.jpg\">",
-        "order": 6
+        "order": 5
       },
       "Audio": {
         "value": "[sound:pronunciation_he_כלב.mp3]",
-        "order": 7
+        "order": 6
       },
       "Part of speech": {
         "value": "",
-        "order": 8
+        "order": 7
       },
       "Gender": {
         "value": "m",
-        "order": 9
+        "order": 8
       },
       "Forms": {
         "value": "f: כַּלְבָּה<br>m.pl: כְּלָבִים<br>f.pl: כְּלָבוֹת",
-        "order": 10
+        "order": 9
       },
       "Binyan": {
         "value": "",
-        "order": 11
+        "order": 10
       },
       "Root": {
         "value": "",
-        "order": 12
+        "order": 11
       },
       "Tricky form 1 prompt": {
         "value": "female dog<br><br><div><img alt=\"a white puppy\" src=\"white-puppy.jpg\"><br></div>",
-        "order": 13
+        "order": 12
       },
       "Tricky form 1 answer": {
         "value": "כַּלְבָּה",
-        "order": 14
+        "order": 13
       },
       "Tricky form 2 prompt": {
         "value": "",
-        "order": 15
+        "order": 14
       },
       "Tricky form 2 answer": {
         "value": "",
-        "order": 16
+        "order": 15
       },
       "Examples": {
         "value": "",
-        "order": 17
+        "order": 16
       },
       "Comments": {
         "value": "",
-        "order": 18
+        "order": 17
       }
     },
     "modelName": "Hebrew",
@@ -106,65 +102,61 @@
         "value": "cat",
         "order": 3
       },
-      "Writing hint": {
+      "Reading hint": {
         "value": "",
         "order": 4
       },
-      "Reading hint": {
-        "value": "",
-        "order": 5
-      },
       "Images": {
         "value": "<img alt=\"a cat's face\" src=\"tabby-cat.jpg\">",
-        "order": 6
+        "order": 5
       },
       "Audio": {
         "value": "[sound:pronunciation_he_חתול.mp3]",
-        "order": 7
+        "order": 6
       },
       "Part of speech": {
         "value": "",
-        "order": 8
+        "order": 7
       },
       "Gender": {
         "value": "m",
-        "order": 9
+        "order": 8
       },
       "Forms": {
         "value": "f:&nbsp;חֲתוּלָה<br>m.pl:&nbsp;חֲתוּלִים<br>f.pl: חֲתוּלוֹת",
-        "order": 10
+        "order": 9
       },
       "Binyan": {
         "value": "",
-        "order": 11
+        "order": 10
       },
       "Root": {
         "value": "",
-        "order": 12
+        "order": 11
       },
       "Tricky form 1 prompt": {
         "value": "",
-        "order": 13
+        "order": 12
       },
       "Tricky form 1 answer": {
         "value": "",
-        "order": 14
+        "order": 13
       },
       "Tricky form 2 prompt": {
         "value": "",
-        "order": 15
+        "order": 14
       },
       "Tricky form 2 answer": {
         "value": "",
-        "order": 16
+        "order": 15
       },
       "Examples": {
         "value": "",
-        "order": 17
+        "order": 16
       },
       "Comments": {
         "value": "",
-        "order": 18
+        "order": 17
       }
     },
     "modelName": "Hebrew",
@@ -192,65 +184,61 @@
         "value": "fish",
         "order": 3
       },
-      "Writing hint": {
+      "Reading hint": {
         "value": "",
         "order": 4
       },
-      "Reading hint": {
-        "value": "",
-        "order": 5
-      },
       "Images": {
         "value": "<img alt=\"an orange &amp; white clownfish\" src=\"clownfish.jpg\">",
-        "order": 6
+        "order": 5
       },
       "Audio": {
         "value": "[sound:pronunciation_he_דג.mp3]",
-        "order": 7
+        "order": 6
       },
       "Part of speech": {
         "value": "",
-        "order": 8
+        "order": 7
       },
       "Gender": {
         "value": "m",
-        "order": 9
+        "order": 8
       },
       "Forms": {
         "value": "pl:&nbsp;דָּגִים",
-        "order": 10
+        "order": 9
       },
       "Binyan": {
         "value": "",
-        "order": 11
+        "order": 10
       },
       "Root": {
         "value": "",
-        "order": 12
+        "order": 11
       },
       "Tricky form 1 prompt": {
         "value": "",
-        "order": 13
+        "order": 12
       },
       "Tricky form 1 answer": {
         "value": "",
-        "order": 14
+        "order": 13
       },
       "Tricky form 2 prompt": {
         "value": "",
-        "order": 15
+        "order": 14
       },
       "Tricky form 2 answer": {
         "value": "",
-        "order": 16
+        "order": 15
       },
       "Examples": {
         "value": "",
-        "order": 17
+        "order": 16
       },
       "Comments": {
         "value": "",
-        "order": 18
+        "order": 17
       }
     },
     "modelName": "Hebrew",

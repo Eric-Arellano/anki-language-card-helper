@@ -5,7 +5,6 @@ export const FIELD_LABELS: Readonly<Record<FieldKey, string>> = {
   word: 'Word, without niqqud',
   wordPointed: 'Word, with niqqud',
   meanings: 'Meanings',
-  writingHint: 'Writing hint',
   readingHint: 'Reading hint',
   images: 'Images',
   audio: 'Audio',

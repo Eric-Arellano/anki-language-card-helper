@@ -17,7 +17,7 @@ import { parseVersions, STYLING_FILE, VERSIONS_FILE } from './note-type-snapshot
 
 describe('fieldKeyNamed', () => {
   test('finds the key of a field by its Anki name', () => {
-    expect(fieldKeyNamed('Writing hint')).toBe('writingHint');
+    expect(fieldKeyNamed('Reading hint')).toBe('readingHint');
   });
 
   test('finds none for a field note-type.ts does not name', () => {

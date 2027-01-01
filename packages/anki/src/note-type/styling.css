@@ -15,7 +15,7 @@
 
 .word-to-read { font-size: 2.4em; }
 
-.reading-hint, .writing-hint { font-size: .8em; opacity: .7; margin: .4em 0; }
+.reading-hint { font-size: .8em; opacity: .7; margin: .4em 0; }
 .reading-hint:has(.no-hint) { display: none; }
 
 /* A list of meanings reads down a left edge, in a block that stays centred. */
@@ -135,7 +135,7 @@ code#typeans { font-family: inherit; font-size: 1.1em; }
 
 /* Each line takes its direction from its first letter, so a Hebrew sentence keeps its punctuation
    on the correct side. */
-.examples, .examples div, .notes, .notes div, .reading-hint, .writing-hint { unicode-bidi: plaintext; }
+.examples, .examples div, .notes, .notes div, .reading-hint { unicode-bidi: plaintext; }
 
 .examples, .notes {
   margin-top: .9em;

@@ -20,65 +20,61 @@
         "value": "mother",
         "order": 3
       },
-      "Writing hint": {
-        "value": "the everyday word you call or talk about your mom with, not the formal term",
-        "order": 4
-      },
       "Reading hint": {
         "value": "",
-        "order": 5
+        "order": 4
       },
       "Images": {
         "value": "<div><img alt=\"a painting of a mother asleep by a cradle\" src=\"paste-73a276540e531d93cb30fa37ffb987806073d30a.jpg\"></div>",
-        "order": 6
+        "order": 5
       },
       "Audio": {
         "value": "[sound:pronunciation_he_אמא.mp3]",
-        "order": 7
+        "order": 6
       },
       "Part of speech": {
         "value": "noun",
-        "order": 8
+        "order": 7
       },
       "Gender": {
         "value": "f",
-        "order": 9
+        "order": 8
       },
       "Forms": {
         "value": "pl: אִמָּהוֹת",
-        "order": 10
+        "order": 9
       },
       "Binyan": {
         "value": "",
-        "order": 11
+        "order": 10
       },
       "Root": {
         "value": "",
-        "order": 12
+        "order": 11
       },
       "Tricky form 1 prompt": {
         "value": "mothers (plural)<div><img src=\"paste-83d63fa7efc9b869ac32f9c786c4e0a1e882e782.jpg\"></div>",
-        "order": 13
+        "order": 12
       },
       "Tricky form 1 answer": {
         "value": "אִמָּהוֹת",
-        "order": 14
+        "order": 13
       },
       "Tricky form 2 prompt": {
         "value": "",
-        "order": 15
+        "order": 14
       },
       "Tricky form 2 answer": {
         "value": "",
-        "order": 16
+        "order": 15
       },
       "Examples": {
         "value": "<bdi lang=\"he\"><b>אמא</b> שלי מבשלת ארוחת ערב.</bdi><span class=\"sep\"> — </span><span lang=\"en\">My mom is cooking dinner.</span><br><bdi lang=\"he\"><b>האמהות</b> מחכות לילדים ליד הגן.</bdi><span class=\"sep\"> — </span><span lang=\"en\">The mothers are waiting for the kids by the kindergarten.</span>",
-        "order": 17
+        "order": 16
       },
       "Comments": {
         "value": "Formal spelling: אימא",
-        "order": 18
+        "order": 17
       }
     },
     "modelName": "Hebrew",

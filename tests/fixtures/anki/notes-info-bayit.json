@@ -20,65 +20,61 @@
         "value": "house",
         "order": 3
       },
-      "Writing hint": {
+      "Reading hint": {
         "value": "",
         "order": 4
       },
-      "Reading hint": {
-        "value": "",
-        "order": 5
-      },
       "Images": {
         "value": "<div><img alt=\"a two-storey house\" src=\"paste-997ad7d7a4d8a304cb811c9453e72c85a2fe5437.jpg\"></div>",
-        "order": 6
+        "order": 5
       },
       "Audio": {
         "value": "[sound:pronunciation_he_בית.mp3]",
-        "order": 7
+        "order": 6
       },
       "Part of speech": {
         "value": "",
-        "order": 8
+        "order": 7
       },
       "Gender": {
         "value": "",
-        "order": 9
+        "order": 8
       },
       "Forms": {
         "value": "",
-        "order": 10
+        "order": 9
       },
       "Binyan": {
         "value": "",
-        "order": 11
+        "order": 10
       },
       "Root": {
         "value": "",
-        "order": 12
+        "order": 11
       },
       "Tricky form 1 prompt": {
         "value": "",
-        "order": 13
+        "order": 12
       },
       "Tricky form 1 answer": {
         "value": "",
-        "order": 14
+        "order": 13
       },
       "Tricky form 2 prompt": {
         "value": "",
-        "order": 15
+        "order": 14
       },
       "Tricky form 2 answer": {
         "value": "",
-        "order": 16
+        "order": 15
       },
       "Examples": {
         "value": "",
-        "order": 17
+        "order": 16
       },
       "Comments": {
         "value": "",
-        "order": 18
+        "order": 17
       }
     },
     "modelName": "Hebrew",
@@ -106,65 +102,61 @@
         "value": "",
         "order": 3
       },
-      "Writing hint": {
+      "Reading hint": {
         "value": "",
         "order": 4
       },
-      "Reading hint": {
-        "value": "",
-        "order": 5
-      },
       "Images": {
         "value": "<div><img alt=\"Malaysia's Palace of Justice\" src=\"paste-bc38c0336cc7bbc1cb96638340e10ed882aed1ea.jpg\"></div>",
-        "order": 6
+        "order": 5
       },
       "Audio": {
         "value": "[sound:pronunciation_he_בית_משפט.mp3]",
-        "order": 7
+        "order": 6
       },
       "Part of speech": {
         "value": "",
-        "order": 8
+        "order": 7
       },
       "Gender": {
         "value": "",
-        "order": 9
+        "order": 8
       },
       "Forms": {
         "value": "",
-        "order": 10
+        "order": 9
       },
       "Binyan": {
         "value": "",
-        "order": 11
+        "order": 10
       },
       "Root": {
         "value": "",
-        "order": 12
+        "order": 11
       },
       "Tricky form 1 prompt": {
         "value": "",
-        "order": 13
+        "order": 12
       },
       "Tricky form 1 answer": {
         "value": "",
-        "order": 14
+        "order": 13
       },
       "Tricky form 2 prompt": {
         "value": "",
-        "order": 15
+        "order": 14
       },
       "Tricky form 2 answer": {
         "value": "",
-        "order": 16
+        "order": 15
       },
       "Examples": {
         "value": "",
-        "order": 17
+        "order": 16
       },
       "Comments": {
         "value": "",
-        "order": 18
+        "order": 17
       }
     },
     "modelName": "Hebrew",
@@ -192,65 +184,61 @@
         "value": "school",
         "order": 3
       },
-      "Writing hint": {
+      "Reading hint": {
         "value": "",
         "order": 4
       },
-      "Reading hint": {
-        "value": "",
-        "order": 5
-      },
       "Images": {
         "value": "<img alt=\"a school among trees\" src=\"school.jpg\">",
-        "order": 6
+        "order": 5
       },
       "Audio": {
         "value": "[sound:pronunciation_he_בית_ספר.mp3]",
-        "order": 7
+        "order": 6
       },
       "Part of speech": {
         "value": "",
-        "order": 8
+        "order": 7
       },
       "Gender": {
         "value": "",
-        "order": 9
+        "order": 8
       },
       "Forms": {
         "value": "",
-        "order": 10
+        "order": 9
       },
       "Binyan": {
         "value": "",
-        "order": 11
+        "order": 10
       },
       "Root": {
         "value": "",
-        "order": 12
+        "order": 11
       },
       "Tricky form 1 prompt": {
         "value": "",
-        "order": 13
+        "order": 12
       },
       "Tricky form 1 answer": {
         "value": "",
-        "order": 14
+        "order": 13
       },
       "Tricky form 2 prompt": {
         "value": "",
-        "order": 15
+        "order": 14
       },
       "Tricky form 2 answer": {
         "value": "",
-        "order": 16
+        "order": 15
       },
       "Examples": {
         "value": "",
-        "order": 17
+        "order": 16
       },
       "Comments": {
         "value": "",
-        "order": 18
+        "order": 17
       }
     },
     "modelName": "Hebrew",
@@ -278,65 +266,61 @@
         "value": "",
         "order": 3
       },
-      "Writing hint": {
+      "Reading hint": {
         "value": "",
         "order": 4
       },
-      "Reading hint": {
-        "value": "",
-        "order": 5
-      },
       "Images": {
         "value": "<div><img alt=\"a hospital and its car park\" src=\"paste-7cf8ec51b9b2f51dbef69c40afcb148bc42d6e46.png\"></div>",
-        "order": 6
+        "order": 5
       },
       "Audio": {
         "value": "[sound:pronunciation_he_בית_חולים.mp3]",
-        "order": 7
+        "order": 6
       },
       "Part of speech": {
         "value": "",
-        "order": 8
+        "order": 7
       },
       "Gender": {
         "value": "",
-        "order": 9
+        "order": 8
       },
       "Forms": {
         "value": "",
-        "order": 10
+        "order": 9
       },
       "Binyan": {
         "value": "",
-        "order": 11
+        "order": 10
       },
       "Root": {
         "value": "",
-        "order": 12
+        "order": 11
       },
       "Tricky form 1 prompt": {
         "value": "",
-        "order": 13
+        "order": 12
       },
       "Tricky form 1 answer": {
         "value": "",
-        "order": 14
+        "order": 13
       },
       "Tricky form 2 prompt": {
         "value": "",
-        "order": 15
+        "order": 14
       },
       "Tricky form 2 answer": {
         "value": "",
-        "order": 16
+        "order": 15
       },
       "Examples": {
         "value": "",
-        "order": 17
+        "order": 16
       },
       "Comments": {
         "value": "חולים = patients",
-        "order": 18
+        "order": 17
       }
     },
     "modelName": "Hebrew",
@@ -364,65 +348,61 @@
         "value": "",
         "order": 3
       },
-      "Writing hint": {
+      "Reading hint": {
         "value": "",
         "order": 4
       },
-      "Reading hint": {
-        "value": "",
-        "order": 5
-      },
       "Images": {
         "value": "<img alt=\"a synagogue's front\" src=\"synagogue.JPG\">",
-        "order": 6
+        "order": 5
       },
       "Audio": {
         "value": "[sound:pronunciation_he_בית_כנסת.mp3]",
-        "order": 7
+        "order": 6
       },
       "Part of speech": {
         "value": "",
-        "order": 8
+        "order": 7
       },
       "Gender": {
         "value": "",
-        "order": 9
+        "order": 8
       },
       "Forms": {
         "value": "",
-        "order": 10
+        "order": 9
       },
       "Binyan": {
         "value": "",
-        "order": 11
+        "order": 10
       },
       "Root": {
         "value": "",
-        "order": 12
+        "order": 11
       },
       "Tricky form 1 prompt": {
         "value": "",
-        "order": 13
+        "order": 12
       },
       "Tricky form 1 answer": {
         "value": "",
-        "order": 14
+        "order": 13
       },
       "Tricky form 2 prompt": {
         "value": "",
-        "order": 15
+        "order": 14
       },
       "Tricky form 2 answer": {
         "value": "",
-        "order": 16
+        "order": 15
       },
       "Examples": {
         "value": "",
-        "order": 17
+        "order": 16
       },
       "Comments": {
         "value": "",
-        "order": 18
+        "order": 17
       }
     },
     "modelName": "Hebrew",

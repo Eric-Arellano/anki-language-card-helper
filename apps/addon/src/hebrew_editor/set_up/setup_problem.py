@@ -121,32 +121,16 @@ def field_names(note_type: NotetypeDict) -> list[str]:
 
 
 def find_fields_problem(live_names: Sequence[str]) -> SetupProblem | None:
+    """Whether Anki lacks a field. An extra one is no problem, since no write touches it."""
     missing = [name for name in FIELD_NAMES if name not in live_names]
-    unexpected = [name for name in live_names if name not in FIELD_NAMES]
-    if not missing and not unexpected:
+    if not missing:
         return None
-
-    note_type = f"Anki's “{NOTE_TYPE}” note type"
-    sentences = []
-    mismatches = []
-    if missing:
-        sentences.append(f"{note_type} has no {_fields_named(missing)}.")
-        mismatches.append(f"missing from Anki: {', '.join(missing)}")
-    if unexpected:
-        subject = "It also" if missing else note_type
-        article = "a " if len(unexpected) == 1 else ""
-        sentences.append(
-            f"{subject} has {article}{_fields_named(unexpected)} that the card helper doesn't know."
-        )
-        mismatches.append(f"not in note-type.ts: {', '.join(unexpected)}")
-    sentences.append(
-        "If you renamed a field, rename that field back in Anki. "
-        f"Choose “{MANAGE_NOTE_TYPES}”, select “{NOTE_TYPE}”, and click “Fields”."
-    )
     return SetupProblem(
-        " ".join(sentences),
-        f"packages/anki/src/note-type.ts and the {NOTE_TYPE} note type disagree on fields "
-        f"({'; '.join(mismatches)})",
+        f"Anki's “{NOTE_TYPE}” note type has no {_fields_named(missing)}. "
+        "If you renamed a field, rename that field back in Anki. "
+        f"Choose “{MANAGE_NOTE_TYPES}”, select “{NOTE_TYPE}”, and click “Fields”.",
+        f"The {NOTE_TYPE} note type lacks fields of packages/anki/src/note-type.ts: "
+        f"{', '.join(missing)}",
     )
 
 

@@ -104,41 +104,27 @@ def assert_refuses(collection: Collection, ask: Ask, message: str) -> None:
     assert everything_in(collection) == before
 
 
-def test_setup_names_a_renamed_field_on_both_sides(collection: Collection, ask: Ask) -> None:
-    add(ask)
-    rename(collection, Renames(fields={"Comments": "Notes"}))
-
-    assert read_setup(ask)["problem"] == {
-        "message": "Anki's “Hebrew” note type has no field named “Comments”. It also has a field "
-        "named “Notes” that the card helper doesn't know. If you renamed a field, rename that "
-        "field back in Anki. Choose “Tools › Manage Note Types”, select “Hebrew”, and click "
-        "“Fields”. If you didn't rename a field, click “Get help”.",
-        "details": "packages/anki/src/note-type.ts and the Hebrew note type disagree on fields "
-        "(missing from Anki: Comments; not in note-type.ts: Notes)",
-    }
-
-
 @pytest.mark.parametrize(
-    ("added", "named"),
+    ("renamed", "named"),
     [
-        (["Notes"], "a field named “Notes”"),
-        (["Notes", "Tags"], "fields named “Notes” and “Tags”"),
-        (["Notes", "Tags", "Source"], "fields named “Notes”, “Tags”, and “Source”"),
+        (["Comments"], "field named “Comments”"),
+        (["Comments", "Root"], "fields named “Comments” and “Root”"),
+        (["Comments", "Forms", "Root"], "fields named “Comments”, “Forms”, and “Root”"),
     ],
 )
-def test_setup_lists_each_field_the_app_does_not_know(
-    collection: Collection, ask: Ask, added: list[str], named: str
+def test_setup_names_each_renamed_field(
+    collection: Collection, ask: Ask, renamed: list[str], named: str
 ) -> None:
     add(ask)
-    note_type = note_type_named(collection, "Hebrew")
-    note_type["flds"] += [collection.models.new_field(name) for name in added]
-    collection.models.update_dict(note_type)
+    rename(collection, Renames(fields={name: f"My {name}" for name in renamed}))
 
-    message = read_setup(ask)["problem"]["message"]
-
-    assert message.startswith(
-        f"Anki's “Hebrew” note type has {named} that the card helper doesn't know. If you"
-    )
+    assert read_setup(ask)["problem"] == {
+        "message": f"Anki's “Hebrew” note type has no {named}. If you renamed a field, rename that "
+        "field back in Anki. Choose “Tools › Manage Note Types”, select “Hebrew”, and click "
+        "“Fields”. If you didn't rename a field, click “Get help”.",
+        "details": "The Hebrew note type lacks fields of packages/anki/src/note-type.ts: "
+        f"{', '.join(renamed)}",
+    }
 
 
 def test_setup_takes_the_other_fields_in_any_order(collection: Collection, ask: Ask) -> None:
