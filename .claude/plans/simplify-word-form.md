@@ -12,6 +12,10 @@ This plan makes the form show what needs the learner, and sum up the rest. It co
 shows before a word is chosen, and Comments. `detect-tricky-forms.md` has the “Tricky forms” section, in its PR “Offer tricky forms
 in one place”. Neither plan waits for the other.
 
+[A mockup](https://claude.ai/artifact/7dT3p8oqb8cG2pWEWs2gtR) shows the form as it will be, with this plan and those for tricky
+forms and for “Fill in the rest with Claude” done. Only my Claude account can open it. Where it differs from a plan, the plan
+wins.
+
 ### What was established
 
 Measured on 2026-12-31, on my deck's 115 words (read-only), the local index and the 5,000 most frequent spellings in film
@@ -48,6 +52,8 @@ subtitles:
 - **A lookup's answer never opens or closes the form**, so nothing appears and disappears while the learner types. Until they
   choose, the only thing that changes is the list under the word, and nothing is below it to move. *Rejected: showing the
   part of speech and the grammar whenever Wiktionary finds nothing, because that changes as a word is typed.*
+- **The headline waits too**, and says “New word” until the form opens. Today the word takes its place at the first letter, and
+  pushes the input down while the learner types.
 - **Choosing a part of speech is how a learner fills in a word alone**, so the form needs no new button or state for it.
   - Where Wiktionary has entries, the chips wait under them, behind “None of these? Fill in the word yourself”.
   - Where it has none, or the lookup fails, the chips show right away.
@@ -70,13 +76,23 @@ subtitles:
 
 - **The line names a blank that most words of its kind fill**: a noun's plural, a verb's or an adjective's forms, and the
   niqqud. That is how I would notice what the app can't ask about. It never names a blank root or feminine.
+- **When Wiktionary lists several forms, the form asks under the line**, as it already asks which infinitive to use:
+
+  > Noun · feminine · no plural chosen
+  >
+  > Wiktionary has two plurals for כָּנָף. Choose one: כְּנָפוֹת · כְּנָפַיִם
+
+  The choices stay once one is chosen, so the learner can change it, and the word can be added without choosing. A learner who
+  wants neither clicks “Edit”. While the fields are open, the choices show beside their field instead, as today. *Rejected:
+  opening the fields, because the plural is below the part of speech, the gender and “Only plural”, and nothing says why they
+  opened.*
 - **“Edit” opens today's fields, and “Done” closes them.** “Done” waits until every required part is filled in.
 - **The fields open by themselves when they need the learner**:
   - a required part is blank, unless what is missing is an infinitive, which the learner chooses under the word;
-  - Wiktionary lists several forms, or differs from what a saved word holds;
+  - Wiktionary differs from what a saved word holds;
   - the learner is filling in a word without an entry;
   - the letters with niqqud don't match the word's.
-- **The fields never close by themselves**, so choosing one of two plurals doesn't take the field away from under the cursor.
+- **The fields never close by themselves**, so choosing a missing gender doesn't take its chips away from under the cursor.
   Picking another entry starts again.
 - **“Only plural” stays among the fields**, since only a word without an entry needs it.
 - *Rejected: no grammar at all until something is needed, because nothing would show a missing plural or an unwanted
@@ -116,6 +132,8 @@ subtitles:
 - A pure function in `packages/card` turns the inputs into the line's parts. Another says whether the grammar needs the
   learner, from the inputs and the choices that the pick offers.
 - Whether the fields are open is state with rules of its own, so it gets a `.svelte.ts` module in `grammar/`.
+- The question under the line is `WiktionaryHas.svelte` with a `lead`, as in `InfinitiveChoices.svelte`, for each optional part
+  with two or more choices. A required part with several, such as a gender, is blank, so the fields open and show its choices.
 - **A link from the save bar has to open the fields first.** Claude's check can find a problem with the gender or the binyan,
   and `InputLink.svelte` finds its input by id. It does nothing when the input isn't there.
 - “Edit” is “Edit grammar” to a screen reader, because each of the deck's words has an “Edit” too.
@@ -129,12 +147,13 @@ subtitles:
 - Tests:
   - Unit tests of the line: ספר, מים, חתול with its feminine, חיכה, an adjective, an adverb, and a noun with no plural, such as
     בהלה.
-  - Unit tests of what needs the learner: כנף with two plurals, אמר with two infinitives, a missing binyan, letters that
-    differ, and a saved word that Wiktionary differs from.
+  - Unit tests of what needs the learner: כנף with two plurals, which asks and opens nothing, אמר with two infinitives, a
+    missing binyan, letters that differ, and a saved word that Wiktionary differs from.
   - In the module: the fields stay open once the learner answers, “Done” closes them, and another pick starts again.
-  - Component tests: “Edit” shows the fields, and a link from Claude's check opens them.
-  - Screenshots of `grammar`: the line for a noun and for a verb. The specs of the fields click “Edit” first where nothing
-    opens them.
+  - Component tests: “Edit” shows the fields, a link from Claude's check opens them, and choosing a plural under the line
+    fills it in.
+  - Screenshots of `grammar`: the line for a noun and for a verb, and the question for כנף. The specs of the fields click
+    “Edit” first where nothing opens them.
 
 ## PR 2: Move the part of speech into the grammar
 
@@ -151,12 +170,14 @@ subtitles:
   opens as it was. `changedBeyondWord` already says whether the draft holds more than its word, and a part of speech counts.
 - “Grammar” shows once the word has a part of speech, or is in the deck. Undoing a pick can leave the form open with neither.
 - The chips go behind “None of these? Fill in the word yourself” where Wiktionary has entries.
+- `Header.svelte` shows the word once the form is open, rather than once anything is typed.
 - **A file dropped on the page would open in place of it.** The image and audio boxes stop that today, and they won't be there
   yet. So the page refuses the drop, as `refuseDragInSettings` does in Settings.
 - The site: `/he/adding-words/` says to click “None of these? Fill in the word yourself” when no entry is the right word.
 - Tests:
-  - Component tests: typing a word opens nothing, whether or not Wiktionary has it. Picking an entry opens the form, and so
-    does choosing a part of speech. Typing another word closes it, but not once it holds a picture. A dropped file is refused.
+  - Component tests: typing a word opens nothing and leaves the headline alone, whether or not Wiktionary has it. Picking an
+    entry opens the form, and so does choosing a part of speech. Typing another word closes it, but not once it holds a
+    picture. A dropped file is refused.
   - The helpers that fill in a word by hand, in `testing/editor-page.ts` and `e2e/lib/editor.ts`, choose the part of speech
     first.
   - Screenshots: `page/empty`, and `word` for the chips under the entries and for a word without any.
@@ -178,8 +199,9 @@ subtitles:
 - Every PR: `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job. `pnpm site` too, at a phone's width.
 - PR 4 changes the add-on's templates, so also `pnpm build`, then `just lint && just check && just test`. In
   `just sandbox-anki`, check that a card made before the update says “Comment:”.
-- After PR 1, in `pnpm sandbox`: pick ספר, חיכה, מים and כנף, and check that only כנף opens the fields.
-- After PR 3, in `pnpm sandbox`: type a word slowly, letter by letter, and check that nothing below the list moves. Then add a
+- After PR 1, in `pnpm sandbox`: pick ספר, חיכה, מים and כנף, and check that none opens the fields, and that only כנף asks for
+  a plural.
+- After PR 3, in `pnpm sandbox`: type a word slowly, letter by letter, and check that the input stays where it is. Then add a
   word that Wiktionary lacks, with the keyboard alone. Do both at 390 pixels wide too.
 - After PR 3, use it for my next lesson. If I click “Edit” on more than about 1 word in 5, look at what for, and whether the
   line or the fields should have shown it.
