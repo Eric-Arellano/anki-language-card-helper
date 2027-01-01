@@ -1,22 +1,21 @@
 <script lang="ts">
-import { cardsAddedBy, type OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import { changedFields } from '@anki-hebrew/anki/changed-fields.ts';
 import { fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
-import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
-import { sameEnglishAs } from '@anki-hebrew/card/meanings/other-words.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { onDestroy, untrack } from 'svelte';
 import { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
 import type { LoadedNote } from '#lib/api/anki.ts';
+import { fieldLabelNamed } from '#lib/field-labels.ts';
 import { blockerMessage, type SaveBlocker } from '#lib/save-messages.ts';
 import type { DeckWords } from '../meanings/deck-words.svelte.ts';
+import CardsInDeck from './CardsInDeck.svelte';
 import ClaudeCheck from './ClaudeCheck.svelte';
-import { createCardChoice } from './card-choice.svelte.ts';
+import type { CardChoice } from './card-choice.svelte.ts';
 import SaveBarButton from './SaveBarButton.svelte';
 import SaveOutcome from './SaveOutcome.svelte';
 import SaveReview from './SaveReview.svelte';
-import { createSaving, type WordToSave } from './saving.svelte.ts';
+import { createSaving, fieldsToReview, type WordToSave } from './saving.svelte.ts';
 
 let {
   word,
@@ -24,8 +23,7 @@ let {
   replacesDraft,
   onnextcard,
   heldNote,
-  cardTypesOff,
-  isRareWord,
+  cardChoice,
   makesDeck,
   hasAddedWord,
   onsaved,
@@ -45,10 +43,7 @@ let {
   onnextcard?: () => void;
   // The note being edited, as Anki last answered with it, or `undefined` for a new note.
   heldNote: LoadedNote | undefined;
-  // Which the learner turned off for new words.
-  cardTypesOff: readonly OptionalCardType[];
-  // Whether Wiktionary marks every meaning of the entry picked as rare or old.
-  isRareWord: boolean;
+  cardChoice: CardChoice;
   // Whether adding the word also makes the deck.
   makesDeck: boolean;
   // Whether the learner had added a word before this one.
@@ -67,32 +62,27 @@ let {
 
 const partOfSpeech = $derived(word.draft.inputs.partOfSpeech);
 
-// Before storing, a new file goes by the name requested, which is all the review shows of it.
-const unstored = $derived(new Map(word.attachments.map(({ filename }) => [filename, filename])));
 const changes = $derived(
   heldNote === undefined
     ? {}
-    : changedFields(heldNote.fields, word.fieldsWith(unstored, deckWords.naming.names)),
+    : changedFields(heldNote.fields, fieldsToReview(word, deckWords.naming.names)),
 );
 // Without the deck's other words, since Claude checks only what the learner can change. A search that
 // answers late would also make Claude's answer outdated, and each check costs money.
-const fields = $derived(fromAnkiFields(word.fieldsWith(unstored)));
-const cardsMade = $derived(cardsAddedBy(fromAnkiFields(heldNote?.fields ?? {}), fields));
-const cardChoice = createCardChoice({
-  word: () => word.draft.inputs.word,
-  isNewWord: () => heldNote === undefined,
-  cardsMade: () => cardsMade,
-  cardTypesOff: () => cardTypesOff,
-  isRareWord: () => isRareWord,
-  sameEnglish: () =>
-    sameEnglishAs(
-      filledMeanings(word.draft.inputs.meanings).map(({ english }) => english),
-      deckWords.others,
-    ),
-});
-const hasChanges = $derived(Object.keys(changes).length > 0);
+const fields = $derived(fromAnkiFields(fieldsToReview(word)));
+const hasFieldChanges = $derived(Object.keys(changes).length > 0);
+const hasChanges = $derived(hasFieldChanges || cardChoice.hasChanges);
+// Claude has nothing to check then, and a check costs money.
+const onlyCardsChanged = $derived(cardChoice.hasChanges && !hasFieldChanges);
+const checksWithClaude = $derived(claudeReady && !onlyCardsChanged);
+const willChange = $derived([
+  ...Object.keys(changes).map(fieldLabelNamed),
+  ...[...cardChoice.turnedOn, ...cardChoice.turnedOff].map((cardType) => `${cardType} card`),
+]);
 
 const blocker = $derived.by((): SaveBlocker | undefined => {
+  // The fields stay as Anki holds them, so nothing in them is missing that wasn't already.
+  if (onlyCardsChanged && draftBlocker?.kind !== 'setupProblem') return undefined;
   const isUnchanged = heldNote !== undefined && !hasChanges;
   // With nothing to save, the learner isn't waiting for the lookup.
   if (isUnchanged && (draftBlocker === undefined || draftBlocker.kind === 'lookingUpReadings')) {
@@ -114,6 +104,7 @@ const saving = createSaving({
   deckWords: () => deckWords,
   heldNote: () => heldNote,
   cardTypesToSuspend: () => cardChoice.cardTypesToSuspend,
+  cardTypesToUnsuspend: () => cardChoice.turnedOn,
   isBlocked: () => blocker !== undefined,
   check,
   onsaved: (note, draft) => onsaved?.(note, draft),
@@ -136,7 +127,7 @@ const checkedLabel = $derived(
 );
 // Whether the bar offers to ask Claude before a save. The review reuses an answer that still holds,
 // so then a save costs nothing.
-const offersCheck = $derived(claudeReady && !isChecked);
+const offersCheck = $derived(claudeReady && !isChecked && !onlyCardsChanged);
 const checkLabel = $derived(heldNote === undefined ? 'Check and add' : 'Check and save');
 // The button that skips Claude's check, which says so only beside one that checks.
 const skipCheckLabel = $derived.by(() => {
@@ -164,7 +155,7 @@ function onkeydown(event: KeyboardEvent) {
   if (saving.status.kind === 'reviewing') {
     if (reviewOutdated) saving.recheck({ thenConfirm: true });
     else saving.confirm();
-  } else saving.review({ withClaude: claudeReady });
+  } else saving.review({ withClaude: checksWithClaude });
 }
 
 // The bar sticks over the window's bottom edge, and in a review it can fill most of a narrow
@@ -238,6 +229,10 @@ function focusUnlessOutdated(element: HTMLElement) {
     {/if}
     <button type="button" onclick={saving.cancel}>Cancel</button>
   {:else}
+    {#if heldNote !== undefined && saving.status.kind !== 'sending' && !nextWordLeads}
+      <!-- The word in Anki, since `fields` is blank while a required input is. -->
+      <CardsInDeck word={fromAnkiFields(heldNote.fields).word ?? ''} {cardChoice} />
+    {/if}
     <!-- One button whether or not it checks, so it keeps its focus when Claude answers or turns off. -->
     <SaveBarButton
       label={offersCheck ? checkLabel : skipCheckLabel}
@@ -246,7 +241,7 @@ function focusUnlessOutdated(element: HTMLElement) {
       hasShortcut
       disabled={!saving.canReview}
       title={blockerTitle}
-      onclick={() => saving.review({ withClaude: claudeReady })}
+      onclick={() => saving.review({ withClaude: checksWithClaude })}
     />
     {#if offersCheck}
       <button
@@ -273,7 +268,7 @@ function focusUnlessOutdated(element: HTMLElement) {
       <SaveOutcome
         {saving}
         {blocker}
-        {changes}
+        {willChange}
         {hasAddedWord}
         {nextWordLeads}
         {replacesDraft}

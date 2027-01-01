@@ -1,4 +1,5 @@
-import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
+import { cardsMadeBy, type OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
+import { fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
 import type {
   MeaningSuggestions,
   MeaningsRequest,
@@ -19,6 +20,7 @@ import type {
   CardsInDeck,
   CheckUp,
   Fix,
+  HeldCards,
   LoadedNote,
   OtherNote,
   StudyTime,
@@ -88,6 +90,7 @@ type SaveBody = {
   fields: Record<string, string>;
   mod: number;
   cardTypesToSuspend: OptionalCardType[];
+  cardTypesToUnsuspend: OptionalCardType[];
   otherNotes: OtherNote[];
 };
 type AddBody = {
@@ -134,6 +137,8 @@ export type AddonReplies = {
   foundByMeaning?: Found;
   // The notes Anki holds, by id, joined by each one added; any other id answers 404.
   notes?: readonly LoadedNote[];
+  // Which cards a word has, and whether each is on. By default, those its fields make, all on.
+  heldCards?: (note: LoadedNote) => HeldCards | Response;
   // By default, a save writes its fields over the note and bumps its `mod`.
   saveNote?: (held: LoadedNote, body: SaveBody) => Response | Promise<Response>;
   // By default, Anki adds the note as sent.
@@ -179,6 +184,8 @@ export function stubAddon({
   foundByRoot = [],
   foundByMeaning = [],
   notes = [],
+  heldCards = ({ fields }) =>
+    Object.fromEntries(cardsMadeBy(fromAnkiFields(fields)).map((card) => [card, true])),
   saveNote = savedNote,
   addNote = addedNote,
   lookup = notInDictionary,
@@ -213,6 +220,10 @@ export function stubAddon({
     return note === undefined
       ? Response.json({ details: 'Anki has no Hebrew note' }, { status: 404 })
       : saveNote(note, body);
+  }
+  function readCards(path: string): HeldCards | Response {
+    const note = held.find(({ noteId }) => path === `/api/anki/notes/${noteId}/cards`);
+    return note === undefined ? new Response(null, { status: 404 }) : heldCards(note);
   }
   vi.mocked(lookUp)
     .mockReset()
@@ -272,8 +283,9 @@ export function stubAddon({
       'GET /api/forvo/downloads': () => forvoListing(forvoFilenames()),
       'GET /api/forvo/downloads/file': () => forvoFile(searchParams.get('filename') ?? ''),
       'POST /api/anki/notes/:id': () => saveHeld(pathname, body),
+      'GET /api/anki/notes/:id/cards': () => readCards(pathname),
     };
-    const path = pathname.replace(/^(\/api\/anki\/notes)\/[^/]+$/, '$1/:id');
+    const path = pathname.replace(/^(\/api\/anki\/notes)\/[^/]+/, '$1/:id');
     const answer = answers[`${method} ${path}`];
     if (answer === undefined) return new Response(null, { status: 404 });
     const answered = await answer();

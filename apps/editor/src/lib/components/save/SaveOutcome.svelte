@@ -1,6 +1,5 @@
 <script lang="ts">
 import { untrack } from 'svelte';
-import { fieldLabelNamed } from '#lib/field-labels.ts';
 import { blockerMessage, type SaveBlocker, STILL_NEEDED } from '#lib/save-messages.ts';
 import { STUDYING_PAGE_URL } from '#lib/site.ts';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
@@ -14,7 +13,7 @@ import type { createSaving } from './saving.svelte.ts';
 let {
   saving,
   blocker,
-  changes,
+  willChange,
   hasAddedWord,
   nextWordLeads,
   replacesDraft,
@@ -23,8 +22,8 @@ let {
   saving: ReturnType<typeof createSaving>;
   // Why the word can't be saved yet.
   blocker: SaveBlocker | undefined;
-  // What a save would write over the note Anki holds, keyed by Anki field name. Empty for a new word.
-  changes: Readonly<Record<string, string>>;
+  // What a save would change of a word Anki holds, as the learner knows each. Empty for a new word.
+  willChange: readonly string[];
   // Whether the learner had added a word before this one.
   hasAddedWord: boolean;
   // Whether “Next word” is the bar's main button.
@@ -33,8 +32,6 @@ let {
   replacesDraft: boolean;
   onnextcard?: () => void;
 } = $props();
-
-const changedNames = $derived(Object.keys(changes));
 
 // Not after an edit made while Anki was saving, since the human is then typing in a field.
 function focusUnlessEdited(element: HTMLElement) {
@@ -82,8 +79,8 @@ function focusUnlessEdited(element: HTMLElement) {
   </p>
 {:else if blocker !== undefined}
   <p class="text-taupe-400">{blockerMessage(blocker)}</p>
-{:else if changedNames.length > 0}
-  <p class="text-taupe-400">Will change: {changedNames.map(fieldLabelNamed).join(', ')}</p>
+{:else if willChange.length > 0}
+  <p class="text-taupe-400">Will change: {willChange.join(', ')}</p>
 {:else if saving.status.kind === 'idle'}
   <!-- A new word, since one that Anki holds with nothing changed has a blocker. -->
   <p>Ready to add.</p>

@@ -263,6 +263,7 @@
           "fields": { "Part of speech": "noun", "Meanings": "dog<br>hound" },
           "mod": 1793575634,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": []
         }
       },
@@ -282,6 +283,7 @@
           "fields": { "Part of speech": "noun" },
           "mod": 1793575633,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": []
         }
       },
@@ -299,6 +301,7 @@
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": []
         }
       },
@@ -318,19 +321,26 @@
           "fields": { "Tags": "x" },
           "mod": 1793575634,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": []
         }
       },
       "expectedAnswer": { "status": 400, "body": { "details": "Unknown fields: Tags" } }
     },
     {
-      "name": "refuses to save no fields",
+      "name": "refuses to save nothing",
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1751686072898",
-        "body": { "fields": {}, "mod": 1793575634, "cardTypesToSuspend": [], "otherNotes": [] }
+        "body": {
+          "fields": {},
+          "mod": 1793575634,
+          "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
+          "otherNotes": []
+        }
       },
-      "expectedAnswer": { "status": 400, "body": { "details": "No fields to save" } }
+      "expectedAnswer": { "status": 400, "body": { "details": "Nothing to save" } }
     },
     {
       "name": "refuses to save a value that isn't text",
@@ -341,13 +351,14 @@
           "fields": { "Word": null },
           "mod": 1793575634,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": []
         }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, and the other notes to change"
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, those to unsuspend, and the other notes to change"
         }
       }
     },
@@ -359,13 +370,14 @@
         "body": {
           "fields": { "Part of speech": "noun" },
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": []
         }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, and the other notes to change"
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, those to unsuspend, and the other notes to change"
         }
       }
     },
@@ -378,13 +390,14 @@
           "fields": { "Part of speech": "noun" },
           "mod": true,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": []
         }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, and the other notes to change"
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, those to unsuspend, and the other notes to change"
         }
       }
     },
@@ -398,13 +411,14 @@
           "mod": 1793575634,
           "tags": [],
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": []
         }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, and the other notes to change"
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, those to unsuspend, and the other notes to change"
         }
       }
     },
@@ -418,7 +432,7 @@
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, and the other notes to change"
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, those to unsuspend, and the other notes to change"
         }
       }
     },
@@ -431,12 +445,60 @@
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
           "cardTypesToSuspend": ["Reading"],
+          "cardTypesToUnsuspend": [],
           "otherNotes": []
         }
       },
       "expectedAnswer": {
         "status": 400,
         "body": { "details": "Not optional card types: Reading" }
+      }
+    },
+    {
+      "name": "refuses to save without the card types to unsuspend",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes/1751686072898",
+        "body": { "fields": {}, "mod": 1793575634, "cardTypesToSuspend": [], "otherNotes": [] }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": {
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, those to unsuspend, and the other notes to change"
+        }
+      }
+    },
+    {
+      "name": "refuses to unsuspend a card type that isn't optional",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes/1751686072898",
+        "body": {
+          "fields": {},
+          "mod": 1793575634,
+          "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": ["Reading"],
+          "otherNotes": []
+        }
+      },
+      "expectedAnswer": { "status": 400, "body": { "details": "Not optional card types: Reading" } }
+    },
+    {
+      "name": "refuses to unsuspend a card of a word that changed in Anki since it loaded",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/notes/1751686072898",
+        "body": {
+          "fields": {},
+          "mod": 1793575633,
+          "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": ["Writing"],
+          "otherNotes": []
+        }
+      },
+      "expectedAnswer": {
+        "status": 409,
+        "body": { "message": "This word changed in Anki since you opened it here." }
       }
     },
     {
@@ -448,6 +510,7 @@
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": []
         }
       },
@@ -462,6 +525,7 @@
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": []
         }
       },
@@ -476,6 +540,7 @@
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": []
         }
       },
@@ -490,6 +555,7 @@
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": []
         }
       },
@@ -504,6 +570,7 @@
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": []
         }
       },
@@ -518,6 +585,7 @@
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": []
         }
       },
@@ -532,6 +600,7 @@
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": []
         }
       },
@@ -546,6 +615,7 @@
           "fields": { "Part of speech": "noun" },
           "mod": 1793575634,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": []
         }
       },
@@ -581,6 +651,7 @@
           "fields": { "Meanings": "hound" },
           "mod": 1793575634,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": [{ "noteId": 1762227141403, "mod": 1798314282, "meanings": "big" }]
         }
       },
@@ -620,6 +691,7 @@
           "fields": { "Meanings": "hound" },
           "mod": 1793575634,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": [{ "noteId": 1762227141403, "mod": 1798314281, "meanings": "big" }]
         }
       },
@@ -639,6 +711,7 @@
           "fields": { "Meanings": "hound" },
           "mod": 1793575634,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": [
             { "noteId": 1762227141403, "mod": 1798314282, "meanings": "big" },
             { "noteId": 1, "mod": 1798314282, "meanings": "big" }
@@ -671,12 +744,17 @@
       "request": {
         "method": "POST",
         "path": "/api/anki/notes/1751686072898",
-        "body": { "fields": { "Meanings": "hound" }, "mod": 1793575634, "cardTypesToSuspend": [] }
+        "body": {
+          "fields": { "Meanings": "hound" },
+          "mod": 1793575634,
+          "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": []
+        }
       },
       "expectedAnswer": {
         "status": 400,
         "body": {
-          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, and the other notes to change"
+          "details": "The body must hold fields, mapping field names to text, the mod the note loaded with, the card types to suspend, those to unsuspend, and the other notes to change"
         }
       }
     },
@@ -795,6 +873,7 @@
           "fields": { "Meanings": "hound" },
           "mod": 1793575634,
           "cardTypesToSuspend": [],
+          "cardTypesToUnsuspend": [],
           "otherNotes": [{ "noteId": 1751686072898, "mod": 1793575634, "meanings": "big" }]
         }
       },

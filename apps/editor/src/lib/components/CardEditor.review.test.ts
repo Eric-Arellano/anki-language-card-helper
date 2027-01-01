@@ -2,6 +2,7 @@
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
+import type { HeldCards } from '#lib/api/anki.ts';
 import { kelevNote } from '#tests/real-notes.ts';
 import {
   addComment,
@@ -20,7 +21,7 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { addRequests } from './testing/requests-made.ts';
+import { addRequests, checkRequests, saveRequests } from './testing/requests-made.ts';
 import { ankiIsSetUp, foundInDictionary, stubAddon } from './testing/stub-addon.ts';
 
 async function fillTrickyForm1(prompt: string, answer: string) {
@@ -33,6 +34,12 @@ function changedFields(): string[] {
   return [...document.querySelectorAll('dt')].map(
     (term) => term.parentElement?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
   );
+}
+
+function cardCheckbox(cardType: string) {
+  return saveBar().getByRole<HTMLInputElement>('checkbox', {
+    name: new RegExp(`^${cardType}`),
+  });
 }
 
 describe('CardEditor', () => {
@@ -54,12 +61,6 @@ describe('CardEditor', () => {
   });
 
   describe('leaving out a card of a new word', () => {
-    function cardCheckbox(cardType: string) {
-      return saveBar().getByRole<HTMLInputElement>('checkbox', {
-        name: new RegExp(`^${cardType}`),
-      });
-    }
-
     test('takes opening the choice, and holds for this word', async () => {
       const requests = await renderWithoutKey();
       await fillDag();
@@ -176,6 +177,57 @@ describe('CardEditor', () => {
       await fillTrickyForm1('female dog', 'כַּלְבָּה');
       await pressCmdEnter();
       expect(screen.getByText('Saving will also make one card: Tricky form 1.')).toBeTruthy();
+    });
+  });
+
+  describe('changing the cards of a word in the deck', () => {
+    const KELEV_CARDS =
+      'You study כלב with four cards: Reading, Writing, Listening, and Tricky form 1.';
+
+    async function openKelev(heldCards: HeldCards) {
+      const kelev = kelevNote();
+      const requests = stubAddon({ notes: [kelev], heldCards: () => heldCards });
+      renderEditor({ openedNote: kelev });
+      await fireEvent.click(await saveBar().findByRole('button', { name: 'Change cards' }));
+      return requests;
+    }
+
+    test('saves the cards alone, without paying for a check', async () => {
+      const requests = await openKelev({ Reading: true, Writing: false, Listening: true });
+      expect(document.activeElement).toBe(cardCheckbox('Writing'));
+      await fireEvent.click(cardCheckbox('Writing'));
+      await fireEvent.click(cardCheckbox('Listening'));
+      expect(saveBar().getByText('Will change: Writing card, Listening card')).toBeTruthy();
+      await pressCmdEnter();
+      expect(saveBar().getByText('Saving will turn on the Writing card.')).toBeTruthy();
+      expect(saveBar().getByText('Saving will turn off the Listening card.')).toBeTruthy();
+      expect(saveBar().queryByText('Saving will change these fields in Anki:')).toBeNull();
+      await pressCmdEnter();
+      await screen.findByText('Saved to Anki.');
+      expect(checkRequests()).toEqual([]);
+      expect(saveRequests(requests).map(({ body }) => body)).toEqual([
+        {
+          fields: {},
+          mod: kelevNote().mod,
+          cardTypesToSuspend: ['Listening'],
+          cardTypesToUnsuspend: ['Writing'],
+          otherNotes: [],
+        },
+      ]);
+    });
+
+    test('still names the word while a required input is blank', async () => {
+      await renderWithoutKey(kelevNote());
+      await typeInto(input('English meaning'), '');
+      expect(await saveBar().findByText(wholeText(KELEV_CARDS))).toBeTruthy();
+    });
+
+    test('shows the changed checkboxes again after the review is canceled', async () => {
+      await openKelev({ Reading: true, Writing: true, Listening: true });
+      await fireEvent.click(cardCheckbox('Writing'));
+      await pressCmdEnter();
+      await fireEvent.click(saveBar().getByRole('button', { name: 'Cancel' }));
+      expect(cardCheckbox('Writing').checked).toBe(false);
     });
   });
 });

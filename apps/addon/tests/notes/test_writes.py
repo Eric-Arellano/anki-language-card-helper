@@ -1,11 +1,12 @@
 import base64
 import json
+from collections.abc import Sequence
 from http import HTTPStatus
 from pathlib import Path
 
 import pytest
 from anki.collection import Collection
-from anki.consts import QUEUE_TYPE_SUSPENDED
+from anki.consts import QUEUE_TYPE_MANUALLY_BURIED
 from anki.notes import Note, NoteId
 
 from hebrew_editor.api_response import ApiResponse
@@ -127,7 +128,13 @@ def add_basic_note(collection: Collection) -> Note:
 def test_save_note_refuses_a_note_of_another_type(collection: Collection, ask: Ask) -> None:
     note = add_basic_note(collection)
     body = json.dumps(
-        {"fields": {"Word": "חתול"}, "mod": note.mod, "cardTypesToSuspend": [], "otherNotes": []}
+        {
+            "fields": {"Word": "חתול"},
+            "mod": note.mod,
+            "cardTypesToSuspend": [],
+            "cardTypesToUnsuspend": [],
+            "otherNotes": [],
+        }
     ).encode()
 
     response = ask("POST", f"/api/anki/notes/{note.id}", body)
@@ -149,20 +156,28 @@ def add(ask: Ask, fields: dict[str, str], suspend: list[str]) -> NoteId:
 
 
 def save(
-    collection: Collection, ask: Ask, note_id: NoteId, fields: dict[str, str], suspend: list[str]
+    collection: Collection,
+    ask: Ask,
+    note_id: NoteId,
+    fields: dict[str, str],
+    suspend: Sequence[str] = (),
+    unsuspend: Sequence[str] = (),
 ) -> ApiResponse:
     mod = collection.get_note(note_id).mod
     body = json.dumps(
-        {"fields": fields, "mod": mod, "cardTypesToSuspend": suspend, "otherNotes": []}
+        {
+            "fields": fields,
+            "mod": mod,
+            "cardTypesToSuspend": list(suspend),
+            "cardTypesToUnsuspend": list(unsuspend),
+            "otherNotes": [],
+        }
     ).encode()
     return ask("POST", f"/api/anki/notes/{note_id}", body)
 
 
-def suspended_by_card_type(collection: Collection, note_id: NoteId) -> dict[str, bool]:
-    return {
-        str(card.template()["name"]): card.queue == QUEUE_TYPE_SUSPENDED
-        for card in collection.get_note(note_id).cards()
-    }
+def cards_on(ask: Ask, note_id: NoteId) -> object:
+    return ask("GET", f"/api/anki/notes/{note_id}/cards", b"").body
 
 
 def schema_time(collection: Collection) -> int:
@@ -179,33 +194,58 @@ def test_add_note_suspends_the_card_types_asked_and_one_undo_takes_back_both(
 
     note_id = add(ask, POINTED_DAG, ["Listening"])
 
-    assert suspended_by_card_type(collection, note_id) == {
-        "Reading": False,
-        "Writing": False,
-        "Listening": True,
-    }
+    assert cards_on(ask, note_id) == {"Reading": True, "Writing": True, "Listening": False}
     assert schema_time(collection) == schema
     assert collection.undo_status().undo == "Add Note"
     collection.undo()
     assert collection.find_notes("Word:דג") == []
 
 
-def test_save_note_suspends_only_a_card_the_save_makes(collection: Collection, ask: Ask) -> None:
+def test_save_note_suspends_a_card_it_makes(collection: Collection, ask: Ask) -> None:
     # Without niqqud or a recording, a word has no Listening card.
     note_id = add(ask, {"Word": "דג", "Meanings": "fish"}, [])
-    before = suspended_by_card_type(collection, note_id)
-    assert before == {"Reading": False, "Writing": False}
+    before = {"Reading": True, "Writing": True}
+    assert cards_on(ask, note_id) == before
 
-    response = save(
-        collection, ask, note_id, {"Word pointed": "דָּג"}, suspend=["Writing", "Listening"]
-    )
+    save(collection, ask, note_id, {"Word pointed": "דָּג"}, suspend=["Listening"])
 
-    assert response.status == HTTPStatus.OK
-    assert suspended_by_card_type(collection, note_id) == before | {"Listening": True}
-    assert collection.undo_status().undo == "Update Note"
+    assert cards_on(ask, note_id) == before | {"Listening": False}
     collection.undo()
     assert collection.get_note(note_id)["Word pointed"] == ""
-    assert suspended_by_card_type(collection, note_id) == before
+    assert cards_on(ask, note_id) == before
+
+
+def test_save_note_turns_cards_on_and_off_without_a_field_and_one_undo_takes_it_back(
+    collection: Collection, ask: Ask
+) -> None:
+    note_id = add(ask, POINTED_DAG, ["Writing"])
+    schema = schema_time(collection)
+
+    response = save(collection, ask, note_id, {}, suspend=["Listening"], unsuspend=["Writing"])
+
+    assert response.status == HTTPStatus.OK
+    assert response.changes is not None and response.changes.study_queues
+    assert cards_on(ask, note_id) == {"Reading": True, "Writing": True, "Listening": False}
+    assert schema_time(collection) == schema
+    assert collection.undo_status().undo == "Update Note"
+    collection.undo()
+    assert cards_on(ask, note_id) == {"Reading": True, "Writing": False, "Listening": True}
+    # The add is still there to undo.
+    assert collection.undo_status().undo == "Add Note"
+
+
+def test_save_note_leaves_other_suspended_and_buried_cards_alone(
+    collection: Collection, ask: Ask
+) -> None:
+    note_id = add(ask, POINTED_DAG, [])
+    reading, writing, listening = collection.get_note(note_id).cards()
+    collection.sched.suspend_cards([reading.id, listening.id])
+    collection.sched.bury_cards([writing.id])
+
+    save(collection, ask, note_id, {"Meanings": "carp"}, unsuspend=["Writing"])
+
+    assert cards_on(ask, note_id) == {"Reading": False, "Writing": True, "Listening": False}
+    assert collection.get_card(writing.id).queue == QUEUE_TYPE_MANUALLY_BURIED
 
 
 def test_save_note_names_a_field_renamed_in_anki_and_changes_nothing(
@@ -219,7 +259,6 @@ def test_save_note_names_a_field_renamed_in_anki_and_changes_nothing(
         ask,
         NoteId(KELEV["noteId"]),
         {"Meanings": "hound", "Comments": "barks"},
-        suspend=[],
     )
 
     assert response == ApiResponse(
@@ -240,7 +279,7 @@ def test_save_note_names_a_field_renamed_in_anki_and_changes_nothing(
         ("/api/anki/notes", {"fields": POINTED_DAG, "allowDuplicate": False}, "Add Note"),
         (
             f"/api/anki/notes/{KELEV['noteId']}",
-            {"fields": {"Meanings": "hound"}, "mod": KELEV["mod"]},
+            {"fields": {"Meanings": "hound"}, "mod": KELEV["mod"], "cardTypesToUnsuspend": []},
             "Update Note",
         ),
     ],

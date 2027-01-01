@@ -38,6 +38,7 @@ from .set_up.setup_check import read_setup
 from .set_up.study_time import choose_study_time, read_study_time
 
 NOTE_PATH = re.compile(r"/api/anki/notes/([^/]+)")
+WORD_CARDS_PATH = re.compile(r"/api/anki/notes/([^/]+)/cards")
 
 
 @dataclass(frozen=True)
@@ -135,6 +136,11 @@ def route(files: AddonFiles, request: ApiRequest) -> OnMainThread | InBackground
     if request.method == "POST" and note_path is not None:
         return OnMainThread(
             lambda collection: writes.save_note(collection, note_path[1], _parse_json(body))
+        )
+    word_cards_path = WORD_CARDS_PATH.fullmatch(url.path)
+    if request.method == "GET" and word_cards_path is not None:
+        return OnMainThread(
+            lambda collection: writes.read_word_cards(collection, word_cards_path[1])
         )
     return OnMainThread(lambda _: ApiResponse(HTTPStatus.NOT_FOUND, {"details": "Not found"}))
 

@@ -1,6 +1,6 @@
-"""The card types a learner may go without: which of them they turned off for new words, leaving one
-out of a word, and turning off or on the cards already in the deck. Anki's own config holds the
-choice for new words, so it syncs to the learner's other computers.
+"""The card types a learner may go without: which of them they turned off for new words, turning one
+off or on for a word, and turning off or on the cards already in the deck. Anki's own config holds
+the choice for new words, so it syncs to the learner's other computers.
 
 *Rejected: letting them turn Reading off too, because some card has to stay on.*
 """
@@ -11,6 +11,7 @@ from typing import TypedDict
 
 from anki.cards import Card, CardId
 from anki.collection import Collection
+from anki.consts import QUEUE_TYPE_SUSPENDED
 
 from ..api_response import ApiResponse, AppBug
 from ..note_type import NOTE_TYPE
@@ -94,10 +95,18 @@ def refuse_required_card_types(card_types: list[str]) -> None:
 # Suspended rather than deleted, because Anki makes a deleted card again at the word's next save.
 # *Rejected: a field that hides the card, because adding the field to the note type asks for a full
 # sync, and filling it in later leaves an empty card behind.*
-def suspend_card_types(collection: Collection, cards: list[Card], card_types: list[str]) -> bool:
-    """Suspends the `cards` whose type is in `card_types`, and answers whether there were any."""
-    card_ids = [card.id for card in cards if card.template()["name"] in card_types]
-    if not card_ids:
-        return False
-    collection.sched.suspend_cards(card_ids)
-    return True
+def suspend_card_types(collection: Collection, cards: list[Card], card_types: list[str]) -> None:
+    collection.sched.suspend_cards(
+        [card.id for card in cards if card.template()["name"] in card_types]
+    )
+
+
+def unsuspend_card_types(collection: Collection, cards: list[Card], card_types: list[str]) -> None:
+    collection.sched.unsuspend_cards(
+        [
+            card.id
+            for card in cards
+            # Anki's call would also bring back a card it buried until tomorrow.
+            if card.template()["name"] in card_types and card.queue == QUEUE_TYPE_SUSPENDED
+        ]
+    )

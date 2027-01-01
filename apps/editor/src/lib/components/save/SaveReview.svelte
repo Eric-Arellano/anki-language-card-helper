@@ -4,7 +4,7 @@ import { type DiffLine, fieldDiff } from '@anki-hebrew/card/field-diff.ts';
 import type { OtherNoteChange } from '@anki-hebrew/card/meanings/other-notes.ts';
 import type { LoadedNote } from '#lib/api/anki.ts';
 import { fieldLabelNamed } from '#lib/field-labels.ts';
-import { cardsNamed } from '#lib/save-messages.ts';
+import { cardsOfTypes } from '#lib/save-messages.ts';
 import FieldLine from '../ui/FieldLine.svelte';
 import CardsToMake from './CardsToMake.svelte';
 import type { CardChoice } from './card-choice.svelte.ts';
@@ -26,7 +26,7 @@ let {
   makesDeck: boolean;
   // The note as the save will leave it.
   fields: FieldValues;
-  // The cards the save makes, and those the learner may leave out.
+  // The cards the save makes, turns off and turns on.
   cardChoice: CardChoice;
   // What the save writes over `heldNote`, keyed by Anki field name.
   changes: Readonly<Record<string, string>>;
@@ -68,39 +68,42 @@ let {
 {#if reopenedBecause !== undefined}
   <p role="alert" class="basis-full text-amber-400">{reopenedBecause}</p>
 {/if}
-{#if heldNote === undefined}
-  <!-- Not once outdated, since Check and add adds too, and the outdated line says what changed. -->
-  {#if !outdated}
-    <CardsToMake word={fields.word ?? ''} {cardChoice} />
-    {#if makesDeck}
-      <p class="basis-full">
-        This is your first word, so Anki will also make a deck named “{DECK}”.
-      </p>
-    {/if}
-  {/if}
-{:else}
-  <p class="basis-full">Saving will change these fields in Anki:</p>
-  <dl class="max-h-[40vh] basis-full space-y-3 overflow-y-auto">
-    {#each Object.entries(changes) as [name, after] (name)}
-      {@const before = heldNote.fields[name] ?? ''}
-      {@const diff = fieldDiff(name, before, after)}
-      <div>
-        <dt class="font-medium">{fieldLabelNamed(name)}</dt>
-        {#if diff.kind === 'formattingOnly'}
-          <dd class="mt-1 text-taupe-400">Only the formatting will change, not the words.</dd>
-        {:else}
-          {#if before !== ''}
-            {@render changeRow(after === '' ? 'Removed' : 'Before', name, diff.before)}
+{#if heldNote !== undefined}
+  {#if Object.keys(changes).length > 0}
+    <p class="basis-full">Saving will change these fields in Anki:</p>
+    <dl class="max-h-[40vh] basis-full space-y-3 overflow-y-auto">
+      {#each Object.entries(changes) as [name, after] (name)}
+        {@const before = heldNote.fields[name] ?? ''}
+        {@const diff = fieldDiff(name, before, after)}
+        <div>
+          <dt class="font-medium">{fieldLabelNamed(name)}</dt>
+          {#if diff.kind === 'formattingOnly'}
+            <dd class="mt-1 text-taupe-400">Only the formatting will change, not the words.</dd>
+          {:else}
+            {#if before !== ''}
+              {@render changeRow(after === '' ? 'Removed' : 'Before', name, diff.before)}
+            {/if}
+            {#if after !== ''}
+              {@render changeRow(before === '' ? 'Added' : 'After', name, diff.after)}
+            {/if}
           {/if}
-          {#if after !== ''}
-            {@render changeRow(before === '' ? 'Added' : 'After', name, diff.after)}
-          {/if}
-        {/if}
-      </div>
-    {/each}
-  </dl>
-  {#if cardChoice.cardsToStudy.length > 0}
-    <p class="basis-full">Saving will also make {cardsNamed(cardChoice.cardsToStudy)}.</p>
+        </div>
+      {/each}
+    </dl>
   {/if}
+  {#if cardChoice.turnedOn.length > 0}
+    <p class="basis-full">Saving will turn on the {cardsOfTypes(cardChoice.turnedOn)}.</p>
+  {/if}
+  {#if cardChoice.turnedOff.length > 0}
+    <p class="basis-full">Saving will turn off the {cardsOfTypes(cardChoice.turnedOff)}.</p>
+  {/if}
+{/if}
+<!-- Not for a new word once outdated, since Check and add adds too, and the outdated line says what
+     changed. -->
+{#if heldNote !== undefined || !outdated}
+  <CardsToMake word={fields.word ?? ''} isNewWord={heldNote === undefined} {cardChoice} />
+{/if}
+{#if makesDeck && heldNote === undefined && !outdated}
+  <p class="basis-full">This is your first word, so Anki will also make a deck named “{DECK}”.</p>
 {/if}
 <OtherNoteChanges changes={otherNoteChanges} />

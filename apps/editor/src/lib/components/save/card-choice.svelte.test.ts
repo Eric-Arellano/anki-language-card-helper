@@ -4,11 +4,14 @@
 import type { CardType, OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import type { SameEnglish } from '@anki-hebrew/card/meanings/other-words.ts';
 import { describe, expect, test } from 'vitest';
+import type { HeldCards, LoadedNote } from '#lib/api/anki.ts';
+import { kelevNote } from '#tests/real-notes.ts';
 import { createCardChoice } from './card-choice.svelte.ts';
 
 type Situation = {
   word: string;
-  isNewWord: boolean;
+  heldNote: LoadedNote | undefined;
+  heldCards: HeldCards | undefined;
   cardsMade: readonly CardType[];
   cardTypesOff: readonly OptionalCardType[];
   isRareWord: boolean;
@@ -20,7 +23,8 @@ const alsoCar: SameEnglish = { words: ['מְכוֹנִית'], senses: ['car'] };
 function choiceIn(changes: Partial<Situation> = {}) {
   const situation: Situation = $state({
     word: 'ספר',
-    isNewWord: true,
+    heldNote: undefined,
+    heldCards: undefined,
     cardsMade: ['Reading', 'Writing', 'Listening'],
     cardTypesOff: [],
     isRareWord: false,
@@ -29,7 +33,8 @@ function choiceIn(changes: Partial<Situation> = {}) {
   });
   const choice = createCardChoice({
     word: () => situation.word,
-    isNewWord: () => situation.isNewWord,
+    heldNote: () => situation.heldNote,
+    heldCards: () => situation.heldCards,
     cardsMade: () => situation.cardsMade,
     cardTypesOff: () => situation.cardTypesOff,
     isRareWord: () => situation.isRareWord,
@@ -83,21 +88,6 @@ describe('createCardChoice', () => {
     });
   });
 
-  test('goes by Settings alone for a card that an edit makes', () => {
-    const edit = { isNewWord: false, isRareWord: true, sameEnglish: alsoCar };
-    const { choice } = choiceIn({
-      ...edit,
-      cardsMade: ['Writing', 'Listening'],
-      cardTypesOff: ['Listening'],
-    });
-    expect(outcome(choice)).toEqual({
-      offered: [],
-      cardsToStudy: ['Writing'],
-      cardTypesToSuspend: ['Listening'],
-    });
-    expect(choice.writingReason).toBeUndefined();
-  });
-
   test('forgets the choice once another word is typed', () => {
     const { choice, situation } = choiceIn();
     choice.choose('Writing', false);
@@ -129,6 +119,89 @@ describe('createCardChoice', () => {
     test('says nothing where Writing is off in Settings', () => {
       const { choice } = choiceIn({ sameEnglish: alsoCar, cardTypesOff: ['Writing'] });
       expect(choice.writingReason).toBeUndefined();
+    });
+  });
+
+  describe('for a word in the deck', () => {
+    function choiceForKelev(heldCards: HeldCards | undefined, changes: Partial<Situation> = {}) {
+      return choiceIn({ heldNote: kelevNote(), heldCards, cardsMade: [], ...changes });
+    }
+
+    function changesInDeck({
+      offeredInDeck,
+      turnedOn,
+      turnedOff,
+      cardTypesToSuspend,
+      hasChanges,
+    }: ReturnType<typeof createCardChoice>) {
+      return { offeredInDeck, turnedOn, turnedOff, cardTypesToSuspend, hasChanges };
+    }
+
+    test('changes only the cards the learner changes, and nothing once they change back', () => {
+      const { choice } = choiceForKelev({ Reading: true, Writing: false, Listening: true });
+      const unchanged = {
+        offeredInDeck: ['Writing', 'Listening'],
+        turnedOn: [],
+        turnedOff: [],
+        cardTypesToSuspend: [],
+        hasChanges: false,
+      };
+      expect(choice.cardsStudied).toEqual(['Reading', 'Listening']);
+      expect(changesInDeck(choice)).toEqual(unchanged);
+      choice.choose('Writing', true);
+      choice.choose('Listening', false);
+      expect(changesInDeck(choice)).toEqual({
+        ...unchanged,
+        turnedOn: ['Writing'],
+        turnedOff: ['Listening'],
+        cardTypesToSuspend: ['Listening'],
+        hasChanges: true,
+      });
+      choice.choose('Writing', false);
+      choice.choose('Listening', true);
+      expect(changesInDeck(choice)).toEqual(unchanged);
+    });
+
+    test('offers a type that is off in Settings only while its card is on', () => {
+      const cardTypesOff: OptionalCardType[] = ['Writing', 'Listening'];
+      const { choice } = choiceForKelev({ Writing: false, Listening: true }, { cardTypesOff });
+      expect(choice.offeredInDeck).toEqual(['Listening']);
+      expect(choice.cardTypesToSuspend).toEqual([]);
+    });
+
+    test('offers nothing until Anki says which cards the word has', () => {
+      const { choice } = choiceForKelev(undefined);
+      expect(choice.offeredInDeck).toEqual([]);
+    });
+
+    test('goes by Anki once the word is saved, rather than by the choice before', () => {
+      const { choice, situation } = choiceForKelev({ Writing: true });
+      choice.choose('Writing', false);
+      situation.heldNote = kelevNote();
+      expect(choice.hasChanges).toBe(false);
+    });
+
+    test('offers a card that the save makes as an add does, and gives no reason', () => {
+      const { choice } = choiceForKelev(
+        { Reading: true },
+        { cardsMade: ['Writing', 'Listening'], isRareWord: true, sameEnglish: alsoCar },
+      );
+      expect(outcome(choice)).toEqual({
+        offered: ['Writing', 'Listening'],
+        cardsToStudy: ['Writing', 'Listening'],
+        cardTypesToSuspend: [],
+      });
+      expect(choice.writingReason).toBeUndefined();
+      choice.choose('Listening', false);
+      expect(choice.cardTypesToSuspend).toEqual(['Listening']);
+    });
+
+    test('never suspends a card that Anki kept after its fields were emptied', () => {
+      const { choice } = choiceForKelev(
+        { Reading: true, Listening: true },
+        { cardsMade: ['Listening'], cardTypesOff: ['Listening'] },
+      );
+      expect(outcome(choice)).toEqual({ offered: [], cardsToStudy: [], cardTypesToSuspend: [] });
     });
   });
 });
