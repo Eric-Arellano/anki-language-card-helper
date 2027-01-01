@@ -60,7 +60,7 @@ For a split, give \`words\`:
 
 - One word for each part, the one people say most. For each part, think first of what Israelis say, and only then look for it among the words you were given. Leave out any word that isn’t everyday Hebrew, and any that fits the same part as another.
 - \`word\`: the Hebrew without niqqud, spelled as it was given to you, and a verb as its infinitive. Add a word that you weren’t given when it is the everyday word for a part, as לבקש is for “to ask (for a favor)” beside לשאול.
-- \`part\`: a few plain English words that say which part the word is for. They go in parentheses after the English, as in “to know (a fact)” and “to know (a person)”. They go on a small flashcard, so use two to six words: name one or two typical things, not a list or an example sentence. Name only what people use this word for, and nothing for which they would as often say another word, even one you leave out. Say what it is used with or when, not another translation or how formal it is. No Hebrew, no parentheses and no quotation marks.
+- \`part\`: a few plain English words that say which part the word is for. They go in parentheses after the English, as in “to know (a fact)” and “to know (a person)”. They go on a small flashcard, so use two to six words: name one or two typical things, not a list or an example sentence. Name only what people use this word for, and nothing for which they would as often say another word, even one you leave out. Say what it is used with or when, not another translation or how formal it is. For a grammar word, say where it goes, such as “in a question”, in words that someone who knows no grammar terms understands. No Hebrew, no parentheses and no quotation marks.
 
 For another verdict, \`words\` is an empty list.`;
 
@@ -70,12 +70,11 @@ You check one entry of that list before learners see it. You get the English, ea
 
 The entry is right when all of these hold:
 
-- Each word is everyday Hebrew, and is what people normally say for its part.
-- No other word is as usual for anything that the part names, whether the entry has that word, leaves it out, or you think of it yourself. If two of the entry’s words fit the same sentences, they are synonyms, and the entry is wrong.
-- The parts are parts of one English meaning. If they are unrelated senses that only share an English word, as “right” does for a direction and for a correct answer, a learner already knows that they differ, and the entry is wrong. One idea that English stretches to several uses is fine, as “free” is for at liberty and at no cost.
+- Each word is everyday Hebrew, and is what people normally say for everything that its part names. If they would more often say another word for any of it, the entry is wrong, whether that word is one that the entry leaves out or one that you think of yourself.
+- None of the entry’s words fits another’s part as well. Two that fit the same sentences are synonyms.
 - The English in parentheses would lead a beginner to the right word, and never to the wrong one.
 
-Don’t object to a matter of taste, to a part that could be worded a little better, or to a use of the English that no part mentions.
+Don’t object to a matter of taste, to a part that could be worded a little better, or to a use of the English that no part mentions. Nor to a word that the entry leaves out and that is only as good as the one it gives, since the entry is still true. Whether a learner needs the entry was already decided, so judge only whether it is correct.
 
 Answer with \`problem\`: null if the entry is right, or one short English sentence on what is wrong. When you aren’t sure that it is right, say what you doubt.`;
 
