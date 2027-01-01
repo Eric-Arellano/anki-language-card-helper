@@ -4,7 +4,7 @@ import { type Held, textChange } from '@anki-hebrew/card/note/changed-from.ts';
 import type { UnofferedValues } from '@anki-hebrew/card/note/from-note.ts';
 import type { VerbDraft } from '@anki-hebrew/card/parts-of-speech/verb.ts';
 import { BINYANIM, type Binyan, hasInfinitive } from '@anki-hebrew/hebrew/binyan.ts';
-import { spellsWord } from '@anki-hebrew/hebrew/normalize.ts';
+import { spellsWord } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import type { Snippet } from 'svelte';
 import { inputId } from '#lib/input-ids.ts';
 import ChangedFrom from '../ui/ChangedFrom.svelte';

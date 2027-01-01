@@ -1,5 +1,5 @@
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
-import { isSameReading } from '@anki-hebrew/hebrew/normalize.ts';
+import { isSameReading } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import type { CardInputsDraft } from '../inputs.ts';
 import { meansTheSame, readingsOf, type SpelledWord } from '../reading-hint/homographs.ts';
 

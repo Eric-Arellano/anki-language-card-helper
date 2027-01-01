@@ -5,7 +5,7 @@ import {
   type MeaningLine,
 } from '@anki-hebrew/card/meanings/line.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
-import { toComparisonKey } from '@anki-hebrew/hebrew/normalize.ts';
+import { toComparisonKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 
 type Link = {
   label: string;

@@ -1,10 +1,7 @@
 import { toBinyan } from '@anki-hebrew/hebrew/binyan.ts';
-import {
-  isSamePointedText,
-  toLookupKey,
-  uniquePointedText,
-} from '@anki-hebrew/hebrew/normalize.ts';
 import type { GovernedPreposition } from '@anki-hebrew/hebrew/preposition.ts';
+import { toLookupKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
+import { isSamePointedText, uniquePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import { governedPreposition, nounGender, partOfSpeechOf } from './convert.ts';
 import {
   type Entry,

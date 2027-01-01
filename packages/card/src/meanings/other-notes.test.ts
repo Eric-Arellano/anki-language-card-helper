@@ -1,4 +1,4 @@
-import { toComparisonKey } from '@anki-hebrew/hebrew/normalize.ts';
+import { toComparisonKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { describe, expect, test } from 'vitest';
 import { meaningsToAnkiFieldHtml } from './html.ts';
 import { changesToOtherNotes, type DeckNote, type SavedWord } from './other-notes.ts';

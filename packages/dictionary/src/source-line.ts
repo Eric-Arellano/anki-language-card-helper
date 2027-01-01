@@ -9,7 +9,7 @@
 // Without that guess, the page's root is ambiguous unless its entries share one etymology, so
 // the move would lose about 90 roots.
 
-import { withoutDirectionControls } from '@anki-hebrew/hebrew/normalize.ts';
+import { withoutDirectionControls } from '@anki-hebrew/hebrew/spelling/marks.ts';
 import { z } from 'zod';
 
 // A word or form, without the direction controls that wrap some of them.

@@ -2,11 +2,11 @@
 // sure counterpart converts to nothing, so the input stays blank rather than guessed.
 
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
-import { toLookupKey } from '@anki-hebrew/hebrew/normalize.ts';
 import {
   GOVERNED_PREPOSITIONS,
   type GovernedPreposition,
 } from '@anki-hebrew/hebrew/preposition.ts';
+import { toLookupKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import type { DictionaryNoun } from './types.ts';
 
 export function partOfSpeechOf(wiktionaryPartOfSpeech: string): PartOfSpeech {

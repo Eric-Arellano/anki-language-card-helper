@@ -1,4 +1,4 @@
-import { toComparisonKey } from '@anki-hebrew/hebrew/normalize.ts';
+import { toComparisonKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import type { RecordedForm } from './attachments.ts';
 
 // Forvo names a download `pronunciation_he_<word>.mp3`, with `_` for each space, and a browser

@@ -2,7 +2,7 @@
 // has to say “not רכב” too.
 
 import { sharedSenses } from '@anki-hebrew/dictionary/senses.ts';
-import { isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
+import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import { otherWordsFromHtml, replaceOtherWords } from './html.ts';
 import { type DeckWord, otherWordsFor } from './other-words.ts';
 

@@ -1,7 +1,9 @@
 // Reads one line of kaikki.org's extract of English Wiktionary (wiktextract's JSONL) into what the
 // index keeps of it. `tests/fixtures/kaikki/hebrew.jsonl` holds real lines for every shape below.
 
-import { hasNiqqud, toLookupKey, uniquePointedText } from '@anki-hebrew/hebrew/normalize.ts';
+import { toLookupKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
+import { hasNiqqud } from '@anki-hebrew/hebrew/spelling/marks.ts';
+import { uniquePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import { infinitives, isWordForm, pointedFormsTagged } from './source-forms.ts';
 import {
   readLine,

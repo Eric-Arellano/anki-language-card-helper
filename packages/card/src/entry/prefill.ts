@@ -8,7 +8,7 @@
 
 import type { DictionaryCandidate, DictionaryInfinitive } from '@anki-hebrew/dictionary/types.ts';
 import { hasInfinitive } from '@anki-hebrew/hebrew/binyan.ts';
-import { isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
+import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import type { CardInputsDraft } from '../inputs.ts';
 import { withDefinitionsOffered } from '../meanings/edit-list.ts';
 import { adjectiveFromEntry } from '../parts-of-speech/adjective.ts';

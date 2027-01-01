@@ -2,7 +2,8 @@
 // form no one listed goes unrecognized, like `שב` for `לשבת`, and ignoring ו and י inside a word
 // lets `סיפור` pass for `ספר`.
 import { withMedialLetters } from './final-letters.ts';
-import { POINT_OR_CANTILLATION, toComparisonKey, toDefectiveKey } from './normalize.ts';
+import { toComparisonKey, toDefectiveKey } from './spelling/keys.ts';
+import { POINT_OR_CANTILLATION } from './spelling/marks.ts';
 
 // The one-letter words written joined to the next: ו “and”, ה “the”, ב “in”, כ “like”, ל “to”,
 // מ “from” and ש “that”. They stack, as in `וכשהרכבת`, but rarely more than four deep.

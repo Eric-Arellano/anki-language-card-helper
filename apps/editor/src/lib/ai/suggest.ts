@@ -7,7 +7,7 @@ import {
   type ClaudeMessages,
   type StructuredRequest,
 } from '@anki-hebrew/claude/client.ts';
-import { isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
+import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import { z } from 'zod';
 import { REQUEST_SETTINGS } from './settings.ts';
 import { examplesPrompt, examplesSchema, keptExamples } from './suggest-examples.ts';
