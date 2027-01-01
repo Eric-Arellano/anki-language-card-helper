@@ -20,7 +20,7 @@ type PluralHint = {
 /** The plurals in `noun` irregular enough to suggest a card for, the human to decide. */
 export function pluralHints(
   noun: NounDraft,
-  pointed: string,
+  wordPointed: string,
   meanings: readonly MeaningLine[],
 ): PluralHint[] {
   if (noun.gender === undefined || noun.pluralOnly) return [];
@@ -28,7 +28,7 @@ export function pluralHints(
   const [meaning] = filledMeanings(meanings);
   const pairs: { singular: string; plural: string; gender: Gender; english: string }[] = [
     {
-      singular: pointed,
+      singular: wordPointed,
       plural: noun.plural,
       gender: noun.gender,
       english: meaning?.english ?? '',

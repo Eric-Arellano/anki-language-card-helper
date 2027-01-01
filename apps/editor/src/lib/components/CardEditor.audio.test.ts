@@ -40,7 +40,7 @@ const LALECHET = new File(['infinitive'], 'pronunciation_he_ללכת.mp3', { typ
 const HALACH = new File(['past'], 'pronunciation_he_הלך.mp3', { type: 'audio/mpeg' });
 
 async function fillLalechet() {
-  await fillInputs({ word: 'ללכת', pointed: 'לָלֶכֶת', gloss: 'to go' });
+  await fillInputs({ word: 'ללכת', wordPointed: 'לָלֶכֶת', gloss: 'to go' });
   await fillVerb("pa'al", '', 'הלך');
   await choosePreposition('to go', 'None');
 }
@@ -264,7 +264,7 @@ describe('CardEditor', () => {
   describe('for a verb without an infinitive', () => {
     test('offers no box for the past', async () => {
       await renderConnectedEditor();
-      await fillInputs({ word: 'דובר', pointed: 'דֻּבַּר', gloss: 'to be spoken' });
+      await fillInputs({ word: 'דובר', wordPointed: 'דֻּבַּר', gloss: 'to be spoken' });
       await fillVerb("pu'al", '');
       expect(screen.queryByRole('group', { name: 'Past audio' })).toBeNull();
     });

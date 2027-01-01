@@ -39,7 +39,7 @@ const NOTICE =
   'To learn the difference instead, add it to the meaning in brackets, like “boat (small)”.';
 
 async function fillOto() {
-  await fillInputs({ word: 'אוטו', pointed: 'אוֹטוֹ', gloss: 'car' });
+  await fillInputs({ word: 'אוטו', wordPointed: 'אוֹטוֹ', gloss: 'car' });
   await choosePartOfSpeech('Other');
 }
 
@@ -156,7 +156,7 @@ describe('CardEditor', () => {
 
     test('searches by the English alone, not again for a preposition', async () => {
       const requests = await renderConnectedEditor({ foundByMeaning: [mechonit] });
-      await fillInputs({ word: 'אוטו', pointed: 'אוֹטוֹ', gloss: 'car' });
+      await fillInputs({ word: 'אוטו', wordPointed: 'אוֹטוֹ', gloss: 'car' });
       await choosePartOfSpeech('Verb');
       await screen.findByText(/Your deck also has/);
 

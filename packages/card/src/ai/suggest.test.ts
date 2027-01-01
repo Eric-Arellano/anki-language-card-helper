@@ -5,7 +5,7 @@ import { examplesSuggestion, isStillAsked, suggestRequest } from './suggest.ts';
 
 const seferRequest: SuggestRequest = {
   word: 'ספר',
-  pointed: 'סֵפֶר',
+  wordPointed: 'סֵפֶר',
   partOfSpeech: 'noun',
   meanings: [{ english: 'book' }],
   forms: [],
@@ -54,7 +54,7 @@ describe('examplesSuggestion', () => {
     test('waits for the preposition of each of a verb’s meanings', () => {
       const lishmor: SuggestRequest = {
         word: 'לשמור',
-        pointed: 'לִשְׁמֹר',
+        wordPointed: 'לִשְׁמֹר',
         partOfSpeech: 'verb',
         meanings: [{ english: 'to keep', preposition: 'את' }, { english: 'to guard' }],
         forms: [],
@@ -100,7 +100,7 @@ describe('examplesSuggestion', () => {
 describe('isStillAsked', () => {
   test('ignores the examples, but no other change', () => {
     expect(isStillAsked(seferRequest, { ...seferRequest, examples: [newBook] })).toBe(true);
-    expect(isStillAsked(seferRequest, { ...seferRequest, pointed: '' })).toBe(false);
+    expect(isStillAsked(seferRequest, { ...seferRequest, wordPointed: '' })).toBe(false);
   });
 });
 
@@ -127,7 +127,7 @@ describe('suggestRequest', () => {
       ),
     ).toEqual({
       word: 'ספר',
-      pointed: 'סֵפֶר',
+      wordPointed: 'סֵפֶר',
       partOfSpeech: 'noun',
       meanings: [{ english: 'book' }, { english: 'volume' }],
       forms: [{ label: 'plural', form: 'סְפָרִים' }],
@@ -163,7 +163,7 @@ describe('suggestRequest', () => {
         ),
       ).toEqual({
         word: 'לשמור',
-        pointed: 'לִשְׁמֹר',
+        wordPointed: 'לִשְׁמֹר',
         partOfSpeech: 'verb',
         meanings: [
           { english: 'to keep', preposition: 'את' },

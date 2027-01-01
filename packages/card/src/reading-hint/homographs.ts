@@ -9,10 +9,10 @@ import { toLookupKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { isSameReading } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import { everydayMeanings } from '../meanings/rare-senses.ts';
 
-/** `pointed` may be blank. `meanings` are the note's, in English. */
+/** `wordPointed` may be blank. `meanings` are the note's, in English. */
 export type SpelledWord = {
   word: string;
-  pointed: string;
+  wordPointed: string;
   partOfSpeech: PartOfSpeech;
   meanings: readonly string[];
 };
@@ -39,9 +39,9 @@ export function homographsOf(lookup: DictionaryLookup, note: SpelledWord): Homog
   if (lookup.match !== 'exact') return NOTHING_FOUND;
   const { candidates } = lookup;
   const ownReading =
-    note.pointed.trim() === ''
+    note.wordPointed.trim() === ''
       ? candidates.find((candidate) => meansTheSame(candidate, note))?.pointed
-      : note.pointed;
+      : note.wordPointed;
   if (ownReading === undefined) return NOTHING_FOUND;
 
   const own = ownEntries(candidates, ownReading, note);

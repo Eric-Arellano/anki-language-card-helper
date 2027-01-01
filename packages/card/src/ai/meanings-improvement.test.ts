@@ -7,9 +7,9 @@ import { meaningsRequest } from './meanings-request.ts';
 
 describe('meaningsImprovement', () => {
   const possible = { kind: 'possible' };
-  const verb = { word: 'לדבר', pointed: 'לְדַבֵּר', partOfSpeech: 'verb' } as const;
-  const noun = { word: 'כנף', pointed: 'כָּנָף', partOfSpeech: 'noun' } as const;
-  type Word = { word: string; pointed: string; partOfSpeech: 'verb' | 'noun' };
+  const verb = { word: 'לדבר', wordPointed: 'לְדַבֵּר', partOfSpeech: 'verb' } as const;
+  const noun = { word: 'כנף', wordPointed: 'כָּנָף', partOfSpeech: 'noun' } as const;
+  type Word = { word: string; wordPointed: string; partOfSpeech: 'verb' | 'noun' };
 
   function blocked(reason: string) {
     return { kind: 'blocked', reason };
@@ -33,7 +33,7 @@ describe('meaningsImprovement', () => {
     });
 
     test('asks for the word, then the part of speech, then a meaning', () => {
-      const nothing = { pointed: '', meanings: [{ english: '' }], answered: undefined };
+      const nothing = { wordPointed: '', meanings: [{ english: '' }], answered: undefined };
       expect(meaningsImprovement({ ...nothing, word: ' ', partOfSpeech: undefined })).toEqual(
         blocked('Type the word first.'),
       );
@@ -81,7 +81,7 @@ describe('meaningsImprovement', () => {
 
     test('is possible again once the word, its niqqud or its part of speech changes', () => {
       expect(leftAfter(noun, [typed], [typed], verb)).toBe('possible');
-      expect(leftAfter(noun, [typed], [typed], { ...noun, pointed: 'כְּנָף' })).toBe('possible');
+      expect(leftAfter(noun, [typed], [typed], { ...noun, wordPointed: 'כְּנָף' })).toBe('possible');
     });
 
     test('counts what it was asked about as seen, even where Claude said nothing of it', () => {
@@ -148,7 +148,7 @@ describe('meaningsAnswered', () => {
     after: MeaningLine[],
     partOfSpeech: 'verb' | 'noun' = 'verb',
   ) {
-    const word = { word: 'לומר', pointed: 'לוֹמַר', partOfSpeech };
+    const word = { word: 'לומר', wordPointed: 'לוֹמַר', partOfSpeech };
     const asked = meaningsRequest({ ...word, meanings: before }, undefined);
     return meaningsAnswered(asked, before, after).outcome;
   }

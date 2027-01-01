@@ -247,7 +247,7 @@ describe('CardEditor', () => {
   describe('for a new word', () => {
     test('marks nothing', async () => {
       await renderConnectedEditor();
-      await fillInputs({ word: 'דג', pointed: 'דָּג', gloss: 'fish' });
+      await fillInputs({ word: 'דג', wordPointed: 'דָּג', gloss: 'fish' });
       expect(marker('Hebrew word, with niqqud')).toBeUndefined();
       expect(screen.queryByText('Added')).toBeNull();
     });

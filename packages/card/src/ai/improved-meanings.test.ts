@@ -91,7 +91,7 @@ function requestFor(
 ): MeaningsRequest {
   const entry = { ...amar, definitions: dictionaryDefinitions };
   return meaningsRequest(
-    { partOfSpeech: 'verb', word: 'לומר', pointed: '', meanings: lines },
+    { partOfSpeech: 'verb', word: 'לומר', wordPointed: '', meanings: lines },
     entry,
   );
 }

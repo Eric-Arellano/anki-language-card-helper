@@ -1,6 +1,6 @@
 # Clean up the code
 
-**Order**: PRs 1 to 4 in sequence, then PRs 5 to 9 in parallel, then PR 10.
+**Order**: PRs 1 to 3 in sequence, then PRs 5 to 9 in parallel, then PR 10.
 
 ## Context
 
@@ -78,12 +78,12 @@ The type is `DictionaryCandidate`, in 29 files, while nearly every function and 
   apart from `turn_cards_in_deck`.
 - **The config key `hebrewCardHelperCardTypesOff` stays**, because it is in learners' collections. The route stays too.
 
-## PR 4: Say `wordPointed` for the word's niqqud
+## PR 4 (done): Say `wordPointed` for the word's niqqud
 
 The word's own niqqud is `wordPointed` in the draft and among the note's fields, and `pointed` in everything made from them. Each
 step between the two renames it, as `askForNoteCheck` does.
 
-- It is `wordPointed` in `ExamplesRequest`, `MeaningsRequest`, `SpelledWord` and `meaningsImprovement`, in the props of
+- It is `wordPointed` in `SuggestRequest`, `MeaningsRequest`, `SpelledWord` and `meaningsImprovement`, in the props of
   `MeaningsSection` and `PluralHints`, and in the tests' `fillInputs`.
 - An entry's, a reading's or a form's own niqqud stays `pointed`, as in `{ unpointed, pointed }`.
 - Claude reads “With niqqud:” and never the name, so no request changes.

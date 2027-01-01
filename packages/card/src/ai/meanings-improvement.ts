@@ -30,7 +30,7 @@ export type MeaningsOutcome =
   | 'suggested'
   | 'unchanged';
 
-type WordAsked = Pick<MeaningsRequest, 'word' | 'pointed' | 'partOfSpeech'>;
+type WordAsked = Pick<MeaningsRequest, 'word' | 'wordPointed' | 'partOfSpeech'>;
 
 /** What Claude's answer to `asked` covers, where it improved the lines `before` into `after`. */
 export function meaningsAnswered(
@@ -49,8 +49,8 @@ export function meaningsAnswered(
   };
 }
 
-function wordKey({ word, pointed, partOfSpeech }: WordAsked): string {
-  return JSON.stringify([word.trim(), pointed.trim(), partOfSpeech]);
+function wordKey({ word, wordPointed, partOfSpeech }: WordAsked): string {
+  return JSON.stringify([word.trim(), wordPointed.trim(), partOfSpeech]);
 }
 
 function meaningKey({ english, preposition }: Meaning, partOfSpeech: PartOfSpeech): string {
@@ -138,13 +138,13 @@ export type MeaningsImprovement =
 
 export function meaningsImprovement({
   word,
-  pointed,
+  wordPointed,
   partOfSpeech,
   meanings: lines,
   answered,
 }: {
   word: string;
-  pointed: string;
+  wordPointed: string;
   partOfSpeech: PartOfSpeech | undefined;
   meanings: readonly MeaningLine[];
   answered: MeaningsAnswered | undefined;
@@ -158,7 +158,7 @@ export function meaningsImprovement({
     return { kind: 'blocked', reason: 'Type a meaning first.' };
   }
   if (
-    answered?.word !== wordKey({ word, pointed, partOfSpeech }) ||
+    answered?.word !== wordKey({ word, wordPointed, partOfSpeech }) ||
     lines.some((line) => isUnseen(line, partOfSpeech, answered.seen))
   ) {
     return { kind: 'possible' };

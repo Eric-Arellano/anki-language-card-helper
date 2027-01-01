@@ -16,12 +16,12 @@ export function meaningsRequest(
   {
     partOfSpeech,
     word,
-    pointed,
+    wordPointed,
     meanings: lines,
   }: {
     partOfSpeech: PartOfSpeech;
     word: string;
-    pointed: string;
+    wordPointed: string;
     meanings: readonly MeaningLine[];
   },
   pickedEntry: DictionaryCandidate | undefined,
@@ -38,7 +38,7 @@ export function meaningsRequest(
   return {
     partOfSpeech,
     word: word.trim(),
-    pointed: pointed.trim(),
+    wordPointed: wordPointed.trim(),
     meanings: filledMeanings(worded),
     dictionaryDefinitions: definitions.map((definition) => definitionAsked(definition, unanswered)),
     dictionaryPrepositions:

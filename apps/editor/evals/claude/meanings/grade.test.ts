@@ -15,7 +15,7 @@ import { gradeMeanings } from './grade.ts';
 const request: MeaningsRequest = {
   partOfSpeech: 'verb',
   word: 'לשבת',
-  pointed: 'לָשֶׁבֶת',
+  wordPointed: 'לָשֶׁבֶת',
   meanings: [],
   dictionaryDefinitions: [
     'to sit, to be in a position with the torso upright and the legs supported',
@@ -212,7 +212,7 @@ describe('gradeMeanings', () => {
       request: {
         partOfSpeech: 'noun',
         word: 'כלב',
-        pointed: 'כֶּלֶב',
+        wordPointed: 'כֶּלֶב',
         meanings: [{ english: 'dog' }],
         dictionaryDefinitions: [],
         dictionaryPrepositions: [],

@@ -7,10 +7,10 @@ import type { Example } from '../examples.ts';
 import type { Meaning, PrepositionChoice } from '../meanings/line.ts';
 import type { LabeledForm } from '../parts-of-speech/forms.ts';
 
-// `pointed` may be blank. Only a verb's meanings carry a preposition, and every one of them does.
+// `wordPointed` may be blank. Only a verb's meanings carry a preposition, and every one of them does.
 export type SuggestRequest = {
   word: string;
-  pointed: string;
+  wordPointed: string;
   partOfSpeech: PartOfSpeech;
   meanings: Meaning[];
   forms: LabeledForm[];
@@ -34,7 +34,7 @@ export type DefinitionAsked = { english: string } & (
 export type MeaningsRequest = {
   partOfSpeech: PartOfSpeech;
   word: string;
-  pointed: string;
+  wordPointed: string;
   /**
    * The meanings on the card whose wording Claude keeps: those the learner worded, and those Claude
    * answered about before. An answer's `fromRowIndex` points into them.

@@ -56,7 +56,7 @@ async function renderWithSuggestions(replies: ConnectedReplies = {}) {
 }
 
 async function fillSefer() {
-  await fillInputs({ word: 'ספר', pointed: 'סֵפֶר', gloss: 'book' });
+  await fillInputs({ word: 'ספר', wordPointed: 'סֵפֶר', gloss: 'book' });
   await chooseNoun('Masculine');
 }
 
@@ -113,7 +113,7 @@ describe('CardEditor', () => {
 
     test('asks with the forms typed into Forms', async () => {
       await renderWithSuggestions();
-      await fillInputs({ word: 'לפני', pointed: 'לִפְנֵי', gloss: 'before' });
+      await fillInputs({ word: 'לפני', wordPointed: 'לִפְנֵי', gloss: 'before' });
       await choosePartOfSpeech('Preposition');
       await typeInto(noteField('Other forms'), 'me: לְפָנַי');
       await clickSuggest();
@@ -247,7 +247,7 @@ describe('CardEditor', () => {
     describe('for a verb', () => {
       test('waits for a preposition, then asks with it', async () => {
         await renderWithSuggestions();
-        await fillInputs({ word: 'לשמור', pointed: 'לִשְׁמֹר', gloss: 'to keep' });
+        await fillInputs({ word: 'לשמור', wordPointed: 'לִשְׁמֹר', gloss: 'to keep' });
         await choosePartOfSpeech('Verb');
         expect(suggestButton().disabled).toBe(true);
         expect(descriptions(suggestButton())).toEqual([
@@ -260,7 +260,7 @@ describe('CardEditor', () => {
         expect(suggestRequests()).toEqual([
           {
             word: 'לשמור',
-            pointed: 'לִשְׁמֹר',
+            wordPointed: 'לִשְׁמֹר',
             partOfSpeech: 'verb',
             meanings: [{ english: 'to keep', preposition: 'את' }],
             forms: [],

@@ -117,7 +117,7 @@ describe('CardEditor', () => {
 
     test('won’t add the word until its readings are looked up', async () => {
       await renderConnectedEditor({ lookup: foundInDictionary(book, toCount) });
-      await fillInputs({ word: 'ספר', pointed: 'סֵפֶר', gloss: 'book' });
+      await fillInputs({ word: 'ספר', wordPointed: 'סֵפֶר', gloss: 'book' });
       await chooseNoun('Masculine');
       expect(addButton().disabled).toBe(true);
       expect(addButton().title).toBe('Checking whether your word needs a hint.');
@@ -178,14 +178,14 @@ describe('CardEditor', () => {
 
     test('names no tense for a word that is not a verb', async () => {
       await renderConnectedEditor({ lookup: foundInDictionary(book, toCount) });
-      await fillInputs({ word: 'ספר', pointed: 'סָפַר', gloss: 'to count' });
+      await fillInputs({ word: 'ספר', wordPointed: 'סָפַר', gloss: 'to count' });
       await choosePartOfSpeech('Verb');
       expect(await screen.findByText(wholeText('סֵפֶר, “book”'))).toBeTruthy();
     });
 
     test('lists a verb by its present', async () => {
       await renderConnectedEditor({ lookup: foundInDictionary(toEat) });
-      await fillInputs({ word: 'אוכל', pointed: 'אֹכֶל', gloss: 'food' });
+      await fillInputs({ word: 'אוכל', wordPointed: 'אֹכֶל', gloss: 'food' });
       await choosePartOfSpeech('Noun');
       expect(
         await screen.findByText(wholeText('אוֹכֵל, the present tense of “to eat”')),
@@ -194,7 +194,7 @@ describe('CardEditor', () => {
 
     test('lists a verb by its past for “she”', async () => {
       await renderConnectedEditor({ lookup: foundInDictionary(toAsk) });
-      await fillInputs({ word: 'שאלה', pointed: 'שְׁאֵלָה', gloss: 'question' });
+      await fillInputs({ word: 'שאלה', wordPointed: 'שְׁאֵלָה', gloss: 'question' });
       await choosePartOfSpeech('Noun');
       expect(
         await screen.findByText(
@@ -228,7 +228,7 @@ describe('CardEditor', () => {
     describe('without niqqud', () => {
       test('finds the word’s own entry by its English', async () => {
         await renderConnectedEditor({ lookup: foundInDictionary(book, toCount) });
-        await fillInputs({ word: 'ספר', pointed: '', gloss: 'book' });
+        await fillInputs({ word: 'ספר', wordPointed: '', gloss: 'book' });
         await choosePartOfSpeech('Noun');
         expect(await screen.findByText(TO_COUNT)).toBeTruthy();
       });
@@ -237,7 +237,7 @@ describe('CardEditor', () => {
     describe('when the lookup fails', () => {
       test('says so at the field', async () => {
         await renderConnectedEditor({ lookup: new AddonError({ details: 'Oops.' }, 500) });
-        await fillInputs({ word: 'ספר', pointed: 'סֵפֶר', gloss: 'book' });
+        await fillInputs({ word: 'ספר', wordPointed: 'סֵפֶר', gloss: 'book' });
         await choosePartOfSpeech('Noun');
         expect(
           await screen.findByText(/couldn't look up what else this word could be without niqqud/),

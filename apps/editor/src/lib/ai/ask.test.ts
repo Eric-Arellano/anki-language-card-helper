@@ -33,7 +33,7 @@ afterAll(() => index.remove());
 
 const sefer: SuggestRequest = {
   word: 'ספר',
-  pointed: 'סֵפֶר',
+  wordPointed: 'סֵפֶר',
   partOfSpeech: 'noun',
   meanings: [{ english: 'book' }],
   forms: [{ label: 'plural', form: 'סְפָרִים' }],
@@ -49,7 +49,7 @@ const kelevWithPlantedNotes = {
 const lishmor: MeaningsRequest = {
   partOfSpeech: 'verb',
   word: 'לשמור',
-  pointed: 'לִשְׁמֹר',
+  wordPointed: 'לִשְׁמֹר',
   meanings: [{ english: 'to keep, guard' }],
   dictionaryDefinitions: [],
   dictionaryPrepositions: [],
@@ -137,7 +137,7 @@ describe('askForNoteCheck', () => {
     ['sends one that the learner wrote', 'קראתי ספר', true],
   ])('%s', async (_, readingHint, isSent) => {
     const { promptsSent } = stubAddon(checkKelevPlanted);
-    const { word, pointed: wordPointed, partOfSpeech } = sefer;
+    const { word, wordPointed, partOfSpeech } = sefer;
     await askForNoteCheck({
       partOfSpeech,
       fields: { word, wordPointed, meanings: 'book', readingHint },

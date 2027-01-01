@@ -95,8 +95,11 @@ async function fillWord(
   { name, entry, partOfSpeech, draft: { inputs: started, ...rest }, lookup }: Started,
   claude: ClaudeMessages,
 ): Promise<Graded> {
-  const { word, wordPointed: pointed } = started;
-  const asked = meaningsRequest({ partOfSpeech, word, pointed, meanings: started.meanings }, entry);
+  const { word, wordPointed } = started;
+  const asked = meaningsRequest(
+    { partOfSpeech, word, wordPointed, meanings: started.meanings },
+    entry,
+  );
   const improved = await suggestMeanings(asked, claude);
   const meanings = withMeaningsImproved(started.meanings, asked, improved.meanings, {
     isSaved: false,
@@ -112,7 +115,7 @@ async function fillWord(
   const onCard = filledMeanings(meanings);
   const { homographs } = homographsOf(lookup, {
     word,
-    pointed,
+    wordPointed,
     partOfSpeech,
     meanings: onCard.map(({ english }) => english),
   });

@@ -184,16 +184,16 @@ export async function chooseNoun(gender: string) {
 
 export async function fillInputs({
   word,
-  pointed,
+  wordPointed,
   gloss,
 }: {
   word: string;
-  pointed: string;
+  wordPointed: string;
   gloss: string;
 }) {
   await typeInto(wordInput(), word);
   await typeInto(input('English meaning'), gloss);
-  await typeInto(input('Hebrew word, with niqqud'), pointed);
+  await typeInto(input('Hebrew word, with niqqud'), wordPointed);
 }
 
 export async function fillVerb(binyan: string, root: string, past = '') {
@@ -231,7 +231,7 @@ export async function addToDeck(requests: AddonRequest[]) {
 export const CARDS_FOR_DAG = 'Adding דג will make three cards: Reading, Writing, and Listening.';
 
 export async function fillDag() {
-  await fillInputs({ word: 'דג', pointed: 'דָּג', gloss: 'fish' });
+  await fillInputs({ word: 'דג', wordPointed: 'דָּג', gloss: 'fish' });
   await choosePartOfSpeech('Other');
 }
 

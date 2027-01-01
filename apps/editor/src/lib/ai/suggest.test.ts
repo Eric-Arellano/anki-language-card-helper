@@ -7,7 +7,7 @@ import { suggest, suggestPrompt, toSuggestions } from './suggest.ts';
 
 const sefer: SuggestRequest = {
   word: 'ספר',
-  pointed: 'סֵפֶר',
+  wordPointed: 'סֵפֶר',
   partOfSpeech: 'noun',
   meanings: [{ english: 'book' }, { english: '(archaic) a writing' }],
   forms: [],
@@ -16,7 +16,7 @@ const sefer: SuggestRequest = {
 
 const lishmor: SuggestRequest = {
   word: 'לשמור',
-  pointed: 'לִשְׁמֹר',
+  wordPointed: 'לִשְׁמֹר',
   partOfSpeech: 'verb',
   meanings: [
     { english: 'to keep', preposition: 'את' },
@@ -28,7 +28,7 @@ const lishmor: SuggestRequest = {
 
 describe('suggestPrompt', () => {
   test('gives the word with its meanings, and leaves out blank niqqud', () => {
-    expect(suggestPrompt({ ...sefer, pointed: ' ' }).user).toBe(
+    expect(suggestPrompt({ ...sefer, wordPointed: ' ' }).user).toBe(
       ['Word: ספר', 'Part of speech: noun', 'Meanings:', '- book', '- (archaic) a writing'].join(
         '\n',
       ),
@@ -74,7 +74,7 @@ describe('suggestPrompt', () => {
     test('lists each after the meanings, with its label where it has one', () => {
       const { user } = suggestPrompt({
         ...sefer,
-        pointed: '',
+        wordPointed: '',
         partOfSpeech: 'other',
         forms: [
           { label: 'f', form: 'שְׁתַּיִם' },
