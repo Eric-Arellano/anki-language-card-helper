@@ -1,4 +1,8 @@
-import { cardsMadeBy, type OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
+import {
+  cardsMadeBy,
+  type OptionalCardType,
+  type SettingsCardType,
+} from '@anki-hebrew/anki/card-types.ts';
 import { fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
 import type {
   ExamplesRequest,
@@ -157,7 +161,7 @@ export type AddonReplies = {
   // By default, there are none.
   cardsInDeck?: () => CardsInDeck | Response;
   turnCardsInDeck?: (body: {
-    cardType: OptionalCardType;
+    cardType: SettingsCardType;
     on: boolean;
   }) => CardsInDeck | Response | Promise<CardsInDeck>;
   studyTime?: () => StudyTime | null | Response;

@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
+import type { SettingsCardType } from '@anki-hebrew/anki/card-types.ts';
 import type { Snippet } from 'svelte';
 import { CARD_TYPE_HELP } from '#lib/card-type-help.ts';
 import Checkbox from '../ui/Checkbox.svelte';
@@ -12,7 +12,7 @@ let {
   whyLeaveOutWriting,
   takesFocus,
 }: {
-  offered: readonly OptionalCardType[];
+  offered: readonly SettingsCardType[];
   cardChoice: CardChoice;
   legend: Snippet;
   // In place of what a Writing card asks.

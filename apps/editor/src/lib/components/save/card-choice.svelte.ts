@@ -1,12 +1,14 @@
 // Which of a word's cards the learner wants. Of the cards a save makes, it suspends those of a type that
 // Settings has off, and those the learner leaves out. Of the cards the word already has, it changes only
-// those the learner changes here.
+// those the learner changes, in the save bar or, for a tricky form, in its section.
 
 import {
   CARD_TYPES,
   type CardType,
-  OPTIONAL_CARD_TYPES,
   type OptionalCardType,
+  SETTINGS_CARD_TYPES,
+  type SettingsCardType,
+  TRICKY_FORM_CARD_TYPES,
 } from '@anki-hebrew/anki/card-types.ts';
 import type { SameEnglish } from '@anki-hebrew/card/meanings/other-words.ts';
 import type { HeldCards, LoadedNote } from '#lib/api/anki/notes.ts';
@@ -37,7 +39,7 @@ export function createCardChoice({
   heldCards: () => HeldCards | undefined;
   /** The cards Anki adds with the save. */
   cardsMade: () => readonly CardType[];
-  cardTypesOffForNewWords: () => readonly OptionalCardType[];
+  cardTypesOffForNewWords: () => readonly SettingsCardType[];
   isRareWord: () => boolean;
   /** The deck's words for the same English, if it has any. */
   sameEnglish: () => SameEnglish | undefined;
@@ -49,7 +51,7 @@ export function createCardChoice({
 
   // Anki keeps a card whose fields were emptied, so filling them in again makes no other.
   const made = $derived(cardsMade().filter((card) => heldCards()?.[card] === undefined));
-  const optionalMade = $derived(OPTIONAL_CARD_TYPES.filter((cardType) => made.includes(cardType)));
+  const optionalMade = $derived(SETTINGS_CARD_TYPES.filter((cardType) => made.includes(cardType)));
   // One that is off in Settings isn't offered, so a learner who never wants it never reads about it.
   const offered = $derived(
     optionalMade.filter((cardType) => !cardTypesOffForNewWords().includes(cardType)),
@@ -59,17 +61,18 @@ export function createCardChoice({
   );
 
   const offeredInDeck = $derived(
-    OPTIONAL_CARD_TYPES.filter((cardType) => {
+    SETTINGS_CARD_TYPES.filter((cardType) => {
       const on = heldCards()?.[cardType];
       // The learner studies one that is on, whatever Settings says of new words.
       return on === true || (on === false && !cardTypesOffForNewWords().includes(cardType));
     }),
   );
+  const changeable = $derived([...offeredInDeck, ...TRICKY_FORM_CARD_TYPES]);
   const turnedOff = $derived(
-    offeredInDeck.filter((cardType) => heldCards()?.[cardType] === true && !isOn(cardType)),
+    changeable.filter((cardType) => heldCards()?.[cardType] === true && !isOn(cardType)),
   );
   const turnedOn = $derived(
-    offeredInDeck.filter((cardType) => heldCards()?.[cardType] === false && isOn(cardType)),
+    changeable.filter((cardType) => heldCards()?.[cardType] === false && isOn(cardType)),
   );
 
   function isOn(cardType: OptionalCardType): boolean {
@@ -86,16 +89,19 @@ export function createCardChoice({
 
   return {
     /** The cards the save makes that the learner may leave out. */
-    get offered(): readonly OptionalCardType[] {
+    get offered(): readonly SettingsCardType[] {
       return offered;
     },
 
-    /** The cards the word already has that the learner may turn off or on. */
-    get offeredInDeck(): readonly OptionalCardType[] {
+    /**
+     * The cards the word already has that the save bar lets the learner turn off or on. A tricky form's
+     * is left out, since its own section does.
+     */
+    get offeredInDeck(): readonly SettingsCardType[] {
       return offeredInDeck;
     },
 
-    /** Whether the learner gets a card that is offered. */
+    /** Whether the learner gets a card that is offered, or a tricky form's. */
     isOn,
 
     choose(cardType: OptionalCardType, on: boolean): void {

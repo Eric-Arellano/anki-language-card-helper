@@ -1,13 +1,13 @@
-import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
+import type { SettingsCardType } from '@anki-hebrew/anki/card-types.ts';
 import { getJson, postJsonForReply } from '#lib/api/http.ts';
 
 export function fetchCardTypesOffForNewWords(
   fetch: typeof globalThis.fetch,
-): Promise<readonly OptionalCardType[]> {
+): Promise<readonly SettingsCardType[]> {
   return getJson('/api/anki/card-types-off', fetch);
 }
 
-export function turnCardTypeForNewWords(cardType: OptionalCardType, on: boolean): Promise<void> {
+export function turnCardTypeForNewWords(cardType: SettingsCardType, on: boolean): Promise<void> {
   return postJsonForReply('/api/anki/card-types-off', { cardType, on });
 }
 
@@ -15,7 +15,7 @@ export function turnCardTypeForNewWords(cardType: OptionalCardType, on: boolean)
  * last leaves out a card Anki suspended itself, because the learner kept failing it. */
 export type CardCounts = { on: number; off: number };
 
-export type CardsInDeck = Record<OptionalCardType, CardCounts>;
+export type CardsInDeck = Record<SettingsCardType, CardCounts>;
 
 /** Counts the cards already in the deck. */
 export function fetchCardsInDeck(): Promise<CardsInDeck> {
@@ -23,6 +23,6 @@ export function fetchCardsInDeck(): Promise<CardsInDeck> {
 }
 
 /** Turns every card of a type on or off, and answers with the new counts. */
-export function turnCardsInDeck(cardType: OptionalCardType, on: boolean): Promise<CardsInDeck> {
+export function turnCardsInDeck(cardType: SettingsCardType, on: boolean): Promise<CardsInDeck> {
   return postJsonForReply('/api/anki/cards-in-deck', { cardType, on });
 }

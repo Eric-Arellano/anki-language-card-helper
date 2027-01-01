@@ -251,7 +251,7 @@
       },
       "expectedAnswer": {
         "status": 400,
-        "body": { "details": "Not optional card types: Reading, Tricky form 1" }
+        "body": { "details": "Not optional card types: Reading" }
       }
     },
     {

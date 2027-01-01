@@ -14,10 +14,19 @@ export const CARD_TYPES = [
 
 export type CardType = (typeof CARD_TYPES)[number];
 
-/** The card types a learner may go without. */
-export const OPTIONAL_CARD_TYPES = ['Writing', 'Listening'] as const satisfies readonly CardType[];
+/** The card types that Settings can turn off. */
+export const SETTINGS_CARD_TYPES = ['Writing', 'Listening'] as const satisfies readonly CardType[];
 
-export type OptionalCardType = (typeof OPTIONAL_CARD_TYPES)[number];
+export type SettingsCardType = (typeof SETTINGS_CARD_TYPES)[number];
+
+/** The card of each tricky form, in the order of `TRICKY_FORM_FIELDS`. */
+export const TRICKY_FORM_CARD_TYPES = [
+  'Tricky form 1',
+  'Tricky form 2',
+] as const satisfies readonly CardType[];
+
+/** A card type that one word can go without. */
+export type OptionalCardType = SettingsCardType | (typeof TRICKY_FORM_CARD_TYPES)[number];
 
 // Anki counts a field holding only whitespace, `<br>` or `<div>` tags as blank.
 const BLANK = /^(?:\s|<\/?(?:br|div) ?\/?>)*$/i;

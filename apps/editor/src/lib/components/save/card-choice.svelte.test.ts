@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Svelte compiles runes for the server under Node, where nothing reacts.
 
-import type { CardType, OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
+import type { CardType, SettingsCardType } from '@anki-hebrew/anki/card-types.ts';
 import type { SameEnglish } from '@anki-hebrew/card/meanings/other-words.ts';
 import { describe, expect, test } from 'vitest';
 import type { HeldCards, LoadedNote } from '#lib/api/anki/notes.ts';
@@ -13,7 +13,7 @@ type Situation = {
   heldNote: LoadedNote | undefined;
   heldCards: HeldCards | undefined;
   cardsMade: readonly CardType[];
-  cardTypesOffForNewWords: readonly OptionalCardType[];
+  cardTypesOffForNewWords: readonly SettingsCardType[];
   isRareWord: boolean;
   sameEnglish: SameEnglish | undefined;
 };
@@ -77,7 +77,7 @@ describe('createCardChoice', () => {
     });
   });
 
-  test.each<{ cardTypesOffForNewWords: OptionalCardType[] }>([
+  test.each<{ cardTypesOffForNewWords: SettingsCardType[] }>([
     { cardTypesOffForNewWords: [] },
     { cardTypesOffForNewWords: ['Listening'] },
   ])(
@@ -166,7 +166,7 @@ describe('createCardChoice', () => {
     });
 
     test('offers a type that is off in Settings only while its card is on', () => {
-      const cardTypesOffForNewWords: OptionalCardType[] = ['Writing', 'Listening'];
+      const cardTypesOffForNewWords: SettingsCardType[] = ['Writing', 'Listening'];
       const { choice } = choiceForKelev(
         { Writing: false, Listening: true },
         { cardTypesOffForNewWords },
@@ -178,6 +178,26 @@ describe('createCardChoice', () => {
     test('offers nothing until Anki says which cards the word has', () => {
       const { choice } = choiceForKelev(undefined);
       expect(choice.offeredInDeck).toEqual([]);
+    });
+
+    test('turns a tricky form’s card off and on, and leaves it out of the save bar’s choice', () => {
+      const { choice, situation } = choiceForKelev(
+        { Reading: true, 'Tricky form 1': true },
+        { cardTypesOffForNewWords: ['Writing', 'Listening'] },
+      );
+      choice.choose('Tricky form 1', false);
+      expect(changesInDeck(choice)).toEqual({
+        offeredInDeck: [],
+        turnedOn: [],
+        turnedOff: ['Tricky form 1'],
+        cardTypesToSuspend: ['Tricky form 1'],
+        hasChanges: true,
+      });
+      situation.heldNote = kelevNote();
+      situation.heldCards = { Reading: true, 'Tricky form 1': false };
+      choice.choose('Tricky form 1', true);
+      expect(choice.turnedOn).toEqual(['Tricky form 1']);
+      expect(choice.cardTypesToSuspend).toEqual([]);
     });
 
     test('goes by Anki once the word is saved, rather than by the choice before', () => {

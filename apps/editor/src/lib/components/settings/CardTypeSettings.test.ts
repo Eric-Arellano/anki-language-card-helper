@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
+import type { SettingsCardType } from '@anki-hebrew/anki/card-types.ts';
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
 import type { CardsInDeck } from '#lib/api/anki/cards.ts';
@@ -9,7 +9,7 @@ import { type AddonReplies, heldReply, stubAddon } from '../testing/stub-addon.t
 import CardTypeSettings from './CardTypeSettings.svelte';
 
 function renderCardTypes(
-  cardTypesOffForNewWords: readonly OptionalCardType[],
+  cardTypesOffForNewWords: readonly SettingsCardType[],
   replies: AddonReplies = {},
 ) {
   const requests = stubAddon(replies);
@@ -21,7 +21,7 @@ function renderCardTypes(
   return requests;
 }
 
-function checkbox(cardType: OptionalCardType) {
+function checkbox(cardType: SettingsCardType) {
   return screen.getByRole('checkbox', { name: new RegExp(`^${cardType}`) }) as HTMLInputElement;
 }
 

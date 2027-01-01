@@ -42,15 +42,28 @@ test('two-offers', async ({ page }) => {
   await pickWiktionaryEntry(page, /^father/);
   await teachOnlyMeaning(page, 'father');
   await page.getByLabel('Feminine plural, with niqqud').fill('אִמָּהוֹת');
-  await trickyForms(page).getByText('Add a card for אִמָּהוֹת').click();
+  await trickyForms(page).getByText('Study a card for אִמָּהוֹת').click();
   await expect(page.getByText('Write the English for')).toBeVisible();
   await expectScreenshots(trickyForms(page), 'two-offers');
 });
 
-test('in-anki', async ({ page }) => {
-  await openNoteFromDeck(page, 'כלב');
-  await expect(trickyForms(page).getByRole('img')).toHaveJSProperty('complete', true);
-  await expectScreenshots(trickyForms(page), 'in-anki');
+test.describe('for כלב, which has a card in Anki', () => {
+  test.beforeEach(async ({ page }) => {
+    await openNoteFromDeck(page, 'כלב');
+    await expect(trickyForms(page).getByRole('checkbox')).toBeChecked();
+  });
+
+  test('in-anki', async ({ page }) => {
+    await expect(trickyForms(page).getByRole('img')).toHaveJSProperty('complete', true);
+    await expectScreenshots(trickyForms(page), 'in-anki');
+  });
+
+  test('off', async ({ page }) => {
+    await trickyForms(page)
+      .getByText(/^Study a card for/)
+      .click();
+    await expectScreenshots(trickyForms(page), 'off');
+  });
 });
 
 function trickyForms(page: Page) {

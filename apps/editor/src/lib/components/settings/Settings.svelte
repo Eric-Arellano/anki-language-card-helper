@@ -8,7 +8,7 @@
 // *Rejected: tabs, or a one-line row that opens each setting, because the page is short enough to show
 // every choice.*
 
-import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
+import type { SettingsCardType } from '@anki-hebrew/anki/card-types.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { tick } from 'svelte';
 import { focusOnMount } from '#lib/focus-on-mount.ts';
@@ -29,8 +29,8 @@ let {
   // Whether the learner came to fix Claude's key, rather than to look through every setting.
   startAtClaude: boolean;
   onclaudechange: (access: ClaudeAccess) => void;
-  cardTypesOffForNewWords: readonly OptionalCardType[];
-  oncardtypeschange: (cardTypesOffForNewWords: readonly OptionalCardType[]) => void;
+  cardTypesOffForNewWords: readonly SettingsCardType[];
+  oncardtypeschange: (cardTypesOffForNewWords: readonly SettingsCardType[]) => void;
   ondone: () => void;
 } = $props();
 

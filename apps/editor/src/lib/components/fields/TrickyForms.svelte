@@ -1,16 +1,12 @@
 <script lang="ts">
 import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
-import type {
-  TrickyFormOffer,
-  TrickyFormReason,
-  TrickyForms,
-} from '@anki-hebrew/card/tricky-forms.ts';
+import type { TrickyFormReason, TrickyForms } from '@anki-hebrew/card/tricky-forms.ts';
 import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import Checkbox from '../ui/Checkbox.svelte';
 import Section from '../ui/Section.svelte';
 import TrickyForm from './TrickyForm.svelte';
-import type { TrickyFormsState } from './tricky-forms.svelte.ts';
+import type { TrickyFormCheckbox, TrickyFormsState } from './tricky-forms.svelte.ts';
 
 let {
   partOfSpeech,
@@ -56,18 +52,19 @@ const { shown } = $derived(trickyFormsState);
   {/if}
 {/snippet}
 
-{#snippet checkbox(offer: TrickyFormOffer, isChecked: boolean)}
+{#snippet studyCard({ card, isChecked, check }: TrickyFormCheckbox)}
   {#snippet label()}
-    {@const english = offer.prompt === '' ? '' : `, “${offer.prompt}”`}
+    {@const english = card.prompt === '' ? '' : `, “${card.prompt}”`}
     <!-- Raised to center the line on the checkbox, since the Hebrew makes it taller. -->
-    <span class="-mt-0.5 block"> Add a card for {@render hebrew(offer.answer)}{english} </span>
+    <span class="-mt-0.5 block"> Study a card for {@render hebrew(card.answer)}{english} </span>
   {/snippet}
-  <Checkbox {label} bind:checked={() => isChecked, (next) => trickyFormsState.check(offer, next)} />
+  <!-- Wrapped, because a binding keeps the first function it is given, which has an outdated offer. -->
+  <Checkbox {label} bind:checked={() => isChecked, (next) => check(next)} />
 {/snippet}
 
 <!-- Outside the section, which comes and goes, so a screen reader announces that it came. -->
 <p class="sr-only" aria-live="polite">
-  {#if shown.some(({ offer }) => offer !== undefined)}
+  {#if shown.some(({ checkbox, isInAnki }) => checkbox !== undefined && !isInAnki)}
     Your word now has a “Tricky forms” section, after “Grammar”.
   {/if}
 </p>
@@ -75,18 +72,17 @@ const { shown } = $derived(trickyFormsState);
 {#if shown.length > 0}
   <Section title="Tricky forms">
     <div class="space-y-5">
-      {#each shown as { key, offer, isCurrent, place }, index (key)}
-        {@const hasReason = offer !== undefined && isCurrent}
+      {#each shown as { key, explained, checkbox, place }, index (key)}
         <fieldset
-          aria-labelledby={hasReason ? `${id}-${index}` : undefined}
-          aria-label={hasReason ? undefined : 'Tricky form'}
+          aria-labelledby={explained ? `${id}-${index}` : undefined}
+          aria-label={explained ? undefined : 'Tricky form'}
           class="min-w-0 space-y-3 border-taupe-800 not-first:border-t not-first:pt-5"
         >
-          {#if offer !== undefined}
-            {#if isCurrent}
-              <p id="{id}-{index}">{@render why(offer.form, offer.reason)}</p>
-            {/if}
-            {@render checkbox(offer, place !== undefined)}
+          {#if explained !== undefined}
+            <p id="{id}-{index}">{@render why(explained.form, explained.reason)}</p>
+          {/if}
+          {#if checkbox !== undefined}
+            {@render studyCard(checkbox)}
           {/if}
           {#if place !== undefined}
             <TrickyForm

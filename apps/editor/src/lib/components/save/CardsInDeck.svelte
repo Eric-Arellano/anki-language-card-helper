@@ -9,7 +9,11 @@ import type { CardChoice } from './card-choice.svelte.ts';
 let { word, cardChoice }: { word: string; cardChoice: CardChoice } = $props();
 
 // Open again after a review the learner canceled, so the checkboxes show what they changed.
-const startsOpen = untrack(() => cardChoice.hasChanges);
+const startsOpen = untrack(() =>
+  [...cardChoice.turnedOn, ...cardChoice.turnedOff].some((changed) =>
+    cardChoice.offeredInDeck.some((cardType) => cardType === changed),
+  ),
+);
 let opened = $state(startsOpen);
 const offered = $derived(cardChoice.offeredInDeck);
 const studied = $derived(cardChoice.cardsStudied);

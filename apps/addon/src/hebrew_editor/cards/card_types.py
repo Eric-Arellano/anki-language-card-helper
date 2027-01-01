@@ -1,6 +1,7 @@
 """The card types a learner may go without: which of them they turned off for new words, turning one
-off or on for a word, and turning off or on the cards already in the deck. Anki's own config holds
-the choice for new words, so it syncs to the learner's other computers.
+off or on for a word, and turning off or on the cards already in the deck. A tricky form's card is
+turned off only for its own word. Anki's own config holds the choice for new words, so it syncs to
+the learner's other computers.
 
 *Rejected: letting them turn Reading off too, because some card has to stay on.*
 """
@@ -18,8 +19,9 @@ from ..note_type import NOTE_TYPE
 from ..set_up.setup_problem import find_problem
 
 CONFIG_KEY = "hebrewCardHelperCardTypesOff"
-# `OPTIONAL_CARD_TYPES` in `packages/anki/src/card-types.ts`, which a test checks this against.
-OPTIONAL_CARD_TYPES = ("Writing", "Listening")
+# Both are in `packages/anki/src/card-types.ts` too, which a test checks these against.
+SETTINGS_CARD_TYPES = ("Writing", "Listening")
+TRICKY_FORM_CARD_TYPES = ("Tricky form 1", "Tricky form 2")
 
 
 class CardCounts(TypedDict):
@@ -33,7 +35,7 @@ class CardCounts(TypedDict):
 
 def card_types_off_for_new_words(collection: Collection) -> list[str]:
     saved = collection.get_config(CONFIG_KEY, [])
-    return [name for name in OPTIONAL_CARD_TYPES if name in saved]
+    return [name for name in SETTINGS_CARD_TYPES if name in saved]
 
 
 def turn_card_type_for_new_words(collection: Collection, request: object) -> None:
@@ -49,7 +51,7 @@ def count_cards_in_deck(collection: Collection) -> dict[str, CardCounts]:
             "on": len(_cards_to_turn(collection, name, on=False)),
             "off": len(_cards_to_turn(collection, name, on=True)),
         }
-        for name in OPTIONAL_CARD_TYPES
+        for name in SETTINGS_CARD_TYPES
     }
 
 
@@ -80,14 +82,19 @@ def _cards_to_turn(collection: Collection, card_type: str, *, on: bool) -> Seque
 def _check_turn_request(request: object) -> tuple[str, bool]:
     match request:
         case {"cardType": str(card_type), "on": bool(on), **rest} if not rest:
-            refuse_required_card_types([card_type])
+            _refuse_others([card_type], SETTINGS_CARD_TYPES)
             return card_type, on
         case _:
             raise AppBug(HTTPStatus.BAD_REQUEST, "The body must be { cardType, on }")
 
 
 def refuse_required_card_types(card_types: list[str]) -> None:
-    required = [name for name in card_types if name not in OPTIONAL_CARD_TYPES]
+    """Refuses a card type that a word can't go without."""
+    _refuse_others(card_types, (*SETTINGS_CARD_TYPES, *TRICKY_FORM_CARD_TYPES))
+
+
+def _refuse_others(card_types: list[str], optional: Sequence[str]) -> None:
+    required = [name for name in card_types if name not in optional]
     if required:
         raise AppBug(HTTPStatus.BAD_REQUEST, f"Not optional card types: {', '.join(required)}")
 

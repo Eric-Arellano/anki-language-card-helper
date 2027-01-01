@@ -235,6 +235,23 @@ def test_save_note_turns_cards_on_and_off_without_a_field_and_one_undo_takes_it_
     assert collection.undo_status().undo == "Add Note"
 
 
+def test_save_note_turns_off_a_tricky_forms_card_and_keeps_its_fields(
+    collection: Collection, ask: Ask
+) -> None:
+    tricky_form = {"Tricky form 1 prompt": "female dog", "Tricky form 1 answer": "כַּלְבָּה"}
+    note_id = add(ask, POINTED_DAG | tricky_form, [])
+
+    save(collection, ask, note_id, {}, suspend=["Tricky form 1"])
+
+    assert cards_on(ask, note_id) == {
+        "Reading": True,
+        "Writing": True,
+        "Listening": True,
+        "Tricky form 1": False,
+    }
+    assert collection.get_note(note_id)["Tricky form 1 answer"] == "כַּלְבָּה"
+
+
 def test_save_note_leaves_other_suspended_and_buried_cards_alone(
     collection: Collection, ask: Ask
 ) -> None:

@@ -3,7 +3,7 @@
 // *Rejected: changing those along with the checkbox, because the learner may have chosen some of them
 // one at a time.*
 
-import { OPTIONAL_CARD_TYPES, type OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
+import { SETTINGS_CARD_TYPES, type SettingsCardType } from '@anki-hebrew/anki/card-types.ts';
 import { onMount } from 'svelte';
 import {
   type CardsInDeck,
@@ -22,8 +22,8 @@ let {
   onchange,
   onread,
 }: {
-  cardTypesOffForNewWords: readonly OptionalCardType[];
-  onchange: (cardTypesOffForNewWords: readonly OptionalCardType[]) => void;
+  cardTypesOffForNewWords: readonly SettingsCardType[];
+  onchange: (cardTypesOffForNewWords: readonly SettingsCardType[]) => void;
   // Called once Anki has answered, or failed to.
   onread?: () => void;
 } = $props();
@@ -31,7 +31,7 @@ let {
 let cardsInDeck: CardsInDeck | undefined = $state.raw();
 // Only these offer to turn on the cards in the deck. Anki can't say why a card is suspended, so a
 // learner who suspended a few of their own would otherwise see the offer for good.
-let turnedOnHere: readonly OptionalCardType[] = $state.raw([]);
+let turnedOnHere: readonly SettingsCardType[] = $state.raw([]);
 
 // What came of the last click.
 type Outcome =
@@ -55,13 +55,13 @@ async function read() {
 
 onMount(read);
 
-function show(cardType: OptionalCardType, on: boolean) {
+function show(cardType: SettingsCardType, on: boolean) {
   const others = cardTypesOffForNewWords.filter((each) => each !== cardType);
   onchange(on ? others : [...others, cardType]);
 }
 
 // Shown at once, and put back if Anki can't save it.
-async function turn(cardType: OptionalCardType, on: boolean) {
+async function turn(cardType: SettingsCardType, on: boolean) {
   outcome = { kind: 'none' };
   show(cardType, on);
   if (on) turnedOnHere = [...turnedOnHere, cardType];
@@ -75,18 +75,18 @@ async function turn(cardType: OptionalCardType, on: boolean) {
 }
 
 // How many cards in the deck don't match the checkbox.
-function countToTurn(cardType: OptionalCardType): number {
+function countToTurn(cardType: SettingsCardType): number {
   const counts = cardsInDeck?.[cardType];
   if (counts === undefined) return 0;
   if (cardTypesOffForNewWords.includes(cardType)) return counts.on;
   return turnedOnHere.includes(cardType) ? counts.off : 0;
 }
 
-function nameCards(count: number, cardType: OptionalCardType): string {
+function nameCards(count: number, cardType: SettingsCardType): string {
   return `${count} ${cardType} ${count === 1 ? 'card' : 'cards'}`;
 }
 
-async function turnInDeck(cardType: OptionalCardType, on: boolean) {
+async function turnInDeck(cardType: SettingsCardType, on: boolean) {
   const cards = nameCards(countToTurn(cardType), cardType);
   outcome = { kind: 'turning' };
   try {
@@ -105,7 +105,7 @@ async function turnInDeck(cardType: OptionalCardType, on: boolean) {
   </p>
   <fieldset class="space-y-2">
     <legend class="field-label mb-1">Which other cards do you want for new words?</legend>
-    {#each OPTIONAL_CARD_TYPES as cardType (cardType)}
+    {#each SETTINGS_CARD_TYPES as cardType (cardType)}
       {#snippet label()}
         {cardType}
         <span class="hint block">{CARD_TYPE_HELP[cardType]}</span>

@@ -7,7 +7,11 @@ from anki.cards import CardId
 from anki.collection import Collection
 
 from hebrew_editor.api_response import ApiResponse
-from hebrew_editor.cards.card_types import CONFIG_KEY, OPTIONAL_CARD_TYPES
+from hebrew_editor.cards.card_types import (
+    CONFIG_KEY,
+    SETTINGS_CARD_TYPES,
+    TRICKY_FORM_CARD_TYPES,
+)
 from hebrew_editor_dev.paths import REPO_ROOT
 from hebrew_editor_dev.sandbox.collection import (
     Renames,
@@ -45,11 +49,20 @@ def schema_time(collection: Collection) -> int:
     return collection.db.scalar("select scm from col")
 
 
-def test_the_optional_card_types_are_the_ones_the_typescript_lists() -> None:
+@pytest.mark.parametrize(
+    ("name", "ours"),
+    [
+        ("SETTINGS_CARD_TYPES", SETTINGS_CARD_TYPES),
+        ("TRICKY_FORM_CARD_TYPES", TRICKY_FORM_CARD_TYPES),
+    ],
+)
+def test_the_optional_card_types_are_the_ones_the_typescript_lists(
+    name: str, ours: tuple[str, ...]
+) -> None:
     card_types = (REPO_ROOT / "packages/anki/src/card-types.ts").read_text(encoding="utf-8")
 
-    [listed] = re.findall(r"OPTIONAL_CARD_TYPES = \[(.*?)\]", card_types, re.DOTALL)
-    assert tuple(re.findall(r"'([^']+)'", listed)) == OPTIONAL_CARD_TYPES
+    [listed] = re.findall(rf"{name} = \[(.*?)\]", card_types, re.DOTALL)
+    assert tuple(re.findall(r"'([^']+)'", listed)) == ours
 
 
 def test_each_card_type_is_on_until_the_learner_turns_it_off(ask: Ask) -> None:
@@ -90,6 +103,7 @@ def test_turning_a_card_type_off_leaves_undo_and_the_schema_alone(
     ("card_type", "on", "details"),
     [
         ("Reading", False, "Not optional card types: Reading"),
+        ("Tricky form 1", False, "Not optional card types: Tricky form 1"),
         ("Listening", 0, "The body must be { cardType, on }"),
         (["Listening"], False, "The body must be { cardType, on }"),
     ],
@@ -205,6 +219,7 @@ def test_a_hebrew_note_type_of_the_learners_own_is_left_alone(
     ("card_type", "more", "details"),
     [
         ("Reading", {}, "Not optional card types: Reading"),
+        ("Tricky form 1", {}, "Not optional card types: Tricky form 1"),
         ("Listening", {"deck": "Hebrew"}, "The body must be { cardType, on }"),
     ],
 )

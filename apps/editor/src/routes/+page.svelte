@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
+import type { SettingsCardType } from '@anki-hebrew/anki/card-types.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { tick, untrack } from 'svelte';
 import type { LoadedNote } from '#lib/api/anki/notes.ts';
@@ -20,7 +20,7 @@ let restoredWord: WordInProgress | undefined = $state.raw(untrack(() => data.res
 // Above the `{#key}`, so once a reply turns Claude off, it stays off for every later card until
 // the learner turns it back on.
 let claude: ClaudeAccess = $derived(data.claude);
-let cardTypesOffForNewWords: readonly OptionalCardType[] = $derived(data.cardTypesOffForNewWords);
+let cardTypesOffForNewWords: readonly SettingsCardType[] = $derived(data.cardTypesOffForNewWords);
 
 // While Settings is open, where in the word the learner left off.
 let leftOff: { scrollTop: number; focused: Element | null } | undefined = $state.raw();

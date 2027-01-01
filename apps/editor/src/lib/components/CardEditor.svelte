@@ -1,5 +1,5 @@
 <script lang="ts">
-import { cardsAddedBy, type OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
+import { cardsAddedBy, type SettingsCardType } from '@anki-hebrew/anki/card-types.ts';
 import { FIELDS, fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
 import {
   type CardDraft,
@@ -59,7 +59,7 @@ let {
   // What the last window left unfinished of `openedNote`, or of a new word. Read once too.
   restoredWord?: Omit<WordInProgress, 'note'>;
   claude: ClaudeAccess;
-  cardTypesOffForNewWords: readonly OptionalCardType[];
+  cardTypesOffForNewWords: readonly SettingsCardType[];
   // Called when a reply says Claude can no longer answer, such as at a spend limit.
   onclaudeoff: (access: ClaudeAccess) => void;
   // Called when the learner says Claude can answer again.
@@ -97,7 +97,6 @@ const lookup = createWordLookup({
 // What everything but the lookup goes by, since the word typed may be English.
 const word = $derived(hebrewWord(draft.inputs));
 const optionalFields = createOptionalFields({ draft, inAnki: opened?.draft });
-const trickyFormsState = createTrickyForms({ draft, held: () => held, anki: readOnlyAnki });
 const ankiSetup = createAnkiSetup();
 
 // What the save bar reviews and saves. Each edit makes another rather than changing this one, so a
@@ -140,6 +139,13 @@ const cardChoice = createCardChoice({
   cardTypesOffForNewWords: () => cardTypesOffForNewWords,
   isRareWord: () => pickedEntry !== undefined && isRareWord(pickedEntry.definitions),
   sameEnglish: () => sameEnglishAs(meanings, deckWords.others),
+});
+const trickyFormsState = createTrickyForms({
+  draft,
+  held: () => held,
+  heldCards: () => heldCards.current,
+  cardChoice,
+  anki: readOnlyAnki,
 });
 // A new word's spelling alone is cheap to type again, but one retyped in a note is an edit.
 const replacesDraft = $derived(

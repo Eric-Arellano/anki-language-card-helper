@@ -48,7 +48,7 @@ export function emptyCardDraft(): CardDraft {
 
 // Plain objects and arrays by their contents, and anything else, like an attachment's blob, by
 // identity.
-function isSameValue(a: unknown, b: unknown): boolean {
+export function isSameValue(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true;
   if (!isPlainContainer(a) || !isPlainContainer(b) || Array.isArray(a) !== Array.isArray(b)) {
     return false;

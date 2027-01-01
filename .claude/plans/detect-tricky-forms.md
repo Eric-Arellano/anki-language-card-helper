@@ -202,18 +202,19 @@ Tried in throwaway collections on Anki 26.09.5:
 - The offer goes by the word and the part of speech, so עם, “a people”, gets none.
 - Tests: one on the list, one that isn't, and the noun עם.
 
-## PR 5: Turn off a tricky form's card
+## PR 5 (done): Turn off a tricky form's card
 
 - `tricky-forms.svelte.ts` gives a form whose card is in Anki a checkbox too. Whether it starts checked comes from the cards that
   Anki holds, which `held-cards.svelte.ts` reads, and not from the fields. Until Anki answers, or if it gives no answer, the fields show
   with no checkbox, as today.
-- A form that the app doesn't offer gets the same checkbox, without a reason. Its label takes the English and the Hebrew from the note
-  as Anki holds it, and leaves out the English where the prompt is only an image.
+- A form that the app doesn't offer gets the same checkbox, without a reason. Once Anki has a card, offered or not, the label takes
+  the English and the Hebrew from the note as Anki holds it, and leaves out the English where the prompt is only an image.
+- A restored draft can hold an edit to a form whose card is off. Its fields then show under the unchecked box, since a save would
+  write them.
 - `card-choice.svelte.ts` holds the choice, since it already works out what a save turns off and on, and starts again after a save. “Will
   change” and the review then name the card with no new code. “Change” still offers only Writing and Listening.
-- Two lists take the place of `OPTIONAL_CARD_TYPES`: the types that Settings can turn off, which stay Writing and Listening, and those
-  that one word can go without, which add both tricky forms. `card_types.py` has both too. Adding or saving a word checks against the
-  second, and the rest against the first.
+- `SETTINGS_CARD_TYPES` and `TRICKY_FORM_CARD_TYPES` take the place of `OPTIONAL_CARD_TYPES`. Settings can turn off the first, and one
+  word can go without either. `card_types.py` has both too. Adding or saving a word checks against both, and the rest against the first.
 - The site: “Practice an irregular form” in `better-cards.mdx` says to uncheck the box to stop studying the form. Take
   `extras-tricky-form` again with `/refresh-showcase`, for the new label.
 - Tests:

@@ -109,7 +109,7 @@ export async function typeExample(page: Page, hebrew: string, english: string): 
 /** Checks the box that offers a card for the word's first tricky form. */
 export async function checkTrickyForm(page: Page): Promise<void> {
   await sectionTitled(page, 'Tricky forms')
-    .getByText(/^Add a card for/)
+    .getByText(/^Study a card for/)
     .first()
     .click();
 }
