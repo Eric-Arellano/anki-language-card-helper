@@ -20,6 +20,7 @@ Imports point one way: `hebrew`, `anki` and `claude` import none of ours, `dicti
     speech. The `switch` that picks between them stays outside, in the file for its subject.
   - `note/` turns a draft into a note, and back.
   - `entry/` holds what a dictionary entry fills in.
+  - `grammar/` sums up the grammar, and says when it needs the learner.
   - `meanings/` holds the list of meanings.
   - `reading-hint/` tells apart words that share a spelling, and writes the hint that does.
   - `ai/` holds what Claude is asked and how its answers fill the inputs.

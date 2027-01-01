@@ -10,6 +10,9 @@ export type AdjectiveInputs = {
   femininePlural: string;
 };
 
+/** In the order of their inputs. */
+export const ADJECTIVE_FORMS = ['feminine', 'masculinePlural', 'femininePlural'] as const;
+
 export function emptyAdjectiveInputs(): AdjectiveInputs {
   return { feminine: '', masculinePlural: '', femininePlural: '' };
 }

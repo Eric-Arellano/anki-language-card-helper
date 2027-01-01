@@ -53,6 +53,15 @@ export function nounFromEntry({
   };
 }
 
+/** The forms that the editor shows for a noun, the plural first. */
+export function nounFormsShown({
+  gender,
+  pluralOnly,
+}: NounDraft): ('plural' | 'feminine' | 'femininePlural')[] {
+  if (gender === undefined || pluralOnly) return [];
+  return gender === 'm' ? ['plural', 'feminine', 'femininePlural'] : ['plural'];
+}
+
 export function missingNounInputs({ gender }: NounDraft): 'gender'[] {
   return gender === undefined ? ['gender'] : [];
 }

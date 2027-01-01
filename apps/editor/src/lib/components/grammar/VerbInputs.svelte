@@ -1,10 +1,10 @@
 <script lang="ts">
 import type { PrefillChoices } from '@anki-hebrew/card/entry/prefill.ts';
+import { misspellsPast } from '@anki-hebrew/card/grammar/needs.ts';
 import { type Held, textChange } from '@anki-hebrew/card/note/changed-from.ts';
 import type { UnofferedValues } from '@anki-hebrew/card/note/from-note.ts';
 import type { VerbDraft } from '@anki-hebrew/card/parts-of-speech/verb.ts';
 import { BINYANIM, type Binyan, hasInfinitive } from '@anki-hebrew/hebrew/binyan.ts';
-import { spellsWord } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import type { Snippet } from 'svelte';
 import { inputId } from '#lib/input-ids.ts';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
@@ -34,12 +34,6 @@ let {
 } = $props();
 
 const binyanErrorId = $props.id();
-// Only a warning, since a correct spelling can fail the comparison.
-const misspellsPast = $derived(
-  verb.pastUnpointed.trim() !== '' &&
-    verb.pastPointed.trim() !== '' &&
-    !spellsWord(verb.pastPointed, verb.pastUnpointed),
-);
 const shownUnofferedBinyan = $derived(verb.binyan === undefined ? unoffered.binyan : undefined);
 
 // The blank option is there only to start unchosen, so the editor never guesses the binyan.
@@ -71,7 +65,7 @@ function setBinyan(value: Binyan | '') {
           held={held?.pastUnpointed}
           bind:value={verb.pastUnpointed}
         />
-        {#if misspellsPast}
+        {#if misspellsPast({ partOfSpeech: 'verb', verb })}
           <p class="text-sm text-amber-400" aria-live="polite">
             The past without niqqud doesn't have the same letters as
             <bdi lang="he">{verb.pastPointed.trim()}</bdi>.
