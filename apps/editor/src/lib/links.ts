@@ -43,18 +43,38 @@ export function buildLinkUrl(link: Link, text: string): string | undefined {
 }
 
 /**
- * What to search images for, given a variant's English prompt: “babies” and “infants” for “good
- * babies, infants”, since both at once find worse images. The “good” is there only so the answer has
- * טוב to match, and brackets make the images worse too, as does an explanation after a colon.
+ * “babies” and “infants” for “babies, infants (formal)”. Both at once find worse images, as do
+ * brackets and an explanation after a colon.
+ */
+function searchableSynonyms(english: string): string[] {
+  return (
+    english
+      // Wiktionary puts brackets inside brackets. The last one may still be being typed.
+      .replace(/\((?:[^()]|\([^()]*\)?)*\)?/g, ' ')
+      .replace(/:(\s.*)?$/s, '')
+      .split(/[,;/]/)
+      // A definition's period can follow its bracket, as in “To tackle (a task).”
+      .map((synonym) => synonym.replace(/\s+/g, ' ').replace(/ \.$/, '').trim())
+      .filter((synonym) => synonym !== '')
+  );
+}
+
+/**
+ * What to search images for, given the word's meanings: each one's first synonym, since a link for
+ * every synonym would be a dozen for some verbs. Meanings that only their brackets tell apart share
+ * a search.
+ */
+export function meaningImageSearches(meanings: readonly string[]): string[] {
+  const searches = meanings.map((meaning) => searchableSynonyms(meaning)[0] ?? meaning.trim());
+  return [...new Set(searches)];
+}
+
+/**
+ * What to search images for, given a variant's English prompt: each synonym, without the “good”
+ * that is there only so the answer has טוב to match.
  */
 export function promptImageSearches(prompt: string): string[] {
-  const synonyms = prompt
-    // Also a bracket still being typed.
-    .replace(/\([^)]*\)?/g, '')
-    .replace(/:(\s.*)?$/s, '')
-    .split(/[,;/]/)
-    .map((synonym) => synonym.trim().replace(/^good\s+/i, ''))
-    .filter((synonym) => synonym !== '');
+  const synonyms = searchableSynonyms(prompt).map((synonym) => synonym.replace(/^good\s+/i, ''));
   if (synonyms.length > 0) return synonyms;
   return prompt.trim() === '' ? [] : [prompt.trim()];
 }

@@ -3,7 +3,7 @@ import { attachmentsChange } from '@anki-hebrew/card/changed-from.ts';
 import type { MediaDraft } from '@anki-hebrew/card/draft.ts';
 import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
 import type { ComponentProps } from 'svelte';
-import { buildLinkUrl, LINKS } from '#lib/links.ts';
+import { buildLinkUrl, LINKS, meaningImageSearches } from '#lib/links.ts';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
 import ExternalLink from '../ui/ExternalLink.svelte';
 import Row from '../ui/Row.svelte';
@@ -31,6 +31,8 @@ let {
   // While the note holds one.
   verbPast: Spelled | undefined;
 } = $props();
+
+const searches = $derived(meaningImageSearches(meanings));
 </script>
 
 <Row name="Images">
@@ -45,10 +47,10 @@ let {
     <ImagesInput label="Images" bind:images={media.images}>
       <!-- A card usually has one image per meaning, so each meaning gets its own search. -->
       {#snippet links()}
-        {#each meanings.length === 0 ? [''] : meanings as meaning, index (index)}
+        {#each searches.length === 0 ? [''] : searches as search, index (index)}
           <ExternalLink
-            label={meaning || LINKS['images-en'].label}
-            url={buildLinkUrl(LINKS['images-en'], meaning)}
+            label={search || LINKS['images-en'].label}
+            url={buildLinkUrl(LINKS['images-en'], search)}
             blankInput="meaning"
           />
         {/each}

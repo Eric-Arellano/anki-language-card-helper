@@ -33,7 +33,7 @@ describe('CardEditor', () => {
       await renderConnectedEditor();
       await fillDag();
       await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
-      await typeInto(input('English meaning 2'), 'Pisces');
+      await typeInto(input('English meaning 2'), 'Pisces (zodiac sign)');
 
       expect(imageSearches()).toEqual([
         ['fish', 'https://www.google.com/search?udm=2&q=fish'],
