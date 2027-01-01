@@ -1356,7 +1356,15 @@
     ]
   },
   { "english": "ring", "askedAbout": "4de9b40509df5e62", "verdict": "neither" },
-  { "english": "road", "askedAbout": "bba2082c53573fdb", "verdict": "neither" },
+  {
+    "english": "road",
+    "askedAbout": "bba2082c53573fdb",
+    "verdict": "split",
+    "words": [
+      { "word": "רחוב", "part": "with houses and shops" },
+      { "word": "כביש", "part": "where cars drive" }
+    ]
+  },
   { "english": "rod", "askedAbout": "e4d397e350cd19e2", "verdict": "neither" },
   {
     "english": "room",
@@ -1531,7 +1539,15 @@
       { "word": "חלק", "part": "hair, not curly" }
     ]
   },
-  { "english": "street", "askedAbout": "fbe0132c02073f2e", "verdict": "neither" },
+  {
+    "english": "street",
+    "askedAbout": "fbe0132c02073f2e",
+    "verdict": "split",
+    "words": [
+      { "word": "רחוב", "part": "with houses and shops" },
+      { "word": "כביש", "part": "where cars drive" }
+    ]
+  },
   { "english": "strength", "askedAbout": "ea3652b3bcabb4c3", "verdict": "neither" },
   { "english": "stress", "askedAbout": "45c86a44d6133cc5", "verdict": "neither" },
   {

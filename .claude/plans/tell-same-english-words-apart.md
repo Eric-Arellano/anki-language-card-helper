@@ -49,8 +49,9 @@ Measured on 2026-12-30, on the same deck, the local index and a public list of t
 
 Measured on 2027-01-01, when the list was made:
 
-- **It has 238 splits**, of 1,071 English meanings that were asked about, for $2.35. By one reading of them all, nearly
-  every one is right. Three more were taken out by hand, as “call” was, which lacked שיחה.
+- **It has 240 splits**, of 1,071 English meanings that were asked about, for $2.35. By one reading of them all, nearly
+  every one is right. Three more were taken out by hand, as “call” was, which lacked שיחה. “Street” and “road” were added by
+  hand, since English uses either for both רחוב and כביש.
 - **Of 12 wrong entries written to test the second request, it caught all 12**, such as חמור for “serious (a medical condition)”.
 
 ## Decisions
@@ -135,8 +136,6 @@ Measured on 2027-01-01, when the list was made:
   tricky form. A meaning names the list's words for its own English, and brackets still win, as they do in `otherWordsFor`.
   - The search has to find the list's words by their Hebrew, since `findSameMeaningNotes` goes by the English. Adding or saving
     כביש has to update רחוב too, by `changesToOtherNotes`.
-  - **Open:** the list has neither “street” nor “road”, which Claude judged not to be splits. So it doesn't cover the pair above
-    unless someone adds it by hand. Without that, count how many pairs in my deck this would name before building it.
   - **Open:** how to tell that a note found by its Hebrew is that word in that sense. The deck's שיעור is “lesson”, which
     “rate” shouldn't name, though its שיעור is on the list.
   - **Open:** what the back says. “also כביש” under “street” would teach that both are right, which is so of synonyms but not of a
