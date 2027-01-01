@@ -1,4 +1,4 @@
-import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
+import type { Homograph } from '@anki-hebrew/card/reading-hint/homographs.ts';
 import { fakeClaude } from '@anki-hebrew/claude/testing/fake-claude.ts';
 import checkKelevPlanted from '@anki-hebrew/tests/fixtures/claude/check-kelev-planted.json' with {
   type: 'json',

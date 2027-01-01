@@ -1,7 +1,7 @@
 // How an input's value differs from what Anki holds, for the marker beside it while editing.
 
 import { isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
-import type { Attachment } from './attachments.ts';
+import type { Attachment } from '../attachments.ts';
 
 // What Anki holds while a note is being edited, which each change is marked against, and
 // `undefined` for a new word, which has nothing to mark.

@@ -3,9 +3,9 @@ import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebre
   type: 'json',
 };
 import { describe, expect, test } from 'vitest';
-import { type CardDraft, emptyCardDraft, type MediaDraft } from './draft.ts';
+import { type CardDraft, emptyCardDraft, type MediaDraft } from '../draft.ts';
+import { meaningsToAnkiFieldHtml } from '../meanings/html.ts';
 import { draftFromNote } from './from-note.ts';
-import { meaningsToAnkiFieldHtml } from './meanings/html.ts';
 import { attachmentsToStore, noteFields, noteToSave } from './to-note.ts';
 
 const blankFields = Object.fromEntries(fieldNames.map((name) => [name, '']));

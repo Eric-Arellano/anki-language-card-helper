@@ -1,9 +1,9 @@
 // What the review before a save shows of a field it changes.
 
-import { ankiFieldAsLinesOfRuns, type TextRun } from '@anki-hebrew/anki/media.ts';
+import { ankiFieldAsLinesOfRuns, type TextRun } from '@anki-hebrew/anki/field-lines.ts';
 import { FIELDS } from '@anki-hebrew/anki/note-type.ts';
-import { withNoPrepositionShown } from './meanings/html.ts';
-import { isNoReadingHint } from './reading-hint.ts';
+import { withNoPrepositionShown } from '../meanings/html.ts';
+import { isNoReadingHint } from '../reading-hint/reading-hint.ts';
 
 export type DiffLine = { runs: readonly TextRun[]; changed: boolean };
 

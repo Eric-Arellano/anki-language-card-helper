@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { FieldValues } from '@anki-hebrew/anki/note-type.ts';
-import { isNoReadingHint, NO_READING_HINT } from '@anki-hebrew/card/reading-hint.ts';
+import { isNoReadingHint, NO_READING_HINT } from '@anki-hebrew/card/reading-hint/reading-hint.ts';
 import type { ComponentProps } from 'svelte';
 import { HOW_TO_REPLACE_THE_DRAFT, neededReadingHintHelp } from '#lib/field-help.ts';
 import { inputId } from '#lib/input-ids.ts';

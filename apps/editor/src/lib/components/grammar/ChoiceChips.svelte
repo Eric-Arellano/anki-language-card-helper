@@ -1,5 +1,5 @@
 <script lang="ts" generics="T extends string">
-import { type Held, textChange } from '@anki-hebrew/card/changed-from.ts';
+import { type Held, textChange } from '@anki-hebrew/card/note/changed-from.ts';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
 import WiktionaryHas from '../ui/WiktionaryHas.svelte';
 import UnofferedValue from './UnofferedValue.svelte';

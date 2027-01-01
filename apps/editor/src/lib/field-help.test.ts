@@ -1,4 +1,4 @@
-import { SHOWN_FOR, type ShownField } from '@anki-hebrew/card/shown-fields.ts';
+import { SHOWN_FOR, type ShownField } from '@anki-hebrew/card/note/shown-fields.ts';
 import { describe, expect, test } from 'vitest';
 import {
   FIELD_HELP,

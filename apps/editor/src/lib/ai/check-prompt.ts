@@ -1,7 +1,7 @@
 // What Claude is told when it checks a note, and the shape of its answer.
 
 import { FIELDS, type FieldKey, type PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
-import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
+import type { Homograph } from '@anki-hebrew/card/reading-hint/homographs.ts';
 import type { StructuredRequest } from '@anki-hebrew/claude/client.ts';
 import { z } from 'zod';
 import { FIELD_HELP, guidanceText, TRICKY_FORMS_HELP } from '#lib/field-help.ts';

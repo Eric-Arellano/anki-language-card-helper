@@ -1,9 +1,9 @@
 <script lang="ts">
 import type { Attachment, RecordedForm } from '@anki-hebrew/card/attachments.ts';
-import { attachmentsChange } from '@anki-hebrew/card/changed-from.ts';
 import type { Recordings } from '@anki-hebrew/card/draft.ts';
 import { recordedFormNamedBy } from '@anki-hebrew/card/forvo-filename.ts';
-import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
+import { INPUT_NAMES } from '@anki-hebrew/card/input-names.ts';
+import { attachmentsChange } from '@anki-hebrew/card/note/changed-from.ts';
 import { isAudio, pastedFiles } from '#lib/media/attach.ts';
 import { boxForStrayRecording, draggedKinds, recordedFormAt } from '#lib/media/drop-target.ts';
 import { type SpelledForm, withoutRecordings } from '#lib/recording-messages.ts';

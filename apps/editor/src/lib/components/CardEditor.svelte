@@ -2,7 +2,6 @@
 import { cardsAddedBy, type OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import { FIELDS, type FieldKey, fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
 import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
-import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import {
   type CardDraft,
   changedBeyondWord,
@@ -11,19 +10,15 @@ import {
   hasChanged,
   isUntouched,
 } from '@anki-hebrew/card/draft.ts';
-import { draftFromNote, type UnofferedValues } from '@anki-hebrew/card/from-note.ts';
-import {
-  hebrewWord,
-  holdsVerbPast,
-  INPUT_NAMES,
-  inputName,
-  missingInputs,
-} from '@anki-hebrew/card/inputs.ts';
+import { INPUT_NAMES, inputName } from '@anki-hebrew/card/input-names.ts';
+import { hebrewWord, holdsVerbPast, missingInputs } from '@anki-hebrew/card/inputs.ts';
 import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
 import { sameEnglishAs } from '@anki-hebrew/card/meanings/other-words.ts';
 import { isRareWord } from '@anki-hebrew/card/meanings/rare-senses.ts';
-import { fieldsShownFor } from '@anki-hebrew/card/shown-fields.ts';
-import { noteToSave } from '@anki-hebrew/card/to-note.ts';
+import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
+import { draftFromNote, type UnofferedValues } from '@anki-hebrew/card/note/from-note.ts';
+import { fieldsShownFor } from '@anki-hebrew/card/note/shown-fields.ts';
+import { noteToSave } from '@anki-hebrew/card/note/to-note.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { onMount, untrack } from 'svelte';
 import { openNote } from '#lib/anki/notes.ts';

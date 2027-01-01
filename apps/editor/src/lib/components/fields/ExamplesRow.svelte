@@ -2,11 +2,12 @@
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
 import { examplesSuggestion, isStillAsked, suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
-import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import { examplesWithoutWord } from '@anki-hebrew/card/checks/examples.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import type { Example } from '@anki-hebrew/card/examples.ts';
-import { hebrewWord, INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
+import { INPUT_NAMES } from '@anki-hebrew/card/input-names.ts';
+import { hebrewWord } from '@anki-hebrew/card/inputs.ts';
+import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { type Snippet, tick } from 'svelte';
 import { askForSuggestions } from '#lib/ai/ask.ts';

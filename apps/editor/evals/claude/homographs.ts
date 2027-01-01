@@ -1,4 +1,4 @@
-import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
+import type { Homograph } from '@anki-hebrew/card/reading-hint/homographs.ts';
 
 /** What the dictionary lists as the other readings of ספר. */
 export const SEFER_HOMOGRAPHS: Homograph[] = [

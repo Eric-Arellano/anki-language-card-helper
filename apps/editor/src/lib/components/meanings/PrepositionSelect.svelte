@@ -1,10 +1,10 @@
 <script lang="ts">
-import { type Held, textChange } from '@anki-hebrew/card/changed-from.ts';
 import {
   PREPOSITION_CHOICES,
   type PrepositionChoice,
   prepositionLabel,
 } from '@anki-hebrew/card/meanings/line.ts';
+import { type Held, textChange } from '@anki-hebrew/card/note/changed-from.ts';
 import type { GovernedPreposition } from '@anki-hebrew/hebrew/preposition.ts';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
 

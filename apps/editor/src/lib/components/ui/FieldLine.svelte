@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { TextRun } from '@anki-hebrew/anki/media.ts';
+import type { TextRun } from '@anki-hebrew/anki/field-lines.ts';
 import { ENGLISH_FIELDS, type FieldKey } from '@anki-hebrew/anki/note-type.ts';
 import type { ClassValue } from 'svelte/elements';
 

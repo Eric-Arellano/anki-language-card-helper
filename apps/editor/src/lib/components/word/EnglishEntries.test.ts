@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { EnglishMatch } from '@anki-hebrew/card/english-word.ts';
+import type { EnglishMatch } from '@anki-hebrew/card/entry/english-word.ts';
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { render, screen, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';

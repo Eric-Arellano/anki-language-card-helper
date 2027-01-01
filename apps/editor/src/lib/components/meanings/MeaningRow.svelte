@@ -1,10 +1,10 @@
 <script lang="ts">
-import { type Held, textChange } from '@anki-hebrew/card/changed-from.ts';
 import {
   isBlankMeaning,
   type Meaning,
   type VerbPrepositions,
 } from '@anki-hebrew/card/meanings/line.ts';
+import { type Held, textChange } from '@anki-hebrew/card/note/changed-from.ts';
 import { tick } from 'svelte';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
 import PrepositionSelect from './PrepositionSelect.svelte';

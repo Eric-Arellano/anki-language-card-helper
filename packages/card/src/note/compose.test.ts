@@ -1,10 +1,10 @@
 import { FIELDS, type FieldKey } from '@anki-hebrew/anki/note-type.ts';
 import { realNote } from '@anki-hebrew/anki/testing/real-notes.ts';
 import { describe, expect, test } from 'vitest';
+import type { CardInputs } from '../inputs.ts';
+import type { AdjectiveInputs } from '../parts-of-speech/adjective.ts';
+import type { NounInputs } from '../parts-of-speech/noun.ts';
 import { composeFields } from './compose.ts';
-import type { CardInputs } from './inputs.ts';
-import type { AdjectiveInputs } from './parts-of-speech/adjective.ts';
-import type { NounInputs } from './parts-of-speech/noun.ts';
 
 const dagInputs: CardInputs = {
   word: 'דג',

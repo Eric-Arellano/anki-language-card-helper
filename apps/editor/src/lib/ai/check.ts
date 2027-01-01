@@ -2,7 +2,7 @@
 // finding names a field, and the human applies any rewrite by hand.
 
 import { FIELDS, type FieldKey } from '@anki-hebrew/anki/note-type.ts';
-import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
+import type { Homograph } from '@anki-hebrew/card/reading-hint/homographs.ts';
 import { askForStructured, type ClaudeMessages } from '@anki-hebrew/claude/client.ts';
 import { hasNiqqud, isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
 import { type CheckAnswer, checkPrompt, JUDGED_FIELDS, type JudgedField } from './check-prompt.ts';

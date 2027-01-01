@@ -4,6 +4,7 @@ paths:
   - "apps/docs/src/**"
   - "apps/addon/src/hebrew_editor/**"
   - "packages/card/src/checks/**"
+  - "packages/card/src/input-names.ts"
   - "packages/anki/src/note-type.ts"
 ---
 

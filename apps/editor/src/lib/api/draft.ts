@@ -2,7 +2,7 @@
 // page inside Anki asks for it: under `pnpm sandbox`, a word lasts as long as its browser tab.
 
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
-import type { EntryPick } from '@anki-hebrew/card/entry-pick.ts';
+import type { EntryPick } from '@anki-hebrew/card/entry/entry-pick.ts';
 import type { LoadedNote } from '#lib/api/anki.ts';
 import { fromBase64, toBase64 } from '#lib/api/base64.ts';
 import { isInsideAnki } from '#lib/api/bridge.ts';

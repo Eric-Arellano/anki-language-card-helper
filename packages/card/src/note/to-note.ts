@@ -7,16 +7,16 @@ import {
   type TrickyFormPrompt,
   toAnkiFields,
 } from '@anki-hebrew/anki/note-type.ts';
-import type { Attachment, NewAttachment } from './attachments.ts';
+import type { Attachment, NewAttachment } from '../attachments.ts';
+import type { CardDraft, MediaDraft, Recordings } from '../draft.ts';
+import { examplesToAnkiFieldHtml } from '../examples.ts';
+import { completeInputs, holdsVerbPast } from '../inputs.ts';
+import type { OtherWords } from '../meanings/other-words.ts';
+import { formsOver } from '../parts-of-speech/forms.ts';
+import { TRICKY_FORM_PROMPTS } from '../tricky-forms.ts';
+import { wordUsage } from '../word-forms.ts';
 import { composeFields } from './compose.ts';
-import type { CardDraft, MediaDraft, Recordings } from './draft.ts';
-import { examplesToAnkiFieldHtml } from './examples.ts';
-import { completeInputs, holdsVerbPast } from './inputs.ts';
-import type { OtherWords } from './meanings/other-words.ts';
-import { formsOver } from './parts-of-speech/forms.ts';
 import { fieldsShownFor } from './shown-fields.ts';
-import { TRICKY_FORM_PROMPTS } from './tricky-forms.ts';
-import { wordUsage } from './word-forms.ts';
 
 type AttachmentsByField = Partial<
   Record<'images' | 'audio' | TrickyFormPrompt, readonly Attachment[]>

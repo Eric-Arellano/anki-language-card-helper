@@ -6,7 +6,7 @@ import type {
   Suggestions,
   SuggestRequest,
 } from '@anki-hebrew/card/ai/requests.ts';
-import { homographsOf, NOTHING_FOUND } from '@anki-hebrew/card/checks/homographs.ts';
+import { homographsOf, NOTHING_FOUND } from '@anki-hebrew/card/reading-hint/homographs.ts';
 import { AiError } from '@anki-hebrew/claude/client.ts';
 import { lookUpEnglish } from '@anki-hebrew/dictionary/english.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';

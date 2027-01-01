@@ -1,6 +1,6 @@
 <script lang="ts">
-import type { EntryPick } from '@anki-hebrew/card/entry-pick.ts';
-import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
+import type { EntryPick } from '@anki-hebrew/card/entry/entry-pick.ts';
+import { INPUT_NAMES } from '@anki-hebrew/card/input-names.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { untrack } from 'svelte';
 import { buildLinkUrl, LINKS, wiktionaryPage } from '#lib/links.ts';

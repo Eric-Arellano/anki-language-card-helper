@@ -5,7 +5,7 @@ import { changedFields } from '@anki-hebrew/anki/changed-fields.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import type { OtherNoteChange } from '@anki-hebrew/card/meanings/other-notes.ts';
 import type { OtherWords } from '@anki-hebrew/card/meanings/other-words.ts';
-import type { NoteToSave } from '@anki-hebrew/card/to-note.ts';
+import type { NoteToSave } from '@anki-hebrew/card/note/to-note.ts';
 import type { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
 import { addNote, type LoadedNote, type OtherNote, saveNote } from '#lib/api/anki.ts';
 import { AddonError } from '#lib/api/http.ts';

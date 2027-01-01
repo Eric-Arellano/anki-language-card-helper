@@ -1,9 +1,9 @@
 import { realNote } from '@anki-hebrew/anki/testing/real-notes.ts';
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { describe, expect, test } from 'vitest';
-import { draftFromNote } from './from-note.ts';
-import { type CardInputsDraft, emptyInputsDraft } from './inputs.ts';
-import type { OfferedLine } from './meanings/line.ts';
+import { type CardInputsDraft, emptyInputsDraft } from '../inputs.ts';
+import type { OfferedLine } from '../meanings/line.ts';
+import { draftFromNote } from '../note/from-note.ts';
 import { NO_CHOICES, prefillBlanks, prefillDraft } from './prefill.ts';
 
 const kelev = realEntry('כלב', 'noun');

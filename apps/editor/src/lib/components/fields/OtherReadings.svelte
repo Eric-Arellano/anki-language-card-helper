@@ -1,6 +1,6 @@
 <script lang="ts">
-import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
-import type { ReadingHintPart } from '@anki-hebrew/card/reading-hint.ts';
+import type { Homograph } from '@anki-hebrew/card/reading-hint/homographs.ts';
+import type { ReadingHintPart } from '@anki-hebrew/card/reading-hint/reading-hint.ts';
 import Checkbox from '../ui/Checkbox.svelte';
 import type { OtherReadings } from './reading-hint.svelte.ts';
 

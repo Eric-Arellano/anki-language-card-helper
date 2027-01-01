@@ -1,6 +1,11 @@
 <script lang="ts">
-import { type Held, pairRows, textChange, withoutRow } from '@anki-hebrew/card/changed-from.ts';
 import { blankExample, type Example, isBlankExample } from '@anki-hebrew/card/examples.ts';
+import {
+  type Held,
+  pairRows,
+  textChange,
+  withoutRow,
+} from '@anki-hebrew/card/note/changed-from.ts';
 import { type Snippet, untrack } from 'svelte';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
 import RemovedRow from '../ui/RemovedRow.svelte';

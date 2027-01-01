@@ -5,7 +5,7 @@ import {
   homographsOf,
   NOTHING_FOUND,
   type SpelledWord,
-} from '@anki-hebrew/card/checks/homographs.ts';
+} from '@anki-hebrew/card/reading-hint/homographs.ts';
 import type { QueryEntries } from '@anki-hebrew/dictionary/entries.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
 import { spellingReadings } from '@anki-hebrew/dictionary/readings.ts';

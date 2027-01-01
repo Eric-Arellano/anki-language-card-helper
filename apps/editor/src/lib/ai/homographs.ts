@@ -1,4 +1,4 @@
-import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
+import type { Homograph } from '@anki-hebrew/card/reading-hint/homographs.ts';
 
 /** `homographs` as a prompt lists them, under what the note's spelling could also be. */
 export function homographLines(homographs: readonly Homograph[]): string {

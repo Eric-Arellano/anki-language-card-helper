@@ -1,12 +1,12 @@
 import { textToAnkiFieldHtml } from '@anki-hebrew/anki/html.ts';
 import type { FieldValues } from '@anki-hebrew/anki/note-type.ts';
 import { withoutTrailingMaqaf } from '@anki-hebrew/hebrew/preposition.ts';
-import type { CardInputs } from './inputs.ts';
-import { meaningsToAnkiFieldHtml } from './meanings/html.ts';
-import type { OtherWords } from './meanings/other-words.ts';
-import { composeAdjectiveFields } from './parts-of-speech/adjective.ts';
-import { composeNounFields } from './parts-of-speech/noun.ts';
-import { composeVerbFields } from './parts-of-speech/verb.ts';
+import type { CardInputs } from '../inputs.ts';
+import { meaningsToAnkiFieldHtml } from '../meanings/html.ts';
+import type { OtherWords } from '../meanings/other-words.ts';
+import { composeAdjectiveFields } from '../parts-of-speech/adjective.ts';
+import { composeNounFields } from '../parts-of-speech/noun.ts';
+import { composeVerbFields } from '../parts-of-speech/verb.ts';
 
 /** Every field the editor can fill from `inputs`, as Anki field HTML, naming `otherWords`. */
 export function composeFields(inputs: CardInputs, otherWords?: OtherWords): FieldValues {

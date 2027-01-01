@@ -1,8 +1,8 @@
 <script lang="ts">
-import type { Held } from '@anki-hebrew/card/changed-from.ts';
-import type { UnofferedValues } from '@anki-hebrew/card/from-note.ts';
+import type { PrefillChoices } from '@anki-hebrew/card/entry/prefill.ts';
+import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
+import type { UnofferedValues } from '@anki-hebrew/card/note/from-note.ts';
 import type { NounDraft } from '@anki-hebrew/card/parts-of-speech/noun.ts';
-import type { PrefillChoices } from '@anki-hebrew/card/prefill.ts';
 import type { Gender } from '@anki-hebrew/hebrew/gender.ts';
 import type { Snippet } from 'svelte';
 import { inputId } from '#lib/input-ids.ts';

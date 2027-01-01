@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 // Svelte compiles runes for the server under Node, where nothing reacts.
 
-import { homographsOf, type SpelledWord } from '@anki-hebrew/card/checks/homographs.ts';
 import { emptyCardDraft } from '@anki-hebrew/card/draft.ts';
-import { NO_READING_HINT } from '@anki-hebrew/card/reading-hint.ts';
+import { homographsOf, type SpelledWord } from '@anki-hebrew/card/reading-hint/homographs.ts';
+import { NO_READING_HINT } from '@anki-hebrew/card/reading-hint/reading-hint.ts';
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { flushSync } from 'svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';

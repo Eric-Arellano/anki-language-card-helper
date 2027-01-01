@@ -5,9 +5,9 @@
 // than a false alarm.
 
 import type { FieldKey, FieldValues } from '@anki-hebrew/anki/note-type.ts';
-import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
 import { meaningsToAnkiFieldHtml } from '@anki-hebrew/card/meanings/html.ts';
 import type { Meaning, PrepositionChoice } from '@anki-hebrew/card/meanings/line.ts';
+import type { Homograph } from '@anki-hebrew/card/reading-hint/homographs.ts';
 import type { CheckRequest } from '#lib/ai/note-text.ts';
 import { DELEK_HOMOGRAPHS, SEFER_HOMOGRAPHS } from '../homographs.ts';
 

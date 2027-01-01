@@ -8,8 +8,7 @@ import {
   meaningsImprovement,
 } from '@anki-hebrew/card/ai/meanings-improvement.ts';
 import { isAboutSameWord, meaningsRequest } from '@anki-hebrew/card/ai/meanings-request.ts';
-import type { Held } from '@anki-hebrew/card/changed-from.ts';
-import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
+import { INPUT_NAMES } from '@anki-hebrew/card/input-names.ts';
 import {
   withDefinitionsAppended,
   withoutRepeatedOffers,
@@ -21,6 +20,7 @@ import {
   type VerbPrepositions,
   withRowToFill,
 } from '@anki-hebrew/card/meanings/line.ts';
+import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
 import { tick } from 'svelte';
