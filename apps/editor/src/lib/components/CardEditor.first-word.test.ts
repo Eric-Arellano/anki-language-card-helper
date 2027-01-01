@@ -2,7 +2,7 @@
 
 import { screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
-import type { AnkiSetup } from '#lib/api/anki.ts';
+import type { AnkiSetup } from '#lib/api/anki/setup.ts';
 import { ADDING_WORDS_PAGE_URL, STUDYING_PAGE_URL } from '#lib/site.ts';
 import { kelevNote } from '#tests/real-notes.ts';
 import {

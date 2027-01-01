@@ -23,7 +23,7 @@ OPTIONAL_CARD_TYPES = ("Writing", "Listening")
 
 
 class CardCounts(TypedDict):
-    """`CardCounts` in `apps/editor/src/lib/api/anki.ts`."""
+    """`CardCounts` in `apps/editor/src/lib/api/anki/cards.ts`."""
 
     # How many cards the learner could turn off.
     on: int

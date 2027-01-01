@@ -8,7 +8,7 @@ import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebre
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import type { NoteCheck } from '#lib/ai/check.ts';
-import type { LoadedNote } from '#lib/api/anki.ts';
+import type { LoadedNote } from '#lib/api/anki/notes.ts';
 import { CHECK_COST } from '#lib/claude-cost.ts';
 import { kelevNote } from '#tests/real-notes.ts';
 import {

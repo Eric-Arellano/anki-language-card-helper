@@ -32,7 +32,7 @@ class ProblemOnPage(TypedDict):
 
 
 class AnkiSetup(TypedDict):
-    """`AnkiSetup` in `apps/editor/src/lib/api/anki.ts`."""
+    """`AnkiSetup` in `apps/editor/src/lib/api/anki/setup.ts`."""
 
     # Whether the next add makes the deck, which the page says before the learner clicks.
     makesDeck: bool

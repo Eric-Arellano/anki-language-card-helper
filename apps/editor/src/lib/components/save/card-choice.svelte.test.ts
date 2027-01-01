@@ -4,7 +4,7 @@
 import type { CardType, OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import type { SameEnglish } from '@anki-hebrew/card/meanings/other-words.ts';
 import { describe, expect, test } from 'vitest';
-import type { HeldCards, LoadedNote } from '#lib/api/anki.ts';
+import type { HeldCards, LoadedNote } from '#lib/api/anki/notes.ts';
 import { kelevNote } from '#tests/real-notes.ts';
 import { createCardChoice } from './card-choice.svelte.ts';
 

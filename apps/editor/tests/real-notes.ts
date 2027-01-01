@@ -1,5 +1,5 @@
 import { noteInfo, realNote } from '@anki-hebrew/anki/testing/real-notes.ts';
-import type { LoadedNote } from '#lib/api/anki.ts';
+import type { LoadedNote } from '#lib/api/anki/notes.ts';
 
 /** The fixture note whose `Word` is `word`, as `readNote` answers with it. */
 export function loadedNote(word: string): LoadedNote {

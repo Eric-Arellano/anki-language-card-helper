@@ -1,4 +1,4 @@
-import { fetchCardTypesOff } from '#lib/api/anki.ts';
+import { fetchCardTypesOff } from '#lib/api/anki/cards.ts';
 import { fetchClaudeAccess } from '#lib/api/claude.ts';
 import { fetchWordInProgress } from '#lib/api/draft.ts';
 import type { PageLoad } from './$types';

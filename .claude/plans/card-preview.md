@@ -60,6 +60,7 @@ show them, so the request, the tabs and the frames here have to work for a word 
 
 ## PR 1: The review step shows the cards
 
+- The page's request goes in `api/anki/cards.ts`.
 - The tabs and frames are a component of their own, which takes fields and attachments, so that a set's row can use it. The
   review step (`SaveReview.svelte`) shows it for a new word and for an edit, below an edit's changes.
 - A card that is off, by a setting or a checkbox, has no tab.

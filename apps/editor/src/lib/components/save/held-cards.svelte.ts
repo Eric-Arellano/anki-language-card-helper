@@ -1,6 +1,6 @@
 // The cards Anki holds for the word being edited, read again after each save.
 
-import { fetchHeldCards, type HeldCards, type LoadedNote } from '#lib/api/anki.ts';
+import { fetchHeldCards, type HeldCards, type LoadedNote } from '#lib/api/anki/notes.ts';
 
 export function createHeldCards(heldNote: () => LoadedNote | undefined) {
   let read: { note: LoadedNote; cards: HeldCards } | undefined = $state.raw();

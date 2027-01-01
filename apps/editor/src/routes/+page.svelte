@@ -2,7 +2,7 @@
 import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { tick, untrack } from 'svelte';
-import type { LoadedNote } from '#lib/api/anki.ts';
+import type { LoadedNote } from '#lib/api/anki/notes.ts';
 import type { WordInProgress } from '#lib/api/draft.ts';
 import CardEditor from '#lib/components/CardEditor.svelte';
 import Settings from '#lib/components/settings/Settings.svelte';
