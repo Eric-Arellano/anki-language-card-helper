@@ -174,6 +174,7 @@ describe('CardEditor', () => {
       expect(section.getByText('More')).toBeTruthy();
 
       await addTrickyForm();
+      await addTrickyForm();
       await addComment();
       expect(section.queryByText('More')).toBeNull();
     });

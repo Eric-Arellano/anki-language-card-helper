@@ -95,3 +95,9 @@ export async function findNotesMeaning(
     exactMatches: (await notesSharingMeaning(anki, english)).map(existingNote),
   };
 }
+
+/** Whether the deck has `word` itself, and not only a longer word that holds it. */
+export async function deckHasWord(anki: AnkiReadClient, word: string): Promise<boolean> {
+  const query = `${searchByNoteType(NOTE_TYPE)} ${searchByFieldEquals(FIELDS.word.name, word)}`;
+  return (await anki('findNotes', { query })).length > 0;
+}

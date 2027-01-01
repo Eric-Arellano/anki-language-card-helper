@@ -19,25 +19,16 @@ function blankNoun(): CardDraft {
   return draft;
 }
 
-function shown({
-  examplesShown,
-  trickyFormsShown,
-  trickyFormWaits,
-  commentsShown,
-}: ReturnType<typeof createOptionalFields>) {
-  return { examplesShown, trickyFormsShown, trickyFormWaits, commentsShown };
+function shown({ examplesShown, commentsShown }: ReturnType<typeof createOptionalFields>) {
+  return { examplesShown, commentsShown };
 }
 
 const NOTHING_SHOWN = {
   examplesShown: false,
-  trickyFormsShown: 0,
-  trickyFormWaits: true,
   commentsShown: false,
 };
 const HELD_SHOWN = {
   examplesShown: true,
-  trickyFormsShown: 1,
-  trickyFormWaits: true,
   commentsShown: true,
 };
 
@@ -54,17 +45,6 @@ describe('createOptionalFields', () => {
 
   test('shows what Anki holds, though the restored draft emptied it', () => {
     expect(shown(optionalFieldsOf(blankNoun(), kelev))).toEqual(HELD_SHOWN);
-  });
-
-  test('shows a tricky form once it is filled in, and keeps it once emptied', () => {
-    const draft = $state(blankNoun());
-    const optionalFields = createOptionalFields({ draft, inAnki: undefined });
-    const [trickyForm] = draft.trickyForms;
-    optionalFields.fillTrickyForm(trickyForm, { prompt: 'good tables', answer: '' });
-    expect(draft.trickyForms[0].prompt).toBe('good tables');
-    expect(optionalFields.trickyFormsShown).toBe(1);
-    trickyForm.prompt = '';
-    expect(optionalFields.trickyFormsShown).toBe(1);
   });
 
   test('shows the examples it adds, after those already there, and keeps them once emptied', () => {

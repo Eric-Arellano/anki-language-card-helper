@@ -22,7 +22,7 @@ let {
   images: Attachment[];
   // Names the widget for screen readers.
   label: string;
-  // The tricky form prompt these images follow, whose block, marked `data-image-field`, aims pastes and
+  // The tricky form prompt these images follow, whose form, marked `data-image-field`, aims pastes and
   // drops here. Without one, these are the word's `Images`, which take whatever no block claims.
   prompt?: TrickyFormPrompt;
   // Searches for an image to paste here.

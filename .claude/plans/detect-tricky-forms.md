@@ -1,16 +1,22 @@
 # Detect a word's tricky forms, in place of blank variant boxes
 
-**Order**: PR 1 first, then PRs 2 to 5 in parallel, then PR 6.
+**Order**: PRs 1 to 4 in parallel, then PR 5.
 
 ## Context
 
 A word can have a card for a “tricky form”, a single form that is hard to guess, such as “good tables” for
-שולחנות טובים. A learner gets one in two ways. The app notices an irregular plural and offers to fill a card in, or
+שולחנות טובים. A learner gets one in two ways. The app notices an irregular plural and offers a card for it, or
 the learner clicks “+ Add a card for a tricky form” and writes both sides.
 
 The button asks a beginner to know which forms are tricky, and to write them with niqqud. The Reading hint had the same
-problem, and now the app finds the words that need one. This plan does the same for tricky forms. The app finds more kinds of
-tricky form, says why each is tricky, and offers a card in one click. Then the button goes.
+problem, and now the app finds the words that need one. This plan does the same for tricky forms. The “Tricky forms” section
+already says why a plural is tricky, and offers a card in one click. The app will find more kinds of tricky form. Then the
+button goes.
+
+`trickyFormOffers` in `packages/card/src/checks/tricky-form-offers.ts` lists a word's offers, those to offer first before the
+rest. Each kind is a function beside it, as `irregular-plurals.ts` is, and gives the form, its reason, the English and the
+answer. A new kind also adds to `TrickyFormReason`, and its sentence to `TrickyForms.svelte`. `tricky-forms.svelte.ts`
+decides which offers show, and what checking one does.
 
 ### What was established
 
@@ -18,7 +24,7 @@ Measured on 2026-12-31, on my deck's 115 words (read-only), the local index and 
 spellings in film subtitles:
 
 - **Detection already finds most tricky forms I chose.** 19 of my words have one, all of them nouns. The rule for plurals finds
-  17. It misses כלבה, which PR 2 finds, and מכוניות, which is regular. No word has a second one.
+  17. It misses כלבה, which PR 1 finds, and מכוניות, which is regular. No word has a second one.
 - **All 4 suggestions I left were compounds of בית**, such as בית ספר, whose plural I already practice with בית.
 - **I drop the “good” where the ending agrees with the gender.** I wrote “houses” for בתים, not “good houses”.
 - **About 1 in 6 common nouns has an irregular plural by the rule in `plural.ts`**: 81 of the 492 that have a plural and a gender,
@@ -60,23 +66,20 @@ Tried in throwaway collections on Anki 26.09.5:
 - **The button for blank boxes goes.** A form that the app misses can be its own word, which gives it Reading and Listening
   cards too. Examples are ברוכה הבאה, אשתי and קח. *Rejected: a list of the word's forms to choose from, because it keeps the
   idea that a beginner has to understand. Rejected: the button for phrases alone, because it is for very few words.*
-- **The offers go under the name “Tricky forms”**, in one place that shows only when the app finds a form, or the word already has
-  such a card. That place takes over from both the box under “Grammar” and the “Tricky forms” row.
-- **That place is a section of its own, right after “Grammar”**, as the Reading hint has. `simplify-word-form.md` folds the
+- **The offers go in the “Tricky forms” section**, which shows only when the app finds a form, or the word already has such a card.
+- **That section comes right after “Grammar”**, as the Reading hint has. `simplify-word-form.md` folds the
   grammar into one line, and the section shows either way. *Rejected: under the grammar's line, because it would mix what is
   already filled in with a choice to make. Rejected: in “Make your cards better”, because it is far from the plural and
   easy to miss under the examples.*
-- **The line “Your word needs only the parts above” goes**, since this section is optional and above it. The stars and the save
-  bar still say what a word needs. Comments stay in “Make your cards better”, where `simplify-word-form.md` gives them a row
-  of their own.
 - **Each offer gives its reason, then the checkbox**:
 
   > שֻׁלְחָנוֹת ends in ־ות, like most feminine plurals, but the word is masculine.
   >
   > ☐ Add a card for שֻׁלְחָנוֹת טוֹבִים, “good tables”
 
-- **Checking the box shows the English and the Hebrew to edit, and a place for images.** Unchecking empties them. The box counts as
-  checked while a tricky form's answer holds the form, as `PluralHints.svelte` works out now, so nothing records it.
+- **Checking the box shows the English and the Hebrew to edit, and a place for images.** Unchecking empties them. The box stays
+  checked while the learner rewrites the fields, so they never go away under the cursor. A word restored after Anki restarts starts
+  checked where a tricky form's answer holds the form.
 - **A form that Anki already has a card for shows its fields with no checkbox**, because emptying a field doesn't remove the card from Anki.
 - **A word shows at most two offers**, since the note type has room for two. A plural comes before a feminine.
 - **The add-on has no code for Anki's old names**, “Variant 1” and its fields, because only my partner and I have them. I
@@ -129,27 +132,7 @@ Tried in throwaway collections on Anki 26.09.5:
 - **The back already names the word in its gender's color, without טוב.** For a verb it shows the infinitive and past, then the
   present and future, which is where “he” shows.
 
-## PR 1: Offer tricky forms in one place
-
-- One “Tricky forms” section takes the place of `TrickyFormsRow.svelte` and `PluralHints.svelte`, with the offers and checkboxes
-  above. The button for blank boxes still works until PR 6, and the fields it opens show in the section.
-- `ReadingHint.svelte` tells a screen reader that its section comes after “Grammar”, which is no longer true for a word with
-  an offer.
-- `pluralHints` becomes one kind in a function for all kinds, in `packages/card/src/checks/`, so that PRs 2 to 5 each add a kind.
-  A kind gives the form, its reason, the English and the answer.
-- A compound asks Anki once whether the deck has its first word, through the allowlisted `findNotes`.
-- A checked form with no English says so: “Write the English for כַּלְבָּה. Without the English, Anki won't make the card.” Today such a
-  word silently gets no card.
-- A tricky form still has no checkbox among the cards that the save bar offers, in `card-choice.svelte.ts`.
-- Tests: a unit test for the two-offer limit and the order. A module test for checking, unchecking, and a form that Anki has a card
-  for. A component test that a checked box reaches the note, and one for a compound with and without its first word in the deck.
-  They replace the tests of the “Use … as” button.
-- Screenshots: the `tricky-forms` spec has an offer, a checked offer and a form that Anki has a
-  card for, at both widths.
-- The site: “Practice an irregular form” in `better-cards.mdx`, “Forms that are easy to get wrong” in `cards.mdx`, and
-  `/refresh-showcase` for `extras-tricky-form`.
-
-## PR 2: Offer a feminine that sounds different
+## PR 1: Offer a feminine that sounds different
 
 - One function compares a masculine and its feminine, for nouns and adjectives. It flags “o” that becomes “u”, and a first
   segol that becomes another sound. A segol that becomes a tsere isn't flagged, since both are “e”.
@@ -171,7 +154,7 @@ Tried in throwaway collections on Anki 26.09.5:
 - Tests: unit tests for כלב, מלך, דוב, אדום and מתוק, and for חתול, גדול, שף and בן זוג, which aren't flagged. One for a noun whose
   feminine has no entry.
 
-## PR 3: Offer a verb's future
+## PR 2: Offer a verb's future
 
 - The index keeps the pointed future for “I”, so `INDEX_SCHEMA_VERSION` and the add-on's copy go up, and a release needs the new
   dictionary, as the README says.
@@ -188,7 +171,7 @@ Tried in throwaway collections on Anki 26.09.5:
   two “I” forms, a verb in the deck with no entry picked, a meaning with “To” and one without “to”. The
   dictionary's own test covers the new fact.
 
-## PR 4: Make a number's feminine the word
+## PR 3: Make a number's feminine the word
 
 - For a Wiktionary number with a feminine, `dictionary-entry.ts` makes the feminine the word. Its spelling without niqqud is the title of
   the feminine's own entry. שמונה has no entry for its feminine, but both genders share one spelling there. Without either, the
@@ -201,7 +184,7 @@ Tried in throwaway collections on Anki 26.09.5:
 - Tests: שלוש, שלושה and “three” all fill in שלוש. One each for שמונה, עשר, 13, which has two spellings of its feminine, and 20, which has one
   form.
 
-## PR 5: Offer a preposition with “me”
+## PR 4: Offer a preposition with “me”
 
 - The list holds each preposition's form with niqqud and its English, such as “with me”. Each is checked against Pealim, and
   against Wiktionary where it has the form. The PR says where each came from.
@@ -209,10 +192,11 @@ Tried in throwaway collections on Anki 26.09.5:
 - The offer goes by the word and the part of speech, so עם, “a people”, gets none.
 - Tests: one on the list, one that isn't, and the noun עם.
 
-## PR 6: Remove the button for blank boxes
+## PR 5: Remove the button for blank boxes
 
 - “+ Add a card for a tricky form” and “+ Add a card for another tricky form” go. So does what only they used:
-  `showTrickyForm` and `trickyFormWaits` in `optional-fields.svelte.ts`, and the help in `field-help.ts` on how to write one.
+  `writeOwn`, `canWriteOwn` and `count` in `tricky-forms.svelte.ts`, `isByHand` in the components, and the help in
+  `field-help.ts` on how to write one.
 - `writing-for-learners.md` names tricky forms beside the Reading hint, as a part with no button because the app knows which words
   need it.
 - The site says to add any other form as its own word. That covers “Practice the female form of a word” in `better-cards.mdx`.
@@ -222,10 +206,9 @@ Tried in throwaway collections on Anki 26.09.5:
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`, and the screenshot specs of the sections it changes.
-- PRs 2 and 3: `pnpm build`, then `just lint && just check && just test`.
-- PRs 2 to 5: run the new rule over the index's common words, and read what it flags. If more than about 1 in 5 looks
+- PRs 1 and 2: `pnpm build`, then `just lint && just check && just test`.
+- PRs 1 to 4: run the new rule over the index's common words, and read what it flags. If more than about 1 in 5 looks
   regular, fix the rule before the offer ships.
-- PR 1, in `pnpm sandbox`: add שולחן with its card, reopen it, and check that the fields show with no checkbox.
 
 ## Reworking my deck
 
@@ -241,12 +224,12 @@ card helper stops at a field whose name it doesn't know, and an import can renam
 4. Add or save a word, which updates the cards. Then sync every device.
 5. Export my deck. On my partner's computer, install the same release, import the deck, and sync. If a “Hebrew+” note type shows
    up, rename the fields and card types there by hand instead, as in step 3.
-6. Once PR 3 is released, open these 7 verbs, and check the box for each one's future: ללמוד, לאכול, ללכת, לשבת, לדעת, לקחת and לתת.
+6. Once PR 2 is released, open these 7 verbs, and check the box for each one's future: ללמוד, לאכול, ללכת, לשבת, לדעת, לקחת and לתת.
    Where no box shows, pick the verb's Wiktionary entry first.
 7. Change אישה to ask for “good women”, נָשִׁים טוֹבוֹת. Its plural ends in ־ים, and only an answer with טוֹבוֹת gets the line that says so.
 8. Decide whether מכוניות is worth its card, since the plural is regular. To drop the card, empty both fields, save, and then
    choose Tools › Empty Cards in Anki.
-9. Add the numbers after PR 4, so that each starts from its feminine.
+9. Add the numbers after PR 3, so that each starts from its feminine.
 
 11 of my 19 cards get the line that says why with no change: רחוב, שדה תעופה, מלון, אבא, כיסא, שולחן, עיפרון, ציפור, כנף, עיר and דרך.
 

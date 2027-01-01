@@ -3,7 +3,7 @@
 import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebrew.json' with {
   type: 'json',
 };
-import { fireEvent, screen, within } from '@testing-library/svelte';
+import { fireEvent, screen } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
 import { kelevNote, loadedNote } from '#tests/real-notes.ts';
 import {
@@ -380,61 +380,6 @@ describe('CardEditor', () => {
 
       await choosePartOfSpeech('Verb');
       expect(screen.getByText('Which part of speech?').closest('details')).toBe(fold);
-    });
-  });
-
-  describe('an irregular plural', () => {
-    test('offers to fill the first free tricky form with it', async () => {
-      await renderConnectedEditor();
-      await fillInputs({ word: 'שולחן', wordPointed: 'שֻׁלְחָן', gloss: 'table' });
-      await chooseNoun('Masculine');
-      await typeInto(input('Masculine plural, with niqqud'), 'שֻׁלְחָנוֹת');
-      await addTrickyForm();
-      await typeInto(noteField('Tricky form 1: Hebrew answer, with niqqud'), 'שֻׁלְחָן');
-
-      const hint = screen.getByRole('region', { name: 'Irregular plural' });
-      expect(hint.textContent).toContain('the noun is masculine, but its plural ends in ־ות');
-      await fireEvent.click(within(hint).getByRole('button', { name: /as Tricky form 2/ }));
-
-      expect(noteField('Tricky form 2: Hebrew answer, with niqqud').value).toBe('שֻׁלְחָנוֹת טוֹבִים');
-      expect(noteField('Tricky form 2: English prompt').value).toBe('good tables');
-      expect(hint.textContent).toContain('Tricky form 2 already has this plural.');
-    });
-
-    describe('when the free tricky form already has a prompt', () => {
-      test('keeps the prompt', async () => {
-        await renderConnectedEditor();
-        await fillInputs({ word: 'שולחן', wordPointed: 'שֻׁלְחָן', gloss: 'table' });
-        await chooseNoun('Masculine');
-        await typeInto(input('Masculine plural, with niqqud'), 'שֻׁלְחָנוֹת');
-        await addTrickyForm();
-        await typeInto(noteField('Tricky form 1: English prompt'), 'tables');
-
-        const hint = screen.getByRole('region', { name: 'Irregular plural' });
-        await fireEvent.click(within(hint).getByRole('button', { name: /as Tricky form 1/ }));
-
-        expect(noteField('Tricky form 1: Hebrew answer, with niqqud').value).toBe('שֻׁלְחָנוֹת טוֹבִים');
-        expect(noteField('Tricky form 1: English prompt').value).toBe('tables');
-      });
-    });
-
-    describe('once both tricky forms hold other answers', () => {
-      test('says so, and offers nothing', async () => {
-        await renderConnectedEditor();
-        await fillInputs({ word: 'שולחן', wordPointed: 'שֻׁלְחָן', gloss: 'table' });
-        await chooseNoun('Masculine');
-        await typeInto(input('Masculine plural, with niqqud'), 'שֻׁלְחָנוֹת');
-        await addTrickyForm();
-        await typeInto(noteField('Tricky form 1: Hebrew answer, with niqqud'), 'שֻׁלְחָן');
-        await fireEvent.click(
-          screen.getByRole('button', { name: '+ Add a card for another tricky form' }),
-        );
-        await typeInto(noteField('Tricky form 2: Hebrew answer, with niqqud'), 'שֻׁלְחָן גָּדוֹל');
-
-        const hint = screen.getByRole('region', { name: 'Irregular plural' });
-        expect(hint.textContent).toContain('This word already has two tricky forms');
-        expect(within(hint).queryByRole('button')).toBeNull();
-      });
     });
   });
 

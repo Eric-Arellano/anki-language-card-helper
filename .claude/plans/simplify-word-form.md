@@ -9,8 +9,8 @@ Wiktionary entry, it shows each thing that the entry filled in as a field to edi
 speech and the grammar on every word, and rarely changes either.
 
 This plan makes the form show what needs the learner, and sum up the rest. It covers the part of speech, the grammar, what
-shows before a word is chosen, and Comments. `detect-tricky-forms.md` has the “Tricky forms” section, in its PR “Offer tricky forms
-in one place”. Neither plan waits for the other.
+shows before a word is chosen, and Comments. `detect-tricky-forms.md` has the “Tricky forms” section, which finds more
+kinds of form with each of its PRs. Neither plan waits for the other.
 
 [A mockup](https://claude.ai/artifact/7dT3p8oqb8cG2pWEWs2gtR) shows the form as it will be, with this plan and those for tricky
 forms and for “Fill in the rest with Claude” done. Only my Claude account can open it. Where it differs from a plan, the plan
@@ -138,8 +138,6 @@ subtitles:
   and `InputLink.svelte` finds its input by id. It does nothing when the input isn't there.
 - “Edit” is “Edit grammar” to a screen reader, because each of the deck's words has an “Edit” too.
 - The part of speech starts the line, but its chips stay where they are until PR 2.
-- The box for an irregular plural stays in view under the line, if `detect-tricky-forms.md` hasn't replaced it yet. A hint
-  that only “Edit” shows would never be seen.
 - `writing-for-learners.md` gains the rule: what Wiktionary filled in shows as one line, and opens when it needs the
   learner.
 - The site: `/he/adding-words/` says to read the line, and to click “Edit” to change something. Take `guide-grammar` again with

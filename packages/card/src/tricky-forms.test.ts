@@ -1,8 +1,7 @@
 import { realNote } from '@anki-hebrew/anki/testing/real-notes.ts';
 import { describe, expect, test } from 'vitest';
-import { emptyCardDraft } from './draft.ts';
 import { draftFromNote } from './note/from-note.ts';
-import { blankTrickyForm, takesTrickyForms, trickyFormsUsed } from './tricky-forms.ts';
+import { blankTrickyForm, isBlankTrickyForm, makesCard, takesTrickyForms } from './tricky-forms.ts';
 
 describe('takesTrickyForms', () => {
   test.each([
@@ -15,42 +14,20 @@ describe('takesTrickyForms', () => {
   });
 });
 
-describe('trickyFormsUsed', () => {
-  const kelev = draftFromNote(realNote('כלב')).trickyForms;
-  const [{ prompt, answer, images }] = kelev;
-  const blank = blankTrickyForm();
-
-  test('counts the tricky form a note holds', () => {
-    expect(trickyFormsUsed(kelev)).toBe(1);
-  });
-
-  test('counts none for a note whose tricky forms are blank', () => {
-    expect(trickyFormsUsed(draftFromNote(realNote('חתול')).trickyForms)).toBe(0);
-  });
-
-  test('counts none for a new card, or for only spaces', () => {
-    expect(trickyFormsUsed(emptyCardDraft().trickyForms)).toBe(0);
-    expect(trickyFormsUsed([{ ...blank, prompt: ' \n' }, blank])).toBe(0);
-  });
+describe('a tricky form', () => {
+  const [{ prompt, answer, images }] = draftFromNote(realNote('כלב')).trickyForms;
 
   test.each([
-    ['a prompt', { prompt }],
-    ['an answer', { answer }],
-    ['an image', { images }],
-  ])('counts one with only %s', (_, part) => {
-    expect(trickyFormsUsed([{ ...blank, ...part }, blank])).toBe(1);
-  });
-
-  test('counts the blank first before a second in use', () => {
-    expect(trickyFormsUsed([blank, { ...blank, answer }])).toBe(2);
-  });
-
-  test('counts both when both are in use', () => {
-    expect(
-      trickyFormsUsed([
-        { ...blank, prompt },
-        { ...blank, answer },
-      ]),
-    ).toBe(2);
+    { name: 'nothing', parts: {}, blank: true, card: false },
+    { name: 'only spaces', parts: { prompt: ' \n', answer: ' ' }, blank: true, card: false },
+    { name: 'only a prompt', parts: { prompt }, blank: false, card: false },
+    { name: 'only an answer', parts: { answer }, blank: false, card: false },
+    { name: 'only an image', parts: { images }, blank: false, card: false },
+    { name: 'a prompt and an answer', parts: { prompt, answer }, blank: false, card: true },
+    { name: 'an image and an answer', parts: { images, answer }, blank: false, card: true },
+  ])('with $name', ({ parts, blank, card }) => {
+    const trickyForm = { ...blankTrickyForm(), ...parts };
+    expect(isBlankTrickyForm(trickyForm)).toBe(blank);
+    expect(makesCard(trickyForm)).toBe(card);
   });
 });

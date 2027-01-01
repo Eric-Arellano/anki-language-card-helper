@@ -1,13 +1,50 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import {
   addTrickyForm,
   attachImages,
-  betterCardsRow,
+  checkTrickyForm,
+  openNoteFromDeck,
   pickWiktionaryEntry,
+  sectionTitled,
+  teachOnlyMeaning,
   typeWordIntoNewCard,
 } from './lib/editor.ts';
 import { expectScreenshots } from './lib/screenshots.ts';
 import { test } from './lib/test.ts';
+
+test.describe('for שולחן, whose plural has the ending of the other gender', () => {
+  test.beforeEach(async ({ page }) => {
+    await typeWordIntoNewCard(page, 'שולחן');
+    await pickWiktionaryEntry(page, /^table/);
+    await teachOnlyMeaning(page, 'table');
+  });
+
+  test('offer', async ({ page }) => {
+    await expectScreenshots(trickyForms(page), 'offer');
+  });
+
+  test('checked', async ({ page }) => {
+    await checkTrickyForm(page);
+    await expectScreenshots(trickyForms(page), 'checked');
+  });
+});
+
+// One checked, whose English the app can't write, and one not.
+test('two-offers', async ({ page }) => {
+  await typeWordIntoNewCard(page, 'אב');
+  await pickWiktionaryEntry(page, /^father/);
+  await teachOnlyMeaning(page, 'father');
+  await page.getByLabel('Feminine plural, with niqqud').fill('אִמָּהוֹת');
+  await trickyForms(page).getByText('Add a card for אִמָּהוֹת').click();
+  await expect(page.getByText('Write the English for')).toBeVisible();
+  await expectScreenshots(trickyForms(page), 'two-offers');
+});
+
+test('in-anki', async ({ page }) => {
+  await openNoteFromDeck(page, 'כלב');
+  await expect(trickyForms(page).getByRole('img')).toHaveJSProperty('complete', true);
+  await expectScreenshots(trickyForms(page), 'in-anki');
+});
 
 test('images-without-an-answer', async ({ page }) => {
   await typeWordIntoNewCard(page, 'ספר');
@@ -15,5 +52,9 @@ test('images-without-an-answer', async ({ page }) => {
   await addTrickyForm(page);
   await attachImages(page, 'Images for Tricky form 1: English prompt', 'tabby-cat.jpg');
   await expect(page.getByText("Anki won't make a card with these images until")).toBeVisible();
-  await expectScreenshots(betterCardsRow(page, 'Tricky forms'), 'images-without-an-answer');
+  await expectScreenshots(trickyForms(page), 'images-without-an-answer');
 });
+
+function trickyForms(page: Page) {
+  return sectionTitled(page, 'Tricky forms');
+}
