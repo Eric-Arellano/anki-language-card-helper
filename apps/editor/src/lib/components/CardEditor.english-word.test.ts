@@ -12,6 +12,7 @@ import {
   choosePartOfSpeech,
   descriptions,
   dictionarySection,
+  editGrammar,
   input,
   renderConnectedEditor,
   saveBar,
@@ -57,6 +58,7 @@ describe('CardEditor', () => {
       await pick(/כֶּלֶב/);
 
       expect(input('Hebrew word, without niqqud').value).toBe('כלב');
+      await editGrammar();
       expect(input('Hebrew word, with niqqud').value).toBe('כֶּלֶב');
       const added = await addToDeck(requests);
       expect(added).toMatchObject({ fields: { Word: 'כלב', 'Word pointed': 'כֶּלֶב' } });

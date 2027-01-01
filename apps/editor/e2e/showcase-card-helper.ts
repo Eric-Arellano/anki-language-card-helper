@@ -74,12 +74,9 @@ test.describe('the guide to adding ספר', () => {
 
   test('guide-grammar', async ({ page }) => {
     await pickWiktionaryEntry(page, 'book');
-    await fitWindowToPage(page, NARROW);
-    await saveBetween(
-      page.getByRole('group', { name: /^Gender\b/ }),
-      page.getByLabel('Masculine plural, with niqqud'),
-      'guide-grammar',
-    );
+    await fitWindowToPage(page, HALF);
+    const grammar = sectionTitled(page, 'Grammar');
+    await saveBetween(grammar, grammar, 'guide-grammar');
   });
 
   test('guide-reading-hint', async ({ page }) => {

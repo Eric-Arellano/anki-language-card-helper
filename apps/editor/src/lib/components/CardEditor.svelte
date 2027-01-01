@@ -29,6 +29,7 @@ import { createReadingHint } from './fields/reading-hint.svelte.ts';
 import TrickyForms from './fields/TrickyForms.svelte';
 import { createTrickyForms } from './fields/tricky-forms.svelte.ts';
 import GrammarSection from './grammar/GrammarSection.svelte';
+import { createGrammarFields } from './grammar/grammar-fields.svelte.ts';
 import { createAnkiSetup } from './header/anki-setup.svelte.ts';
 import Header from './header/Header.svelte';
 import { createDeckWords } from './meanings/deck-words.svelte.ts';
@@ -98,6 +99,7 @@ const lookup = createWordLookup({
 const word = $derived(hebrewWord(draft.inputs));
 const optionalFields = createOptionalFields({ draft, inAnki: opened?.draft });
 const trickyFormsState = createTrickyForms({ draft, held: () => held, anki: readOnlyAnki });
+const grammarFields = createGrammarFields({ draft, lookup, isInAnki: () => inAnki !== undefined });
 const ankiSetup = createAnkiSetup();
 
 // What the save bar reviews and saves. Each edit makes another rather than changing this one, so a
@@ -223,7 +225,8 @@ $effect(() => keepWordInProgress(wordInProgress));
     bind:inputs={draft.inputs}
     bind:edits={draft.edits}
     {held}
-    choices={lookup.choices}
+    {lookup}
+    {grammarFields}
     {unoffered}
   />
 
@@ -269,6 +272,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     hasAddedWord={ankiSetup.current.hasAddedWord}
     onsaved={saved}
     onloadagain={loadAgain}
+    onlink={grammarFields.show}
     {claudeReady}
     {onclaudeoff}
     draftBlocker={draftBlocker(draft, ankiSetup.current, readingHint)}

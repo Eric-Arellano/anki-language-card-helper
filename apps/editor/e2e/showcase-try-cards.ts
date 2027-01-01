@@ -10,6 +10,7 @@ import type { Page } from '@playwright/test';
 import {
   addToDeck,
   attachImages,
+  editGrammar,
   pickWiktionaryEntry,
   sectionTitled,
   teachOnlyMeaning,
@@ -117,6 +118,7 @@ test('try-cards', async ({ page, sandbox }) => {
 async function addWord(page: Page, word: Word): Promise<Record<string, string>> {
   await typeWordIntoNewCard(page, word.typed);
   await pickWiktionaryEntry(page, word.entry);
+  await editGrammar(page);
   const grammar = await grammarFilledIn(page);
 
   const meanings = sectionTitled(page, 'Meanings');

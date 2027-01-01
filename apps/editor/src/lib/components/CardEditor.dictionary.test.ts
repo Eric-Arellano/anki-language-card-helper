@@ -16,6 +16,7 @@ import {
   chooseNoun,
   chosenPreposition,
   dictionarySection,
+  editGrammar,
   fillInputs,
   fillVerb,
   input,
@@ -184,6 +185,7 @@ describe('CardEditor', () => {
       await typeInto(wordInput(), 'שלחן');
 
       expect(screen.getByText('Filled in from Wiktionary:')).toBeTruthy();
+      await editGrammar();
       expect(input('Hebrew word, with niqqud').value).toBe('שֻׁלְחָן');
       expect(
         dictionarySection().getByRole('link', { name: 'Wiktionary' }).getAttribute('href'),
@@ -224,6 +226,7 @@ describe('CardEditor', () => {
   test('fills a verb’s infinitive, forms, binyan and root, and only suggests its preposition', async () => {
     const requests = await renderConnectedEditor({ lookup: foundInDictionary(chikaEntry) });
     await pickEntry(chikaEntry);
+    await editGrammar();
 
     expect(input('Infinitive, without niqqud').value).toBe('לחכות');
     expect(input('Infinitive, with niqqud').value).toBe('לְחַכּוֹת');
@@ -269,7 +272,6 @@ describe('CardEditor', () => {
       await renderConnectedEditor({ lookup: foundInDictionary(amarEntry) });
       await pickEntry(amarEntry);
       expect(input('Infinitive, without niqqud').value).toBe('');
-      expect(input('Infinitive, with niqqud').value).toBe('');
       expect(
         within(infinitiveChoices()).getByText(
           wholeText('Wiktionary has two infinitives for אָמַר. Choose one:'),
@@ -283,6 +285,7 @@ describe('CardEditor', () => {
     test('fills both spellings from the one chosen, and from another chosen after', async () => {
       await renderConnectedEditor({ lookup: foundInDictionary(amarEntry) });
       await pickEntry(amarEntry);
+      await editGrammar();
       await fireEvent.click(infinitive('לוֹמַר'));
       expect(input('Infinitive, without niqqud').value).toBe('לומר');
       expect(input('Infinitive, with niqqud').value).toBe('לוֹמַר');
@@ -300,6 +303,7 @@ describe('CardEditor', () => {
         lookup: foundInDictionary({ ...amarEntry, verb: { ...amarEntry.verb, infinitives } }),
       });
       await pickEntry(amarEntry);
+      await editGrammar();
       await fireEvent.click(infinitive('לוֹמַר'));
       await fireEvent.click(infinitive('לֵאמֹר'));
       expect(input('Infinitive, without niqqud').value).toBe('');
@@ -309,22 +313,34 @@ describe('CardEditor', () => {
   });
 
   describe('for an entry with two values for a form', () => {
+    test('asks which to use, and fills in the one chosen', async () => {
+      await renderConnectedEditor({ lookup: foundInDictionary(kanafEntry) });
+      await pickEntry(kanafEntry);
+      expect(
+        screen.getByText(wholeText('Wiktionary has two plurals for כָּנָף. Choose one:')),
+      ).toBeTruthy();
+
+      const offered = within(screen.getByRole('group', { name: 'Choices for plural' }));
+      await fireEvent.click(offered.getByRole('button', { name: 'כְּנָפַיִם' }));
+      expect(screen.getByText(wholeText('Wiktionary has two plurals for כָּנָף.'))).toBeTruthy();
+      await editGrammar();
+      expect(input('Plural, with niqqud').value).toBe('כְּנָפַיִם');
+    });
+
     test.each([
       ['a noun', kanafEntry, 'Plural, with niqqud', 'כְּנָפַיִם'],
       ['a verb', chadarEntry, 'Future for “he”, with niqqud', 'יַחְדֹּר'],
       ['an adjective', yisraeliEntry, 'Masculine plural, with niqqud', 'יִשְׂרְאֵלִים'],
-    ])(
-      'leaves it blank, and fills it with the one chosen, for %s',
-      async (_, entry, label, form) => {
-        await renderConnectedEditor({ lookup: foundInDictionary(entry) });
-        await pickEntry(entry);
-        expect(input(label).value).toBe('');
+    ])('offers them beside the field once it shows, for %s', async (_, entry, label, form) => {
+      await renderConnectedEditor({ lookup: foundInDictionary(entry) });
+      await pickEntry(entry);
+      await editGrammar();
+      expect(input(label).value).toBe('');
 
-        const offered = screen.getByRole('group', { name: `Choices for ${label}` });
-        await fireEvent.click(within(offered).getByRole('button', { name: form }));
-        expect(input(label).value).toBe(form);
-      },
-    );
+      const offered = screen.getByRole('group', { name: `Choices for ${label}` });
+      await fireEvent.click(within(offered).getByRole('button', { name: form }));
+      expect(input(label).value).toBe(form);
+    });
   });
 
   describe('for an entry without niqqud', () => {

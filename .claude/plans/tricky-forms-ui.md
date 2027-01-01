@@ -1,7 +1,6 @@
 # Fill in tricky forms by default, each as one line
 
-**Order**: PRs in sequence, after “Show the grammar as one line” in `simplify-word-form.md`. `detect-tricky-forms.md` finds more
-kinds of form, and neither plan waits for the other.
+**Order**: PRs in sequence. `detect-tricky-forms.md` finds more kinds of form, and neither plan waits for the other.
 
 ## Context
 
@@ -39,7 +38,8 @@ Only my Claude account can open it. Where it differs from this plan, the plan wi
 
 ### One line for each form
 
-- **A form shows as one line**, like the grammar in `simplify-word-form.md`, with its reason above it until Anki has the form:
+- **A form shows as one line**, with its reason above it until Anki has the form. The grammar has a label over each value instead,
+  but a form has only its English and its Hebrew, which need no labels:
 
   > Tricky forms  “Turn off” “Edit”
   >

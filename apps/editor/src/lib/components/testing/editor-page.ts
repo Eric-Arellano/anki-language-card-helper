@@ -164,6 +164,11 @@ export async function typeInto(element: HTMLElement, value: string) {
   await fireEvent.input(element, { target: { value } });
 }
 
+/** Shows the grammar's fields, which wait behind a line once an entry is picked. */
+export async function editGrammar() {
+  await fireEvent.click(screen.getByRole('button', { name: 'Edit grammar' }));
+}
+
 export async function choosePartOfSpeech(label: string) {
   await fireEvent.click(screen.getByRole('radio', { name: label }));
 }

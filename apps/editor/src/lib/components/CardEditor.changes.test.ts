@@ -6,6 +6,7 @@ import { kelevNote, loadedNote } from '#tests/real-notes.ts';
 import {
   choosePartOfSpeech,
   claudeAnswered,
+  editGrammar,
   englishMeanings,
   exampleRows,
   fillInputs,
@@ -39,6 +40,7 @@ describe('CardEditor', () => {
   describe('while editing a note', () => {
     test('marks a changed value with what Anki holds, and restores it', async () => {
       await renderConnectedEditor({}, kelevNote());
+      await editGrammar();
       await typeInto(input(PLURAL), 'כְּלָבוֹת');
 
       expect(marker(PLURAL)).toBe('Was “כְּלָבִים” · Restore');
@@ -61,6 +63,7 @@ describe('CardEditor', () => {
 
     test('lists the fields a save would change', async () => {
       await renderConnectedEditor({}, kelevNote());
+      await editGrammar();
       await typeInto(input(PLURAL), 'כְּלָבוֹת');
       expect(await saveBar().findByText('Will change: Other forms')).toBeTruthy();
     });
@@ -68,6 +71,7 @@ describe('CardEditor', () => {
     test('names each field the review changes as the editor does', async () => {
       await renderConnectedEditor({}, kelevNote());
       await typeInto(noteField('Tricky form 1: Hebrew answer, with niqqud'), 'כַּלְבָּה קְטַנָּה');
+      await editGrammar();
       await typeInto(input('Hebrew word, with niqqud'), 'כֶלֶב');
       await pressCmdEnter();
       const terms = saveBar()
@@ -82,6 +86,7 @@ describe('CardEditor', () => {
 
     test('marks a changed chip by its label, and restores it', async () => {
       await renderConnectedEditor({}, kelevNote());
+      await editGrammar();
       await fireEvent.click(screen.getByRole('radio', { name: 'Feminine' }));
 
       expect(groupMarker('Gender')).toBe('Was “Masculine” · Restore');
@@ -231,6 +236,7 @@ describe('CardEditor', () => {
     describe('after a save', () => {
       test('clears the markers', async () => {
         await renderConnectedEditor({ notes: [kelevNote()] }, kelevNote());
+        await editGrammar();
         await typeInto(input(PLURAL), 'כְּלָבוֹת');
         await readingsLookedUp();
         await fireEvent.click(screen.getByRole('button', { name: 'Check and save' }));
