@@ -78,7 +78,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
     failed 9.1% of reviews, against 8.2% for Writing cards as a whole.*
 - **A tricky form's front says “not a form of אוטו”**, from the names in `Meanings`, so nothing more is written or kept up to
   date. The README of `note-type/` says why.
-- **Each meaning names its own**, so לבוא says “not לרצות” only beside “to want”.
+- **Each meaning names its own**, so לרצות says “not לבוא” only beside “to want”.
 - **Brackets win where only one word is right.** A meaning whose brackets already tell it apart, by `asidesTellApart`,
   names nothing. So “to know (a fact)” stands alone, and a plain “to know” beside it still names the other.
 - **A label such as “(formal)” or “(colloquial)” doesn't tell words apart**, by `asidesTellApart`, since both
@@ -167,6 +167,9 @@ It has two commands, so that what the free one finds can be read before paying f
   - Only a split gets the second request.
   - It prints an estimate and stops unless given `--yes`. `--limit 40` tries a sample.
   - The batch's ID is saved in `data/`, so a run that was interrupted picks up its answers rather than paying again.
+- **A sample of 40 decides whether the list is made at all.** I read its verdicts before the full run is paid for or PR 3 is
+  started. If fewer than about 3 in 4 of its splits would help a learner, even after a change to the prompt, drop the list and
+  PR 3.
 - A full run is very roughly $5 to $10 with Opus at medium effort, as the app uses. Run 40 first, read them, and work out
   the real cost from that. **Both cost money, so ask me first.**
 - A batch can't take `fallbacks`, so its settings are `REQUEST_SETTINGS` without that and its beta. A refused, failed or
@@ -202,7 +205,7 @@ It has two commands, so that what the free one finds can be read before paying f
 - PR 1: `pnpm build`, then `just lint && just check && just test`.
 - Each PR that changes the editor: the screenshot specs of `meanings`, `examples` or `save`,
   looking at each new image. Each PR that changes the site: `pnpm site`, at a phone's width too.
-- For PR 2, read 50 of the splits. If fewer than about 3 in 4 would help a learner, change the prompt before the full run.
+- For PR 2, read every verdict in the sample of 40. About 8 of them will be splits, so try more if they don't settle it.
 - Before PR 1 is released, run the steps below in two `just sandbox-anki` profiles that share a deck.
 
 ## Moving our cards
