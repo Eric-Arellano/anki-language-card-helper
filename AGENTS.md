@@ -150,6 +150,8 @@ is a flake: name it in your report, but don't stop to fix it unless asked.
   you see a better way, and say in the PR what you changed.
 - **A PR that does a step of a plan also updates the plan.** Run `/plan-advance` before you open the PR,
   without being asked.
+- **A PR that needs a change by hand in an Anki that already has our cards adds it to `.claude/upgrade-our-ankis.md`**,
+  such as a renamed field or a new deck option. Only my partner and I need it, so the add-on gets no code for it.
 - **Keep PRs as small and focused as feasible**, for review and for `git bisect`. We squash-merge, so
   a PR can have as many commits as you want. Use "prefactor" PRs that refactor in anticipation of a
   feature without adding it yet.

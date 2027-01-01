@@ -24,65 +24,61 @@
         "value": "1. to walk, go <span class=\"prep\"><bdi lang=\"he\">לְ־</bdi></span><br>2. to happen, go on<span class=\"no-prep\"></span><br>3. to go away, depart<span class=\"no-prep\"></span><br>4. to go away from, leave (a place) <span class=\"prep\"><bdi lang=\"he\">מִ־</bdi></span>",
         "order": 4
       },
-      "Writing hint": {
+      "Reading hint": {
         "value": "",
         "order": 5
       },
-      "Reading hint": {
-        "value": "",
-        "order": 6
-      },
       "Images": {
         "value": "<img alt=\"two people walking away\" src=\"two-people-walking.jpg\">",
-        "order": 7
+        "order": 6
       },
       "Audio": {
         "value": "[sound:pronunciation_he_ללכת.mp3]",
-        "order": 8
+        "order": 7
       },
       "Part of speech": {
         "value": "verb",
-        "order": 9
+        "order": 8
       },
       "Gender": {
         "value": "",
-        "order": 10
+        "order": 9
       },
       "Forms": {
         "value": "past: הָלַךְ<br>pres: הוֹלֵךְ<br>fut: יֵלֵךְ",
-        "order": 11
+        "order": 10
       },
       "Binyan": {
         "value": "pa'al",
-        "order": 12
+        "order": 11
       },
       "Root": {
         "value": "ה־ל־ך",
-        "order": 13
+        "order": 12
       },
       "Tricky form 1 prompt": {
         "value": "",
-        "order": 14
+        "order": 13
       },
       "Tricky form 1 answer": {
         "value": "",
-        "order": 15
+        "order": 14
       },
       "Tricky form 2 prompt": {
         "value": "",
-        "order": 16
+        "order": 15
       },
       "Tricky form 2 answer": {
         "value": "",
-        "order": 17
+        "order": 16
       },
       "Examples": {
         "value": "",
-        "order": 18
+        "order": 17
       },
       "Comments": {
         "value": "",
-        "order": 19
+        "order": 18
       }
     },
     "modelName": "Hebrew",

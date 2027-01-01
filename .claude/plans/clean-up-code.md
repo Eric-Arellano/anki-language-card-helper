@@ -35,7 +35,6 @@ Surveyed on 2026-12-31, at #546:
 - **What another plan already cleans up stays out of this one:**
   - `fill-in-with-claude.md` moves `improve()` and `writeExamples()` out of their components.
   - `detect-tricky-forms.md` replaces `TrickyFormsRow.svelte` and `PluralHints.svelte`.
-  - `tell-same-english-words-apart.md` removes the Writing hint.
 - **The word's own niqqud is `wordPointed` everywhere.** An entry's, a reading's or a form's own stays `pointed`, as in
   `{ unpointed, pointed }`.
 

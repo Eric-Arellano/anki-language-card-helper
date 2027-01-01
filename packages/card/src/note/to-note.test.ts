@@ -313,13 +313,6 @@ describe('noteToSave', () => {
     );
   });
 
-  test('keeps the Writing hint Anki holds, which the form doesn’t show', () => {
-    const ima = realNote('אמא');
-    expect(noteToSave(draftFromNote(ima), ima).fieldsWith(new Map())['Writing hint']).toBe(
-      realField('אמא', 'Writing hint'),
-    );
-  });
-
   describe('while a required input is missing', () => {
     test('fills no field from the inputs', () => {
       const { inputs } = draft;

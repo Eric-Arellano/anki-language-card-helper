@@ -229,24 +229,14 @@ Tried in throwaway collections on Anki 26.09.5:
 
 ## Reworking my deck
 
-These are mine to do, and my partner's Anki needs steps 1 and 5. We share no deck until both have the new version, because the old
-card helper stops at a field whose name it doesn't know, and an import can rename the fields there.
+These are mine to do.
 
-1. Check my partner's Styling first, as `tell-same-english-words-apart.md` says under “Moving our cards”. If the card helper takes
-   it for an edit, it never gets the line that says why a plural misleads. Mine matched a recorded version on 2026-12-31.
-2. Install the release with the new names. The card helper will then say that the “Hebrew” note type has fields it doesn't know.
-3. In Anki, choose Tools › Manage Note Types, and select “Hebrew”. Click “Fields”, and rename the four “Variant” fields, such as “Variant 1
-   prompt” to “Tricky form 1 prompt”. Then click “Cards”, and rename the card types “Variant 1” and “Variant 2” to “Tricky form 1” and
-   “Tricky form 2”.
-4. Add or save a word, which updates the cards. Then sync every device.
-5. Export my deck. On my partner's computer, install the same release, import the deck, and sync. If a “Hebrew+” note type shows
-   up, rename the fields and card types there by hand instead, as in step 3.
-6. Once PR 3 is released, open these 7 verbs, and check the box for each one's future: ללמוד, לאכול, ללכת, לשבת, לדעת, לקחת and לתת.
+1. Once PR 3 is released, open these 7 verbs, and check the box for each one's future: ללמוד, לאכול, ללכת, לשבת, לדעת, לקחת and לתת.
    Where no box shows, pick the verb's Wiktionary entry first.
-7. Change אישה to ask for “good women”, נָשִׁים טוֹבוֹת. Its plural ends in ־ים, and only an answer with טוֹבוֹת gets the line that says so.
-8. Decide whether מכוניות is worth its card, since the plural is regular. To drop the card, empty both fields, save, and then
+2. Change אישה to ask for “good women”, נָשִׁים טוֹבוֹת. Its plural ends in ־ים, and only an answer with טוֹבוֹת gets the line that says so.
+3. Decide whether מכוניות is worth its card, since the plural is regular. To drop the card, empty both fields, save, and then
    choose Tools › Empty Cards in Anki.
-9. Add the numbers after PR 4, so that each starts from its feminine.
+4. Add the numbers after PR 4, so that each starts from its feminine.
 
 11 of my 19 cards get the line that says why with no change: רחוב, שדה תעופה, מלון, אבא, כיסא, שולחן, עיפרון, ציפור, כנף, עיר and דרך.
 

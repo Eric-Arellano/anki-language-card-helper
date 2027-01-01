@@ -20,65 +20,61 @@
         "value": "car (formal register)",
         "order": 3
       },
-      "Writing hint": {
+      "Reading hint": {
         "value": "",
         "order": 4
       },
-      "Reading hint": {
-        "value": "",
-        "order": 5
-      },
       "Images": {
         "value": "<div><img alt=\"a red sedan\" src=\"paste-3abbe0381a01490b6b4d495936afc25b3091fa52.jpg\"></div>",
-        "order": 6
+        "order": 5
       },
       "Audio": {
         "value": "[sound:pronunciation_he_מכונית-adf6a331c0b46a4867ddab30e9f036406b7f8999.mp3]",
-        "order": 7
+        "order": 6
       },
       "Part of speech": {
         "value": "",
-        "order": 8
+        "order": 7
       },
       "Gender": {
         "value": "",
-        "order": 9
+        "order": 8
       },
       "Forms": {
         "value": "",
-        "order": 10
+        "order": 9
       },
       "Binyan": {
         "value": "",
-        "order": 11
+        "order": 10
       },
       "Root": {
         "value": "",
-        "order": 12
+        "order": 11
       },
       "Tricky form 1 prompt": {
         "value": "",
-        "order": 13
+        "order": 12
       },
       "Tricky form 1 answer": {
         "value": "",
-        "order": 14
+        "order": 13
       },
       "Tricky form 2 prompt": {
         "value": "",
-        "order": 15
+        "order": 14
       },
       "Tricky form 2 answer": {
         "value": "",
-        "order": 16
+        "order": 15
       },
       "Examples": {
         "value": "",
-        "order": 17
+        "order": 16
       },
       "Comments": {
         "value": "",
-        "order": 18
+        "order": 17
       }
     },
     "modelName": "Hebrew",
@@ -106,65 +102,61 @@
         "value": "car (informal register)",
         "order": 3
       },
-      "Writing hint": {
+      "Reading hint": {
         "value": "",
         "order": 4
       },
-      "Reading hint": {
-        "value": "",
-        "order": 5
-      },
       "Images": {
         "value": "<div><img alt=\"a white sedan\" src=\"paste-06190fddc1f747970f9b3aae48658495fcef4de0.jpg\"></div>",
-        "order": 6
+        "order": 5
       },
       "Audio": {
         "value": "[sound:pronunciation_he_אוטו.mp3]",
-        "order": 7
+        "order": 6
       },
       "Part of speech": {
         "value": "",
-        "order": 8
+        "order": 7
       },
       "Gender": {
         "value": "",
-        "order": 9
+        "order": 8
       },
       "Forms": {
         "value": "",
-        "order": 10
+        "order": 9
       },
       "Binyan": {
         "value": "",
-        "order": 11
+        "order": 10
       },
       "Root": {
         "value": "",
-        "order": 12
+        "order": 11
       },
       "Tricky form 1 prompt": {
         "value": "",
-        "order": 13
+        "order": 12
       },
       "Tricky form 1 answer": {
         "value": "",
-        "order": 14
+        "order": 13
       },
       "Tricky form 2 prompt": {
         "value": "",
-        "order": 15
+        "order": 14
       },
       "Tricky form 2 answer": {
         "value": "",
-        "order": 16
+        "order": 15
       },
       "Examples": {
         "value": "",
-        "order": 17
+        "order": 16
       },
       "Comments": {
         "value": "",
-        "order": 18
+        "order": 17
       }
     },
     "modelName": "Hebrew",

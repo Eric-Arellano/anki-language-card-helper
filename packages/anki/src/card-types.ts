@@ -30,9 +30,7 @@ const SHOWS_A_FIELD: Record<CardType, (filled: (key: FieldKey) => boolean) => bo
   Reading: (filled) => filled('word') || filled('readingHint'),
   // `Part of speech` and `Binyan` count, though the front shows them only as attributes.
   Writing: (filled) =>
-    (['meanings', 'writingHint', 'images', 'partOfSpeech', 'binyan', 'answer'] as const).some(
-      filled,
-    ),
+    (['meanings', 'images', 'partOfSpeech', 'binyan', 'answer'] as const).some(filled),
   // The computer voice reads one of the last two when there's no recording. Anki counts the
   // `Word pointed` inside `{{^Binyan}}` even while `Binyan` is filled.
   Listening: (filled) =>

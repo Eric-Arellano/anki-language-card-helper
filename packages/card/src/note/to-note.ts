@@ -138,8 +138,6 @@ export function noteToSave(
     const composed = completed === undefined ? {} : composeFields(completed, otherWords);
     return {
       ...composed,
-      // The form no longer shows it, so a save would otherwise blank one that Anki holds.
-      writingHint: heldFields[FIELDS.writingHint.name] ?? '',
       forms: formsOver(heldFields[FIELDS.forms.name] ?? '', composed.forms ?? ''),
       examples: examplesToAnkiFieldHtml(examples, wordUsage(inputs, edits.forms ?? '')),
     };
