@@ -4,7 +4,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { kelevNote } from '#tests/real-notes.ts';
 import {
   addComment,
-  addVariant,
+  addTrickyForm,
   CARDS_FOR_DAG,
   fillDag,
   input,
@@ -19,10 +19,10 @@ import {
 import { addRequests, saveRequests } from './testing/requests-made.ts';
 import { ankiIsSetUp, stubAddon } from './testing/stub-addon.ts';
 
-async function fillVariant1(prompt: string, answer: string) {
-  await addVariant();
-  await typeInto(noteField('Variant 1: English prompt'), prompt);
-  await typeInto(noteField('Variant 1: Hebrew answer, with niqqud'), answer);
+async function fillTrickyForm1(prompt: string, answer: string) {
+  await addTrickyForm();
+  await typeInto(noteField('Tricky form 1: English prompt'), prompt);
+  await typeInto(noteField('Tricky form 1: Hebrew answer, with niqqud'), answer);
 }
 
 function changedFields(): string[] {
@@ -140,11 +140,11 @@ describe('CardEditor', () => {
     });
 
     test('names a card that saving adds', async () => {
-      const kelev = kelevNote({ 'Variant 1 prompt': '', 'Variant 1 answer': '' });
+      const kelev = kelevNote({ 'Tricky form 1 prompt': '', 'Tricky form 1 answer': '' });
       await renderWithoutKey(kelev);
-      await fillVariant1('female dog', 'כַּלְבָּה');
+      await fillTrickyForm1('female dog', 'כַּלְבָּה');
       await pressCmdEnter();
-      expect(screen.getByText('Saving will also make one card: Variant 1.')).toBeTruthy();
+      expect(screen.getByText('Saving will also make one card: Tricky form 1.')).toBeTruthy();
     });
   });
 });

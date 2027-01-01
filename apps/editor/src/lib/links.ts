@@ -43,7 +43,7 @@ export function buildLinkUrl(link: Link, text: string): string | undefined {
 }
 
 /**
- * What to search images for, given a variant's English prompt: “babies” and “infants” for “good
+ * What to search images for, given a tricky form's English prompt: “babies” and “infants” for “good
  * babies, infants”, since both at once find worse images. The “good” is there only so the answer has
  * טוב to match, and brackets make the images worse too, as does an explanation after a colon.
  */

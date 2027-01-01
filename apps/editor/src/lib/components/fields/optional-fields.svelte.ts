@@ -1,12 +1,12 @@
-// Which of the fields that most words leave blank show: the examples, each variant and the
+// Which of the fields that most words leave blank show: the examples, each tricky form and the
 // comments wait behind a button. Whatever writes into one shows it for good: a held note, typing, or the plural hint.
 // Emptying it again never pulls a field out from under the cursor.
 
-import type { FieldKey, VariantPrompt } from '@anki-hebrew/anki/note-type.ts';
+import type { FieldKey, TrickyFormPrompt } from '@anki-hebrew/anki/note-type.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import { type Example, isBlankExample } from '@anki-hebrew/card/examples.ts';
 import { fieldsShownFor } from '@anki-hebrew/card/shown-fields.ts';
-import { VARIANT_PROMPTS, variantsUsed } from '@anki-hebrew/card/variants.ts';
+import { TRICKY_FORM_PROMPTS, trickyFormsUsed } from '@anki-hebrew/card/tricky-forms.ts';
 import { tick } from 'svelte';
 import { inputId } from '#lib/input-ids.ts';
 
@@ -23,15 +23,15 @@ export function createOptionalFields({
   inAnki: CardDraft | undefined;
 }) {
   const atStart = inAnki === undefined ? [draft] : [draft, inAnki];
-  let variantsShown = $state(Math.max(...atStart.map(variantsUsed)));
+  let trickyFormsShown = $state(Math.max(...atStart.map(trickyFormsUsed)));
   let examplesShown = $state(atStart.some(({ examples }) => !examples.every(isBlankExample)));
   // Only for a learner who is about to write: examples that are already written need no help.
   let examplesHelpShown = $state(false);
   let commentsShown = $state(atStart.some(({ edits }) => (edits.comments ?? '').trim() !== ''));
 
-  const usableVariants = $derived.by(() => {
+  const usableTrickyForms = $derived.by(() => {
     const fields: readonly FieldKey[] = fieldsShownFor(draft.inputs.partOfSpeech);
-    return VARIANT_PROMPTS.filter((prompt) => fields.includes(prompt));
+    return TRICKY_FORM_PROMPTS.filter((prompt) => fields.includes(prompt));
   });
 
   return {
@@ -43,13 +43,13 @@ export function createOptionalFields({
       return examplesHelpShown;
     },
 
-    /** The prompt of each variant that shows. */
-    get variants(): VariantPrompt[] {
-      return usableVariants.slice(0, variantsShown);
+    /** The prompt of each tricky form that shows. */
+    get trickyForms(): TrickyFormPrompt[] {
+      return usableTrickyForms.slice(0, trickyFormsShown);
     },
 
-    get variantWaits(): boolean {
-      return variantsShown < usableVariants.length;
+    get trickyFormWaits(): boolean {
+      return trickyFormsShown < usableTrickyForms.length;
     },
 
     get commentsShown(): boolean {
@@ -70,11 +70,11 @@ export function createOptionalFields({
       examplesHelpShown = false;
     },
 
-    /** Shows the next variant, and moves to it. */
-    async showVariant(): Promise<void> {
-      const prompt = usableVariants[variantsShown];
+    /** Shows the next tricky form, and moves to it. */
+    async showTrickyForm(): Promise<void> {
+      const prompt = usableTrickyForms[trickyFormsShown];
       if (prompt === undefined) return;
-      variantsShown += 1;
+      trickyFormsShown += 1;
       await focusField(prompt);
     },
 
@@ -84,10 +84,10 @@ export function createOptionalFields({
       await focusField('comments');
     },
 
-    /** Writes any field's text. Every edit goes through here, so that filling a variant shows it. */
+    /** Writes any field's text. Every edit goes through here, so that filling a tricky form shows it. */
     setEdit(field: FieldKey, value: string): void {
       draft.edits[field] = value;
-      variantsShown = Math.max(variantsShown, variantsUsed(draft));
+      trickyFormsShown = Math.max(trickyFormsShown, trickyFormsUsed(draft));
     },
   };
 }

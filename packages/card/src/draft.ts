@@ -1,7 +1,7 @@
 // Everything the editor holds of the card itself, which a note loaded from Anki would fill. The
 // dictionary entry picked and Anki's status belong to the session, not the card, so they stay out.
 
-import type { FieldValues, VariantPrompt } from '@anki-hebrew/anki/note-type.ts';
+import type { FieldValues, TrickyFormPrompt } from '@anki-hebrew/anki/note-type.ts';
 import type { Attachment, RecordedForm } from './attachments.ts';
 import { blankExample, type Example } from './examples.ts';
 import { type CardInputsDraft, emptyInputsDraft } from './inputs.ts';
@@ -13,8 +13,8 @@ export type Recordings = Record<RecordedForm, Attachment | undefined>;
 
 export type MediaDraft = {
   images: Attachment[];
-  // Kept while another part of speech hides the variants, as their text is.
-  promptImages: Record<VariantPrompt, Attachment[]>;
+  // Kept while another part of speech hides the tricky forms, as their text is.
+  promptImages: Record<TrickyFormPrompt, Attachment[]>;
   // The verb past's recording is kept while the note holds no past, as the past's inputs are.
   audio: Recordings;
 };
@@ -35,7 +35,7 @@ export function emptyCardDraft(): CardDraft {
     examples: [blankExample()],
     media: {
       images: [],
-      promptImages: { variant1Prompt: [], variant2Prompt: [] },
+      promptImages: { trickyForm1Prompt: [], trickyForm2Prompt: [] },
       audio: { word: undefined, verbPast: undefined },
     },
   };

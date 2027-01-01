@@ -24,12 +24,12 @@ describe('draggedKinds', () => {
 describe('imageFieldAt', () => {
   function page() {
     document.body.innerHTML =
-      '<p id="outside"></p><div data-image-field="variant1Prompt"><p><b id="inside"></b></p></div>';
+      '<p id="outside"></p><div data-image-field="trickyForm1Prompt"><p><b id="inside"></b></p></div>';
   }
 
   test('names the field of the block holding the element, however deep', () => {
     page();
-    expect(imageFieldAt(document.getElementById('inside'))).toBe('variant1Prompt');
+    expect(imageFieldAt(document.getElementById('inside'))).toBe('trickyForm1Prompt');
   });
 
   test.each([

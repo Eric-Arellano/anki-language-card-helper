@@ -8,7 +8,7 @@ import { soundsInAnkiField, splitImages } from '@anki-hebrew/anki/media.ts';
 import {
   type FieldKey,
   fromAnkiFields,
-  isVariantPrompt,
+  isTrickyFormPrompt,
   PARTS_OF_SPEECH,
 } from '@anki-hebrew/anki/note-type.ts';
 import { toBinyan } from '@anki-hebrew/hebrew/binyan.ts';
@@ -140,11 +140,11 @@ export function draftFromNote(ankiFields: Readonly<Record<string, string>>): Not
 
   return {
     inputs,
-    // A variant prompt's images go to its own image input, after its text.
+    // A tricky form prompt's images go to its own image input, after its text.
     edits: Object.fromEntries(
       TEXTAREA_FIELDS.map((key) => [
         key,
-        ankiFieldHtmlToTextarea(isVariantPrompt(key) ? splitImages(html(key)).text : html(key)),
+        ankiFieldHtmlToTextarea(isTrickyFormPrompt(key) ? splitImages(html(key)).text : html(key)),
       ]),
     ),
     examples: examplesFromHtml(html('examples')),
@@ -152,8 +152,8 @@ export function draftFromNote(ankiFields: Readonly<Record<string, string>>): Not
       images: imagesIn('images'),
       // No field holds the choice, so it is made again on each save.
       promptImages: {
-        variant1Prompt: imagesIn('variant1Prompt'),
-        variant2Prompt: imagesIn('variant2Prompt'),
+        trickyForm1Prompt: imagesIn('trickyForm1Prompt'),
+        trickyForm2Prompt: imagesIn('trickyForm2Prompt'),
       },
       audio: recordingsFrom(soundsInAnkiField(html('audio')), {
         word,

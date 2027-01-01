@@ -245,13 +245,13 @@
         "body": {
           "fields": { "Word": "דג" },
           "allowDuplicate": false,
-          "cardTypesToSuspend": ["Listening", "Reading", "Variant 1"],
+          "cardTypesToSuspend": ["Listening", "Reading", "Tricky form 1"],
           "otherNotes": []
         }
       },
       "expectedAnswer": {
         "status": 400,
-        "body": { "details": "Not optional card types: Reading, Variant 1" }
+        "body": { "details": "Not optional card types: Reading, Tricky form 1" }
       }
     },
     {

@@ -21,23 +21,23 @@ function blankNoun(): CardDraft {
 
 function shown({
   examplesShown,
-  variants,
-  variantWaits,
+  trickyForms,
+  trickyFormWaits,
   commentsShown,
 }: ReturnType<typeof createOptionalFields>) {
-  return { examplesShown, variants, variantWaits, commentsShown };
+  return { examplesShown, trickyForms, trickyFormWaits, commentsShown };
 }
 
 const NOTHING_SHOWN = {
   examplesShown: false,
-  variants: [],
-  variantWaits: true,
+  trickyForms: [],
+  trickyFormWaits: true,
   commentsShown: false,
 };
 const HELD_SHOWN = {
   examplesShown: true,
-  variants: ['variant1Prompt'],
-  variantWaits: true,
+  trickyForms: ['trickyForm1Prompt'],
+  trickyFormWaits: true,
   commentsShown: true,
 };
 
@@ -56,12 +56,12 @@ describe('createOptionalFields', () => {
     expect(shown(optionalFieldsOf(blankNoun(), kelev))).toEqual(HELD_SHOWN);
   });
 
-  test('shows a variant once an edit fills it, and keeps it once emptied', () => {
+  test('shows a tricky form once an edit fills it, and keeps it once emptied', () => {
     const optionalFields = optionalFieldsOf(blankNoun());
-    optionalFields.setEdit('variant1Prompt', 'good tables');
-    expect(optionalFields.variants).toEqual(['variant1Prompt']);
-    optionalFields.setEdit('variant1Prompt', '');
-    expect(optionalFields.variants).toEqual(['variant1Prompt']);
+    optionalFields.setEdit('trickyForm1Prompt', 'good tables');
+    expect(optionalFields.trickyForms).toEqual(['trickyForm1Prompt']);
+    optionalFields.setEdit('trickyForm1Prompt', '');
+    expect(optionalFields.trickyForms).toEqual(['trickyForm1Prompt']);
   });
 
   test('shows the examples it adds, after those already there, and keeps them once emptied', () => {

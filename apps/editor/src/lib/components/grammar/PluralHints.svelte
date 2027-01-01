@@ -1,9 +1,13 @@
 <script lang="ts">
-import { type FieldKey, type FieldValues, VARIANT_ANSWERS } from '@anki-hebrew/anki/note-type.ts';
+import {
+  type FieldKey,
+  type FieldValues,
+  TRICKY_FORM_ANSWERS,
+} from '@anki-hebrew/anki/note-type.ts';
 import { pluralHints } from '@anki-hebrew/card/checks/plural-hints.ts';
 import type { MeaningLine } from '@anki-hebrew/card/meanings/line.ts';
 import type { NounDraft } from '@anki-hebrew/card/parts-of-speech/noun.ts';
-import { VARIANT_PROMPTS } from '@anki-hebrew/card/variants.ts';
+import { TRICKY_FORM_PROMPTS } from '@anki-hebrew/card/tricky-forms.ts';
 import { includesPointedText } from '@anki-hebrew/hebrew/normalize.ts';
 import type { IrregularPlural } from '@anki-hebrew/hebrew/plural.ts';
 
@@ -13,10 +17,10 @@ const REASONS = {
   'changed-stem': 'the plural changes the word itself',
 } satisfies Record<IrregularPlural, string>;
 
-// Each variant's fields, and the number the editor's labels give it.
-const VARIANT_FIELDS = VARIANT_PROMPTS.map((prompt, index) => ({
+// Each tricky form's fields, and the number the editor's labels give it.
+const TRICKY_FORM_FIELDS = TRICKY_FORM_PROMPTS.map((prompt, index) => ({
   prompt,
-  field: VARIANT_ANSWERS[prompt],
+  field: TRICKY_FORM_ANSWERS[prompt],
   number: index + 1,
 }));
 
@@ -32,44 +36,48 @@ let {
   pointed: string;
   meanings: readonly MeaningLine[];
   edits: FieldValues;
-  // A hidden variant is never offered.
+  // A hidden tricky form is never offered.
   shownFields: readonly FieldKey[];
   onuse: (field: FieldKey, value: string) => void;
 } = $props();
 
 const hints = $derived(pluralHints(noun, pointed, meanings));
-const variants = $derived(
-  VARIANT_FIELDS.filter(({ field }) => shownFields.includes(field)).map((variant) => ({
-    ...variant,
-    answer: edits[variant.field] ?? '',
+const trickyForms = $derived(
+  TRICKY_FORM_FIELDS.filter(({ field }) => shownFields.includes(field)).map((trickyForm) => ({
+    ...trickyForm,
+    answer: edits[trickyForm.field] ?? '',
   })),
 );
-const freeVariant = $derived(variants.find((variant) => variant.answer.trim() === ''));
+const freeTrickyForm = $derived(trickyForms.find((trickyForm) => trickyForm.answer.trim() === ''));
 
 // A prompt the human already wrote stays.
 function use(answer: string, prompt: string) {
-  // Read before writing the answer, which makes the next variant the free one.
-  const variant = freeVariant;
-  if (variant === undefined) return;
-  if (prompt !== '' && (edits[variant.prompt] ?? '').trim() === '') onuse(variant.prompt, prompt);
-  onuse(variant.field, answer);
+  // Read before writing the answer, which makes the next tricky form the free one.
+  const trickyForm = freeTrickyForm;
+  if (trickyForm === undefined) return;
+  if (prompt !== '' && (edits[trickyForm.prompt] ?? '').trim() === '')
+    onuse(trickyForm.prompt, prompt);
+  onuse(trickyForm.field, answer);
 }
 </script>
 
 {#each hints as hint (hint.plural)}
-  {@const usedBy = variants.find((variant) => includesPointedText(variant.answer, hint.plural))}
+  {@const usedBy = trickyForms.find((trickyForm) =>
+    includesPointedText(trickyForm.answer, hint.plural),
+  )}
   <section aria-label="Irregular plural" class="space-y-2 rounded-lg bg-amber-950/40 px-4 py-3">
     <p>
       <bdi lang="he" class="text-xl">{hint.plural}</bdi>
-      is irregular: {REASONS[hint.reason]}. A variant card could quiz you on this plural.
+      is irregular: {REASONS[hint.reason]}. You can add a card that quizzes you on this plural.
     </p>
     {#if usedBy !== undefined}
-      <p class="hint">Variant {usedBy.number} already has this plural.</p>
-    {:else if freeVariant === undefined}
-      <p class="hint">Both variants are in use.</p>
+      <p class="hint">Tricky form {usedBy.number} already has this plural.</p>
+    {:else if freeTrickyForm === undefined}
+      <p class="hint">This word already has two tricky forms, the most a word can have.</p>
     {:else}
       <button type="button" class="text-sm" onclick={() => use(hint.answer, hint.prompt)}>
-        Use <bdi lang="he" class="text-lg">{hint.answer}</bdi> as Variant {freeVariant.number}
+        Use <bdi lang="he" class="text-lg">{hint.answer}</bdi> as Tricky form
+        {freeTrickyForm.number}
       </button>
     {/if}
   </section>

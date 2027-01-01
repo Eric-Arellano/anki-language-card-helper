@@ -56,19 +56,19 @@
         "value": "",
         "order": 12
       },
-      "Variant 1 prompt": {
+      "Tricky form 1 prompt": {
         "value": "mothers (plural)<div><img src=\"paste-83d63fa7efc9b869ac32f9c786c4e0a1e882e782.jpg\"></div>",
         "order": 13
       },
-      "Variant 1 answer": {
+      "Tricky form 1 answer": {
         "value": "אִמָּהוֹת",
         "order": 14
       },
-      "Variant 2 prompt": {
+      "Tricky form 2 prompt": {
         "value": "",
         "order": 15
       },
-      "Variant 2 answer": {
+      "Tricky form 2 answer": {
         "value": "",
         "order": 16
       },

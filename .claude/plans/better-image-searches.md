@@ -12,7 +12,7 @@ worded.
 - **66 of the 190 meanings in my deck have brackets**, on 47 of its 115 words, by a count on 2026-12-31. Claude adds
   more, since a meaning says how much of the English the Hebrew covers. 44 of the 190 list several English words, such
   as “a road, path”.
-- **A variant's searches already leave both out.** `promptImageSearches` in `links.ts` drops brackets and searches each
+- **A tricky form's searches already leave both out.** `promptImageSearches` in `links.ts` drops brackets and searches each
   synonym alone, because brackets and lists find worse pictures. The word's own searches never got the same treatment.
 
 ## Decisions
@@ -28,7 +28,7 @@ worded.
 
 - Each meaning's link searches its first synonym without the brackets or a label such as “(slang)”. It shares the code
   of `promptImageSearches`, and still searches the whole meaning when nothing else is left.
-- One link for each meaning, as today. *Rejected: a link for each synonym, as a variant has, because a verb with four
+- One link for each meaning, as today. *Rejected: a link for each synonym, as a tricky form has, because a verb with four
   meanings would get a dozen.*
 - Tests: unit tests beside `promptImageSearches`, for brackets, a label, several synonyms, and a meaning that is all
   brackets.

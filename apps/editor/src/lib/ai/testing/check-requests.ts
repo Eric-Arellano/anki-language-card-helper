@@ -4,7 +4,7 @@ import { fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
 import { realNote } from '@anki-hebrew/anki/testing/real-notes.ts';
 import type { CheckRequest } from '../note-text.ts';
 
-// כלב as Anki holds it, with an image and audio, and an image in its variant's prompt.
+// כלב as Anki holds it, with an image and audio, and an image in its tricky form's prompt.
 export const kelev: CheckRequest = {
   partOfSpeech: 'noun',
   fields: fromAnkiFields(realNote('כלב')),

@@ -2,11 +2,11 @@
 import type { FieldValues, PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
-import { VARIANTS_HELP } from '#lib/field-help.ts';
+import { TRICKY_FORMS_HELP } from '#lib/field-help.ts';
 import Row from '../ui/Row.svelte';
 import FieldGrid from './FieldGrid.svelte';
 import type { OptionalFields } from './optional-fields.svelte.ts';
-import Variant from './Variant.svelte';
+import TrickyForm from './TrickyForm.svelte';
 
 let {
   optionalFields,
@@ -23,12 +23,12 @@ let {
 } = $props();
 </script>
 
-<Row name="Variants">
-  <fieldset aria-label="Variants" class="min-w-0 @lg:pt-2.5">
-    <p class="hint mb-3">{VARIANTS_HELP}</p>
+<Row name="Tricky forms">
+  <fieldset aria-label="Tricky forms" class="min-w-0 @lg:pt-2.5">
+    <p class="hint mb-3">{TRICKY_FORMS_HELP}</p>
     <FieldGrid>
-      {#each optionalFields.variants as prompt (prompt)}
-        <Variant
+      {#each optionalFields.trickyForms as prompt (prompt)}
+        <TrickyForm
           {prompt}
           {partOfSpeech}
           {edits}
@@ -38,9 +38,9 @@ let {
         />
       {/each}
     </FieldGrid>
-    {#if optionalFields.variantWaits}
-      <button type="button" class="text-sm" onclick={optionalFields.showVariant}>
-        + Another variant
+    {#if optionalFields.trickyFormWaits}
+      <button type="button" class="text-sm" onclick={optionalFields.showTrickyForm}>
+        + Add a card for another tricky form
       </button>
     {/if}
   </fieldset>

@@ -1,10 +1,16 @@
 // Which of the note type's cards a note makes. Anki makes a card when its front shows at least one
-// filled field, which is how a variant's card waits for its answer. Each rule below names the
+// filled field, which is how a tricky form's card waits for its answer. Each rule below names the
 // fields its front in `note-type/` shows, so editing a front in Anki means editing its rule here.
 import type { FieldKey, FieldValues } from './note-type.ts';
 
 // In Anki's order, under Anki's names.
-export const CARD_TYPES = ['Reading', 'Writing', 'Listening', 'Variant 1', 'Variant 2'] as const;
+export const CARD_TYPES = [
+  'Reading',
+  'Writing',
+  'Listening',
+  'Tricky form 1',
+  'Tricky form 2',
+] as const;
 
 export type CardType = (typeof CARD_TYPES)[number];
 
@@ -33,8 +39,8 @@ const SHOWS_A_FIELD: Record<CardType, (filled: (key: FieldKey) => boolean) => bo
     filled('audio') || filled('wordPointed') || (filled('binyan') && filled('answerPointed')),
   // The prompt sits inside a section on the answer, so a card needs both. `Meanings` sits inside one
   // on the prompt too, so it makes no card by itself.
-  'Variant 1': (filled) => filled('variant1Answer') && filled('variant1Prompt'),
-  'Variant 2': (filled) => filled('variant2Answer') && filled('variant2Prompt'),
+  'Tricky form 1': (filled) => filled('trickyForm1Answer') && filled('trickyForm1Prompt'),
+  'Tricky form 2': (filled) => filled('trickyForm2Answer') && filled('trickyForm2Prompt'),
 };
 
 /** The cards Anki makes for a note holding `fields`, in Anki's order. */

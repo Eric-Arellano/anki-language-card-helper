@@ -5,7 +5,7 @@ import { RECORDINGS_PAGE_URL } from '#lib/site.ts';
 import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
 import {
   addToDeck,
-  addVariant,
+  addTrickyForm,
   audioWidget,
   choosePreposition,
   dropFiles,
@@ -74,11 +74,11 @@ describe('CardEditor', () => {
         expect(screen.queryByRole('alert')).toBeNull();
       });
 
-      test('takes it even on a variant prompt', async () => {
+      test('takes it even on a tricky form prompt', async () => {
         await renderConnectedEditor();
         await fillDag();
-        await addVariant();
-        await dropFiles([mp3], noteField('Variant 1: English prompt'));
+        await addTrickyForm();
+        await dropFiles([mp3], noteField('Tricky form 1: English prompt'));
         expect(player()).not.toBeNull();
       });
 

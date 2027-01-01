@@ -7,9 +7,9 @@ from anki.sound import TTSTag
 
 
 def spoken_by_word(collection: Collection) -> dict[str, list[list[str]]]:
-    """What each card but a variant reads aloud, front and back, as Anki renders it."""
+    """What each card but a tricky form reads aloud, front and back, as Anki renders it."""
     spoken: dict[str, list[list[str]]] = {}
-    for card_id in collection.find_cards('"note:Hebrew" -"card:Variant 1"'):
+    for card_id in collection.find_cards('"note:Hebrew" -"card:Tricky form 1"'):
         card = collection.get_card(card_id)
         output = card.render_output()
         tags = [*output.question_av_tags, *output.answer_av_tags]
@@ -51,4 +51,4 @@ def test_a_word_without_niqqud_shows_its_answer_and_has_nothing_to_play(
     for card_type in ["Reading", "Writing"]:
         assert re.search(r'class="answer-pointed"[^>]*>כלב טוב', rendered[card_type].answer_text)
         assert rendered[card_type].answer_av_tags == []
-    assert "כלב</bdi>" in rendered["Variant 1"].answer_text
+    assert "כלב</bdi>" in rendered["Tricky form 1"].answer_text

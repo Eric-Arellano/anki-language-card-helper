@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
-import { FIELD_HELP, VARIANTS_HELP } from '#lib/field-help.ts';
+import { FIELD_HELP, TRICKY_FORMS_HELP } from '#lib/field-help.ts';
 import {
-  addVariant,
+  addTrickyForm,
   choosePartOfSpeech,
   fillDag,
   imagesWidget,
@@ -14,56 +14,59 @@ import {
 } from './testing/editor-page.ts';
 
 describe('CardEditor', () => {
-  describe('the variants', () => {
-    function prompt(variant: 1 | 2) {
-      return screen.queryByLabelText(`Variant ${variant}: English prompt`, {
+  describe('the tricky forms', () => {
+    function prompt(number: 1 | 2) {
+      return screen.queryByLabelText(`Tricky form ${number}: English prompt`, {
         selector: 'textarea',
       }) as HTMLTextAreaElement | null;
     }
 
-    function variantButton() {
+    function trickyFormButton() {
       return screen.queryByRole('button', {
-        name: /^\+ (Add a card for a tricky form|Another variant)$/,
+        name: /^\+ Add a card for (a|another) tricky form$/,
       });
     }
 
-    function variantsRow() {
-      return screen.queryByRole('group', { name: 'Variants' });
+    function trickyFormsRow() {
+      return screen.queryByRole('group', { name: 'Tricky forms' });
     }
 
     test('wait behind a button each, which shows one and moves to it', async () => {
       await renderConnectedEditor();
       await fillDag();
-      expect(variantsRow()).toBeNull();
+      expect(trickyFormsRow()).toBeNull();
       expect(prompt(1)).toBeNull();
 
-      expect(variantButton()?.textContent?.trim()).toBe('+ Add a card for a tricky form');
-      await fireEvent.click(variantButton() as HTMLElement);
+      expect(trickyFormButton()?.textContent?.trim()).toBe('+ Add a card for a tricky form');
+      await fireEvent.click(trickyFormButton() as HTMLElement);
       expect(document.activeElement).toBe(prompt(1));
-      expect(within(variantsRow() as HTMLElement).getByText(VARIANTS_HELP)).toBeTruthy();
+      expect(within(trickyFormsRow() as HTMLElement).getByText(TRICKY_FORMS_HELP)).toBeTruthy();
       expect(prompt(2)).toBeNull();
 
-      expect(variantButton()?.textContent?.trim()).toBe('+ Another variant');
-      await fireEvent.click(variantButton() as HTMLElement);
+      expect(trickyFormButton()?.textContent?.trim()).toBe('+ Add a card for another tricky form');
+      await fireEvent.click(trickyFormButton() as HTMLElement);
       expect(document.activeElement).toBe(prompt(2));
-      expect(variantButton()).toBeNull();
+      expect(trickyFormButton()).toBeNull();
     });
 
     test('explain with examples for the part of speech', async () => {
       await renderConnectedEditor();
       await choosePartOfSpeech('Verb');
-      await addVariant();
-      const example = FIELD_HELP.variant1Answer.verb.example ?? '';
+      await addTrickyForm();
+      const example = FIELD_HELP.trickyForm1Answer.verb.example ?? '';
       expect(screen.getByText(wholeText(example)).closest('details')).toBeTruthy();
     });
 
     test('search images for each synonym in a prompt, once there is one', async () => {
       await renderConnectedEditor();
       await choosePartOfSpeech('Other');
-      await addVariant();
-      const images = imagesWidget('Images for Variant 1: English prompt');
+      await addTrickyForm();
+      const images = imagesWidget('Images for Tricky form 1: English prompt');
       expect(images.getByText('the English').title).toBe('Type the prompt first');
-      await typeInto(noteField('Variant 1: English prompt'), 'good sisters &amp; aunts, nurses');
+      await typeInto(
+        noteField('Tricky form 1: English prompt'),
+        'good sisters &amp; aunts, nurses',
+      );
       expect(
         images
           .getAllByRole('link')

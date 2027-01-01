@@ -9,7 +9,7 @@ import { kelevNote, loadedNote } from '#tests/real-notes.ts';
 import {
   addButton,
   addToDeck,
-  addVariant,
+  addTrickyForm,
   chooseNoun,
   choosePartOfSpeech,
   choosePreposition,
@@ -24,7 +24,7 @@ import {
   wholeText,
 } from './testing/editor-page.ts';
 
-const OFFERS_VARIANT = '+ Add a card for a tricky form';
+const OFFERS_TRICKY_FORM = '+ Add a card for a tricky form';
 
 describe('CardEditor', () => {
   describe('a noun', () => {
@@ -287,13 +287,13 @@ describe('CardEditor', () => {
   });
 
   describe('an adverb', () => {
-    test('sends only its word, and asks for neither forms nor variants', async () => {
+    test('sends only its word, and asks for neither forms nor tricky forms', async () => {
       const requests = await renderConnectedEditor();
       await fillInputs({ word: 'מהר', pointed: 'מַהֵר', gloss: 'quickly' });
       await choosePartOfSpeech('Adverb');
       expect(screen.queryByLabelText('Other forms')).toBeNull();
       expect(screen.queryByLabelText(/^Root/)).toBeNull();
-      expect(screen.queryByRole('button', { name: OFFERS_VARIANT })).toBeNull();
+      expect(screen.queryByRole('button', { name: OFFERS_TRICKY_FORM })).toBeNull();
 
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
@@ -313,14 +313,14 @@ describe('CardEditor', () => {
   });
 
   describe('a preposition', () => {
-    test('sends the forms and variants typed for it', async () => {
+    test('sends the forms and tricky forms typed for it', async () => {
       const requests = await renderConnectedEditor();
       await fillInputs({ word: 'עם', pointed: 'עִם', gloss: 'with' });
       await choosePartOfSpeech('Preposition');
       await typeInto(noteField('Other forms'), 'me: אִתִּי');
-      await addVariant();
-      await typeInto(noteField('Variant 1: English prompt'), 'with me');
-      await typeInto(noteField('Variant 1: Hebrew answer, with niqqud'), 'אִתִּי');
+      await addTrickyForm();
+      await typeInto(noteField('Tricky form 1: English prompt'), 'with me');
+      await typeInto(noteField('Tricky form 1: Hebrew answer, with niqqud'), 'אִתִּי');
 
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
@@ -335,22 +335,22 @@ describe('CardEditor', () => {
           'Answer pointed': 'עִם',
           'Part of speech': 'preposition',
           Forms: 'me: אִתִּי',
-          'Variant 1 prompt': 'with me',
-          'Variant 1 answer': 'אִתִּי',
+          'Tricky form 1 prompt': 'with me',
+          'Tricky form 1 answer': 'אִתִּי',
         },
       });
     });
   });
 
   describe('a phrase', () => {
-    test('sends its word and variants, and asks for no forms', async () => {
+    test('sends its word and tricky forms, and asks for no forms', async () => {
       const requests = await renderConnectedEditor();
       await fillInputs({ word: 'ברוך הבא', pointed: 'בָּרוּךְ הַבָּא', gloss: 'welcome' });
       await choosePartOfSpeech('Phrase');
       expect(screen.queryByLabelText('Other forms')).toBeNull();
-      await addVariant();
-      await typeInto(noteField('Variant 1: English prompt'), 'welcome (to a woman)');
-      await typeInto(noteField('Variant 1: Hebrew answer, with niqqud'), 'בְּרוּכָה הַבָּאָה');
+      await addTrickyForm();
+      await typeInto(noteField('Tricky form 1: English prompt'), 'welcome (to a woman)');
+      await typeInto(noteField('Tricky form 1: Hebrew answer, with niqqud'), 'בְּרוּכָה הַבָּאָה');
 
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
@@ -364,8 +364,8 @@ describe('CardEditor', () => {
           Answer: 'ברוך הבא',
           'Answer pointed': 'בָּרוּךְ הַבָּא',
           'Part of speech': 'phrase',
-          'Variant 1 prompt': 'welcome (to a woman)',
-          'Variant 1 answer': 'בְּרוּכָה הַבָּאָה',
+          'Tricky form 1 prompt': 'welcome (to a woman)',
+          'Tricky form 1 answer': 'בְּרוּכָה הַבָּאָה',
         },
       });
     });
@@ -384,53 +384,55 @@ describe('CardEditor', () => {
   });
 
   describe('an irregular plural', () => {
-    test('offers to fill the first free variant with it', async () => {
+    test('offers to fill the first free tricky form with it', async () => {
       await renderConnectedEditor();
       await fillInputs({ word: 'שולחן', pointed: 'שֻׁלְחָן', gloss: 'table' });
       await chooseNoun('Masculine');
       await typeInto(input('Masculine plural, with niqqud'), 'שֻׁלְחָנוֹת');
-      await addVariant();
-      await typeInto(noteField('Variant 1: Hebrew answer, with niqqud'), 'שֻׁלְחָן');
+      await addTrickyForm();
+      await typeInto(noteField('Tricky form 1: Hebrew answer, with niqqud'), 'שֻׁלְחָן');
 
       const hint = screen.getByRole('region', { name: 'Irregular plural' });
       expect(hint.textContent).toContain('the noun is masculine, but its plural ends in ־ות');
-      await fireEvent.click(within(hint).getByRole('button', { name: /as Variant 2/ }));
+      await fireEvent.click(within(hint).getByRole('button', { name: /as Tricky form 2/ }));
 
-      expect(noteField('Variant 2: Hebrew answer, with niqqud').value).toBe('שֻׁלְחָנוֹת טוֹבִים');
-      expect(noteField('Variant 2: English prompt').value).toBe('good tables');
-      expect(hint.textContent).toContain('Variant 2 already has this plural.');
+      expect(noteField('Tricky form 2: Hebrew answer, with niqqud').value).toBe('שֻׁלְחָנוֹת טוֹבִים');
+      expect(noteField('Tricky form 2: English prompt').value).toBe('good tables');
+      expect(hint.textContent).toContain('Tricky form 2 already has this plural.');
     });
 
-    describe('when the free variant already has a prompt', () => {
+    describe('when the free tricky form already has a prompt', () => {
       test('keeps the prompt', async () => {
         await renderConnectedEditor();
         await fillInputs({ word: 'שולחן', pointed: 'שֻׁלְחָן', gloss: 'table' });
         await chooseNoun('Masculine');
         await typeInto(input('Masculine plural, with niqqud'), 'שֻׁלְחָנוֹת');
-        await addVariant();
-        await typeInto(noteField('Variant 1: English prompt'), 'tables');
+        await addTrickyForm();
+        await typeInto(noteField('Tricky form 1: English prompt'), 'tables');
 
         const hint = screen.getByRole('region', { name: 'Irregular plural' });
-        await fireEvent.click(within(hint).getByRole('button', { name: /as Variant 1/ }));
+        await fireEvent.click(within(hint).getByRole('button', { name: /as Tricky form 1/ }));
 
-        expect(noteField('Variant 1: Hebrew answer, with niqqud').value).toBe('שֻׁלְחָנוֹת טוֹבִים');
-        expect(noteField('Variant 1: English prompt').value).toBe('tables');
+        expect(noteField('Tricky form 1: Hebrew answer, with niqqud').value).toBe('שֻׁלְחָנוֹת טוֹבִים');
+        expect(noteField('Tricky form 1: English prompt').value).toBe('tables');
       });
     });
 
-    describe('once both variants hold other answers', () => {
+    describe('once both tricky forms hold other answers', () => {
       test('says so, and offers nothing', async () => {
         await renderConnectedEditor();
         await fillInputs({ word: 'שולחן', pointed: 'שֻׁלְחָן', gloss: 'table' });
         await chooseNoun('Masculine');
         await typeInto(input('Masculine plural, with niqqud'), 'שֻׁלְחָנוֹת');
-        await addVariant();
-        await typeInto(noteField('Variant 1: Hebrew answer, with niqqud'), 'שֻׁלְחָן');
-        await fireEvent.click(screen.getByRole('button', { name: '+ Another variant' }));
-        await typeInto(noteField('Variant 2: Hebrew answer, with niqqud'), 'שֻׁלְחָן גָּדוֹל');
+        await addTrickyForm();
+        await typeInto(noteField('Tricky form 1: Hebrew answer, with niqqud'), 'שֻׁלְחָן');
+        await fireEvent.click(
+          screen.getByRole('button', { name: '+ Add a card for another tricky form' }),
+        );
+        await typeInto(noteField('Tricky form 2: Hebrew answer, with niqqud'), 'שֻׁלְחָן גָּדוֹל');
 
         const hint = screen.getByRole('region', { name: 'Irregular plural' });
-        expect(hint.textContent).toContain('Both variants are in use.');
+        expect(hint.textContent).toContain('This word already has two tricky forms');
         expect(within(hint).queryByRole('button')).toBeNull();
       });
     });

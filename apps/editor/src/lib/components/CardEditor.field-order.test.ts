@@ -7,10 +7,10 @@ import { kelevNote } from '#tests/real-notes.ts';
 import { renderConnectedEditor } from './testing/editor-page.ts';
 
 describe('CardEditor', () => {
-  test.each([{ title: 'Variants', count: 4 }])(
+  test.each([{ title: 'Tricky forms', count: 4 }])(
     'keeps the order of the note type in “$title”',
     async ({ title, count }) => {
-      await renderConnectedEditor({}, kelevNote({ 'Variant 2 prompt': 'dogs' }));
+      await renderConnectedEditor({}, kelevNote({ 'Tricky form 2 prompt': 'dogs' }));
       const inNoteType = Object.keys(FIELDS).map((field) => inputId(field as keyof typeof FIELDS));
       const section = screen.getByRole('group', { name: title });
       const ids = [...section.querySelectorAll('[id]')]

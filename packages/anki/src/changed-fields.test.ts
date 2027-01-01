@@ -43,15 +43,20 @@ describe('changedFields', () => {
       );
     });
 
-    test('leaves out a variant prompt with its image after blank lines', () => {
-      const held = realField('כלב', 'Variant 1 prompt');
+    test('leaves out a tricky form prompt with its image after blank lines', () => {
+      const held = realField('כלב', 'Tricky form 1 prompt');
       const next = `female dog${imagesToAnkiFieldHtml(['white-puppy.jpg'])}`;
-      expect(changedFields({ 'Variant 1 prompt': held }, { 'Variant 1 prompt': next })).toEqual({});
+      expect(
+        changedFields({ 'Tricky form 1 prompt': held }, { 'Tricky form 1 prompt': next }),
+      ).toEqual({});
     });
 
     test('leaves out a prompt that is only text', () => {
       expect(
-        changedFields({ 'Variant 2 prompt': 'a she-dog' }, { 'Variant 2 prompt': 'a she-dog' }),
+        changedFields(
+          { 'Tricky form 2 prompt': 'a she-dog' },
+          { 'Tricky form 2 prompt': 'a she-dog' },
+        ),
       ).toEqual({});
     });
 
@@ -115,8 +120,11 @@ describe('changedFields', () => {
     test('keeps text moved out of a prompt’s images', () => {
       const images = imagesToAnkiFieldHtml(['a.jpg']);
       expect(
-        changedFields({ 'Variant 1 prompt': `dog${images}` }, { 'Variant 1 prompt': images }),
-      ).toEqual({ 'Variant 1 prompt': images });
+        changedFields(
+          { 'Tricky form 1 prompt': `dog${images}` },
+          { 'Tricky form 1 prompt': images },
+        ),
+      ).toEqual({ 'Tricky form 1 prompt': images });
     });
 
     test('keeps a field the note doesn’t hold, once it is filled', () => {

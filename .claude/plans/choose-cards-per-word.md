@@ -40,7 +40,7 @@ Tried in throwaway collections, 2026-12-26 and 2026-12-27:
 - **The review step has a checkbox for each of the two that Settings has on.** One that is off there isn't
   mentioned, so a learner who turned Listening off never reads about it again. The checkboxes take the place of
   the sentence that names the cards, and two presses of Cmd+Enter still add a word.
-- **A variant has no checkbox and no setting**, because the learner already chose it by filling it in.
+- **A tricky form has no checkbox and no setting**, because the learner already chose it by filling it in.
 - **Writing starts unchecked when Wiktionary labels every meaning of the picked entry old or seldom said**, and
   the review says why. Rare meanings already start unchecked by the same rule. Any other checkbox starts
   checked, whatever the last word had.

@@ -4,7 +4,7 @@
 // tab and comes back with the focus where they left it, often on the search link they clicked. A
 // drop goes by where it lands.
 
-import type { VariantPrompt } from '@anki-hebrew/anki/note-type.ts';
+import type { TrickyFormPrompt } from '@anki-hebrew/anki/note-type.ts';
 import type { Attachment } from '@anki-hebrew/card/attachments.ts';
 import type { Snippet } from 'svelte';
 import { encodeImages, isAudio, isImage, pastedFiles, withAttached } from '#lib/media/attach.ts';
@@ -22,9 +22,9 @@ let {
   images: Attachment[];
   // Names the widget for screen readers.
   label: string;
-  // The variant prompt these images follow, whose block, marked `data-image-field`, aims pastes and
+  // The tricky form prompt these images follow, whose block, marked `data-image-field`, aims pastes and
   // drops here. Without one, these are the word's `Images`, which take whatever no block claims.
-  prompt?: VariantPrompt;
+  prompt?: TrickyFormPrompt;
   // Searches for an image to paste here.
   links: Snippet;
 } = $props();

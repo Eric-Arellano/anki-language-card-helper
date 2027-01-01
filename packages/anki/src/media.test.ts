@@ -66,8 +66,8 @@ describe('splitImages', () => {
       expect(splitImages(html)).toEqual({ text: '', images });
     });
 
-    test('keeps a variant prompt’s text, without the blank lines before its image', () => {
-      expect(splitImages(realField('כלב', 'Variant 1 prompt'))).toEqual({
+    test('keeps a tricky form prompt’s text, without the blank lines before its image', () => {
+      expect(splitImages(realField('כלב', 'Tricky form 1 prompt'))).toEqual({
         text: 'female dog',
         images: ['white-puppy.jpg'],
       });

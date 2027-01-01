@@ -90,8 +90,8 @@ def test_card_page_points_pictures_at_the_media_route(collection: Collection) ->
 
 
 def test_card_page_refuses_a_card_anki_never_made(collection: Collection) -> None:
-    with pytest.raises(ValueError, match="גדול has no Variant 1 card"):
-        card_page(collection, "גדול", "Variant 1", "front")
+    with pytest.raises(ValueError, match="גדול has no Tricky form 1 card"):
+        card_page(collection, "גדול", "Tricky form 1", "front")
 
 
 def test_card_page_refuses_a_word_that_is_not_one_note(collection: Collection) -> None:

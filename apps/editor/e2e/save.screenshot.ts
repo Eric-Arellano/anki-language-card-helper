@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import {
   addComment,
   addToDeck,
-  addVariant,
+  addTrickyForm,
   attachImages,
   openNoteFromDeck,
   pickWiktionaryEntry,
@@ -116,7 +116,7 @@ test.describe('with Claude off', () => {
     await expectScreenshots(saveBar(page), 'ready-without-claude');
   });
 
-  // The sample גדול has a root, and no comment, variant or image.
+  // The sample גדול has a root, and no comment, tricky form or image.
   test('review-changes-each-kind', async ({ page }) => {
     await openNoteFromDeck(page, 'גדול');
     await typeEnglishMeaning(page, 'big');
@@ -125,14 +125,16 @@ test.describe('with Claude off', () => {
     await page
       .getByRole('textbox', { name: 'Comments', exact: true })
       .fill('Comes after the noun it describes.');
-    await addVariant(page);
-    await page.getByRole('textbox', { name: 'Variant 1: English prompt' }).fill('big (feminine)');
+    await addTrickyForm(page);
     await page
-      .getByRole('textbox', { name: 'Variant 1: Hebrew answer, with niqqud' })
+      .getByRole('textbox', { name: 'Tricky form 1: English prompt' })
+      .fill('big (feminine)');
+    await page
+      .getByRole('textbox', { name: 'Tricky form 1: Hebrew answer, with niqqud' })
       .fill('גְּדוֹלָה');
     await saveBar(page).getByRole('button', { name: 'Save' }).click();
     await expect(
-      saveBar(page).getByText('Saving will also make one card: Variant 1.'),
+      saveBar(page).getByText('Saving will also make one card: Tricky form 1.'),
     ).toBeVisible();
     await expectScreenshots(saveBar(page), 'review-changes-each-kind');
   });

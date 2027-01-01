@@ -2,7 +2,7 @@ import { MEDIAL_BY_FINAL } from './final-letters.ts';
 import type { Gender } from './gender.ts';
 import { toComparisonKey } from './normalize.ts';
 
-/** Why a plural is worth its own variant card. */
+/** Why a plural is worth a card of its own, as a tricky form. */
 export type IrregularPlural = 'masculine-with-ot' | 'feminine-with-im' | 'changed-stem';
 
 /**
