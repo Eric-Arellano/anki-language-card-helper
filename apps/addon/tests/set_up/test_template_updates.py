@@ -1,14 +1,11 @@
-import json
 from collections.abc import Iterable, Mapping
 from http import HTTPStatus
 
 import pytest
 from anki.collection import Collection
-from anki.models import NotetypeDict
 
 from hebrew_editor.note_type import CARD_TEMPLATES, PART_VERSIONS, STYLING
 from hebrew_editor.set_up import hash_part
-from hebrew_editor_dev.paths import ANKI_FIXTURES
 from hebrew_editor_dev.sandbox.collection import note_type_named
 from hebrew_editor_dev.testing.contract import Ask
 from hebrew_editor_dev.testing.set_up import (
@@ -16,27 +13,11 @@ from hebrew_editor_dev.testing.set_up import (
     add,
     deck_id,
     everything_in,
+    put_older_version_in,
     save,
     schema_time,
+    template_named,
 )
-
-
-def put_older_version_in(collection: Collection, line_ending: str = "\n") -> None:
-    """Gives Tricky form 1 and the Styling the text my Anki had when the fixtures were read."""
-    templates = json.loads(
-        (ANKI_FIXTURES / "model-templates-hebrew.json").read_text(encoding="utf-8")
-    )
-    styling = json.loads((ANKI_FIXTURES / "model-styling-hebrew.json").read_text(encoding="utf-8"))
-    note_type = note_type_named(collection, "Hebrew")
-    tricky_form = template_named(note_type, "Tricky form 1")
-    tricky_form["qfmt"] = templates["Tricky form 1"]["Front"].replace("\n", line_ending)
-    tricky_form["afmt"] = templates["Tricky form 1"]["Back"].replace("\n", line_ending)
-    note_type["css"] = styling["css"].replace("\n", line_ending)
-    collection.models.update_dict(note_type)
-
-
-def template_named(note_type: NotetypeDict, name: str) -> dict:
-    return next(template for template in note_type["tmpls"] if template["name"] == name)
 
 
 def texts_in(collection: Collection) -> dict[str, str]:

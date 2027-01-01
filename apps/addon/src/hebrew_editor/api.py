@@ -15,6 +15,7 @@ from anki.collection import Collection
 from . import anki_reads, dictionary, forvo, writes
 from .addon_files import AddonFiles
 from .api_response import ApiResponse, AppBug
+from .card_preview import preview_cards
 from .card_types import (
     card_types_off,
     count_cards_in_deck,
@@ -74,6 +75,8 @@ def route(files: AddonFiles, request: ApiRequest) -> OnMainThread | InBackground
             return OnMainThread(lambda collection: writes.add_note(collection, _parse_json(body)))
         case "POST", "/api/anki/media":
             return OnMainThread(lambda collection: store_media(collection, _parse_json(body)))
+        case "POST", "/api/anki/card-preview":
+            return OnMainThread(lambda collection: preview_cards(collection, _parse_json(body)))
         case "GET", "/api/anki/card-types-off":
             return OnMainThread(card_types_off)
         case "POST", "/api/anki/card-types-off":

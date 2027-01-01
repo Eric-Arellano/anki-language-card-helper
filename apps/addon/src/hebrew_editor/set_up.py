@@ -65,7 +65,7 @@ def set_up(collection: Collection, undo_name: str, *, is_first_add: bool) -> int
     if problem is not None:
         raise LearnerFacingError(HTTPStatus.SERVICE_UNAVAILABLE, problem.message)
     note_type = collection.models.by_name(NOTE_TYPE)
-    updated = None if note_type is None else _with_current_text(note_type)
+    updated = None if note_type is None else with_current_text(note_type)
     needs_decks = (
         updated is None
         or not has_words(collection)
@@ -153,7 +153,7 @@ def _make_note_type(collection: Collection, deck_id_by_card_type: dict[str, Deck
     models.add_dict(note_type)
 
 
-def _with_current_text(note_type: NotetypeDict) -> NotetypeDict:
+def with_current_text(note_type: NotetypeDict) -> NotetypeDict:
     """A copy of the note type, with each template and the Styling up to date."""
     ours = {template["name"]: template for template in CARD_TEMPLATES}
 

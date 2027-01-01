@@ -2,7 +2,8 @@ import pytest
 from anki.collection import Collection
 from anki.notes import NoteId
 
-from hebrew_editor_dev.sandbox.cards import PLAY_BUTTON, card_page
+from hebrew_editor.card_renderer import PLAY_BUTTON
+from hebrew_editor_dev.sandbox.cards import card_page
 from hebrew_editor_dev.sandbox.collection import NoteEdit, edit_notes, seed_notes
 
 # The sample כלב, whose Answer is כלב טוב.
