@@ -16,9 +16,12 @@ const NAMES = {
   root: { one: 'root', several: 'roots' },
 } as const;
 
+export type GrammarFormKey = keyof typeof NAMES;
+
 /** An optional part of the grammar, as the learner sees it. */
 export type GrammarForm = {
-  name: (typeof NAMES)[keyof typeof NAMES];
+  key: GrammarFormKey;
+  name: (typeof NAMES)[GrammarFormKey];
   value: string;
   // What Wiktionary offers beside it.
   offered: readonly string[];
@@ -32,6 +35,7 @@ export function shownForms(inputs: CardInputsDraft, choices: PrefillChoices): Gr
   switch (inputs.partOfSpeech) {
     case 'noun':
       return nounFormsShown(noun).map((key) => ({
+        key,
         name: NAMES[key],
         value: noun[key],
         offered: choices.noun[key] ?? [],
@@ -39,6 +43,7 @@ export function shownForms(inputs: CardInputsDraft, choices: PrefillChoices): Gr
       }));
     case 'verb':
       return verbFormsShown(verb).map((key) => ({
+        key,
         name: NAMES[key],
         value: verb[key],
         offered: choices.verb[key] ?? [],
@@ -46,6 +51,7 @@ export function shownForms(inputs: CardInputsDraft, choices: PrefillChoices): Gr
       }));
     case 'adjective':
       return ADJECTIVE_FORMS.map((key) => ({
+        key,
         name: NAMES[key],
         value: adjective[key],
         offered: choices.adjective[key] ?? [],
@@ -66,6 +72,7 @@ export function shownRoot(inputs: CardInputsDraft, choices: PrefillChoices): Gra
   if (partOfSpeech !== 'noun' && partOfSpeech !== 'verb' && partOfSpeech !== 'adjective') return [];
   return [
     {
+      key: 'root',
       name: NAMES.root,
       value: formatRoot(root) ?? root,
       offered: choices.root ?? [],

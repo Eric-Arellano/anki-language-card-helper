@@ -24,6 +24,7 @@ import {
   pickEntry,
   renderConnectedEditor,
   renderEditor,
+  saveBar,
   typeInto,
   wholeText,
   wordInput,
@@ -313,18 +314,44 @@ describe('CardEditor', () => {
   });
 
   describe('for an entry with two values for a form', () => {
+    function plurals() {
+      return within(screen.getByRole('group', { name: 'Choices for plural' }));
+    }
+
     test('asks which to use, and fills in the one chosen', async () => {
       await renderConnectedEditor({ lookup: foundInDictionary(kanafEntry) });
       await pickEntry(kanafEntry);
       expect(
-        screen.getByText(wholeText('Wiktionary has two plurals for כָּנָף. Choose one:')),
+        screen.getByText(wholeText('Wiktionary has two plurals for כָּנָף. Choose one')),
       ).toBeTruthy();
 
-      const offered = within(screen.getByRole('group', { name: 'Choices for plural' }));
-      await fireEvent.click(offered.getByRole('button', { name: 'כְּנָפַיִם' }));
+      await fireEvent.click(plurals().getByRole('button', { name: 'כְּנָפַיִם' }));
       expect(screen.getByText(wholeText('Wiktionary has two plurals for כָּנָף.'))).toBeTruthy();
       await editGrammar();
       expect(input('Plural, with niqqud').value).toBe('כְּנָפַיִם');
+    });
+
+    test('adds the word only once the learner chooses one, or neither', async () => {
+      const requests = await renderConnectedEditor({ lookup: foundInDictionary(kanafEntry) });
+      await pickEntry(kanafEntry);
+      await fireEvent.click(saveBar().getByRole('link', { name: 'plural' }));
+      expect(document.activeElement).toBe(plurals().getByRole('button', { name: 'כְּנָפוֹת' }));
+
+      await fireEvent.click(plurals().getByRole('button', { name: 'כְּנָפוֹת' }));
+      expect(saveBar().queryByRole('link', { name: 'plural' })).toBeNull();
+      await fireEvent.click(plurals().getByRole('button', { name: 'Neither' }));
+      expect(await addToDeck(requests)).toMatchObject({ fields: { Forms: '' } });
+    });
+
+    test('takes “Neither” beside the field too', async () => {
+      await renderConnectedEditor({ lookup: foundInDictionary(kanafEntry) });
+      await pickEntry(kanafEntry);
+      await editGrammar();
+      await typeInto(input('Plural, with niqqud'), 'כָּנָף');
+      const offered = screen.getByRole('group', { name: 'Choices for Plural, with niqqud' });
+      await fireEvent.click(within(offered).getByRole('button', { name: 'Neither' }));
+      expect(input('Plural, with niqqud').value).toBe('');
+      expect(saveBar().queryByRole('link', { name: 'plural' })).toBeNull();
     });
 
     test.each([

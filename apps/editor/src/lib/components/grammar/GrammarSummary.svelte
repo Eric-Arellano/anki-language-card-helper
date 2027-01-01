@@ -2,6 +2,12 @@
 import type { GrammarFact } from '@anki-hebrew/card/grammar/summary.ts';
 
 let { facts }: { facts: readonly GrammarFact[] } = $props();
+
+const BLANKS = {
+  blank: 'Not filled in',
+  unchosen: 'Not chosen yet',
+  declined: 'None',
+};
 </script>
 
 <dl class="flex flex-wrap gap-x-9 gap-y-3">
@@ -16,8 +22,8 @@ let { facts }: { facts: readonly GrammarFact[] } = $props();
         {:else if fact.kind === 'english'}
           {fact.text}
         {:else}
-          <span class="text-taupe-400">
-            {fact.kind === 'unchosen' ? 'Not chosen yet' : 'Not filled in'}
+          <span class={fact.kind === 'unchosen' ? 'text-amber-400' : 'text-taupe-400'}>
+            {BLANKS[fact.kind]}
           </span>
         {/if}
       </dd>

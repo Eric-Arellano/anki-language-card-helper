@@ -524,6 +524,29 @@
     }
   },
   {
+    "id": 85,
+    "title": "קעקע",
+    "pointed": "קִעְקֵעַ",
+    "wiktionaryPartOfSpeech": "verb",
+    "definitions": ["to tattoo", "to destroy, to ruin", "to undermine"],
+    "roots": ["ק־ו־ע", "ק־ע־ק־ע"],
+    "alternatives": [],
+    "partOfSpeech": "verb",
+    "verb": {
+      "binyan": "pi'el",
+      "infinitives": [
+        {
+          "pointed": "לְקַעְקֵעַ",
+          "unpointed": "לקעקע"
+        }
+      ],
+      "presents": ["מְקַעְקֵעַ"],
+      "futures": ["יְקַעְקֵעַ"],
+      "femininePasts": ["קִעְקְעָה"],
+      "prepositions": []
+    }
+  },
+  {
     "id": 96,
     "title": "טלגרף",
     "pointed": "טִלְגְּרֵף",

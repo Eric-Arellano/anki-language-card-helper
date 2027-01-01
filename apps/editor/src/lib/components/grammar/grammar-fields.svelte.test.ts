@@ -54,6 +54,10 @@ function start({ entry, inAnki = false }: { entry?: DictionaryEntry; inAnki?: bo
       pick(next);
       flushSync();
     },
+    decline: () => {
+      if (picked !== undefined) picked = { ...picked, declinedForms: ['plural'] };
+      flushSync();
+    },
     undo: () => {
       if (picked !== undefined) draft.inputs = picked.before;
       picked = undefined;
@@ -102,6 +106,13 @@ describe('createGrammarFields', () => {
     pick(sefer);
     expect(fields.isOpen).toBe(false);
     undo();
+    expect(fields.isOpen).toBe(true);
+  });
+
+  test('stay open when the learner answers “Neither”, which is the same pick', () => {
+    const { fields, decline } = start({ entry: realEntry('כנף', 'noun') });
+    fields.toggle();
+    decline();
     expect(fields.isOpen).toBe(true);
   });
 

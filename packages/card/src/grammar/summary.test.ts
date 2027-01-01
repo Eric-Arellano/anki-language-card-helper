@@ -5,6 +5,8 @@ import { NO_CHOICES, prefillDraft } from '../entry/prefill.ts';
 import { type CardInputsDraft, emptyInputsDraft } from '../inputs.ts';
 import { grammarSummary } from './summary.ts';
 
+const NO_OFFERS = { choices: NO_CHOICES, declinedForms: [] };
+
 /** Each fact as its label and text, with what has none in brackets. */
 function read(facts: ReturnType<typeof grammarSummary>): string[] {
   return facts.map((fact) =>
@@ -14,7 +16,7 @@ function read(facts: ReturnType<typeof grammarSummary>): string[] {
 
 function summaryOf(entry: DictionaryEntry, change: Partial<CardInputsDraft> = {}): string[] {
   const { draft, choices } = prefillDraft(emptyInputsDraft(), entry);
-  return read(grammarSummary({ ...draft, ...change }, '', choices));
+  return read(grammarSummary({ ...draft, ...change }, '', { choices, declinedForms: [] }));
 }
 
 describe('grammarSummary', () => {
@@ -81,6 +83,18 @@ describe('grammarSummary', () => {
       ],
     ],
     [
+      'a verb with two roots',
+      realEntry('קעקע', 'verb'),
+      [
+        'Part of speech: Verb',
+        "Binyan: pi'el",
+        'Root [unchosen]',
+        'Past: קִעְקֵעַ',
+        'Present: מְקַעְקֵעַ',
+        'Future: יְקַעְקֵעַ',
+      ],
+    ],
+    [
       'an adjective',
       realEntry('גדול', 'adjective'),
       [
@@ -92,6 +106,15 @@ describe('grammarSummary', () => {
     ],
   ])('sums up %s', (_, entry, summary) => {
     expect(summaryOf(entry)).toEqual(summary);
+  });
+
+  test('tells a plural that the learner wants none of from one not chosen yet', () => {
+    const { draft, choices } = prefillDraft(emptyInputsDraft(), realEntry('כנף', 'noun'));
+    expect(read(grammarSummary(draft, '', { choices, declinedForms: ['plural'] }))).toEqual([
+      'Part of speech: Noun',
+      'Gender: Feminine',
+      'Plural [declined]',
+    ]);
   });
 
   test('names missing niqqud, but not a missing root', () => {
@@ -117,7 +140,7 @@ describe('grammarSummary', () => {
       wordPointed: 'שֶׁל',
       partOfSpeech: 'preposition' as const,
     };
-    expect(read(grammarSummary(inputs, 'my: שֶׁלִּי\nyour: שֶׁלְּךָ', NO_CHOICES))).toEqual([
+    expect(read(grammarSummary(inputs, 'my: שֶׁלִּי\nyour: שֶׁלְּךָ', NO_OFFERS))).toEqual([
       'Part of speech: Preposition',
       'my: שֶׁלִּי',
       'your: שֶׁלְּךָ',
@@ -125,6 +148,6 @@ describe('grammarSummary', () => {
   });
 
   test('is empty without a part of speech', () => {
-    expect(grammarSummary(emptyInputsDraft(), '', NO_CHOICES)).toEqual([]);
+    expect(grammarSummary(emptyInputsDraft(), '', NO_OFFERS)).toEqual([]);
   });
 });

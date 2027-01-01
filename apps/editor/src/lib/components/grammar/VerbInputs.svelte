@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { PrefillChoices } from '@anki-hebrew/card/entry/prefill.ts';
+import type { GrammarFormKey } from '@anki-hebrew/card/grammar/forms.ts';
 import { misspellsPast } from '@anki-hebrew/card/grammar/needs.ts';
 import { type Held, textChange } from '@anki-hebrew/card/note/changed-from.ts';
 import type { UnofferedValues } from '@anki-hebrew/card/note/from-note.ts';
@@ -9,7 +10,7 @@ import type { Snippet } from 'svelte';
 import { inputId } from '#lib/input-ids.ts';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
 import TextInput from '../ui/TextInput.svelte';
-import WiktionaryHas from '../ui/WiktionaryHas.svelte';
+import WiktionaryHas, { type NoneOfThese } from '../ui/WiktionaryHas.svelte';
 import RootInput from './RootInput.svelte';
 import UnofferedValue from './UnofferedValue.svelte';
 
@@ -20,6 +21,7 @@ let {
   heldRoot,
   choices,
   rootChoices,
+  noneOf,
   unoffered,
   children,
 }: {
@@ -29,6 +31,7 @@ let {
   heldRoot: string | undefined;
   choices: PrefillChoices['verb'];
   rootChoices: PrefillChoices['root'];
+  noneOf: (form: GrammarFormKey) => NoneOfThese;
   unoffered: UnofferedValues;
   children: Snippet;
 } = $props();
@@ -49,10 +52,12 @@ function setBinyan(value: Binyan | '') {
     <!-- A verb without an infinitive goes by its past, so the word's own inputs hold it. -->
     {#if hasInfinitive(verb.binyan)}
       <TextInput
+        id={inputId('pastPointed')}
         label="Past for “he”, with niqqud"
         lang="he"
         required={false}
         choices={choices.pastPointed}
+        none={noneOf('pastPointed')}
         held={held?.pastPointed}
         bind:value={verb.pastPointed}
       />
@@ -74,18 +79,22 @@ function setBinyan(value: Binyan | '') {
       </div>
     {/if}
     <TextInput
+      id={inputId('present')}
       label="Present for “he”, with niqqud"
       lang="he"
       required={false}
       choices={choices.present}
+      none={noneOf('present')}
       held={held?.present}
       bind:value={verb.present}
     />
     <TextInput
+      id={inputId('future')}
       label="Future for “he”, with niqqud"
       lang="he"
       required={false}
       choices={choices.future}
+      none={noneOf('future')}
       held={held?.future}
       bind:value={verb.future}
     />
@@ -124,6 +133,6 @@ function setBinyan(value: Binyan | '') {
         <UnofferedValue id={binyanErrorId} value={shownUnofferedBinyan} list="Binyan" />
       {/if}
     </div>
-    <RootInput choices={rootChoices} held={heldRoot} bind:root />
+    <RootInput choices={rootChoices} held={heldRoot} none={noneOf('root')} bind:root />
   </div>
 </fieldset>

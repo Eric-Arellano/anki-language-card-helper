@@ -86,12 +86,9 @@ Only my Claude account can open it. Where it differs from this plan, the plan wi
   save bar says “Still needed: English for אִמָּהוֹת”. *Rejected: a warning alone, because it is too easy to miss.*
 - **“Turn off” is the way to go on without it**, and the form says so: “Write the English for אִמָּהוֹת, or add an image. If you
   don't want this card, click “Turn off”.” With both fields blank, it starts “Write the English and the Hebrew for this card.”
-- **A plural that Wiktionary lists several of blocks the word until the learner chooses.** The save bar says “Still needed: plural”. For
-  כנף, only כְּנָפַיִם makes a tricky form, so a learner who missed the question would miss the card. This holds for each form that the
-  grammar's line asks about, so that the same question never works two ways.
-- **“Neither” is a choice beside the plurals**, which leaves the plural blank. With three or more, it says “None of these”. Typing another
-  plural after “Edit” answers the question too. *Rejected: leaving the question unanswered to mean neither, because nothing tells that
-  from a learner who didn't see it.*
+- **The plural is settled before the word is added.** `draftBlocker` already waits for each form that Wiktionary lists several of,
+  until the learner chooses one, types another, or answers “Neither”. So a word never goes in with a tricky form that the learner
+  didn't see coming: for כנף, only כְּנָפַיִם makes one.
 - **A form in Anki blocks too**, once the learner clears its English. Anki would otherwise make no card for it.
 - **A form that Anki holds without its English counts as off.** Anki made no card for it, so there is none to suspend, and nothing
   else has to record the choice. “Turn on” opens the fields, and the save waits for the English again.
@@ -105,21 +102,7 @@ Only my Claude account can open it. Where it differs from this plan, the plan wi
   have to know which ones are tricky. Rejected: the button for phrases alone, because it is for very few words.*
 - **A word has at most two forms**, since the note type has room for two. A plural comes before a feminine.
 
-## PR 1: Ask for a plural before adding a word
-
-- `draftBlocker` adds each form that `formsToChoose` still asks about and that is blank, named as the question names it. It asks only
-  while an entry is picked, so opening a word from the deck never blocks it.
-- `EntryPick` records the forms that the learner answered “Neither” for. Anki restarting then keeps the answer, and another pick
-  asks again.
-- `FormChoices.svelte` gains “Neither”, and so do the choices beside the field while the fields are open. The line says “no plural”
-  after it, rather than “no plural chosen”.
-- “Still needed: plural” links to the question, or to the field while the fields are open.
-- Tests:
-  - In `draft-blocker.test.ts`: כנף needs its plural until one is chosen, typed, or answered with “Neither”. A word with no plural
-    listed needs nothing.
-  - One component test that “Neither” lets the word be added. A screenshot of `grammar` for the question with “Neither”.
-
-## PR 2: Show a tricky form as one line
+## PR 1: Show a tricky form as one line
 
 - `TrickyForms.svelte` shows the line for a form in Anki, and for a new one that the learner checked. An unchecked offer stays as it
   is today. Checking one opens its fields, and “Done” closes them.
@@ -134,7 +117,7 @@ Only my Claude account can open it. Where it differs from this plan, the plan wi
     `tricky-forms`: a line with and without an image, a line without one at a phone's width, and two forms. The
     specs of the fields click “Edit” first.
 
-## PR 3: Turn a tricky form's card off and on
+## PR 2: Turn a tricky form's card off and on
 
 - `OPTIONAL_CARD_TYPES` gains both tricky forms, here and in `card_types.py`. `card-choice.svelte.ts` then suspends them and
   brings them back with no rule of its own.
@@ -152,7 +135,7 @@ Only my Claude account can open it. Where it differs from this plan, the plan wi
   - In `test_card_types.py`: one request turns both types, as one Undo. In `test_writes.py`: a save suspends a tricky form's card.
   - One component test, from “Turn off” to the save. Screenshots of a line that is off, of “Change”, and of Settings.
 
-## PR 4: Fill in a new word's tricky forms
+## PR 3: Fill in a new word's tricky forms
 
 - `tricky-forms.svelte.ts` writes each form into a free place, and rewrites or removes it while the text is still the app's, as
   `reading-hint.svelte.ts` does. The checkbox goes. A form left blank goes away with its plural too, since the
@@ -175,7 +158,7 @@ Only my Claude account can open it. Where it differs from this plan, the plan wi
   - In `draft.test.ts`: the app's text isn't a change, and an edit to it is.
   - One component test that a new word is saved with its form. Screenshots of a new word's line, and of a form without English.
 
-## PR 5: Fill in a word already in the deck
+## PR 4: Fill in a word already in the deck
 
 - The same rules run when a word opens, for each place that the word has free.
 - A form held without its English counts as off.
@@ -188,12 +171,12 @@ Only my Claude account can open it. Where it differs from this plan, the plan wi
 
 ## Verification
 
-- Every PR: `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job. PR 3 also changes the add-on, so `pnpm build`, then
+- Every PR: `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job. PR 2 also changes the add-on, so `pnpm build`, then
   `just lint && just check && just test`.
-- After PR 4, in `pnpm sandbox`: add שולחן without touching its form, then אב with and without the English for אִמָּהוֹת. For כנף, choose
+- After PR 3, in `pnpm sandbox`: add שולחן without touching its form, then אב with and without the English for אִמָּהוֹת. For כנף, choose
   each plural in turn, then “Neither”. Empty the fields of שולחן's form, and check that the word
   waits until “Turn off”, which brings the text back.
-- After PR 5, in `just sandbox-anki`: add a word with Settings' switch off, turn it on, and open the word. Save the word with its card
+- After PR 4, in `just sandbox-anki`: add a word with Settings' switch off, turn it on, and open the word. Save the word with its card
   off, and check that it opens with “card is off”.
 - On my next lesson, count the cards I turn off. If it is more than about 1 in 5, look at which kind of form they are.
 

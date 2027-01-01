@@ -19,6 +19,7 @@ import {
 } from '@anki-hebrew/card/entry/entry-pick.ts';
 import { onlyEntryFor } from '@anki-hebrew/card/entry/own-entry.ts';
 import { NO_CHOICES, type PrefillChoices } from '@anki-hebrew/card/entry/prefill.ts';
+import type { GrammarFormKey } from '@anki-hebrew/card/grammar/forms.ts';
 import { hebrewWord } from '@anki-hebrew/card/inputs.ts';
 import { lookUpEnglish } from '@anki-hebrew/dictionary/english.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
@@ -91,6 +92,17 @@ export function createWordLookup({
     /** What the picked entry offers beside the inputs. */
     get choices(): PrefillChoices {
       return picked?.choices ?? NO_CHOICES;
+    },
+
+    /** The forms that the learner wants none of the picked entry's choices for. */
+    get declinedForms(): readonly GrammarFormKey[] {
+      return picked?.declinedForms ?? [];
+    },
+
+    /** Records that the learner wants none of the choices for `form`, which the caller leaves blank. */
+    declineForm(form: GrammarFormKey): void {
+      if (picked === undefined || picked.declinedForms.includes(form)) return;
+      picked = { ...picked, declinedForms: [...picked.declinedForms, form] };
     },
 
     /** The words to search the deck for: the word as typed in Hebrew, and the picked entry's title. */

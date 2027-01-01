@@ -3,9 +3,10 @@
 // nothing. A required input and a field share a key where they are the same input, like `gender`.
 
 import type { FieldKey } from '@anki-hebrew/anki/note-type.ts';
+import type { GrammarFormKey } from '@anki-hebrew/card/grammar/forms.ts';
 import type { RequiredInput } from '@anki-hebrew/card/inputs.ts';
 
-export type LinkedInput = RequiredInput | FieldKey;
+export type LinkedInput = RequiredInput | GrammarFormKey | FieldKey;
 
 export function inputId(input: LinkedInput): string {
   return `field-${input}`;

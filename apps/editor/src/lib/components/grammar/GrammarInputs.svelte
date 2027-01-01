@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { PrefillChoices } from '@anki-hebrew/card/entry/prefill.ts';
+import type { GrammarFormKey } from '@anki-hebrew/card/grammar/forms.ts';
 import { misspellsWord } from '@anki-hebrew/card/grammar/needs.ts';
 import { inputName, wordLabel } from '@anki-hebrew/card/input-names.ts';
 import { type CardInputsDraft, requiresPointedWord } from '@anki-hebrew/card/inputs.ts';
@@ -7,6 +7,8 @@ import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
 import type { UnofferedValues } from '@anki-hebrew/card/note/from-note.ts';
 import { inputId } from '#lib/input-ids.ts';
 import TextInput from '../ui/TextInput.svelte';
+import type { NoneOfThese } from '../ui/WiktionaryHas.svelte';
+import type { WordLookup } from '../word/word-lookup.svelte.ts';
 import AdjectiveInputs from './AdjectiveInputs.svelte';
 import NounInputs from './NounInputs.svelte';
 import VerbInputs from './VerbInputs.svelte';
@@ -14,15 +16,24 @@ import VerbInputs from './VerbInputs.svelte';
 let {
   inputs = $bindable(),
   held,
-  choices,
+  lookup,
   unoffered,
 }: {
   inputs: CardInputsDraft;
   held: Held<CardInputsDraft>;
-  choices: PrefillChoices;
+  lookup: Pick<WordLookup, 'choices' | 'declinedForms' | 'declineForm'>;
   // What a loaded note holds for a chip that no chip offers.
   unoffered: UnofferedValues;
 } = $props();
+
+const choices = $derived(lookup.choices);
+
+function noneOf(form: GrammarFormKey): NoneOfThese {
+  return {
+    isChosen: lookup.declinedForms.includes(form),
+    onchoose: () => lookup.declineForm(form),
+  };
+}
 </script>
 
 <div class="space-y-4">
@@ -55,6 +66,7 @@ let {
       heldRoot={held?.root}
       choices={choices.noun}
       rootChoices={choices.root}
+      {noneOf}
       {unoffered}
     >
       {@render pointedInput()}
@@ -67,6 +79,7 @@ let {
       heldRoot={held?.root}
       choices={choices.verb}
       rootChoices={choices.root}
+      {noneOf}
       {unoffered}
     >
       {@render pointedInput()}
@@ -79,6 +92,7 @@ let {
       heldRoot={held?.root}
       choices={choices.adjective}
       rootChoices={choices.root}
+      {noneOf}
     >
       {@render pointedInput()}
     </AdjectiveInputs>
