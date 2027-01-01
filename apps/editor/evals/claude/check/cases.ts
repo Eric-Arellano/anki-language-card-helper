@@ -734,8 +734,8 @@ export const CHECK_CASES: CheckCase[] = [
     },
     [{ field: 'examples', fix: 'אני שומר על הילדים של אחותי.' }],
   ),
-  // The meanings and hints of these are from the human's notes, but for חבר's hint, which Claude
-  // suggested and the human removed, and its meanings, from which “girlfriend” is cut, since
+  // The meanings and hints of these are from my notes, but for חבר's hint, which Claude
+  // suggested and I removed, and its meanings, from which “girlfriend” is cut, since
   // that is חברה and a fault of its own.
   note(
     'oto, the sense in brackets',

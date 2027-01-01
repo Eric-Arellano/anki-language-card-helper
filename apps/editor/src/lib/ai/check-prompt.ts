@@ -10,9 +10,9 @@ import { homographLines } from './homographs.ts';
 import { type CheckRequest, noteText } from './note-text.ts';
 import { PREPOSITION_RULES } from './verb-prepositions.ts';
 
-// What a finding may name: the fields the human or Claude wrote, and the two a contradiction in the
-// examples can call into question. The rest come from Wiktionary and are only context.
-// `Meanings` may hold Wiktionary's definitions or Claude's wording, but the human chose each one.
+// What a finding may name: the fields the learner or Claude wrote, and the two a contradiction in
+// the examples can call into question. The rest come from Wiktionary and are only context.
+// `Meanings` may hold Wiktionary's definitions or Claude's wording, but the learner chose each one.
 export const JUDGED_FIELDS = [
   'meanings',
   'gender',

@@ -45,7 +45,7 @@ export function createWordLookup({
   // Once Anki holds the word, a pick fills only what the draft leaves blank.
   isInAnki: () => boolean;
 }) {
-  // Until the human undoes the pick or types another word.
+  // Until the learner undoes the pick or types another word.
   let picked: EntryPick | undefined = $state.raw(restoredPick);
   const english = $derived(isEnglish(draft.inputs.word) ? draft.inputs.word.trim() : undefined);
   const search = searchAfterTyping(() => {

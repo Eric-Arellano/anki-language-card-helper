@@ -33,7 +33,7 @@ let {
   onnextcard?: () => void;
 } = $props();
 
-// Not after an edit made while Anki was saving, since the human is then typing in a field.
+// Not after an edit made while Anki was saving, since the learner is then typing in a field.
 function focusUnlessEdited(element: HTMLElement) {
   if (!untrack(() => replacesDraft)) element.focus();
 }

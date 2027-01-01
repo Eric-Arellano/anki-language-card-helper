@@ -62,8 +62,8 @@ const COMPOSED_LINE = new RegExp(
     '|<span lang="en">([^<]*)</span>)$',
 );
 
-// A line this tool didn't write loads whole into the Hebrew, never guessed apart: the human splits
-// it, and the review before a save shows it rewritten.
+// A line this tool didn't write loads whole into the Hebrew, never guessed apart: the learner
+// splits it, and the review before a save shows it rewritten.
 function exampleFromLine(line: string): Example {
   const match = line.trim().match(COMPOSED_LINE);
   if (match === null) return { hebrew: ankiFieldHtmlToText(line), english: '' };

@@ -1,4 +1,4 @@
-// Builds the SQLite index that lookups read, from the dictionary file the human downloaded. The
+// Builds the SQLite index that lookups read, from the dictionary file I downloaded. The
 // file is large, so each line is written to the index as it is read, and none is kept.
 import {
   closeSync,

@@ -26,7 +26,7 @@ let {
   held?: Held<string>;
   // Values the dictionary offers when it has more than one, or one that differs from a note's.
   choices?: readonly string[];
-  // Called when the human types or restores, but not when a choice or the dictionary fills it.
+  // Called when the learner types or restores, but not when a choice or the dictionary fills it.
   oninput?: () => void;
 } = $props();
 

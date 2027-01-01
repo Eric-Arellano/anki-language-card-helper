@@ -6,7 +6,7 @@ export type NewAttachment = {
   filename: string;
   blob: Blob;
   // The spelling a recording was found in Downloads for. It is that spelling's recording, so another
-  // spelling drops it. It is found again the same way, so that loses nothing the human did.
+  // spelling drops it. It is found again the same way, so that loses nothing the learner did.
   foundFor?: string;
 };
 

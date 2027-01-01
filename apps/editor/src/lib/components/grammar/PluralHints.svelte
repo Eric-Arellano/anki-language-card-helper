@@ -50,7 +50,7 @@ const trickyForms = $derived(
 );
 const freeTrickyForm = $derived(trickyForms.find((trickyForm) => trickyForm.answer.trim() === ''));
 
-// A prompt the human already wrote stays.
+// A prompt the learner already wrote stays.
 function use(answer: string, prompt: string) {
   // Read before writing the answer, which makes the next tricky form the free one.
   const trickyForm = freeTrickyForm;

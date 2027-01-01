@@ -8,7 +8,7 @@ export type NeededInput = { input: LinkedInput; name: string };
 /** Why the word can't be saved yet. */
 export type SaveBlocker =
   | { kind: 'setupProblem' }
-  // The human hasn't touched the card, so whatever is starred is still blank.
+  // The learner hasn't touched the card, so whatever is starred is still blank.
   | { kind: 'untouched' }
   | { kind: 'needed'; inputs: readonly NeededInput[] }
   // The word may turn out to need a hint.

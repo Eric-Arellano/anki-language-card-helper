@@ -31,7 +31,7 @@ let {
       change={textChange(held && (held[field] ?? ''), edits[field] ?? '')}
       onrestore={() => onedit(field, held?.[field] ?? '')}
     >
-      <!-- One line tall while empty, growing as the human types, where the browser sizes a
+      <!-- One line tall while empty, growing as the learner types, where the browser sizes a
            field to its content. Elsewhere it keeps two rows and a resize handle. -->
       <textarea
         id={inputId(field)}

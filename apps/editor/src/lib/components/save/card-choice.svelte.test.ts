@@ -13,7 +13,7 @@ type Situation = {
   heldNote: LoadedNote | undefined;
   heldCards: HeldCards | undefined;
   cardsMade: readonly CardType[];
-  cardTypesOff: readonly OptionalCardType[];
+  cardTypesOffForNewWords: readonly OptionalCardType[];
   isRareWord: boolean;
   sameEnglish: SameEnglish | undefined;
 };
@@ -26,7 +26,7 @@ function choiceIn(changes: Partial<Situation> = {}) {
     heldNote: undefined,
     heldCards: undefined,
     cardsMade: ['Reading', 'Writing', 'Listening'],
-    cardTypesOff: [],
+    cardTypesOffForNewWords: [],
     isRareWord: false,
     sameEnglish: undefined,
     ...changes,
@@ -36,7 +36,7 @@ function choiceIn(changes: Partial<Situation> = {}) {
     heldNote: () => situation.heldNote,
     heldCards: () => situation.heldCards,
     cardsMade: () => situation.cardsMade,
-    cardTypesOff: () => situation.cardTypesOff,
+    cardTypesOffForNewWords: () => situation.cardTypesOffForNewWords,
     isRareWord: () => situation.isRareWord,
     sameEnglish: () => situation.sameEnglish,
   });
@@ -70,23 +70,26 @@ describe('createCardChoice', () => {
   });
 
   test('suspends a type that is off in Settings, without offering it', () => {
-    expect(outcome(choiceIn({ cardTypesOff: ['Writing'] }).choice)).toEqual({
+    expect(outcome(choiceIn({ cardTypesOffForNewWords: ['Writing'] }).choice)).toEqual({
       offered: ['Listening'],
       cardsToStudy: ['Reading', 'Listening'],
       cardTypesToSuspend: ['Writing'],
     });
   });
 
-  test.each<{ cardTypesOff: OptionalCardType[] }>([
-    { cardTypesOff: [] },
-    { cardTypesOff: ['Listening'] },
-  ])('neither offers nor suspends a card the word doesn’t make, with $cardTypesOff off', (off) => {
-    expect(outcome(choiceIn({ cardsMade: ['Reading', 'Writing'], ...off }).choice)).toEqual({
-      offered: ['Writing'],
-      cardsToStudy: ['Reading', 'Writing'],
-      cardTypesToSuspend: [],
-    });
-  });
+  test.each<{ cardTypesOffForNewWords: OptionalCardType[] }>([
+    { cardTypesOffForNewWords: [] },
+    { cardTypesOffForNewWords: ['Listening'] },
+  ])(
+    'neither offers nor suspends a card the word doesn’t make, with $cardTypesOffForNewWords off',
+    (off) => {
+      expect(outcome(choiceIn({ cardsMade: ['Reading', 'Writing'], ...off }).choice)).toEqual({
+        offered: ['Writing'],
+        cardsToStudy: ['Reading', 'Writing'],
+        cardTypesToSuspend: [],
+      });
+    },
+  );
 
   test('forgets the choice once another word is typed', () => {
     const { choice, situation } = choiceIn();
@@ -117,7 +120,7 @@ describe('createCardChoice', () => {
     });
 
     test('says nothing where Writing is off in Settings', () => {
-      const { choice } = choiceIn({ sameEnglish: alsoCar, cardTypesOff: ['Writing'] });
+      const { choice } = choiceIn({ sameEnglish: alsoCar, cardTypesOffForNewWords: ['Writing'] });
       expect(choice.writingReason).toBeUndefined();
     });
   });
@@ -163,8 +166,11 @@ describe('createCardChoice', () => {
     });
 
     test('offers a type that is off in Settings only while its card is on', () => {
-      const cardTypesOff: OptionalCardType[] = ['Writing', 'Listening'];
-      const { choice } = choiceForKelev({ Writing: false, Listening: true }, { cardTypesOff });
+      const cardTypesOffForNewWords: OptionalCardType[] = ['Writing', 'Listening'];
+      const { choice } = choiceForKelev(
+        { Writing: false, Listening: true },
+        { cardTypesOffForNewWords },
+      );
       expect(choice.offeredInDeck).toEqual(['Listening']);
       expect(choice.cardTypesToSuspend).toEqual([]);
     });
@@ -199,7 +205,7 @@ describe('createCardChoice', () => {
     test('never suspends a card that Anki kept after its fields were emptied', () => {
       const { choice } = choiceForKelev(
         { Reading: true, Listening: true },
-        { cardsMade: ['Listening'], cardTypesOff: ['Listening'] },
+        { cardsMade: ['Listening'], cardTypesOffForNewWords: ['Listening'] },
       );
       expect(outcome(choice)).toEqual({ offered: [], cardsToStudy: [], cardTypesToSuspend: [] });
     });

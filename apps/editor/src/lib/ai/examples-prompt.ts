@@ -40,7 +40,7 @@ function formVariety(partOfSpeech: PartOfSpeech): string {
   );
 }
 
-// The rules for which preposition a meaning takes are `verb-prepositions.ts`'s, and the human has
+// The rules for which preposition a meaning takes are `verb-prepositions.ts`'s, and the learner has
 // already chosen them, so this only asks for them to be shown.
 const VERB_EXAMPLES =
   '- A verb’s meanings each end in the preposition it takes in that meaning, in brackets. ' +

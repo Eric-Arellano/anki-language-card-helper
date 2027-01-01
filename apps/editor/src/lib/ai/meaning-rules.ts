@@ -40,7 +40,7 @@ const VERB_HELP = [
 ].join('\n');
 
 // Trials set these rules. Without them Claude kept the two “to sit” definitions of ישב apart, combined
-// “to eat” with “to devour”, and replaced a None the human chose where מ fits too.
+// “to eat” with “to devour”, and replaced a None the learner chose where מ fits too.
 const VERB_RULES: MeaningRules = {
   called: 'verb',
   card:

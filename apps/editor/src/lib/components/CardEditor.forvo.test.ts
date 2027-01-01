@@ -155,7 +155,7 @@ describe('CardEditor', () => {
       });
     });
 
-    describe('when the human removes the found audio', () => {
+    describe('when the learner removes the found audio', () => {
       test('offers it instead, to attach again', async () => {
         await renderConnectedEditor({ forvoFilenames: () => [DAG_AGAIN] });
         await fillDag();

@@ -111,7 +111,7 @@ async function onchange(event: Event & { currentTarget: HTMLInputElement }) {
         {@attach showingAttachment(audio)}
       ></audio>
       <span>{audio.filename}</span>
-      <!-- Said, since a download the human forgot about would otherwise attach unexplained. -->
+      <!-- Said, since a download the learner forgot about would otherwise attach unexplained. -->
       {#if audio.kind === 'new' && audio.foundFor !== undefined}
         <span class="hint">from Downloads</span>
       {/if}

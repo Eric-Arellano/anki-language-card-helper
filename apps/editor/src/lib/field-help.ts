@@ -1,7 +1,8 @@
 // What the editor says about each field: when to fill it and what to write.
 //
-// The help speaks of what the human sees when studying, never of Anki's card names: the Reading hint
-// shows under the Hebrew, and may not give the answer away. An example goes in “curly quotes”, which `quotedParts` finds.
+// The help speaks of what the learner sees when studying, never of Anki's card names: the Reading
+// hint shows under the Hebrew, and may not give the answer away. An example goes in “curly quotes”,
+// which `quotedParts` finds.
 import type { FieldKey } from '@anki-hebrew/anki/note-type.ts';
 import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { FIELD_LABELS } from './field-labels.ts';

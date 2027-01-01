@@ -34,7 +34,7 @@ export type Field = {
 // - `Part of speech` is the `PartOfSpeech` value, lowercase as the type spells it, so the app can
 //   tell what kind of word a note is without inferring it from `Gender` and `Binyan`.
 //   *Rejected: a `pos::` tag, because the app reads and drift-checks fields.*
-// - `Answer` is composed entirely, so the human can't drift from the form the
+// - `Answer` is composed entirely, so the learner can't drift from the form the
 //   Writing card checks the typed answer against. That card's front says what to type, from
 //   the note type's Styling (`.what-to-type`) by part of speech and binyan, so changing what an
 //   answer holds means changing the Styling too. `Answer pointed` is it with niqqud, which the

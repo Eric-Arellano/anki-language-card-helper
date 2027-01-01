@@ -48,7 +48,7 @@ export function infinitives(forms: readonly Form[]): DictionaryInfinitive[] {
   );
 }
 
-// One pointed spelling paired with two unpointed ones keeps neither, for the human to type: the
+// One pointed spelling paired with two unpointed ones keeps neither, for the learner to type: the
 // table gives `לִנְשֹׁר` after `לנשור` and again linking to `לנשר`.
 function pairInfinitives(forms: readonly Form[]): DictionaryInfinitive[] {
   const pairs: DictionaryInfinitive[] = [];

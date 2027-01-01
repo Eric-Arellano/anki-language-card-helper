@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Guards Bash commands that reach AnkiConnect (port 8765), which talks to the human's real
+# Guards Bash commands that reach AnkiConnect (port 8765), which talks to my real
 # collection. Enforces the allowlist in AGENTS.md: read-only actions pass through to the normal
 # permission flow, `storeMediaFile` prompts, and every other action is denied, `addNote` and
 # `updateNoteFields` included: only the app's buttons write notes, and they go through the add-on.

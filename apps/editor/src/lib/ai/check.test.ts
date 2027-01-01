@@ -39,7 +39,7 @@ describe('toNoteCheck', () => {
     });
   });
 
-  test('keeps a finding on the Meanings, which the human chose', () => {
+  test('keeps a finding on the Meanings, which the learner chose', () => {
     expect(
       toNoteCheck(
         answer([{ field: 'Meanings', problem: 'כלב is a dog, not a cat.', rewrite: 'dog' }]),

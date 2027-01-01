@@ -56,12 +56,13 @@ The type is `DictionaryCandidate`, in 29 files, while nearly every function and 
   `entry`.
 - `Entry` in `packages/dictionary/src/entries.ts`, which is a row of the index, becomes `IndexedEntry`.
 
-## PR 2: Say “learner”, and which words a card type is off for
+## PR 2 (done): Say “learner”, and which words a card type is off for
 
-- Comments call the same person “the human” 84 times and “the learner” 406 times. All say “the learner”.
+- Comments call the same person “the human” 84 times and “the learner” 406 times. All say “the learner”,
+  except where the person is me, as in the hook on AnkiConnect and the dictionary's download. Those say “I” or “my”.
 - `cardTypesOff` means “off for new words”, which a comment repeats wherever it is passed on. It becomes `cardTypesOffForNewWords`,
   and those comments go. In `card_types.py`, `card_types_off` and `turn_card_type` get the same ending, which sets them
-  apart from `turn_cards_in_deck`.
+  apart from `turn_cards_in_deck`. The page's `fetchCardTypesOff` and `turnCardType` get it too.
 - **The config key `hebrewCardHelperCardTypesOff` stays**, because it is in learners' collections. The route stays too.
 
 ## PR 3 (done): One state for whether a meaning is on the card

@@ -5,7 +5,7 @@ import { type Choices, choicesAmong, onlyValue } from './entry-values.ts';
 import { type FormLine, type FormsByLabel, formsHtml, type LabeledForm } from './forms.ts';
 import { answerTov, isPluralTov, pointedAnswerTov } from './tov.ts';
 
-// The forms are pointed, as the human copies them from a dictionary, and any may be blank. A noun
+// The forms are pointed, as the learner copies them from a dictionary, and any may be blank. A noun
 // that is only ever plural, like מים, has no other forms. Of the rest, only a masculine noun
 // can have a feminine counterpart (כלב → כלבה), and most have none.
 export type NounInputs =

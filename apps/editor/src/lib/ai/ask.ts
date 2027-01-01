@@ -1,5 +1,5 @@
-// Asks Claude from the page. Only the human's click, add or save asks, and a request holds only the
-// note's own text and part of speech, the dictionary's definitions of other entries spelled the
+// Asks Claude from the page. Only the learner's click, add or save asks, and a request holds only
+// the note's own text and part of speech, the dictionary's definitions of other entries spelled the
 // same, and, for a verb's meanings, its own entry's definitions and prepositions.
 import type {
   ExamplesRequest,

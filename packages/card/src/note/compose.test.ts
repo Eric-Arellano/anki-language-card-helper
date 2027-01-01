@@ -27,7 +27,7 @@ function nounInputs(noun: NounInputs): CardInputs {
 
 /** A field of the real note for `word`, read through `FIELDS` so a renamed field fails here. */
 function realField(word: string, field: FieldKey): string {
-  // The human typed these in Anki's editor, which keeps some spaces as `&nbsp;`.
+  // The learner typed these in Anki's editor, which keeps some spaces as `&nbsp;`.
   return (realNote(word)[FIELDS[field].name] ?? '').replaceAll('&nbsp;', ' ');
 }
 

@@ -20,7 +20,7 @@ let restoredWord: WordInProgress | undefined = $state.raw(untrack(() => data.res
 // Above the `{#key}`, so once a reply turns Claude off, it stays off for every later card until
 // the learner turns it back on.
 let claude: ClaudeAccess = $derived(data.claude);
-let cardTypesOff: readonly OptionalCardType[] = $derived(data.cardTypesOff);
+let cardTypesOffForNewWords: readonly OptionalCardType[] = $derived(data.cardTypesOffForNewWords);
 
 // While Settings is open, where in the word the learner left off.
 let leftOff: { scrollTop: number; focused: Element | null } | undefined = $state.raw();
@@ -80,8 +80,8 @@ function refuseDragInSettings(event: DragEvent) {
     {claude}
     {startAtClaude}
     onclaudechange={(access) => (claude = access)}
-    {cardTypesOff}
-    oncardtypeschange={(changed) => (cardTypesOff = changed)}
+    {cardTypesOffForNewWords}
+    oncardtypeschange={(changed) => (cardTypesOffForNewWords = changed)}
     ondone={closeSettings}
   />
 {/if}
@@ -97,7 +97,7 @@ function refuseDragInSettings(event: DragEvent) {
       openedNote={note}
       {restoredWord}
       {claude}
-      {cardTypesOff}
+      {cardTypesOffForNewWords}
       onclaudeoff={(off) => (claude = off)}
       onclaudeon={() => (claude = { kind: 'ready' })}
       onsettings={() => openSettings('claude')}

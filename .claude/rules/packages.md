@@ -23,4 +23,4 @@ Imports point one way: `hebrew`, `anki` and `claude` import none of ours, `dicti
   - `meanings/` holds the list of meanings.
   - `reading-hint/` tells apart words that share a spelling, and writes the hint that does.
   - `ai/` holds what Claude is asked and how its answers fill the inputs.
-  - `checks/` holds what only advises the human, never filling a field.
+  - `checks/` holds what only advises the learner, never filling a field.

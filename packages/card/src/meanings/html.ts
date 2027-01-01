@@ -17,9 +17,9 @@
 //
 // The names are written on each save and never edited, so `meaningsFromHtml` leaves them out.
 //
-// The empty marker shows nothing on any card. It is there so a None the human chose reads back as None,
-// where a line with neither, like any verb saved before prepositions were per meaning, reads back
-// unchosen.
+// The empty marker shows nothing on any card. It is there so a None the learner chose reads back as
+// None, where a line with neither, like any verb saved before prepositions were per meaning, reads
+// back unchosen.
 // *Rejected: telling None from unchosen by what else the note holds, because a verb saved before
 // this can look exactly like one whose meanings all take none.*
 // *Rejected: a separate field for prepositions, because it parts each one from its meaning.*
@@ -89,7 +89,7 @@ function pointedPreposition(pointed: string): GovernedPreposition | undefined {
   );
 }
 
-// A pill holding a preposition no chip offers stays in the English, so the human sees it.
+// A pill holding a preposition no chip offers stays in the English, so the learner sees it.
 function meaningFromHtml(html: string): Meaning {
   if (NO_PREP.test(html)) {
     return { english: ankiFieldHtmlToText(html.replace(NO_PREP, '')), preposition: 'none' };

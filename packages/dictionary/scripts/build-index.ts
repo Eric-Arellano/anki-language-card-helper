@@ -1,4 +1,4 @@
-// `pnpm build-index`: indexes the dictionary the human downloaded into data/, for lookups.
+// `pnpm build-index`: indexes the dictionary I downloaded into data/, for lookups.
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { buildIndex } from '../src/build.ts';

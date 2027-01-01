@@ -34,12 +34,12 @@ export function splitAtLineBreaks(html: string): string[] {
   return html.split(LINE_BREAK);
 }
 
-/** Plain text as Anki field HTML, so a `<` or `&` the human typed shows as itself. */
+/** Plain text as Anki field HTML, so a `<` or `&` the learner typed shows as itself. */
 export function textToAnkiFieldHtml(text: string): string {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
-/** A textarea's value as Anki field HTML: the human may type HTML, and a new line is a `<br>`. */
+/** A textarea's value as Anki field HTML: the learner may type HTML, and a new line is a `<br>`. */
 export function textareaToAnkiFieldHtml(value: string): string {
   return value.replace(/\r?\n/g, '<br>');
 }

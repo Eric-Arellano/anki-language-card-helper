@@ -46,7 +46,7 @@ describe('CardEditor', () => {
   describe('with a card type turned off', () => {
     test('leaves it out of a new word', async () => {
       const requests = stubAddon();
-      renderEditor({ claude: { kind: 'noKey' }, cardTypesOff: ['Writing'] });
+      renderEditor({ claude: { kind: 'noKey' }, cardTypesOffForNewWords: ['Writing'] });
       await fillDag();
       await pressCmdEnter();
       expect(

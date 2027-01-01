@@ -6,7 +6,7 @@ export const GOVERNED_PREPOSITIONS = ['את', 'ל', 'ב', 'על', 'עם', 'מ'] 
 
 export type GovernedPreposition = (typeof GOVERNED_PREPOSITIONS)[number];
 
-// How a card shows each one standing alone, which neither Claude nor the human points. A prefix
+// How a card shows each one standing alone, which neither Claude nor the learner points. A prefix
 // takes its citation vowel and a maqaf, as a dictionary writes it, since there is no next word to
 // point it by. NFC, as a test checks.
 export const POINTED_PREPOSITIONS: Readonly<Record<GovernedPreposition, string>> = {

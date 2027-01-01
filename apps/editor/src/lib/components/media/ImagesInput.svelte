@@ -1,6 +1,6 @@
 <script lang="ts">
 // Every copy of this widget listens on the window, and each acts only on the images it claims, so
-// exactly one takes a paste or a drop. A paste goes by focus, because the human copies in another
+// exactly one takes a paste or a drop. A paste goes by focus, because the learner copies in another
 // tab and comes back with the focus where they left it, often on the search link they clicked. A
 // drop goes by where it lands.
 
@@ -112,7 +112,7 @@ const pasteKeys = shortcutKeys('V', navigator.userAgent);
     {#if images.length > 0}
       <ul class="flex flex-wrap gap-2">
         <!-- Keyed by identity, not filename: Anki's own editor can leave one image twice in a field,
-             and a loaded note keeps it, so the next save changes nothing the human didn't. -->
+             and a loaded note keeps it, so the next save changes nothing the learner didn't. -->
         {#each images as image, index (image)}
           <li class="relative">
             <img

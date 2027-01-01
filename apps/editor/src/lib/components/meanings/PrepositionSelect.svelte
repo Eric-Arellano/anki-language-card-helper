@@ -15,7 +15,7 @@ let {
   suggested,
 }: {
   label: string;
-  // `undefined` until the human chooses, so nothing is chosen for them.
+  // `undefined` until the learner chooses, so nothing is chosen for them.
   value: PrepositionChoice | undefined;
   // '' when unchosen.
   held: Held<PrepositionChoice | ''>;

@@ -17,7 +17,7 @@ describe('noteFields', () => {
     ).toEqual({ ...blankFields, Word: 'דג', Gender: 'm' });
   });
 
-  describe('for a shown field the human edited', () => {
+  describe('for a shown field the learner edited', () => {
     test('sends the edit over what composition gives it, with each new line as a <br>', () => {
       expect(
         noteFields({
@@ -29,7 +29,7 @@ describe('noteFields', () => {
     });
   });
 
-  describe('for a hidden field the human edited', () => {
+  describe('for a hidden field the learner edited', () => {
     test('ignores the edit', () => {
       expect(
         noteFields({

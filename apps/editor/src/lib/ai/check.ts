@@ -1,5 +1,5 @@
 // Claude's review of a whole note before it's saved. It advises, and never changes a field: each
-// finding names a field, and the human applies any rewrite by hand.
+// finding names a field, and the learner applies any rewrite by hand.
 
 import { FIELDS, type FieldKey } from '@anki-hebrew/anki/note-type.ts';
 import type { Homograph } from '@anki-hebrew/card/reading-hint/homographs.ts';
@@ -10,7 +10,7 @@ import { type CheckAnswer, checkPrompt, JUDGED_FIELDS, type JudgedField } from '
 import { type CheckRequest, fieldTexts } from './note-text.ts';
 import { REQUEST_SETTINGS } from './settings.ts';
 
-// `rewrite` is plain text, which the human applies by hand.
+// `rewrite` is plain text, which the learner applies by hand.
 export type Finding = { field: FieldKey; problem: string; rewrite?: string };
 
 export type NoteCheck = { findings: Finding[] };

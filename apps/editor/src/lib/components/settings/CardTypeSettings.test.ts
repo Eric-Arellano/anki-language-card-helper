@@ -8,12 +8,15 @@ import type { CardsInDeck } from '#lib/api/anki/cards.ts';
 import { type AddonReplies, heldReply, stubAddon } from '../testing/stub-addon.ts';
 import CardTypeSettings from './CardTypeSettings.svelte';
 
-function renderCardTypes(cardTypesOff: readonly OptionalCardType[], replies: AddonReplies = {}) {
+function renderCardTypes(
+  cardTypesOffForNewWords: readonly OptionalCardType[],
+  replies: AddonReplies = {},
+) {
   const requests = stubAddon(replies);
   // As the page does, so what changes here is what Settings then shows.
   const { rerender } = render(CardTypeSettings, {
-    cardTypesOff,
-    onchange: (changed) => rerender({ cardTypesOff: changed }),
+    cardTypesOffForNewWords,
+    onchange: (changed) => rerender({ cardTypesOffForNewWords: changed }),
   });
   return requests;
 }
@@ -29,7 +32,7 @@ function choices() {
 describe('CardTypeSettings', () => {
   test('turns a card type off as it is unchecked, and says so once Anki has it', async () => {
     const { reply, send } = heldReply<Response>();
-    const requests = renderCardTypes([], { turnCardType: () => reply(undefined) });
+    const requests = renderCardTypes([], { turnCardTypeForNewWords: () => reply(undefined) });
     expect(choices()).toEqual({ Writing: true, Listening: true });
     await fireEvent.click(checkbox('Listening'));
     expect(choices()).toEqual({ Writing: true, Listening: false });
@@ -48,7 +51,7 @@ describe('CardTypeSettings', () => {
   test('stops saying so while Anki saves another', async () => {
     const { reply } = heldReply<Response>();
     const answers = [Response.json(null), reply(undefined)];
-    renderCardTypes([], { turnCardType: () => answers.shift() ?? Response.error() });
+    renderCardTypes([], { turnCardTypeForNewWords: () => answers.shift() ?? Response.error() });
     await fireEvent.click(checkbox('Listening'));
     await screen.findByText('✓ Saved in Anki.');
     await fireEvent.click(checkbox('Writing'));
@@ -66,7 +69,7 @@ describe('CardTypeSettings', () => {
 
   test('puts the checkbox back when Anki fails to save, and says so', async () => {
     renderCardTypes(['Writing'], {
-      turnCardType: () => Response.json({ details: 'OSError' }, { status: 500 }),
+      turnCardTypeForNewWords: () => Response.json({ details: 'OSError' }, { status: 500 }),
     });
     await fireEvent.click(checkbox('Listening'));
     expect((await screen.findByRole('alert')).textContent).toMatch(

@@ -60,7 +60,7 @@ describe('textareaToAnkiFieldHtml', () => {
     );
   });
 
-  test('keeps the HTML the human typed', () => {
+  test('keeps the HTML the learner typed', () => {
     expect(textareaToAnkiFieldHtml('<b>bold</b> &amp; more')).toBe('<b>bold</b> &amp; more');
   });
 });

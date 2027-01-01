@@ -11,5 +11,5 @@ export function dictionaryPaths(directory: string): DictionaryPaths {
 }
 
 // `data/` at the repo's root, relative to this package's directory, where pnpm runs `build-index`.
-// The human downloads the source, and `pnpm build-index` builds the index from it.
+// I download the source, and `pnpm build-index` builds the index from it.
 export const DICTIONARY_PATHS = dictionaryPaths('../../data');
