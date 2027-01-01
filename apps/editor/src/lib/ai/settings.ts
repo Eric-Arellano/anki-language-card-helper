@@ -8,7 +8,7 @@ import type { RequestSettings } from '@anki-hebrew/claude/client.ts';
 // refusal, rather than one we would have to keep current.
 // *Rejected: high, because in the eval it caught no mistake that medium missed.*
 export const REQUEST_SETTINGS = {
-  model: 'claude-opus-5-5',
+  model: 'claude-opus-5-6',
   output_config: { effort: 'medium' },
   betas: ['server-side-fallback-2026-07-01'],
   fallbacks: 'default',

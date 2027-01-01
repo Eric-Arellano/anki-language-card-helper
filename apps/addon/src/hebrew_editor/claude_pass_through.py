@@ -77,7 +77,7 @@ def _is_the_apps_request(body: object) -> bool:
     fallback model, a higher effort, an image."""
     match body:
         case {
-            "model": "claude-opus-5-5",
+            "model": "claude-opus-5-6",
             "max_tokens": int(max_tokens),
             "fallbacks": "default",
             "output_config": {

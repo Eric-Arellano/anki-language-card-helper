@@ -1,12 +1,10 @@
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 
-// What one call to Claude costs, beside each button that makes one. `pnpm eval`, at the app's effort
-// on 2026-12-21, averaged $0.013 for examples, $0.015 for the check and $0.022 for a verb's meanings.
-// The replies in `tests/fixtures/claude/`, at Claude Opus 5.5's prices, are $0.007 for examples,
-// $0.017 for the check, $0.022 to $0.024 for a verb's meanings and $0.008 for a noun's.
-// **Open:** the prompts have changed since. Measure again, with verbs apart from other words, and do
-// so after changing the model, its effort or a prompt. The site's `he/claude.mdx` and `he/index.mdx`
-// say these prices too.
+// What one call to Claude costs, beside each button that makes one. In a trial of 20 words on
+// 2026-12-31, with Claude Opus 5.6 at medium effort, a verb averaged $0.023 for its meanings, $0.010
+// for examples and $0.015 for a check that found nothing. Another word averaged $0.014, $0.008 and
+// $0.012. A check that finds something costs more, about $0.017. Measure again after changing the
+// model, its effort or a prompt. The site's `he/claude.mdx` and `he/index.mdx` say these prices too.
 // Dollars, since a learner anywhere reads them, and a tilde, since it is an estimate.
 // *Rejected: `~1¢`, because the cent sign is less familiar outside the US; and a range on a button,
 // because it is wider for little more meaning.*

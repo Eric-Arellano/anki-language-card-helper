@@ -24,7 +24,7 @@ import { gradeSuggestions } from './suggest/grade.ts';
 
 type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 
-// Claude Opus 5.5's price per token, for an estimate. Check it against Anthropic's pricing page.
+// Claude Opus 5.6's price per token, for an estimate. Check it against Anthropic's pricing page.
 const DOLLARS_PER_INPUT_TOKEN = 4 / 1e6;
 const DOLLARS_PER_OUTPUT_TOKEN = 20 / 1e6;
 
