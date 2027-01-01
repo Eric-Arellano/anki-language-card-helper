@@ -50,7 +50,7 @@ You get one English meaning, and Hebrew words whose Wiktionary definitions give 
 - “synonyms”: two or more of the words are everyday Hebrew for the English and fit the same sentences, as למה and מדוע do for “why”. They may differ in how formal or how common they are.
 - “neither”: anything else. That includes:
   - Only one of the words is how people say it today.
-  - The English has unrelated senses, as “right” does for a direction and for a correct answer, or “bank” for money and of a river. An English speaker already knows that those are two things.
+  - The English has unrelated senses, as “right” does for a direction and for a correct answer, or “bank” for money and of a river. An English speaker already knows that those are two things. One idea that English stretches to several uses isn’t that, and can be a split: “free” is חופשי at liberty and חינם at no cost, and a beginner would expect one word.
   - The words differ only in gender, number, or part of speech.
   - One word is only narrower or stronger than the other, and English has a better word of its own for it.
 
@@ -58,24 +58,24 @@ When in doubt between a split and another verdict, don’t answer “split”. A
 
 For a split, give \`words\`:
 
-- One word for each part, the one people say most. Leave out any word that isn’t everyday Hebrew, and any that fits the same part as another.
-- \`word\`: the Hebrew without niqqud, spelled as it was given to you, and a verb as its infinitive. Add a word that you weren’t given only when it is the everyday word for a part, as לבקש is for “to ask (for a favor)” beside לשאול.
-- \`part\`: a few plain English words that say which part the word is for. They go in parentheses after the English, as in “to know (a fact)” and “to know (a person)”. They go on a small flashcard, so use two to six words: name one or two typical things, not a list or an example sentence. Say what it is used with or when, not another translation or how formal it is. No Hebrew, no parentheses and no quotation marks.
+- One word for each part, the one people say most. For each part, think first of what Israelis say, and only then look for it among the words you were given. Leave out any word that isn’t everyday Hebrew, and any that fits the same part as another.
+- \`word\`: the Hebrew without niqqud, spelled as it was given to you, and a verb as its infinitive. Add a word that you weren’t given when it is the everyday word for a part, as לבקש is for “to ask (for a favor)” beside לשאול.
+- \`part\`: a few plain English words that say which part the word is for. They go in parentheses after the English, as in “to know (a fact)” and “to know (a person)”. They go on a small flashcard, so use two to six words: name one or two typical things, not a list or an example sentence. Name only what people use this word for, and nothing for which they would as often say another word, even one you leave out. Say what it is used with or when, not another translation or how formal it is. No Hebrew, no parentheses and no quotation marks.
 
 For another verdict, \`words\` is an empty list.`;
 
 const REVIEW_SYSTEM = `${BACKGROUND}
 
-You check one entry of that list before learners see it. You get the English, each Hebrew word with the part of the English that the entry says it is for, and Wiktionary’s definitions of the words. Wiktionary lists rare and old senses too, so judge by how Israelis speak today.
+You check one entry of that list before learners see it. You get the English, each Hebrew word with the part of the English that the entry says it is for, and Wiktionary’s definitions of those words and of others that the entry leaves out. Wiktionary lists rare and old senses too, so judge by how Israelis speak today.
 
 The entry is right when all of these hold:
 
 - Each word is everyday Hebrew, and is what people normally say for its part.
-- None of the other words is as usual for that part. If two of them fit the same sentences, they are synonyms, and the entry is wrong.
-- The parts are parts of one English meaning. If they are unrelated senses that only share an English word, as “right” does for a direction and for a correct answer, a learner already knows that they differ, and the entry is wrong.
+- No other word is as usual for anything that the part names, whether the entry has that word, leaves it out, or you think of it yourself. If two of the entry’s words fit the same sentences, they are synonyms, and the entry is wrong.
+- The parts are parts of one English meaning. If they are unrelated senses that only share an English word, as “right” does for a direction and for a correct answer, a learner already knows that they differ, and the entry is wrong. One idea that English stretches to several uses is fine, as “free” is for at liberty and at no cost.
 - The English in parentheses would lead a beginner to the right word, and never to the wrong one.
 
-Don’t object to a matter of taste, to a part that could be worded a little better, or to another Hebrew word that the entry leaves out.
+Don’t object to a matter of taste, to a part that could be worded a little better, or to a use of the English that no part mentions.
 
 Answer with \`problem\`: null if the entry is right, or one short English sentence on what is wrong. When you aren’t sure that it is right, say what you doubt.`;
 
@@ -99,9 +99,10 @@ export function splitPrompt({ english, words }: Candidate): StructuredRequest<Sp
 type FoundWord = SplitWord & { found: CandidateWord };
 
 function reviewPrompt(
-  english: string,
+  { english, words: given }: Candidate,
   words: readonly FoundWord[],
 ): StructuredRequest<z.infer<typeof reviewSchema>> {
+  const leftOut = given.filter((each) => !words.some(({ found }) => found === each));
   return {
     system: REVIEW_SYSTEM,
     user: [
@@ -109,6 +110,9 @@ function reviewPrompt(
       words.map((each) => `${each.word}: “${meaningOf(english, each)}”`).join('\n'),
       'Wiktionary’s definitions:',
       ...words.map(({ found }) => wordLines(found)),
+      ...(leftOut.length === 0
+        ? []
+        : ['Words that the entry leaves out:', ...leftOut.map(wordLines)]),
     ].join('\n\n'),
     schema: reviewSchema,
   };
@@ -162,7 +166,7 @@ export async function judge(
   if (words.length < 2 || !areToldApart(english, words)) {
     return { verdict: { ...asked, verdict: 'neither' } };
   }
-  const { problem } = await askForStructured(reviewPrompt(english, words), messages, SETTINGS);
+  const { problem } = await askForStructured(reviewPrompt(candidate, words), messages, SETTINGS);
   if (problem !== null) {
     return { verdict: { ...asked, verdict: 'neither' }, dispute: problem };
   }

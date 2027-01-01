@@ -63,6 +63,9 @@ describe('judge', () => {
     expect(await judge(walk, claude, findWord)).toEqual({
       verdict: verdict({ verdict: 'split', words: [ON_FOOT, sit] }),
     });
+    // The second request also sees the word that this leaves out, which may be the more usual one.
+    const [, review] = claude.create.mock.calls.map(([request]) => request.messages[0]?.content);
+    expect(review).toMatch(/leaves out:\n\nטייל\n.*to hike, to walk/);
   });
 
   test.each([
