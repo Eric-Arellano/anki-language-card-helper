@@ -77,7 +77,7 @@ show them, so the request, the tabs and the frames here have to work for a word 
 - A card that is off, by a setting or a checkbox, has no tab.
 - The step “Add the word to your deck” on `/he/adding-words/` shows the review with its cards, from `pnpm showcase`.
 - Tests: a component test that previews a real fixture's fields with a new image, one for the line that only a first word
-  has, and screenshots of a noun, a verb, a word with a variant, and a first word.
+  has, and screenshots of a noun, a verb, a word with a tricky form, and a first word.
 
 ## Verification
 

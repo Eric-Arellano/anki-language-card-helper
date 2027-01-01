@@ -11,8 +11,9 @@
 // learner turns on Anki's option to merge note types. Decide with the first change that needs it,
 // starting with whether that option is enough.
 
-// Writing and variant cards land in its `Hebrew::Writing` subdeck through Deck Override on those card
-// types in Anki, so they get their own FSRS preset. The add-on's `set_up.py` makes both decks.
+// Writing cards and those for tricky forms land in its `Hebrew::Writing` subdeck through Deck
+// Override on those card types in Anki, so they get their own FSRS preset. The add-on's `set_up.py`
+// makes both decks.
 // *Rejected: the Hebrew name עברית, because Anki shows `עברית::Writing` reversed.*
 export const DECK = 'Hebrew';
 export const NOTE_TYPE = 'Hebrew';
@@ -103,21 +104,21 @@ export const FIELDS = {
     name: 'Comments',
     description: 'Optional. Shows only with the answer.',
   },
-  variant1Prompt: {
-    name: 'Variant 1 prompt',
-    description: 'Optional. An unusual form, like “good tables”',
+  trickyForm1Prompt: {
+    name: 'Tricky form 1 prompt',
+    description: 'Optional. A tricky form, like “good tables”',
   },
-  variant1Answer: {
-    name: 'Variant 1 answer',
+  trickyForm1Answer: {
+    name: 'Tricky form 1 answer',
     description: 'Optional. That form with niqqud. Blank means no card.',
     rtl: true,
   },
-  variant2Prompt: {
-    name: 'Variant 2 prompt',
-    description: 'Optional. A second unusual form, in English',
+  trickyForm2Prompt: {
+    name: 'Tricky form 2 prompt',
+    description: 'Optional. A second tricky form, in English',
   },
-  variant2Answer: {
-    name: 'Variant 2 answer',
+  trickyForm2Answer: {
+    name: 'Tricky form 2 answer',
     description: 'Optional. That form with niqqud. Blank means no card.',
     rtl: true,
   },
@@ -160,17 +161,17 @@ export const FIELDS = {
   },
 } as const satisfies Record<string, Field>;
 
-// Each variant prompt, which holds images after its text, and the answer that gates its card: the
-// template shows a variant only once its answer is filled, so a prompt may be only an image.
-export const VARIANT_ANSWERS = {
-  variant1Prompt: 'variant1Answer',
-  variant2Prompt: 'variant2Answer',
+// Each tricky form prompt, which holds images after its text, and the answer that gates its card: the
+// template shows a tricky form only once its answer is filled, so a prompt may be only an image.
+export const TRICKY_FORM_ANSWERS = {
+  trickyForm1Prompt: 'trickyForm1Answer',
+  trickyForm2Prompt: 'trickyForm2Answer',
 } as const satisfies Partial<Record<FieldKey, FieldKey>>;
 
-export type VariantPrompt = keyof typeof VARIANT_ANSWERS;
+export type TrickyFormPrompt = keyof typeof TRICKY_FORM_ANSWERS;
 
-export function isVariantPrompt(key: FieldKey): key is VariantPrompt {
-  return Object.hasOwn(VARIANT_ANSWERS, key);
+export function isTrickyFormPrompt(key: FieldKey): key is TrickyFormPrompt {
+  return Object.hasOwn(TRICKY_FORM_ANSWERS, key);
 }
 
 export type FieldKey = keyof typeof FIELDS;
@@ -203,8 +204,8 @@ export const ENGLISH_FIELDS: ReadonlySet<FieldKey> = new Set([
   'partOfSpeech',
   'gender',
   'binyan',
-  'variant1Prompt',
-  'variant2Prompt',
+  'trickyForm1Prompt',
+  'trickyForm2Prompt',
   'comments',
 ]);
 

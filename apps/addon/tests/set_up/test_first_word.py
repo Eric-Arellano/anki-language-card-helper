@@ -33,7 +33,7 @@ def test_first_word_makes_the_decks_and_puts_each_card_in_its_own(
         "Reading": "Hebrew",
         "Listening": "Hebrew",
         "Writing": "Hebrew::Writing",
-        "Variant 1": "Hebrew::Writing",
+        "Tricky form 1": "Hebrew::Writing",
     }
     assert preset_of(collection, "Hebrew") == {
         "name": "Hebrew",

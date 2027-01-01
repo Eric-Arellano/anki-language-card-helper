@@ -4,7 +4,7 @@
 import { expect, type Page } from '@playwright/test';
 import {
   addToDeck,
-  addVariant,
+  addTrickyForm,
   choosePartOfSpeech,
   pickWiktionaryEntry,
   saveBar,
@@ -34,7 +34,7 @@ const SAMPLES: Record<string, Card> = {
   'kelev-reading': { word: 'כלב', cardType: 'Reading' },
   'kelev-writing': { word: 'כלב', cardType: 'Writing', typed: 'כלב טוב', sides: ['back'] },
   'kelev-listening': { word: 'כלב', cardType: 'Listening' },
-  'kelev-variant-1': { word: 'כלב', cardType: 'Variant 1' },
+  'kelev-tricky-form-1': { word: 'כלב', cardType: 'Tricky form 1' },
   'gadol-reading': { word: 'גדול', cardType: 'Reading', sides: ['back'] },
   'gadol-writing': { word: 'גדול', cardType: 'Writing', typed: 'גדול' },
   'gadol-listening': { word: 'גדול', cardType: 'Listening', sides: ['back'] },
@@ -142,17 +142,17 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
     await expectScreenshots(page, 'rechev-writing-front-several-meanings', ['mobile']);
   });
 
-  test('rechev-variant-1-front, naming other words', async ({ page, sandbox }) => {
+  test('rechev-tricky-form-1-front, naming other words', async ({ page, sandbox }) => {
     await typeWordIntoNewCard(page, 'רכב');
     await typeEnglishMeaning(page, 'car');
     await choosePartOfSpeech(page, 'Noun');
     await page.getByText('Masculine', { exact: true }).click();
-    await addVariant(page);
-    await page.getByRole('textbox', { name: 'Variant 1: English prompt' }).fill('good cars');
-    await page.getByRole('textbox', { name: /^Variant 1: Hebrew answer/ }).fill('רְכָבִים טוֹבִים');
+    await addTrickyForm(page);
+    await page.getByRole('textbox', { name: 'Tricky form 1: English prompt' }).fill('good cars');
+    await page.getByRole('textbox', { name: /^Tricky form 1: Hebrew answer/ }).fill('רְכָבִים טוֹבִים');
     await addToDeck(page);
-    await openCard(page, sandbox.url, { word: 'רכב', cardType: 'Variant 1' }, 'front');
-    await expectScreenshots(page, 'rechev-variant-1-front', ['mobile']);
+    await openCard(page, sandbox.url, { word: 'רכב', cardType: 'Tricky form 1' }, 'front');
+    await expectScreenshots(page, 'rechev-tricky-form-1-front', ['mobile']);
   });
 });
 

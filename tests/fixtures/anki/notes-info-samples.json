@@ -39,19 +39,19 @@
         "value": "",
         "order": 8
       },
-      "Variant 1 prompt": {
+      "Tricky form 1 prompt": {
         "value": "female dog<br><br><div><img src=\"white-puppy.jpg\"><br></div>",
         "order": 9
       },
-      "Variant 1 answer": {
+      "Tricky form 1 answer": {
         "value": "כַּלְבָּה",
         "order": 10
       },
-      "Variant 2 prompt": {
+      "Tricky form 2 prompt": {
         "value": "",
         "order": 11
       },
-      "Variant 2 answer": {
+      "Tricky form 2 answer": {
         "value": "",
         "order": 12
       },
@@ -128,19 +128,19 @@
         "value": "",
         "order": 8
       },
-      "Variant 1 prompt": {
+      "Tricky form 1 prompt": {
         "value": "",
         "order": 9
       },
-      "Variant 1 answer": {
+      "Tricky form 1 answer": {
         "value": "",
         "order": 10
       },
-      "Variant 2 prompt": {
+      "Tricky form 2 prompt": {
         "value": "",
         "order": 11
       },
-      "Variant 2 answer": {
+      "Tricky form 2 answer": {
         "value": "",
         "order": 12
       },
@@ -217,19 +217,19 @@
         "value": "",
         "order": 8
       },
-      "Variant 1 prompt": {
+      "Tricky form 1 prompt": {
         "value": "",
         "order": 9
       },
-      "Variant 1 answer": {
+      "Tricky form 1 answer": {
         "value": "",
         "order": 10
       },
-      "Variant 2 prompt": {
+      "Tricky form 2 prompt": {
         "value": "",
         "order": 11
       },
-      "Variant 2 answer": {
+      "Tricky form 2 answer": {
         "value": "",
         "order": 12
       },

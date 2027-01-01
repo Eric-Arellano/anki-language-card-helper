@@ -5,7 +5,7 @@ import { FIELD_HELP } from '#lib/field-help.ts';
 import {
   addComment,
   addExample,
-  addVariant,
+  addTrickyForm,
   choosePartOfSpeech,
   descriptions,
   exampleRows,
@@ -173,7 +173,7 @@ describe('CardEditor', () => {
       expect(groups()).toEqual(['Images', 'Audio', 'Examples']);
       expect(section.getByText('More')).toBeTruthy();
 
-      await addVariant();
+      await addTrickyForm();
       await addComment();
       expect(section.queryByText('More')).toBeNull();
     });

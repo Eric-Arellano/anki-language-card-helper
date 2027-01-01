@@ -46,13 +46,16 @@ test('card-writing-verb', async ({ page, sandbox }) => {
   });
 });
 
-test('card-variant', async ({ page, sandbox }) => {
+test('card-tricky-form', async ({ page, sandbox }) => {
   await typeWordIntoNewCard(page, 'שולחן');
   await pickWiktionaryEntry(page, /^table/);
   await typeEnglishMeaning(page, 'table');
-  await page.getByRole('button', { name: /^Use .+ as Variant 1$/ }).click();
+  await page.getByRole('button', { name: /^Use .+ as Tricky form 1$/ }).click();
   await addToDeck(page);
-  await captureCard(page, sandbox.url, 'card-variant', { word: 'שולחן', cardType: 'Variant 1' });
+  await captureCard(page, sandbox.url, 'card-tricky-form', {
+    word: 'שולחן',
+    cardType: 'Tricky form 1',
+  });
 });
 
 test('card-reading-homograph', async ({ page, sandbox }) => {

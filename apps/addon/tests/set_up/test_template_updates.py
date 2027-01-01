@@ -22,15 +22,15 @@ from hebrew_editor_dev.testing.set_up import (
 
 
 def put_older_version_in(collection: Collection, line_ending: str = "\n") -> None:
-    """Gives Variant 1 and the Styling the text my Anki had when the fixtures were read."""
+    """Gives Tricky form 1 and the Styling the text my Anki had when the fixtures were read."""
     templates = json.loads(
         (ANKI_FIXTURES / "model-templates-hebrew.json").read_text(encoding="utf-8")
     )
     styling = json.loads((ANKI_FIXTURES / "model-styling-hebrew.json").read_text(encoding="utf-8"))
     note_type = note_type_named(collection, "Hebrew")
-    variant = template_named(note_type, "Variant 1")
-    variant["qfmt"] = templates["Variant 1"]["Front"].replace("\n", line_ending)
-    variant["afmt"] = templates["Variant 1"]["Back"].replace("\n", line_ending)
+    tricky_form = template_named(note_type, "Tricky form 1")
+    tricky_form["qfmt"] = templates["Tricky form 1"]["Front"].replace("\n", line_ending)
+    tricky_form["afmt"] = templates["Tricky form 1"]["Back"].replace("\n", line_ending)
     note_type["css"] = styling["css"].replace("\n", line_ending)
     collection.models.update_dict(note_type)
 
@@ -84,13 +84,13 @@ def test_a_later_word_leaves_an_edited_template_alone(collection: Collection, as
     add(ask)
     put_older_version_in(collection)
     note_type = note_type_named(collection, "Hebrew")
-    edited = "{{Variant 1 prompt}} ✏️"
-    template_named(note_type, "Variant 1")["qfmt"] = edited
+    edited = "{{Tricky form 1 prompt}} ✏️"
+    template_named(note_type, "Tricky form 1")["qfmt"] = edited
     collection.models.update_dict(note_type)
 
     add(ask, KELEV)
 
-    assert texts_in(collection) == CURRENT_TEXTS | {"Variant 1.front.html": edited}
+    assert texts_in(collection) == CURRENT_TEXTS | {"Tricky form 1.front.html": edited}
 
 
 def test_a_later_word_leaves_a_card_type_of_the_learners_own_alone(
@@ -98,7 +98,7 @@ def test_a_later_word_leaves_a_card_type_of_the_learners_own_alone(
 ) -> None:
     add(ask)
     note_type = note_type_named(collection, "Hebrew")
-    template_named(note_type, "Variant 2")["name"] = "Plural"
+    template_named(note_type, "Tricky form 2")["name"] = "Plural"
     collection.models.update_dict(note_type)
     # Which the learner's card type goes on naming.
     collection.decks.remove([deck_id(collection, "Hebrew::Writing")])

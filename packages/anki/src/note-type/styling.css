@@ -19,9 +19,9 @@
 .reading-hint:has(.no-hint) { display: none; }
 
 /* A list of meanings reads down a left edge, in a block that stays centred. */
-.meanings, .variant-prompt { font-size: 1.1em; margin: .2em auto .5em; }
+.meanings, .tricky-form-prompt { font-size: 1.1em; margin: .2em auto .5em; }
 .meanings { display: table; text-align: start; }
-.variant-prompt { font-weight: 600; }
+.tricky-form-prompt { font-weight: 600; }
 
 .listening-prompt { margin: .6em 0; }
 .listening-prompt .replay-button svg { width: 72px; height: 72px; }
@@ -35,7 +35,7 @@
 .card img { max-height: 300px; border-radius: 8px; vertical-align: middle; }
 @media (max-width: 600px) { .card img { max-height: 110px; } }
 /* On a back, small at any width, since the answer matters more. */
-#answer ~ .pictures img, .variant-prompt:has(~ #answer) img { max-height: 110px; }
+#answer ~ .pictures img, .tricky-form-prompt:has(~ #answer) img { max-height: 110px; }
 
 /* Side by side, whichever tags Anki or the card helper put around each picture. */
 .pictures { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: .5em 0; }
@@ -87,7 +87,7 @@ code#typeans { font-family: inherit; font-size: 1.1em; }
 /* One meaning alone has no left edge to read down. */
 .meanings:has(.other-words):not(:has(br)) { text-align: center; }
 
-/* A variant front shows only the names in the meanings. Its template hides the whole field, so a
+/* A tricky form's front shows only the names in the meanings. Its template hides the whole field, so a
    Styling without these rules shows nothing more. The English has no element of its own to hide, so
    it gets no size, which is why these lengths can't be in em. */
 .names-only { margin: -9px 0 10px; font-size: 0; }
@@ -115,8 +115,8 @@ code#typeans { font-family: inherit; font-size: 1.1em; }
 .nightMode [data-gender="f"],  .night_mode [data-gender="f"]  { color: #ff7ab6; }
 .nightMode [data-gender="mf"], .night_mode [data-gender="mf"] { color: #b79bff; }
 
-.variant-of { font-size: .8em; opacity: .7; margin-top: .2em; }
-.variant-of bdi { font-size: 1.3em; }
+.form-of { font-size: .8em; opacity: .7; margin-top: .2em; }
+.form-of bdi { font-size: 1.3em; }
 
 .forms { font-size: .85em; opacity: .8; margin: .3em 0; line-height: 1.5; }
 .binyan-and-root { font-size: .75em; opacity: .65; margin: .2em 0; }

@@ -16,7 +16,7 @@ Some of the app carries over to Spanish:
 - a meaning carrying the grammar that belongs to it: a verb's preposition (*pensar en*, *soñar
   con*), and in Spanish its *se* (*acordar*, *acordarse de*) and a noun's gender where it changes
   the meaning (*el cometa*, *la cometa*);
-- Unusual variants, for irregular forms (*tener → tengo*);
+- Tricky forms, for irregular forms (*tener → tengo*);
 - the `{{tts}}` voice, on the backs rather than on a Listening card.
 
 Some of it doesn't carry over: niqqud, the homograph picker, root, binyan, the pairing of
@@ -185,7 +185,7 @@ grammar and Claude writes the prose, so the learner types neither.
   - An adjective's word is its masculine singular, and the backs show the rest: *gruñón*, then
     *f: gruñona*, *m.pl: gruñones*, *f.pl: gruñonas*. One with a single form for both genders
     shows only its plural: *fugaz*, then *pl: fugaces*. Shortened forms (*buen*, *gran*,
-    *postrer*) are Unusual variants.
+    *postrer*) are tricky forms.
 - **A verb's backs show only the forms its infinitive doesn't predict**, from Wiktionary:
   *colar*, then *pres: cuelo*; *caber*, then *pres: quepo*, *pret: cupe*, *fut: cabré*;
   *maldecir*, then *part: maldito*. A regular verb shows none. Neither does a spelling change
@@ -194,7 +194,7 @@ grammar and Claude writes the prose, so the learner types neither.
   generates, and it never generates an irregular form itself.
   *Rejected: the full conjugation table, because for nearly every verb it repeats a pattern a
   class teaches once, and Wiktionary's page has it a click away.*
-- **The editor suggests those forms as Unusual variants**, along with a plural that breaks the
+- **The editor suggests those forms as tricky forms**, along with a plural that breaks the
   rule, like *los regímenes*, so the learner can quiz the ones worth it.
 - **A regional meaning shows its region on both cards**: *la charola* (Mexico). On the Writing
   card the region is part of the prompt, because "tray" is *bandeja* elsewhere.

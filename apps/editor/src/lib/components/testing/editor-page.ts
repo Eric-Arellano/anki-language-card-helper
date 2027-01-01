@@ -267,8 +267,8 @@ export function addButton() {
   return screen.getByRole('button', { name: 'Check and add' }) as HTMLButtonElement;
 }
 
-/** Shows the first variant's fields, which wait behind a button until a word uses them. */
-export async function addVariant() {
+/** Shows the first tricky form's fields, which wait behind a button until a word uses them. */
+export async function addTrickyForm() {
   await fireEvent.click(screen.getByRole('button', { name: '+ Add a card for a tricky form' }));
 }
 

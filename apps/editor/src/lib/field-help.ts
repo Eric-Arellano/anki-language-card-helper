@@ -44,8 +44,10 @@ export const VERB_MEANING_PREPOSITION_HELP = {
   ],
 } as const;
 
-/** Help for the whole section of variants, since help on each field would repeat itself. */
-export const VARIANTS_HELP = "A variant quizzes you on a form of the word that's hard to remember.";
+/** Help for the whole section of tricky forms, since help on each field would repeat itself. */
+export const TRICKY_FORMS_HELP =
+  "A tricky form is a form of the word that's hard to remember, such as an irregular plural. " +
+  'Each one gets its own card.';
 
 function readingHintHelp(example: string): Guidance {
   return {
@@ -126,12 +128,12 @@ const TRAIN_EXAMPLES = examplesHelp(
     'full in the morning.) for רכבת.',
 );
 
-function variantAnswerHelp(example: string): Guidance {
+function trickyFormAnswerHelp(example: string): Guidance {
   return { summary: 'The Hebrew you should remember.', example };
 }
 
-// Variant 1's help sits right above Variant 2, so Variant 2 needs none. A variant's images need no
-// help here, since their own box offers the search and says to paste.
+// Tricky form 1's help sits right above Tricky form 2, so Tricky form 2 needs none. A tricky form's
+// images need no help here, since their own box offers the search and says to paste.
 export const FIELD_HELP = {
   readingHint: {
     noun: BOOK_READING_HINT,
@@ -158,7 +160,7 @@ export const FIELD_HELP = {
       example: 'for the number שְׁנַיִם, “feminine: שְׁתַּיִם”, then “before a noun: שְׁנֵי” on the next line.',
     },
   },
-  variant1Prompt: {
+  trickyForm1Prompt: {
     noun: {
       summary: "What you'll be shown.",
       example: "“good tables” for שולחן's irregular plural, or “female dog” for כלב.",
@@ -181,12 +183,12 @@ export const FIELD_HELP = {
     },
     other: { summary: "What you'll be shown, for a form that doesn't follow the usual pattern." },
   },
-  variant1Answer: {
-    noun: variantAnswerHelp('“שֻׁלְחָנוֹת טוֹבִים” for “good tables”, or “כַּלְבָּה” for “female dog”.'),
-    verb: variantAnswerHelp('“אֶלְמַד” for “I will learn”.'),
-    adjective: variantAnswerHelp('“אַחֶרֶת” for “other (feminine)”.'),
-    preposition: variantAnswerHelp('“אִתִּי” for “with me”.'),
-    phrase: variantAnswerHelp('“בְּרוּכָה הַבָּאָה” for “welcome (to a woman)”.'),
+  trickyForm1Answer: {
+    noun: trickyFormAnswerHelp('“שֻׁלְחָנוֹת טוֹבִים” for “good tables”, or “כַּלְבָּה” for “female dog”.'),
+    verb: trickyFormAnswerHelp('“אֶלְמַד” for “I will learn”.'),
+    adjective: trickyFormAnswerHelp('“אַחֶרֶת” for “other (feminine)”.'),
+    preposition: trickyFormAnswerHelp('“אִתִּי” for “with me”.'),
+    phrase: trickyFormAnswerHelp('“בְּרוּכָה הַבָּאָה” for “welcome (to a woman)”.'),
     other: { summary: 'The Hebrew you should remember, copied from the forms above.' },
   },
   examples: {

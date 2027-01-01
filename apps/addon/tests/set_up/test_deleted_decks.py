@@ -31,7 +31,7 @@ def test_first_word_after_its_deck_was_deleted_makes_the_decks_again(
         "Reading": "Hebrew",
         "Listening": "Hebrew",
         "Writing": "Hebrew::Writing",
-        "Variant 1": "Hebrew::Writing",
+        "Tricky form 1": "Hebrew::Writing",
     }
     # The preset outlives its deck, and is used again rather than made twice.
     presets = [preset["name"] for preset in collection.decks.all_config()]
@@ -53,7 +53,7 @@ def test_a_later_word_makes_a_deleted_writing_deck_again(collection: Collection,
         "Reading": "Hebrew",
         "Listening": "Hebrew",
         "Writing": "Hebrew::Writing",
-        "Variant 1": "Hebrew::Writing",
+        "Tricky form 1": "Hebrew::Writing",
     }
     assert preset_of(collection, "Hebrew::Writing")["name"] == "Hebrew Writing"
     collection.undo()
@@ -66,13 +66,13 @@ def test_a_save_puts_a_new_card_in_a_deleted_writing_deck_made_again(
     add(ask, KELEV)
     collection.decks.remove([deck_id(collection, "Hebrew::Writing")])
 
-    save(collection, ask, {"Variant 1 prompt": "dogs", "Variant 1 answer": "כְּלָבִים"})
+    save(collection, ask, {"Tricky form 1 prompt": "dogs", "Tricky form 1 answer": "כְּלָבִים"})
 
     # Deleting the deck deleted the word's Writing card with it.
     assert decks_by_card_type(collection) == {
         "Reading": "Hebrew",
         "Listening": "Hebrew",
-        "Variant 1": "Hebrew::Writing",
+        "Tricky form 1": "Hebrew::Writing",
     }
 
 
@@ -94,6 +94,6 @@ def test_a_filtered_deck_named_writing_gets_a_deck_beside_it(
         ("Reading", "Hebrew"),
         ("Listening", "Hebrew"),
         ("Writing", "Hebrew::Writing+"),
-        ("Variant 1", "Hebrew::Writing+"),
+        ("Tricky form 1", "Hebrew::Writing+"),
     }
     assert preset_of(collection, "Hebrew::Writing+")["name"] == "Hebrew Writing"

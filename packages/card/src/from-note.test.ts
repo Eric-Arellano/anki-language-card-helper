@@ -73,18 +73,18 @@ describe('draftFromNote', () => {
         edits: {
           readingHint: '',
           forms: 'f: כַּלְבָּה\nm.pl: כְּלָבִים\nf.pl: כְּלָבוֹת',
-          variant1Prompt: 'female dog',
-          variant1Answer: 'כַּלְבָּה',
-          variant2Prompt: '',
-          variant2Answer: '',
+          trickyForm1Prompt: 'female dog',
+          trickyForm1Answer: 'כַּלְבָּה',
+          trickyForm2Prompt: '',
+          trickyForm2Answer: '',
           comments: '',
         },
         examples: emptyCardDraft().examples,
         media: {
           images: [stored('dog-on-a-beach.jpg')],
           promptImages: {
-            variant1Prompt: [stored('white-puppy.jpg')],
-            variant2Prompt: [],
+            trickyForm1Prompt: [stored('white-puppy.jpg')],
+            trickyForm2Prompt: [],
           },
           audio: { word: stored('pronunciation_he_כלב.mp3'), verbPast: undefined },
         },
@@ -194,10 +194,10 @@ describe('draftFromNote', () => {
       { english: '(formal) to address & co', preposition: 'את' },
       { english: 'to speak', preposition: 'none' },
     ] as const;
-    const prompt = { variant1Prompt: 'a <b>prompt</b>\nover lines', variant1Answer: 'דְּבָרִים' };
+    const prompt = { trickyForm1Prompt: 'a <b>prompt</b>\nover lines', trickyForm1Answer: 'דְּבָרִים' };
     const everyMedia: MediaDraft = {
       images: [stored('a.jpg'), stored('b.JPG')],
-      promptImages: { variant1Prompt: [stored('c.png')], variant2Prompt: [] },
+      promptImages: { trickyForm1Prompt: [stored('c.png')], trickyForm2Prompt: [] },
       audio: {
         word: stored('pronunciation_he_דבר.mp3'),
         verbPast: stored('pronunciation_he_דיבר.mp3'),

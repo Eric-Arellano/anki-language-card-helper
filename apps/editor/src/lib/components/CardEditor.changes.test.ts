@@ -49,14 +49,14 @@ describe('CardEditor', () => {
 
     test('marks a changed note field, and restores it', async () => {
       await renderConnectedEditor({}, kelevNote());
-      await typeInto(noteField('Variant 1: Hebrew answer, with niqqud'), 'כַּלְבָּה קְטַנָּה');
-      expect(markerAfter(noteField('Variant 1: Hebrew answer, with niqqud'))).toBe(
+      await typeInto(noteField('Tricky form 1: Hebrew answer, with niqqud'), 'כַּלְבָּה קְטַנָּה');
+      expect(markerAfter(noteField('Tricky form 1: Hebrew answer, with niqqud'))).toBe(
         'Was “כַּלְבָּה” · Restore',
       );
       await fireEvent.click(
-        screen.getByRole('button', { name: 'Restore Variant 1: Hebrew answer, with niqqud' }),
+        screen.getByRole('button', { name: 'Restore Tricky form 1: Hebrew answer, with niqqud' }),
       );
-      expect(noteField('Variant 1: Hebrew answer, with niqqud').value).toBe('כַּלְבָּה');
+      expect(noteField('Tricky form 1: Hebrew answer, with niqqud').value).toBe('כַּלְבָּה');
     });
 
     test('lists the fields a save would change', async () => {
@@ -67,7 +67,7 @@ describe('CardEditor', () => {
 
     test('names each field the review changes as the editor does', async () => {
       await renderConnectedEditor({}, kelevNote());
-      await typeInto(noteField('Variant 1: Hebrew answer, with niqqud'), 'כַּלְבָּה קְטַנָּה');
+      await typeInto(noteField('Tricky form 1: Hebrew answer, with niqqud'), 'כַּלְבָּה קְטַנָּה');
       await typeInto(input('Hebrew word, with niqqud'), 'כֶלֶב');
       await pressCmdEnter();
       const terms = saveBar()
@@ -75,7 +75,7 @@ describe('CardEditor', () => {
         .map((term) => term.textContent);
       expect(terms).toEqual([
         'Word, with niqqud',
-        'Variant 1: Hebrew answer, with niqqud',
+        'Tricky form 1: Hebrew answer, with niqqud',
         'Answer to type, with niqqud',
       ]);
     });
@@ -206,14 +206,16 @@ describe('CardEditor', () => {
 
     test('marks a removed prompt image, and restores it', async () => {
       await renderConnectedEditor({}, kelevNote());
-      const images = screen.getByRole('group', { name: 'Images for Variant 1: English prompt' });
+      const images = screen.getByRole('group', {
+        name: 'Images for Tricky form 1: English prompt',
+      });
       await fireEvent.click(within(images).getByRole('button', { name: 'Remove image 1' }));
 
-      expect(groupMarker('Images for Variant 1: English prompt')).toBe(
+      expect(groupMarker('Images for Tricky form 1: English prompt')).toBe(
         'Cleared. Was 1 image · Restore',
       );
       await fireEvent.click(
-        screen.getByRole('button', { name: 'Restore Images for Variant 1: English prompt' }),
+        screen.getByRole('button', { name: 'Restore Images for Tricky form 1: English prompt' }),
       );
       expect(within(images).getByRole('img', { name: 'Attachment 1' })).toBeTruthy();
     });

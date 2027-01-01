@@ -70,7 +70,7 @@ export function meaningImageSearches(meanings: readonly string[]): string[] {
 }
 
 /**
- * What to search images for, given a variant's English prompt: each synonym, without the “good”
+ * What to search images for, given a tricky form's English prompt: each synonym, without the “good”
  * that is there only so the answer has טוב to match.
  */
 export function promptImageSearches(prompt: string): string[] {

@@ -11,12 +11,12 @@
     "Front": "{{Audio}}{{^Audio}}{{tts he_IL voices=Apple_Carmit_(Enhanced):Word pointed}}{{/Audio}}",
     "Back": "{{FrontSide}}\n\n<hr id=\"answer\">\n\n{{#Meanings}}<div class=\"defs\">{{Meanings}}</div>{{/Meanings}}\n{{Images}}\n\n{{#Answer pointed}}\n<div class=\"he pointed g-{{text:Gender}} pos-{{text:Part of speech}}\" dir=\"rtl\" lang=\"he\">{{Answer pointed}}</div>\n<div class=\"he chunk g-{{text:Gender}} pos-{{text:Part of speech}}\" dir=\"rtl\" lang=\"he\">{{Answer}}</div>\n{{/Answer pointed}}\n{{^Answer pointed}}\n<div class=\"he pointed g-{{text:Gender}}\" dir=\"rtl\" lang=\"he\">{{Word pointed}}</div>\n<div class=\"he chunk g-{{text:Gender}} pos-{{text:Part of speech}}\" dir=\"rtl\" lang=\"he\">{{Answer}}</div>\n{{/Answer pointed}}\n{{#Forms}}<div class=\"forms\">{{Forms}}</div>{{/Forms}}\n{{#Binyan}}<div class=\"meta\">{{Binyan}}{{#Root}} · <span dir=\"rtl\" lang=\"he\">{{Root}}</span>{{/Root}}</div>{{/Binyan}}\n{{^Binyan}}{{#Root}}<div class=\"meta\">root: <span dir=\"rtl\" lang=\"he\">{{Root}}</span></div>{{/Root}}{{/Binyan}}\n\n{{#Reading hint}}<div class=\"context\">{{Reading hint}}</div>{{/Reading hint}}\n{{#Examples}}<div class=\"examples\">{{Examples}}</div>{{/Examples}}\n{{#Comments}}<div class=\"notes\">Note: {{Comments}}</div>{{/Comments}}"
   },
-  "Variant 1": {
-    "Front": "{{#Variant 1 answer}}\n<div class=\"prompt\">{{Variant 1 prompt}}</div>\n{{/Variant 1 answer}}",
-    "Back": "{{FrontSide}}\n\n<hr id=\"answer\">\n\n<div class=\"he pointed\" dir=\"rtl\" lang=\"he\">{{Variant 1 answer}}</div>\n\n{{tts he_IL voices=Apple_Carmit_(Enhanced):Variant 1 answer}}\n"
+  "Tricky form 1": {
+    "Front": "{{#Tricky form 1 answer}}\n<div class=\"prompt\">{{Tricky form 1 prompt}}</div>\n{{/Tricky form 1 answer}}",
+    "Back": "{{FrontSide}}\n\n<hr id=\"answer\">\n\n<div class=\"he pointed\" dir=\"rtl\" lang=\"he\">{{Tricky form 1 answer}}</div>\n\n{{tts he_IL voices=Apple_Carmit_(Enhanced):Tricky form 1 answer}}\n"
   },
-  "Variant 2": {
-    "Front": "{{#Variant 2 answer}}\n<div class=\"prompt\">{{Variant 2 prompt}}</div>\n{{/Variant 2 answer}}",
-    "Back": "{{FrontSide}}\n\n<hr id=\"answer\">\n\n<div class=\"he pointed\" dir=\"rtl\" lang=\"he\">{{Variant 2 answer}}</div>\n\n{{tts he_IL voices=Apple_Carmit_(Enhanced):Variant 2 answer}}"
+  "Tricky form 2": {
+    "Front": "{{#Tricky form 2 answer}}\n<div class=\"prompt\">{{Tricky form 2 prompt}}</div>\n{{/Tricky form 2 answer}}",
+    "Back": "{{FrontSide}}\n\n<hr id=\"answer\">\n\n<div class=\"he pointed\" dir=\"rtl\" lang=\"he\">{{Tricky form 2 answer}}</div>\n\n{{tts he_IL voices=Apple_Carmit_(Enhanced):Tricky form 2 answer}}"
   }
 }

@@ -37,9 +37,9 @@ describe('FIELD_HELP', () => {
 
 describe('fieldDisplay', () => {
   test('gives a field the help for the part of speech', () => {
-    expect(fieldDisplay('variant1Answer', 'verb')).toEqual({
-      label: 'Variant 1: Hebrew answer, with niqqud',
-      help: FIELD_HELP.variant1Answer.verb,
+    expect(fieldDisplay('trickyForm1Answer', 'verb')).toEqual({
+      label: 'Tricky form 1: Hebrew answer, with niqqud',
+      help: FIELD_HELP.trickyForm1Answer.verb,
     });
   });
 

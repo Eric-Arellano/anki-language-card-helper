@@ -8,7 +8,7 @@ import { Image } from 'astro:assets';
 import copyImage from '../../../assets/better-cards/copy-image.png';
 import example from '../../../assets/showcase/extras-example.png';
 import picture from '../../../assets/showcase/extras-picture.png';
-import variant from '../../../assets/showcase/extras-variant.png';
+import trickyForm from '../../../assets/showcase/extras-tricky-form.png';
 
 Everything on this page is optional, and most words need only one or two of these. You can add them while you
 [add the word](../adding-words/), or [change the word later](../adding-words/#change-a-word-later).
@@ -66,18 +66,17 @@ If you'd rather not write sentences, [an AI called Claude can write them for you
 
 ## Practice an irregular form
 
-A variant is one more card, which [quizzes you on a single form of the
-word](../cards/#forms-that-are-easy-to-get-wrong). Add a variant when a form is easy to get wrong, such as an
-unusual plural.
+Some words have a tricky form, such as a plural you can't guess. You can give a tricky form [a card of its
+own](../cards/#forms-that-are-easy-to-get-wrong), which quizzes you only on that form.
 
 When a noun's plural is irregular, the card helper tells you so under “Grammar”. Click the button there,
-and the card helper will write the variant for you.
+and the card helper will write that card for you.
 
 <Image
-  src={variant}
+  src={trickyForm}
   width={446}
   densities={[1, 2]}
-  alt="A box that says שֻׁלְחָנוֹת is irregular, because the noun is masculine but its plural ends in ־וֹת. The button below it says “Use שֻׁלְחָנוֹת טוֹבִים as Variant 1”."
+  alt="A box that says שֻׁלְחָנוֹת is irregular, because the noun is masculine but its plural ends in ־וֹת. The button below it says “Use שֻׁלְחָנוֹת טוֹבִים as Tricky form 1”."
 />
 
 For any other form, click “+ Add a card for a tricky form”.
@@ -89,7 +88,7 @@ a female cat is חתולה. If you add חתול, the back of its cards will show
 
 Whether Anki should also quiz you on the female form is up to you. If you'd like that, there are two ways:
 
-- **Add the female form as a variant**, to get one more card. You might do this for כלבה, “female
+- **Add the female form as a tricky form of the word**, to get one more card. You might do this for כלבה, “female
   dog”, because כַּלְבָּה sounds quite different from כֶּלֶב.
 - **Add the female form as its own word**, to get a full set of cards. You might do this for אחות,
   “sister”. English has a separate word for a sister, and the plural, אחיות, is unusual.
