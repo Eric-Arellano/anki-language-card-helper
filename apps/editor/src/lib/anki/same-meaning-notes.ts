@@ -8,7 +8,7 @@ import {
 import { meaningsFromHtml } from '@anki-hebrew/card/meanings/html.ts';
 import type { DeckNote } from '@anki-hebrew/card/meanings/other-notes.ts';
 import { senseKeys, sharedSenses } from '@anki-hebrew/dictionary/senses.ts';
-import { toComparisonKey } from '@anki-hebrew/hebrew/normalize.ts';
+import { toComparisonKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { fieldHtml, fieldText } from '#lib/anki/notes.ts';
 
 function meaningsOf(note: NoteInfo): string[] {

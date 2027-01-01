@@ -6,7 +6,8 @@ import {
   type BinyanWithInfinitive,
   hasInfinitive,
 } from '@anki-hebrew/hebrew/binyan.ts';
-import { isSamePointedText, toDefectiveKey } from '@anki-hebrew/hebrew/normalize.ts';
+import { toDefectiveKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
+import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import { type Choices, choicesAmong, onlyValue } from './entry-values.ts';
 import { type FormsByLabel, formsHtml, type LabeledForm } from './forms.ts';
 

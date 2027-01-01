@@ -12,7 +12,7 @@
 // *Rejected: swapping the learner's row for Claude's, and giving it back on unchecking, because the
 // rule takes a page to explain.*
 
-import { isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
+import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import {
   holdsEnglish,
   isBlankMeaning,

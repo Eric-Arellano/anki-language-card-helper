@@ -8,8 +8,8 @@ import { pluralHints } from '@anki-hebrew/card/checks/plural-hints.ts';
 import type { MeaningLine } from '@anki-hebrew/card/meanings/line.ts';
 import type { NounDraft } from '@anki-hebrew/card/parts-of-speech/noun.ts';
 import { TRICKY_FORM_PROMPTS } from '@anki-hebrew/card/tricky-forms.ts';
-import { includesPointedText } from '@anki-hebrew/hebrew/normalize.ts';
 import type { IrregularPlural } from '@anki-hebrew/hebrew/plural.ts';
+import { includesPointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 
 const REASONS = {
   'masculine-with-ot': 'the noun is masculine, but its plural ends in ־ות',

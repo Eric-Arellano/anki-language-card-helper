@@ -1,9 +1,9 @@
-import { isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
 import {
   GOVERNED_PREPOSITIONS,
   type GovernedPreposition,
   POINTED_PREPOSITIONS,
 } from '@anki-hebrew/hebrew/preposition.ts';
+import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 
 export const PREPOSITION_CHOICES = [...GOVERNED_PREPOSITIONS, 'none'] as const;
 

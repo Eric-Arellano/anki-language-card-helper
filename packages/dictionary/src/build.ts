@@ -11,7 +11,7 @@ import {
 } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { DatabaseSync } from 'node:sqlite';
-import { toDefectiveKey, toLookupKey } from '@anki-hebrew/hebrew/normalize.ts';
+import { toDefectiveKey, toLookupKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { englishKeysOf } from './english.ts';
 import type { DictionaryPaths } from './paths.ts';
 import { readEntry } from './source.ts';

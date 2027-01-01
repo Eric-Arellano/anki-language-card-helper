@@ -3,7 +3,7 @@
 // goes by its infinitive. Picking a verb with several leaves the word blank rather than guessing,
 // which empties what the human typed, so until one is chosen the chips say why.
 import type { DictionaryInfinitive } from '@anki-hebrew/dictionary/types.ts';
-import { isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
+import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import WiktionaryHas from '../ui/WiktionaryHas.svelte';
 
 let {

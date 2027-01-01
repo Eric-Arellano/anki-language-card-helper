@@ -4,7 +4,8 @@
 import { FIELDS, type FieldKey } from '@anki-hebrew/anki/note-type.ts';
 import type { Homograph } from '@anki-hebrew/card/reading-hint/homographs.ts';
 import { askForStructured, type ClaudeMessages } from '@anki-hebrew/claude/client.ts';
-import { hasNiqqud, isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
+import { hasNiqqud } from '@anki-hebrew/hebrew/spelling/marks.ts';
+import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import { type CheckAnswer, checkPrompt, JUDGED_FIELDS, type JudgedField } from './check-prompt.ts';
 import { type CheckRequest, fieldTexts } from './note-text.ts';
 import { REQUEST_SETTINGS } from './settings.ts';

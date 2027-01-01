@@ -7,7 +7,7 @@ import {
   searchByNoteType,
   searchForAny,
 } from '@anki-hebrew/anki/search.ts';
-import { toComparisonKey } from '@anki-hebrew/hebrew/normalize.ts';
+import { toComparisonKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { fieldHtml, fieldText } from '#lib/anki/notes.ts';
 import { notesSharingMeaning } from '#lib/anki/same-meaning-notes.ts';
 

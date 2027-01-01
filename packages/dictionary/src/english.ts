@@ -1,7 +1,7 @@
 // Finds Hebrew words by their English, through the definitions Wiktionary gives them.
 
 import { isEnglish } from '@anki-hebrew/hebrew/letters.ts';
-import { toLookupKey } from '@anki-hebrew/hebrew/normalize.ts';
+import { toLookupKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { toCandidates } from './candidate.ts';
 import { type QueryEntries, rowsFiledUnder, uniqueEntries } from './entries.ts';
 import { mentionedKeys, senseKeys } from './senses.ts';

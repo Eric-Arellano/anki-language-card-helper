@@ -1,9 +1,6 @@
-import {
-  hasNiqqud,
-  isSamePointedText,
-  toDefectiveKey,
-  toLookupKey,
-} from '@anki-hebrew/hebrew/normalize.ts';
+import { toDefectiveKey, toLookupKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
+import { hasNiqqud } from '@anki-hebrew/hebrew/spelling/marks.ts';
+import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import { toCandidates } from './candidate.ts';
 import {
   type Entry,

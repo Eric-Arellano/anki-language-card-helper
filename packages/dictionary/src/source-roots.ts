@@ -1,7 +1,9 @@
 // The roots of an entry, which its line can name in three places: a `he-rootbox`, a category and a
 // conjugation's stem. All are joined with maqafs, without shin and sin dots.
-import { toComparisonKey, uniquePointedText } from '@anki-hebrew/hebrew/normalize.ts';
+
 import { formatRoot } from '@anki-hebrew/hebrew/root.ts';
+import { toComparisonKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
+import { uniquePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import { type Sense, stringArg, type Template, templateNamed } from './source-line.ts';
 
 // `he-rootbox` in the etymology holds the root joined (`שׁ־נ־ה`), and a blend's second one.

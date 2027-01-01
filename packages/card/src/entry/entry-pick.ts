@@ -1,6 +1,6 @@
 import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
 import { isEnglish } from '@anki-hebrew/hebrew/letters.ts';
-import { toDefectiveKey } from '@anki-hebrew/hebrew/normalize.ts';
+import { toDefectiveKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { type CardInputsDraft, hebrewWord } from '../inputs.ts';
 import { type PrefillChoices, prefillBlanks, prefillDraft } from './prefill.ts';
 

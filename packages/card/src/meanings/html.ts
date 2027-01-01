@@ -31,12 +31,12 @@ import {
   splitAtLineBreaks,
   textToAnkiFieldHtml,
 } from '@anki-hebrew/anki/html.ts';
-import { isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
 import {
   GOVERNED_PREPOSITIONS,
   type GovernedPreposition,
   POINTED_PREPOSITIONS,
 } from '@anki-hebrew/hebrew/preposition.ts';
+import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import type { Lines } from './filled.ts';
 import type { Meaning, PrepositionChoice } from './line.ts';
 import { NO_OTHER_WORDS, type OtherWords } from './other-words.ts';

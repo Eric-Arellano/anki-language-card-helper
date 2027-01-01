@@ -1,7 +1,7 @@
 import { rewordFirstSense } from '@anki-hebrew/dictionary/senses.ts';
 import type { Gender } from '@anki-hebrew/hebrew/gender.ts';
-import { isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
 import { type IrregularPlural, irregularPlural } from '@anki-hebrew/hebrew/plural.ts';
+import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import { englishPlural } from '../english-plural.ts';
 import { filledMeanings } from '../meanings/filled.ts';
 import type { MeaningLine } from '../meanings/line.ts';

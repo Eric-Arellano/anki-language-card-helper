@@ -1,10 +1,6 @@
-import {
-  hasConsonantalYodOrVav,
-  hasNiqqud,
-  hasUnwrittenYod,
-  isSamePointedText,
-  uniquePointedText,
-} from '@anki-hebrew/hebrew/normalize.ts';
+import { hasConsonantalYodOrVav, hasUnwrittenYod } from '@anki-hebrew/hebrew/spelling/ktiv-male.ts';
+import { hasNiqqud } from '@anki-hebrew/hebrew/spelling/marks.ts';
+import { isSamePointedText, uniquePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import type { Form } from './source-line.ts';
 import type { DictionaryInfinitive } from './types.ts';
 

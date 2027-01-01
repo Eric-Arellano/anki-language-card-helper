@@ -14,7 +14,7 @@ import {
   type OtherWords,
   otherWordsToName,
 } from '@anki-hebrew/card/meanings/other-words.ts';
-import { toComparisonKey } from '@anki-hebrew/hebrew/normalize.ts';
+import { toComparisonKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { findSameMeaningNotes } from '#lib/anki/same-meaning-notes.ts';
 import { describeError, type Problem } from '#lib/problem.ts';
 import { searchAfterTyping } from '#lib/search-after-typing.svelte.ts';

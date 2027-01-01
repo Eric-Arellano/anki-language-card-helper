@@ -1,13 +1,12 @@
 // The words a spelling without niqqud could be read as, by the dictionary entries it spells.
 
+import { toDefectiveKey, toLookupKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import {
   hasConsonantalYodOrVav,
   hasUnwrittenVav,
   hasUnwrittenYod,
-  isSameReading,
-  toDefectiveKey,
-  toLookupKey,
-} from '@anki-hebrew/hebrew/normalize.ts';
+} from '@anki-hebrew/hebrew/spelling/ktiv-male.ts';
+import { isSameReading } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import type { DictionaryCandidate, DictionaryLookup } from './types.ts';
 
 /** `form` is which of a verb's forms the spelling is: “he” or “she”. An infinitive has none. */
