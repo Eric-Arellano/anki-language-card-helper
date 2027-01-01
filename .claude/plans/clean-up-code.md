@@ -119,7 +119,7 @@ ask separately whether the word is new. The markup then combines them again.
 - Tests: a table in a unit test, with a row for each state and its buttons. It replaces the component tests that check only a label.
   `CardEditor.check.test.ts` keeps one for each path, and the ones about focus.
 
-## PR 7: Move the checks of a write's request out of `writes.py`
+## PR 7 (done): Move the checks of a write's request out of `writes.py`
 
 - `writes.py` has 309 lines, and over 100 only check the shape of a request. They go to `notes/write_requests.py`, with `AddRequest`,
   `SaveRequest` and `OtherNote`. What is left is what changes the collection, which is what a reviewer has to read closely.
