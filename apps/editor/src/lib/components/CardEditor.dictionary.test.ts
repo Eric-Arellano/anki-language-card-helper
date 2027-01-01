@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { emptyCardDraft } from '@anki-hebrew/card/draft.ts';
-import { pickEntry as pickCandidate } from '@anki-hebrew/card/entry-pick.ts';
+import { pickEntry as pickCandidate } from '@anki-hebrew/card/entry/entry-pick.ts';
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebrew.json' with {
   type: 'json',

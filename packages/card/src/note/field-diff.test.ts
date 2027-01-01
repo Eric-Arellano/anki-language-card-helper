@@ -1,7 +1,7 @@
 import { realField } from '@anki-hebrew/anki/testing/real-notes.ts';
 import { describe, expect, test } from 'vitest';
+import { NO_READING_HINT } from '../reading-hint/reading-hint.ts';
 import { type DiffLine, fieldDiff } from './field-diff.ts';
-import { NO_READING_HINT } from './reading-hint.ts';
 
 /** Each line as text, with `*` around what is bold and `~` before a line that stays the same. */
 function shown(lines: readonly DiffLine[]): string[] {

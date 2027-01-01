@@ -6,8 +6,8 @@
 import { englishFit } from '@anki-hebrew/dictionary/english.ts';
 import { senseKeys } from '@anki-hebrew/dictionary/senses.ts';
 import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
-import { englishSingulars } from './english-plural.ts';
-import { isRareSense } from './meanings/rare-senses.ts';
+import { englishSingulars } from '../english-plural.ts';
+import { isRareSense } from '../meanings/rare-senses.ts';
 
 // Everyday English that Wiktionary's definitions lack, as they say it. Wiktionary still chooses the
 // Hebrew.

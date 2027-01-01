@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { FieldValues, PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
-import type { Held } from '@anki-hebrew/card/changed-from.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
+import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
 import { TRICKY_FORMS_HELP } from '#lib/field-help.ts';
 import Row from '../ui/Row.svelte';
 import FieldGrid from './FieldGrid.svelte';

@@ -6,7 +6,6 @@
 // *Rejected: a How many? fold under the list, advising one or two meanings, because it was noise
 // on every card.*
 
-import { type Held, pairRows } from '@anki-hebrew/card/changed-from.ts';
 import {
   combinedDefinitions,
   newFromClaude,
@@ -40,6 +39,7 @@ import {
   withLineSeparated,
   withLinesCombined,
 } from '@anki-hebrew/card/meanings/separate-and-combine.ts';
+import { type Held, pairRows } from '@anki-hebrew/card/note/changed-from.ts';
 import { type Snippet, tick, untrack } from 'svelte';
 import { inputId } from '#lib/input-ids.ts';
 import LinkButton from '../ui/LinkButton.svelte';

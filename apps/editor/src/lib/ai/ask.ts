@@ -8,7 +8,10 @@ import type {
   SuggestRequest,
 } from '@anki-hebrew/card/ai/requests.ts';
 import { meaningsFromHtml } from '@anki-hebrew/card/meanings/html.ts';
-import { partsInReadingHint, readingHintParts } from '@anki-hebrew/card/reading-hint.ts';
+import {
+  partsInReadingHint,
+  readingHintParts,
+} from '@anki-hebrew/card/reading-hint/reading-hint.ts';
 import {
   type ClaudeAccess,
   type ClaudeMessages,

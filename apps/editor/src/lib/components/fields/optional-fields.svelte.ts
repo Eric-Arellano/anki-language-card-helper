@@ -5,7 +5,7 @@
 import type { FieldKey, TrickyFormPrompt } from '@anki-hebrew/anki/note-type.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import { type Example, isBlankExample } from '@anki-hebrew/card/examples.ts';
-import { fieldsShownFor } from '@anki-hebrew/card/shown-fields.ts';
+import { fieldsShownFor } from '@anki-hebrew/card/note/shown-fields.ts';
 import { TRICKY_FORM_PROMPTS, trickyFormsUsed } from '@anki-hebrew/card/tricky-forms.ts';
 import { tick } from 'svelte';
 import { inputId } from '#lib/input-ids.ts';

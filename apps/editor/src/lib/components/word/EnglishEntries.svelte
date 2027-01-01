@@ -1,6 +1,6 @@
 <script lang="ts">
 // The Hebrew words for the English typed. The learner always picks, even from one.
-import type { EnglishMatch } from '@anki-hebrew/card/english-word.ts';
+import type { EnglishMatch } from '@anki-hebrew/card/entry/english-word.ts';
 import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
 import EntryChoices from './EntryChoices.svelte';
 

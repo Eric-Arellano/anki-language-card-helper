@@ -1,5 +1,5 @@
 import type { AnkiReadClient, NoteInfo } from '@anki-hebrew/anki/client.ts';
-import { ankiFieldAsLines } from '@anki-hebrew/anki/media.ts';
+import { ankiFieldAsLines } from '@anki-hebrew/anki/field-lines.ts';
 import { FIELDS, NOTE_TYPE } from '@anki-hebrew/anki/note-type.ts';
 import {
   searchByFieldContainingKey,

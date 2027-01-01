@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { Change } from '@anki-hebrew/card/changed-from.ts';
+import type { Change } from '@anki-hebrew/card/note/changed-from.ts';
 import type { Snippet } from 'svelte';
 import LinkButton from './LinkButton.svelte';
 

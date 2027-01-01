@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { NO_READING_HINT } from '@anki-hebrew/card/reading-hint.ts';
+import { NO_READING_HINT } from '@anki-hebrew/card/reading-hint/reading-hint.ts';
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';

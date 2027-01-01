@@ -1,7 +1,7 @@
 <script lang="ts">
 import { DECK, type FieldValues, fieldKeyNamed } from '@anki-hebrew/anki/note-type.ts';
-import { type DiffLine, fieldDiff } from '@anki-hebrew/card/field-diff.ts';
 import type { OtherNoteChange } from '@anki-hebrew/card/meanings/other-notes.ts';
+import { type DiffLine, fieldDiff } from '@anki-hebrew/card/note/field-diff.ts';
 import type { LoadedNote } from '#lib/api/anki.ts';
 import { fieldLabelNamed } from '#lib/field-labels.ts';
 import { cardsOfTypes } from '#lib/save-messages.ts';

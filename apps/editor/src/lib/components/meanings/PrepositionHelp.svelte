@@ -1,5 +1,5 @@
 <script lang="ts">
-import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
+import { INPUT_NAMES } from '@anki-hebrew/card/input-names.ts';
 import { type GovernedPreposition, POINTED_PREPOSITIONS } from '@anki-hebrew/hebrew/preposition.ts';
 import { VERB_MEANING_PREPOSITION_HELP } from '#lib/field-help.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';

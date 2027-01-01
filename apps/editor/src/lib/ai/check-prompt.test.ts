@@ -1,5 +1,5 @@
 import { FIELDS } from '@anki-hebrew/anki/note-type.ts';
-import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
+import type { Homograph } from '@anki-hebrew/card/reading-hint/homographs.ts';
 import { describe, expect, test } from 'vitest';
 import { FIELD_HELP, guidanceText, TRICKY_FORMS_HELP } from '#lib/field-help.ts';
 import { checkPrompt } from './check-prompt.ts';

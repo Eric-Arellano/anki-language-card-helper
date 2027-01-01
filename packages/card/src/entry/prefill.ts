@@ -9,12 +9,12 @@
 import type { DictionaryCandidate, DictionaryInfinitive } from '@anki-hebrew/dictionary/types.ts';
 import { hasInfinitive } from '@anki-hebrew/hebrew/binyan.ts';
 import { isSamePointedText } from '@anki-hebrew/hebrew/normalize.ts';
-import type { CardInputsDraft } from './inputs.ts';
-import { withDefinitionsOffered } from './meanings/edit-list.ts';
-import { adjectiveFromEntry } from './parts-of-speech/adjective.ts';
-import { type Choices, choicesAmong, onlyValue } from './parts-of-speech/entry-values.ts';
-import { type NounChoices, nounFromEntry } from './parts-of-speech/noun.ts';
-import { infinitiveChoices, verbFromEntry } from './parts-of-speech/verb.ts';
+import type { CardInputsDraft } from '../inputs.ts';
+import { withDefinitionsOffered } from '../meanings/edit-list.ts';
+import { adjectiveFromEntry } from '../parts-of-speech/adjective.ts';
+import { type Choices, choicesAmong, onlyValue } from '../parts-of-speech/entry-values.ts';
+import { type NounChoices, nounFromEntry } from '../parts-of-speech/noun.ts';
+import { infinitiveChoices, verbFromEntry } from '../parts-of-speech/verb.ts';
 
 // Shaped like the inputs, so that a part of speech is never offered another's forms. Each list holds
 // two or more values, except where `prefillBlanks` offers the one value a note already holds

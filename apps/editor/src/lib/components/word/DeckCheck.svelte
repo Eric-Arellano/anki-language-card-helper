@@ -1,5 +1,5 @@
 <script lang="ts">
-import { englishSpellings } from '@anki-hebrew/card/english-word.ts';
+import { englishSpellings } from '@anki-hebrew/card/entry/english-word.ts';
 import {
   type ExistingNote,
   type ExistingNotes,

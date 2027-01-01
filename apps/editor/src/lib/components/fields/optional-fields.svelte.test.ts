@@ -3,7 +3,7 @@
 
 import { type CardDraft, emptyCardDraft } from '@anki-hebrew/card/draft.ts';
 import { blankExample } from '@anki-hebrew/card/examples.ts';
-import { draftFromNote } from '@anki-hebrew/card/from-note.ts';
+import { draftFromNote } from '@anki-hebrew/card/note/from-note.ts';
 import { describe, expect, test } from 'vitest';
 import { kelevNote } from '#tests/real-notes.ts';
 import { createOptionalFields } from './optional-fields.svelte.ts';

@@ -1,6 +1,6 @@
 <script lang="ts">
 import { ENGLISH_FIELDS, type FieldKey, type FieldValues } from '@anki-hebrew/anki/note-type.ts';
-import { type Held, textChange } from '@anki-hebrew/card/changed-from.ts';
+import { type Held, textChange } from '@anki-hebrew/card/note/changed-from.ts';
 import type { ComponentProps, Snippet } from 'svelte';
 import { FIELD_LABELS } from '#lib/field-labels.ts';
 import { inputId } from '#lib/input-ids.ts';

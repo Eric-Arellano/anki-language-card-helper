@@ -1,8 +1,8 @@
 <script lang="ts">
-import { attachmentsChange } from '@anki-hebrew/card/changed-from.ts';
 import type { MediaDraft } from '@anki-hebrew/card/draft.ts';
-import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
+import { INPUT_NAMES } from '@anki-hebrew/card/input-names.ts';
 import type { MeaningLine } from '@anki-hebrew/card/meanings/line.ts';
+import { attachmentsChange } from '@anki-hebrew/card/note/changed-from.ts';
 import type { ComponentProps } from 'svelte';
 import { buildLinkUrl, LINKS, meaningImageSearches } from '#lib/links.ts';
 import ChangedFrom from '../ui/ChangedFrom.svelte';

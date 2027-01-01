@@ -1,7 +1,7 @@
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { isSameReading } from '@anki-hebrew/hebrew/normalize.ts';
-import { meansTheSame, readingsOf, type SpelledWord } from './checks/homographs.ts';
-import type { CardInputsDraft } from './inputs.ts';
+import type { CardInputsDraft } from '../inputs.ts';
+import { meansTheSame, readingsOf, type SpelledWord } from '../reading-hint/homographs.ts';
 
 /**
  * The entry for a word whose learner picked none: the only one with its niqqud and part of speech, or

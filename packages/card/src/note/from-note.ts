@@ -13,17 +13,17 @@ import {
 } from '@anki-hebrew/anki/note-type.ts';
 import { toBinyan } from '@anki-hebrew/hebrew/binyan.ts';
 import { GENDERS } from '@anki-hebrew/hebrew/gender.ts';
-import type { StoredAttachment } from './attachments.ts';
-import type { CardDraft, Recordings } from './draft.ts';
-import { examplesFromHtml } from './examples.ts';
-import { recordedFormNamedBy } from './forvo-filename.ts';
-import { type CardInputsDraft, holdsVerbPast } from './inputs.ts';
-import { meaningsFromHtml } from './meanings/html.ts';
-import { blankMeaning } from './meanings/line.ts';
-import { adjectiveInputsFrom } from './parts-of-speech/adjective.ts';
-import { formsByLabel } from './parts-of-speech/forms.ts';
-import { nounDraftFrom } from './parts-of-speech/noun.ts';
-import { verbDraftFrom } from './parts-of-speech/verb.ts';
+import type { StoredAttachment } from '../attachments.ts';
+import type { CardDraft, Recordings } from '../draft.ts';
+import { examplesFromHtml } from '../examples.ts';
+import { recordedFormNamedBy } from '../forvo-filename.ts';
+import { type CardInputsDraft, holdsVerbPast } from '../inputs.ts';
+import { meaningsFromHtml } from '../meanings/html.ts';
+import { blankMeaning } from '../meanings/line.ts';
+import { adjectiveInputsFrom } from '../parts-of-speech/adjective.ts';
+import { formsByLabel } from '../parts-of-speech/forms.ts';
+import { nounDraftFrom } from '../parts-of-speech/noun.ts';
+import { verbDraftFrom } from '../parts-of-speech/verb.ts';
 import { SHOWN_FIELDS } from './shown-fields.ts';
 
 type ChipInput = 'partOfSpeech' | 'gender' | 'binyan';

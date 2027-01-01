@@ -11,11 +11,15 @@ import {
   type EnglishMatches,
   englishMatches,
   englishSpellings,
-} from '@anki-hebrew/card/english-word.ts';
-import { type EntryPick, inputsForAnotherWord, pickEntry } from '@anki-hebrew/card/entry-pick.ts';
+} from '@anki-hebrew/card/entry/english-word.ts';
+import {
+  type EntryPick,
+  inputsForAnotherWord,
+  pickEntry,
+} from '@anki-hebrew/card/entry/entry-pick.ts';
+import { onlyEntryFor } from '@anki-hebrew/card/entry/own-entry.ts';
+import { NO_CHOICES, type PrefillChoices } from '@anki-hebrew/card/entry/prefill.ts';
 import { hebrewWord } from '@anki-hebrew/card/inputs.ts';
-import { onlyEntryFor } from '@anki-hebrew/card/own-entry.ts';
-import { NO_CHOICES, type PrefillChoices } from '@anki-hebrew/card/prefill.ts';
 import { lookUpEnglish } from '@anki-hebrew/dictionary/english.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';

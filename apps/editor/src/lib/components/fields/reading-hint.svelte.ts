@@ -5,16 +5,16 @@
 // *Rejected: having the learner check the readings, because leaving them all checked is always safe, and
 // checking them would add a click to about 1 in 4 words.*
 
-import type { Held } from '@anki-hebrew/card/changed-from.ts';
-import type { Homograph, SpelledWord } from '@anki-hebrew/card/checks/homographs.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
+import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
+import type { Homograph, SpelledWord } from '@anki-hebrew/card/reading-hint/homographs.ts';
 import {
   isNoReadingHint,
   partsInReadingHint,
   type ReadingHintPart,
   readingHintParts,
   writeReadingHint,
-} from '@anki-hebrew/card/reading-hint.ts';
+} from '@anki-hebrew/card/reading-hint/reading-hint.ts';
 import { untrack } from 'svelte';
 import { fetchHomographs } from '#lib/api/dictionary.ts';
 import { describeError, type Problem } from '#lib/problem.ts';

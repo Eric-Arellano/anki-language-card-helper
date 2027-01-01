@@ -1,6 +1,6 @@
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import { describe, expect, test } from 'vitest';
-import type { HomographSearch } from './checks/homographs.ts';
+import type { HomographSearch } from './homographs.ts';
 import {
   NO_READING_HINT,
   partsInReadingHint,

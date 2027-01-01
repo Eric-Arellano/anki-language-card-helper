@@ -1,15 +1,10 @@
 <script lang="ts">
 import type { FieldKey, FieldValues } from '@anki-hebrew/anki/note-type.ts';
-import type { Held } from '@anki-hebrew/card/changed-from.ts';
-import type { UnofferedValues } from '@anki-hebrew/card/from-note.ts';
-import {
-  type CardInputsDraft,
-  hebrewWord,
-  inputName,
-  requiresPointedWord,
-  wordLabel,
-} from '@anki-hebrew/card/inputs.ts';
-import type { PrefillChoices } from '@anki-hebrew/card/prefill.ts';
+import type { PrefillChoices } from '@anki-hebrew/card/entry/prefill.ts';
+import { inputName, wordLabel } from '@anki-hebrew/card/input-names.ts';
+import { type CardInputsDraft, hebrewWord, requiresPointedWord } from '@anki-hebrew/card/inputs.ts';
+import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
+import type { UnofferedValues } from '@anki-hebrew/card/note/from-note.ts';
 import { spellsWord } from '@anki-hebrew/hebrew/normalize.ts';
 import { inputId } from '#lib/input-ids.ts';
 import TextInput from '../ui/TextInput.svelte';

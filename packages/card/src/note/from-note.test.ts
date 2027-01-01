@@ -6,10 +6,10 @@ import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebre
   type: 'json',
 };
 import { describe, expect, test } from 'vitest';
+import { emptyCardDraft, type MediaDraft } from '../draft.ts';
+import { type CardInputs, type CardInputsDraft, completeInputs, missingInputs } from '../inputs.ts';
 import { composeFields } from './compose.ts';
-import { emptyCardDraft, type MediaDraft } from './draft.ts';
 import { draftFromNote } from './from-note.ts';
-import { type CardInputs, type CardInputsDraft, completeInputs, missingInputs } from './inputs.ts';
 import { fieldsShownFor } from './shown-fields.ts';
 import { noteFields, noteToSave } from './to-note.ts';
 

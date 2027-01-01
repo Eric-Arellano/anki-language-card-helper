@@ -1,7 +1,7 @@
 import { realNote } from '@anki-hebrew/anki/testing/real-notes.ts';
 import { describe, expect, test } from 'vitest';
 import { emptyCardDraft } from './draft.ts';
-import { draftFromNote } from './from-note.ts';
+import { draftFromNote } from './note/from-note.ts';
 import { trickyFormsUsed } from './tricky-forms.ts';
 
 describe('trickyFormsUsed', () => {

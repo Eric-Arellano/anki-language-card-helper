@@ -11,7 +11,7 @@
 import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import { sensesAsWritten } from '@anki-hebrew/dictionary/senses.ts';
 import { hasHebrewLetters } from '@anki-hebrew/hebrew/letters.ts';
-import type { Homograph, HomographSearch } from './checks/homographs.ts';
+import type { Homograph, HomographSearch } from './homographs.ts';
 
 // What `Reading hint` holds for a word whose learner chose to show no hint, where a blank field means
 // that nobody has chosen yet. Anki counts it as filled, so the Styling hides the hint's line.
