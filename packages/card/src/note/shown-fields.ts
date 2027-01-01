@@ -20,7 +20,7 @@ export const SHOWN_FOR = {
 
 export type ShownField = keyof typeof SHOWN_FOR;
 
-export const SHOWN_FIELDS = Object.keys(SHOWN_FOR) as ShownField[];
+const SHOWN_FIELDS = Object.keys(SHOWN_FOR) as ShownField[];
 
 /** The fields the editor shows for `partOfSpeech`, or none until there is one. */
 export function fieldsShownFor(partOfSpeech: PartOfSpeech | undefined): ShownField[] {

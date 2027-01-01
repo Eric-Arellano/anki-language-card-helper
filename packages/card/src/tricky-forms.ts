@@ -1,9 +1,9 @@
 import { PARTS_OF_SPEECH, type PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import type { Attachment } from './attachments.ts';
 
-export type TrickyForm = {
-  prompt: string;
-  answer: string;
+export type TrickyFormText = { prompt: string; answer: string };
+
+export type TrickyForm = TrickyFormText & {
   // Shown with the prompt, which may be only an image.
   images: Attachment[];
 };

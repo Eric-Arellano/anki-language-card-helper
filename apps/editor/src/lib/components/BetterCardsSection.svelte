@@ -78,8 +78,8 @@ const offersTrickyForm = $derived(
       {#if optionalFields.commentsShown}
         <CommentsRow
           {partOfSpeech}
-          value={edits.comments ?? ''}
-          held={held && (held.edits.comments ?? '')}
+          value={edits.comments}
+          held={held?.edits.comments}
           onedit={(value) => (edits.comments = value)}
         />
       {/if}

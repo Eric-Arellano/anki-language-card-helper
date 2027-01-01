@@ -308,7 +308,7 @@ describe('noteToSave', () => {
         meanings: [{ english: 'with' }],
         partOfSpeech: 'preposition',
       },
-      edits: { forms: 'me: אִתִּי' },
+      edits: { ...emptyCardDraft().edits, forms: 'me: אִתִּי' },
       examples: [{ hebrew: 'בוא איתי', english: 'come with me' }],
     };
     expect(noteToSave(im).fieldsWith(new Map()).Examples).toBe(

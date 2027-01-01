@@ -229,8 +229,8 @@ $effect(() => keepWordInProgress(wordInProgress));
   {#if draft.inputs.partOfSpeech !== undefined}
     <ReadingHint
       partOfSpeech={draft.inputs.partOfSpeech}
-      value={draft.edits.readingHint ?? ''}
-      held={held && (held.edits.readingHint ?? '')}
+      value={draft.edits.readingHint}
+      held={held?.edits.readingHint}
       hint={readingHint}
       onedit={(value) => (draft.edits.readingHint = value)}
     />

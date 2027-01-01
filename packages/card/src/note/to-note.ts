@@ -55,21 +55,16 @@ function attachmentsReachingNote(
 // A hidden field gets only what composition gives it, so an edit made under another part of speech,
 // such as forms typed for a number before switching to noun, never reaches Anki.
 function typedTexts(
-  edits: Edits,
+  edits: Partial<Edits>,
   shownFields: readonly ShownField[],
   trickyForms: readonly TrickyForm[],
 ): FieldValues {
   return Object.fromEntries([
     ...Object.entries(edits).filter(([field]) => shownFields.some((shown) => shown === field)),
-    ...trickyForms.flatMap(({ prompt, answer }, index) => {
-      const fields = TRICKY_FORM_FIELDS[index];
-      return fields === undefined
-        ? []
-        : [
-            [fields.prompt, prompt],
-            [fields.answer, answer],
-          ];
-    }),
+    ...TRICKY_FORM_FIELDS.flatMap(({ prompt, answer }, index) => [
+      [prompt, trickyForms[index]?.prompt ?? ''],
+      [answer, trickyForms[index]?.answer ?? ''],
+    ]),
   ]);
 }
 
@@ -98,7 +93,7 @@ export function noteFields({
   storedAs = new Map(),
 }: {
   composed: FieldValues;
-  edits: Edits;
+  edits: Partial<Edits>;
   shownFields: readonly ShownField[];
   trickyForms?: readonly TrickyForm[];
   withVerbPast?: boolean;
@@ -164,7 +159,7 @@ export function noteToSave(
       // The form no longer shows it, so a save would otherwise blank one that Anki holds.
       writingHint: heldFields[FIELDS.writingHint.name] ?? '',
       forms: formsOver(heldFields[FIELDS.forms.name] ?? '', composed.forms ?? ''),
-      examples: examplesToAnkiFieldHtml(examples, wordUsage(inputs, edits.forms ?? '')),
+      examples: examplesToAnkiFieldHtml(examples, wordUsage(inputs, edits.forms)),
     };
   }
   return {

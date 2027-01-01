@@ -77,6 +77,7 @@ describe('changedBeyondWord', () => {
       ['to an input', (draft) => (draft.inputs.meanings = [{ english: 'fish' }])],
       ['to an input of another part of speech', (draft) => (draft.inputs.noun.gender = 'm')],
       ['to a textarea', (draft) => (draft.edits.comments = 'freshwater')],
+      ['to a tricky form', (draft) => (draft.trickyForms[1].prompt = 'good fish')],
       ['attaching an image', (draft) => draft.media.images.push(image)],
       ['attaching a recording', (draft) => (draft.media.audio.word = recording)],
     ])('is true %s', (_, change) => {
@@ -84,6 +85,16 @@ describe('changedBeyondWord', () => {
       change(now);
       expect(changedBeyondWord(emptyCardDraft(), now)).toBe(true);
     });
+  });
+
+  test('is false once what was typed is emptied again', () => {
+    const now = emptyCardDraft();
+    now.edits.comments = 'freshwater';
+    now.trickyForms[0].prompt = 'good fish';
+    expect(changedBeyondWord(emptyCardDraft(), now)).toBe(true);
+    now.edits.comments = '';
+    now.trickyForms[0].prompt = '';
+    expect(changedBeyondWord(emptyCardDraft(), now)).toBe(false);
   });
 
   test('is true without a field that the draft began with', () => {

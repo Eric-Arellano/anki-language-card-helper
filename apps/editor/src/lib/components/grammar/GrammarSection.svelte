@@ -5,7 +5,7 @@ import { INPUT_NAMES } from '@anki-hebrew/card/input-names.ts';
 import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
 import type { UnofferedValues } from '@anki-hebrew/card/note/from-note.ts';
 import { fieldsShownFor } from '@anki-hebrew/card/note/shown-fields.ts';
-import type { TrickyForm, TrickyForms } from '@anki-hebrew/card/tricky-forms.ts';
+import type { TrickyForm, TrickyForms, TrickyFormText } from '@anki-hebrew/card/tricky-forms.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import FieldGrid from '../fields/FieldGrid.svelte';
 import TextField from '../fields/TextField.svelte';
@@ -29,7 +29,7 @@ let {
   choices: PrefillChoices;
   // What a loaded note holds for a chip that no chip offers.
   unoffered: UnofferedValues;
-  onusetrickyform: (trickyForm: TrickyForm, text: Pick<TrickyForm, 'prompt' | 'answer'>) => void;
+  onusetrickyform: (trickyForm: TrickyForm, text: TrickyFormText) => void;
 } = $props();
 </script>
 
@@ -54,8 +54,8 @@ let {
       <TextField
         field="forms"
         partOfSpeech={inputs.partOfSpeech}
-        value={edits.forms ?? ''}
-        held={held && (held.edits.forms ?? '')}
+        value={edits.forms}
+        held={held?.edits.forms}
         onedit={(value) => (edits.forms = value)}
       />
     </FieldGrid>

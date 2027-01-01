@@ -260,10 +260,10 @@ describe('draftFromNote', () => {
       'saves a $partOfSpeech it wrote, loaded again, unchanged',
       (inputs) => {
         const held = savedNew(inputs, {
-          edits: { forms: 'f: x', comments: 'comment' },
+          edits: { ...emptyCardDraft().edits, forms: 'f: x', comments: 'comment' },
           trickyForms: [
             { prompt: 'a <b>prompt</b>\nover lines', answer: 'דְּבָרִים', images },
-            blankTrickyForm(),
+            { prompt: 'things', answer: 'דְּבָרִים טוֹבִים', images: [stored('d.png')] },
           ],
           media,
         });

@@ -7,6 +7,7 @@ import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import { type Example, isBlankExample } from '@anki-hebrew/card/examples.ts';
 import {
   type TrickyForm,
+  type TrickyFormText,
   takesTrickyForms,
   trickyFormsUsed,
 } from '@anki-hebrew/card/tricky-forms.ts';
@@ -32,9 +33,9 @@ export function createOptionalFields({
   let examplesShown = $state(atStart.some(({ examples }) => !examples.every(isBlankExample)));
   // Only for a learner who is about to write: examples that are already written need no help.
   let examplesHelpShown = $state(false);
-  let commentsShown = $state(atStart.some(({ edits }) => (edits.comments ?? '').trim() !== ''));
+  let commentsShown = $state(atStart.some(({ edits }) => edits.comments.trim() !== ''));
 
-  const usableTrickyForms = $derived(
+  const maxTrickyForms = $derived(
     takesTrickyForms(draft.inputs.partOfSpeech) ? draft.trickyForms.length : 0,
   );
 
@@ -49,11 +50,11 @@ export function createOptionalFields({
 
     /** How many tricky forms show, the first before the second. */
     get trickyFormsShown(): number {
-      return Math.min(trickyFormsShown, usableTrickyForms);
+      return Math.min(trickyFormsShown, maxTrickyForms);
     },
 
     get trickyFormWaits(): boolean {
-      return trickyFormsShown < usableTrickyForms;
+      return trickyFormsShown < maxTrickyForms;
     },
 
     get commentsShown(): boolean {
@@ -89,7 +90,7 @@ export function createOptionalFields({
     },
 
     /** Writes `text` into `trickyForm`, one of the draft's, and shows it. */
-    fillTrickyForm(trickyForm: TrickyForm, text: Pick<TrickyForm, 'prompt' | 'answer'>): void {
+    fillTrickyForm(trickyForm: TrickyForm, text: TrickyFormText): void {
       Object.assign(trickyForm, text);
       trickyFormsShown = Math.max(trickyFormsShown, trickyFormsUsed(draft.trickyForms));
     },

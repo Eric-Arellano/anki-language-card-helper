@@ -26,7 +26,6 @@ import { formsByLabel } from '../parts-of-speech/forms.ts';
 import { nounDraftFrom } from '../parts-of-speech/noun.ts';
 import { verbDraftFrom } from '../parts-of-speech/verb.ts';
 import type { TrickyForm } from '../tricky-forms.ts';
-import { SHOWN_FIELDS } from './shown-fields.ts';
 
 type ChipInput = 'partOfSpeech' | 'gender' | 'binyan';
 
@@ -97,8 +96,6 @@ function recordingsFrom(sounds: readonly string[], spellings: Spellings): Record
   return { word: stored(first), verbPast: second === undefined ? undefined : stored(second) };
 }
 
-const TEXTAREA_FIELDS = SHOWN_FIELDS.filter((field) => field !== 'examples');
-
 /** Everything the editor holds for a note, from its fields keyed by Anki name. */
 export function draftFromNote(ankiFields: Readonly<Record<string, string>>): NoteDraft {
   const fields = fromAnkiFields(ankiFields);
@@ -108,13 +105,16 @@ export function draftFromNote(ankiFields: Readonly<Record<string, string>>): Not
   function text(key: FieldKey): string {
     return ankiFieldHtmlToText(html(key));
   }
+  function textarea(key: FieldKey): string {
+    return ankiFieldHtmlToTextarea(html(key));
+  }
   function imagesIn(key: FieldKey): StoredAttachment[] {
     return splitImages(html(key)).images.map(stored);
   }
   function trickyForm({ prompt, answer }: TrickyFormFields): TrickyForm {
     return {
       prompt: ankiFieldHtmlToTextarea(splitImages(html(prompt)).text),
-      answer: ankiFieldHtmlToTextarea(html(answer)),
+      answer: textarea(answer),
       images: imagesIn(prompt),
     };
   }
@@ -149,9 +149,11 @@ export function draftFromNote(ankiFields: Readonly<Record<string, string>>): Not
 
   return {
     inputs,
-    edits: Object.fromEntries(
-      TEXTAREA_FIELDS.map((key) => [key, ankiFieldHtmlToTextarea(html(key))]),
-    ),
+    edits: {
+      readingHint: textarea('readingHint'),
+      forms: textarea('forms'),
+      comments: textarea('comments'),
+    },
     trickyForms: [trickyForm(TRICKY_FORM_FIELDS[0]), trickyForm(TRICKY_FORM_FIELDS[1])],
     examples: examplesFromHtml(html('examples')),
     media: {

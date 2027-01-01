@@ -152,7 +152,7 @@ async function keepFocus() {
         bind:examples
         held={held?.examples}
         {word}
-        withoutWord={examplesWithoutWord({ examples, inputs, formsField: edits.forms ?? '' })}
+        withoutWord={examplesWithoutWord({ examples, inputs, formsField: edits.forms })}
         addWithClaude={claudeReady ? claudeButton : undefined}
       />
     {:else if claudeReady}

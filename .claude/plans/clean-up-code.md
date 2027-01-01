@@ -90,7 +90,8 @@ A tricky form's text is in `edits.trickyForm1Prompt` and `edits.trickyForm1Answe
 `edits` can also hold any of the note's fields, though only some have a text box.
 
 - The draft gets `trickyForms`, a pair of `{ prompt, answer, images }`, since the note type has room for two. `promptImages` goes.
-- `edits` can hold only `readingHint`, `forms` and `comments`.
+- `edits` holds `readingHint`, `forms` and `comments`, and always all three. So a text that is typed and then emptied counts as no
+  change, as it does in a tricky form.
 - Only `to-note`, `from-note` and the components that label a tricky form's boxes know its field names, from `TRICKY_FORM_FIELDS`.
 - `TextField` takes one field's text and not all of `edits`, and `setEdit` goes. `fillTrickyForm` shows the form that it fills in.
 - The components change only as much as the new shape needs, since `detect-tricky-forms.md` replaces two of them.

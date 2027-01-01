@@ -180,7 +180,7 @@ describe('examplesRequest', () => {
     const lifnei: CardDraft = {
       ...draft,
       inputs: { ...draft.inputs, word: 'לפני', partOfSpeech: 'preposition' },
-      edits: { forms: 'me: לְפָנַי' },
+      edits: { ...draft.edits, forms: 'me: לְפָנַי' },
     };
     expect(examplesRequest(lifnei, 'preposition').forms).toEqual([{ label: 'me', form: 'לְפָנַי' }]);
   });

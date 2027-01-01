@@ -2,7 +2,7 @@
 import { pluralHints } from '@anki-hebrew/card/checks/plural-hints.ts';
 import type { MeaningLine } from '@anki-hebrew/card/meanings/line.ts';
 import type { NounDraft } from '@anki-hebrew/card/parts-of-speech/noun.ts';
-import type { TrickyForm, TrickyForms } from '@anki-hebrew/card/tricky-forms.ts';
+import type { TrickyForm, TrickyForms, TrickyFormText } from '@anki-hebrew/card/tricky-forms.ts';
 import type { IrregularPlural } from '@anki-hebrew/hebrew/plural.ts';
 import { includesPointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 
@@ -23,7 +23,7 @@ let {
   wordPointed: string;
   meanings: readonly MeaningLine[];
   trickyForms: TrickyForms;
-  onuse: (trickyForm: TrickyForm, text: Pick<TrickyForm, 'prompt' | 'answer'>) => void;
+  onuse: (trickyForm: TrickyForm, text: TrickyFormText) => void;
 } = $props();
 
 const hints = $derived(pluralHints(noun, wordPointed, meanings));

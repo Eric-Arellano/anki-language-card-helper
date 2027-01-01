@@ -18,8 +18,11 @@ export type MediaDraft = {
   audio: Recordings;
 };
 
-/** The fields with a textarea, as the learner typed them. `Examples` has a row each instead. */
-export type Edits = Partial<Record<Exclude<ShownField, 'examples'>, string>>;
+/**
+ * The fields with a textarea, as the learner typed them. An untouched one is blank and never missing,
+ * so that emptying it again is no change. `Examples` has a row each instead.
+ */
+export type Edits = Record<Exclude<ShownField, 'examples'>, string>;
 
 export type CardDraft = {
   inputs: CardInputsDraft;
@@ -33,7 +36,7 @@ export type CardDraft = {
 export function emptyCardDraft(): CardDraft {
   return {
     inputs: emptyInputsDraft(),
-    edits: {},
+    edits: { readingHint: '', forms: '', comments: '' },
     trickyForms: [blankTrickyForm(), blankTrickyForm()],
     examples: [blankExample()],
     media: {
