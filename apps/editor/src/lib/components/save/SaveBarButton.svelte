@@ -4,7 +4,7 @@ import { CHECK_COST } from '#lib/claude-cost.ts';
 import { shortcutKeys } from '#lib/shortcut.ts';
 import ClaudeCost from '../ui/ClaudeCost.svelte';
 
-// A button of the save bar that asks Claude, answers the bar's shortcut, or both.
+// One of the save bar's own buttons, which `save-bar-buttons.ts` works out.
 let {
   label,
   primary = false,
