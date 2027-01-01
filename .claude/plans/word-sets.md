@@ -150,8 +150,6 @@ On 2026-12-28 I also looked up 216 in English.
 ### Order
 
 - **PR 1 and PR 2 come before anything in `ready-made-word-sets.md`**, so that I can start on my textbook.
-- **`bring-up-writing-cards-early.md` lands before PR 2 is released.** A set adds many words at once, which today keeps a new
-  learner's Writing cards waiting for weeks.
 - **PR 3 needs `fill-in-with-claude.md`'s “Fill in the rest with Claude” in the save bar.**
 - **PR 4 and PR 5 need only PR 2**, so topics can come before PR 3. A ready-made set may cover the topic a learner
   wants, so see which topics are still missed before building them.
