@@ -76,7 +76,7 @@ const misspellsWord = $derived(
     </NounInputs>
     <PluralHints
       noun={inputs.noun}
-      pointed={inputs.wordPointed}
+      wordPointed={inputs.wordPointed}
       meanings={inputs.meanings}
       {edits}
       {shownFields}

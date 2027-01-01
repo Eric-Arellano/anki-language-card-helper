@@ -19,7 +19,7 @@ import { PREPOSITION_RULES } from './verb-prepositions.ts';
 const lishmor: MeaningsRequest = {
   partOfSpeech: 'verb',
   word: 'לשמור',
-  pointed: 'לִשְׁמֹר',
+  wordPointed: 'לִשְׁמֹר',
   meanings: [{ english: 'to keep, guard' }],
   dictionaryDefinitions: ['to guard', '(by extension) to keep', '(computing) to save'].map(
     unanswered,
@@ -30,7 +30,7 @@ const lishmor: MeaningsRequest = {
 const kelev: MeaningsRequest = {
   partOfSpeech: 'noun',
   word: 'כלב',
-  pointed: 'כֶּלֶב',
+  wordPointed: 'כֶּלֶב',
   meanings: [{ english: 'dog' }],
   dictionaryDefinitions: realEntry('כלב', 'noun').definitions.map(unanswered),
   dictionaryPrepositions: [],
@@ -148,7 +148,7 @@ describe('meaningsPrompt', () => {
 
   describe('with nothing but the verb and a line', () => {
     test('leaves out the niqqud and the meanings', () => {
-      const { user } = meaningsPrompt({ ...lishmor, pointed: ' ', dictionaryDefinitions: [] });
+      const { user } = meaningsPrompt({ ...lishmor, wordPointed: ' ', dictionaryDefinitions: [] });
       expect(user).toBe('Verb: לשמור\nThe learner’s lines:\n1. to keep, guard [not chosen]');
     });
   });

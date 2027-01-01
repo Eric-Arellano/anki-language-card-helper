@@ -39,7 +39,7 @@ import PrepositionHelp from './PrepositionHelp.svelte';
 
 let {
   word,
-  pointed,
+  wordPointed,
   partOfSpeech,
   meanings = $bindable(),
   held,
@@ -49,7 +49,7 @@ let {
   onclaudeoff,
 }: {
   word: string;
-  pointed: string;
+  wordPointed: string;
   partOfSpeech: PartOfSpeech | undefined;
   meanings: MeaningLine[];
   held: Held<readonly MeaningLine[]>;
@@ -72,7 +72,7 @@ const prepositions: VerbPrepositions | undefined = $derived.by(() => {
 const call = createClaudeCall({ onclaudeoff: (access) => onclaudeoff?.(access) });
 let answered: MeaningsAnswered | undefined = $state.raw();
 const improvement = $derived(
-  meaningsImprovement({ word, pointed, partOfSpeech, meanings, answered }),
+  meaningsImprovement({ word, wordPointed, partOfSpeech, meanings, answered }),
 );
 
 const DONE: Record<MeaningsOutcome, string> = {
@@ -121,7 +121,7 @@ function askingWith(entry: DictionaryCandidate | undefined) {
       : meanings;
   return {
     lines,
-    request: meaningsRequest({ partOfSpeech, word, pointed, meanings: lines }, entry),
+    request: meaningsRequest({ partOfSpeech, word, wordPointed, meanings: lines }, entry),
   };
 }
 

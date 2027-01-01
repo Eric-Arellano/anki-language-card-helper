@@ -117,7 +117,7 @@ describe('CardEditor', () => {
   describe('for a verb with an infinitive', () => {
     test('says the infinitive and then the past, once both have niqqud', async () => {
       await renderConnectedEditor();
-      await fillInputs({ word: 'ללכת', pointed: '', gloss: 'to go' });
+      await fillInputs({ word: 'ללכת', wordPointed: '', gloss: 'to go' });
       await fillVerb("pa'al", '', 'הלך');
       await typeInto(input('Past for “he”, with niqqud'), 'הָלַךְ');
       expect(listenButton()).toBeNull();

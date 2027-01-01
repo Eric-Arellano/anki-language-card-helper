@@ -21,18 +21,18 @@ const lookup = {
 
 const book: SpelledWord = {
   word: 'ספר',
-  pointed: 'סֵפֶר',
+  wordPointed: 'סֵפֶר',
   partOfSpeech: 'noun',
   meanings: ['book'],
 };
 const toCount: SpelledWord = {
   word: 'ספר',
-  pointed: 'סָפַר',
+  wordPointed: 'סָפַר',
   partOfSpeech: 'verb',
   meanings: ['to count'],
 };
 // Wiktionary has neither, so there is nothing to tell it apart from.
-const unknown: SpelledWord = { ...book, pointed: '', meanings: ['a word it lacks'] };
+const unknown: SpelledWord = { ...book, wordPointed: '', meanings: ['a word it lacks'] };
 
 // For “book”, and for “book” with the barber unchecked.
 const NOT_BARBER = 'a noun, not “barber”';

@@ -155,7 +155,7 @@ function definitionLine(definition: DefinitionAsked, index: number): string {
 export function meaningsPrompt({
   partOfSpeech,
   word,
-  pointed,
+  wordPointed,
   meanings,
   dictionaryDefinitions,
   dictionaryPrepositions,
@@ -164,7 +164,7 @@ export function meaningsPrompt({
   const rules = MEANING_RULES[partOfSpeech];
   const user = [
     `${rules.called.charAt(0).toUpperCase()}${rules.called.slice(1)}: ${word}`,
-    ...(pointed.trim() === '' ? [] : [`With niqqud: ${pointed}`]),
+    ...(wordPointed.trim() === '' ? [] : [`With niqqud: ${wordPointed}`]),
     ...(dictionaryDefinitions.length === 0
       ? []
       : [`Dictionary definitions:\n${dictionaryDefinitions.map(definitionLine).join('\n')}`]),

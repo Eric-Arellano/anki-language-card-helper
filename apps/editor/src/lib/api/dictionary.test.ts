@@ -37,7 +37,7 @@ describe('fetchReadings', () => {
 describe('fetchHomographs', () => {
   const sefer = {
     word: 'ספר',
-    pointed: 'סֵפֶר',
+    wordPointed: 'סֵפֶר',
     partOfSpeech: 'noun',
     meanings: ['book'],
   } as const;

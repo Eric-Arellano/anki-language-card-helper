@@ -43,7 +43,7 @@ type Expectations = Partial<
 // definition word for word stands for it, as checking it does.
 function verb(
   name: string,
-  [word, pointed]: [string, string],
+  [word, wordPointed]: [string, string],
   definitions: string[],
   lines: MeaningLine[],
   expected: MeaningsCase['expected'],
@@ -53,7 +53,7 @@ function verb(
   }: Expectations & { prepositions?: GovernedPreposition[] } = {},
 ): MeaningsCase {
   const entry: DictionaryCandidate = {
-    ...entryFor([word, pointed], definitions),
+    ...entryFor([word, wordPointed], definitions),
     wiktionaryPartOfSpeech: 'verb',
     partOfSpeech: 'verb',
     verb: {
@@ -68,7 +68,7 @@ function verb(
   const meanings = withDefinitionsOffered(lines, definitions);
   return {
     name,
-    request: meaningsRequest({ partOfSpeech: 'verb', word, pointed, meanings }, entry),
+    request: meaningsRequest({ partOfSpeech: 'verb', word, wordPointed, meanings }, entry),
     expected,
     reworded: [],
     combined: [],
@@ -87,21 +87,21 @@ function entryFor([title, pointed]: [string, string], definitions: string[]) {
 function other(
   name: string,
   partOfSpeech: Exclude<PartOfSpeech, 'verb'>,
-  [word, pointed]: [string, string],
+  [word, wordPointed]: [string, string],
   definitions: string[],
   expected: (string | MeaningsCase['expected'][number])[],
   { lines = [], ...expectations }: Expectations & { lines?: MeaningLine[] } = {},
 ): MeaningsCase {
   // Only the definitions of an entry that isn't a verb's reach the request.
   const entry: DictionaryCandidate = {
-    ...entryFor([word, pointed], definitions),
+    ...entryFor([word, wordPointed], definitions),
     wiktionaryPartOfSpeech: partOfSpeech,
     partOfSpeech: 'other',
   };
   const meanings = withDefinitionsOffered(lines, definitions);
   return {
     name,
-    request: meaningsRequest({ partOfSpeech, word, pointed, meanings }, entry),
+    request: meaningsRequest({ partOfSpeech, word, wordPointed, meanings }, entry),
     expected: expected.map((one) => (typeof one === 'string' ? { meaning: one } : one)),
     reworded: [],
     combined: [],

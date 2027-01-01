@@ -52,7 +52,7 @@ export function suggestRequest(
 ): SuggestRequest {
   return {
     word: hebrewWord(inputs).trim(),
-    pointed: inputs.wordPointed.trim(),
+    wordPointed: inputs.wordPointed.trim(),
     partOfSpeech,
     // Another part of speech keeps a preposition only for switching back to a verb.
     meanings: filledMeanings(inputs.meanings).map(({ english, preposition }) =>

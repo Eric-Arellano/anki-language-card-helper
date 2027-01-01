@@ -78,7 +78,7 @@ describe('CardEditor', () => {
     test('no longer says that it is not in the deck, nor lists it as another note', async () => {
       const foundByWord: NoteInfo[] = [];
       const requests = await renderConnectedEditor({ foundByWord });
-      await fillInputs({ word: 'כלב', pointed: 'כֶּלֶב', gloss: 'dog' });
+      await fillInputs({ word: 'כלב', wordPointed: 'כֶּלֶב', gloss: 'dog' });
       await chooseNoun('Masculine');
       expect(await screen.findByText('Not in the deck yet.')).toBeTruthy();
       await addToDeck(requests);

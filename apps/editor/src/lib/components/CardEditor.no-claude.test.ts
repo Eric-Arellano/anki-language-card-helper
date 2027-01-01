@@ -34,7 +34,7 @@ describe('CardEditor', () => {
   describe('without a Claude key', () => {
     test('offers nothing that asks Claude, even for a verb', async () => {
       await renderWithoutKey();
-      await fillInputs({ word: 'דיבר', pointed: 'דִּבֵּר', gloss: 'speak' });
+      await fillInputs({ word: 'דיבר', wordPointed: 'דִּבֵּר', gloss: 'speak' });
       await choosePartOfSpeech('Verb');
 
       expect(screen.getByRole('button', { name: '+ Add an example sentence' })).toBeTruthy();

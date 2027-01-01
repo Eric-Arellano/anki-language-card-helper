@@ -26,14 +26,14 @@ const TRICKY_FORM_FIELDS = TRICKY_FORM_PROMPTS.map((prompt, index) => ({
 
 let {
   noun,
-  pointed,
+  wordPointed,
   meanings,
   edits,
   shownFields,
   onuse,
 }: {
   noun: NounDraft;
-  pointed: string;
+  wordPointed: string;
   meanings: readonly MeaningLine[];
   edits: FieldValues;
   // A hidden tricky form is never offered.
@@ -41,7 +41,7 @@ let {
   onuse: (field: FieldKey, value: string) => void;
 } = $props();
 
-const hints = $derived(pluralHints(noun, pointed, meanings));
+const hints = $derived(pluralHints(noun, wordPointed, meanings));
 const trickyForms = $derived(
   TRICKY_FORM_FIELDS.filter(({ field }) => shownFields.includes(field)).map((trickyForm) => ({
     ...trickyForm,

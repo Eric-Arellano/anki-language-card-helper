@@ -136,7 +136,7 @@ describe('CardEditor', () => {
   describe('once the word is added', () => {
     test('a pick keeps what the learner typed', async () => {
       const requests = await renderConnectedEditor({ lookup: foundInDictionary(kelevEntry) });
-      await fillInputs({ word: 'כלב', pointed: 'כֶּלֶב', gloss: 'dog' });
+      await fillInputs({ word: 'כלב', wordPointed: 'כֶּלֶב', gloss: 'dog' });
       await chooseNoun('Both');
       await addToDeck(requests);
 

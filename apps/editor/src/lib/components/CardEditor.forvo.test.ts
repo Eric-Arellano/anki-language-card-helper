@@ -92,7 +92,7 @@ describe('CardEditor', () => {
 
       test('offers a lone download, and says which reading to listen for', async () => {
         await renderConnectedEditor(oneForSefer);
-        await fillInputs({ word: 'ספר', pointed: 'סֵפֶר', gloss: 'book' });
+        await fillInputs({ word: 'ספר', wordPointed: 'סֵפֶר', gloss: 'book' });
 
         expect(await audioWidget().findByText(ATTACH_IF_SEFER)).toBeTruthy();
         expect(audioWidget().getByRole('button', { name: `Attach ${SEFER}` })).toBeTruthy();
@@ -140,7 +140,7 @@ describe('CardEditor', () => {
         const requests = await renderConnectedEditor({
           forvoFilenames: () => [halach, lalechet],
         });
-        await fillInputs({ word: 'ללכת', pointed: 'לָלֶכֶת', gloss: 'to go' });
+        await fillInputs({ word: 'ללכת', wordPointed: 'לָלֶכֶת', gloss: 'to go' });
         await fillVerb("pa'al", '', 'הלך');
         await choosePreposition('to go', 'None');
         expect(await attachedName('Infinitive audio')).toBe(lalechet);

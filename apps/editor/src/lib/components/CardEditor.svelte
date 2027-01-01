@@ -119,9 +119,9 @@ const readingHint = createReadingHint({
   draft,
   held: () => held,
   spelledWord: () => {
-    const { partOfSpeech, wordPointed: pointed } = draft.inputs;
+    const { partOfSpeech, wordPointed } = draft.inputs;
     if (partOfSpeech === undefined || word.trim() === '') return undefined;
-    return { word: word.trim(), pointed, partOfSpeech, meanings };
+    return { word: word.trim(), wordPointed, partOfSpeech, meanings };
   },
   isNewWord: untrack(() => openedNote) === undefined,
 });
@@ -207,7 +207,7 @@ $effect(() => keepWordInProgress(wordInProgress));
 
   <MeaningsSection
     {word}
-    pointed={draft.inputs.wordPointed}
+    wordPointed={draft.inputs.wordPointed}
     partOfSpeech={draft.inputs.partOfSpeech}
     bind:meanings={draft.inputs.meanings}
     held={held?.inputs.meanings}

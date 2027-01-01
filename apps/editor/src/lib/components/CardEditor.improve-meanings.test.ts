@@ -122,15 +122,15 @@ function imageSearches() {
     .map((link) => link.textContent?.trim());
 }
 
-async function typeVerb(word: string, pointed: string, gloss: string) {
-  await fillInputs({ word, pointed, gloss });
+async function typeVerb(word: string, wordPointed: string, gloss: string) {
+  await fillInputs({ word, wordPointed, gloss });
   await choosePartOfSpeech('Verb');
 }
 
 describe('CardEditor', () => {
   test('says that improving a verb’s meanings costs more than another word’s', async () => {
     await renderConnectedEditor();
-    await fillInputs({ word: 'שמר', pointed: 'שָׁמַר', gloss: 'to keep' });
+    await fillInputs({ word: 'שמר', wordPointed: 'שָׁמַר', gloss: 'to keep' });
     await choosePartOfSpeech('Noun');
     expect(descriptions(improveButton())[0]).toBe('~$0.02');
     await choosePartOfSpeech('Verb');
@@ -152,7 +152,7 @@ describe('CardEditor', () => {
         {
           partOfSpeech: 'noun',
           word: 'כלב',
-          pointed: 'כֶּלֶב',
+          wordPointed: 'כֶּלֶב',
           meanings: [],
           dictionaryDefinitions: kelevEntry.definitions.map((english) => ({
             english,
@@ -620,7 +620,7 @@ describe('CardEditor', () => {
       test('drops the answer about an entry since undone', async () => {
         const { reply: improveMeanings, send } = heldReply<MeaningSuggestions>();
         await renderConnectedEditor({ lookup: foundInDictionary(kelevEntry), improveMeanings });
-        await fillInputs({ word: 'כלב', pointed: 'כֶּלֶב', gloss: 'dog' });
+        await fillInputs({ word: 'כלב', wordPointed: 'כֶּלֶב', gloss: 'dog' });
         await choosePartOfSpeech('Noun');
         await pickEntry(kelevEntry);
         await fireEvent.click(improveButton());

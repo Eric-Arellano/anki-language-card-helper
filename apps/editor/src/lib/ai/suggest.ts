@@ -25,7 +25,7 @@ const ADDING_EXAMPLES =
 
 export function suggestPrompt({
   word,
-  pointed,
+  wordPointed,
   partOfSpeech,
   meanings,
   forms,
@@ -43,7 +43,7 @@ export function suggestPrompt({
 
   const user = [
     `Word: ${word}`,
-    ...(pointed.trim() === '' ? [] : [`With niqqud: ${pointed}`]),
+    ...(wordPointed.trim() === '' ? [] : [`With niqqud: ${wordPointed}`]),
     `Part of speech: ${partOfSpeech}`,
     partOfSpeech === 'verb'
       ? `Meanings, each with its preposition:\n${verbMeaningLines(meanings)}`

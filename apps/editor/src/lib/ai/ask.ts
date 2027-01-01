@@ -49,7 +49,7 @@ export async function askForNoteCheck(
   const { word = '', wordPointed = '', readingHint } = fieldTexts(request);
   const search = await fetchHomographs({
     word,
-    pointed: wordPointed,
+    wordPointed,
     partOfSpeech: request.partOfSpeech,
     meanings: meaningsFromHtml(request.fields.meanings ?? '').map(({ english }) => english),
   });

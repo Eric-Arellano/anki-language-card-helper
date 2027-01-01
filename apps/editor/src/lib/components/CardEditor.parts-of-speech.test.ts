@@ -30,7 +30,7 @@ describe('CardEditor', () => {
   describe('a noun', () => {
     test('sends its answer, gender, root and forms', async () => {
       const requests = await renderConnectedEditor();
-      await fillInputs({ word: 'כלב', pointed: 'כֶּלֶב', gloss: 'dog' });
+      await fillInputs({ word: 'כלב', wordPointed: 'כֶּלֶב', gloss: 'dog' });
       await chooseNoun('Masculine');
       await typeInto(input('Masculine plural, with niqqud'), 'כְּלָבִים');
       await typeInto(input('Feminine singular, with niqqud'), 'כַּלְבָּה');
@@ -73,7 +73,7 @@ describe('CardEditor', () => {
     describe('of feminine gender', () => {
       test('asks only for its plural', async () => {
         const requests = await renderConnectedEditor();
-        await fillInputs({ word: 'שנה', pointed: 'שָׁנָה', gloss: 'year' });
+        await fillInputs({ word: 'שנה', wordPointed: 'שָׁנָה', gloss: 'year' });
         await chooseNoun('Feminine');
         expect(screen.queryByLabelText('Feminine singular, with niqqud')).toBeNull();
         await typeInto(input('Plural, with niqqud'), 'שָׁנִים');
@@ -97,7 +97,7 @@ describe('CardEditor', () => {
     describe('while its gender is unchosen', () => {
       test('asks for no forms and says the gender is needed', async () => {
         await renderConnectedEditor();
-        await fillInputs({ word: 'כלב', pointed: 'כֶּלֶב', gloss: 'dog' });
+        await fillInputs({ word: 'כלב', wordPointed: 'כֶּלֶב', gloss: 'dog' });
         await choosePartOfSpeech('Noun');
         expect(screen.queryByLabelText(/plural, with niqqud/i)).toBeNull();
         expect(screen.getByText(wholeText('Still needed: gender'))).toBeTruthy();
@@ -122,7 +122,7 @@ describe('CardEditor', () => {
   describe('a verb', () => {
     test('sends its infinitive and past as its answer, its meaning’s preposition, and its binyan, root and forms', async () => {
       const requests = await renderConnectedEditor();
-      await fillInputs({ word: 'לדבר', pointed: 'לְדַבֵּר', gloss: 'to speak' });
+      await fillInputs({ word: 'לדבר', wordPointed: 'לְדַבֵּר', gloss: 'to speak' });
       await fillVerb("pi'el", 'ד.ב.ר', 'דיבר');
       await choosePreposition('to speak', 'עִם');
       expect(input('Infinitive, with niqqud').required).toBe(false);
@@ -161,7 +161,7 @@ describe('CardEditor', () => {
 
     test('keeps each preposition with its meaning as the meanings are reordered', async () => {
       const requests = await renderConnectedEditor();
-      await fillInputs({ word: 'לדבר', pointed: 'לְדַבֵּר', gloss: 'to talk with' });
+      await fillInputs({ word: 'לדבר', wordPointed: 'לְדַבֵּר', gloss: 'to talk with' });
       await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
       await typeInto(input('English meaning 2'), 'to speak');
       await fillVerb("pi'el", '', 'דיבר');
@@ -193,7 +193,7 @@ describe('CardEditor', () => {
 
     test('sends no preposition once “Not sure” clears it', async () => {
       const requests = await renderConnectedEditor();
-      await fillInputs({ word: 'לדבר', pointed: 'לְדַבֵּר', gloss: 'to speak' });
+      await fillInputs({ word: 'לדבר', wordPointed: 'לְדַבֵּר', gloss: 'to speak' });
       await fillVerb("pi'el", '', 'דיבר');
       await choosePreposition('to speak', 'עִם');
       await choosePreposition('to speak', 'Not sure');
@@ -203,7 +203,7 @@ describe('CardEditor', () => {
 
     test('starts with nothing chosen, and needs its past and binyan', async () => {
       await renderConnectedEditor();
-      await fillInputs({ word: 'לראות', pointed: 'לִרְאוֹת', gloss: 'to see' });
+      await fillInputs({ word: 'לראות', wordPointed: 'לִרְאוֹת', gloss: 'to see' });
       await choosePartOfSpeech('Verb');
       expect(chosenPreposition('to see')).toBeUndefined();
       expect(
@@ -214,7 +214,7 @@ describe('CardEditor', () => {
     describe('with a past that doesn’t spell the pointed past', () => {
       test('warns, but still lets it be added', async () => {
         await renderConnectedEditor();
-        await fillInputs({ word: 'להגיד', pointed: 'לְהַגִּיד', gloss: 'to say' });
+        await fillInputs({ word: 'להגיד', wordPointed: 'לְהַגִּיד', gloss: 'to say' });
         await fillVerb("hif'il", '', 'אמר');
         await choosePreposition('to say', 'אֶת');
         await typeInto(input('Past for “he”, with niqqud'), 'הִגִּיד');
@@ -229,7 +229,7 @@ describe('CardEditor', () => {
     describe("in pu'al, which has no infinitive", () => {
       test('asks for the past in place of the infinitive', async () => {
         await renderConnectedEditor();
-        await fillInputs({ word: 'דובר', pointed: 'דֻּבַּר', gloss: 'to be spoken' });
+        await fillInputs({ word: 'דובר', wordPointed: 'דֻּבַּר', gloss: 'to be spoken' });
         await fillVerb("pu'al", '');
         expect(input('Past for “he”, with niqqud').value).toBe('דֻּבַּר');
         expect(input('Past for “he”, without niqqud').value).toBe('דובר');
@@ -240,7 +240,7 @@ describe('CardEditor', () => {
     describe('with a root that is not only letters', () => {
       test('says what to type, and still needs the root', async () => {
         await renderConnectedEditor();
-        await fillInputs({ word: 'לדבר', pointed: 'לְדַבֵּר', gloss: 'to speak' });
+        await fillInputs({ word: 'לדבר', wordPointed: 'לְדַבֵּר', gloss: 'to speak' });
         await fillVerb("pi'el", 'דִּבֵּר', 'דיבר');
         await choosePreposition('to speak', 'אֶת');
         expect(screen.getByText(/Type only the root's Hebrew letters/)).toBeTruthy();
@@ -252,7 +252,7 @@ describe('CardEditor', () => {
   describe('an adjective', () => {
     test('sends its word, root and forms, and requires none of them', async () => {
       const requests = await renderConnectedEditor();
-      await fillInputs({ word: 'גדול', pointed: 'גָּדוֹל', gloss: 'big' });
+      await fillInputs({ word: 'גדול', wordPointed: 'גָּדוֹל', gloss: 'big' });
       await choosePartOfSpeech('Adjective');
       expect(screen.queryByLabelText('Other forms')).toBeNull();
       expect(
@@ -289,7 +289,7 @@ describe('CardEditor', () => {
   describe('an adverb', () => {
     test('sends only its word, and asks for neither forms nor tricky forms', async () => {
       const requests = await renderConnectedEditor();
-      await fillInputs({ word: 'מהר', pointed: 'מַהֵר', gloss: 'quickly' });
+      await fillInputs({ word: 'מהר', wordPointed: 'מַהֵר', gloss: 'quickly' });
       await choosePartOfSpeech('Adverb');
       expect(screen.queryByLabelText('Other forms')).toBeNull();
       expect(screen.queryByLabelText(/^Root/)).toBeNull();
@@ -315,7 +315,7 @@ describe('CardEditor', () => {
   describe('a preposition', () => {
     test('sends the forms and tricky forms typed for it', async () => {
       const requests = await renderConnectedEditor();
-      await fillInputs({ word: 'עם', pointed: 'עִם', gloss: 'with' });
+      await fillInputs({ word: 'עם', wordPointed: 'עִם', gloss: 'with' });
       await choosePartOfSpeech('Preposition');
       await typeInto(noteField('Other forms'), 'me: אִתִּי');
       await addTrickyForm();
@@ -345,7 +345,7 @@ describe('CardEditor', () => {
   describe('a phrase', () => {
     test('sends its word and tricky forms, and asks for no forms', async () => {
       const requests = await renderConnectedEditor();
-      await fillInputs({ word: 'ברוך הבא', pointed: 'בָּרוּךְ הַבָּא', gloss: 'welcome' });
+      await fillInputs({ word: 'ברוך הבא', wordPointed: 'בָּרוּךְ הַבָּא', gloss: 'welcome' });
       await choosePartOfSpeech('Phrase');
       expect(screen.queryByLabelText('Other forms')).toBeNull();
       await addTrickyForm();
@@ -386,7 +386,7 @@ describe('CardEditor', () => {
   describe('an irregular plural', () => {
     test('offers to fill the first free tricky form with it', async () => {
       await renderConnectedEditor();
-      await fillInputs({ word: 'שולחן', pointed: 'שֻׁלְחָן', gloss: 'table' });
+      await fillInputs({ word: 'שולחן', wordPointed: 'שֻׁלְחָן', gloss: 'table' });
       await chooseNoun('Masculine');
       await typeInto(input('Masculine plural, with niqqud'), 'שֻׁלְחָנוֹת');
       await addTrickyForm();
@@ -404,7 +404,7 @@ describe('CardEditor', () => {
     describe('when the free tricky form already has a prompt', () => {
       test('keeps the prompt', async () => {
         await renderConnectedEditor();
-        await fillInputs({ word: 'שולחן', pointed: 'שֻׁלְחָן', gloss: 'table' });
+        await fillInputs({ word: 'שולחן', wordPointed: 'שֻׁלְחָן', gloss: 'table' });
         await chooseNoun('Masculine');
         await typeInto(input('Masculine plural, with niqqud'), 'שֻׁלְחָנוֹת');
         await addTrickyForm();
@@ -421,7 +421,7 @@ describe('CardEditor', () => {
     describe('once both tricky forms hold other answers', () => {
       test('says so, and offers nothing', async () => {
         await renderConnectedEditor();
-        await fillInputs({ word: 'שולחן', pointed: 'שֻׁלְחָן', gloss: 'table' });
+        await fillInputs({ word: 'שולחן', wordPointed: 'שֻׁלְחָן', gloss: 'table' });
         await chooseNoun('Masculine');
         await typeInto(input('Masculine plural, with niqqud'), 'שֻׁלְחָנוֹת');
         await addTrickyForm();

@@ -20,11 +20,11 @@ function lookupOf(word: string): Promise<DictionaryLookup> {
 
 async function search(
   word: string,
-  pointed: string,
+  wordPointed: string,
   partOfSpeech: PartOfSpeech,
   meanings: string[] = [],
 ): Promise<HomographSearch> {
-  return homographsOf(await lookupOf(word), { word, pointed, partOfSpeech, meanings });
+  return homographsOf(await lookupOf(word), { word, wordPointed, partOfSpeech, meanings });
 }
 
 async function homographs(...note: Parameters<typeof search>): Promise<Homograph[]> {
@@ -56,8 +56,8 @@ describe('homographsOf', () => {
       ['without its vowel letter', 'גדול', 'גָּדֹל', 'adjective', []],
     ] as const)(
       'leaves out its own entry, pointed %s',
-      async (_, word, pointed, partOfSpeech, others) => {
-        expect(await readings(word, pointed, partOfSpeech)).toEqual(others);
+      async (_, word, wordPointed, partOfSpeech, others) => {
+        expect(await readings(word, wordPointed, partOfSpeech)).toEqual(others);
       },
     );
   });
@@ -252,7 +252,7 @@ describe('homographsOf', () => {
           { ...(await lookupOf('ספר')), match: 'possible' },
           {
             word: 'ספר',
-            pointed: 'סֵפֶר',
+            wordPointed: 'סֵפֶר',
             partOfSpeech: 'noun',
             meanings: ['book'],
           },
