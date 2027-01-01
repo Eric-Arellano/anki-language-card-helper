@@ -113,6 +113,13 @@ def limits_in_use(collection: Collection, deck: DeckDict) -> DailyLimits:
     )
 
 
+def set_own_limits(collection: Collection, deck: DeckDict, limits: DailyLimits) -> None:
+    """Limits for “Today only” stay, since they end by themselves."""
+    collection.decks.update_dict(
+        deck | {"newLimit": limits.new_cards, "reviewLimit": limits.reviews}
+    )
+
+
 def _update_options(
     collection: Collection,
     deck_id: DeckId,

@@ -12,8 +12,8 @@ from anki.collection import Collection
 
 from ..api_response import ApiResponse, AppBug, LearnerFacingError
 from ..note_type import DECK, WRITING_DECK
-from .deck_options import REVIEWS_PER_NEW_CARD, DailyLimits, limits_in_use
-from .setup_check import find_problem, our_decks
+from .deck_options import REVIEWS_PER_NEW_CARD, DailyLimits, limits_in_use, set_own_limits
+from .setup_problem import find_problem, our_decks, refuse_problem
 
 
 def _limits(*, new_cards: int, new_writing_cards: int) -> dict[str, DailyLimits]:
@@ -105,21 +105,15 @@ def choose_study_time(collection: Collection, request: object) -> ApiResponse:
     decks = our_decks(collection)
     if DECK not in decks:
         # Which changed since the page read them.
-        problem = find_problem(collection)
+        refuse_problem(find_problem(collection))
         raise LearnerFacingError(
             HTTPStatus.SERVICE_UNAVAILABLE,
-            f"Your “{DECK}” deck has no words yet. Add a word first, and then choose a time."
-            if problem is None
-            else problem.message,
+            f"Your “{DECK}” deck has no words yet. Add a word first, and then choose a time.",
         )
 
     undo_entry = collection.add_custom_undo_entry("Change Study Time")
     for name, deck in decks.items():
-        limits = STUDY_TIMES[minutes][name]
-        # Limits for “Today only” stay, since they end by themselves.
-        collection.decks.update_dict(
-            deck | {"newLimit": limits.new_cards, "reviewLimit": limits.reviews}
-        )
+        set_own_limits(collection, deck, STUDY_TIMES[minutes][name])
     return ApiResponse(HTTPStatus.OK, None, changes=collection.merge_undo_entries(undo_entry))
 
 

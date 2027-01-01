@@ -1,4 +1,5 @@
 import json
+import re
 from http import HTTPStatus
 
 import pytest
@@ -6,7 +7,8 @@ from anki.cards import CardId
 from anki.collection import Collection
 
 from hebrew_editor.api_response import ApiResponse
-from hebrew_editor.cards.card_types import CONFIG_KEY
+from hebrew_editor.cards.card_types import CONFIG_KEY, OPTIONAL_CARD_TYPES
+from hebrew_editor_dev.paths import REPO_ROOT
 from hebrew_editor_dev.sandbox.collection import (
     Renames,
     deck_named,
@@ -41,6 +43,13 @@ def suspended(collection: Collection) -> set[CardId]:
 def schema_time(collection: Collection) -> int:
     assert collection.db is not None
     return collection.db.scalar("select scm from col")
+
+
+def test_the_optional_card_types_are_the_ones_the_typescript_lists() -> None:
+    card_types = (REPO_ROOT / "packages/anki/src/card-types.ts").read_text(encoding="utf-8")
+
+    [listed] = re.findall(r"OPTIONAL_CARD_TYPES = \[(.*?)\]", card_types, re.DOTALL)
+    assert tuple(re.findall(r"'([^']+)'", listed)) == OPTIONAL_CARD_TYPES
 
 
 def test_each_card_type_is_on_until_the_learner_turns_it_off(ask: Ask) -> None:

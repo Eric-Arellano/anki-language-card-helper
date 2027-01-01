@@ -17,10 +17,10 @@ from anki.collection import Collection
 
 from ..api_response import ApiResponse, AppBug
 from ..note_type import DECK, NOTE_TYPE
-from .deck_options import give_preset, limits_in_use, turn_on_fsrs
+from .deck_options import give_preset, limits_in_use, set_own_limits, turn_on_fsrs
 from .first_add import has_added_word
 from .set_up import PRESETS, our_decks_on_default
-from .setup_check import has_our_fields, our_decks
+from .setup_problem import has_our_fields, our_decks
 
 
 class WordsApart(TypedDict):
@@ -78,10 +78,7 @@ def _give_our_options(collection: Collection) -> None:
         deck = collection.decks.get(deck_id)
         assert deck is not None
         # As the deck's own, or our preset's would replace the ones it took from Anki's.
-        limits = limits_in_use(collection, deck)
-        collection.decks.update_dict(
-            deck | {"newLimit": limits.new_cards, "reviewLimit": limits.reviews}
-        )
+        set_own_limits(collection, deck, limits_in_use(collection, deck))
         give_preset(collection, deck_id, PRESETS[name])
 
 

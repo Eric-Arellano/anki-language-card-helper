@@ -145,13 +145,13 @@ ask separately whether the word is new. The markup then combines them again.
 - Tests: a table in a unit test, with a row for each state and its buttons. It replaces the component tests that check only a label.
   `CardEditor.check.test.ts` keeps one for each path, and the ones about focus.
 
-## PR 9: Share what the add-on's modules write twice
+## PR 9 (done): Share what the add-on's modules write twice
 
-- **Refusing a write**: `set_up.py`, `card_preview.py` and two places in `writes.py` each turn a `SetupProblem` into the same
-  `LearnerFacingError`. One function beside `SetupProblem` does it.
-- **A deck's own limits**: `check_up.py` and `study_time.py` both write `newLimit` and `reviewLimit`. One function in
+- **Refusing a write**: `set_up.py`, `card_preview.py`, `study_time.py` and two places in `writes.py` each turn a `SetupProblem` into
+  the same `LearnerFacingError`. `refuse_problem`, beside `SetupProblem`, does it.
+- **A deck's own limits**: `check_up.py` and `study_time.py` both write `newLimit` and `reviewLimit`. `set_own_limits` in
   `deck_options.py` does it, beside `limits_in_use`, which reads them.
-- **Numbers**: three checks in `writes.py` each remember that Python counts a bool as an int. One check in `request_checks.py` does.
+- **Numbers**: three checks in `writes.py` each remember that Python counts a bool as an int. `is_number` in `request_checks.py` does.
 - **Names**: `set_up/` has `set_up.py`, `setup_check.py` and `check_up.py`. `setup_check.py` becomes `setup_problem.py`, since it finds
   what stops Anki from taking a word.
 - Test: `OPTIONAL_CARD_TYPES` in `card_types.py` is the same as in `card-types.ts`, as `test_dictionary.py` does for the index's
