@@ -83,8 +83,8 @@ On 2026-12-28 I also looked up 216 in English.
 ### Claude fills in the whole set
 
 - **“Fill in the rest with Claude” does for each word what the save bar's button does for one.**
-  `fill-in-with-claude.md` decides which steps run and in what order. *Rejected: checking each word too, for the reasons
-  there.*
+  `fill-in-with-claude.md` decides which steps run and in what order. **Open:** whether they end with a check, which that plan
+  decides for both.
 - **It fills in every word that has all its required parts**, and shows the cost first. Any other word says what it
   needs. Once the learner fills that in, the save bar's button does the rest.
 - **A word it filled in opens as if it had been filled in there.** Unchecking a meaning takes its example away, and the

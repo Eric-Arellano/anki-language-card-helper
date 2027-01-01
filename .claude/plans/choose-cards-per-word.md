@@ -17,13 +17,10 @@ already decides that Writing is a choice per word. Hebrew needs the same thing, 
 Tried in throwaway collections, 2026-12-26 and 2026-12-27:
 
 - **Suspending a card leaves it out cleanly.** It asks for no full sync, the card stays suspended through
-  later saves, and one Undo takes back both the word and the suspension. Suspending 300 at once is one Undo
-  too.
+  later saves, and one Undo takes back both the word and the suspension.
 - **A deleted card comes back** the next time the word is saved.
 - **A field that hides a card asks for a full sync** when it is added to the note type. Filling it in after
   the card exists leaves an empty card behind.
-- **A suspension doesn't travel with a shared deck.** Exported without scheduling, as `/he/sharing/` says to,
-  every card arrives unsuspended.
 - **Anki's own config can hold the setting.** Writing it with `set_config` marks it to sync, asks for no full
   sync, and leaves the learner's Undo as it was. Importing a shared deck doesn't change it.
 - **Few words are rare.** Wiktionary labels every meaning old or seldom said for 417 of its 11,595 nouns,
@@ -50,33 +47,16 @@ Tried in throwaway collections, 2026-12-26 and 2026-12-27:
 - **A card left out is made and suspended**, by a setting or a checkbox alike. The learner can turn it on
   later, here or in Anki. *Rejected: a field that hides the card, because of the full sync and the empty
   cards. Rejected: deleting the card, because it comes back.*
-- **A setting covers new cards, and a button beside it offers to change the ones already in the deck**, saying
-  how many. *Rejected: changing them all at once with the setting, because it could wake or suspend cards the
-  learner had chosen one at a time. Rejected: new words only, because Listening would still come up the next
-  day and the setting would seem broken.*
-  - While a type is off, the button shows whenever the deck has cards of that type still on. So it is there
-    again after my partner imports my deck, whose cards arrive on.
-  - Turning a type on offers the reverse, until the learner leaves Settings. Anki can't say why a card is
-    suspended, so this also wakes cards left out one at a time, and the button's text says so. It skips words
-    tagged `leech`, which Anki suspended itself.
+- **A setting covers new words, and a button beside it changes the cards already in the deck.** Turning a type on
+  offers to turn on every card of that type, including ones left out of a word with a checkbox. Anki can't say why a
+  card is suspended, so the text beside the button says that cards the learner suspended will come back.
 - **The page sends the card types to suspend, as `cardTypesToSuspend`, and `writes.py` suspends only cards of that
   word.** `SaveBar.svelte` works them out beside the cards the review names, so a setting that synced in meanwhile
   changes nothing the learner agreed to. The suspension joins the add's Undo.
 - **A save changes only the cards whose checkbox the learner changed**, so it never wakes a card they suspended
   in Anki for another reason.
 
-## PR 1: Offer to change the cards already in the deck
-
-- The button in Settings, and a request in `writes.py` that suspends or wakes every card of one type. It
-  reaches only our note type, and one Undo takes it back.
-- The add-on counts the cards, so the page needs no new read of Anki.
-- `AGENTS.md`'s rule covers this button too.
-- The lines in “Cards” and on `/he/study-settings/` that say words already in the deck keep their cards make way for the
-  button.
-- Tests: the count and what changes, a word tagged `leech`, a card of another note type left alone, and one
-  Undo.
-
-## PR 2: Leave out a card when adding a word
+## PR 1: Leave out a card when adding a word
 
 - `SaveReview.svelte` shows a checkbox for Writing and Listening where Settings has them on and the word makes
   them, and what Writing says for a rare word: “Wiktionary marks every meaning of this word as rare or old.”
@@ -88,7 +68,7 @@ Tried in throwaway collections, 2026-12-26 and 2026-12-27:
 - Tests: component tests for a rare word, a rare word before an ordinary one, a word whose English the deck
   has, and a type that is off in Settings; and screenshots of the review step.
 
-## PR 3: Turn a word's cards on and off later
+## PR 2: Turn a word's cards on and off later
 
 - Opening a word from the deck reads which of its cards are suspended.
 - The save bar shows the checkboxes while editing, before the review, because the review can't open until
@@ -97,7 +77,6 @@ Tried in throwaway collections, 2026-12-26 and 2026-12-27:
   suspends only those the save makes. A save may then change cards and no field, which it refuses today.
 - A save that makes a new card, such as Listening once a word gets niqqud, offers that card's checkbox as an
   add does.
-- `AGENTS.md`'s rule covers waking a card with Save changes.
 - Tests: turning Writing on for a word added without it, a card suspended in Anki that a save leaves alone,
   and a word that changed in Anki since it was opened.
 
@@ -105,5 +84,5 @@ Tried in throwaway collections, 2026-12-26 and 2026-12-27:
 
 - `pnpm lint && pnpm check && pnpm test`, then `pnpm build` and `just lint && just check && just test`, and the
   screenshot specs of Settings and the save bar.
-- In `just sandbox-anki`, change the cards already in the deck from Settings. Anki's Browse shows them suspended,
-  and one Undo brings them back.
+- In `just sandbox-anki`, add a word without its Writing card, and then turn that card on from the saved word. Anki's
+  Browse shows each change, and one Undo takes it back.

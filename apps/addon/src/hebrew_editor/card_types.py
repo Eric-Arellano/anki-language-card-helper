@@ -1,19 +1,33 @@
-"""The card types a learner may go without, which of them they turned off for new words, and leaving
-one out of a word. Anki's own config holds the choice, so it syncs to the learner's other computers.
+"""The card types a learner may go without: which of them they turned off for new words, leaving one
+out of a word, and turning off or on the cards already in the deck. Anki's own config holds the
+choice for new words, so it syncs to the learner's other computers.
 
 *Rejected: letting them turn Reading off too, because some card has to stay on.*
 """
 
+from collections.abc import Sequence
 from http import HTTPStatus
+from typing import TypedDict
 
-from anki.cards import Card
+from anki.cards import Card, CardId
 from anki.collection import Collection
 
-from .api_response import AppBug
+from .api_response import ApiResponse, AppBug
+from .note_type import NOTE_TYPE
+from .setup_check import find_problem
 
 CONFIG_KEY = "hebrewCardHelperCardTypesOff"
 # `OPTIONAL_CARD_TYPES` in `packages/anki/src/card-types.ts`.
 OPTIONAL_CARD_TYPES = ("Writing", "Listening")
+
+
+class CardCounts(TypedDict):
+    """`CardCounts` in `apps/editor/src/lib/api/anki.ts`."""
+
+    # How many cards the learner could turn off.
+    on: int
+    # How many they could turn on.
+    off: int
 
 
 def card_types_off(collection: Collection) -> list[str]:
@@ -22,15 +36,53 @@ def card_types_off(collection: Collection) -> list[str]:
 
 
 def turn_card_type(collection: Collection, request: object) -> None:
-    match request:
-        case {"cardType": str(card_type), "on": bool(on), **rest} if not rest:
-            pass
-        case _:
-            raise AppBug(HTTPStatus.BAD_REQUEST, "The body must be { cardType, on }")
-    refuse_required_card_types([card_type])
+    card_type, on = _check_turn_request(request)
     others = [name for name in card_types_off(collection) if name != card_type]
     # Not undoable, so Undo in Anki still takes back the learner's last word or review.
     collection.set_config(CONFIG_KEY, others if on else [*others, card_type])
+
+
+def count_cards_in_deck(collection: Collection) -> dict[str, CardCounts]:
+    return {
+        name: {
+            "on": len(_cards_to_turn(collection, name, on=False)),
+            "off": len(_cards_to_turn(collection, name, on=True)),
+        }
+        for name in OPTIONAL_CARD_TYPES
+    }
+
+
+def turn_cards_in_deck(collection: Collection, request: object) -> ApiResponse:
+    """Turns every card of one type on or off, and answers with the new counts."""
+    card_type, on = _check_turn_request(request)
+    card_ids = _cards_to_turn(collection, card_type, on=on)
+    if not card_ids:
+        return ApiResponse(HTTPStatus.OK, count_cards_in_deck(collection))
+    undo_entry = collection.add_custom_undo_entry(f"Turn {'On' if on else 'Off'} {card_type} Cards")
+    if on:
+        collection.sched.unsuspend_cards(card_ids)
+    else:
+        collection.sched.suspend_cards(card_ids)
+    changes = collection.merge_undo_entries(undo_entry)
+    return ApiResponse(HTTPStatus.OK, count_cards_in_deck(collection), changes=changes)
+
+
+def _cards_to_turn(collection: Collection, card_type: str, *, on: bool) -> Sequence[CardId]:
+    # Such as a “Hebrew” note type of the learner's own, whose cards aren't ours to change.
+    if find_problem(collection) is not None:
+        return []
+    # Anki itself suspends a card that the learner keeps failing, and tags its word.
+    state = "is:suspended -tag:leech" if on else "-is:suspended"
+    return collection.find_cards(f'"note:{NOTE_TYPE}" "card:{card_type}" {state}')
+
+
+def _check_turn_request(request: object) -> tuple[str, bool]:
+    match request:
+        case {"cardType": str(card_type), "on": bool(on), **rest} if not rest:
+            refuse_required_card_types([card_type])
+            return card_type, on
+        case _:
+            raise AppBug(HTTPStatus.BAD_REQUEST, "The body must be { cardType, on }")
 
 
 def refuse_required_card_types(card_types: list[str]) -> None:

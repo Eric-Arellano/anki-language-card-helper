@@ -40,7 +40,7 @@ function apiError(status: number, message: string): APIError {
 }
 
 const settings: RequestSettings = {
-  model: 'claude-opus-5-5',
+  model: 'claude-opus-5-6',
   output_config: { effort: 'medium' },
   max_tokens: 1000,
 };
@@ -56,7 +56,7 @@ describe('askForStructured', () => {
 
       expect(await askForStructured(request, messages)).toEqual({ gender: 'm' });
       expect(messages.create).toHaveBeenCalledWith({
-        model: 'claude-opus-5-5',
+        model: 'claude-opus-5-6',
         max_tokens: 1000,
         system: 'Answer with the word’s gender.',
         messages: [{ role: 'user', content: 'ספר' }],
@@ -101,6 +101,13 @@ describe('askForStructured', () => {
       const messages = fakeClaude(claudeMessage('max_tokens', [textBlock('{"gen')]));
       await expect(askForStructured(request, messages)).rejects.toThrow(
         new AiError('Claude’s answer was cut off. Try again.'),
+      );
+    });
+
+    test('rejects an answer that Anthropic says didn’t fit the schema', async () => {
+      const messages = fakeClaude(claudeMessage('schema_enforcement_failed', [textBlock('{"gen')]));
+      await expect(askForStructured(request, messages)).rejects.toThrow(
+        new AiError('Claude’s answer was unusable. Try again.'),
       );
     });
   });

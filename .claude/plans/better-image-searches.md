@@ -3,17 +3,8 @@
 ## Context
 
 Nearly every word I add gets a picture, which I find through the links beside “Images”: a Google Images search for each
-meaning, and one for the Hebrew. The search uses the meaning exactly as the card words it, brackets and labels included,
-such as “short (in length or time)”. And an abstract word such as “to depend on” has no obvious picture, however it is
-worded.
-
-### What was established
-
-- **66 of the 190 meanings in my deck have brackets**, on 47 of its 115 words, by a count on 2026-12-31. Claude adds
-  more, since a meaning says how much of the English the Hebrew covers. 44 of the 190 list several English words, such
-  as “a road, path”.
-- **A tricky form's searches already leave both out.** `promptImageSearches` in `links.ts` drops brackets and searches each
-  synonym alone, because brackets and lists find worse pictures. The word's own searches never got the same treatment.
+meaning, and one for the Hebrew. A meaning's search is its first synonym, without brackets, from `meaningImageSearches`
+in `links.ts`. But an abstract word such as “to depend on” has no obvious picture, however it is worded.
 
 ## Decisions
 
@@ -24,19 +15,12 @@ worded.
 - **It comes with the meanings, not in a request of its own**, so it adds almost nothing to the price. It also arrives
   first, while the learner is about to look for a picture.
 
-## PR 1: Leave the brackets out of a word's image search
-
-- Each meaning's link searches its first synonym without the brackets or a label such as “(slang)”. It shares the code
-  of `promptImageSearches`, and still searches the whole meaning when nothing else is left.
-- One link for each meaning, as today. *Rejected: a link for each synonym, as a tricky form has, because a verb with four
-  meanings would get a dozen.*
-- Tests: unit tests beside `promptImageSearches`, for brackets, a label, several synonyms, and a meaning that is all
-  brackets.
-
-## PR 2: Claude suggests what to search for
+## PR 1: Claude suggests what to search for
 
 - Each meaning in the answer to “Improve with Claude” gains a search phrase, or null. The guard keeps only a short,
   plain English phrase that differs from the search above.
+- Meanings that only their brackets tell apart, such as “hard (difficult)” and “hard (resistant to pressure)”, share one
+  link. `meaningImageSearches` takes only their English, so it has to take the phrases too, and then drop repeats.
 - The phrase takes the place of that meaning's search, and the link's label shows it, so the learner sees what will be
   searched for. It goes when the learner rewords the meaning, and it is never saved with the word.
 - The prompt says what makes a good search: something a camera could show, in two to five words.
@@ -50,4 +34,3 @@ worded.
 ## Verification
 
 - `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job.
-- After PR 1, open five words whose meanings have brackets, and compare the old search with the new one.

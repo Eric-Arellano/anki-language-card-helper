@@ -15,7 +15,12 @@ from anki.collection import Collection
 from . import anki_reads, dictionary, forvo, writes
 from .addon_files import AddonFiles
 from .api_response import ApiResponse, AppBug
-from .card_types import card_types_off, turn_card_type
+from .card_types import (
+    card_types_off,
+    count_cards_in_deck,
+    turn_card_type,
+    turn_cards_in_deck,
+)
 from .check_up import fix, read_check_up
 from .claude_key import (
     check_saved_key,
@@ -73,6 +78,12 @@ def route(files: AddonFiles, request: ApiRequest) -> OnMainThread | InBackground
             return OnMainThread(card_types_off)
         case "POST", "/api/anki/card-types-off":
             return OnMainThread(lambda collection: turn_card_type(collection, _parse_json(body)))
+        case "GET", "/api/anki/cards-in-deck":
+            return OnMainThread(count_cards_in_deck)
+        case "POST", "/api/anki/cards-in-deck":
+            return OnMainThread(
+                lambda collection: turn_cards_in_deck(collection, _parse_json(body))
+            )
         case "GET", "/api/anki/study-time":
             return OnMainThread(read_study_time)
         case "POST", "/api/anki/study-time":

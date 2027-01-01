@@ -1,7 +1,13 @@
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { describe, expect, test } from 'vitest';
-import { buildLinkUrl, LINKS, promptImageSearches, wiktionaryPage } from './links.ts';
+import {
+  buildLinkUrl,
+  LINKS,
+  meaningImageSearches,
+  promptImageSearches,
+  wiktionaryPage,
+} from './links.ts';
 
 describe('buildLinkUrl', () => {
   test('fills and encodes the word', () => {
@@ -20,6 +26,33 @@ describe('buildLinkUrl', () => {
     test('has no link', () => {
       expect(buildLinkUrl(LINKS['images-en'], ' ')).toBeUndefined();
     });
+  });
+});
+
+describe('meaningImageSearches', () => {
+  // Meanings as Wiktionary words them, except the last.
+  test.each([
+    ['girl (female child)', 'girl'],
+    ['(uncountable) water', 'water'],
+    ['dog (female), bitch', 'dog'],
+    ['To tackle (a task).', 'To tackle'],
+    [
+      'father (a male parent, especially of a human; a male who parents a child (which he has sired, adopted, fostered, etc.))',
+      'father',
+    ],
+    ['good morning', 'good morning'],
+  ])('for “%s” is “%s”', (meaning, search) => {
+    expect(meaningImageSearches([meaning])).toEqual([search]);
+  });
+
+  test('is the whole of a meaning that is only a bracket', () => {
+    expect(meaningImageSearches([' (slang) '])).toEqual(['(slang)']);
+  });
+
+  test('are one for meanings that only their brackets tell apart', () => {
+    expect(
+      meaningImageSearches(['hard (difficult)', 'hard (resistant to pressure)', 'hard-boiled']),
+    ).toEqual(['hard', 'hard-boiled']);
   });
 });
 
