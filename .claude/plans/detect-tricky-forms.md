@@ -74,22 +74,20 @@ Tried in throwaway collections on Anki 26.09.5:
 
   > שֻׁלְחָנוֹת ends in ־ות, like most feminine plurals, but the word is masculine.
   >
-  > ☐ Add a card for שֻׁלְחָנוֹת טוֹבִים, “good tables”
+  > ☐ Study a card for שֻׁלְחָנוֹת טוֹבִים, “good tables”
 
-- **Checking the box shows the English and the Hebrew to edit, and a place for images.** Unchecking empties them. The box stays
-  checked while the learner rewrites the fields, so they never go away under the cursor. A word restored after Anki restarts starts
+- **Checking the box shows the English and the Hebrew to edit, and a place for images.** Until Anki has the card, unchecking
+  empties them. The box stays checked while the learner rewrites the fields, so they never go away under the cursor. A word restored after Anki restarts starts
   checked where a tricky form's answer holds the form.
-- **A form that Anki already has a card for shows its fields with no checkbox**, because emptying a field doesn't remove the card from Anki.
-- **The learner turns such a card off, and on again, where they already do so for Writing and Listening**: “Change”, beside the
-  word's cards in the save bar. Anki suspends the card, which keeps its progress and its fields.
-  - The app never offers that form again, since its fields still hold it, and importing a shared deck leaves the card off. The card
-    does keep one of the word's two places.
-  - A new word's review doesn't offer it, because unchecking the box in “Tricky forms” already leaves it out. Settings doesn't either,
-    since these cards are chosen one at a time.
-  - *Rejected: deleting the card and emptying its fields, because the progress is lost, and the app would offer the form again
-    each time the word is opened. Rejected: keeping the checkbox in “Tricky forms” for a card in Anki, because a word's cards would
-    then be chosen in two places.*
-  - **Open:** whether turning the card off is enough, or I also want to delete it.
+- **The checkbox stays once Anki has the card, and unchecking it turns the card off.** Anki suspends the card with the save, and
+  checking the box again brings it back. The card keeps its progress, and the word keeps the form's English and Hebrew.
+  - The box reads “Study a card for …” before and after the word is saved, because “Add a card” would be wrong for a card in Anki.
+  - Unchecking hides the fields, and takes them back to what Anki holds, so a save never changes what the learner can't see.
+  - A card that is off keeps one of the word's two places, and its form isn't offered a second time.
+  - *Rejected: “Change” in the save bar, beside Writing and Listening, because the learner added the card in this section, and
+    “Tricky form 1” doesn't say which form it is. Rejected: both places, because the same choice would show twice. Rejected: deleting
+    the card and emptying its fields, because the progress is lost, and the app would offer the form again each time the word is
+    opened.*
 - **A word shows at most two offers**, since the note type has room for two. A plural comes before a feminine.
 - **The add-on has no code for Anki's old names**, “Variant 1” and its fields, because only my partner and I have them. I
   rename mine by hand, and my partner gets the new names by importing my deck. *Rejected: having the add-on rename
@@ -206,21 +204,26 @@ Tried in throwaway collections on Anki 26.09.5:
 
 ## PR 5: Turn off a tricky form's card
 
-- For a word in the deck, `card-choice.svelte.ts` offers each tricky form's card that Anki holds, after Writing and Listening. What a
-  save makes, and what Settings has off for new words, stay as they are.
-- So two lists take the place of `OPTIONAL_CARD_TYPES`: the types that Settings can turn off, which stay Writing and Listening, and those
+- `tricky-forms.svelte.ts` gives a form whose card is in Anki a checkbox too. Whether it starts checked comes from the cards that
+  Anki holds, which `held-cards.svelte.ts` reads, and not from the fields. Until Anki answers, or if it gives no answer, the fields show
+  with no checkbox, as today.
+- A form that the app doesn't offer gets the same checkbox, without a reason. Its label takes the English and the Hebrew from the note
+  as Anki holds it, and leaves out the English where the prompt is only an image.
+- `card-choice.svelte.ts` holds the choice, since it already works out what a save turns off and on, and starts again after a save. “Will
+  change” and the review then name the card with no new code. “Change” still offers only Writing and Listening.
+- Two lists take the place of `OPTIONAL_CARD_TYPES`: the types that Settings can turn off, which stay Writing and Listening, and those
   that one word can go without, which add both tricky forms. `card_types.py` has both too. Adding or saving a word checks against the
   second, and the rest against the first.
-- The checkbox says “Tricky form 1”, and under it what the card asks: “good tables”, and its answer, שֻׁלְחָנוֹת טוֹבִים. The words come
-  from the note as Anki holds it. An image alone says “A picture”, and a card whose fields are empty says nothing.
-- The line already names a card that is off: “The Tricky form 1 card is off.” “Will change” and the review name it too.
-- `/he/study-settings/` says that a tricky form's card can be turned off too, under “Leave out a card for one word”.
+- The site: “Practice an irregular form” in `better-cards.mdx` says to uncheck the box to stop studying the form. Take
+  `extras-tricky-form` again with `/refresh-showcase`, for the new label.
 - Tests:
-  - In `card-choice.svelte.test.ts`: a tricky form that is on can be turned off, one that is off can be turned on, whatever Settings
-    has off, and a tricky form that the save would make isn't offered.
+  - In `tricky-forms.svelte.test.ts`: a form in Anki starts checked, or unchecked where its card is off. Unchecking takes an edit
+    back, and checking again shows the fields. A form that the app doesn't offer has a checkbox, and no form has one until Anki
+    answers. These replace the tests that a form in Anki has no checkbox.
+  - In `card-choice.svelte.test.ts`: a tricky form's card is turned off and on, whatever Settings has off, and “Change” doesn't offer it.
   - In `test_writes.py`: a save suspends a tricky form's card. In `test_card_types.py`: Settings still refuses one, and both lists match
     the page's.
-  - One component test, from the checkbox to the save. One screenshot of the open choice for כלב.
+  - One component test, from the checkbox to the save. Screenshots of `tricky-forms`, with one of a card that is off.
 
 ## Verification
 
@@ -236,7 +239,7 @@ These are mine to do.
 1. Once PR 2 is released, open these 7 verbs, and check the box for each one's future: ללמוד, לאכול, ללכת, לשבת, לדעת, לקחת and לתת.
    Where no box shows, pick the verb's Wiktionary entry first.
 2. Change אישה to ask for “good women”, נָשִׁים טוֹבוֹת. Its plural ends in ־ים, and only an answer with טוֹבוֹת gets the line that says so.
-3. Decide whether מכוניות is worth its card, since the plural is regular. To drop the card, turn it off once PR 5 is
+3. Decide whether מכוניות is worth its card, since the plural is regular. To drop the card, uncheck its box once PR 5 is
    released.
 4. Add the numbers after PR 3, so that each starts from its feminine.
 
