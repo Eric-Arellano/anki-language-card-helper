@@ -39,10 +39,10 @@ import { inSampleOrder, mergeVerdicts, withoutVerdict } from './verdict-list.ts'
 
 type Request = Anthropic.Beta.MessageCreateParamsNonStreaming;
 
-// A guess, until a saved answer says better.
-const DOLLARS_PER_ANSWER = 0.006;
+// What one cost in a sample of 40, until a saved answer says better.
+const DOLLARS_PER_ANSWER = 0.002;
 // About how many candidates are splits, which cost a second request.
-const SPLIT_SHARE = 0.2;
+const SPLIT_SHARE = 0.25;
 
 const {
   values: { pay, limit },

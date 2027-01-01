@@ -60,7 +60,7 @@ For a split, give \`words\`:
 
 - One word for each part, the one people say most. Leave out any word that isn’t everyday Hebrew, and any that fits the same part as another.
 - \`word\`: the Hebrew without niqqud, spelled as it was given to you, and a verb as its infinitive. Add a word that you weren’t given only when it is the everyday word for a part, as לבקש is for “to ask (for a favor)” beside לשאול.
-- \`part\`: a few plain English words that say which part the word is for. They go in parentheses after the English, as in “to know (a fact)” and “to know (a person)”. Say what it is used with or when, not another translation or how formal it is. No Hebrew, and no parentheses.
+- \`part\`: a few plain English words that say which part the word is for. They go in parentheses after the English, as in “to know (a fact)” and “to know (a person)”. They go on a small flashcard, so use two to six words: name one or two typical things, not a list or an example sentence. Say what it is used with or when, not another translation or how formal it is. No Hebrew, no parentheses and no quotation marks.
 
 For another verdict, \`words\` is an empty list.`;
 
