@@ -5,14 +5,10 @@
 
 import { ankiFieldHtmlToText, ankiFieldHtmlToTextarea } from '@anki-hebrew/anki/html.ts';
 import { soundsInAnkiField, splitImages } from '@anki-hebrew/anki/media.ts';
-import {
-  type FieldKey,
-  fromAnkiFields,
-  isTrickyFormPrompt,
-  PARTS_OF_SPEECH,
-} from '@anki-hebrew/anki/note-type.ts';
+import { type FieldKey, fromAnkiFields, isTrickyFormPrompt } from '@anki-hebrew/anki/note-type.ts';
 import { toBinyan } from '@anki-hebrew/hebrew/binyan.ts';
 import { GENDERS } from '@anki-hebrew/hebrew/gender.ts';
+import { PARTS_OF_SPEECH } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import type { StoredAttachment } from '../attachments.ts';
 import type { CardDraft, Recordings } from '../draft.ts';
 import { examplesFromHtml } from '../examples.ts';

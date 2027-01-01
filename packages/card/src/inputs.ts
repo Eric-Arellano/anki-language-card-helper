@@ -1,6 +1,6 @@
-import type { PartOfSpeech, PlainPartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import { hasInfinitive } from '@anki-hebrew/hebrew/binyan.ts';
 import { hasHebrewLetters, isEnglish } from '@anki-hebrew/hebrew/letters.ts';
+import type { PartOfSpeech, PlainPartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { formatRoot } from '@anki-hebrew/hebrew/root.ts';
 import {
   completeMeanings,

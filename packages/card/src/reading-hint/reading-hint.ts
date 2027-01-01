@@ -8,9 +8,9 @@
 // reading too many costs a few words to read, but one too few leaves the card with two right answers.
 // So the learner leaves them out, by unchecking them.*
 
-import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import { sensesAsWritten } from '@anki-hebrew/dictionary/senses.ts';
 import { hasHebrewLetters } from '@anki-hebrew/hebrew/letters.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import type { Homograph, HomographSearch } from './homographs.ts';
 
 // What `Reading hint` holds for a word whose learner chose to show no hint, where a blank field means

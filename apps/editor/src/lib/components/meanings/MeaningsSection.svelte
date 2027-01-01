@@ -1,5 +1,4 @@
 <script lang="ts">
-import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import { withMeaningsImproved } from '@anki-hebrew/card/ai/improved-meanings.ts';
 import {
   type MeaningsAnswered,
@@ -23,6 +22,7 @@ import {
 import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { tick } from 'svelte';
 import { askForMeanings } from '#lib/ai/ask.ts';
 import { type ClaudeCallStatus, createClaudeCall } from '#lib/ai/claude-call.svelte.ts';

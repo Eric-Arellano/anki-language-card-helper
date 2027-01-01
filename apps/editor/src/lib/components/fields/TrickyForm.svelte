@@ -3,13 +3,13 @@ import { ankiFieldHtmlToText } from '@anki-hebrew/anki/html.ts';
 import {
   type FieldKey,
   type FieldValues,
-  type PartOfSpeech,
   TRICKY_FORM_ANSWERS,
   type TrickyFormPrompt,
 } from '@anki-hebrew/anki/note-type.ts';
 import type { Attachment } from '@anki-hebrew/card/attachments.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import { attachmentsChange, type Held } from '@anki-hebrew/card/note/changed-from.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { FIELD_LABELS } from '#lib/field-labels.ts';
 import { buildLinkUrl, LINKS, promptImageSearches } from '#lib/links.ts';
 import ImagesInput from '../media/ImagesInput.svelte';

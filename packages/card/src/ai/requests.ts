@@ -1,7 +1,7 @@
 // What asking Claude for suggestions takes and answers with, which the card's
 // code builds and reads.
 
-import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import type { GovernedPreposition } from '@anki-hebrew/hebrew/preposition.ts';
 import type { Example } from '../examples.ts';
 import type { Meaning, PrepositionChoice } from '../meanings/line.ts';

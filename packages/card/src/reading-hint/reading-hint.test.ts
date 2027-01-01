@@ -1,4 +1,4 @@
-import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { describe, expect, test } from 'vitest';
 import type { HomographSearch } from './homographs.ts';
 import {

@@ -13,7 +13,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@anki-hebrew/anki": "workspace:*",
     "@anki-hebrew/hebrew": "workspace:*",
     "zod": "catalog:"
   },

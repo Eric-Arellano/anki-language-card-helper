@@ -1,8 +1,8 @@
 // What a lookup answers.
 
-import type { PlainPartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { Binyan } from '@anki-hebrew/hebrew/binyan.ts';
 import type { Gender } from '@anki-hebrew/hebrew/gender.ts';
+import type { PlainPartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import type { GovernedPreposition } from '@anki-hebrew/hebrew/preposition.ts';
 
 // Pointed forms throughout, as the dictionary spells them. A list may hold several, for the human

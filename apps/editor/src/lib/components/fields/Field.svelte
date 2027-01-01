@@ -1,5 +1,6 @@
 <script lang="ts">
-import type { FieldKey, PartOfSpeech, TrickyFormPrompt } from '@anki-hebrew/anki/note-type.ts';
+import type { FieldKey, TrickyFormPrompt } from '@anki-hebrew/anki/note-type.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import type { Snippet } from 'svelte';
 import { fieldDisplay, type Guidance } from '#lib/field-help.ts';
 import { inputId } from '#lib/input-ids.ts';

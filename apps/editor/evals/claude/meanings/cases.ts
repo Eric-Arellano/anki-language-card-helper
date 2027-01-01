@@ -1,9 +1,9 @@
-import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import { meaningsRequest } from '@anki-hebrew/card/ai/meanings-request.ts';
 import type { MeaningsRequest } from '@anki-hebrew/card/ai/requests.ts';
 import { withDefinitionsOffered } from '@anki-hebrew/card/meanings/edit-list.ts';
 import type { MeaningLine, PrepositionChoice } from '@anki-hebrew/card/meanings/line.ts';
 import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import type { GovernedPreposition } from '@anki-hebrew/hebrew/preposition.ts';
 
 /**

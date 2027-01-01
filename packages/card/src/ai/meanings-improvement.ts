@@ -1,6 +1,6 @@
 // Whether “Improve with Claude” has anything left to do for a word's meanings, and what it did.
 
-import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { swappableRewording } from '../meanings/claudes-wording.ts';
 import { filledMeanings } from '../meanings/filled.ts';
 import {
