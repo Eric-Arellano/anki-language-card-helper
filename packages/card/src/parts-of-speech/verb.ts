@@ -12,9 +12,9 @@ import { type FormsByLabel, formsHtml, type LabeledForm } from './forms.ts';
 
 // The forms for “he”, there to see beside the infinitive. They are pointed, as the human copies
 // them from a dictionary, and any may be blank. The past is quizzed, so it is in the answers
-// below rather than here; a variant is what quizzes any other form.
+// below rather than here; a tricky form is what quizzes any other form.
 //
-// *Rejected: suggesting variants as `pluralHints` does for a noun. What's regular depends on the
+// *Rejected: suggesting tricky forms as `pluralHints` does for a noun. What's regular depends on the
 // binyan and the root, so a simple check flags `להגיע` and misses `לאכול`, and the forms worth
 // quizzing, like `אֶלְמַד`, usually aren't these.*
 type VerbForms = { present: string; future: string };

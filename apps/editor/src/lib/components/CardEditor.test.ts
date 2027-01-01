@@ -5,7 +5,7 @@ import { FIELD_HELP } from '#lib/field-help.ts';
 import {
   addComment,
   addExample,
-  addVariant,
+  addTrickyForm,
   choosePartOfSpeech,
   descriptions,
   exampleRows,
@@ -33,7 +33,7 @@ describe('CardEditor', () => {
       await renderConnectedEditor();
       await fillDag();
       await fireEvent.click(screen.getByRole('button', { name: '+ Another meaning' }));
-      await typeInto(input('English meaning 2'), 'Pisces');
+      await typeInto(input('English meaning 2'), 'Pisces (zodiac sign)');
 
       expect(imageSearches()).toEqual([
         ['fish', 'https://www.google.com/search?udm=2&q=fish'],
@@ -173,7 +173,7 @@ describe('CardEditor', () => {
       expect(groups()).toEqual(['Images', 'Audio', 'Examples']);
       expect(section.getByText('More')).toBeTruthy();
 
-      await addVariant();
+      await addTrickyForm();
       await addComment();
       expect(section.queryByText('More')).toBeNull();
     });

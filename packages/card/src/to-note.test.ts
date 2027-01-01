@@ -64,37 +64,39 @@ describe('noteFields', () => {
       ).toEqual({ ...blankFields, Images: `${imageHtml}${imageHtml}` });
     });
 
-    test("puts a shown variant prompt's images after its text", () => {
+    test("puts a shown tricky form prompt's images after its text", () => {
       expect(
         noteFields({
           composed: {},
-          edits: { variant1Prompt: 'female dog' },
-          shownFields: ['variant1Prompt'],
-          media: media({ promptImages: { variant1Prompt: [image], variant2Prompt: [] } }),
+          edits: { trickyForm1Prompt: 'female dog' },
+          shownFields: ['trickyForm1Prompt'],
+          media: media({ promptImages: { trickyForm1Prompt: [image], trickyForm2Prompt: [] } }),
           storedAs,
         }),
-      ).toEqual({ ...blankFields, 'Variant 1 prompt': `female dog${imageHtml}` });
+      ).toEqual({ ...blankFields, 'Tricky form 1 prompt': `female dog${imageHtml}` });
     });
 
-    test('lets a variant prompt be only an image', () => {
+    test('lets a tricky form prompt be only an image', () => {
       expect(
         noteFields({
           composed: {},
           edits: {},
-          shownFields: ['variant2Prompt'],
-          media: media({ promptImages: { variant1Prompt: [], variant2Prompt: [image] } }),
+          shownFields: ['trickyForm2Prompt'],
+          media: media({ promptImages: { trickyForm1Prompt: [], trickyForm2Prompt: [image] } }),
           storedAs,
         }),
-      ).toEqual({ ...blankFields, 'Variant 2 prompt': imageHtml });
+      ).toEqual({ ...blankFields, 'Tricky form 2 prompt': imageHtml });
     });
 
-    test("ignores a hidden variant prompt's images", () => {
+    test("ignores a hidden tricky form prompt's images", () => {
       expect(
         noteFields({
           composed: {},
           edits: {},
           shownFields: ['comments'],
-          media: media({ promptImages: { variant1Prompt: [image], variant2Prompt: [image] } }),
+          media: media({
+            promptImages: { trickyForm1Prompt: [image], trickyForm2Prompt: [image] },
+          }),
         }),
       ).toEqual(blankFields);
     });
@@ -188,7 +190,7 @@ describe('attachmentsToStore', () => {
   const media: MediaDraft = {
     ...emptyCardDraft().media,
     images: [first],
-    promptImages: { variant1Prompt: [second], variant2Prompt: [first] },
+    promptImages: { trickyForm1Prompt: [second], trickyForm2Prompt: [first] },
   };
 
   const shownComments = { shownFields: ['comments'], withVerbPast: false } as const;
@@ -196,13 +198,13 @@ describe('attachmentsToStore', () => {
   test('gives each file once, wherever else the note holds it', () => {
     expect(
       attachmentsToStore(media, {
-        shownFields: ['variant1Prompt', 'variant2Prompt'],
+        shownFields: ['trickyForm1Prompt', 'trickyForm2Prompt'],
         withVerbPast: false,
       }),
     ).toEqual([first, second]);
   });
 
-  test("leaves out a hidden variant prompt's images", () => {
+  test("leaves out a hidden tricky form prompt's images", () => {
     expect(attachmentsToStore(media, shownComments)).toEqual([first]);
   });
 
@@ -262,7 +264,7 @@ describe('noteToSave', () => {
       ...held,
       Images: '',
       Audio: '',
-      'Variant 1 prompt': 'female dog',
+      'Tricky form 1 prompt': 'female dog',
       'Answer pointed': `${realField('כלב', 'Word pointed')} טוֹב`,
       'Part of speech': 'noun',
       Forms: 'feminine: כַּלְבָּה<br>masculine plural: כְּלָבִים<br>feminine plural: כְּלָבוֹת',

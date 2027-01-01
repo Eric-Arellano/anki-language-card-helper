@@ -27,7 +27,7 @@ describe('blockerMessage', () => {
 
 describe('cardsNamed', () => {
   test('names one card', () => {
-    expect(cardsNamed(['Variant 1'])).toBe('one card: Variant 1');
+    expect(cardsNamed(['Tricky form 1'])).toBe('one card: Tricky form 1');
   });
 
   test('counts and lists several', () => {

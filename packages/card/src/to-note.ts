@@ -4,8 +4,8 @@ import {
   FIELDS,
   type FieldKey,
   type FieldValues,
+  type TrickyFormPrompt,
   toAnkiFields,
-  type VariantPrompt,
 } from '@anki-hebrew/anki/note-type.ts';
 import type { Attachment, NewAttachment } from './attachments.ts';
 import { composeFields } from './compose.ts';
@@ -15,11 +15,11 @@ import { completeInputs, holdsVerbPast } from './inputs.ts';
 import type { OtherWords } from './meanings/other-words.ts';
 import { formsOver } from './parts-of-speech/forms.ts';
 import { fieldsShownFor } from './shown-fields.ts';
-import { VARIANT_PROMPTS } from './variants.ts';
+import { TRICKY_FORM_PROMPTS } from './tricky-forms.ts';
 import { wordUsage } from './word-forms.ts';
 
 type AttachmentsByField = Partial<
-  Record<'images' | 'audio' | VariantPrompt, readonly Attachment[]>
+  Record<'images' | 'audio' | TrickyFormPrompt, readonly Attachment[]>
 >;
 
 // In the order Anki plays them, which is also how `draftFromNote` tells them apart.
@@ -30,8 +30,8 @@ function recordingsInNote({ word, verbPast }: Recordings, withVerbPast: boolean)
 /** Where the note's media go: the fields shown, and whether the note holds a past. */
 export type MediaShown = { shownFields: readonly FieldKey[]; withVerbPast: boolean };
 
-// A hidden field gets nothing from the human, so a variant's images stay out while another part of
-// speech hides the variants, just as their text does, and the past's recording while the note
+// A hidden field gets nothing from the human, so a tricky form's images stay out while another part of
+// speech hides the tricky forms, just as their text does, and the past's recording while the note
 // holds no past. `Images` and `Audio` are never shown as a textarea, and always reach the note.
 function attachmentsReachingNote(
   media: MediaDraft,
@@ -41,7 +41,7 @@ function attachmentsReachingNote(
     images: media.images,
     audio: recordingsInNote(media.audio, withVerbPast),
     ...Object.fromEntries(
-      VARIANT_PROMPTS.filter((prompt) => shownFields.includes(prompt)).map((prompt) => [
+      TRICKY_FORM_PROMPTS.filter((prompt) => shownFields.includes(prompt)).map((prompt) => [
         prompt,
         media.promptImages[prompt],
       ]),

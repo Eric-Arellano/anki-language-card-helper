@@ -80,8 +80,7 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
 - **Open:** whether the button ends with a check. The rest of this plan is written as if it doesn't, because a check costs
   half as much again, and unchecking a meaning afterward would offer to check a second time. **Decide before
   PR 2**, from the findings in the 60 words of `fill-more`. I read each one above, and count the words where the check is
-  right about a mistake that I would have fixed. `pnpm eval fill-more` prints every card again for free, until a prompt
-  changes:
+  right about a mistake that I would have fixed. `pnpm eval fill-more` prints every card again:
   - **None:** leave the check out. Mistakes in more than about 1 word in 20 would then be unlikely.
   - **Three or more:** end the button with a check. That changes the table above, the prices, PR 2 and PR 4, and the
     steps that `word-sets.md` runs.

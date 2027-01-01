@@ -210,13 +210,13 @@ test.describe('the guide to extras', () => {
     );
   });
 
-  test('extras-variant', async ({ page }) => {
+  test('extras-tricky-form', async ({ page }) => {
     await typeWordIntoNewCard(page, 'שולחן');
     await pickWiktionaryEntry(page, /^table/);
     const irregular = sectionTitled(page, 'Irregular plural');
     await expect(irregular).toBeVisible();
     await fitWindowToPage(page, HALF);
-    await saveBetween(irregular, irregular, 'extras-variant');
+    await saveBetween(irregular, irregular, 'extras-tricky-form');
   });
 });
 

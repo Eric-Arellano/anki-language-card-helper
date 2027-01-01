@@ -22,16 +22,16 @@ describe('snapshotFiles', () => {
       'Listening.front.html',
       'Reading.back.html',
       'Reading.front.html',
-      'Variant 1.back.html',
-      'Variant 1.front.html',
-      'Variant 2.back.html',
-      'Variant 2.front.html',
+      'Tricky form 1.back.html',
+      'Tricky form 1.front.html',
+      'Tricky form 2.back.html',
+      'Tricky form 2.front.html',
       'Writing.back.html',
       'Writing.front.html',
       'styling.css',
     ]);
     expect(files['Writing.front.html']).toBe(templates.Writing.Front);
-    expect(files['Variant 2.back.html']).toBe(templates['Variant 2'].Back);
+    expect(files['Tricky form 2.back.html']).toBe(templates['Tricky form 2'].Back);
     expect(files['styling.css']).toBe(styling.css);
   });
 
@@ -85,8 +85,8 @@ describe('recordVersions', () => {
 
   test('keeps the versions of a card type Anki no longer has', () => {
     expect(
-      recordVersions({ 'Variant 3.front.html': ['a1'] }, { 'Reading.front.html': 'b2' }),
-    ).toEqual({ 'Reading.front.html': ['b2'], 'Variant 3.front.html': ['a1'] });
+      recordVersions({ 'Tricky form 3.front.html': ['a1'] }, { 'Reading.front.html': 'b2' }),
+    ).toEqual({ 'Reading.front.html': ['b2'], 'Tricky form 3.front.html': ['a1'] });
   });
 
   test('sorts the parts by file name', () => {
@@ -117,8 +117,8 @@ describe('compareParts', () => {
   });
 
   test('calls a card type with no file yet new', () => {
-    expect(compareParts({}, { 'Variant 3.front.html': 'a1' }, {})).toEqual({
-      'Variant 3.front.html': 'new',
+    expect(compareParts({}, { 'Tricky form 3.front.html': 'a1' }, {})).toEqual({
+      'Tricky form 3.front.html': 'new',
     });
   });
 });
@@ -130,13 +130,13 @@ describe('staleTemplateFiles', () => {
       staleTemplateFiles(
         [
           'Reading.front.html',
-          'Variant 3.front.html',
-          'Variant 3.back.html',
+          'Tricky form 3.front.html',
+          'Tricky form 3.back.html',
           'styling.css',
           'versions.json',
         ],
         snapshot,
       ),
-    ).toEqual(['Variant 3.front.html', 'Variant 3.back.html']);
+    ).toEqual(['Tricky form 3.front.html', 'Tricky form 3.back.html']);
   });
 });

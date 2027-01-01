@@ -1,8 +1,10 @@
 from http import HTTPStatus
 
 import pytest
+from anki.cards import Card, CardId
 from anki.collection import Collection
 from anki.decks import DEFAULT_DECK_ID
+from anki.scheduler.v3 import QueuedCards, Scheduler
 
 from hebrew_editor.api_response import ApiResponse
 from hebrew_editor.note_type import DECK_DESCRIPTION
@@ -11,6 +13,7 @@ from hebrew_editor_dev.testing.contract import Ask
 from hebrew_editor_dev.testing.set_up import (
     add,
     add_basic_card,
+    answer,
     deck_id,
     decks_by_card_type,
     everything_in,
@@ -30,7 +33,7 @@ def test_first_word_makes_the_decks_and_puts_each_card_in_its_own(
         "Reading": "Hebrew",
         "Listening": "Hebrew",
         "Writing": "Hebrew::Writing",
-        "Variant 1": "Hebrew::Writing",
+        "Tricky form 1": "Hebrew::Writing",
     }
     assert preset_of(collection, "Hebrew") == {
         "name": "Hebrew",
@@ -54,6 +57,38 @@ def test_first_word_makes_the_decks_and_puts_each_card_in_its_own(
     assert {template["bqfmt"] for template in templates} == {"{{Word}}"}
     # So Anki's list of decks shows the new one at once.
     assert response.changes is not None and response.changes.deck and response.changes.note
+
+
+def test_writing_cards_start_on_the_second_day_while_other_new_cards_wait(
+    collection: Collection, ask: Ask
+) -> None:
+    for number in range(12):
+        # Each makes a Reading and a Writing card.
+        add(ask, {"Word": f"דג {number}", "Meanings": "fish"})
+    collection.decks.select(deck_id(collection, "Hebrew"))
+    first_day = new_cards_today(collection)
+    assert [str(card.template()["name"]) for card in first_day] == ["Reading"] * 5
+    for card in first_day:
+        answer(collection, card, 4)
+
+    # Anki counts its days from when the collection was made, and works out today's as it opens.
+    collection.crt -= 24 * 60 * 60
+    collection.close()
+    collection.reopen()
+
+    second_day = [str(card.template()["name"]) for card in new_cards_today(collection)]
+    assert sorted(second_day) == ["Reading"] * 4 + ["Writing"]
+
+
+def new_cards_today(collection: Collection) -> list[Card]:
+    assert isinstance(collection.sched, Scheduler)
+    # Reading the decks is what makes Anki bring back the cards it buried the day before.
+    collection.sched.deck_due_tree()
+    return [
+        collection.get_card(CardId(queued.card.id))
+        for queued in collection.sched.get_queued_cards(fetch_limit=100).cards
+        if queued.queue == QueuedCards.NEW
+    ]
 
 
 def test_a_blank_first_word_makes_nothing(collection: Collection, ask: Ask) -> None:

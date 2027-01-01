@@ -76,7 +76,7 @@ Deleting the Writing hint from the note type, tried in throwaway collections on 
   - *Rejected: an example's English on the front, because it can't separate synonyms and makes every review longer.*
   - *Rejected: the first letter, because it teaches nothing, and in my old Spanish deck cards with such a hint still
     failed 9.1% of reviews, against 8.2% for Writing cards as a whole.*
-- **A variant's front says “not a form of אוטו”**, from the names in `Meanings`, so nothing more is written or kept up to
+- **A tricky form's front says “not a form of אוטו”**, from the names in `Meanings`, so nothing more is written or kept up to
   date. The README of `note-type/` says why.
 - **Each meaning names its own**, so לבוא says “not לרצות” only beside “to want”.
 - **Brackets win where only one word is right.** A meaning whose brackets already tell it apart, by `asidesTellApart`,
@@ -186,7 +186,7 @@ It has two commands, so that what the free one finds can be read before paying f
   know how the words differ.
 - **The cards name the other word of a split when the deck has both**, though their English there differs. My deck has רחוב as
   “street” and כביש as “road (paved, for cars)”, so nothing says “not כביש” under “street” today, on the Writing card or a
-  variant. A meaning names the list's words for its own English, and brackets still win, as they do in `otherWordsFor`.
+  tricky form. A meaning names the list's words for its own English, and brackets still win, as they do in `otherWordsFor`.
   - The search has to find the list's words by their Hebrew, since `findSameMeaningNotes` goes by the English. Adding or saving
     כביש has to update רחוב too, by `changesToOtherNotes`.
   - The deck's notice lists a word named this way, so the line about another word leaves it out.

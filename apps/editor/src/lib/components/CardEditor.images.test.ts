@@ -7,7 +7,7 @@ import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
 import {
   addComment,
   addToDeck,
-  addVariant,
+  addTrickyForm,
   choosePartOfSpeech,
   claudeAnswered,
   clickAdd,
@@ -45,7 +45,7 @@ function thumbnails() {
   return screen.queryAllByRole('img');
 }
 
-const VARIANT_1_IMAGES = 'Images for Variant 1: English prompt';
+const TRICKY_FORM_1_IMAGES = 'Images for Tricky form 1: English prompt';
 
 function fileInput() {
   return screen.getByLabelText('Choose files') as HTMLInputElement;
@@ -228,24 +228,24 @@ describe('CardEditor', () => {
     });
   });
 
-  describe('attaching an image to a variant prompt', () => {
-    async function renderWithVariants() {
+  describe('attaching an image to a tricky form prompt', () => {
+    async function renderWithTrickyForms() {
       const requests = await renderConnectedEditor();
       await fillDag();
-      await addVariant();
+      await addTrickyForm();
       return requests;
     }
 
     test('takes a paste after a click anywhere in its block', async () => {
-      await renderWithVariants();
-      const block = noteField('Variant 1: English prompt').closest('[data-image-field]');
+      await renderWithTrickyForms();
+      const block = noteField('Tricky form 1: English prompt').closest('[data-image-field]');
       (block as HTMLElement).focus();
       await pasteImage(document.body);
-      expect(await imagesWidget(VARIANT_1_IMAGES).findByRole('img')).toBeTruthy();
+      expect(await imagesWidget(TRICKY_FORM_1_IMAGES).findByRole('img')).toBeTruthy();
     });
 
     test('leaves a paste from anywhere else to Images', async () => {
-      await renderWithVariants();
+      await renderWithTrickyForms();
       await addComment();
       noteField('Comments').focus();
       await pasteImage(noteField('Comments'));
@@ -254,7 +254,7 @@ describe('CardEditor', () => {
     });
 
     test('shows the paste keys only in the widget a paste will go to', async () => {
-      await renderWithVariants();
+      await renderWithTrickyForms();
       function showsPasteKeys(label?: string) {
         const keys = imagesWidget(label).getByText(/V$/, { selector: 'kbd' });
         return getComputedStyle(keys).visibility === 'visible';
@@ -262,28 +262,28 @@ describe('CardEditor', () => {
       await addComment();
       noteField('Comments').focus();
       await waitFor(() => expect(showsPasteKeys()).toBe(true));
-      expect(showsPasteKeys(VARIANT_1_IMAGES)).toBe(false);
-      noteField('Variant 1: English prompt').focus();
-      await waitFor(() => expect(showsPasteKeys(VARIANT_1_IMAGES)).toBe(true));
+      expect(showsPasteKeys(TRICKY_FORM_1_IMAGES)).toBe(false);
+      noteField('Tricky form 1: English prompt').focus();
+      await waitFor(() => expect(showsPasteKeys(TRICKY_FORM_1_IMAGES)).toBe(true));
       expect(showsPasteKeys()).toBe(false);
     });
 
     test('takes a file dropped on the prompt', async () => {
-      await renderWithVariants();
-      await dropFiles([png], noteField('Variant 1: English prompt'));
-      expect(await imagesWidget(VARIANT_1_IMAGES).findByRole('img')).toBeTruthy();
+      await renderWithTrickyForms();
+      await dropFiles([png], noteField('Tricky form 1: English prompt'));
+      expect(await imagesWidget(TRICKY_FORM_1_IMAGES).findByRole('img')).toBeTruthy();
       expect(createImageBitmap).toHaveBeenCalledOnce();
     });
 
     describe('without an answer', () => {
       test('warns that no card shows the image, until there is one', async () => {
-        await renderWithVariants();
-        noteField('Variant 1: English prompt').focus();
+        await renderWithTrickyForms();
+        noteField('Tricky form 1: English prompt').focus();
         await pasteImage();
-        await imagesWidget(VARIANT_1_IMAGES).findByRole('img');
-        const warning = /No card shows these images/;
+        await imagesWidget(TRICKY_FORM_1_IMAGES).findByRole('img');
+        const warning = /Anki won't make a card with these images/;
         expect(screen.getByText(warning)).toBeTruthy();
-        await typeInto(noteField('Variant 1: Hebrew answer, with niqqud'), 'דָּגָה');
+        await typeInto(noteField('Tricky form 1: Hebrew answer, with niqqud'), 'דָּגָה');
         expect(screen.queryByText(warning)).toBeNull();
       });
     });
@@ -294,41 +294,41 @@ describe('CardEditor', () => {
         storeMedia: () => Response.json({ filename: stored }),
       });
       await fillDag();
-      await addVariant();
-      await typeInto(noteField('Variant 1: English prompt'), 'female fish');
-      noteField('Variant 1: English prompt').focus();
+      await addTrickyForm();
+      await typeInto(noteField('Tricky form 1: English prompt'), 'female fish');
+      noteField('Tricky form 1: English prompt').focus();
       await pasteImage();
-      await imagesWidget(VARIANT_1_IMAGES).findByRole('img');
+      await imagesWidget(TRICKY_FORM_1_IMAGES).findByRole('img');
 
       expect(await addToDeck(requests)).toMatchObject({
-        fields: { 'Variant 1 prompt': `female fish<div><img src="${stored}"></div>` },
+        fields: { 'Tricky form 1 prompt': `female fish<div><img src="${stored}"></div>` },
       });
       expect(mediaRequests(requests)).toEqual([
         { method: 'POST', path: '/api/anki/media', body: { filename: FILENAME, data: BASE64 } },
       ]);
     });
 
-    describe('when adding after switching to a part of speech without variants', () => {
+    describe('when adding after switching to a part of speech without tricky forms', () => {
       test('neither stores the image nor sends it', async () => {
-        const requests = await renderWithVariants();
-        noteField('Variant 1: English prompt').focus();
+        const requests = await renderWithTrickyForms();
+        noteField('Tricky form 1: English prompt').focus();
         await pasteImage();
-        await imagesWidget(VARIANT_1_IMAGES).findByRole('img');
+        await imagesWidget(TRICKY_FORM_1_IMAGES).findByRole('img');
 
         await choosePartOfSpeech('Adverb');
-        expect(await addToDeck(requests)).toMatchObject({ fields: { 'Variant 1 prompt': '' } });
+        expect(await addToDeck(requests)).toMatchObject({ fields: { 'Tricky form 1 prompt': '' } });
         expect(mediaRequests(requests)).toEqual([]);
       });
 
       test('keeps the image for switching back', async () => {
-        await renderWithVariants();
-        noteField('Variant 1: English prompt').focus();
+        await renderWithTrickyForms();
+        noteField('Tricky form 1: English prompt').focus();
         await pasteImage();
-        await imagesWidget(VARIANT_1_IMAGES).findByRole('img');
+        await imagesWidget(TRICKY_FORM_1_IMAGES).findByRole('img');
 
         await choosePartOfSpeech('Adverb');
         await choosePartOfSpeech('Other');
-        expect(imagesWidget(VARIANT_1_IMAGES).getAllByRole('img')).toHaveLength(1);
+        expect(imagesWidget(TRICKY_FORM_1_IMAGES).getAllByRole('img')).toHaveLength(1);
       });
     });
   });

@@ -37,7 +37,7 @@ import { createOptionalFields } from './fields/optional-fields.svelte.ts';
 import ReadingHint from './fields/ReadingHint.svelte';
 import { createReadingHint } from './fields/reading-hint.svelte.ts';
 import TextField from './fields/TextField.svelte';
-import VariantsRow from './fields/VariantsRow.svelte';
+import TrickyFormsRow from './fields/TrickyFormsRow.svelte';
 import GrammarInputs from './grammar/GrammarInputs.svelte';
 import Header from './header/Header.svelte';
 import { createDeckWords } from './meanings/deck-words.svelte.ts';
@@ -323,8 +323,8 @@ $effect(() => keepWordInProgress(wordInProgress));
           bind:answered={examplesAnswered}
           {onclaudeoff}
         />
-        {#if optionalFields.variants.length > 0}
-          <VariantsRow
+        {#if optionalFields.trickyForms.length > 0}
+          <TrickyFormsRow
             {optionalFields}
             {partOfSpeech}
             edits={draft.edits}
@@ -340,14 +340,15 @@ $effect(() => keepWordInProgress(wordInProgress));
             onedit={optionalFields.setEdit}
           />
         {/if}
-        <!-- Each label says what the field does, since its row and help don't show yet. Once a variant
+        <!-- Each label says what the field does, since its row and help don't show yet. Once a tricky form
              shows, its row offers the next. -->
-        {@const offersVariant = optionalFields.variants.length === 0 && optionalFields.variantWaits}
-        {#if offersVariant || !optionalFields.commentsShown}
+        {@const offersTrickyForm =
+          optionalFields.trickyForms.length === 0 && optionalFields.trickyFormWaits}
+        {#if offersTrickyForm || !optionalFields.commentsShown}
           <Row name="More">
             <div class="flex flex-wrap gap-2 text-sm @lg:pt-1">
-              {#if offersVariant}
-                <button type="button" onclick={optionalFields.showVariant}>
+              {#if offersTrickyForm}
+                <button type="button" onclick={optionalFields.showTrickyForm}>
                   + Add a card for a tricky form
                 </button>
               {/if}

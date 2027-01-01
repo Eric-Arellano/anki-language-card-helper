@@ -14,12 +14,12 @@ carry as comments.
   recordings play. `Binyan` tells a verb, since only a verb has one. The two run together, since no
   field holds the past alone. With `Answer pointed` blank, a verb speaks `Word pointed` too.
 - **On a back, the pictures come after the answer and its forms**, so they never push the answer off
-  a phone's screen. The Writing and variant backs therefore repeat their front's fields rather
-  than show `{{FrontSide}}`, which also drops the line that says what to do.
+  a phone's screen. The backs of Writing and of a tricky form therefore repeat their front's fields
+  rather than show `{{FrontSide}}`, which also drops the line that says what to do.
 - **A back falls back to `Word pointed` when `Answer pointed` is blank**, as in a word typed in Anki
   rather than the card helper. Without that, the card would show no Hebrew answer.
 - **A word may have no niqqud**, like slang that Wiktionary lacks. The Reading and Writing backs then
-  show `Answer`, which the Listening back shows anyway, and a variant's back names `Word`. With no
+  show `Answer`, which the Listening back shows anyway, and a tricky form's back names `Word`. With no
   recording either, a back has no play button, and Anki makes no Listening card. *Rejected: speaking
   `Word`, because the voice would guess the vowels.*
 - **A noun keeps its טוב on every back**, so each review repeats the gender in a real phrase.
@@ -38,13 +38,13 @@ carry as comments.
 - **The Reading hint shows only on the Reading card**, whose back repeats it with its front. On the
   other backs the answer already says which word it is. Its `<bdi>` names no language, because a hint
   can be in Hebrew or English.
-- **The variant backs always speak their answer**, since a variant never has a recording.
+- **A tricky form's back always speaks its answer**, since a tricky form never has a recording.
 - **The play button sits inside the pointed answer's line** on every back, so it reads as that
   word's sound, and the Styling sizes it there. The Listening front wraps its button in
   `.listening-prompt`, which makes it large, since it is that card's one control.
-- **A variant's back names the word it is a form of**, from `Word pointed`, since the variant's
+- **A tricky form's back names the word it is a form of**, from `Word pointed`, since the tricky form's
   answer alone doesn't say which card it belongs with.
-- **A variant's front says which words it isn't a form of**, from `Meanings`, which names the deck's other
+- **A tricky form's front says which words it isn't a form of**, from `Meanings`, which names the deck's other
   words, so the line stays right when a save changes them. It names those of every meaning, even when its
   prompt is about one. The template hides the field itself, so a Styling that someone edited doesn't show
   the English there. *Rejected: “also” on the back, as the other backs say, because the names aren't in the

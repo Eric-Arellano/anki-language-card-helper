@@ -30,24 +30,24 @@ describe('cardsMadeBy', () => {
     expect(cardsMadeBy(fromAnkiFields(values))).toHaveLength(count);
   });
 
-  describe('for a word with a variant', () => {
+  describe('for a word with a tricky form', () => {
     const kelev = fromAnkiFields(realNote('כלב'));
 
-    test("makes the variant's card", () => {
-      expect(cardsMadeBy(kelev)).toEqual(['Reading', 'Writing', 'Listening', 'Variant 1']);
+    test("makes the tricky form's card", () => {
+      expect(cardsMadeBy(kelev)).toEqual(['Reading', 'Writing', 'Listening', 'Tricky form 1']);
     });
 
     test.each<[string, FieldValues]>([
-      ['its answer', { variant1Answer: '' }],
-      ['its prompt', { variant1Prompt: '' }],
-      ['all but a line break in its answer', { variant1Answer: ' <br> ' }],
-      ['all but an empty line in its answer', { variant1Answer: '<div><br></div>' }],
-    ])('makes no variant card without %s', (_, blanked) => {
+      ['its answer', { trickyForm1Answer: '' }],
+      ['its prompt', { trickyForm1Prompt: '' }],
+      ['all but a line break in its answer', { trickyForm1Answer: ' <br> ' }],
+      ['all but an empty line in its answer', { trickyForm1Answer: '<div><br></div>' }],
+    ])('makes no card for a tricky form without %s', (_, blanked) => {
       expect(cardsMadeBy({ ...kelev, ...blanked })).toEqual(['Reading', 'Writing', 'Listening']);
     });
 
-    test('makes the second variant card once it has an answer and a prompt', () => {
-      const both = { ...kelev, variant2Prompt: 'male dogs', variant2Answer: 'כְּלָבִים' };
+    test("makes the second tricky form's card once it has an answer and a prompt", () => {
+      const both = { ...kelev, trickyForm2Prompt: 'male dogs', trickyForm2Answer: 'כְּלָבִים' };
       expect(cardsMadeBy(both)).toEqual(CARD_TYPES);
     });
   });
@@ -83,18 +83,18 @@ describe('cardsMadeBy', () => {
 
 describe('cardsAddedBy', () => {
   const kelev = fromAnkiFields(realNote('כלב'));
-  const withoutVariant = { ...kelev, variant1Answer: '' };
+  const withoutTrickyForm = { ...kelev, trickyForm1Answer: '' };
 
   test('adds every card of a new note', () => {
-    expect(cardsAddedBy({}, kelev)).toEqual(['Reading', 'Writing', 'Listening', 'Variant 1']);
+    expect(cardsAddedBy({}, kelev)).toEqual(['Reading', 'Writing', 'Listening', 'Tricky form 1']);
   });
 
   test('adds only the cards an edit makes possible', () => {
-    expect(cardsAddedBy(withoutVariant, kelev)).toEqual(['Variant 1']);
+    expect(cardsAddedBy(withoutTrickyForm, kelev)).toEqual(['Tricky form 1']);
   });
 
   test('adds none when a field empties', () => {
-    expect(cardsAddedBy(kelev, withoutVariant)).toEqual([]);
+    expect(cardsAddedBy(kelev, withoutTrickyForm)).toEqual([]);
   });
 });
 

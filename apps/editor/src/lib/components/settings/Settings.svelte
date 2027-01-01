@@ -36,8 +36,8 @@ let {
 
 let claudeSection: HTMLElement | undefined = $state();
 
-// Two sections above Claude show only once Anki answers, and would push Claude back out of view.
-let sectionsToRead = 2;
+// Each section above Claude grows once Anki answers, and would push Claude back out of view.
+let sectionsToRead = 3;
 async function onread() {
   sectionsToRead -= 1;
   if (!startAtClaude || sectionsToRead > 0) return;
@@ -55,7 +55,7 @@ async function onread() {
   </header>
   <AnkiCheckUp {onread} />
   <!-- Above the study time, which counts cards, so the learner first sees what a card is. -->
-  <CardTypeSettings {cardTypesOff} onchange={oncardtypeschange} />
+  <CardTypeSettings {cardTypesOff} onchange={oncardtypeschange} {onread} />
   <StudyTimeSettings {onread} />
   <div bind:this={claudeSection}>
     <ClaudeSettings access={claude} onchange={onclaudechange} />

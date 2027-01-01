@@ -34,7 +34,7 @@ describe('CardEditor', () => {
       expect((screen.getByRole('radio', { name: 'Masculine' }) as HTMLInputElement).checked).toBe(
         true,
       );
-      expect(noteField('Variant 1: English prompt').value).toBe('female dog');
+      expect(noteField('Tricky form 1: English prompt').value).toBe('female dog');
     });
 
     test('shows its stored images and recording, as Anki gives them', async () => {

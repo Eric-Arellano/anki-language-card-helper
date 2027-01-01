@@ -11,13 +11,13 @@ import { pluralWithTov } from '../parts-of-speech/tov.ts';
 type PluralHint = {
   plural: string;
   reason: IrregularPlural;
-  // What a variant card for it could ask for, pointed: `שֻׁלְחָנוֹת טוֹבִים` or `בָּתִּים`.
+  // What a card for it could ask for, pointed: `שֻׁלְחָנוֹת טוֹבִים` or `בָּתִּים`.
   answer: string;
-  // The English a variant card for it could show, `good tables` or `houses`, or blank when unknown.
+  // The English that card could show, `good tables` or `houses`, or blank when unknown.
   prompt: string;
 };
 
-/** The plurals in `noun` irregular enough to suggest a variant card for, the human to decide. */
+/** The plurals in `noun` irregular enough to suggest a card for, the human to decide. */
 export function pluralHints(
   noun: NounDraft,
   pointed: string,

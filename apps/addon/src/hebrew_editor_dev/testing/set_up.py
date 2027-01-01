@@ -21,13 +21,13 @@ from hebrew_editor_dev.sandbox.collection import (
 )
 from hebrew_editor_dev.testing.contract import Ask
 
-# With a variant, so the word makes a card of each kind.
+# With a tricky form, so the word makes a card of each kind.
 DAG = {
     "Word": "דג",
     "Word pointed": "דָּג",
     "Meanings": "fish",
-    "Variant 1 prompt": "fish (plural)",
-    "Variant 1 answer": "דָּגִים",
+    "Tricky form 1 prompt": "fish (plural)",
+    "Tricky form 1 answer": "דָּגִים",
 }
 KELEV = {"Word": "כלב", "Word pointed": "כֶּלֶב"}
 

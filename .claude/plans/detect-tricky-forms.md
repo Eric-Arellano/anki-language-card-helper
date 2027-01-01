@@ -1,17 +1,17 @@
 # Detect a word's tricky forms, in place of blank variant boxes
 
-**Order**: PRs 1 to 3 in sequence, then PRs 4 to 7 in parallel, then PR 8.
+**Order**: PRs 1 and 2 in sequence, then PRs 3 to 6 in parallel, then PR 7.
 
-PR 3 waits for the open question of where the offers go. PRs 1 and 2 don't depend on it.
+PR 2 waits for the open question of where the offers go. PR 1 doesn't depend on it.
 
 ## Context
 
-A “variant”, as the app calls it today, is one more card for a single form of a word, such as “good tables” for
-שולחנות טובים. A learner gets one in two ways. The app notices an irregular plural and offers to fill a variant in, or
+A word can have a card for a “tricky form”, a single form that is hard to guess, such as “good tables” for
+שולחנות טובים. A learner gets one in two ways. The app notices an irregular plural and offers to fill a card in, or
 the learner clicks “+ Add a card for a tricky form” and writes both sides.
 
 The button asks a beginner to know which forms are tricky, and to write them with niqqud. The Reading hint had the same
-problem, and now the app finds the words that need one. This plan does the same for variants. The app finds more kinds of
+problem, and now the app finds the words that need one. This plan does the same for tricky forms. The app finds more kinds of
 tricky form, says why each is tricky, and offers a card in one click. Then the button goes.
 
 ### What was established
@@ -19,8 +19,8 @@ tricky form, says why each is tricky, and offers a card in one click. Then the b
 Measured on 2026-12-31, on my deck's 115 words (read-only), the local index and a public list of the 50,000 most frequent
 spellings in film subtitles:
 
-- **Detection already finds most variants I made.** 19 of my words have one, all of them nouns. The rule for plurals finds
-  17. It misses כלבה, which PR 4 finds, and מכוניות, which is regular. No word has a second variant.
+- **Detection already finds most tricky forms I chose.** 19 of my words have one, all of them nouns. The rule for plurals finds
+  17. It misses כלבה, which PR 3 finds, and מכוניות, which is regular. No word has a second one.
 - **All 4 suggestions I left were compounds of בית**, such as בית ספר, whose plural I already practice with בית.
 - **I drop the “good” where the ending agrees with the gender.** I wrote “houses” for בתים, not “good houses”.
 - **About 1 in 6 common nouns has an irregular plural by the rule in `plural.ts`**: 81 of the 492 that have a plural and a gender,
@@ -43,17 +43,17 @@ spellings in film subtitles:
 - **Wiktionary lacks some prepositions with “me”**: it has איתי, אותי and אליי, but not ממני, כמוני or לפניי.
 - **Phrases can't be detected.** Wiktionary lists another form for 3 of its 350, and ברוך הבא is the only common one.
 
-Too few variant cards have been reviewed to say whether they are hard: 8 reviews, with 14 of the 19 cards still new.
+Too few of these cards have been reviewed to say whether they are hard: 8 reviews, with 14 of the 19 cards still new.
 
 Tried in throwaway collections on Anki 26.09.5:
 
-- **Anki can put a field in an attribute**, as `data-form="{{text:Variant 1 answer}}"`, and drops its HTML. A straight
+- **Anki can put a field in an attribute**, as `data-form="{{text:Tricky form 1 answer}}"`, and drops its HTML. A straight
   double quote in the field, as in דו"ח, ends the attribute early.
-- **Renaming fields and card types is safe.** It asks for no full sync, and every card keeps its schedule. Anki writes the new
-  field names into the templates itself, even one that the learner edited. One Undo takes it back. New template text can
-  go in with the same update.
-- **A shared deck still imports into the one note type**, whether the sender, the receiver, both or neither had renamed.
-  Where only the sender had, the import renamed the receiver's too.
+- **Renaming fields and card types by hand is safe.** It asks for no full sync, and every card keeps its schedule. Anki
+  writes the new field names into the templates itself.
+- **Importing a renamed deck renames the receiver's fields and card types too**, and keeps their schedule, when their note
+  type came from the sender's deck. A note type that the receiver's own add-on made stays as it was, and the import
+  adds a second one, “Hebrew+”.
 
 ## Decisions
 
@@ -65,7 +65,7 @@ Tried in throwaway collections on Anki 26.09.5:
   cards too. Examples are ברוכה הבאה, אשתי and קח. *Rejected: a list of the word's forms to choose from, because it keeps the
   idea that a beginner has to understand. Rejected: the button for phrases alone, because it is for very few words.*
 - **The offers go under the name “Tricky forms”**, in one place that shows only when the app finds a form, or the word already has
-  such a card. That place takes over from both the box under “Grammar” and the “Variants” row.
+  such a card. That place takes over from both the box under “Grammar” and the “Tricky forms” row.
 - **Open:** where in the form that place is. Under “Grammar”, each offer would sit beside the form it is about. In “Make your cards
   better”, it would sit with the other optional parts. I may also remove the line “Your word needs only the parts above”, and
   then nothing would keep an optional part out of the top of the form. The answer may move Comments too, so settle both together.
@@ -76,15 +76,12 @@ Tried in throwaway collections on Anki 26.09.5:
   > ☐ Add a card for שֻׁלְחָנוֹת טוֹבִים, “good tables”
 
 - **Checking the box shows the English and the Hebrew to edit, and a place for images.** Unchecking empties them. The box counts as
-  checked while a variant's answer holds the form, as `PluralHints.svelte` works out now, so nothing records it.
+  checked while a tricky form's answer holds the form, as `PluralHints.svelte` works out now, so nothing records it.
 - **A form that Anki already has a card for shows its fields with no checkbox**, because emptying a field doesn't remove the card from Anki.
 - **A word shows at most two offers**, since the note type has room for two. A plural comes before a feminine.
-- **“Variant” becomes “tricky form” everywhere**: in the card helper, on the site, in the code and in Anki. The fields are “Tricky form
-  1 prompt” and “Tricky form 1 answer”, and the card is “Tricky form 1”. The name says what the card is for, and the review
-  then names the card as Anki does.
-- **The add-on renames them in Anki on the next add or save**, as it updates the templates, so no learner does anything.
-  *Rejected: asking the learner to rename them, because the card helper would refuse to work until they did. Rejected: leaving
-  Anki's names, because the same card would then have two.*
+- **The add-on has no code for Anki's old names**, “Variant 1” and its fields, because only my partner and I have them. I
+  rename mine by hand, and my partner gets the new names by importing my deck. *Rejected: having the add-on rename
+  them, because every learner would carry code that two people need once.*
 
 ### Which forms
 
@@ -134,24 +131,7 @@ Tried in throwaway collections on Anki 26.09.5:
 - **A verb's back lists its present and future too**, which is where “he” shows. A noun's doesn't, since its one line would repeat
   the answer.
 
-## PR 1: Rename variants to tricky forms
-
-A prefactor. Only names change.
-
-- The fields, card types, template files and code identifiers, such as `VARIANT_ANSWERS`, take the new name. So do the labels in the
-  form, Claude's prompts and the site.
-- `set_up.py` renames our fields and card types that still have the old names, in the same update as the templates.
-  `versions.json` keeps the old hashes under the new file names, so a template nobody edited is still recognized.
-- Until that first write, Anki holds the old names. `find_fields_problem` accepts them, and `anki_reads.py` answers with the new
-  ones. Otherwise a word opened before the write would seem to have no tricky form.
-- The old names stay in one map, marked for removal once both our Ankis are renamed.
-- Take the snapshot and the fixtures again from my Anki after it is renamed, since a fixture is real data. Until then,
-  the tests of the rename read today's fixtures, which hold the old names.
-- `AGENTS.md` says that `set_up.py` never changes a template someone edited. A rename changes the field names in one, so say so.
-- Tests: in `tests/set_up/`, a collection with the old names keeps its cards, their schedule and an edited template, asks for no full
-  sync, and one Undo takes back both the rename and the word. In `test_anki_reads.py`, a word read before the rename.
-
-## PR 2: Say on the card why a form is tricky
+## PR 1: Say on the card why a form is tricky
 
 - Both tricky form backs show `Answer pointed` in its gender's color after “a form of”. They fall back to `Word pointed`, then `Word`,
   as the other backs do.
@@ -165,25 +145,25 @@ A prefactor. Only names change.
 - Tests: `test_card_templates.py` for the fallbacks and a verb's forms. Card screenshots of a masculine noun, a feminine one
   and a verb, since only a browser runs the Styling.
 
-## PR 3: Offer tricky forms in one place
+## PR 2: Offer tricky forms in one place
 
-- Settle the open question first. One component then takes the place of `VariantsRow.svelte` and `PluralHints.svelte`, with the
-  offers and checkboxes above. The button for blank boxes still works until PR 8.
-- `pluralHints` becomes one kind in a function for all kinds, in `packages/card/src/checks/`, so that PRs 4 to 7 each add a kind.
+- Settle the open question first. One component then takes the place of `TrickyFormsRow.svelte` and `PluralHints.svelte`, with the
+  offers and checkboxes above. The button for blank boxes still works until PR 7.
+- `pluralHints` becomes one kind in a function for all kinds, in `packages/card/src/checks/`, so that PRs 3 to 6 each add a kind.
   A kind gives the form, its reason, the English and the answer.
 - A compound asks Anki once whether the deck has its first word, through the allowlisted `findNotes`.
 - A checked form with no English says so: “Write the English for כַּלְבָּה. Without the English, Anki won't make the card.” Today such a
   word silently gets no card.
-- `choose-cards-per-word.md` says that a variant has no checkbox. It now means none in the review.
+- `choose-cards-per-word.md` says that a tricky form has no checkbox. It now means none in the review.
 - Tests: a unit test for the two-offer limit and the order. A module test for checking, unchecking, and a form that Anki has a card
   for. A component test that a checked box reaches the note, and one for a compound with and without its first word in the deck.
   They replace the tests of the “Use … as” button.
-- Screenshots: the `unusual-variants` spec becomes `tricky-forms`. It has an offer, a checked offer and a form that Anki has a
+- Screenshots: the `tricky-forms` spec has an offer, a checked offer and a form that Anki has a
   card for, at both widths.
 - The site: “Practice an irregular form” in `better-cards.mdx`, “Forms that are easy to get wrong” in `cards.mdx`, and
-  `/refresh-showcase` for `extras-variant`.
+  `/refresh-showcase` for `extras-tricky-form`.
 
-## PR 4: Offer a feminine that sounds different
+## PR 3: Offer a feminine that sounds different
 
 - One function compares a masculine and its feminine, for nouns and adjectives. It flags “o” that becomes “u”, and a first
   segol that becomes another sound. A segol that becomes a tsere isn't flagged, since both are “e”.
@@ -197,7 +177,7 @@ A prefactor. Only names change.
 - Tests: unit tests for כלב, מלך, דוב, אדום and מתוק, and for חתול, גדול, שף and בן זוג, which aren't flagged. One for a noun whose
   feminine has no entry.
 
-## PR 5: Offer a verb's future
+## PR 4: Offer a verb's future
 
 - The index keeps the pointed future for “I”, so `INDEX_SCHEMA_VERSION` and the add-on's copy go up, and a release needs the new
   dictionary, as the README says.
@@ -214,7 +194,7 @@ A prefactor. Only names change.
   two “I” forms, a verb in the deck with no entry picked, a meaning with “To” and one without “to”. The
   dictionary's own test covers the new fact.
 
-## PR 6: Make a number's feminine the word
+## PR 5: Make a number's feminine the word
 
 - For a Wiktionary number with a feminine, `candidate.ts` makes the feminine the word. Its spelling without niqqud is the title of
   the feminine's own entry. שמונה has no entry for its feminine, but both genders share one spelling there. Without either, the
@@ -227,7 +207,7 @@ A prefactor. Only names change.
 - Tests: שלוש, שלושה and “three” all fill in שלוש. One each for שמונה, עשר, 13, which has two spellings of its feminine, and 20, which has one
   form.
 
-## PR 7: Offer a preposition with “me”
+## PR 6: Offer a preposition with “me”
 
 - The list holds each preposition's form with niqqud and its English, such as “with me”. Each is checked against Pealim, and
   against Wiktionary where it has the form. The PR says where each came from.
@@ -235,43 +215,45 @@ A prefactor. Only names change.
 - The offer goes by the word and the part of speech, so עם, “a people”, gets none.
 - Tests: one on the list, one that isn't, and the noun עם.
 
-## PR 8: Remove the button for blank boxes
+## PR 7: Remove the button for blank boxes
 
-- “+ Add a card for a tricky form” and “+ Another variant” go. So does what only they used: `showVariant` and `variantWaits` in
-  `optional-fields.svelte.ts`, and the help in `field-help.ts` on how to write one.
+- “+ Add a card for a tricky form” and “+ Add a card for another tricky form” go. So does what only they used:
+  `showTrickyForm` and `trickyFormWaits` in `optional-fields.svelte.ts`, and the help in `field-help.ts` on how to write one.
 - `writing-for-learners.md` names tricky forms beside the Reading hint, as a part with no button because the app knows which words
   need it.
 - The site says to add any other form as its own word. That covers “Practice the female form of a word” in `better-cards.mdx`.
 - Tests: a word with no tricky form shows nothing about them, which replaces the test of the buttons. The screenshot specs that use
-  `addVariant` start from a word with an offer.
+  `addTrickyForm` start from a word with an offer.
 
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`, and the screenshot specs of the sections it changes.
-- PRs 1, 2 and 5: `pnpm build`, then `just lint && just check && just test`.
-- PRs 4 to 7: run the new rule over the index's common words, and read what it flags. If more than about 1 in 5 looks
+- PRs 1 and 4: `pnpm build`, then `just lint && just check && just test`.
+- PRs 3 to 6: run the new rule over the index's common words, and read what it flags. If more than about 1 in 5 looks
   regular, fix the rule before the offer ships.
-- PR 1, in `just sandbox-anki`: start from a collection with the old names, open a word that has a variant, and save it. Then check
-  the names in Browse and the card's schedule.
-- PR 2, in `just sandbox-anki`: a card made before the update shows the new back.
-- PR 3, in `pnpm sandbox`: add שולחן with its card, reopen it, and check that the fields show with no checkbox.
+- PR 1, in `just sandbox-anki`: a card made before the update shows the new back.
+- PR 2, in `pnpm sandbox`: add שולחן with its card, reopen it, and check that the fields show with no checkbox.
 
 ## Reworking my deck
 
-These are mine to do. My partner's Anki needs steps 1 to 3 too. We share no deck until both have the new version, because the old card
-helper stops at a field whose name it doesn't know, and an import can rename the fields there.
+These are mine to do, and my partner's Anki needs steps 1 and 5. We share no deck until both have the new version, because the old
+card helper stops at a field whose name it doesn't know, and an import can rename the fields there.
 
 1. Check my partner's Styling first, as `tell-same-english-words-apart.md` says under “Moving our cards”. If the card helper takes
    it for an edit, it never gets the line that says why a plural misleads. Mine matched a recorded version on 2026-12-31.
-2. Install the release that has PRs 1 and 2, and add or save any word. That renames the fields and updates the cards. It needs no
-   full sync.
-3. Check in Browse that a card is named “Tricky form 1”. Then sync every device.
-4. Once PR 5 is released, open these 7 verbs, and check the box for each one's future: ללמוד, לאכול, ללכת, לשבת, לדעת, לקחת and לתת.
+2. Install the release with the new names. The card helper will then say that the “Hebrew” note type has fields it doesn't know.
+3. In Anki, choose Tools › Manage Note Types, and select “Hebrew”. Click “Fields”, and rename the four “Variant” fields, such as “Variant 1
+   prompt” to “Tricky form 1 prompt”. Then click “Cards”, and rename the card types “Variant 1” and “Variant 2” to “Tricky form 1” and
+   “Tricky form 2”.
+4. Add or save a word, which updates the cards. Then sync every device.
+5. Export my deck. On my partner's computer, install the same release, import the deck, and sync. If a “Hebrew+” note type shows
+   up, rename the fields and card types there by hand instead, as in step 3.
+6. Once PR 4 is released, open these 7 verbs, and check the box for each one's future: ללמוד, לאכול, ללכת, לשבת, לדעת, לקחת and לתת.
    Where no box shows, pick the verb's Wiktionary entry first.
-5. Change אישה to ask for “good women”, נָשִׁים טוֹבוֹת. Its plural ends in ־ים, and only an answer with טוֹבוֹת gets the line that says so.
-6. Decide whether מכוניות is worth its card, since the plural is regular. To drop the card, empty both fields, save, and then
+7. Change אישה to ask for “good women”, נָשִׁים טוֹבוֹת. Its plural ends in ־ים, and only an answer with טוֹבוֹת gets the line that says so.
+8. Decide whether מכוניות is worth its card, since the plural is regular. To drop the card, empty both fields, save, and then
    choose Tools › Empty Cards in Anki.
-7. Add the numbers after PR 6, so that each starts from its feminine.
+9. Add the numbers after PR 5, so that each starts from its feminine.
 
 11 of my 19 cards get the line that says why with no change: רחוב, שדה תעופה, מלון, אבא, כיסא, שולחן, עיפרון, ציפור, כנף, עיר and דרך.
 

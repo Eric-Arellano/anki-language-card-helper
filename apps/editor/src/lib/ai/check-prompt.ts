@@ -4,7 +4,7 @@ import { FIELDS, type FieldKey, type PartOfSpeech } from '@anki-hebrew/anki/note
 import type { Homograph } from '@anki-hebrew/card/checks/homographs.ts';
 import type { StructuredRequest } from '@anki-hebrew/claude/client.ts';
 import { z } from 'zod';
-import { FIELD_HELP, guidanceText, VARIANTS_HELP } from '#lib/field-help.ts';
+import { FIELD_HELP, guidanceText, TRICKY_FORMS_HELP } from '#lib/field-help.ts';
 import { homographLines } from './homographs.ts';
 import { type CheckRequest, noteText } from './note-text.ts';
 import { PREPOSITION_RULES } from './verb-prepositions.ts';
@@ -17,10 +17,10 @@ export const JUDGED_FIELDS = [
   'gender',
   'binyan',
   'readingHint',
-  'variant1Prompt',
-  'variant1Answer',
-  'variant2Prompt',
-  'variant2Answer',
+  'trickyForm1Prompt',
+  'trickyForm1Answer',
+  'trickyForm2Prompt',
+  'trickyForm2Answer',
   'examples',
   'comments',
 ] as const satisfies readonly FieldKey[];
@@ -96,7 +96,7 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
       '- One card shows the Hebrew without niqqud, with the Reading hint under it, and asks ' +
       'for its meaning.\n' +
       '- Another shows the Meanings, and asks for the Hebrew.\n' +
-      '- Each variant is a card of its own: its prompt is shown, in English, and its answer is ' +
+      '- Each tricky form is a card of its own: its prompt is shown, in English, and its answer is ' +
       'the Hebrew to recall.\n' +
       '- Under the answer, Answer pointed shows the word with niqqud, after a noun the טוֹב that ' +
       'agrees with it, and after a verb its past for “he”, which the card asking for the Hebrew ' +
@@ -109,7 +109,7 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
       'The other fields have this help beside each. The learner wrote them, or had Claude suggest ' +
       'the Examples:\n' +
       `- Reading hint: ${guidanceText(FIELD_HELP.readingHint[partOfSpeech])}\n` +
-      `- Variants: ${VARIANTS_HELP}\n` +
+      `- Tricky forms: ${TRICKY_FORMS_HELP}\n` +
       `- Examples: ${guidanceText(FIELD_HELP.examples[partOfSpeech])}\n` +
       `- Comments: ${guidanceText(FIELD_HELP.comments)}`,
 
@@ -118,7 +118,7 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
     'Look for these, and nothing else:\n' +
       '- A meaning in the Meanings that the word, as it is pointed, doesn’t have, such as ' +
       'one that belongs to another word with the same spelling.\n' +
-      '- Hebrew in the Examples, the Reading hint or a variant’s answer that is wrong, or ' +
+      '- Hebrew in the Examples, the Reading hint or a tricky form’s answer that is wrong, or ' +
       'that a native speaker in today’s Israel wouldn’t say: a wrong word, a wrong agreement or ' +
       'preposition, or stilted phrasing.\n' +
       '- An example whose English doesn’t say what its Hebrew says.\n' +
@@ -134,7 +134,7 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
       'another word for part of it, when nothing in the meaning says which part is meant. For ' +
       'לדעת, “to know” alone could be to know a person, which is להכיר, so its rewrite is “to ' +
       'know (a fact)”.\n' +
-      '- A variant whose answer doesn’t answer its prompt.\n' +
+      '- A tricky form whose answer doesn’t answer its prompt.\n' +
       '- A Gender or Binyan that an example contradicts, like an adjective agreeing as if the ' +
       'noun were the other gender. Report it under the field you think is wrong.\n' +
       '- A comment that is wrong about the word, its usage or its spelling.',

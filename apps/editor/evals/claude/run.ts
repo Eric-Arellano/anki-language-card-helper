@@ -30,16 +30,18 @@ import { withPromptCache } from './prompt-cache.ts';
 import { SUGGEST_CASES } from './suggest/cases.ts';
 import { gradeSuggestions } from './suggest/grade.ts';
 
-// `dollarsEach` is about what a case costs before caching.
+// `dollarsPerCall` is about what the app would pay, which is more than an eval does.
 type Kind = {
-  dollarsEach: number;
+  callsPerCase: number;
+  dollarsPerCall: number;
   isForReading?: true;
   cases: () => EvalCase[] | Promise<EvalCase[]>;
 };
 
 const KINDS: Record<string, Kind> = {
   check: {
-    dollarsEach: 0.014,
+    callsPerCase: 1,
+    dollarsPerCall: 0.014,
     cases: () =>
       CHECK_CASES.map((c) => ({
         name: c.name,
@@ -47,7 +49,8 @@ const KINDS: Record<string, Kind> = {
       })),
   },
   meanings: {
-    dollarsEach: 0.02,
+    callsPerCase: 1,
+    dollarsPerCall: 0.02,
     cases: () =>
       MEANINGS_CASES.map((c) => ({
         name: c.name,
@@ -55,7 +58,8 @@ const KINDS: Record<string, Kind> = {
       })),
   },
   suggest: {
-    dollarsEach: 0.01,
+    callsPerCase: 1,
+    dollarsPerCall: 0.01,
     isForReading: true,
     cases: () =>
       SUGGEST_CASES.map((c) => ({
@@ -63,9 +67,19 @@ const KINDS: Record<string, Kind> = {
         grade: async (claude) => gradeSuggestions(c, await suggest(c.request, claude)),
       })),
   },
-  fill: { dollarsEach: 0.04, isForReading: true, cases: () => fillCases(USUAL_WORDS) },
+  fill: {
+    callsPerCase: 3,
+    dollarsPerCall: 0.0135,
+    isForReading: true,
+    cases: () => fillCases(USUAL_WORDS),
+  },
   // Apart from `fill`, since it costs three times as much.
-  'fill-more': { dollarsEach: 0.04, isForReading: true, cases: () => fillCases(MORE_WORDS) },
+  'fill-more': {
+    callsPerCase: 3,
+    dollarsPerCall: 0.0135,
+    isForReading: true,
+    cases: () => fillCases(MORE_WORDS),
+  },
 };
 
 // A few calls at a time, so that a run takes about a minute without tripping the rate limit.
@@ -154,7 +168,8 @@ if (answers.length > 0) {
 }
 const missing = results.length - graded.length;
 if (missing > 0) {
-  const most = (missing * kind.dollarsEach).toFixed(2);
+  const calls = results.length * kind.callsPerCase - answers.length;
+  const most = (calls * kind.dollarsPerCall).toFixed(2);
   console.log(
     `${missing} more need an answer that isn't saved. Add --pay to ask, for at most about $${most}.`,
   );

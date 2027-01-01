@@ -99,7 +99,7 @@ On 2026-12-28 I also looked up 216 in English.
   looks words up and shows the list. *Rejected: a Claude Code skill or any other agent, because it could reach the rest of
   the computer, only I could use it, and it does nothing here that the app can't.*
 - **Niqqud never comes from Claude.** Claude picks a Wiktionary entry or form by its number, and the app copies the
-  pointed text. A variant that is a phrase is several such picks.
+  pointed text. A tricky form that is a phrase is several such picks.
 - **The words land in the same list as typed ones.** Claude is told the words the learner typed, so that it doesn't
   repeat them, and it never changes them.
 - **A topic doesn't send the deck to Claude.** The app itself marks a word that is already there.
@@ -109,8 +109,8 @@ On 2026-12-28 I also looked up 216 in English.
   clearly what the list now is.*
 - **One click runs up to three calls**, with lookups in between:
   1. Claude lists the words.
-  2. Given their entries, Claude settles each word: its entry, which of its definitions the topic means, and any variant.
-     It may name more words to look up, such as another spelling, or the noun in a variant's phrase.
+  2. Given their entries, Claude settles each word: its entry, which of its definitions the topic means, and any tricky form.
+     It may name more words to look up, such as another spelling, or the noun in a tricky form's phrase.
   3. If it named any, Claude settles those too.
 
   *Rejected: giving Claude a lookup tool, because it would loosen the pass-through, and what a click costs would have no
@@ -150,8 +150,6 @@ On 2026-12-28 I also looked up 216 in English.
 ### Order
 
 - **PR 1 and PR 2 come before anything in `ready-made-word-sets.md`**, so that I can start on my textbook.
-- **`bring-up-writing-cards-early.md` lands before PR 2 is released.** A set adds many words at once, which today keeps a new
-  learner's Writing cards waiting for weeks.
 - **PR 3 needs `fill-in-with-claude.md`'s “Fill in the rest with Claude” in the save bar.**
 - **PR 4 and PR 5 need only PR 2**, so topics can come before PR 3. A ready-made set may cover the topic a learner
   wants, so see which topics are still missed before building them.

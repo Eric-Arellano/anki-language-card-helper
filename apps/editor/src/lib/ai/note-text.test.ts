@@ -12,8 +12,8 @@ describe('fieldTexts', () => {
       meanings: 'dog',
       gender: 'm',
       forms: 'f: כַּלְבָּה\nm.pl: כְּלָבִים\nf.pl: כְּלָבוֹת',
-      variant1Prompt: 'female dog',
-      variant1Answer: 'כַּלְבָּה',
+      trickyForm1Prompt: 'female dog',
+      trickyForm1Answer: 'כַּלְבָּה',
     });
   });
 });
@@ -31,8 +31,8 @@ describe('noteText', () => {
         '  f: כַּלְבָּה',
         '  m.pl: כְּלָבִים',
         '  f.pl: כְּלָבוֹת',
-        'Variant 1 prompt: female dog',
-        'Variant 1 answer: כַּלְבָּה',
+        'Tricky form 1 prompt: female dog',
+        'Tricky form 1 answer: כַּלְבָּה',
         'Examples:',
         '  - Hebrew: הכלב שלי גדולה.',
         '    English: My dog is big.',
@@ -64,14 +64,14 @@ describe('noteText', () => {
     );
   });
 
-  test('gives the Reading hint, a second variant and the Comments', () => {
+  test('gives the Reading hint, a second tricky form and the Comments', () => {
     const { word, wordPointed, comments } = fromAnkiFields(realNote('אמא'));
     const fields = {
       word,
       wordPointed,
       readingHint: 'אמא שלי',
-      variant2Prompt: 'mothers',
-      variant2Answer: 'אִמָּהוֹת',
+      trickyForm2Prompt: 'mothers',
+      trickyForm2Answer: 'אִמָּהוֹת',
       comments,
     };
     expect(noteText({ partOfSpeech: 'noun', fields })).toBe(
@@ -80,8 +80,8 @@ describe('noteText', () => {
         'Word: אמא',
         'Word pointed: אִמָּא',
         'Reading hint: אמא שלי',
-        'Variant 2 prompt: mothers',
-        'Variant 2 answer: אִמָּהוֹת',
+        'Tricky form 2 prompt: mothers',
+        'Tricky form 2 answer: אִמָּהוֹת',
         'Comments: Formal spelling: אימא',
       ].join('\n'),
     );

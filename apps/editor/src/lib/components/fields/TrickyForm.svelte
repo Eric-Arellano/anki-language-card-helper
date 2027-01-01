@@ -4,8 +4,8 @@ import {
   type FieldKey,
   type FieldValues,
   type PartOfSpeech,
-  VARIANT_ANSWERS,
-  type VariantPrompt,
+  TRICKY_FORM_ANSWERS,
+  type TrickyFormPrompt,
 } from '@anki-hebrew/anki/note-type.ts';
 import type { Attachment } from '@anki-hebrew/card/attachments.ts';
 import { attachmentsChange, type Held } from '@anki-hebrew/card/changed-from.ts';
@@ -25,7 +25,7 @@ let {
   images = $bindable(),
   onedit,
 }: {
-  prompt: VariantPrompt;
+  prompt: TrickyFormPrompt;
   partOfSpeech: PartOfSpeech;
   edits: FieldValues;
   held: Held<CardDraft>;
@@ -34,7 +34,7 @@ let {
   onedit: (field: FieldKey, value: string) => void;
 } = $props();
 
-const answer = $derived(VARIANT_ANSWERS[prompt]);
+const answer = $derived(TRICKY_FORM_ANSWERS[prompt]);
 const imagesLabel = $derived(`Images for ${FIELD_LABELS[prompt]}`);
 const heldImages = $derived(held?.media.promptImages[prompt]);
 const searches = $derived(promptImageSearches(ankiFieldHtmlToText(edits[prompt] ?? '')));
@@ -62,7 +62,7 @@ const searches = $derived(promptImageSearches(ankiFieldHtmlToText(edits[prompt] 
     </ChangedFrom>
     {#if images.length > 0 && (edits[answer] ?? '').trim() === ''}
       <p class="hint text-amber-400">
-        No card shows these images until this variant has a Hebrew answer.
+        Anki won't make a card with these images until you write the Hebrew answer.
       </p>
     {/if}
   {/snippet}

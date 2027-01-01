@@ -57,6 +57,14 @@ def give_preset(
         # So a new word brings one card on its first day, and the others on later days.
         config.config.bury_new = True
         config.config.bury_reviews = True
+        # “Ascending position” in Anki. Its default, “Deck”, takes a day's new cards from “Hebrew”
+        # before it looks in “Writing” inside it, so a learner who adds many words at once would
+        # wait weeks for a Writing card.
+        # *Rejected: random notes, because a word typed for this week's class could wait behind
+        # older ones by chance.*
+        config.config.new_card_gather_priority = (
+            DeckConfig.Config.NEW_CARD_GATHER_PRIORITY_LOWEST_POSITION
+        )
     _update_options(collection, deck_id, options, config, fsrs=options.fsrs)
 
 
