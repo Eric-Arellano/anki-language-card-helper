@@ -1,5 +1,4 @@
 <script lang="ts">
-import type { FieldValues } from '@anki-hebrew/anki/note-type.ts';
 import { isNoReadingHint, NO_READING_HINT } from '@anki-hebrew/card/reading-hint/reading-hint.ts';
 import type { ComponentProps } from 'svelte';
 import { HOW_TO_REPLACE_THE_DRAFT, neededReadingHintHelp } from '#lib/field-help.ts';
@@ -14,20 +13,20 @@ import TextField from './TextField.svelte';
 let {
   partOfSpeech,
   hint,
-  edits,
+  value,
   held,
   onedit,
-}: Pick<ComponentProps<typeof TextField>, 'partOfSpeech' | 'edits' | 'held' | 'onedit'> & {
+}: Pick<ComponentProps<typeof TextField>, 'partOfSpeech' | 'value' | 'held' | 'onedit'> & {
   hint: ReadingHintState;
 } = $props();
 
 // The choice of no hint is markup, so the text box and what it was show it as blank.
-function withoutMarkup(fields: FieldValues): FieldValues {
-  return isNoReadingHint(fields.readingHint ?? '') ? { ...fields, readingHint: '' } : fields;
+function withoutMarkup(text: string): string {
+  return isNoReadingHint(text) ? '' : text;
 }
 
-function fillIn(value: string) {
-  onedit('readingHint', value);
+function fillIn(text: string) {
+  onedit(text);
   // The button goes away, and would drop the focus.
   document.getElementById(inputId('readingHint'))?.focus();
 }
@@ -59,7 +58,7 @@ function fillIn(value: string) {
               isDeclined: hint.isDeclined,
             })}
           namedByTitle
-          edits={withoutMarkup(edits)}
+          value={withoutMarkup(value)}
           held={held && withoutMarkup(held)}
           {onedit}
         >
@@ -74,8 +73,7 @@ function fillIn(value: string) {
               {:else if hint.checked !== undefined}
                 <!-- The hint changes away from the checkbox that changed it. -->
                 <p class="sr-only">
-                  Your card will now show {hint.isDeclined ? 'nothing' : edits.readingHint} as its
-                  hint.
+                  Your card will now show {hint.isDeclined ? 'nothing' : value} as its hint.
                 </p>
               {:else if hint.draft !== undefined}
                 {@const { draft } = hint}

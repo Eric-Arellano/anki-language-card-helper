@@ -5,7 +5,7 @@ import TextField from './TextField.svelte';
 
 let props: Pick<
   ComponentProps<typeof TextField>,
-  'partOfSpeech' | 'edits' | 'held' | 'onedit'
+  'partOfSpeech' | 'value' | 'held' | 'onedit'
 > = $props();
 </script>
 

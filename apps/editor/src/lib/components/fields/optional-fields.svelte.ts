@@ -2,17 +2,21 @@
 // comments wait behind a button. Whatever writes into one shows it for good: a held note, typing, or the plural hint.
 // Emptying it again never pulls a field out from under the cursor.
 
-import type { FieldKey, TrickyFormPrompt } from '@anki-hebrew/anki/note-type.ts';
+import { type FieldKey, TRICKY_FORM_FIELDS } from '@anki-hebrew/anki/note-type.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import { type Example, isBlankExample } from '@anki-hebrew/card/examples.ts';
-import { fieldsShownFor } from '@anki-hebrew/card/note/shown-fields.ts';
-import { TRICKY_FORM_PROMPTS, trickyFormsUsed } from '@anki-hebrew/card/tricky-forms.ts';
+import {
+  type TrickyForm,
+  type TrickyFormText,
+  takesTrickyForms,
+  trickyFormsUsed,
+} from '@anki-hebrew/card/tricky-forms.ts';
 import { tick } from 'svelte';
 import { inputId } from '#lib/input-ids.ts';
 
 export type OptionalFields = ReturnType<typeof createOptionalFields>;
 
-/** The optional fields of `draft`, which must be a state proxy, since `setEdit` writes into it. */
+/** The optional fields of `draft`, which must be a state proxy, since filling one in writes there. */
 export function createOptionalFields({
   draft,
   inAnki,
@@ -23,16 +27,17 @@ export function createOptionalFields({
   inAnki: CardDraft | undefined;
 }) {
   const atStart = inAnki === undefined ? [draft] : [draft, inAnki];
-  let trickyFormsShown = $state(Math.max(...atStart.map(trickyFormsUsed)));
+  let trickyFormsShown = $state(
+    Math.max(...atStart.map(({ trickyForms }) => trickyFormsUsed(trickyForms))),
+  );
   let examplesShown = $state(atStart.some(({ examples }) => !examples.every(isBlankExample)));
   // Only for a learner who is about to write: examples that are already written need no help.
   let examplesHelpShown = $state(false);
-  let commentsShown = $state(atStart.some(({ edits }) => (edits.comments ?? '').trim() !== ''));
+  let commentsShown = $state(atStart.some(({ edits }) => edits.comments.trim() !== ''));
 
-  const usableTrickyForms = $derived.by(() => {
-    const fields: readonly FieldKey[] = fieldsShownFor(draft.inputs.partOfSpeech);
-    return TRICKY_FORM_PROMPTS.filter((prompt) => fields.includes(prompt));
-  });
+  const maxTrickyForms = $derived(
+    takesTrickyForms(draft.inputs.partOfSpeech) ? draft.trickyForms.length : 0,
+  );
 
   return {
     get examplesShown(): boolean {
@@ -43,13 +48,13 @@ export function createOptionalFields({
       return examplesHelpShown;
     },
 
-    /** The prompt of each tricky form that shows. */
-    get trickyForms(): TrickyFormPrompt[] {
-      return usableTrickyForms.slice(0, trickyFormsShown);
+    /** How many tricky forms show, the first before the second. */
+    get trickyFormsShown(): number {
+      return Math.min(trickyFormsShown, maxTrickyForms);
     },
 
     get trickyFormWaits(): boolean {
-      return trickyFormsShown < usableTrickyForms.length;
+      return trickyFormsShown < maxTrickyForms;
     },
 
     get commentsShown(): boolean {
@@ -72,10 +77,10 @@ export function createOptionalFields({
 
     /** Shows the next tricky form, and moves to it. */
     async showTrickyForm(): Promise<void> {
-      const prompt = usableTrickyForms[trickyFormsShown];
-      if (prompt === undefined) return;
+      const next = TRICKY_FORM_FIELDS[trickyFormsShown];
+      if (next === undefined) return;
       trickyFormsShown += 1;
-      await focusField(prompt);
+      await focusField(next.prompt);
     },
 
     /** Shows the comments, and moves to them. */
@@ -84,10 +89,10 @@ export function createOptionalFields({
       await focusField('comments');
     },
 
-    /** Writes any field's text. Every edit goes through here, so that filling a tricky form shows it. */
-    setEdit(field: FieldKey, value: string): void {
-      draft.edits[field] = value;
-      trickyFormsShown = Math.max(trickyFormsShown, trickyFormsUsed(draft));
+    /** Writes `text` into `trickyForm`, one of the draft's, and shows it. */
+    fillTrickyForm(trickyForm: TrickyForm, text: TrickyFormText): void {
+      Object.assign(trickyForm, text);
+      trickyFormsShown = Math.max(trickyFormsShown, trickyFormsUsed(draft.trickyForms));
     },
   };
 }

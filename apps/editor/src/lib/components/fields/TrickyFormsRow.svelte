@@ -1,7 +1,7 @@
 <script lang="ts">
-import type { FieldValues } from '@anki-hebrew/anki/note-type.ts';
-import type { CardDraft } from '@anki-hebrew/card/draft.ts';
+import { TRICKY_FORM_FIELDS } from '@anki-hebrew/anki/note-type.ts';
 import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
+import type { TrickyForms } from '@anki-hebrew/card/tricky-forms.ts';
 import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { TRICKY_FORMS_HELP } from '#lib/field-help.ts';
 import Row from '../ui/Row.svelte';
@@ -12,15 +12,13 @@ import TrickyForm from './TrickyForm.svelte';
 let {
   optionalFields,
   partOfSpeech,
-  edits,
+  trickyForms = $bindable(),
   held,
-  promptImages = $bindable(),
 }: {
   optionalFields: OptionalFields;
   partOfSpeech: PartOfSpeech;
-  edits: FieldValues;
-  held: Held<CardDraft>;
-  promptImages: CardDraft['media']['promptImages'];
+  trickyForms: TrickyForms;
+  held: Held<TrickyForms>;
 } = $props();
 </script>
 
@@ -28,15 +26,18 @@ let {
   <fieldset aria-label="Tricky forms" class="min-w-0 @lg:pt-2.5">
     <p class="hint mb-3">{TRICKY_FORMS_HELP}</p>
     <FieldGrid>
-      {#each optionalFields.trickyForms as prompt (prompt)}
-        <TrickyForm
-          {prompt}
-          {partOfSpeech}
-          {edits}
-          {held}
-          bind:images={promptImages[prompt]}
-          onedit={optionalFields.setEdit}
-        />
+      {#each TRICKY_FORM_FIELDS as fields, index (fields.prompt)}
+        {@const trickyForm = trickyForms[index]}
+        {#if trickyForm !== undefined && index < optionalFields.trickyFormsShown}
+          <TrickyForm
+            {fields}
+            {partOfSpeech}
+            bind:prompt={trickyForm.prompt}
+            bind:answer={trickyForm.answer}
+            bind:images={trickyForm.images}
+            held={held?.[index]}
+          />
+        {/if}
       {/each}
     </FieldGrid>
     {#if optionalFields.trickyFormWaits}

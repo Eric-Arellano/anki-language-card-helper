@@ -218,20 +218,21 @@ $effect(() => keepWordInProgress(wordInProgress));
 
   <GrammarSection
     bind:inputs={draft.inputs}
-    edits={draft.edits}
+    bind:edits={draft.edits}
+    trickyForms={draft.trickyForms}
     {held}
     choices={lookup.choices}
     {unoffered}
-    onedit={optionalFields.setEdit}
+    onusetrickyform={optionalFields.fillTrickyForm}
   />
 
   {#if draft.inputs.partOfSpeech !== undefined}
     <ReadingHint
       partOfSpeech={draft.inputs.partOfSpeech}
-      edits={draft.edits}
-      held={held?.edits}
+      value={draft.edits.readingHint}
+      held={held?.edits.readingHint}
       hint={readingHint}
-      onedit={optionalFields.setEdit}
+      onedit={(value) => (draft.edits.readingHint = value)}
     />
   {/if}
 
@@ -241,7 +242,8 @@ $effect(() => keepWordInProgress(wordInProgress));
 
   <BetterCardsSection
     inputs={draft.inputs}
-    edits={draft.edits}
+    bind:edits={draft.edits}
+    bind:trickyForms={draft.trickyForms}
     bind:media={draft.media}
     bind:examples={draft.examples}
     {held}

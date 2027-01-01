@@ -1,13 +1,13 @@
 import { changedFields } from '@anki-hebrew/anki/changed-fields.ts';
 import { soundToAnkiField } from '@anki-hebrew/anki/media.ts';
-import type { FieldKey } from '@anki-hebrew/anki/note-type.ts';
 import { realField, realNote } from '@anki-hebrew/anki/testing/real-notes.ts';
 import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebrew.json' with {
   type: 'json',
 };
 import { describe, expect, test } from 'vitest';
-import { emptyCardDraft, type MediaDraft } from '../draft.ts';
+import { type CardDraft, emptyCardDraft } from '../draft.ts';
 import { type CardInputs, type CardInputsDraft, completeInputs, missingInputs } from '../inputs.ts';
+import { blankTrickyForm, takesTrickyForms } from '../tricky-forms.ts';
 import { composeFields } from './compose.ts';
 import { draftFromNote } from './from-note.ts';
 import { fieldsShownFor } from './shown-fields.ts';
@@ -32,16 +32,14 @@ function saved(
   return noteToSave({ ...draft, inputs }, held).fieldsWith(new Map());
 }
 
-/** `inputs` saved as a new note, with `edits` in its textareas and `media`, already stored. */
-function savedNew(
-  inputs: CardInputs,
-  edits: Partial<Record<FieldKey, string>> = {},
-  media: MediaDraft = emptyCardDraft().media,
-): Record<string, string> {
+/** `inputs` saved as a new note, with what else `draft` holds, its media already stored. */
+function savedNew(inputs: CardInputs, draft: Partial<CardDraft>): Record<string, string> {
+  const { edits, trickyForms, media } = { ...emptyCardDraft(), ...draft };
   return noteFields({
     composed: composeFields(inputs),
     edits,
     shownFields: fieldsShownFor(inputs.partOfSpeech),
+    trickyForms: takesTrickyForms(inputs.partOfSpeech) ? trickyForms : [],
     withVerbPast: inputs.partOfSpeech === 'verb' && 'pastUnpointed' in inputs.verb,
     media,
   });
@@ -73,19 +71,15 @@ describe('draftFromNote', () => {
         edits: {
           readingHint: '',
           forms: 'f: כַּלְבָּה\nm.pl: כְּלָבִים\nf.pl: כְּלָבוֹת',
-          trickyForm1Prompt: 'female dog',
-          trickyForm1Answer: 'כַּלְבָּה',
-          trickyForm2Prompt: '',
-          trickyForm2Answer: '',
           comments: '',
         },
+        trickyForms: [
+          { prompt: 'female dog', answer: 'כַּלְבָּה', images: [stored('white-puppy.jpg')] },
+          blankTrickyForm(),
+        ],
         examples: emptyCardDraft().examples,
         media: {
           images: [stored('dog-on-a-beach.jpg')],
-          promptImages: {
-            trickyForm1Prompt: [stored('white-puppy.jpg')],
-            trickyForm2Prompt: [],
-          },
           audio: { word: stored('pronunciation_he_כלב.mp3'), verbPast: undefined },
         },
         unoffered: {},
@@ -194,10 +188,9 @@ describe('draftFromNote', () => {
       { english: '(formal) to address & co', preposition: 'את' },
       { english: 'to speak', preposition: 'none' },
     ] as const;
-    const prompt = { trickyForm1Prompt: 'a <b>prompt</b>\nover lines', trickyForm1Answer: 'דְּבָרִים' };
-    const everyMedia: MediaDraft = {
+    const images = [stored('c.png')];
+    const media: CardDraft['media'] = {
       images: [stored('a.jpg'), stored('b.JPG')],
-      promptImages: { trickyForm1Prompt: [stored('c.png')], trickyForm2Prompt: [] },
       audio: {
         word: stored('pronunciation_he_דבר.mp3'),
         verbPast: stored('pronunciation_he_דיבר.mp3'),
@@ -266,11 +259,14 @@ describe('draftFromNote', () => {
     test.each(everyPartOfSpeech)(
       'saves a $partOfSpeech it wrote, loaded again, unchanged',
       (inputs) => {
-        const held = savedNew(
-          inputs,
-          { ...prompt, forms: 'f: x', comments: 'comment' },
-          everyMedia,
-        );
+        const held = savedNew(inputs, {
+          edits: { ...emptyCardDraft().edits, forms: 'f: x', comments: 'comment' },
+          trickyForms: [
+            { prompt: 'a <b>prompt</b>\nover lines', answer: 'דְּבָרִים', images },
+            { prompt: 'things', answer: 'דְּבָרִים טוֹבִים', images: [stored('d.png')] },
+          ],
+          media,
+        });
         expect(changedFields(held, saved(held))).toEqual({});
       },
     );
@@ -281,7 +277,10 @@ describe('draftFromNote', () => {
         (inputs) => !('verb' in inputs && 'pastPointed' in inputs.verb && inputs.verb.pastPointed),
       ),
     )('saves a $partOfSpeech without niqqud, loaded again, unchanged', (inputs) => {
-      const held = savedNew({ ...inputs, wordPointed: '' }, {}, everyMedia);
+      const held = savedNew(
+        { ...inputs, wordPointed: '' },
+        { trickyForms: [{ ...blankTrickyForm(), images }, blankTrickyForm()], media },
+      );
       expect(held['Answer pointed']).toBe('');
       expect(changedFields(held, saved(held))).toEqual({});
     });

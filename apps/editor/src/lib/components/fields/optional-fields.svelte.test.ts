@@ -21,22 +21,22 @@ function blankNoun(): CardDraft {
 
 function shown({
   examplesShown,
-  trickyForms,
+  trickyFormsShown,
   trickyFormWaits,
   commentsShown,
 }: ReturnType<typeof createOptionalFields>) {
-  return { examplesShown, trickyForms, trickyFormWaits, commentsShown };
+  return { examplesShown, trickyFormsShown, trickyFormWaits, commentsShown };
 }
 
 const NOTHING_SHOWN = {
   examplesShown: false,
-  trickyForms: [],
+  trickyFormsShown: 0,
   trickyFormWaits: true,
   commentsShown: false,
 };
 const HELD_SHOWN = {
   examplesShown: true,
-  trickyForms: ['trickyForm1Prompt'],
+  trickyFormsShown: 1,
   trickyFormWaits: true,
   commentsShown: true,
 };
@@ -56,12 +56,15 @@ describe('createOptionalFields', () => {
     expect(shown(optionalFieldsOf(blankNoun(), kelev))).toEqual(HELD_SHOWN);
   });
 
-  test('shows a tricky form once an edit fills it, and keeps it once emptied', () => {
-    const optionalFields = optionalFieldsOf(blankNoun());
-    optionalFields.setEdit('trickyForm1Prompt', 'good tables');
-    expect(optionalFields.trickyForms).toEqual(['trickyForm1Prompt']);
-    optionalFields.setEdit('trickyForm1Prompt', '');
-    expect(optionalFields.trickyForms).toEqual(['trickyForm1Prompt']);
+  test('shows a tricky form once it is filled in, and keeps it once emptied', () => {
+    const draft = $state(blankNoun());
+    const optionalFields = createOptionalFields({ draft, inAnki: undefined });
+    const [trickyForm] = draft.trickyForms;
+    optionalFields.fillTrickyForm(trickyForm, { prompt: 'good tables', answer: '' });
+    expect(draft.trickyForms[0].prompt).toBe('good tables');
+    expect(optionalFields.trickyFormsShown).toBe(1);
+    trickyForm.prompt = '';
+    expect(optionalFields.trickyFormsShown).toBe(1);
   });
 
   test('shows the examples it adds, after those already there, and keeps them once emptied', () => {
@@ -88,8 +91,9 @@ describe('createOptionalFields', () => {
   });
 
   test('keeps the comments once emptied', () => {
-    const optionalFields = optionalFieldsOf(structuredClone(kelev));
-    optionalFields.setEdit('comments', '');
+    const draft = $state(structuredClone(kelev));
+    const optionalFields = createOptionalFields({ draft, inAnki: undefined });
+    draft.edits.comments = '';
     expect(optionalFields.commentsShown).toBe(true);
   });
 });

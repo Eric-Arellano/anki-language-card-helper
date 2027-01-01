@@ -54,7 +54,7 @@ function start({
   const draft = $state(emptyCardDraft());
   if (text !== undefined) draft.edits.readingHint = text;
   const held = inAnki === undefined ? undefined : emptyCardDraft();
-  if (held !== undefined) held.edits.readingHint = inAnki;
+  if (held !== undefined && inAnki !== undefined) held.edits.readingHint = inAnki;
   let spelled: SpelledWord | undefined = $state.raw(book);
   let hint!: ReturnType<typeof createReadingHint>;
   stop = $effect.root(() => {
@@ -125,7 +125,7 @@ describe('createReadingHint', () => {
     await answered();
     change(unknown);
     await answered();
-    expect(text()).toBeUndefined();
+    expect(text()).toBe('');
     expect(hint.isMissing).toBe(false);
     change(book);
     await answered();
@@ -136,7 +136,7 @@ describe('createReadingHint', () => {
     const { hint, text, change } = start();
     await answered();
     change(undefined);
-    expect(text()).toBeUndefined();
+    expect(text()).toBe('');
     expect(hint.isPending).toBe(false);
   });
 
@@ -264,7 +264,7 @@ describe('createReadingHint', () => {
       type(NO_READING_HINT);
       change(unknown);
       await answered();
-      expect(text()).toBeUndefined();
+      expect(text()).toBe('');
       expect(hint.isShown).toBe(false);
     });
 
@@ -329,7 +329,7 @@ describe('createReadingHint', () => {
       await answered();
       change(unknown);
       await answered();
-      expect(text()).toBeUndefined();
+      expect(text()).toBe('');
       expect(hint.isShown).toBe(true);
     });
   });
@@ -362,7 +362,7 @@ describe('createReadingHint', () => {
       expect(hint.isShown).toBe(true);
       expect(hint.isPending).toBe(false);
       expect(hint.isMissing).toBe(false);
-      expect(text()).toBeUndefined();
+      expect(text()).toBe('');
     });
 
     test('drops a draft that may be another word’s', async () => {
@@ -371,7 +371,7 @@ describe('createReadingHint', () => {
       vi.mocked(fetchHomographs).mockRejectedValue(new Error('Oops.'));
       change(toCount);
       await answered();
-      expect(text()).toBeUndefined();
+      expect(text()).toBe('');
     });
   });
 });
