@@ -188,8 +188,8 @@ subtitles:
   once nothing is left in it, so whichever lands second, this PR or the one that removes the button for blank boxes, removes the
   row.
 - The row takes Claude's button the way `ExamplesRow.svelte` does, so adding it later moves nothing.
-- The three backs that say “Note:” say “Comment:”, with a new recorded version of each. `detect-tricky-forms.md` changes
-  templates too, so whichever lands second takes its versions from the other.
+- The three backs that say “Note:” say “Comment:”, with a new recorded
+  version of each.
 - `field-help.ts` gets the new example, and so does “See a comment with the answer” in `better-cards.mdx`.
 - Tests: `CardEditor.comments.test.ts` opens the field from the row. Screenshots of `comments` and `better-cards`, and of one card's
   back with a comment.

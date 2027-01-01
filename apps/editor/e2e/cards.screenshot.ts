@@ -6,6 +6,7 @@ import {
   addToDeck,
   addTrickyForm,
   choosePartOfSpeech,
+  openNoteFromDeck,
   pickWiktionaryEntry,
   saveBar,
   sectionTitled,
@@ -153,6 +154,77 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
     await openCard(page, sandbox.url, { word: 'רכב', cardType: 'Tricky form 1' }, 'front');
     await expectScreenshots(page, 'rechev-tricky-form-1-front', ['mobile']);
   });
+});
+
+// Each plural has the ending of the other gender, and the back says so.
+for (const { name, word, entry, meaning } of [
+  { name: 'shulchan', word: 'שולחן', entry: /^table/, meaning: 'table' },
+  { name: 'ir', word: 'עיר', entry: 'city', meaning: 'city' },
+]) {
+  test(`${name}-tricky-form-1-back, a plural whose ending misleads`, async ({ page, sandbox }) => {
+    await typeWordIntoNewCard(page, word);
+    await pickWiktionaryEntry(page, entry);
+    await teachOnlyMeaning(page, meaning);
+    await page.getByRole('button', { name: /^Use .+ as Tricky form 1$/ }).click();
+    await addToDeck(page);
+    await openCard(page, sandbox.url, { word, cardType: 'Tricky form 1' }, 'back');
+    await expectScreenshots(page, `${name}-tricky-form-1-back`, ['mobile']);
+  });
+}
+
+test('lalechet-tricky-form-1-back, a verb with its other forms', async ({ page, sandbox }) => {
+  await openNoteFromDeck(page, 'ללכת');
+  await addTrickyForm(page);
+  await page.getByRole('textbox', { name: 'Tricky form 1: English prompt' }).fill('I will go');
+  await page.getByRole('textbox', { name: /^Tricky form 1: Hebrew answer/ }).fill('אֵלֵךְ');
+  await saveBar(page).getByRole('button', { name: 'Save without check' }).click();
+  await saveBar(page).getByRole('button', { name: 'Save changes' }).click();
+  await expect(saveBar(page).getByText(/^Saved/)).toBeVisible();
+  await openCard(page, sandbox.url, { word: 'ללכת', cardType: 'Tricky form 1' }, 'back');
+  await expectScreenshots(page, 'lalechet-tricky-form-1-back', ['mobile']);
+});
+
+// Only a browser runs the Styling that picks the line, so this checks it here, without an image each.
+test('a tricky form says why only when the ending of its plural misleads', async ({
+  page,
+  sandbox,
+}) => {
+  await openCard(page, sandbox.url, { word: 'כלב', cardType: 'Tricky form 1' }, 'back');
+  async function why(gender: string, form: string): Promise<string> {
+    return await page.locator('.why-tricky').evaluate(
+      (element: HTMLElement, data) => {
+        Object.assign(element.dataset, data);
+        return getComputedStyle(element, '::after').content;
+      },
+      // As Anki stores a field.
+      { gender, form: form.normalize('NFC') },
+    );
+  }
+
+  const masculine = '"The noun is masculine, but its plural ends in ־וֹת."';
+  expect(await why('m', 'שֻׁלְחָנוֹת טוֹבִים')).toBe(masculine);
+  expect(await why('m', 'שְׂדוֹת תְּעוּפָה טוֹבִים')).toBe(masculine);
+  const feminine = '"The noun is feminine, but its plural ends in ־ים."';
+  expect(await why('f', 'עָרִים טוֹבוֹת')).toBe(feminine);
+  expect(await why('f', 'חִטִּים טוֹבוֹת')).toBe(feminine);
+  const dual = '"The noun is feminine, but its plural ends in ־ַיִם."';
+  expect(await why('f', 'כְּנָפַיִם טוֹבוֹת')).toBe(dual);
+  expect(await why('f', 'שִׁנַּיִם טוֹבוֹת')).toBe(dual);
+
+  for (const [gender, form] of [
+    // A regular plural, and one whose letters change.
+    ['m', 'כְּלָבִים טוֹבִים'],
+    ['m', 'בָּתִּים'],
+    // A regular plural, with a second word that ends like the other gender.
+    ['f', 'חֲנוּיוֹת סְפָרִים טוֹבוֹת'],
+    ['m', 'בָּתֵּי כְּנֵסִיּוֹת טוֹבִים'],
+    // A noun of both genders.
+    ['mf', 'רוּחוֹת טוֹבִים'],
+    // A feminine's own plural, on the card of its masculine.
+    ['m', 'נָשִׁים טוֹבוֹת'],
+  ] as const) {
+    expect(await why(gender, form), form).toBe('none');
+  }
 });
 
 // Slang that Wiktionary lacks, so its cards show the answer without niqqud and have nothing to play.

@@ -115,8 +115,18 @@ code#typeans { font-family: inherit; font-size: 1.1em; }
 .nightMode [data-gender="f"],  .night_mode [data-gender="f"]  { color: #ff7ab6; }
 .nightMode [data-gender="mf"], .night_mode [data-gender="mf"] { color: #b79bff; }
 
-.form-of { font-size: .8em; opacity: .7; margin-top: .2em; }
+/* Faded without `opacity`, which would fade the word's gender color too. */
+.form-of { font-size: .8em; color: color-mix(in srgb, currentColor 70%, transparent); margin-top: .2em; }
 .form-of bdi { font-size: 1.3em; }
+
+/* Why a plural's ending misleads, worked out from the answer. The טוב after the plural shows its gender.
+   In a compound, only the first word is the plural, and the later ones can end in anything. So a plural
+   in ־ֵי, or a feminine one in ־וֹת, gets no line. A dagesh is stored after its letter's vowel, as in חִטִּים,
+   so it comes between that vowel and the י. */
+.why-tricky { font-size: .8em; margin-top: .3em; text-wrap: balance; }
+.why-tricky[data-gender="m"][data-form*="וֹת "][data-form$="טוֹבִים"]:not([data-form*="ֵי "], [data-form*="ֵּי "])::after { content: "The noun is masculine, but its plural ends in ־וֹת."; }
+.why-tricky[data-gender="f"][data-form*="ים "][data-form$="טוֹבוֹת"]:not([data-form*="וֹת "])::after { content: "The noun is feminine, but its plural ends in ־ים."; }
+.why-tricky[data-gender="f"][data-form*="יִם "][data-form$="טוֹבוֹת"]:not([data-form*="וֹת "])::after { content: "The noun is feminine, but its plural ends in ־ַיִם."; }
 
 .forms { font-size: .85em; opacity: .8; margin: .3em 0; line-height: 1.5; }
 .binyan-and-root { font-size: .75em; opacity: .65; margin: .2em 0; }
