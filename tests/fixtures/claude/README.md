@@ -14,6 +14,8 @@ the Reading hint has since been renamed in them:
   definitions of יָשַׁב, the first two of which Claude combined, captured on 2026-12-21.
 - `meanings-kelev.json`: the meanings for כֶּלֶב with no lines and its two Wiktionary definitions, the
   first of which Claude shortened from 24 words to “dog”, captured on 2026-12-24.
+- `meanings-tzara.json`: the meanings for צָרָה with no lines and its Wiktionary definition “tragedy,
+  trouble, misfortune, distress”, with a search for a picture of it, captured on 2026-12-31.
 
 Error bodies, as the API answered with them:
 

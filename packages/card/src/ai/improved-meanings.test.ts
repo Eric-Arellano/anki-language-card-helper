@@ -1,7 +1,12 @@
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { describe, expect, test } from 'vitest';
-import { withWordingSwapped } from '../meanings/claudes-wording.ts';
-import type { Meaning, MeaningLine, OfferedLine } from '../meanings/line.ts';
+import { rewordingSwapped, withWordingSwapped } from '../meanings/claudes-wording.ts';
+import {
+  currentImageSearch,
+  type Meaning,
+  type MeaningLine,
+  type OfferedLine,
+} from '../meanings/line.ts';
 import { offered, toSay as sayInClaudes, swap } from '../testing/meaning-lines.ts';
 import { withMeaningsImproved } from './improved-meanings.ts';
 import { meaningsRequest } from './meanings-request.ts';
@@ -657,5 +662,63 @@ describe('withMeaningsImproved', () => {
       'to order',
       '',
     ]);
+  });
+
+  describe('with a phrase to search for pictures with', () => {
+    const phrase = 'person speaking into microphone';
+    const imageSearch = { phrase, replacesEnglish: true };
+
+    function searchesOf(lines: readonly MeaningLine[]) {
+      return lines.map(currentImageSearch);
+    }
+
+    test('keeps it on a definition, in Claude’s wording or Wiktionary’s', () => {
+      const improved = improve([say], [{ ...toSay, imageSearch }], AMAR);
+      const [line] = improved;
+      expect(searchesOf(improved)).toEqual([phrase]);
+      expect(line && searchesOf(withWordingSwapped(improved, line))).toEqual([phrase]);
+    });
+
+    test('keeps it on the learner’s line, in their wording or Claude’s', () => {
+      const typed: MeaningLine = { english: 'to say out loud', preposition: 'את' };
+      const improved = improve(
+        [typed],
+        [
+          {
+            ...toSay,
+            english: typed.english,
+            fromRowIndex: 0,
+            fromDefinitionIndices: [],
+            rewording: 'to say',
+            imageSearch,
+          },
+        ],
+      );
+      const [line] = improved;
+      expect(searchesOf(improved)).toEqual([phrase]);
+      expect(line && searchesOf([{ ...line, ...rewordingSwapped(line) }])).toEqual([phrase]);
+    });
+
+    test('drops it once the learner words the meaning another way', () => {
+      const [line] = improve([say], [{ ...toSay, imageSearch }], AMAR);
+      expect(line && currentImageSearch({ ...line, english: 'to say again' })).toBeUndefined();
+    });
+
+    test('isn’t for a definition the learner edited while Claude answered', () => {
+      const asked = requestFor([say], AMAR);
+      const edited = [{ ...say, english: 'to recite', checked: true }];
+      const improved = withMeaningsImproved(edited, asked, [{ ...toSay, imageSearch }], NEW);
+      expect(searchesOf(improved)).toEqual([undefined]);
+    });
+
+    test('drops an earlier one where Claude now finds the English good enough', () => {
+      const improved = improve([{ ...say, checked: true }], [{ ...toSay, imageSearch }], AMAR);
+      const again = { ...toSay, fromRowIndex: 0, fromDefinitionIndices: [] };
+      expect(
+        searchesOf(
+          improve(improved, [{ ...again, imageSearch: { phrase, replacesEnglish: false } }], AMAR),
+        ),
+      ).toEqual([undefined]);
+    });
   });
 });

@@ -19,6 +19,20 @@ test('images', async ({ page }) => {
   await expectScreenshots(betterCardsRow(page, 'Images'), 'images');
 });
 
+test.describe('with Claude’s search for a picture of trouble', () => {
+  test.use({ anki: { scenario: 'claude-meanings-tzara' } });
+
+  test('image-search-from-claude', async ({ page }) => {
+    await typeWordIntoNewCard(page, 'צרה');
+    await pickWiktionaryEntry(page, /^tragedy/);
+    await page.getByRole('button', { name: 'Improve with Claude' }).click();
+    await expect(
+      box(page, 'Images').getByRole('link', { name: 'person stranded beside broken car' }),
+    ).toBeVisible();
+    await expectScreenshots(betterCardsRow(page, 'Images'), 'image-search-from-claude');
+  });
+});
+
 // Without niqqud, ספר is read as a book, a barber, counting and a border.
 test.describe('with a recording of ספר in Downloads', () => {
   test.use({ anki: { scenario: 'forvo-sefer' } });

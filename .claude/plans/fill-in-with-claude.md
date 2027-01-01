@@ -34,7 +34,8 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
     meaning, “wild, untamed”, doesn't give.
 - **Among the 20 words of `fill`, it found “bitch” for כלב again**, and for ילדה, an example with its slang meaning that
   Israelis wouldn't say. All of these but פרא come from an uncommon sense of the word.
-- **Without the check, a verb costs about $0.033 and another word $0.022.** The check adds about half as much again, but
+- **Without the check, a verb costs about $0.033 and another word $0.022.** Picture searches, which came with the meanings
+  after the trial, add about $0.005 to a verb and $0.002 to another word. The check adds about half as much again, but
   only about a second to a wait of 4 to 9 seconds. The longest waits were 14 to 20 seconds.
 - **For 6 of the 20 words, the card got meanings that I hadn't kept on mine**, and most of those meanings got an example
   too. חדר came with “cheder” and “ventricle” beside “room”, and ללכת with seven meanings where I have four. Every
@@ -69,6 +70,8 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
   need each verb's preposition.
   *Rejected: one request for everything, because each prompt is tuned and graded by itself, and a learner can still ask
   for one part.*
+- **The meanings bring their picture searches with them**, so the links beside “Images” are ready while Claude writes the
+  examples. They aren't a step of their own.
 - **Each part keeps its own button**, for a learner who wants only that. A step runs only when its own button would have
   something to do, so nothing the learner wrote is replaced.
 - **The price is that of the steps left to run.** After a failure, a second click goes on from the step that failed.
@@ -169,7 +172,7 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
   focus stays where it was.
 - A failure names its step: “Claude couldn't write examples.”, then the reason. What the steps before it did stays. A
   verb that is still missing a preposition stops there, and says to choose it.
-- `claude-cost.ts` gains the price: about $0.03 for a verb and $0.02 for another word, or less with fewer steps left.
+- `claude-cost.ts` gains the price: about $0.04 for a verb and $0.02 for another word, or less with fewer steps left.
 - In `AGENTS.md`, the rule on reaching Claude says that one click may ask more than once.
 - `/he/claude/` leads with this button, and describes the others after it. “What Claude costs” and the home page say
   what a word costs, where they now count clicks. Take the showcase pictures again with `/refresh-showcase`.

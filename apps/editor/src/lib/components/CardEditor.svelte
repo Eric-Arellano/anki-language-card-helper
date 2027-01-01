@@ -304,7 +304,7 @@ $effect(() => keepWordInProgress(wordInProgress));
         bind:media={draft.media}
         held={held?.media}
         listeningOn={!cardTypesOff.includes('Listening')}
-        {meanings}
+        meanings={draft.inputs.meanings}
         word={{ unpointed: word, pointed: draft.inputs.wordPointed }}
         verbPast={withVerbPast
           ? { unpointed: draft.inputs.verb.pastUnpointed, pointed: draft.inputs.verb.pastPointed }

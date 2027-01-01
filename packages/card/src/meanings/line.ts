@@ -29,6 +29,14 @@ export type ClaudeAnswered = {
   note?: PrepositionNote;
   /** The learner's meaning that Claude split the line from. */
   splitFrom?: string;
+  imageSearch?: ImageSearch;
+};
+
+/** What to search for to find a picture of a meaning, where its own English wouldn't find one. */
+export type ImageSearch = {
+  phrase: string;
+  /** The ways of wording the meaning that the phrase is for: Claude's, Wiktionary's and the learner's. */
+  wordings: readonly string[];
 };
 
 export type PrepositionNote = {
@@ -151,6 +159,14 @@ export function offeredWording({ claude, definitions, otherWording }: OfferedLin
 /** What the line is called, even once emptied. */
 export function englishOrOffered(line: OfferedLine): string {
   return isBlankMeaning(line) ? offeredWording(line) : line.english;
+}
+
+/** What Claude would search for to find a picture of the line, until the learner words it another way. */
+export function currentImageSearch(line: MeaningLine): string | undefined {
+  const imageSearch = line.claude?.imageSearch;
+  return imageSearch?.wordings.some((wording) => holdsEnglish(line, wording))
+    ? imageSearch.phrase
+    : undefined;
 }
 
 /** Claude's note about the line's preposition, until the learner chooses another. */

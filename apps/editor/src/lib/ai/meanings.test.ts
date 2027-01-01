@@ -362,6 +362,19 @@ describe('a rewording', () => {
   });
 });
 
+describe('an image search', () => {
+  test.each<[string, string, string | undefined]>([
+    ['trimmed', ' dog on leash ', 'dog on leash'],
+    ['left off where its phrase fails a guard', 'dog כלב', undefined],
+  ])('is %s', (_, phrase, expected) => {
+    const line = answerLine({ imageSearch: { phrase, replacesEnglish: false } });
+    const { meanings } = toMeaningSuggestions({ meanings: [line] }, lishmor);
+    expect(meanings[0]?.imageSearch).toEqual(
+      expected === undefined ? undefined : { phrase: expected, replacesEnglish: false },
+    );
+  });
+});
+
 describe('suggestMeanings', () => {
   test('sends the prompt, and answers with Claude’s meanings of a row, each pointing at it', async () => {
     // As the reply was captured, with no entry picked.

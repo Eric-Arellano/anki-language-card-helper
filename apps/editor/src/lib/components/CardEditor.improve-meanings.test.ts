@@ -3,6 +3,7 @@
 import type { MeaningSuggestions } from '@anki-hebrew/card/ai/requests.ts';
 import { type ClaudeAccess, ClaudeOffError } from '@anki-hebrew/claude/client.ts';
 import { realEntries, realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
+import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { AddonError } from '#lib/api/http.ts';
@@ -15,6 +16,7 @@ import {
   descriptions,
   englishMeanings,
   fillInputs,
+  imagesWidget,
   input,
   meaningsList,
   offeredMeanings,
@@ -114,6 +116,12 @@ async function clickImprove() {
   await waitFor(() => expect(queryImproveButton()?.getAttribute('aria-busy')).not.toBe('true'));
 }
 
+function imageSearches() {
+  return imagesWidget()
+    .getAllByRole('link')
+    .map((link) => link.textContent?.trim());
+}
+
 async function typeVerb(word: string, pointed: string, gloss: string) {
   await fillInputs({ word, pointed, gloss });
   await choosePartOfSpeech('Verb');
@@ -124,9 +132,9 @@ describe('CardEditor', () => {
     await renderConnectedEditor();
     await fillInputs({ word: 'שמר', pointed: 'שָׁמַר', gloss: 'to keep' });
     await choosePartOfSpeech('Noun');
-    expect(descriptions(improveButton())[0]).toBe('~$0.01');
-    await choosePartOfSpeech('Verb');
     expect(descriptions(improveButton())[0]).toBe('~$0.02');
+    await choosePartOfSpeech('Verb');
+    expect(descriptions(improveButton())[0]).toBe('~$0.03');
   });
 
   describe('improving a noun’s meanings', () => {
@@ -158,6 +166,27 @@ describe('CardEditor', () => {
       expect(done.disabled).toBe(true);
       expect(englishMeanings()).toEqual(['dog', '(derogatory) scoundrel, bastard']);
     });
+  });
+
+  test('searches for pictures with Claude’s phrase, until the meaning is reworded', async () => {
+    const [trouble] = realEntries('צרה', 'noun') as [DictionaryCandidate, DictionaryCandidate];
+    await renderConnectedEditor({
+      lookup: foundInDictionary(trouble),
+      improveMeanings: () => ({
+        meanings: [
+          {
+            english: 'trouble, misfortune',
+            fromDefinitionIndices: [0],
+            imageSearch: { phrase: 'car broken down on road', replacesEnglish: true },
+          },
+        ],
+      }),
+    });
+    await pickEntry(trouble);
+    await clickImprove();
+    expect(imageSearches()).toEqual(['car broken down on road', 'צרה']);
+    await typeInto(input('English meaning'), 'trouble');
+    expect(imageSearches()).toEqual(['trouble', 'צרה']);
   });
 
   describe('improving a word opened from Anki', () => {
