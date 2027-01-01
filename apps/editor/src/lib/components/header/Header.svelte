@@ -28,11 +28,11 @@ let {
   // Whether starting over would lose something typed, so it asks first.
   replacesDraft: boolean;
   claude: ClaudeAccess;
-  onclaudeon?: () => void;
-  onsettings?: () => void;
+  onclaudeon: () => void;
+  onsettings: () => void;
   setupProblem: Problem | undefined;
   onrecheck: () => void;
-  onnextcard?: () => void;
+  onnextcard: () => void;
 } = $props();
 
 const titled = $derived(word.trim() !== '');

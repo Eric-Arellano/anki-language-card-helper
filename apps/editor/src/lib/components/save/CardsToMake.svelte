@@ -1,5 +1,5 @@
 <script lang="ts">
-import { quotedList } from '#lib/quoted-list.ts';
+import { quotedList } from '#lib/english-lists.ts';
 import { cardsAre, cardsNamed, oneCardOrMore } from '#lib/save-messages.ts';
 import WordList from '../ui/WordList.svelte';
 import CardCheckboxes from './CardCheckboxes.svelte';

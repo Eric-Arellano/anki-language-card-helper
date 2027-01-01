@@ -1,7 +1,7 @@
 import type { FieldValues } from '@anki-hebrew/anki/note-type.ts';
 import type { DictionaryAdjective } from '@anki-hebrew/dictionary/types.ts';
 import { type Choices, choicesAmong, onlyValue } from './entry-values.ts';
-import { type FormsByLabel, formsHtml, type LabeledForm } from './forms.ts';
+import { type FormLabel, type FormsByLabel, formsHtml, type LabeledForm } from './forms.ts';
 
 // The forms are pointed, as the learner copies them from a dictionary, and any may be blank.
 export type AdjectiveInputs = {
@@ -38,11 +38,7 @@ export function adjectiveFromEntry({
 export function composeAdjectiveFields(word: string, adjective: AdjectiveInputs): FieldValues {
   return {
     answer: word,
-    forms: formsHtml([
-      ['feminine', adjective.feminine],
-      ['masculine plural', adjective.masculinePlural],
-      ['feminine plural', adjective.femininePlural],
-    ]),
+    forms: formsHtml(labeledAdjectiveForms(adjective)),
   };
 }
 
@@ -59,7 +55,7 @@ export function labeledAdjectiveForms({
   feminine,
   masculinePlural,
   femininePlural,
-}: AdjectiveInputs): LabeledForm[] {
+}: AdjectiveInputs): LabeledForm<FormLabel>[] {
   return [
     { label: 'feminine', form: feminine },
     { label: 'masculine plural', form: masculinePlural },

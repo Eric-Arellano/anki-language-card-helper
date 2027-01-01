@@ -5,10 +5,10 @@ import { attachmentsChange, type Held } from '@anki-hebrew/card/note/changed-fro
 import type { TrickyForm } from '@anki-hebrew/card/tricky-forms.ts';
 import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { FIELD_LABELS } from '#lib/field-labels.ts';
-import { buildLinkUrl, LINKS, promptImageSearches } from '#lib/links.ts';
+import { promptImageSearches } from '#lib/links.ts';
+import ImageSearchLinks from '../media/ImageSearchLinks.svelte';
 import ImagesInput from '../media/ImagesInput.svelte';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
-import ExternalLink from '../ui/ExternalLink.svelte';
 import TextField from './TextField.svelte';
 
 let {
@@ -26,7 +26,6 @@ let {
 } = $props();
 
 const imagesLabel = $derived(`Images for ${FIELD_LABELS[fields.prompt]}`);
-const searches = $derived(promptImageSearches(ankiFieldHtmlToText(prompt)));
 </script>
 
 <TextField
@@ -46,13 +45,10 @@ const searches = $derived(promptImageSearches(ankiFieldHtmlToText(prompt)));
     >
       <ImagesInput label={imagesLabel} prompt={fields.prompt} bind:images>
         {#snippet links()}
-          {#each searches.length === 0 ? [''] : searches as search, index (index)}
-            <ExternalLink
-              label={search || LINKS['images-en'].label}
-              url={buildLinkUrl(LINKS['images-en'], search)}
-              blankInput="prompt"
-            />
-          {/each}
+          <ImageSearchLinks
+            searches={promptImageSearches(ankiFieldHtmlToText(prompt))}
+            blankInput="prompt"
+          />
         {/snippet}
       </ImagesInput>
     </ChangedFrom>

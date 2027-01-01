@@ -40,7 +40,7 @@ let {
   replacesDraft: boolean;
   // Called when the learner moves on. Nothing clears by itself after a save, because they may still
   // fix something and save again.
-  onnextcard?: () => void;
+  onnextcard: () => void;
   // The note being edited, as Anki last answered with it, or `undefined` for a new note.
   heldNote: LoadedNote | undefined;
   cardChoice: CardChoice;
@@ -50,12 +50,12 @@ let {
   hasAddedWord: boolean;
   // The note as Anki holds it after it is added or saved, which the next save builds on, and the
   // draft it was saved from, which the learner may have edited since.
-  onsaved?: (note: LoadedNote, draft: CardDraft) => void;
+  onsaved: (note: LoadedNote, draft: CardDraft) => void;
   // Replaces the draft with the note as Anki now holds it.
-  onloadagain?: () => Promise<void>;
+  onloadagain: () => Promise<void>;
   // Without Claude, the bar offers no check, so its buttons don't mention one.
   claudeReady: boolean;
-  onclaudeoff?: (access: ClaudeAccess) => void;
+  onclaudeoff: (access: ClaudeAccess) => void;
   // Why the draft can't be saved yet, whatever Anki already holds of it.
   draftBlocker: SaveBlocker | undefined;
 } = $props();
@@ -94,7 +94,7 @@ const blockerTitle = $derived(blocker && blockerMessage(blocker));
 
 const check = createNoteCheck({
   note: () => (partOfSpeech === undefined ? undefined : { partOfSpeech, fields }),
-  onclaudeoff: (access) => onclaudeoff?.(access),
+  onclaudeoff: (access) => onclaudeoff(access),
 });
 const claudeIsChecking = $derived(check.checking?.kind === 'checking');
 onDestroy(check.abandon);
@@ -107,8 +107,8 @@ const saving = createSaving({
   cardTypesToUnsuspend: () => cardChoice.turnedOn,
   isBlocked: () => blocker !== undefined,
   check,
-  onsaved: (note, draft) => onsaved?.(note, draft),
-  onloadagain: async () => onloadagain?.(),
+  onsaved: (note, draft) => onsaved(note, draft),
+  onloadagain: () => onloadagain(),
 });
 
 // Only for an edit, where it checks a note with nothing to save. A new word's check stops at the

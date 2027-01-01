@@ -150,8 +150,8 @@ export function composeVerbFields(
       : { answer: word, answerPointed: wordPointed }),
     binyan: verb.binyan,
     forms: formsHtml([
-      ['present', verb.present],
-      ['future', verb.future],
+      { label: 'present', form: verb.present },
+      { label: 'future', form: verb.future },
     ]),
   };
 }

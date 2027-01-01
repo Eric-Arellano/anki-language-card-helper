@@ -39,11 +39,12 @@ import {
   withLineSeparated,
   withLinesCombined,
 } from '@anki-hebrew/card/meanings/separate-and-combine.ts';
-import { type Held, pairRows } from '@anki-hebrew/card/note/changed-from.ts';
-import { type Snippet, tick, untrack } from 'svelte';
+import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
+import { type Snippet, tick } from 'svelte';
 import { inputId } from '#lib/input-ids.ts';
 import LinkButton from '../ui/LinkButton.svelte';
 import RemovedRow from '../ui/RemovedRow.svelte';
+import { createRowPairing } from '../ui/row-pairing.svelte.ts';
 import ClaudeOnMeaning from './ClaudeOnMeaning.svelte';
 import MeaningRow from './MeaningRow.svelte';
 import OfferedMeanings from './OfferedMeanings.svelte';
@@ -135,17 +136,12 @@ function labelAt(index: number) {
   return index === 0 ? 'English meaning' : `English meaning ${index + 1}`;
 }
 
-// Each row's index when Anki's version was last loaded or saved, when the rows lined up with it.
-const began = $derived(held && untrack(() => new Map(rows.map((row, index) => [row, index]))));
-
-const pairing = $derived(
-  held &&
-    pairRows(linesOnCard(held), rows, {
-      fields: (row) => [row.english, row.preposition ?? ''],
-      isBlank: isBlankMeaning,
-      began: (row) => began?.get(row),
-    }),
-);
+const pairing = createRowPairing({
+  held: () => held && linesOnCard(held),
+  rows: () => rows,
+  fields: (row) => [row.english, row.preposition ?? ''],
+  isBlank: isBlankMeaning,
+});
 </script>
 
 <!-- `grid-cols-1` lets a row shrink below its inputs' intrinsic width, which overflows a phone. -->
@@ -156,7 +152,7 @@ const pairing = $derived(
     <!-- Keyed, since adding or moving a line replaces it, and its row keeps its focus. -->
     {#each rows as line, index (line.key ?? line)}
       {@const label = labelAt(index)}
-      {@const was = pairing && (pairing.was[index] ?? blankMeaning())}
+      {@const was = pairing.current && (pairing.current.was[index] ?? blankMeaning())}
       {@const combined = combinedDefinitions(meanings, line)}
       {@const definitionWording = unlessHeld(swappableDefinitionWording(meanings, line), was)}
       {@const rewording = unlessHeld(swappableRewording(meanings, line), was)}
@@ -228,7 +224,7 @@ const pairing = $derived(
       </li>
     {/each}
   </ul>
-  {#each pairing?.removed ?? [] as { index, row, at } (index)}
+  {#each pairing.current?.removed ?? [] as { index, row, at } (index)}
     <RemovedRow
       label={labelAt(index)}
       onrestore={() => (meanings = withLineRestored(meanings, row, at))}

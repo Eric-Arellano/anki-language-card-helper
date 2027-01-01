@@ -1,14 +1,14 @@
 import { realField } from '@anki-hebrew/anki/testing/real-notes.ts';
 import { describe, expect, test } from 'vitest';
-import { type FormLine, formsByLabel, formsHtml, formsOver } from './forms.ts';
+import { formsByLabel, formsHtml, formsOver } from './forms.ts';
 
 describe('formsHtml', () => {
   test('writes each form on a line, trimmed and escaped, leaving out the blank', () => {
     expect(
       formsHtml([
-        ['feminine', ' דָּגָה '],
-        ['masculine plural', ' '],
-        ['feminine plural', '<b>'],
+        { label: 'feminine', form: ' דָּגָה ' },
+        { label: 'masculine plural', form: ' ' },
+        { label: 'feminine plural', form: '<b>' },
       ]),
     ).toBe('feminine: דָּגָה<br>feminine plural: &lt;b&gt;');
   });
@@ -16,11 +16,14 @@ describe('formsHtml', () => {
 
 describe('formsByLabel', () => {
   test('reads what formsHtml writes', () => {
-    const lines: FormLine[] = [
+    const html = formsHtml([
+      { label: 'feminine', form: 'כַּלְבָּה' },
+      { label: 'masculine plural', form: 'כְּלָבִים & co' },
+    ]);
+    expect([...formsByLabel(html)]).toEqual([
       ['feminine', 'כַּלְבָּה'],
       ['masculine plural', 'כְּלָבִים & co'],
-    ];
-    expect([...formsByLabel(formsHtml(lines))]).toEqual(lines);
+    ]);
   });
 
   test('reads a line Anki’s editor spaced with &nbsp;', () => {

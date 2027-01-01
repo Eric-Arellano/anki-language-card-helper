@@ -37,7 +37,7 @@ let {
   isFirstWord: boolean;
   // Whether opening a note would lose something typed.
   replacesDraft: boolean;
-  onopennote?: (note: LoadedNote) => void;
+  onopennote: (note: LoadedNote) => void;
 } = $props();
 
 // A word in the deck is Hebrew, whether or not its note has a part of speech.
@@ -88,7 +88,7 @@ const infinitives = $derived(lookup.choices.infinitives);
     root={draftRoot(inputs)}
     {ownNoteId}
     {replacesDraft}
-    onopen={(opened) => onopennote?.(opened)}
+    onopen={onopennote}
   />
   <DictionaryEntries
     word={inputs.word}

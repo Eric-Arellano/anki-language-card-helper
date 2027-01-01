@@ -11,8 +11,8 @@ let {
   access: ClaudeAccess;
   // Called once the learner has fixed what turned Claude off. If they haven't, the next thing they
   // ask Claude turns Claude off again.
-  onturnon?: () => void;
-  onsettings?: () => void;
+  onturnon: () => void;
+  onsettings: () => void;
 } = $props();
 
 function canBeFixedInConsole(off: ClaudeOff): boolean {
