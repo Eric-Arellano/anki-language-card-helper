@@ -10,10 +10,12 @@ import pytest
 from anki.cards import Card
 from anki.collection import Collection, DeckIdLimit, ExportAnkiPackageOptions
 from anki.decks import DeckId
+from anki.models import NotetypeDict
 
 from hebrew_editor.api_response import ApiResponse
 from hebrew_editor.first_add import has_added_word
 from hebrew_editor.writes import add_note
+from hebrew_editor_dev.paths import ANKI_FIXTURES
 from hebrew_editor_dev.sandbox.collection import (
     empty_collection,
     import_package,
@@ -110,6 +112,24 @@ def everything_in(collection: Collection) -> dict[str, list]:
         "fsrs": [collection.get_config("fsrs")],
         "hasAddedWord": [has_added_word(collection)],
     }
+
+
+def put_older_version_in(collection: Collection, line_ending: str = "\n") -> None:
+    """Gives Tricky form 1 and the Styling the text my Anki had when the fixtures were read."""
+    templates = json.loads(
+        (ANKI_FIXTURES / "model-templates-hebrew.json").read_text(encoding="utf-8")
+    )
+    styling = json.loads((ANKI_FIXTURES / "model-styling-hebrew.json").read_text(encoding="utf-8"))
+    note_type = note_type_named(collection, "Hebrew")
+    tricky_form = template_named(note_type, "Tricky form 1")
+    tricky_form["qfmt"] = templates["Tricky form 1"]["Front"].replace("\n", line_ending)
+    tricky_form["afmt"] = templates["Tricky form 1"]["Back"].replace("\n", line_ending)
+    note_type["css"] = styling["css"].replace("\n", line_ending)
+    collection.models.update_dict(note_type)
+
+
+def template_named(note_type: NotetypeDict, name: str) -> dict:
+    return next(template for template in note_type["tmpls"] if template["name"] == name)
 
 
 def schema_time(collection: Collection) -> int:

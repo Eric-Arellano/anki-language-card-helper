@@ -171,6 +171,38 @@
       }
     },
     {
+      "name": "refuses to preview cards without naming them",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/card-preview",
+        "body": { "fields": { "Word": "דג" } }
+      },
+      "expectedAnswer": {
+        "status": 400,
+        "body": {
+          "details": "The body must hold fields, mapping field names to text, and the card types to preview"
+        }
+      }
+    },
+    {
+      "name": "refuses to preview a field the note type lacks",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/card-preview",
+        "body": { "fields": { "Front": "דג" }, "cardTypes": ["Reading"] }
+      },
+      "expectedAnswer": { "status": 400, "body": { "details": "Unknown fields: Front" } }
+    },
+    {
+      "name": "refuses to preview a card type of another name",
+      "request": {
+        "method": "POST",
+        "path": "/api/anki/card-preview",
+        "body": { "fields": { "Word": "דג" }, "cardTypes": ["Card 1"] }
+      },
+      "expectedAnswer": { "status": 400, "body": { "details": "Unknown card types: Card 1" } }
+    },
+    {
       "name": "says Claude is off without a key",
       "request": { "method": "GET", "path": "/api/claude/access" },
       "expectedAnswer": { "status": 200, "body": { "kind": "noKey" } }

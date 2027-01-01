@@ -6,7 +6,7 @@ the review showed. The cases in `tests/contract/page-writes.json` are their spec
 import re
 from dataclasses import dataclass
 from http import HTTPStatus
-from typing import TypedDict, TypeGuard
+from typing import TypedDict
 
 from anki.collection import Collection, OpChanges
 from anki.errors import NotFoundError
@@ -16,6 +16,7 @@ from .api_response import ApiResponse, AppBug, LearnerFacingError
 from .card_types import refuse_required_card_types, suspend_card_types
 from .first_add import has_added_word, note_added_word
 from .note_type import DECK, FIELD_NAMES, NOTE_TYPE, TAGS
+from .request_checks import is_list_of_text, is_text_by_name, refuse_unknown_fields
 from .set_up import set_up
 from .setup_check import find_fields_problem
 
@@ -155,8 +156,8 @@ def _check_add_request(body: object) -> AddRequest:
             "cardTypesToSuspend": card_types_to_suspend,
             "otherNotes": other_notes,
             **rest,
-        } if not rest and _is_text_by_name(fields) and _is_list_of_text(card_types_to_suspend):
-            _refuse_unknown_fields(fields)
+        } if not rest and is_text_by_name(fields) and is_list_of_text(card_types_to_suspend):
+            refuse_unknown_fields(fields)
             refuse_required_card_types(card_types_to_suspend)
             return AddRequest(
                 fields, allow_duplicate, card_types_to_suspend, _check_other_notes(other_notes)
@@ -180,11 +181,11 @@ def _check_save_request(body: object) -> SaveRequest:
             **rest,
         } if (
             not rest
-            and _is_text_by_name(fields)
+            and is_text_by_name(fields)
             and not isinstance(mod, bool)
-            and _is_list_of_text(card_types_to_suspend)
+            and is_list_of_text(card_types_to_suspend)
         ):
-            _refuse_unknown_fields(fields)
+            refuse_unknown_fields(fields)
             refuse_required_card_types(card_types_to_suspend)
             if not fields:
                 raise AppBug(HTTPStatus.BAD_REQUEST, "No fields to save")
@@ -224,21 +225,6 @@ def _check_other_note(value: object) -> OtherNote:
             raise AppBug(
                 HTTPStatus.BAD_REQUEST, "Each of otherNotes must be { noteId, mod, meanings }"
             )
-
-
-def _is_text_by_name(fields: object) -> TypeGuard[dict[str, str]]:
-    # JSON's keys are always strings.
-    return isinstance(fields, dict) and all(isinstance(text, str) for text in fields.values())
-
-
-def _is_list_of_text(value: object) -> TypeGuard[list[str]]:
-    return isinstance(value, list) and all(isinstance(text, str) for text in value)
-
-
-def _refuse_unknown_fields(fields: dict[str, str]) -> None:
-    unknown = [name for name in fields if name not in FIELD_NAMES]
-    if unknown:
-        raise AppBug(HTTPStatus.BAD_REQUEST, f"Unknown fields: {', '.join(unknown)}")
 
 
 def _parse_note_id(note_id_in_path: str) -> int:

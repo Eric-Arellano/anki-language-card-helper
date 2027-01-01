@@ -12,15 +12,14 @@ he had just made.
 The cards are also how a learner reviews a ready-made word set, in `ready-made-word-sets.md`. A row of the set unfolds to
 show them, so the request, the tabs and the frames here have to work for a word that isn't in the form.
 
-- The sandbox already has Anki render our cards for the card screenshots, in
-  `apps/addon/src/hebrew_editor_dev/sandbox/cards.py`. It fills in the type-answer box and the play
-  buttons, which Anki's renderer leaves to the reviewer.
-- Anki 26.9's `Note.ephemeral_card` renders a card from a note that was never added, as Anki's
-  card layout screen does.
-- AnkiConnect has no action that renders a note it doesn't hold, so this needs the add-on.
-- A second, throwaway collection can hold our note type while the learner's own Anki has none. Tried on 2026-12-31 on
-  Anki 26.09.5: making one took 10 ms, and rendering a word's cards 5 ms. In a collection that has the note type, a card
-  of a note never added came out the same as the card once added.
+- The add-on already answers `POST /api/anki/card-preview`, in `card_preview.py`. It takes the fields, as an add does, and
+  the names of the card types to show. It answers with each card's front and back, and one `css` for all of them: the
+  reviewer's own rules, then the note type's Styling. Nothing in the page asks for it yet.
+- A side is the HTML inside the card. `card_page` in `apps/addon/src/hebrew_editor_dev/sandbox/cards.py` shows what goes
+  around it, such as the `card` and `card1` classes on `body`.
+- The names of pictures come percent-encoded in `src`, as the reviewer has them, so the page decodes a name before it
+  looks for the attachment. A play button for the computer voice holds what to say in `data-says`, and one for a recording
+  has no `data-says`.
 
 ## Decisions
 
@@ -29,13 +28,13 @@ show them, so the request, the tabs and the frames here have to work for a word 
   *Rejected: rendering the templates in the browser, because Anki's template language
   (conditionals, `type:`, `tts`, filters) would be written again and drift from Anki's, and a
   learner's customized template would preview wrong.*
-- **One renderer serves the preview and the card screenshots.** `sandbox/cards.py`'s rendering
-  moves out of `sandbox/` into the add-on, taking a `Collection` and a note, per
-  `.claude/rules/python.md`. The card screenshots then test what the preview shows.
-- **The preview writes nothing.** It joins the add-on's contract, `api.py`, as one more
-  read. It stores no attachment either, since a draft's media reaches Anki only when it is added
+- **One renderer serves the preview and the card screenshots**, `card_renderer.py` in the add-on, so the card screenshots
+  test what the preview shows.
+- **The preview writes nothing.** It stores no attachment either, since a draft's media reaches Anki only when it is added
   (`SaveBar.svelte`). The page swaps each new attachment's name in the rendered card for the file
   it holds.
+- **The preview shows the templates as the add would leave them**, since adding a word first updates a template that nobody
+  edited.
 - **Even the first word has a preview**, though the learner's Anki has no note type until that word is added, and a
   preview writes nothing. The add-on renders it in a throwaway collection, set up by `set_up.py`, and deletes it afterward.
   Once the learner has the note type, theirs renders every preview, with any template they changed.
@@ -59,18 +58,7 @@ show them, so the request, the tabs and the frames here have to work for a word 
 - **A Writing card's back shows the answer typed correctly**, since there's nothing typed yet
   to compare.
 
-## PR 1: Anki renders a word's cards without adding it
-
-- The renderer moves out of `sandbox/`. A request takes the fields as an add does, and answers
-  with each named card's front and back and the note type's Styling. The add-on serves it over
-  the bridge, and the sandbox over HTTP.
-- Without our note type in Anki, it renders in the throwaway collection. Windows can't delete an open file, so the
-  collection is closed before its folder goes.
-- Tests: an unsaved note renders the way the same note renders once added, and a preview leaves
-  the collection's notes, cards, note types and media folder as they were. An empty collection renders the same cards as
-  one that has the note type.
-
-## PR 2: The review step shows the cards
+## PR 1: The review step shows the cards
 
 - The tabs and frames are a component of their own, which takes fields and attachments, so that a set's row can use it. The
   review step (`SaveReview.svelte`) shows it for a new word and for an edit, below an edit's changes.
