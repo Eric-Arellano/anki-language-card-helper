@@ -1,58 +1,104 @@
 import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
+import { suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
+import type { Example } from '@anki-hebrew/card/examples.ts';
+import { type CardInputsDraft, emptyInputsDraft } from '@anki-hebrew/card/inputs.ts';
 import type { Meaning } from '@anki-hebrew/card/meanings/line.ts';
+
+export type SuggestCase = { name: string; inputs: CardInputsDraft; request: SuggestRequest };
 
 // A verb's meanings are given with their prepositions, and any other word's as its English alone.
 function word(
   word: string,
-  pointed: string,
+  wordPointed: string,
   partOfSpeech: SuggestRequest['partOfSpeech'],
   meaningLines: (string | Meaning)[],
-  forms: SuggestRequest['forms'] = [],
-  examples: SuggestRequest['examples'] = [],
-): SuggestRequest {
-  const meanings = meaningLines.map((meaning) =>
-    typeof meaning === 'string' ? { english: meaning } : meaning,
-  );
-  return { word, pointed, partOfSpeech, meanings, forms, examples };
+  // A verb's root finds it conjugated in an example.
+  {
+    plural = '',
+    feminine = '',
+    root = '',
+  }: { plural?: string; feminine?: string; root?: string } = {},
+  examples: Example[] = [],
+): SuggestCase {
+  const blank = emptyInputsDraft();
+  const inputs = {
+    ...blank,
+    word,
+    wordPointed,
+    partOfSpeech,
+    meanings: meaningLines.map((meaning) =>
+      typeof meaning === 'string' ? { english: meaning } : meaning,
+    ),
+    root,
+    noun: { ...blank.noun, plural },
+    adjective: { ...blank.adjective, feminine },
+  };
+  return {
+    name: examples.length === 0 ? word : `${word}, adding to its examples`,
+    inputs,
+    request: suggestRequest({ inputs, edits: {}, examples }, partOfSpeech),
+  };
 }
 
-// Nothing here has one right answer, so what Claude writes is printed to read.
-export const SUGGEST_CASES: SuggestRequest[] = [
-  word('לחכות', 'לְחַכּוֹת', 'verb', [{ english: 'to wait (for)', preposition: 'ל' }]),
-  word('להתקשר', 'לְהִתְקַשֵּׁר', 'verb', [
-    { english: 'to call (on the phone)', preposition: 'ל' },
-    { english: 'to become attached', preposition: 'ל' },
-  ]),
-  word('להצליח', 'לְהַצְלִיחַ', 'verb', [{ english: 'to succeed', preposition: 'none' }]),
-  word('לשמור', 'לִשְׁמֹר', 'verb', [
-    { english: 'to keep', preposition: 'את' },
-    { english: 'to guard, look after', preposition: 'על' },
-  ]),
-  word('לדבר', 'לְדַבֵּר', 'verb', [
-    { english: 'to talk with', preposition: 'עם' },
-    { english: 'to talk about', preposition: 'על' },
-    { english: 'to speak (a language)', preposition: 'none' },
-  ]),
-  // More lines than the old cap of four examples, two of them sharing a preposition.
-  word('לקרוא', 'לִקְרֹא', 'verb', [
-    { english: 'to read', preposition: 'את' },
-    { english: 'to read about', preposition: 'על' },
-    { english: 'to call (someone)', preposition: 'ל' },
-    { english: 'to name, call (someone something)', preposition: 'ל' },
-    { english: 'to call out, shout', preposition: 'none' },
-  ]),
-  word('ספר', 'סֵפֶר', 'noun', ['book'], [{ label: 'plural', form: 'סְפָרִים' }]),
-  word('עיר', 'עִיר', 'noun', ['city'], [{ label: 'plural', form: 'עָרִים' }]),
-  word('ילדה', 'יַלְדָּה', 'noun', ['girl', 'daughter'], [{ label: 'plural', form: 'יְלָדוֹת' }]),
-  word('שמח', 'שָׂמֵחַ', 'adjective', ['happy, glad'], [{ label: 'feminine', form: 'שְׂמֵחָה' }]),
-  word('כבר', 'כְּבָר', 'adverb', ['already']),
-  // To add to: one meaning of the two has an example.
+export const SUGGEST_CASES: SuggestCase[] = [
+  word('לחכות', 'לְחַכּוֹת', 'verb', [{ english: 'to wait (for)', preposition: 'ל' }], {
+    root: 'ח־כ־ה',
+  }),
   word(
-    'ילדה',
-    'יַלְדָּה',
-    'noun',
-    ['girl', 'daughter'],
-    [{ label: 'plural', form: 'יְלָדוֹת' }],
-    [{ hebrew: 'הילדה קוראת ספר.', english: 'The girl is reading a book.' }],
+    'להתקשר',
+    'לְהִתְקַשֵּׁר',
+    'verb',
+    [
+      { english: 'to call (on the phone)', preposition: 'ל' },
+      { english: 'to become attached', preposition: 'ל' },
+    ],
+    { root: 'ק־ש־ר' },
   ),
+  word('להצליח', 'לְהַצְלִיחַ', 'verb', [{ english: 'to succeed', preposition: 'none' }], {
+    root: 'צ־ל־ח',
+  }),
+  word(
+    'לשמור',
+    'לִשְׁמֹר',
+    'verb',
+    [
+      { english: 'to keep', preposition: 'את' },
+      { english: 'to guard, look after', preposition: 'על' },
+    ],
+    { root: 'ש־מ־ר' },
+  ),
+  word(
+    'לדבר',
+    'לְדַבֵּר',
+    'verb',
+    [
+      { english: 'to talk with', preposition: 'עם' },
+      { english: 'to talk about', preposition: 'על' },
+      { english: 'to speak (a language)', preposition: 'none' },
+    ],
+    { root: 'ד־ב־ר' },
+  ),
+  // More lines than the old cap of four examples, two of them sharing a preposition.
+  word(
+    'לקרוא',
+    'לִקְרֹא',
+    'verb',
+    [
+      { english: 'to read', preposition: 'את' },
+      { english: 'to read about', preposition: 'על' },
+      { english: 'to call (someone)', preposition: 'ל' },
+      { english: 'to name, call (someone something)', preposition: 'ל' },
+      { english: 'to call out, shout', preposition: 'none' },
+    ],
+    { root: 'ק־ר־א' },
+  ),
+  word('ספר', 'סֵפֶר', 'noun', ['book'], { plural: 'סְפָרִים' }),
+  word('עיר', 'עִיר', 'noun', ['city'], { plural: 'עָרִים' }),
+  word('ילדה', 'יַלְדָּה', 'noun', ['girl', 'daughter'], { plural: 'יְלָדוֹת' }),
+  word('שמח', 'שָׂמֵחַ', 'adjective', ['happy, glad'], { feminine: 'שְׂמֵחָה' }),
+  word('כבר', 'כְּבָר', 'adverb', ['already']),
+  // One meaning of the two has an example.
+  word('ילדה', 'יַלְדָּה', 'noun', ['girl', 'daughter'], { plural: 'יְלָדוֹת' }, [
+    { hebrew: 'הילדה קוראת ספר.', english: 'The girl is reading a book.' },
+  ]),
 ];

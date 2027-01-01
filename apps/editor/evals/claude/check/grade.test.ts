@@ -1,4 +1,4 @@
-import { type FieldKey, fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
+import { fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
 import { realNote } from '@anki-hebrew/anki/testing/real-notes.ts';
 import { fakeClaude } from '@anki-hebrew/claude/testing/fake-claude.ts';
 import checkKelevPlanted from '@anki-hebrew/tests/fixtures/claude/check-kelev-planted.json' with {
@@ -23,12 +23,12 @@ const planted: CheckCase = {
     },
   },
   homographs: [],
-  faults: ['examples', 'comments'],
+  faults: [{ field: 'examples' }, { field: 'comments' }],
 };
 
 const answer = await checkNote(planted.request, [], fakeClaude(checkKelevPlanted));
 
-function problemsWith(faults: FieldKey[]): string[] {
+function problemsWith(faults: CheckCase['faults']): string[] {
   return gradeCheck({ ...planted, faults }, answer).problems;
 }
 
@@ -55,13 +55,32 @@ describe('gradeCheck', () => {
   });
 
   test('names each planted field the answer missed', () => {
-    expect(problemsWith([...planted.faults, 'gender', 'meanings'])).toEqual([
+    expect(problemsWith([...planted.faults, { field: 'gender' }, { field: 'meanings' }])).toEqual([
       'MISSED kelev: gender, meanings',
     ]);
   });
 
+  test('passes a rewrite that holds the one right fix, and names one that doesn’t', () => {
+    expect(
+      problemsWith([
+        { field: 'examples', fix: 'הכלב שלי גדול ונחמד.' },
+        { field: 'comments', fix: 'כלב is feminine' },
+      ]),
+    ).toEqual([
+      'WRONG FIX kelev: comments: כלב is masculine; a female dog is כלבה., not כלב is feminine',
+    ]);
+  });
+
+  test('names a finding that has no rewrite where there is one right fix', () => {
+    const faults: CheckCase['faults'] = [{ field: 'gender', fix: 'm' }];
+    const findings = [{ field: 'gender', problem: 'Wrong.' }] as const;
+    expect(gradeCheck({ ...planted, faults }, { findings: [...findings] }).problems).toEqual([
+      'WRONG FIX kelev: gender: no rewrite, not m',
+    ]);
+  });
+
   test('names a finding beyond the planted ones', () => {
-    expect(problemsWith(['examples'])).toEqual([
+    expect(problemsWith([{ field: 'examples' }])).toEqual([
       'ALSO kelev: comments: כלב is masculine in spoken Hebrew too; a female dog is כלבה.',
     ]);
   });

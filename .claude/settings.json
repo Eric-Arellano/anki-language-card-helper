@@ -47,10 +47,7 @@
     "ask": [
       "Bash(rm -rf:*)",
 
-      "Bash(pnpm eval:*)",
-      "Bash(pnpm run eval*)",
-      "Bash(pnpm *run eval*)",
-      "Bash(*evals/claude/run.ts*)",
+      "Bash(*--pay*)",
 
       "Bash(npx *-y*)",
       "Bash(npm exec *-y*)",
@@ -102,6 +99,7 @@
       "Bash(pnpm format)",
       "Bash(pnpm build)",
       "Bash(pnpm build-index)",
+      "Bash(pnpm eval:*)",
       "Bash(pnpm dev:*)",
       "Bash(pnpm sandbox:*)",
       "Bash(pnpm ls:*)",

@@ -16,8 +16,8 @@ rather than adding one.
 ### What was established
 
 On 2026-12-31 I ran the meanings, examples and check prompts in order on 20 words from my deck, each starting from its
-Wiktionary entry. It used Claude Opus 5.6 at medium effort, and cost $0.78. `opus-5-6-and-evals.md` has the price of
-each step.
+Wiktionary entry. It used Claude Opus 5.6 at medium effort, and cost $0.78. `pnpm eval fill` now does the same on 20
+words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
 
 - **The check found nothing in any of the 20 words.** Claude, reading the 53 examples again for this plan, saw no
   mistake that the check had missed. No fluent speaker has read them. With 20 words, problems in as many as 1 word in 7
@@ -25,6 +25,15 @@ each step.
 - **It did find a mistake in the next word I tried**, כלב, in the app on the same day. Claude's meanings had “(derogatory)
   scoundrel, bitch”, and the check said that “bitch” is wrong for the masculine כלב, since Hebrew uses כלבה for that.
   So it is 1 word in 21, which is too few to say how often the check is worth its price.
+- **In the 60 words of `fill-more`, the check found something in 3.** I haven't yet judged them:
+  - להוציא has the meaning “(formal) to present”, from Wiktionary, and the example “Please present your passports.” The
+    check said that this is להציג.
+  - לבהל has the example “I don't want to frighten the children.” The check said that people say להבהיל, and that לבהל is
+    literary.
+  - פרא has the example “The kids are behaving like savages.” The check said that this is a noun, which the card's
+    meaning, “wild, untamed”, doesn't give.
+- **Among the 20 words of `fill`, it found “bitch” for כלב again**, and for ילדה, an example with its slang meaning that
+  Israelis wouldn't say. All of these but פרא come from an uncommon sense of the word.
 - **Without the check, a verb costs about $0.033 and another word $0.022.** The check adds about half as much again, but
   only about a second to a wait of 4 to 9 seconds. The longest waits were 14 to 20 seconds.
 - **For 6 of the 20 words, the card got meanings that I hadn't kept on mine**, and most of those meanings got an example
@@ -69,9 +78,9 @@ each step.
 ### The check
 
 - **Open:** whether the button ends with a check. The rest of this plan is written as if it doesn't, because a check costs
-  half as much again, and unchecking a meaning afterward would offer to check a second time. But the evidence is thin
-  either way. **Decide before PR 2**, from one run of `pnpm eval fill` on 60 words, which `opus-5-6-and-evals.md` plans. I
-  read each finding, and count the words where the check is right about a mistake that I would have fixed:
+  half as much again, and unchecking a meaning afterward would offer to check a second time. **Decide before
+  PR 2**, from the findings in the 60 words of `fill-more`. I read each one above, and count the words where the check is
+  right about a mistake that I would have fixed. `pnpm eval fill-more` prints every card again:
   - **None:** leave the check out. Mistakes in more than about 1 word in 20 would then be unlikely.
   - **Three or more:** end the button with a check. That changes the table above, the prices, PR 2 and PR 4, and the
     steps that `word-sets.md` runs.
@@ -112,7 +121,7 @@ each step.
   meanings. A meaning the learner typed has no checkbox, so its example always shows.
 - An answer still fits when the learner only unchecked a meaning while Claude was writing, so `isStillAsked` allows it.
 - It works with “Write with Claude” as it is today, so it doesn't wait for the new button.
-- **It changes the examples prompt, so run `pnpm eval suggest`, for about $0.10. Ask me first.** The eval also grades
+- **It changes the examples prompt, so run `pnpm eval suggest --pay`, for about $0.10. Ask me first.** The eval also grades
   that each example names the right meanings, for cases with two or more.
 - Tests: unit tests for what shows after unchecking, checking again, editing and deleting, and for an example that shows
   two meanings. One component test that unchecking a meaning hides its example.
@@ -140,7 +149,8 @@ each step.
 - What Claude last answered about moves out of those components too, since the save bar needs it to know what is left to
   do.
 - They stay clear of `$app/*`, so that `word-sets.md` can run them on a word that isn't open, and the script in
-  `ready-made-word-sets.md` and `pnpm eval fill` can run them without a page.
+  `ready-made-word-sets.md` and `pnpm eval fill` can run them without a page. `fillWord` in the eval's `fill/cases.ts`
+  strings the same steps together today, so it then calls these.
 - Nothing the learner sees changes. The tests of the rules that move go with them.
 
 ## PR 4: “Fill in the rest with Claude” in the save bar
@@ -178,7 +188,7 @@ each step.
   to type for a beginner. It replaces the meaning, example, reading hint or comment that the finding is about.
 - Claude's answer says which meaning or example that is, by its number, since a finding now names only the field.
 - A rewrite that was used is Claude's text, so by PR 2's rule it doesn't offer another check.
-- **It changes the check prompt, so run `pnpm eval check`, for about $0.80. Ask me first.**
+- **It changes the check prompt, so run `pnpm eval check --pay`, for about $0.20. Ask me first.**
 - Tests: one for each kind of text it replaces, and a line changed since the check, which offers no “Use this”.
 
 ## Verification

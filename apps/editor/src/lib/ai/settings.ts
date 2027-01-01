@@ -7,6 +7,8 @@ import type { RequestSettings } from '@anki-hebrew/claude/client.ts';
 // `fallbacks: 'default'` reruns a refused request on the model Anthropic picks for that kind of
 // refusal, rather than one we would have to keep current.
 // *Rejected: high, because in the eval it caught no mistake that medium missed.*
+// *Rejected: caching the prompt, as the evals do, because it saves nothing on a single word, and the
+// add-on's pass-through would have to allow a second shape of request.*
 export const REQUEST_SETTINGS = {
   model: 'claude-opus-5-6',
   output_config: { effort: 'medium' },
