@@ -160,6 +160,14 @@ Tried in throwaway collections on Anki 26.09.5:
   “(feminine)” after its first synonym: “sweet (feminine): having a pleasant taste”.
 - A feminine's own irregular plural, which today is offered with blank English, gets the same treatment.
 - The reasons: “כַּלְבָּה starts with a different vowel from כֶּלֶב.” “אֲדֻמָּה is said with “u”, but אָדֹם is said with “o”.”
+- The card's back says it too, under “a form of כֶּלֶב”: “The first vowel changes from כֶּלֶב.” An adjective's says “The “o” changes to
+  “u”.” Without it, the learner has to spot the difference in the niqqud.
+  - The Styling can't compare two words, only check each for certain vowels. So a noun gets the line when the masculine has a segol, and
+    the feminine ends in ־ָה and has none. An adjective gets it when the masculine has an “o” and the feminine a “u”.
+  - Run that rule over the index's common words before it ships, and compare it with the function above. A word that the Styling can't
+    tell, such as דוב, gets no line.
+  - The tricky form backs and the Styling get a new recorded version, and `note-type/README.md` the decision.
+  - Tests: the cases in `cards.screenshot.ts` that check when a line shows, and an image of כלב.
 - Tests: unit tests for כלב, מלך, דוב, אדום and מתוק, and for חתול, גדול, שף and בן זוג, which aren't flagged. One for a noun whose
   feminine has no entry.
 
@@ -214,7 +222,7 @@ Tried in throwaway collections on Anki 26.09.5:
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`, and the screenshot specs of the sections it changes.
-- PR 3: `pnpm build`, then `just lint && just check && just test`.
+- PRs 2 and 3: `pnpm build`, then `just lint && just check && just test`.
 - PRs 2 to 5: run the new rule over the index's common words, and read what it flags. If more than about 1 in 5 looks
   regular, fix the rule before the offer ships.
 - PR 1, in `pnpm sandbox`: add שולחן with its card, reopen it, and check that the fields show with no checkbox.
