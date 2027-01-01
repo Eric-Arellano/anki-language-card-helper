@@ -1,55 +1,41 @@
 <script lang="ts">
 import { cardsAddedBy, type OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
-import { FIELDS, type FieldKey, fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
-import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
+import { FIELDS, fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
 import {
   type CardDraft,
   changedBeyondWord,
   copyDraft,
   emptyCardDraft,
   hasChanged,
-  isUntouched,
 } from '@anki-hebrew/card/draft.ts';
-import { INPUT_NAMES, inputName } from '@anki-hebrew/card/input-names.ts';
-import { hebrewWord, holdsVerbPast, missingInputs } from '@anki-hebrew/card/inputs.ts';
+import { hebrewWord } from '@anki-hebrew/card/inputs.ts';
 import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
 import { sameEnglishAs } from '@anki-hebrew/card/meanings/other-words.ts';
 import { isRareWord } from '@anki-hebrew/card/meanings/rare-senses.ts';
 import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
 import { draftFromNote, type UnofferedValues } from '@anki-hebrew/card/note/from-note.ts';
-import { fieldsShownFor } from '@anki-hebrew/card/note/shown-fields.ts';
 import { noteToSave } from '@anki-hebrew/card/note/to-note.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
-import { onMount, untrack } from 'svelte';
+import { untrack } from 'svelte';
 import { openNote } from '#lib/anki/notes.ts';
 import type { LoadedNote } from '#lib/api/anki/notes.ts';
 import { readOnlyAnki } from '#lib/api/anki/reads.ts';
-import { type AnkiSetup, fetchAnkiSetup } from '#lib/api/anki/setup.ts';
 import { keepWordInProgress, type WordInProgress } from '#lib/api/draft.ts';
-import { buildLinkUrl, LINKS } from '#lib/links.ts';
-import { describeError } from '#lib/problem.ts';
-import type { NeededInput, SaveBlocker } from '#lib/save-messages.ts';
-import CommentsRow from './fields/CommentsRow.svelte';
-import ExamplesRow from './fields/ExamplesRow.svelte';
-import FieldGrid from './fields/FieldGrid.svelte';
+import BetterCardsSection from './BetterCardsSection.svelte';
+import DictionaryCredit from './DictionaryCredit.svelte';
 import { createOptionalFields } from './fields/optional-fields.svelte.ts';
 import ReadingHint from './fields/ReadingHint.svelte';
 import { createReadingHint } from './fields/reading-hint.svelte.ts';
-import TextField from './fields/TextField.svelte';
-import TrickyFormsRow from './fields/TrickyFormsRow.svelte';
-import GrammarInputs from './grammar/GrammarInputs.svelte';
+import GrammarSection from './grammar/GrammarSection.svelte';
+import { createAnkiSetup } from './header/anki-setup.svelte.ts';
 import Header from './header/Header.svelte';
 import { createDeckWords } from './meanings/deck-words.svelte.ts';
 import MeaningsSection from './meanings/MeaningsSection.svelte';
-import MediaRows from './media/MediaRows.svelte';
 import { createCardChoice } from './save/card-choice.svelte.ts';
+import { draftBlocker } from './save/draft-blocker.ts';
 import { createHeldCards } from './save/held-cards.svelte.ts';
 import SaveBar from './save/SaveBar.svelte';
 import { fieldsToReview } from './save/saving.svelte.ts';
-import ExternalLink from './ui/ExternalLink.svelte';
-import NewTabLink from './ui/NewTabLink.svelte';
-import Row from './ui/Row.svelte';
-import Section from './ui/Section.svelte';
 import WordSection from './word/WordSection.svelte';
 import { createWordLookup } from './word/word-lookup.svelte.ts';
 
@@ -110,47 +96,15 @@ const lookup = createWordLookup({
 // What everything but the lookup goes by, since the word typed may be English.
 const word = $derived(hebrewWord(draft.inputs));
 const optionalFields = createOptionalFields({ draft, inAnki: opened?.draft });
-// Until Anki answers, and if it can't, the learner counts as having added a word, so the help for a
-// new one never flashes past the others.
-const UNKNOWN_SETUP: AnkiSetup = {
-  makesDeck: false,
-  hasAddedWord: true,
-};
-let ankiSetup: AnkiSetup = $state.raw(UNKNOWN_SETUP);
-// Here rather than in the examples' row, which goes away while an undone pick leaves the word
-// without a part of speech.
-let examplesAnswered: SuggestRequest | undefined = $state.raw();
+const ankiSetup = createAnkiSetup();
 
-const shownFields: readonly FieldKey[] = $derived(fieldsShownFor(draft.inputs.partOfSpeech));
-const withVerbPast = $derived(holdsVerbPast(draft.inputs));
 // What the save bar reviews and saves. Each edit makes another rather than changing this one, so a
 // save under way still writes only what was reviewed.
 const wordToSave = $derived.by(() => {
   const copy = copyDraft(draft);
   return { draft: copy, ...noteToSave(copy, inAnki?.note.fields) };
 });
-const draftBlocker = $derived.by((): SaveBlocker | undefined => {
-  if (ankiSetup.problem !== undefined) return { kind: 'setupProblem' };
-  if (isUntouched(draft)) return { kind: 'untouched' };
-  const needed = missingInputs(draft.inputs);
-  const inputs: NeededInput[] = [
-    ...needed.map((input) => ({ input, name: inputName(input, draft.inputs) })),
-    ...(readingHint.isMissing ? [{ input: 'readingHint' as const, name: 'reading hint' }] : []),
-  ];
-  if (inputs.length > 0) return { kind: 'needed', inputs };
-  return readingHint.isPending ? { kind: 'lookingUpReadings' } : undefined;
-});
-
 const pickedEntry = $derived(lookup.picked?.candidate);
-// A verb's every meaning can take a preposition. The dictionary names them for few verbs, and for the
-// entry, not for a meaning.
-const prepositions = $derived(
-  draft.inputs.partOfSpeech !== 'verb'
-    ? undefined
-    : {
-        suggested: pickedEntry?.partOfSpeech === 'verb' ? pickedEntry.verb.prepositions : [],
-      },
-);
 const meanings = $derived(filledMeanings(draft.inputs.meanings).map(({ english }) => english));
 const deckWords = createDeckWords({
   anki: readOnlyAnki,
@@ -193,7 +147,9 @@ const replacesDraft = $derived(
 );
 // Not while Anki has a problem, since the header then says what to do first.
 const isFirstWord = $derived(
-  openedNote === undefined && !ankiSetup.hasAddedWord && ankiSetup.problem === undefined,
+  openedNote === undefined &&
+    !ankiSetup.current.hasAddedWord &&
+    ankiSetup.current.problem === undefined,
 );
 const claudeReady = $derived(claude.kind === 'ready');
 // What closing the window would lose, or `undefined` once Anki holds it all.
@@ -210,16 +166,6 @@ function saved(note: LoadedNote, savedDraft: CardDraft) {
 async function loadAgain() {
   if (inAnki !== undefined) onopennote?.(await openNote(readOnlyAnki, inAnki.note.noteId));
 }
-
-async function checkSetup() {
-  try {
-    ankiSetup = await fetchAnkiSetup();
-  } catch (error) {
-    ankiSetup = { ...UNKNOWN_SETUP, problem: describeError(error) };
-  }
-}
-
-onMount(checkSetup);
 
 // This runs as a new word starts too, which drops the one the learner left unfinished.
 $effect(() => keepWordInProgress(wordInProgress));
@@ -240,8 +186,8 @@ $effect(() => keepWordInProgress(wordInProgress));
     {claude}
     {onclaudeon}
     {onsettings}
-    setupProblem={ankiSetup.problem}
-    onrecheck={checkSetup}
+    setupProblem={ankiSetup.current.problem}
+    onrecheck={ankiSetup.check}
     {onnextcard}
   />
 
@@ -265,42 +211,20 @@ $effect(() => keepWordInProgress(wordInProgress));
     partOfSpeech={draft.inputs.partOfSpeech}
     bind:meanings={draft.inputs.meanings}
     held={held?.inputs.meanings}
-    {prepositions}
     {deckWords}
     {lookup}
     {claudeReady}
     {onclaudeoff}
   />
 
-  <Section title="Grammar">
-    {#snippet actions()}
-      <ExternalLink
-        label={LINKS.pealim.label}
-        url={buildLinkUrl(LINKS.pealim, draft.inputs.word)}
-        blankInput={INPUT_NAMES.word}
-      />
-    {/snippet}
-    <GrammarInputs
-      bind:inputs={draft.inputs}
-      held={held?.inputs}
-      choices={lookup.choices}
-      {unoffered}
-      edits={draft.edits}
-      {shownFields}
-      onedit={optionalFields.setEdit}
-    />
-    {#if draft.inputs.partOfSpeech !== undefined && shownFields.includes('forms')}
-      <FieldGrid>
-        <TextField
-          field="forms"
-          partOfSpeech={draft.inputs.partOfSpeech}
-          edits={draft.edits}
-          held={held?.edits}
-          onedit={optionalFields.setEdit}
-        />
-      </FieldGrid>
-    {/if}
-  </Section>
+  <GrammarSection
+    bind:inputs={draft.inputs}
+    edits={draft.edits}
+    {held}
+    choices={lookup.choices}
+    {unoffered}
+    onedit={optionalFields.setEdit}
+  />
 
   {#if draft.inputs.partOfSpeech !== undefined}
     <ReadingHint
@@ -316,83 +240,19 @@ $effect(() => keepWordInProgress(wordInProgress));
     <p class="hint">Your word needs only the parts above.</p>
   {/if}
 
-  <Section title="Make your cards better">
-    <div>
-      <MediaRows
-        bind:media={draft.media}
-        held={held?.media}
-        listeningOn={!cardTypesOff.includes('Listening')}
-        meanings={draft.inputs.meanings}
-        word={{ unpointed: word, pointed: draft.inputs.wordPointed }}
-        verbPast={withVerbPast
-          ? { unpointed: draft.inputs.verb.pastUnpointed, pointed: draft.inputs.verb.pastPointed }
-          : undefined}
-      />
-      {#if draft.inputs.partOfSpeech !== undefined}
-        {@const partOfSpeech = draft.inputs.partOfSpeech}
-        <ExamplesRow
-          inputs={draft.inputs}
-          {partOfSpeech}
-          edits={draft.edits}
-          bind:examples={draft.examples}
-          {held}
-          {optionalFields}
-          {claudeReady}
-          bind:answered={examplesAnswered}
-          {onclaudeoff}
-        />
-        {#if optionalFields.trickyForms.length > 0}
-          <TrickyFormsRow
-            {optionalFields}
-            {partOfSpeech}
-            edits={draft.edits}
-            {held}
-            bind:promptImages={draft.media.promptImages}
-          />
-        {/if}
-        {#if optionalFields.commentsShown}
-          <CommentsRow
-            {partOfSpeech}
-            edits={draft.edits}
-            held={held?.edits}
-            onedit={optionalFields.setEdit}
-          />
-        {/if}
-        <!-- Each label says what the field does, since its row and help don't show yet. Once a tricky form
-             shows, its row offers the next. -->
-        {@const offersTrickyForm =
-          optionalFields.trickyForms.length === 0 && optionalFields.trickyFormWaits}
-        {#if offersTrickyForm || !optionalFields.commentsShown}
-          <Row name="More">
-            <div class="flex flex-wrap gap-2 text-sm @lg:pt-1">
-              {#if offersTrickyForm}
-                <button type="button" onclick={optionalFields.showTrickyForm}>
-                  + Add a card for a tricky form
-                </button>
-              {/if}
-              {#if !optionalFields.commentsShown}
-                <button type="button" onclick={optionalFields.showComments}>
-                  + Add a comment to show with the answer
-                </button>
-              {/if}
-            </div>
-          </Row>
-        {/if}
-      {/if}
-    </div>
-  </Section>
+  <BetterCardsSection
+    inputs={draft.inputs}
+    edits={draft.edits}
+    bind:media={draft.media}
+    bind:examples={draft.examples}
+    {held}
+    {optionalFields}
+    listeningOn={!cardTypesOff.includes('Listening')}
+    {claudeReady}
+    {onclaudeoff}
+  />
 
-  <!-- CC BY-SA asks for this wherever the entries are shown. Once here, not beside each entry. -->
-  <footer>
-    <p class="hint">
-      <NewTabLink class="link" href="https://en.wiktionary.org/">Wiktionary</NewTabLink>’s
-      contributors wrote the dictionary. The card helper adapts the dictionary under the
-      <NewTabLink class="link" href="https://creativecommons.org/licenses/by-sa/4.0/"
-        >CC BY-SA 4.0</NewTabLink
-      >
-      license.
-    </p>
-  </footer>
+  <DictionaryCredit />
 
   <SaveBar
     word={wordToSave}
@@ -401,12 +261,12 @@ $effect(() => keepWordInProgress(wordInProgress));
     {onnextcard}
     heldNote={inAnki?.note}
     {cardChoice}
-    makesDeck={ankiSetup.makesDeck}
-    hasAddedWord={ankiSetup.hasAddedWord}
+    makesDeck={ankiSetup.current.makesDeck}
+    hasAddedWord={ankiSetup.current.hasAddedWord}
     onsaved={saved}
     onloadagain={loadAgain}
     {claudeReady}
     {onclaudeoff}
-    {draftBlocker}
+    draftBlocker={draftBlocker(draft, ankiSetup.current, readingHint)}
   />
 </main>
