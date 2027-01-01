@@ -1,5 +1,5 @@
 ---
-name: plan-cleanup
+name: maintainability-pass
 description: Survey the code for what makes it hard to change, and open a PR with a plan to clean it up
 argument-hint: "[focus area, git ref, or anything to weigh; defaults to what changed since the last pass]"
 disable-model-invocation: true
