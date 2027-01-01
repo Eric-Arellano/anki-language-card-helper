@@ -9,7 +9,13 @@ describe('labeledForms', () => {
     return {
       ...blank,
       partOfSpeech,
-      noun: { ...blank.noun, plural: 'כְּלָבִים', feminine: ' כַּלְבָּה ', femininePlural: 'כְּלָבוֹת' },
+      noun: {
+        gender: 'm',
+        pluralOnly: false,
+        plural: 'כְּלָבִים',
+        feminine: ' כַּלְבָּה ',
+        femininePlural: 'כְּלָבוֹת',
+      },
       verb: { ...blank.verb, pastPointed: 'הָלַךְ', present: 'הוֹלֵךְ', future: 'יֵלֵךְ' },
       adjective: { feminine: 'גְּדוֹלָה', masculinePlural: 'גְּדוֹלִים', femininePlural: 'גְּדוֹלוֹת' },
     };
@@ -48,11 +54,29 @@ describe('labeledForms', () => {
   });
 
   test('leaves out a blank form', () => {
-    const inputs = {
-      ...inputsFor('noun'),
-      noun: { ...blank.noun, plural: 'כְּלָבִים', feminine: ' ' },
-    };
-    expect(labeledForms(inputs, '')).toEqual([{ label: 'plural', form: 'כְּלָבִים' }]);
+    const inputs = inputsFor('noun');
+    const noun = { ...inputs.noun, feminine: ' ', femininePlural: '' };
+    expect(labeledForms({ ...inputs, noun }, '')).toEqual([{ label: 'plural', form: 'כְּלָבִים' }]);
+  });
+
+  describe('when the grammar hides a form that the draft keeps', () => {
+    test.each([
+      ['a noun changed to feminine', { gender: 'f' }, [{ label: 'plural', form: 'כְּלָבִים' }]],
+      ['a noun that is only plural', { pluralOnly: true }, []],
+      ['a noun with no gender yet', { gender: undefined }, []],
+    ] as const)('leaves it out of %s', (_, change, forms) => {
+      const inputs = inputsFor('noun');
+      expect(labeledForms({ ...inputs, noun: { ...inputs.noun, ...change } }, '')).toEqual(forms);
+    });
+
+    test('leaves the past out of a verb changed to pu’al', () => {
+      const inputs = inputsFor('verb');
+      expect(
+        labeledForms({ ...inputs, verb: { ...inputs.verb, binyan: "pu'al" } }, '').map(
+          ({ label }) => label,
+        ),
+      ).toEqual(['present (he)', 'future (he)']);
+    });
   });
 
   describe.each(['preposition', 'other'] as const)('for a %s', (partOfSpeech) => {

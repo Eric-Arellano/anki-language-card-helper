@@ -3,6 +3,7 @@ import { suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
 import type { Example } from '@anki-hebrew/card/examples.ts';
 import { type CardInputsDraft, emptyInputsDraft } from '@anki-hebrew/card/inputs.ts';
 import type { Meaning } from '@anki-hebrew/card/meanings/line.ts';
+import type { Gender } from '@anki-hebrew/hebrew/gender.ts';
 
 export type SuggestCase = { name: string; inputs: CardInputsDraft; request: SuggestRequest };
 
@@ -14,10 +15,11 @@ function word(
   meaningLines: (string | Meaning)[],
   // A verb's root finds it conjugated in an example.
   {
+    gender,
     plural = '',
     feminine = '',
     root = '',
-  }: { plural?: string; feminine?: string; root?: string } = {},
+  }: { gender?: Gender; plural?: string; feminine?: string; root?: string } = {},
   examples: Example[] = [],
 ): SuggestCase {
   const blank = emptyInputsDraft();
@@ -30,7 +32,7 @@ function word(
       typeof meaning === 'string' ? { english: meaning } : meaning,
     ),
     root,
-    noun: { ...blank.noun, plural },
+    noun: { ...blank.noun, gender, plural },
     adjective: { ...blank.adjective, feminine },
   };
   return {
@@ -92,13 +94,13 @@ export const SUGGEST_CASES: SuggestCase[] = [
     ],
     { root: 'ק־ר־א' },
   ),
-  word('ספר', 'סֵפֶר', 'noun', ['book'], { plural: 'סְפָרִים' }),
-  word('עיר', 'עִיר', 'noun', ['city'], { plural: 'עָרִים' }),
-  word('ילדה', 'יַלְדָּה', 'noun', ['girl', 'daughter'], { plural: 'יְלָדוֹת' }),
+  word('ספר', 'סֵפֶר', 'noun', ['book'], { gender: 'm', plural: 'סְפָרִים' }),
+  word('עיר', 'עִיר', 'noun', ['city'], { gender: 'f', plural: 'עָרִים' }),
+  word('ילדה', 'יַלְדָּה', 'noun', ['girl', 'daughter'], { gender: 'f', plural: 'יְלָדוֹת' }),
   word('שמח', 'שָׂמֵחַ', 'adjective', ['happy, glad'], { feminine: 'שְׂמֵחָה' }),
   word('כבר', 'כְּבָר', 'adverb', ['already']),
   // One meaning of the two has an example.
-  word('ילדה', 'יַלְדָּה', 'noun', ['girl', 'daughter'], { plural: 'יְלָדוֹת' }, [
+  word('ילדה', 'יַלְדָּה', 'noun', ['girl', 'daughter'], { gender: 'f', plural: 'יְלָדוֹת' }, [
     { hebrew: 'הילדה קוראת ספר.', english: 'The girl is reading a book.' },
   ]),
 ];
