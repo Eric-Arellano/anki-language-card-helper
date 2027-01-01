@@ -7,7 +7,6 @@ import type {
 } from '@anki-hebrew/card/tricky-forms.ts';
 import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
-import { TRICKY_FORMS_HELP } from '#lib/field-help.ts';
 import Checkbox from '../ui/Checkbox.svelte';
 import Section from '../ui/Section.svelte';
 import TrickyForm from './TrickyForm.svelte';
@@ -75,11 +74,8 @@ const { shown } = $derived(trickyFormsState);
 
 {#if shown.length > 0}
   <Section title="Tricky forms">
-    {#if shown.some(({ isByHand }) => isByHand)}
-      <p class="hint">{TRICKY_FORMS_HELP}</p>
-    {/if}
     <div class="space-y-5">
-      {#each shown as { key, offer, isCurrent, place, isByHand }, index (key)}
+      {#each shown as { key, offer, isCurrent, place }, index (key)}
         {@const hasReason = offer !== undefined && isCurrent}
         <fieldset
           aria-labelledby={hasReason ? `${id}-${index}` : undefined}
@@ -96,7 +92,6 @@ const { shown } = $derived(trickyFormsState);
             <TrickyForm
               {place}
               {partOfSpeech}
-              {isByHand}
               bind:prompt={trickyForms[place].prompt}
               bind:answer={trickyForms[place].answer}
               bind:images={trickyForms[place].images}

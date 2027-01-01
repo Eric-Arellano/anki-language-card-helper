@@ -16,8 +16,8 @@ let {
 }: {
   field: FieldKey;
   partOfSpeech: PartOfSpeech;
-  // Shown in place of the field's usual help, or `null` for none.
-  help?: Guidance | null;
+  // Shown in place of the field's usual help.
+  help?: Guidance | undefined;
   // Whether it is alone in a section or a `Row` whose name is its label. The label is then for screen
   // readers only.
   namedByTitle?: boolean;
@@ -28,7 +28,7 @@ let {
 } = $props();
 
 const { label, help: usualHelp } = $derived(fieldDisplay(field, partOfSpeech));
-const help = $derived(helpInstead === undefined ? usualHelp : (helpInstead ?? undefined));
+const help = $derived(helpInstead ?? usualHelp);
 const helpId = $derived(`help-${field}`);
 const describedBy = $derived(help === undefined ? undefined : helpId);
 </script>

@@ -7,7 +7,6 @@ import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import CommentsRow from './fields/CommentsRow.svelte';
 import ExamplesRow from './fields/ExamplesRow.svelte';
 import type { OptionalFields } from './fields/optional-fields.svelte.ts';
-import type { TrickyFormsState } from './fields/tricky-forms.svelte.ts';
 import MediaRows from './media/MediaRows.svelte';
 import Row from './ui/Row.svelte';
 import Section from './ui/Section.svelte';
@@ -19,7 +18,6 @@ let {
   examples = $bindable(),
   held,
   optionalFields,
-  trickyFormsState,
   listeningOn,
   claudeReady,
   onclaudeoff,
@@ -30,7 +28,6 @@ let {
   examples: CardDraft['examples'];
   held: Held<CardDraft>;
   optionalFields: OptionalFields;
-  trickyFormsState: TrickyFormsState;
   // Whether the learner has Listening cards on for new words.
   listeningOn: boolean;
   claudeReady: boolean;
@@ -74,21 +71,13 @@ let examplesAnswered: ExamplesRequest | undefined = $state.raw();
           held={held?.edits.comments}
           onedit={(value) => (edits.comments = value)}
         />
-      {/if}
-      <!-- Each label says what the field does, since its row and help don't show yet. -->
-      {#if trickyFormsState.canWriteOwn || !optionalFields.commentsShown}
+      {:else}
         <Row name="More">
-          <div class="flex flex-wrap gap-2 text-sm @lg:pt-1">
-            {#if trickyFormsState.canWriteOwn}
-              <button type="button" onclick={trickyFormsState.writeOwn}>
-                + Add a card for {trickyFormsState.count === 0 ? 'a' : 'another'} tricky form
-              </button>
-            {/if}
-            {#if !optionalFields.commentsShown}
-              <button type="button" onclick={optionalFields.showComments}>
-                + Add a comment to show with the answer
-              </button>
-            {/if}
+          <div class="text-sm @lg:pt-1">
+            <!-- The label says what the field does, since its row and help don't show yet. -->
+            <button type="button" onclick={optionalFields.showComments}>
+              + Add a comment to show with the answer
+            </button>
           </div>
         </Row>
       {/if}

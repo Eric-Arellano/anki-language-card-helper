@@ -5,7 +5,7 @@ import type { Homograph } from '@anki-hebrew/card/reading-hint/homographs.ts';
 import type { StructuredRequest } from '@anki-hebrew/claude/client.ts';
 import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { z } from 'zod';
-import { FIELD_HELP, guidanceText, TRICKY_FORMS_HELP } from '#lib/field-help.ts';
+import { FIELD_HELP, guidanceText } from '#lib/field-help.ts';
 import { homographLines } from './homographs.ts';
 import { type CheckRequest, noteText } from './note-text.ts';
 import { PREPOSITION_RULES } from './verb-prepositions.ts';
@@ -110,7 +110,8 @@ function systemPrompt(partOfSpeech: PartOfSpeech): string {
       'The other fields have this help beside each. The learner wrote them, or had Claude suggest ' +
       'the Examples:\n' +
       `- Reading hint: ${guidanceText(FIELD_HELP.readingHint[partOfSpeech])}\n` +
-      `- Tricky forms: ${TRICKY_FORMS_HELP}\n` +
+      "- Tricky forms: A tricky form is a form of the word that's hard to remember, such as an " +
+      'irregular plural. Each one gets its own card.\n' +
       `- Examples: ${guidanceText(FIELD_HELP.examples[partOfSpeech])}\n` +
       `- Comments: ${guidanceText(FIELD_HELP.comments)}`,
 

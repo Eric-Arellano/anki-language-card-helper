@@ -1,0 +1,9 @@
+{
+  "description": "The samples, with a card on ללכת for אֵלֵךְ, a tricky form that the editor doesn't offer.",
+  "edit": [
+    {
+      "id": 1763328447550,
+      "fields": { "Tricky form 1 prompt": "I will go", "Tricky form 1 answer": "אֵלֵךְ" }
+    }
+  ]
+}

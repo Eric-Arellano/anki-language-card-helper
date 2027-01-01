@@ -1,4 +1,4 @@
-import { PARTS_OF_SPEECH, type PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import type { IrregularPlural } from '@anki-hebrew/hebrew/plural.ts';
 import type { Attachment } from './attachments.ts';
 
@@ -31,12 +31,8 @@ export function blankTrickyForm(): TrickyForm {
 }
 
 // An adverb never changes form, so it has no unusual one to quiz.
-export const PARTS_OF_SPEECH_WITH_TRICKY_FORMS = PARTS_OF_SPEECH.filter(
-  (partOfSpeech) => partOfSpeech !== 'adverb',
-);
-
 export function takesTrickyForms(partOfSpeech: PartOfSpeech | undefined): boolean {
-  return PARTS_OF_SPEECH_WITH_TRICKY_FORMS.some((each) => each === partOfSpeech);
+  return partOfSpeech !== undefined && partOfSpeech !== 'adverb';
 }
 
 export function isBlankTrickyForm({ prompt, answer, images }: TrickyForm): boolean {

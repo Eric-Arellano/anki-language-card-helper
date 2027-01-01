@@ -9,7 +9,6 @@ import { kelevNote, loadedNote } from '#tests/real-notes.ts';
 import {
   addButton,
   addToDeck,
-  addTrickyForm,
   chooseNoun,
   choosePartOfSpeech,
   choosePreposition,
@@ -23,8 +22,6 @@ import {
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-
-const OFFERS_TRICKY_FORM = '+ Add a card for a tricky form';
 
 describe('CardEditor', () => {
   describe('a noun', () => {
@@ -287,13 +284,12 @@ describe('CardEditor', () => {
   });
 
   describe('an adverb', () => {
-    test('sends only its word, and asks for neither forms nor tricky forms', async () => {
+    test('sends only its word, and asks for no forms', async () => {
       const requests = await renderConnectedEditor();
       await fillInputs({ word: 'מהר', wordPointed: 'מַהֵר', gloss: 'quickly' });
       await choosePartOfSpeech('Adverb');
       expect(screen.queryByLabelText('Other forms')).toBeNull();
       expect(screen.queryByLabelText(/^Root/)).toBeNull();
-      expect(screen.queryByRole('button', { name: OFFERS_TRICKY_FORM })).toBeNull();
 
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
@@ -313,14 +309,11 @@ describe('CardEditor', () => {
   });
 
   describe('a preposition', () => {
-    test('sends the forms and tricky forms typed for it', async () => {
+    test('sends the forms typed for it', async () => {
       const requests = await renderConnectedEditor();
       await fillInputs({ word: 'עם', wordPointed: 'עִם', gloss: 'with' });
       await choosePartOfSpeech('Preposition');
       await typeInto(noteField('Other forms'), 'me: אִתִּי');
-      await addTrickyForm();
-      await typeInto(noteField('Tricky form 1: English prompt'), 'with me');
-      await typeInto(noteField('Tricky form 1: Hebrew answer, with niqqud'), 'אִתִּי');
 
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
@@ -335,22 +328,17 @@ describe('CardEditor', () => {
           'Answer pointed': 'עִם',
           'Part of speech': 'preposition',
           Forms: 'me: אִתִּי',
-          'Tricky form 1 prompt': 'with me',
-          'Tricky form 1 answer': 'אִתִּי',
         },
       });
     });
   });
 
   describe('a phrase', () => {
-    test('sends its word and tricky forms, and asks for no forms', async () => {
+    test('sends only its word, and asks for no forms', async () => {
       const requests = await renderConnectedEditor();
       await fillInputs({ word: 'ברוך הבא', wordPointed: 'בָּרוּךְ הַבָּא', gloss: 'welcome' });
       await choosePartOfSpeech('Phrase');
       expect(screen.queryByLabelText('Other forms')).toBeNull();
-      await addTrickyForm();
-      await typeInto(noteField('Tricky form 1: English prompt'), 'welcome (to a woman)');
-      await typeInto(noteField('Tricky form 1: Hebrew answer, with niqqud'), 'בְּרוּכָה הַבָּאָה');
 
       expect(await addToDeck(requests)).toEqual({
         allowDuplicate: false,
@@ -364,8 +352,6 @@ describe('CardEditor', () => {
           Answer: 'ברוך הבא',
           'Answer pointed': 'בָּרוּךְ הַבָּא',
           'Part of speech': 'phrase',
-          'Tricky form 1 prompt': 'welcome (to a woman)',
-          'Tricky form 1 answer': 'בְּרוּכָה הַבָּאָה',
         },
       });
     });

@@ -5,12 +5,13 @@ import { RECORDINGS_PAGE_URL } from '#lib/site.ts';
 import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
 import {
   addToDeck,
-  addTrickyForm,
   audioWidget,
+  checkTrickyForm,
   choosePreposition,
   dropFiles,
   fillDag,
   fillInputs,
+  fillShulchan,
   fillVerb,
   imagesWidget,
   input,
@@ -76,8 +77,8 @@ describe('CardEditor', () => {
 
       test('takes it even on a tricky form prompt', async () => {
         await renderConnectedEditor();
-        await fillDag();
-        await addTrickyForm();
+        await fillShulchan();
+        await checkTrickyForm();
         await dropFiles([mp3], noteField('Tricky form 1: English prompt'));
         expect(player()).not.toBeNull();
       });

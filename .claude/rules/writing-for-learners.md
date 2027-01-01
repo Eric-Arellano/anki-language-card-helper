@@ -67,7 +67,8 @@ Give each thing one name, the same everywhere:
   once the word needs it. Images and recordings always show, because they do the most for a card and an
   image needs a place to paste. Examples wait, though most words have them, because the button that opens
   them can also have Claude write them.
-  The Reading hint has no button, because the app knows which words need one, and shows it only for those.
+  Tricky forms and the Reading hint have no button, because the app knows which words need them, and shows them only for
+  those.
   *Rejected: a short label with an info icon, because a newcomer doesn't know to look there.*
 - **Having no Claude key is normal, so the editor stays quiet about it.** Only Settings says what Claude
   would do for a word and roughly what it costs. The header speaks up once a key stops working, since
