@@ -11,7 +11,7 @@ export type AnkiSetup = {
   problem?: Problem;
 };
 
-/** Whether Anki can take a word, as `setup_check.py` in the add-on decides. */
+/** Whether Anki can take a word, as `setup_problem.py` in the add-on decides. */
 export function fetchAnkiSetup(): Promise<AnkiSetup> {
   return getJson('/api/anki/setup');
 }

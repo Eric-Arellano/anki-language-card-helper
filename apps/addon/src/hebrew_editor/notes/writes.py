@@ -22,10 +22,10 @@ from ..cards.card_types import (
     unsuspend_card_types,
 )
 from ..note_type import DECK, FIELD_NAMES, NOTE_TYPE, TAGS
-from ..request_checks import is_list_of_text, is_text_by_name, refuse_unknown_fields
+from ..request_checks import is_list_of_text, is_number, is_text_by_name, refuse_unknown_fields
 from ..set_up.first_add import has_added_word, note_added_word
 from ..set_up.set_up import set_up
-from ..set_up.setup_check import find_fields_problem
+from ..set_up.setup_problem import find_fields_problem, refuse_problem
 
 # Past this, JavaScript no longer holds every whole number, so the page can't name such a note.
 MAX_SAFE_INTEGER = 2**53 - 1
@@ -130,9 +130,7 @@ def save_note(collection: Collection, note_id_in_path: str, body: object) -> Api
 
     note = _get_note(collection, note_id)
     # Before `mod`, since loading the note again wouldn't bring back a field it lacks.
-    problem = find_fields_problem(note.keys())
-    if problem is not None:
-        raise LearnerFacingError(HTTPStatus.SERVICE_UNAVAILABLE, problem.message)
+    refuse_problem(find_fields_problem(note.keys()))
     _set_fields(note, request.fields)
     # So an edit made in Anki, or synced in, since the page loaded the note is never overwritten.
     # Reviewing a card leaves `mod` alone.
@@ -189,10 +187,9 @@ def _check_add_request(body: object) -> AddRequest:
 
 def _check_save_request(body: object) -> SaveRequest:
     match body:
-        # Python counts a bool as an int.
         case {
             "fields": fields,
-            "mod": int() | float() as mod,
+            "mod": mod,
             "cardTypesToSuspend": card_types_to_suspend,
             "cardTypesToUnsuspend": card_types_to_unsuspend,
             "otherNotes": other_notes,
@@ -200,7 +197,7 @@ def _check_save_request(body: object) -> SaveRequest:
         } if (
             not rest
             and is_text_by_name(fields)
-            and not isinstance(mod, bool)
+            and is_number(mod)
             and is_list_of_text(card_types_to_suspend)
             and is_list_of_text(card_types_to_unsuspend)
         ):
@@ -236,15 +233,16 @@ def _check_other_notes(value: object) -> list[OtherNote]:
 def _check_other_note(value: object) -> OtherNote:
     match value:
         case {
-            "noteId": int() as note_id,
-            "mod": int() | float() as mod,
+            "noteId": note_id,
+            "mod": mod,
             "meanings": str(meanings),
             **rest,
         } if (
             not rest
-            and not isinstance(note_id, bool)
+            and is_number(note_id)
+            and isinstance(note_id, int)
             and 0 < note_id <= MAX_SAFE_INTEGER
-            and not isinstance(mod, bool)
+            and is_number(mod)
         ):
             return OtherNote(note_id, mod, meanings)
         case _:
@@ -277,9 +275,7 @@ def _with_new_meanings(collection: Collection, other_notes: list[OtherNote]) -> 
         # page can search for the other words again.
         if note is None or note.mod != other.mod:
             raise LearnerFacingError(HTTPStatus.PRECONDITION_FAILED, OTHER_WORD_CHANGED)
-        problem = find_fields_problem(note.keys())
-        if problem is not None:
-            raise LearnerFacingError(HTTPStatus.SERVICE_UNAVAILABLE, problem.message)
+        refuse_problem(find_fields_problem(note.keys()))
         note["Meanings"] = other.meanings
         notes.append(note)
     return notes

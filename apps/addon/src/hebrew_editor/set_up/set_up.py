@@ -25,13 +25,11 @@ Anki would ask the learner for a full sync.
 """
 
 import hashlib
-from http import HTTPStatus
 
 from anki.collection import Collection
 from anki.decks import DEFAULT_DECK_CONF_ID, DeckId
 from anki.models import NotetypeDict
 
-from ..api_response import LearnerFacingError
 from ..note_type import (
     CARD_TEMPLATES,
     DECK,
@@ -43,7 +41,7 @@ from ..note_type import (
     WRITING_DECK,
 )
 from .deck_options import Preset, give_preset, turn_on_fsrs
-from .setup_check import find_problem, has_words
+from .setup_problem import find_problem, has_words, refuse_problem
 from .study_time import STARTING_LIMITS
 
 RECOGNITION_CARD_TYPES = ("Reading", "Listening")
@@ -61,9 +59,7 @@ PRESETS = {
 def set_up(collection: Collection, undo_name: str, *, is_first_add: bool) -> int | None:
     """Make or update what the coming write needs. Returns the Undo entry that holds it, named
     `undo_name`, for the write to join, or `None` when there was nothing to do."""
-    problem = find_problem(collection)
-    if problem is not None:
-        raise LearnerFacingError(HTTPStatus.SERVICE_UNAVAILABLE, problem.message)
+    refuse_problem(find_problem(collection))
     note_type = collection.models.by_name(NOTE_TYPE)
     updated = None if note_type is None else with_current_text(note_type)
     needs_decks = (

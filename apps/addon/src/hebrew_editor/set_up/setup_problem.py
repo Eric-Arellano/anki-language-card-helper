@@ -3,12 +3,14 @@ first word, a missing note type or deck is no problem, since `set_up.py` makes i
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+from http import HTTPStatus
 from typing import NotRequired, TypedDict
 
 from anki.collection import Collection
 from anki.decks import DeckDict
 from anki.models import NotetypeDict
 
+from ..api_response import LearnerFacingError
 from ..note_type import DECK, FIELD_NAMES, NOTE_TYPE, WRITING_DECK
 from .first_add import has_added_word
 
@@ -22,6 +24,11 @@ class SetupProblem:
     message: str
     # In a developer's words, only for what may be the app's bug.
     details: str | None = None
+
+
+def refuse_problem(problem: SetupProblem | None) -> None:
+    if problem is not None:
+        raise LearnerFacingError(HTTPStatus.SERVICE_UNAVAILABLE, problem.message)
 
 
 class ProblemOnPage(TypedDict):

@@ -34,7 +34,7 @@ from .draft import draft_file, read_draft, write_draft
 from .notes import anki_reads, writes
 from .notes.media import store_media
 from .set_up.check_up import fix, read_check_up
-from .set_up.setup_check import read_setup
+from .set_up.setup_problem import read_setup
 from .set_up.study_time import choose_study_time, read_study_time
 
 NOTE_PATH = re.compile(r"/api/anki/notes/([^/]+)")

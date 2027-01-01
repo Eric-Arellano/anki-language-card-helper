@@ -16,6 +16,11 @@ def is_list_of_text(value: object) -> TypeGuard[list[str]]:
     return isinstance(value, list) and all(isinstance(text, str) for text in value)
 
 
+def is_number(value: object) -> TypeGuard[float]:
+    # Python counts a bool as an int.
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
 def refuse_unknown_fields(fields: dict[str, str]) -> None:
     unknown = [name for name in fields if name not in FIELD_NAMES]
     if unknown:

@@ -15,10 +15,10 @@ from anki.consts import QUEUE_TYPE_SUSPENDED
 
 from ..api_response import ApiResponse, AppBug
 from ..note_type import NOTE_TYPE
-from ..set_up.setup_check import find_problem
+from ..set_up.setup_problem import find_problem
 
 CONFIG_KEY = "hebrewCardHelperCardTypesOff"
-# `OPTIONAL_CARD_TYPES` in `packages/anki/src/card-types.ts`.
+# `OPTIONAL_CARD_TYPES` in `packages/anki/src/card-types.ts`, which a test checks this against.
 OPTIONAL_CARD_TYPES = ("Writing", "Listening")
 
 
