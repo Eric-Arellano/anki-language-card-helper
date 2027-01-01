@@ -91,7 +91,7 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
   - **One or two:** ask me, with the mistakes in front of us. If they are all of one kind, as with כלב, try fixing the
     meanings prompt first.
 - **The bar offers a check only when the word holds text that the learner typed**, since that is where the mistakes are.
-  Text from Wiktionary or Claude doesn't count, nor does a reading hint that the card helper wrote. Removing or
+  Text from Wiktionary or Claude doesn't count, nor does a reading hint or a tricky form that the card helper wrote. Removing or
   reordering a meaning, deleting an example, and adding a picture or recording aren't typing. Choosing another
   preposition for a verb is, since it can be wrong.
 - **A word opened from the deck counts as typed**, and so does one brought back after Anki restarts, since nothing

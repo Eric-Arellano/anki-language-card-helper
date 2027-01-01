@@ -9,8 +9,8 @@ Wiktionary entry, it shows each thing that the entry filled in as a field to edi
 speech and the grammar on every word, and rarely changes either.
 
 This plan makes the form show what needs the learner, and sum up the rest. It covers the part of speech, the grammar, what
-shows before a word is chosen, and Comments. `detect-tricky-forms.md` has the “Tricky forms” section, which finds more
-kinds of form with each of its PRs. Neither plan waits for the other.
+shows before a word is chosen, and Comments. `tricky-forms-ui.md` has the “Tricky forms” section, and starts after PR 1, since
+its lines look like the grammar's. `detect-tricky-forms.md` finds more kinds of form, and waits for neither.
 
 [A mockup](https://claude.ai/artifact/7dT3p8oqb8cG2pWEWs2gtR) shows the form as it will be, with this plan and those for tricky
 forms and for “Fill in the rest with Claude” done. Only my Claude account can open it. Where it differs from a plan, the plan
@@ -82,10 +82,10 @@ subtitles:
   >
   > Wiktionary has two plurals for כָּנָף. Choose one: כְּנָפוֹת · כְּנָפַיִם
 
-  The choices stay once one is chosen, so the learner can change it, and the word can be added without choosing. A learner who
-  wants neither clicks “Edit”. While the fields are open, the choices show beside their field instead, as today. *Rejected:
-  opening the fields, because the plural is below the part of speech, the gender and “Only plural”, and nothing says why they
-  opened.*
+  The choices stay once one is chosen, so the learner can change it. “Ask for a plural before adding a word” in
+  `tricky-forms-ui.md` makes the word wait for an answer. While the fields are open, the choices show beside their field
+  instead, as today. *Rejected: opening the fields, because the plural is below the part of speech, the gender and
+  “Only plural”, and nothing says why they opened.*
 - **“Edit” opens today's fields, and “Done” closes them.** “Done” waits until every required part is filled in.
 - **The fields open by themselves when they need the learner**:
   - a required part is blank, unless what is missing is an infinitive, which the learner chooses under the word;
