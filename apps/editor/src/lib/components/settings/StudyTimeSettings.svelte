@@ -1,6 +1,6 @@
 <script lang="ts">
 import { onMount } from 'svelte';
-import { chooseStudyTime, fetchStudyTime, type StudyTime } from '#lib/api/anki.ts';
+import { chooseStudyTime, fetchStudyTime, type StudyTime } from '#lib/api/anki/study-time.ts';
 import { describeFailure, type Failure } from '#lib/problem.ts';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
 import Section from '../ui/Section.svelte';

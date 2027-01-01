@@ -3,11 +3,11 @@
 
 import { flushSync } from 'svelte';
 import { describe, expect, test, vi } from 'vitest';
-import { fetchHeldCards, type HeldCards, type LoadedNote } from '#lib/api/anki.ts';
+import { fetchHeldCards, type HeldCards, type LoadedNote } from '#lib/api/anki/notes.ts';
 import { kelevNote } from '#tests/real-notes.ts';
 import { createHeldCards } from './held-cards.svelte.ts';
 
-vi.mock('#lib/api/anki.ts', () => ({ fetchHeldCards: vi.fn() }));
+vi.mock('#lib/api/anki/notes.ts', () => ({ fetchHeldCards: vi.fn() }));
 
 describe('createHeldCards', () => {
   test('drops what it read before a save, even when Anki answers late', async () => {

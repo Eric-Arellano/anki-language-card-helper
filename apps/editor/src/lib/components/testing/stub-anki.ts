@@ -1,7 +1,7 @@
 import type { NoteInfo } from '@anki-hebrew/anki/client.ts';
 import { FIELD_NAMES, NOTE_TYPE } from '@anki-hebrew/anki/note-type.ts';
 import type { FakeActionHandlers } from '@anki-hebrew/anki/testing/fake-anki.ts';
-import type { LoadedNote } from '#lib/api/anki.ts';
+import type { LoadedNote } from '#lib/api/anki/notes.ts';
 
 /** What a search finds, or the error it fails with. */
 export type Found = readonly NoteInfo[] | Error;

@@ -3,7 +3,7 @@
 import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
-import type { CardsInDeck } from '#lib/api/anki.ts';
+import type { CardsInDeck } from '#lib/api/anki/cards.ts';
 // Before the component, since `stub-addon.ts` mocks modules.
 import { type AddonReplies, heldReply, stubAddon } from '../testing/stub-addon.ts';
 import CardTypeSettings from './CardTypeSettings.svelte';

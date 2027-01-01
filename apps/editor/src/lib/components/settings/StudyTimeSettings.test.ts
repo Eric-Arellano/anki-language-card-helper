@@ -2,7 +2,7 @@
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
-import type { StudyTime } from '#lib/api/anki.ts';
+import type { StudyTime } from '#lib/api/anki/study-time.ts';
 // Before the component, since `stub-addon.ts` mocks modules.
 import { type AddonReplies, heldReply, stubAddon, tenMinutesADay } from '../testing/stub-addon.ts';
 import StudyTimeSettings from './StudyTimeSettings.svelte';

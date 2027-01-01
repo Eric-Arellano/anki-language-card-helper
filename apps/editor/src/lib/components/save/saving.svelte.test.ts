@@ -5,12 +5,12 @@ import { emptyCardDraft } from '@anki-hebrew/card/draft.ts';
 import type { OtherNoteChange } from '@anki-hebrew/card/meanings/other-notes.ts';
 import { NO_OTHER_WORDS } from '@anki-hebrew/card/meanings/other-words.ts';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { addNote } from '#lib/api/anki.ts';
+import { addNote } from '#lib/api/anki/notes.ts';
 import { AddonError } from '#lib/api/http.ts';
 import type { Naming } from '../meanings/deck-words.svelte.ts';
 import { createSaving, FOUND_SINCE_REVIEW } from './saving.svelte.ts';
 
-vi.mock('#lib/api/anki.ts', () => ({ addNote: vi.fn(), saveNote: vi.fn() }));
+vi.mock('#lib/api/anki/notes.ts', () => ({ addNote: vi.fn(), saveNote: vi.fn() }));
 
 const mechonitChange: OtherNoteChange = {
   noteId: 1751762491688,

@@ -2,7 +2,7 @@
 import { wordLabel } from '@anki-hebrew/card/input-names.ts';
 import { type CardInputsDraft, draftRoot, holdsVerbPast } from '@anki-hebrew/card/inputs.ts';
 import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
-import type { LoadedNote } from '#lib/api/anki.ts';
+import type { LoadedNote } from '#lib/api/anki/notes.ts';
 import { inputId } from '#lib/input-ids.ts';
 import { ADDING_WORDS_PAGE_URL } from '#lib/site.ts';
 import NewTabLink from '../ui/NewTabLink.svelte';

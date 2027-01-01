@@ -20,9 +20,9 @@ A directory under `src/lib/` says what its files may touch, so put a module wher
 
 - `media/` is what the browser does with an attachment, up to storing it.
 - `api/` is the page's requests to the add-on, and the types the add-on answers with. `api.py` in the
-  add-on lists every one.
+  add-on lists every one. `api/anki/` has a file for each subject under `/api/anki/`.
 - `anki/` is what the browser makes of Anki's reads, which it asks for by name through
-  `api/anki.ts`'s `readOnlyAnki`.
+  `api/anki/reads.ts`'s `readOnlyAnki`.
 - `ai/` is what the browser asks Claude and makes of the answers, through the add-on's pass-through.
 - `components/` is grouped by the section of the editor a component renders, with `ui/` for
   widgets no section owns. A section of one component stays beside `CardEditor`. A field that does

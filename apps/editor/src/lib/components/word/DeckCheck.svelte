@@ -7,7 +7,8 @@ import {
   findNotesMeaning,
 } from '#lib/anki/existing-notes.ts';
 import { openNote } from '#lib/anki/notes.ts';
-import { type LoadedNote, readOnlyAnki } from '#lib/api/anki.ts';
+import type { LoadedNote } from '#lib/api/anki/notes.ts';
+import { readOnlyAnki } from '#lib/api/anki/reads.ts';
 import { describeError, type Problem } from '#lib/problem.ts';
 import { searchAfterTyping } from '#lib/search-after-typing.svelte.ts';
 import ConfirmReplace from '../ui/ConfirmReplace.svelte';

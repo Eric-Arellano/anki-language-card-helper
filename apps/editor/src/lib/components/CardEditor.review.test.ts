@@ -2,7 +2,7 @@
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
-import type { HeldCards } from '#lib/api/anki.ts';
+import type { HeldCards } from '#lib/api/anki/notes.ts';
 import { kelevNote } from '#tests/real-notes.ts';
 import {
   addComment,

@@ -7,7 +7,7 @@ import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { MISSING_NOTE_MESSAGE } from '#lib/anki/notes.ts';
-import type { LoadedNote } from '#lib/api/anki.ts';
+import type { LoadedNote } from '#lib/api/anki/notes.ts';
 import { keepWordInProgress, type WordInProgress } from '#lib/api/draft.ts';
 import {
   addComment,

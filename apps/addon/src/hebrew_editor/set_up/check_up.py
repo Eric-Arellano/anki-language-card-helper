@@ -31,7 +31,7 @@ class WordsApart(TypedDict):
 
 
 class CheckUpOnPage(TypedDict):
-    """`CheckUp` in `apps/editor/src/lib/api/anki.ts`."""
+    """`CheckUp` in `apps/editor/src/lib/api/anki/check-up.ts`."""
 
     # Off, and not because the learner chose that.
     fsrsIsOff: bool

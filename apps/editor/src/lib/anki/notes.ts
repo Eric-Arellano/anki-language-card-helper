@@ -2,7 +2,7 @@ import type { AnkiReadClient, NoteInfo } from '@anki-hebrew/anki/client.ts';
 import { ankiFieldHtmlToText } from '@anki-hebrew/anki/html.ts';
 import { type Field, NOTE_TYPE } from '@anki-hebrew/anki/note-type.ts';
 import { searchByNoteIds, searchByNoteType } from '@anki-hebrew/anki/search.ts';
-import type { LoadedNote } from '#lib/api/anki.ts';
+import type { LoadedNote } from '#lib/api/anki/notes.ts';
 import { LearnerFacingError } from '#lib/problem.ts';
 
 /** A field of `note` as Anki stores it, blank when the note lacks it. */
