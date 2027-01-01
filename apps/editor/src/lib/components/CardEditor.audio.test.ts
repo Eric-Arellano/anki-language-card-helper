@@ -154,7 +154,7 @@ describe('CardEditor', () => {
   describe('with Listening off', () => {
     test('says what niqqud or a recording brings, without a Listening card', async () => {
       stubAddon();
-      renderEditor({ cardTypesOff: ['Listening'] });
+      renderEditor({ cardTypesOffForNewWords: ['Listening'] });
       await typeInto(wordInput(), 'דג');
       expect(
         audioWidget().getByText(

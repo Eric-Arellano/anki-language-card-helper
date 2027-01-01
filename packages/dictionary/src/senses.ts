@@ -175,8 +175,9 @@ function saysOnlyRegister(aside: string): boolean {
 
 /**
  * Whether, for every sense both list, `ours` has an aside that `theirs` lacks or words differently,
- * as `boat (small)` does beside `boat` or `boat (large)`. Only a human can say if it is enough. An
- * aside that says only the register, as in `car (formal)`, never is, since both words are still right.
+ * as `boat (small)` does beside `boat` or `boat (large)`. Only the learner can say if it is enough.
+ * An aside that says only the register, as in `car (formal)`, never is, since both words are still
+ * right.
  */
 export function asidesTellApart(ours: readonly string[], theirs: readonly string[]): boolean {
   const theirKeys = senseKeys(theirs);

@@ -21,7 +21,7 @@ let {
   claude,
   startAtClaude,
   onclaudechange,
-  cardTypesOff,
+  cardTypesOffForNewWords,
   oncardtypeschange,
   ondone,
 }: {
@@ -29,8 +29,8 @@ let {
   // Whether the learner came to fix Claude's key, rather than to look through every setting.
   startAtClaude: boolean;
   onclaudechange: (access: ClaudeAccess) => void;
-  cardTypesOff: readonly OptionalCardType[];
-  oncardtypeschange: (cardTypesOff: readonly OptionalCardType[]) => void;
+  cardTypesOffForNewWords: readonly OptionalCardType[];
+  oncardtypeschange: (cardTypesOffForNewWords: readonly OptionalCardType[]) => void;
   ondone: () => void;
 } = $props();
 
@@ -55,7 +55,7 @@ async function onread() {
   </header>
   <AnkiCheckUp {onread} />
   <!-- Above the study time, which counts cards, so the learner first sees what a card is. -->
-  <CardTypeSettings {cardTypesOff} onchange={oncardtypeschange} {onread} />
+  <CardTypeSettings {cardTypesOffForNewWords} onchange={oncardtypeschange} {onread} />
   <StudyTimeSettings {onread} />
   <div bind:this={claudeSection}>
     <ClaudeSettings access={claude} onchange={onclaudechange} />

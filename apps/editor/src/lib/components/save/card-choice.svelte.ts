@@ -26,7 +26,7 @@ export function createCardChoice({
   heldNote,
   heldCards,
   cardsMade,
-  cardTypesOff,
+  cardTypesOffForNewWords,
   isRareWord,
   sameEnglish,
 }: {
@@ -37,8 +37,7 @@ export function createCardChoice({
   heldCards: () => HeldCards | undefined;
   /** The cards Anki adds with the save. */
   cardsMade: () => readonly CardType[];
-  /** Those the learner turned off for new words. */
-  cardTypesOff: () => readonly OptionalCardType[];
+  cardTypesOffForNewWords: () => readonly OptionalCardType[];
   isRareWord: () => boolean;
   /** The deck's words for the same English, if it has any. */
   sameEnglish: () => SameEnglish | undefined;
@@ -52,7 +51,9 @@ export function createCardChoice({
   const made = $derived(cardsMade().filter((card) => heldCards()?.[card] === undefined));
   const optionalMade = $derived(OPTIONAL_CARD_TYPES.filter((cardType) => made.includes(cardType)));
   // One that is off in Settings isn't offered, so a learner who never wants it never reads about it.
-  const offered = $derived(optionalMade.filter((cardType) => !cardTypesOff().includes(cardType)));
+  const offered = $derived(
+    optionalMade.filter((cardType) => !cardTypesOffForNewWords().includes(cardType)),
+  );
   const suspended = $derived(
     optionalMade.filter((cardType) => !offered.includes(cardType) || !isOn(cardType)),
   );
@@ -61,7 +62,7 @@ export function createCardChoice({
     OPTIONAL_CARD_TYPES.filter((cardType) => {
       const on = heldCards()?.[cardType];
       // The learner studies one that is on, whatever Settings says of new words.
-      return on === true || (on === false && !cardTypesOff().includes(cardType));
+      return on === true || (on === false && !cardTypesOffForNewWords().includes(cardType));
     }),
   );
   const turnedOff = $derived(

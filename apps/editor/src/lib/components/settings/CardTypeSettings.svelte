@@ -9,7 +9,7 @@ import {
   type CardsInDeck,
   fetchCardsInDeck,
   turnCardsInDeck,
-  turnCardType,
+  turnCardTypeForNewWords,
 } from '#lib/api/anki/cards.ts';
 import { CARD_TYPE_HELP } from '#lib/card-type-help.ts';
 import { describeFailure, type Failure } from '#lib/problem.ts';
@@ -18,12 +18,12 @@ import ErrorMessage from '../ui/ErrorMessage.svelte';
 import Section from '../ui/Section.svelte';
 
 let {
-  cardTypesOff,
+  cardTypesOffForNewWords,
   onchange,
   onread,
 }: {
-  cardTypesOff: readonly OptionalCardType[];
-  onchange: (cardTypesOff: readonly OptionalCardType[]) => void;
+  cardTypesOffForNewWords: readonly OptionalCardType[];
+  onchange: (cardTypesOffForNewWords: readonly OptionalCardType[]) => void;
   // Called once Anki has answered, or failed to.
   onread?: () => void;
 } = $props();
@@ -56,7 +56,7 @@ async function read() {
 onMount(read);
 
 function show(cardType: OptionalCardType, on: boolean) {
-  const others = cardTypesOff.filter((each) => each !== cardType);
+  const others = cardTypesOffForNewWords.filter((each) => each !== cardType);
   onchange(on ? others : [...others, cardType]);
 }
 
@@ -66,7 +66,7 @@ async function turn(cardType: OptionalCardType, on: boolean) {
   show(cardType, on);
   if (on) turnedOnHere = [...turnedOnHere, cardType];
   try {
-    await turnCardType(cardType, on);
+    await turnCardTypeForNewWords(cardType, on);
     outcome = { kind: 'saved' };
   } catch (error) {
     show(cardType, !on);
@@ -78,7 +78,7 @@ async function turn(cardType: OptionalCardType, on: boolean) {
 function countToTurn(cardType: OptionalCardType): number {
   const counts = cardsInDeck?.[cardType];
   if (counts === undefined) return 0;
-  if (cardTypesOff.includes(cardType)) return counts.on;
+  if (cardTypesOffForNewWords.includes(cardType)) return counts.on;
   return turnedOnHere.includes(cardType) ? counts.off : 0;
 }
 
@@ -112,11 +112,11 @@ async function turnInDeck(cardType: OptionalCardType, on: boolean) {
       {/snippet}
       <Checkbox
         {label}
-        bind:checked={() => !cardTypesOff.includes(cardType), (on) => turn(cardType, on)}
+        bind:checked={() => !cardTypesOffForNewWords.includes(cardType), (on) => turn(cardType, on)}
       />
       {@const count = countToTurn(cardType)}
       {#if count > 0}
-        {@const on = !cardTypesOff.includes(cardType)}
+        {@const on = !cardTypesOffForNewWords.includes(cardType)}
         <!-- In line with the label above. -->
         <div class="space-y-1 pl-7">
           <button

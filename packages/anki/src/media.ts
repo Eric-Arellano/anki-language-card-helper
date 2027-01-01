@@ -27,7 +27,8 @@ export function splitImages(html: string): { text: string; images: string[] } {
   const withoutImages = html.replace(IMG_TAG, (tag) => {
     const [, doubleQuoted, singleQuoted, unquoted] = tag.match(SRC_ATTRIBUTE) ?? [];
     const src = doubleQuoted ?? singleQuoted ?? unquoted;
-    // An image with no file isn't one Anki shows, so it stays in the text, where the human sees it.
+    // An image with no file isn't one Anki shows, so it stays in the text, where the learner sees
+    // it.
     if (src === undefined) return tag;
     images.push(decodeHtmlEntities(src));
     return '';

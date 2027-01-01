@@ -30,9 +30,10 @@ function recordingsInNote({ word, verbPast }: Recordings, withVerbPast: boolean)
 /** Where the note's media go: the fields shown, and whether the note holds a past. */
 export type MediaShown = { shownFields: readonly FieldKey[]; withVerbPast: boolean };
 
-// A hidden field gets nothing from the human, so a tricky form's images stay out while another part of
-// speech hides the tricky forms, just as their text does, and the past's recording while the note
-// holds no past. `Images` and `Audio` are never shown as a textarea, and always reach the note.
+// A hidden field gets nothing from the learner, so a tricky form's images stay out while another
+// part of speech hides the tricky forms, just as their text does, and the past's recording while
+// the note holds no past. `Images` and `Audio` are never shown as a textarea, and always reach the
+// note.
 function attachmentsReachingNote(
   media: MediaDraft,
   { shownFields, withVerbPast }: MediaShown,

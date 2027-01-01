@@ -18,7 +18,7 @@ from hebrew_editor_dev.sandbox.collection import (
 from hebrew_editor_dev.testing.contract import Ask
 
 
-def card_types_off(ask: Ask) -> object:
+def card_types_off_for_new_words(ask: Ask) -> object:
     return ask("GET", "/api/anki/card-types-off", b"").body
 
 
@@ -53,16 +53,16 @@ def test_the_optional_card_types_are_the_ones_the_typescript_lists() -> None:
 
 
 def test_each_card_type_is_on_until_the_learner_turns_it_off(ask: Ask) -> None:
-    assert card_types_off(ask) == []
+    assert card_types_off_for_new_words(ask) == []
 
     assert turn(ask, "Listening", on=False) == ApiResponse(HTTPStatus.OK, None)
-    assert card_types_off(ask) == ["Listening"]
+    assert card_types_off_for_new_words(ask) == ["Listening"]
     turn(ask, "Listening", on=False)
     turn(ask, "Writing", on=False)
-    assert card_types_off(ask) == ["Writing", "Listening"]
+    assert card_types_off_for_new_words(ask) == ["Writing", "Listening"]
 
     turn(ask, "Listening", on=True)
-    assert card_types_off(ask) == ["Writing"]
+    assert card_types_off_for_new_words(ask) == ["Writing"]
 
 
 def test_turning_a_card_type_off_leaves_undo_and_the_schema_alone(
@@ -83,7 +83,7 @@ def test_turning_a_card_type_off_leaves_undo_and_the_schema_alone(
     assert collection.undo_status().undo == "Add Note"
     collection.undo()
     assert collection.find_notes("Word:דג") == []
-    assert card_types_off(ask) == ["Listening"]
+    assert card_types_off_for_new_words(ask) == ["Listening"]
 
 
 @pytest.mark.parametrize(
@@ -130,7 +130,7 @@ def test_turning_off_a_type_in_the_deck_suspends_only_its_cards(
     assert suspended(collection) == set(listening)
     assert schema_time(collection) == schema
     # New words follow their own setting.
-    assert card_types_off(ask) == []
+    assert card_types_off_for_new_words(ask) == []
     assert collection.undo_status().undo == "Turn Off Listening Cards"
     collection.undo()
     assert suspended(collection) == set(listening[:1])

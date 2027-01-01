@@ -153,7 +153,7 @@ export type AddonReplies = {
   improveMeanings?: (request: MeaningsRequest) => MeaningSuggestions | Promise<MeaningSuggestions>;
   check?: (request: CheckRequest, signal?: AbortSignal) => NoteCheck | Promise<NoteCheck>;
   // By default, Anki takes the choice.
-  turnCardType?: () => Response | Promise<Response>;
+  turnCardTypeForNewWords?: () => Response | Promise<Response>;
   // By default, there are none.
   cardsInDeck?: () => CardsInDeck | Response;
   turnCardsInDeck?: (body: {
@@ -192,7 +192,7 @@ export function stubAddon({
   writeExamples = () => [],
   improveMeanings = () => ({ meanings: [] }),
   check = () => ({ findings: [] }),
-  turnCardType = () => Response.json(null),
+  turnCardTypeForNewWords = () => Response.json(null),
   cardsInDeck = () => noCardsInDeck,
   turnCardsInDeck = () => noCardsInDeck,
   studyTime = () => tenMinutesADay,
@@ -265,7 +265,7 @@ export function stubAddon({
         answerRead({ held, foundByWord, foundByRoot, foundByMeaning }, body),
       'POST /api/anki/notes': () => addAndHold(body),
       'POST /api/anki/media': () => storeMedia(body),
-      'POST /api/anki/card-types-off': turnCardType,
+      'POST /api/anki/card-types-off': turnCardTypeForNewWords,
       'GET /api/anki/cards-in-deck': cardsInDeck,
       'POST /api/anki/cards-in-deck': () => turnCardsInDeck(body),
       'GET /api/anki/study-time': studyTime,
@@ -295,8 +295,8 @@ export function throwClaudeDeclined(): never {
 }
 
 /**
- * A reply the test sends once it has done what the human does while waiting, as `reply` for one of
- * the questions to Claude or the writes to Anki, and the signal the editor asked Claude with.
+ * A reply the test sends once it has done what the learner does while waiting, as `reply` for one
+ * of the questions to Claude or the writes to Anki, and the signal the editor asked Claude with.
  */
 export function heldReply<T>() {
   let send: (body: T) => void = () => {};

@@ -33,7 +33,7 @@ let {
   picked: EntryPick | undefined;
   // Once Anki holds the word, a pick only fills blanks, so the entries say so.
   editing: boolean;
-  // While editing, whether the entries show before the human asks for them.
+  // While editing, whether the entries show before the learner asks for them.
   startsOpen: boolean;
   onpick: (candidate: DictionaryCandidate) => void;
   onunpick: () => void;

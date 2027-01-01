@@ -1,15 +1,13 @@
 import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import { getJson, postJsonForReply } from '#lib/api/http.ts';
 
-/** The card types the learner turned off for new words, which Anki's config keeps. */
-export function fetchCardTypesOff(
+export function fetchCardTypesOffForNewWords(
   fetch: typeof globalThis.fetch,
 ): Promise<readonly OptionalCardType[]> {
   return getJson('/api/anki/card-types-off', fetch);
 }
 
-/** Turns a card type on or off for new words. */
-export function turnCardType(cardType: OptionalCardType, on: boolean): Promise<void> {
+export function turnCardTypeForNewWords(cardType: OptionalCardType, on: boolean): Promise<void> {
   return postJsonForReply('/api/anki/card-types-off', { cardType, on });
 }
 

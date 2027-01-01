@@ -25,7 +25,7 @@ export type SavingStatus =
   | { kind: 'idle' }
   // `reopenedBecause` says why a confirmed review is open again, with Anki unchanged.
   | { kind: 'reviewing'; withClaude: boolean; reopenedBecause?: string }
-  // A check the human asked for outside a review, which saves nothing.
+  // A check the learner asked for outside a review, which saves nothing.
   | { kind: 'checked' }
   | { kind: 'sending' }
   | { kind: 'added' }
@@ -160,8 +160,8 @@ export function createSaving({
 
     /**
      * Every add and save is reviewed, so a save shows what it will change, and Claude checks the note
-     * unless the human skips it. The part of speech is a required input, so a note that isn't blocked
-     * always has a check.
+     * unless the learner skips it. The part of speech is a required input, so a note that isn't
+     * blocked always has a check.
      */
     review({ withClaude }: { withClaude: boolean }): void {
       if (!canReview) return;
@@ -180,8 +180,8 @@ export function createSaving({
     /** Checks a fix within the review, so that the review doesn't start over. */
     async recheck({ thenConfirm }: { thenConfirm: boolean }): Promise<void> {
       await check.ask();
-      // The human has seen the review already, so a clean answer needs no second look. Anything Claude
-      // finds, a failed check, or an edit made while Claude was checking holds the save.
+      // The learner has seen the review already, so a clean answer needs no second look. Anything
+      // Claude finds, a failed check, or an edit made while Claude was checking holds the save.
       if (!thenConfirm || status.kind !== 'reviewing' || check.outdated) return;
       if (check.checking?.kind === 'checked' && check.checking.findings.length === 0) {
         await confirm();

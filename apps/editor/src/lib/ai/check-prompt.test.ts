@@ -52,7 +52,7 @@ describe('checkPrompt', () => {
     expect(checkPrompt(kelev, []).system).not.toContain(rule);
   });
 
-  test('takes findings only on the fields the human or Claude wrote, Gender and Binyan', () => {
+  test('takes findings only on the fields the learner or Claude wrote, Gender and Binyan', () => {
     const { schema } = checkPrompt(kelev, []);
     const judged = Object.values(FIELDS)
       .map(({ name }) => name)

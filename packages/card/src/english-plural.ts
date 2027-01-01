@@ -1,4 +1,4 @@
-// A rough English plural, for a prompt the human reviews before saving, so it needs to be right
+// A rough English plural, for a prompt the learner reviews before saving, so it needs to be right
 // only most of the time. *Rejected: a pluralization package, to keep dependencies out.*
 
 const IRREGULAR: Readonly<Record<string, string>> = {

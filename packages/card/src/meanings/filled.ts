@@ -2,10 +2,10 @@ import { isBlankMeaning, type Meaning, type MeaningLine, meaningsOnCard } from '
 
 export type Lines<T> = readonly [T, ...T[]];
 
-// Each meaning trimmed, in the order the human typed them. There is always a first one.
+// Each meaning trimmed, in the order the learner typed them. There is always a first one.
 export type Meanings = Lines<{ english: string }>;
 
-// Each with its preposition, where the human chose one.
+// Each with its preposition, where the learner chose one.
 export type VerbMeanings = Lines<Meaning>;
 
 /** Each meaning on the card with English, trimmed, leaving out blank rows. */

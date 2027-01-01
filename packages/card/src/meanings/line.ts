@@ -18,8 +18,8 @@ export function prepositionLabel(choice: PrepositionChoice): string {
 }
 
 // A meaning as the editor holds it. The English is plain text, not HTML. Only a verb's meaning
-// takes a preposition, absent until the human chooses one; another part of speech keeps it only so
-// switching back to a verb loses nothing, and never writes it.
+// takes a preposition, absent until the learner chooses one; another part of speech keeps it only
+// so switching back to a verb loses nothing, and never writes it.
 export type Meaning = { english: string; preposition?: PrepositionChoice };
 
 // What Claude said about a line, which is there once Claude has answered about it.

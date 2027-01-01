@@ -1,4 +1,4 @@
-// Where text uses a word. Only a warning, or bold the human can see, can rest on the answer: a
+// Where text uses a word. Only a warning, or bold the learner can see, can rest on the answer: a
 // form no one listed goes unrecognized, like `שב` for `לשבת`, and ignoring ו and י inside a word
 // lets `סיפור` pass for `ספר`.
 import { withMedialLetters } from './final-letters.ts';

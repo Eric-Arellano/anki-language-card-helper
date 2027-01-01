@@ -17,9 +17,9 @@ from .addon_files import AddonFiles
 from .api_response import ApiResponse, AppBug
 from .cards.card_preview import preview_cards
 from .cards.card_types import (
-    card_types_off,
+    card_types_off_for_new_words,
     count_cards_in_deck,
-    turn_card_type,
+    turn_card_type_for_new_words,
     turn_cards_in_deck,
 )
 from .claude.key import (
@@ -80,9 +80,11 @@ def route(files: AddonFiles, request: ApiRequest) -> OnMainThread | InBackground
         case "POST", "/api/anki/card-preview":
             return OnMainThread(lambda collection: preview_cards(collection, _parse_json(body)))
         case "GET", "/api/anki/card-types-off":
-            return OnMainThread(card_types_off)
+            return OnMainThread(card_types_off_for_new_words)
         case "POST", "/api/anki/card-types-off":
-            return OnMainThread(lambda collection: turn_card_type(collection, _parse_json(body)))
+            return OnMainThread(
+                lambda collection: turn_card_type_for_new_words(collection, _parse_json(body))
+            )
         case "GET", "/api/anki/cards-in-deck":
             return OnMainThread(count_cards_in_deck)
         case "POST", "/api/anki/cards-in-deck":

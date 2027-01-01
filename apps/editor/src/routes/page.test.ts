@@ -56,7 +56,7 @@ async function renderPage(
 ) {
   const requests = stubAddon(replies);
   render(Page, {
-    data: { claude, cardTypesOff: [], restoredWord },
+    data: { claude, cardTypesOffForNewWords: [], restoredWord },
     params: {},
   });
   return requests;

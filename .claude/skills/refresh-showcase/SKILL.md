@@ -8,7 +8,7 @@ templates change. It is illustrative, so refresh it when it would mislead, not o
 
 1. Run `pnpm showcase`. It needs what `pnpm test:screenshots` needs, Docker and `oxipng`, and
    rewrites everything from the sandbox, with Claude's recorded replies, so it costs nothing and
-   asks nothing of the human. To rewrite one kind, name its spec in `apps/editor/e2e/`, as in
+   asks nothing of me. To rewrite one kind, name its spec in `apps/editor/e2e/`, as in
    `pnpm showcase showcase-cards`:
    - `showcase-card-helper.ts` takes the pictures of the card helper.
    - `showcase-cards.ts` takes the pictures of the cards.

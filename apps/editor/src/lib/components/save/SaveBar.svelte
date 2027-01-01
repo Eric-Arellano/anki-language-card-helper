@@ -38,7 +38,7 @@ let {
   deckWords: DeckWords;
   // Whether moving on would lose something typed, so “Next word” asks first.
   replacesDraft: boolean;
-  // Called when the human moves on. Nothing clears by itself after a save, because they may still
+  // Called when the learner moves on. Nothing clears by itself after a save, because they may still
   // fix something and save again.
   onnextcard?: () => void;
   // The note being edited, as Anki last answered with it, or `undefined` for a new note.
@@ -134,7 +134,7 @@ const skipCheckLabel = $derived.by(() => {
   if (!offersCheck) return heldNote === undefined ? 'Add' : 'Save';
   return heldNote === undefined ? 'Add without check' : 'Save without check';
 });
-// Until the human changes the note they just added or saved, moving on is what's left to do.
+// Until the learner changes the note they just added or saved, moving on is what's left to do.
 const nextWordLeads = $derived(
   (saving.status.kind === 'added' || saving.status.kind === 'saved') && !hasChanges,
 );
@@ -169,8 +169,8 @@ $effect(() => {
   };
 });
 
-// Not once the note is outdated, since the human is then editing a field. Untracked, so undoing an
-// edit doesn't pull focus out of that field either.
+// Not once the note is outdated, since the learner is then editing a field. Untracked, so undoing
+// an edit doesn't pull focus out of that field either.
 function focusUnlessOutdated(element: HTMLElement) {
   if (!untrack(() => reviewOutdated)) element.focus();
 }

@@ -1,15 +1,15 @@
 // Claude's suggestions for a word's meanings, a verb's each with the preposition it takes. Only the
-// word, its part of speech, the human's meanings and the picked entry's definitions go in the
+// word, its part of speech, the learner's meanings and the picked entry's definitions go in the
 // request.
 //
 // Claude answers about every definition, since which ones to learn is the learner's choice. It says
-// which of the human's lines and which definitions each meaning comes from, so the editor can
-// improve each line in place, and which definitions a line of the human's already says.
+// which of the learner's lines and which definitions each meaning comes from, so the editor can
+// improve each line in place, and which definitions a line of the learner's already says.
 // *Rejected: having the code compare the English of two meanings to find a repeat, because real
 // meanings share English too, as “to work (at a job)” and “to work, function (of a device)” do.*
 // *Rejected: a Hebrew phrase under each meaning, because it never reaches the card and is noise on
 // the hundredth one.*
-// *Rejected: asking only for the prepositions of the human's lines, because the meanings worth
+// *Rejected: asking only for the prepositions of the learner's lines, because the meanings worth
 // adding are the ones a learner wouldn't think to write, like “to look after” for שמר.*
 
 import type {
@@ -203,8 +203,8 @@ function isSameMeaning(a: SuggestedMeaning, b: SuggestedMeaning): boolean {
 }
 
 // Two meanings alike in both English and preposition would be one meaning listed twice. The first keeps its
-// place, and is drawn from the definitions of both. One of the human's rows stays apart, since only
-// Claude says which definitions it covers.
+// place, and is drawn from the definitions of both. One of the learner's rows stays apart, since
+// only Claude says which definitions it covers.
 function withoutRepeats(meanings: readonly SuggestedMeaning[]): SuggestedMeaning[] {
   return meanings.flatMap((meaning, index) => {
     if (meanings.slice(0, index).some((earlier) => isSameMeaning(earlier, meaning))) return [];

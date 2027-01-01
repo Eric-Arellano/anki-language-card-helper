@@ -20,7 +20,7 @@ export const SHOWN_FOR = {
   trickyForm2Prompt: PARTS_OF_SPEECH_WITH_TRICKY_FORMS,
   trickyForm2Answer: PARTS_OF_SPEECH_WITH_TRICKY_FORMS,
   // Nouns, verbs and adjectives have inputs that write theirs. A preposition's are typed by hand, only
-  // where the human wants them.
+  // where the learner wants them.
   // *Rejected: a grid filled from Wiktionary's suffix tables, because the deck grows vocabulary
   // while those endings are grammar learned elsewhere, and most prepositions have no table.*
   forms: ['preposition', 'other'],

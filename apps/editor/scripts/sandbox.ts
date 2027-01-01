@@ -1,6 +1,6 @@
 // `pnpm sandbox [scenario]`: the editor, hot-reloading in a browser, against a throwaway Anki that
 // answers the page with the add-on's own code. It has the fixture dictionary and its own Forvo
-// folder, so it can add and save notes without touching the human's collection.
+// folder, so it can add and save notes without touching my collection.
 // Each run picks its own ports, so every worktree can run one. Stopping it, or either half
 // exiting, stops the other and deletes everything it made, the sandbox's collection included.
 import { spawn } from 'node:child_process';

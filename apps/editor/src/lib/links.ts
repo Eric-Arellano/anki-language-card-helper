@@ -121,7 +121,8 @@ export function wiktionaryPage({
   if (lookup?.titleHasEntry) return { title: typed, hasEntry: true };
 
   // Wiktionary titles a verb by its past for “he”, never its infinitive, which the note is keyed
-  // by: `לבוא` has no page, and `בא` is it. The past is the human's own, so it outranks the lemmas.
+  // by: `לבוא` has no page, and `בא` is it. The past is the learner's own, so it outranks the
+  // lemmas.
   const past = toComparisonKey(verbPast ?? '').trim();
   if (past !== '') return { title: past, hasEntry: undefined };
 

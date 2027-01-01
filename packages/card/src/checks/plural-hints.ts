@@ -17,7 +17,7 @@ type PluralHint = {
   prompt: string;
 };
 
-/** The plurals in `noun` irregular enough to suggest a card for, the human to decide. */
+/** The plurals in `noun` irregular enough to suggest a card for, the learner to decide. */
 export function pluralHints(
   noun: NounDraft,
   wordPointed: string,

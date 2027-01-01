@@ -23,13 +23,13 @@ let {
   // Distinguishes this group's radios from any other group's on the page.
   name?: string;
   options: readonly { value: T; label: string }[];
-  // `undefined` until the human chooses, so nothing is chosen for them.
+  // `undefined` until the learner chooses, so nothing is chosen for them.
   value: T | undefined;
   // '' when unchosen.
   held?: Held<T | ''>;
   // What the dictionary has where a note holds something else, offered beside the options.
   offered?: readonly T[];
-  // What a loaded note holds that no option is, shown until the human chooses.
+  // What a loaded note holds that no option is, shown until the learner chooses.
   unoffered?: string;
 } = $props();
 

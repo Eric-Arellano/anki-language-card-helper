@@ -5,7 +5,7 @@ import type { Gender } from '@anki-hebrew/hebrew/gender.ts';
 import type { PlainPartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import type { GovernedPreposition } from '@anki-hebrew/hebrew/preposition.ts';
 
-// Pointed forms throughout, as the dictionary spells them. A list may hold several, for the human
+// Pointed forms throughout, as the dictionary spells them. A list may hold several, for the learner
 // to choose between, or none.
 export type DictionaryNoun = {
   // `undefined` where the dictionary's gender is missing or isn't one the deck has.

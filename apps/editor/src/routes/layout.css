@@ -97,7 +97,7 @@
   @apply border-violet-700 bg-violet-950/40 text-xs text-violet-300;
 }
 
-/* Marks the label of an input the human must fill. The input carries `required` too. */
+/* Marks the label of an input the learner must fill. The input carries `required` too. */
 @utility required-mark {
   &::after {
     content: " *";

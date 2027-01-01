@@ -6,7 +6,7 @@ let {
   attached,
 }: {
   caution: RecordingCaution;
-  // Otherwise it is about recordings the human may attach.
+  // Otherwise it is about recordings the learner may attach.
   attached: boolean;
 } = $props();
 

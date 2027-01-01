@@ -13,7 +13,8 @@ export function composeFields(inputs: CardInputs, otherWords?: OtherWords): Fiel
   const word = textToAnkiFieldHtml(inputs.word.trim());
   const wordPointed = textToAnkiFieldHtml(inputs.wordPointed.trim());
   const shared = {
-    // What the human typed, never derived from the pointed form: `דִּבֵּר` strips to `דבר`, not `דיבר`.
+    // What the learner typed, never derived from the pointed form: `דִּבֵּר` strips to `דבר`, not
+    // `דיבר`.
     word,
     partOfSpeech: inputs.partOfSpeech,
     wordPointed,

@@ -20,7 +20,7 @@ const kelevNoun = {
   femininePlural: 'כְּלָבוֹת',
 } as const;
 
-// What the human typed before picking.
+// What the learner typed before picking.
 const typed: CardInputsDraft = {
   ...emptyInputsDraft(),
   word: 'כלבים',

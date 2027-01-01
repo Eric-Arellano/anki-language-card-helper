@@ -21,7 +21,7 @@ export type MediaDraft = {
 
 export type CardDraft = {
   inputs: CardInputsDraft;
-  // Each shown field's textarea, as the human typed it.
+  // Each shown field's textarea, as the learner typed it.
   edits: FieldValues;
   // `Examples`, a row each, which has no textarea in `edits`.
   examples: Example[];

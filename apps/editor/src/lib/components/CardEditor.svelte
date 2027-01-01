@@ -43,7 +43,7 @@ let {
   openedNote,
   restoredWord,
   claude,
-  cardTypesOff,
+  cardTypesOffForNewWords,
   onclaudeoff,
   onclaudeon,
   onsettings,
@@ -57,8 +57,7 @@ let {
   // What the last window left unfinished of `openedNote`, or of a new word. Read once too.
   restoredWord?: Omit<WordInProgress, 'note'>;
   claude: ClaudeAccess;
-  // The card types the learner turned off for new words.
-  cardTypesOff: readonly OptionalCardType[];
+  cardTypesOffForNewWords: readonly OptionalCardType[];
   // Called when a reply says Claude can no longer answer, such as at a spend limit.
   onclaudeoff?: (access: ClaudeAccess) => void;
   // Called when the learner says Claude can answer again.
@@ -135,7 +134,7 @@ const cardChoice = createCardChoice({
       fromAnkiFields(inAnki?.note.fields ?? {}),
       fromAnkiFields(fieldsToReview(wordToSave)),
     ),
-  cardTypesOff: () => cardTypesOff,
+  cardTypesOffForNewWords: () => cardTypesOffForNewWords,
   isRareWord: () => pickedEntry !== undefined && isRareWord(pickedEntry.definitions),
   sameEnglish: () => sameEnglishAs(meanings, deckWords.others),
 });
@@ -247,7 +246,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     bind:examples={draft.examples}
     {held}
     {optionalFields}
-    listeningOn={!cardTypesOff.includes('Listening')}
+    listeningOn={!cardTypesOffForNewWords.includes('Listening')}
     {claudeReady}
     {onclaudeoff}
   />

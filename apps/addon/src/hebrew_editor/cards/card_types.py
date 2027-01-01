@@ -31,14 +31,14 @@ class CardCounts(TypedDict):
     off: int
 
 
-def card_types_off(collection: Collection) -> list[str]:
+def card_types_off_for_new_words(collection: Collection) -> list[str]:
     saved = collection.get_config(CONFIG_KEY, [])
     return [name for name in OPTIONAL_CARD_TYPES if name in saved]
 
 
-def turn_card_type(collection: Collection, request: object) -> None:
+def turn_card_type_for_new_words(collection: Collection, request: object) -> None:
     card_type, on = _check_turn_request(request)
-    others = [name for name in card_types_off(collection) if name != card_type]
+    others = [name for name in card_types_off_for_new_words(collection) if name != card_type]
     # Not undoable, so Undo in Anki still takes back the learner's last word or review.
     collection.set_config(CONFIG_KEY, others if on else [*others, card_type])
 

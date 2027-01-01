@@ -27,7 +27,7 @@ import {
 } from './parts-of-speech/verb.ts';
 
 // The pointed word may be blank, as for slang that Wiktionary lacks. In a draft, `word` may still be the
-// English that the human typed to look a Hebrew word up by.
+// English that the learner typed to look a Hebrew word up by.
 type WordInputs = { word: string; wordPointed: string };
 
 // As `formatRoot` writes it, or blank.
@@ -41,10 +41,10 @@ export type CardInputs = WordInputs &
     | { partOfSpeech: PlainPartOfSpeech; meanings: Meanings }
   );
 
-// The inputs as the editor holds them while the human types: the part of speech starts unchosen,
+// The inputs as the editor holds them while the learner types: the part of speech starts unchosen,
 // so the editor never guesses it. Each part of speech keeps its inputs under its own key while
 // another is chosen, so switching back loses nothing. A meaning may be blank, or a definition
-// off the card, and the root is as the human typed it.
+// off the card, and the root is as the learner typed it.
 export type CardInputsDraft = WordInputs & {
   meanings: MeaningLine[];
   partOfSpeech: PartOfSpeech | undefined;
@@ -86,8 +86,8 @@ function ifBlank(input: RequiredInput, value: string | undefined): RequiredInput
 }
 
 // A root may stay blank, even a verb's: nearly every verb has one, but Wiktionary lacks some, and
-// the human shouldn't have to work one out to save a card. Only a typed root can be mistyped, which
-// counts as missing, unless it is left over from a part of speech that showed it.
+// the learner shouldn't have to work one out to save a card. Only a typed root can be mistyped,
+// which counts as missing, unless it is left over from a part of speech that showed it.
 function ifMistypedRoot({ partOfSpeech, root }: CardInputsDraft): RequiredInput[] {
   return showsRoot(partOfSpeech) && root.trim() !== '' && formatRoot(root) === undefined
     ? ['root']

@@ -11,7 +11,7 @@ import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts'
 import { type Choices, choicesAmong, onlyValue } from './entry-values.ts';
 import { type FormsByLabel, formsHtml, type LabeledForm } from './forms.ts';
 
-// The forms for “he”, there to see beside the infinitive. They are pointed, as the human copies
+// The forms for “he”, there to see beside the infinitive. They are pointed, as the learner copies
 // them from a dictionary, and any may be blank. The past is quizzed, so it is in the answers
 // below rather than here; a tricky form is what quizzes any other form.
 //
@@ -86,7 +86,7 @@ export function verbFromEntry(
   };
 }
 
-// The human's spelling stands in for one the dictionary lacks, so long as it is this infinitive.
+// The learner's spelling stands in for one the dictionary lacks, so long as it is this infinitive.
 function unpointedInfinitive({ pointed, unpointed }: DictionaryInfinitive, typed: string): string {
   if (unpointed !== undefined) return unpointed;
   return toDefectiveKey(typed) === toDefectiveKey(pointed) ? typed.trim() : '';

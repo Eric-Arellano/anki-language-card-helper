@@ -3,7 +3,7 @@ import type { DictionaryAdjective } from '@anki-hebrew/dictionary/types.ts';
 import { type Choices, choicesAmong, onlyValue } from './entry-values.ts';
 import { type FormsByLabel, formsHtml, type LabeledForm } from './forms.ts';
 
-// The forms are pointed, as the human copies them from a dictionary, and any may be blank.
+// The forms are pointed, as the learner copies them from a dictionary, and any may be blank.
 export type AdjectiveInputs = {
   feminine: string;
   masculinePlural: string;

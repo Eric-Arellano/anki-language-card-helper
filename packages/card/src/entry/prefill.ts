@@ -1,10 +1,10 @@
-// Fills the editor's inputs from the dictionary entry the human picked, never the fields those
+// Fills the editor's inputs from the dictionary entry the learner picked, never the fields those
 // inputs compose. An input the entry gives one value fills with it; one it gives several stays
 // blank, with the values offered as choices; one it gives none stays blank.
 //
 // Editing a note, `prefillBlanks` fills only what the note leaves blank instead.
 //
-// Meanings gain a line for each of the entry's definitions, for the human to choose from.
+// Meanings gain a line for each of the entry's definitions, for the learner to choose from.
 
 import type { DictionaryCandidate, DictionaryInfinitive } from '@anki-hebrew/dictionary/types.ts';
 import { hasInfinitive } from '@anki-hebrew/hebrew/binyan.ts';
