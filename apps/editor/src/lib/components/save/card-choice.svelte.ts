@@ -9,7 +9,7 @@ import {
   type OptionalCardType,
 } from '@anki-hebrew/anki/card-types.ts';
 import type { SameEnglish } from '@anki-hebrew/card/meanings/other-words.ts';
-import type { HeldCards, LoadedNote } from '#lib/api/anki.ts';
+import type { HeldCards, LoadedNote } from '#lib/api/anki/notes.ts';
 
 /** Why the learner may not want a word's Writing card. */
 export type WritingReason = { kind: 'rare' } | ({ kind: 'sameEnglish' } & SameEnglish);

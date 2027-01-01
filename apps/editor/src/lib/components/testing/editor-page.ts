@@ -7,7 +7,7 @@ import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import type { ComponentProps } from 'svelte';
 import { expect, vi } from 'vitest';
-import type { LoadedNote } from '#lib/api/anki.ts';
+import type { LoadedNote } from '#lib/api/anki/notes.ts';
 import CardEditor from '../CardEditor.svelte';
 import { addRequests } from './requests-made.ts';
 import { type AddonReplies, type AddonRequest, stubAddon } from './stub-addon.ts';

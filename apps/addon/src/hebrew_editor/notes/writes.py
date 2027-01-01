@@ -38,7 +38,7 @@ OTHER_WORD_CHANGED = (
 
 
 class LoadedNote(TypedDict):
-    """A note as the page holds it, `LoadedNote` in `apps/editor/src/lib/api/anki.ts`."""
+    """A note as the page holds it, `LoadedNote` in `apps/editor/src/lib/api/anki/notes.ts`."""
 
     noteId: int
     mod: int

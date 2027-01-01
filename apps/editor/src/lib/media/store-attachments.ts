@@ -1,5 +1,5 @@
 import type { NewAttachment } from '@anki-hebrew/card/attachments.ts';
-import { storeMedia } from '#lib/api/anki.ts';
+import { storeMedia } from '#lib/api/anki/media.ts';
 import { levelVolume } from '#lib/media/level-volume.ts';
 
 /**

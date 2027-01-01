@@ -15,16 +15,11 @@ import { vi } from 'vitest';
 import { askForMeanings, askForNoteCheck, askForSuggestions } from '#lib/ai/ask.ts';
 import type { NoteCheck } from '#lib/ai/check.ts';
 import type { CheckRequest } from '#lib/ai/note-text.ts';
-import type {
-  AnkiSetup,
-  CardsInDeck,
-  CheckUp,
-  Fix,
-  HeldCards,
-  LoadedNote,
-  OtherNote,
-  StudyTime,
-} from '#lib/api/anki.ts';
+import type { CardsInDeck } from '#lib/api/anki/cards.ts';
+import type { CheckUp, Fix } from '#lib/api/anki/check-up.ts';
+import type { HeldCards, LoadedNote, OtherNote } from '#lib/api/anki/notes.ts';
+import type { AnkiSetup } from '#lib/api/anki/setup.ts';
+import type { StudyTime } from '#lib/api/anki/study-time.ts';
 import type { KeyCheck, SaveKeyResult } from '#lib/api/claude.ts';
 import { fetchHomographs, fetchReadings } from '#lib/api/dictionary.ts';
 import type { AddonError } from '#lib/api/http.ts';

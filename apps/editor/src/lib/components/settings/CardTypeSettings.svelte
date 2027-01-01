@@ -10,7 +10,7 @@ import {
   fetchCardsInDeck,
   turnCardsInDeck,
   turnCardType,
-} from '#lib/api/anki.ts';
+} from '#lib/api/anki/cards.ts';
 import { CARD_TYPE_HELP } from '#lib/card-type-help.ts';
 import { describeFailure, type Failure } from '#lib/problem.ts';
 import Checkbox from '../ui/Checkbox.svelte';

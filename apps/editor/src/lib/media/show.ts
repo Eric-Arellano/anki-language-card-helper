@@ -1,7 +1,7 @@
 import { AnkiError } from '@anki-hebrew/anki/client.ts';
 import type { Attachment } from '@anki-hebrew/card/attachments.ts';
 import { readStoredMedia } from '#lib/anki/media.ts';
-import { readOnlyAnki } from '#lib/api/anki.ts';
+import { readOnlyAnki } from '#lib/api/anki/reads.ts';
 import { fetchForvoBytes } from '#lib/api/forvo.ts';
 import { levelVolume } from '#lib/media/level-volume.ts';
 

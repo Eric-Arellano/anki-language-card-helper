@@ -65,7 +65,7 @@ class OwnNumbersInUse(LimitsOnPage):
 
 
 class StudyTimeOnPage(TypedDict):
-    """`StudyTime` in `apps/editor/src/lib/api/anki.ts`."""
+    """`StudyTime` in `apps/editor/src/lib/api/anki/study-time.ts`."""
 
     choices: list[ChoiceOnPage]
     inUse: ChoiceInUse | OwnNumbersInUse

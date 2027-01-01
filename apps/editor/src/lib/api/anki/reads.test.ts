@@ -5,7 +5,7 @@ import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebre
   type: 'json',
 };
 import { describe, expect, test, vi } from 'vitest';
-import { readOnlyAnki } from './anki.ts';
+import { readOnlyAnki } from './reads.ts';
 
 function stubFetchReplyingWith(body: unknown) {
   const fetch = vi.fn(async (_path: string, _init?: RequestInit) => Response.json(body));

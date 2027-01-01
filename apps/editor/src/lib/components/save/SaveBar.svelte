@@ -5,7 +5,7 @@ import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { onDestroy, untrack } from 'svelte';
 import { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
-import type { LoadedNote } from '#lib/api/anki.ts';
+import type { LoadedNote } from '#lib/api/anki/notes.ts';
 import { fieldLabelNamed } from '#lib/field-labels.ts';
 import { blockerMessage, type SaveBlocker } from '#lib/save-messages.ts';
 import type { DeckWords } from '../meanings/deck-words.svelte.ts';

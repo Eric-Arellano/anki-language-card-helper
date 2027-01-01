@@ -3,7 +3,7 @@
 
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import type { EntryPick } from '@anki-hebrew/card/entry/entry-pick.ts';
-import type { LoadedNote } from '#lib/api/anki.ts';
+import type { LoadedNote } from '#lib/api/anki/notes.ts';
 import { fromBase64, toBase64 } from '#lib/api/base64.ts';
 import { isInsideAnki } from '#lib/api/bridge.ts';
 import { getJson, postJsonForReply } from '#lib/api/http.ts';

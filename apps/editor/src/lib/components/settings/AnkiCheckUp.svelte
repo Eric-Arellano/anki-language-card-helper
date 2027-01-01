@@ -1,5 +1,5 @@
 <script module lang="ts">
-import type { Fix } from '#lib/api/anki.ts';
+import type { Fix } from '#lib/api/anki/check-up.ts';
 
 const FIXED_MESSAGES: Record<Fix, string> = {
   fsrs: '✓ FSRS is on.',
@@ -14,7 +14,7 @@ const FAILED_LEADS: Record<Fix, string> = {
 
 <script lang="ts">
 import { onMount, type Snippet } from 'svelte';
-import { type CheckUp, fetchCheckUp, fixInAnki } from '#lib/api/anki.ts';
+import { type CheckUp, fetchCheckUp, fixInAnki } from '#lib/api/anki/check-up.ts';
 import { describeFailure, type Failure } from '#lib/problem.ts';
 import { HELP_PAGE_URL } from '#lib/site.ts';
 import ErrorMessage from '../ui/ErrorMessage.svelte';

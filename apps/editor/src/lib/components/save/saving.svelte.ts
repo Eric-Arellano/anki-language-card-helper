@@ -7,7 +7,7 @@ import type { OtherNoteChange } from '@anki-hebrew/card/meanings/other-notes.ts'
 import type { OtherWords } from '@anki-hebrew/card/meanings/other-words.ts';
 import type { NoteToSave } from '@anki-hebrew/card/note/to-note.ts';
 import type { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
-import { addNote, type LoadedNote, type OtherNote, saveNote } from '#lib/api/anki.ts';
+import { addNote, type LoadedNote, type OtherNote, saveNote } from '#lib/api/anki/notes.ts';
 import { AddonError } from '#lib/api/http.ts';
 import { storeAttachments } from '#lib/media/store-attachments.ts';
 import { describeError, describeFailure, type Failure } from '#lib/problem.ts';
