@@ -2,9 +2,9 @@
 // then the examples, then the check.
 
 import { fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
+import { examplesRequest } from '@anki-hebrew/card/ai/examples-request.ts';
 import { withMeaningsImproved } from '@anki-hebrew/card/ai/improved-meanings.ts';
 import { meaningsRequest } from '@anki-hebrew/card/ai/meanings-request.ts';
-import { suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
 import { type CardDraft, emptyCardDraft } from '@anki-hebrew/card/draft.ts';
 import { type PrefillChoices, prefillDraft } from '@anki-hebrew/card/entry/prefill.ts';
 import { missingInputs } from '@anki-hebrew/card/inputs.ts';
@@ -18,11 +18,11 @@ import { buildFixtureIndex } from '@anki-hebrew/dictionary/testing/dictionary-in
 import { localIndex } from '@anki-hebrew/dictionary/testing/local-index.ts';
 import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
 import { checkNote } from '#lib/ai/check.ts';
+import { writeExamples } from '#lib/ai/examples.ts';
 import { suggestMeanings } from '#lib/ai/meanings.ts';
 import type { CheckRequest } from '#lib/ai/note-text.ts';
-import { suggest } from '#lib/ai/suggest.ts';
+import { exampleLines, exampleProblems } from '../examples/grade.ts';
 import type { EvalCase, Graded } from '../graded.ts';
-import { exampleLines, exampleProblems } from '../suggest/grade.ts';
 import type { FillWord } from './words.ts';
 
 /** A word as a learner has it once they picked its entry, with what the check is told of its spelling. */
@@ -107,10 +107,7 @@ async function fillWord(
   });
   const inputs = { ...started, meanings };
 
-  const { examples = [] } = await suggest(
-    suggestRequest({ ...rest, inputs }, partOfSpeech),
-    claude,
-  );
+  const examples = await writeExamples(examplesRequest({ ...rest, inputs }, partOfSpeech), claude);
 
   const fields = fromAnkiFields(noteToSave({ ...rest, inputs, examples }).fieldsWith(new Map()));
   const onCard = filledMeanings(meanings);

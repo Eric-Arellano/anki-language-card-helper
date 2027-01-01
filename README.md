@@ -80,7 +80,7 @@ pnpm sandbox no-claude-key   # the editor as it is without a key
 Add to deck and Save changes land in the sandbox, and Ctrl-C deletes it. The terminal shows how to
 start over from a scenario without restarting.
 
-Claude replays replies recorded from real calls, which a scenario such as `claude-suggest-sefer`
+Claude replays replies recorded from real calls, which a scenario such as `claude-examples-sefer`
 queues. Nothing bills your key, even with one in `.env`. The sandbox's pictures are from Wikimedia
 Commons, and every recording is the same tone.
 
@@ -139,7 +139,7 @@ pnpm eval check --pay    # ask Claude for the rest, which bills your key
 | --- | --- | --- |
 | `check` | Reviews notes with mistakes planted in them | $0.20 |
 | `meanings` | Grades how Claude improves the meanings of a set of words | Under $1 |
-| `suggest` | Grades examples by a few rules, and prints them for you to read | $0.10 |
+| `examples` | Grades examples by a few rules, and prints them for you to read | $0.10 |
 | `fill` | Does all three steps on 20 words, as a learner would, and prints each card | $0.45 |
 | `fill-more` | The same on 60 other words | $0.80 |
 

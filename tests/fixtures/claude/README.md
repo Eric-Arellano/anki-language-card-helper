@@ -1,7 +1,7 @@
 Replies from the Anthropic API, saved as the SDK's `beta.messages.create` returned them, except that
 the Reading hint has since been renamed in them:
 
-- `suggest-sefer.json`: the suggestions for סֵפֶר, “book”, with its homographs from the fixture
+- `examples-sefer.json`: the examples for סֵפֶר, “book”, with its homographs from the fixture
   dictionary, captured on 2026-11-13.
 - `check-kelev-planted.json`: the check of the כלב note from `tests/fixtures/anki/`, with an
   example with feminine adjectives and a wrong note planted in it, captured on 2026-12-29.

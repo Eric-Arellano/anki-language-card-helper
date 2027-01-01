@@ -2,11 +2,11 @@
 // note's own text and part of speech, the dictionary's definitions of other entries spelled the
 // same, and, for a verb's meanings, its own entry's definitions and prepositions.
 import type {
+  ExamplesRequest,
   MeaningSuggestions,
   MeaningsRequest,
-  Suggestions,
-  SuggestRequest,
 } from '@anki-hebrew/card/ai/requests.ts';
+import type { Example } from '@anki-hebrew/card/examples.ts';
 import { meaningsFromHtml } from '@anki-hebrew/card/meanings/html.ts';
 import {
   partsInReadingHint,
@@ -22,9 +22,9 @@ import { fetchFromAnki, isInsideAnki } from '#lib/api/bridge.ts';
 import { fetchHomographs } from '#lib/api/dictionary.ts';
 import { describeError, type Problem } from '#lib/problem.ts';
 import { checkNote, type NoteCheck } from './check.ts';
+import { writeExamples } from './examples.ts';
 import { suggestMeanings } from './meanings.ts';
 import { type CheckRequest, fieldTexts } from './note-text.ts';
-import { suggest } from './suggest.ts';
 
 // The add-on's pass-through, `claude/pass_through.py`, which holds the key.
 function claudeThroughPassThrough(signal?: AbortSignal): ClaudeMessages {
@@ -34,8 +34,8 @@ function claudeThroughPassThrough(signal?: AbortSignal): ClaudeMessages {
   });
 }
 
-export function askForSuggestions(request: SuggestRequest): Promise<Suggestions> {
-  return suggest(request, claudeThroughPassThrough());
+export function askForExamples(request: ExamplesRequest): Promise<Example[]> {
+  return writeExamples(request, claudeThroughPassThrough());
 }
 
 export function askForMeanings(request: MeaningsRequest): Promise<MeaningSuggestions> {

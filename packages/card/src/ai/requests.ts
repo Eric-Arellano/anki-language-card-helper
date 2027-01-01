@@ -1,5 +1,5 @@
-// What asking Claude for suggestions takes and answers with, which the card's
-// code builds and reads.
+// What asking Claude for examples or meanings takes, and the meanings it answers with, which the
+// card's code builds and reads.
 
 import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import type { GovernedPreposition } from '@anki-hebrew/hebrew/preposition.ts';
@@ -8,7 +8,7 @@ import type { Meaning, PrepositionChoice } from '../meanings/line.ts';
 import type { LabeledForm } from '../parts-of-speech/forms.ts';
 
 // `wordPointed` may be blank. Only a verb's meanings carry a preposition, and every one of them does.
-export type SuggestRequest = {
+export type ExamplesRequest = {
   word: string;
   wordPointed: string;
   partOfSpeech: PartOfSpeech;
@@ -17,9 +17,6 @@ export type SuggestRequest = {
   /** What the card already has, which Claude adds to. */
   examples: Example[];
 };
-
-// The examples are missing where Claude had none, or every one it wrote failed a guard.
-export type Suggestions = { examples?: Example[] };
 
 /**
  * One of the picked entry's definitions. A covered one already has a line, which the learner worded

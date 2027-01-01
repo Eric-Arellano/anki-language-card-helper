@@ -177,7 +177,7 @@ def test_server_sends_the_page_a_forvo_download(sandbox_url: str) -> None:
 
 
 def test_server_replays_claude_through_the_addons_pass_through(sandbox_url: str) -> None:
-    post(sandbox_url + "/sandbox/reset", b'{"scenario": "claude-suggest-sefer"}')
+    post(sandbox_url + "/sandbox/reset", b'{"scenario": "claude-examples-sefer"}')
     asked = load_contract("claude-pass-through")["request"]
     request = urllib.request.Request(
         sandbox_url + "/api/claude/v1/messages",
@@ -186,7 +186,7 @@ def test_server_replays_claude_through_the_addons_pass_through(sandbox_url: str)
     )
 
     with urllib.request.urlopen(request) as response:
-        assert response.read() == (CLAUDE_FIXTURES / "suggest-sefer.json").read_bytes()
+        assert response.read() == (CLAUDE_FIXTURES / "examples-sefer.json").read_bytes()
 
 
 @pytest.mark.parametrize(

@@ -61,7 +61,7 @@ const WORDS: Record<string, Word> = {
     typed: 'ספר',
     entry: 'book',
     meaning: 'book',
-    // Claude's own suggestion, from `tests/fixtures/claude/suggest-sefer.json`.
+    // One that Claude wrote, from `tests/fixtures/claude/examples-sefer.json`.
     example: { hebrew: 'אני קורא ספר מעניין', english: "I'm reading an interesting book" },
     card: { type: 'Reading' },
   },

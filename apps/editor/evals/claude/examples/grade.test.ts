@@ -1,25 +1,25 @@
 import type { Example } from '@anki-hebrew/card/examples.ts';
 import { fakeClaude } from '@anki-hebrew/claude/testing/fake-claude.ts';
-import suggestSefer from '@anki-hebrew/tests/fixtures/claude/suggest-sefer.json' with {
+import examplesSefer from '@anki-hebrew/tests/fixtures/claude/examples-sefer.json' with {
   type: 'json',
 };
 import { describe, expect, test } from 'vitest';
-import { suggest } from '#lib/ai/suggest.ts';
-import { SUGGEST_CASES, type SuggestCase } from './cases.ts';
-import { exampleProblems, gradeSuggestions } from './grade.ts';
+import { writeExamples } from '#lib/ai/examples.ts';
+import { EXAMPLES_CASES, type ExamplesCase } from './cases.ts';
+import { exampleProblems, gradeExamples } from './grade.ts';
 
-function caseNamed(name: string): SuggestCase {
-  const found = SUGGEST_CASES.find((each) => each.name === name);
+function caseNamed(name: string): ExamplesCase {
+  const found = EXAMPLES_CASES.find((each) => each.name === name);
   if (found === undefined) throw new Error(`No case named ${name}`);
   return found;
 }
 
 const sefer = caseNamed('ספר');
 
-describe('gradeSuggestions', () => {
+describe('gradeExamples', () => {
   test('lists the answer to read, with nothing wrong', async () => {
-    const answer = await suggest(sefer.request, fakeClaude(suggestSefer));
-    expect(gradeSuggestions(sefer, answer)).toEqual({
+    const answer = await writeExamples(sefer.request, fakeClaude(examplesSefer));
+    expect(gradeExamples(sefer, answer)).toEqual({
       problems: [],
       lines: [
         'ספר:',

@@ -1,17 +1,17 @@
-import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
-import { suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
+import { examplesRequest } from '@anki-hebrew/card/ai/examples-request.ts';
+import type { ExamplesRequest } from '@anki-hebrew/card/ai/requests.ts';
 import type { Example } from '@anki-hebrew/card/examples.ts';
 import { type CardInputsDraft, emptyInputsDraft } from '@anki-hebrew/card/inputs.ts';
 import type { Meaning } from '@anki-hebrew/card/meanings/line.ts';
 import type { Gender } from '@anki-hebrew/hebrew/gender.ts';
 
-export type SuggestCase = { name: string; inputs: CardInputsDraft; request: SuggestRequest };
+export type ExamplesCase = { name: string; inputs: CardInputsDraft; request: ExamplesRequest };
 
 // A verb's meanings are given with their prepositions, and any other word's as its English alone.
 function word(
   word: string,
   wordPointed: string,
-  partOfSpeech: SuggestRequest['partOfSpeech'],
+  partOfSpeech: ExamplesRequest['partOfSpeech'],
   meaningLines: (string | Meaning)[],
   // A verb's root finds it conjugated in an example.
   {
@@ -21,7 +21,7 @@ function word(
     root = '',
   }: { gender?: Gender; plural?: string; feminine?: string; root?: string } = {},
   examples: Example[] = [],
-): SuggestCase {
+): ExamplesCase {
   const blank = emptyInputsDraft();
   const inputs = {
     ...blank,
@@ -38,11 +38,11 @@ function word(
   return {
     name: examples.length === 0 ? word : `${word}, adding to its examples`,
     inputs,
-    request: suggestRequest({ inputs, edits: {}, examples }, partOfSpeech),
+    request: examplesRequest({ inputs, edits: {}, examples }, partOfSpeech),
   };
 }
 
-export const SUGGEST_CASES: SuggestCase[] = [
+export const EXAMPLES_CASES: ExamplesCase[] = [
   word('לחכות', 'לְחַכּוֹת', 'verb', [{ english: 'to wait (for)', preposition: 'ל' }], {
     root: 'ח־כ־ה',
   }),

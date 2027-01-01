@@ -6,9 +6,9 @@ import { isBlankExample } from '../examples.ts';
 import { hebrewWord } from '../inputs.ts';
 import { filledMeanings } from '../meanings/filled.ts';
 import { labeledForms } from '../word-forms.ts';
-import type { SuggestRequest } from './requests.ts';
+import type { ExamplesRequest } from './requests.ts';
 
-function requestBlocker({ word, partOfSpeech, meanings }: SuggestRequest): string | undefined {
+function requestBlocker({ word, partOfSpeech, meanings }: ExamplesRequest): string | undefined {
   if (word === '' || meanings.length === 0) return 'Type the word and a meaning first.';
   // The examples show each meaning with its preposition, so Claude needs every one.
   if (partOfSpeech === 'verb' && meanings.some(({ preposition }) => preposition === undefined)) {
@@ -18,7 +18,7 @@ function requestBlocker({ word, partOfSpeech, meanings }: SuggestRequest): strin
 }
 
 /** What Claude's button on the examples has to say. */
-export type ExamplesSuggestion =
+export type ExamplesStatus =
   | { kind: 'possible' }
   | { kind: 'done' }
   // `reason` tells the learner what to do first.
@@ -31,10 +31,10 @@ export type ExamplesSuggestion =
 // *Rejected: hiding the button for the learner's own examples, because a word made before they had
 // Claude could then get no help. Rejected: removing it once Claude answers, because a button that goes
 // away when clicked was confusing.*
-export function examplesSuggestion(
-  request: SuggestRequest,
-  answered: SuggestRequest | undefined,
-): ExamplesSuggestion {
+export function examplesStatus(
+  request: ExamplesRequest,
+  answered: ExamplesRequest | undefined,
+): ExamplesStatus {
   const reason = requestBlocker(request);
   if (reason !== undefined) return { kind: 'blocked', reason };
   const isDone = JSON.stringify(request) === JSON.stringify(answered);
@@ -42,14 +42,14 @@ export function examplesSuggestion(
 }
 
 /** Whether an answer to `asked` still fits. Examples typed since don't matter, since Claude's go after. */
-export function isStillAsked(asked: SuggestRequest, now: SuggestRequest): boolean {
+export function isStillAsked(asked: ExamplesRequest, now: ExamplesRequest): boolean {
   return JSON.stringify({ ...asked, examples: [] }) === JSON.stringify({ ...now, examples: [] });
 }
 
-export function suggestRequest(
+export function examplesRequest(
   { inputs, edits, examples }: Pick<CardDraft, 'inputs' | 'edits' | 'examples'>,
   partOfSpeech: PartOfSpeech,
-): SuggestRequest {
+): ExamplesRequest {
   return {
     word: hebrewWord(inputs).trim(),
     wordPointed: inputs.wordPointed.trim(),

@@ -46,7 +46,7 @@ the words around the new one are familiar.
   says how long a sentence may be at each level, where it now says three to six words for everyone.
 - Changing the level lets the learner ask for examples again, since the answer would differ.
 - `/he/claude/` says where to choose it.
-- `pnpm eval suggest` runs its cases at each level, for me to read side by side. **That costs about $0.30, so ask me
+- `pnpm eval examples` runs its cases at each level, for me to read side by side. **That costs about $0.30, so ask me
   first.** At Beginner, the prompts must come out exactly as they are today, so `meanings` needs no run.
 - Tests: contract cases for the new request, pytest for the config, a unit test of what each level changes in the
   prompt, and a component test of the setting. A screenshot of `settings`.
@@ -62,7 +62,7 @@ the words around the new one are familiar.
   words you know.” The promise after it becomes: “Claude never gets your pictures, your recordings, or anything else in
   your deck.” `/he/claude/` says that Claude sees only the word you're working on, and changes too. So does the top of
   `ask.ts`, which says what a request holds.
-- `pnpm eval suggest` gives half its cases a list of known words, and prints which of them each example uses. I read
+- `pnpm eval examples` gives half its cases a list of known words, and prints which of them each example uses. I read
   whether the sentences still sound natural. **About $0.10, so ask me first.** If “Score any Hebrew text against my
   deck” (#241) has landed, its matching can count the known words, conjugated ones included.
 - Tests: unit tests for which words are chosen, with a new word, an unstudied one and more than 150; and that a failed

@@ -51,7 +51,7 @@
           "set-cookie": "a=1",
           "anthropic-organization-id": "org"
         },
-        "bodyFixture": "suggest-sefer.json"
+        "bodyFixture": "examples-sefer.json"
       },
       "expectedAnswer": {
         "status": 200,
@@ -64,7 +64,7 @@
       "anthropicReply": {
         "status": 200,
         "headers": { "content-type": "application/json" },
-        "bodyFixture": "suggest-sefer.json"
+        "bodyFixture": "examples-sefer.json"
       },
       "expectedAnswer": { "status": 200, "headers": { "content-type": "application/json" } }
     },

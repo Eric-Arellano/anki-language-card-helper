@@ -41,8 +41,8 @@ def test_a_key_is_saved_used_and_removed_and_never_sent_back_to_the_page(
     assert not says(window, "Claude is off")
 
     anthropic.headers = {"content-type": "application/json"}
-    anthropic.content = (CLAUDE_FIXTURES / "suggest-sefer.json").read_bytes()
-    suggest_for_sefer(window)
+    anthropic.content = (CLAUDE_FIXTURES / "examples-sefer.json").read_bytes()
+    write_examples_for_sefer(window)
     sent = anthropic.requests[-1]
     assert (sent.method, sent.path) == ("POST", "/v1/messages")
     assert sent.headers["x-api-key"] == KEY
@@ -56,7 +56,7 @@ def test_a_key_is_saved_used_and_removed_and_never_sent_back_to_the_page(
     assert all(KEY not in script for script in scripts)
 
 
-def suggest_for_sefer(window: Any) -> None:
+def write_examples_for_sefer(window: Any) -> None:
     """Ask Claude about the ספר already typed, and wait for the examples of the recorded reply."""
     click(window, "Other")
     type_into(window, "English meaning", "book")

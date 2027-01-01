@@ -1,0 +1,4 @@
+{
+  "description": "The samples, and Claude answering the first request with its examples for סֵפֶר, “book”, from tests/fixtures/claude/README.md.",
+  "claude": [{ "status": 200, "reply": "examples-sefer.json" }]
+}

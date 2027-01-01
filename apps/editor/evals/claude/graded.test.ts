@@ -1,16 +1,16 @@
 import { claudeMessage, fakeClaude } from '@anki-hebrew/claude/testing/fake-claude.ts';
 import { describe, expect, test } from 'vitest';
-import { suggest } from '#lib/ai/suggest.ts';
+import { writeExamples } from '#lib/ai/examples.ts';
 import { NotSavedError } from './answers.ts';
+import { EXAMPLES_CASES } from './examples/cases.ts';
+import { gradeExamples } from './examples/grade.ts';
 import { type EvalCase, gradeCase } from './graded.ts';
-import { SUGGEST_CASES } from './suggest/cases.ts';
-import { gradeSuggestions } from './suggest/grade.ts';
 
-const [waiting] = SUGGEST_CASES;
+const [waiting] = EXAMPLES_CASES;
 if (waiting === undefined) throw new Error('There are no cases');
 const evalCase: EvalCase = {
   name: waiting.name,
-  grade: async (claude) => gradeSuggestions(waiting, await suggest(waiting.request, claude)),
+  grade: async (claude) => gradeExamples(waiting, await writeExamples(waiting.request, claude)),
 };
 
 describe('gradeCase', () => {

@@ -2,24 +2,24 @@
 // `tests/contract/`, since the add-on's pass-through refuses any that asks for more.
 import { fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
 import { realNote } from '@anki-hebrew/anki/testing/real-notes.ts';
-import type { MeaningsRequest, SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
+import type { ExamplesRequest, MeaningsRequest } from '@anki-hebrew/card/ai/requests.ts';
 import { buildFixtureIndex } from '@anki-hebrew/dictionary/testing/dictionary-index.ts';
 import { localIndex } from '@anki-hebrew/dictionary/testing/local-index.ts';
 import contract from '@anki-hebrew/tests/contract/claude-pass-through.json' with { type: 'json' };
 import checkKelevPlanted from '@anki-hebrew/tests/fixtures/claude/check-kelev-planted.json' with {
   type: 'json',
 };
-import meaningsLishmor from '@anki-hebrew/tests/fixtures/claude/meanings-lishmor.json' with {
+import examplesSefer from '@anki-hebrew/tests/fixtures/claude/examples-sefer.json' with {
   type: 'json',
 };
-import suggestSefer from '@anki-hebrew/tests/fixtures/claude/suggest-sefer.json' with {
+import meaningsLishmor from '@anki-hebrew/tests/fixtures/claude/meanings-lishmor.json' with {
   type: 'json',
 };
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { AddonError } from '#lib/api/http.ts';
 import { stubPycmd } from '#lib/api/testing/stub-pycmd.ts';
 import { APP_BUG_MESSAGE } from '#lib/problem.ts';
-import { afterFailure, askForMeanings, askForNoteCheck, askForSuggestions } from './ask.ts';
+import { afterFailure, askForExamples, askForMeanings, askForNoteCheck } from './ask.ts';
 
 const PAGE_ORIGIN = 'http://127.0.0.1:5173';
 
@@ -31,7 +31,7 @@ beforeAll(async () => {
 
 afterAll(() => index.remove());
 
-const sefer: SuggestRequest = {
+const sefer: ExamplesRequest = {
   word: 'ספר',
   wordPointed: 'סֵפֶר',
   partOfSpeech: 'noun',
@@ -81,9 +81,9 @@ describe('each question to Claude', () => {
   // Each with the English that its answer starts with, or the field.
   test.each<[string, unknown, () => Promise<unknown>, string]>([
     [
-      'suggestions',
-      suggestSefer,
-      async () => (await askForSuggestions(sefer)).examples?.[0]?.english,
+      'examples',
+      examplesSefer,
+      async () => (await askForExamples(sefer))[0]?.english,
       "I'm reading an interesting book",
     ],
     [
@@ -122,10 +122,10 @@ describe('each question to Claude', () => {
 
 describe('inside Anki', () => {
   test('asks over its bridge, and not the network', async () => {
-    stubAddon(suggestSefer);
+    stubAddon(examplesSefer);
     vi.stubGlobal('fetch', vi.fn());
-    const pycmd = stubPycmd(() => ({ status: 200, headers: {}, body: suggestSefer }));
-    await askForSuggestions(sefer);
+    const pycmd = stubPycmd(() => ({ status: 200, headers: {}, body: examplesSefer }));
+    await askForExamples(sefer);
     expect(JSON.parse(pycmd.mock.calls[0]?.[0] ?? '').path).toBe('/api/claude/v1/messages');
     expect(fetch).not.toHaveBeenCalled();
   });
