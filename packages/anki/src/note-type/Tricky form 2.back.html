@@ -3,4 +3,6 @@
 <hr id="answer">
 
 <div class="answer-pointed" dir="rtl" lang="he">{{Tricky form 2 answer}} {{tts he_IL voices=Apple_Carmit_(Enhanced):Tricky form 2 answer}}</div>
-<div class="form-of">a form of <bdi lang="he">{{Word pointed}}{{^Word pointed}}{{Word}}{{/Word pointed}}</bdi></div>
+<div class="form-of">a form of <bdi data-gender="{{text:Gender}}" lang="he">{{#Binyan}}{{Answer pointed}}{{^Answer pointed}}{{Word pointed}}{{^Word pointed}}{{Word}}{{/Word pointed}}{{/Answer pointed}}{{/Binyan}}{{^Binyan}}{{Word pointed}}{{^Word pointed}}{{Word}}{{/Word pointed}}{{/Binyan}}</bdi></div>
+<div class="why-tricky" data-gender="{{text:Gender}}" data-form="{{text:Tricky form 2 answer}}"></div>
+{{#Binyan}}{{#Forms}}<div class="forms">{{Forms}}</div>{{/Forms}}{{/Binyan}}

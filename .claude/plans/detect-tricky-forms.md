@@ -1,6 +1,6 @@
 # Detect a word's tricky forms, in place of blank variant boxes
 
-**Order**: PRs 1 and 2 in sequence, then PRs 3 to 6 in parallel, then PR 7.
+**Order**: PR 1 first, then PRs 2 to 5 in parallel, then PR 6.
 
 ## Context
 
@@ -18,7 +18,7 @@ Measured on 2026-12-31, on my deck's 115 words (read-only), the local index and 
 spellings in film subtitles:
 
 - **Detection already finds most tricky forms I chose.** 19 of my words have one, all of them nouns. The rule for plurals finds
-  17. It misses כלבה, which PR 3 finds, and מכוניות, which is regular. No word has a second one.
+  17. It misses כלבה, which PR 2 finds, and מכוניות, which is regular. No word has a second one.
 - **All 4 suggestions I left were compounds of בית**, such as בית ספר, whose plural I already practice with בית.
 - **I drop the “good” where the ending agrees with the gender.** I wrote “houses” for בתים, not “good houses”.
 - **About 1 in 6 common nouns has an irregular plural by the rule in `plural.ts`**: 81 of the 492 that have a plural and a gender,
@@ -45,8 +45,6 @@ Too few of these cards have been reviewed to say whether they are hard: 8 review
 
 Tried in throwaway collections on Anki 26.09.5:
 
-- **Anki can put a field in an attribute**, as `data-form="{{text:Tricky form 1 answer}}"`, and drops its HTML. A straight
-  double quote in the field, as in דו"ח, ends the attribute early.
 - **Renaming fields and card types by hand is safe.** It asks for no full sync, and every card keeps its schedule. Anki
   writes the new field names into the templates itself.
 - **Importing a renamed deck renames the receiver's fields and card types too**, and keeps their schedule, when their note
@@ -124,36 +122,20 @@ Tried in throwaway collections on Anki 26.09.5:
 
 ### The card
 
-- **The back names the whole answer, in its gender's color**: “a form of שֻׁלְחָן טוֹב” in blue. A verb shows its infinitive and past.
-- **The back says why a plural's ending misleads**: “masculine, but the plural ends in ־וֹת”. The gender is normal and only the
-  ending is odd, so the line never calls the gender unusual.
-  - The Styling works it out from the answer, so nothing is stored, and cards already in a deck get the line.
-  - *Rejected: writing the reason into the answer, because the computer voice would read it aloud. Rejected: a new field,
-    because it needs a full sync.*
-- **A verb's back lists its present and future too**, which is where “he” shows. A noun's doesn't, since its one line would repeat
-  the answer.
+- **The back already says why a plural's ending misleads**, as in “The noun is masculine, but its plural ends in ־וֹת.” The
+  Styling works it out from the answer's niqqud and its טוֹבִים or טוֹבוֹת, so an offer writes both.
+- **It speaks only of the word's own gender.** A feminine's own plural, on the card of its masculine, gets no line, since “The noun
+  is feminine” would be wrong under “a form of” a masculine.
+- **The back already names the word in its gender's color, without טוב.** For a verb it shows the infinitive and past, then the
+  present and future, which is where “he” shows.
 
-## PR 1: Say on the card why a form is tricky
-
-- Both tricky form backs show `Answer pointed` in its gender's color after “a form of”. They fall back to `Word pointed`, then `Word`,
-  as the other backs do.
-- Under it, an empty element carries the answer in `data-form`. The Styling writes the line when the answer has a word in ־וֹת and
-  ends in טוֹבִים, or has a word in ־ים and ends in טוֹבוֹת. That covers שְׂדוֹת תְּעוּפָה טוֹבִים too. The selectors match niqqud, so
-  a dual such as כְּנָפַיִם, whose י has a hiriq, needs one of its own.
-- `Forms` shows on the back when `Binyan` is filled.
-- The templates and Styling change with a new recorded version of each, and `note-type/README.md` gets the decisions. The PR
-  that removes the Writing hint, in `tell-same-english-words-apart.md`, changes the Styling too, so whichever lands second takes its
-  version from the other.
-- Tests: `test_card_templates.py` for the fallbacks and a verb's forms. Card screenshots of a masculine noun, a feminine one
-  and a verb, since only a browser runs the Styling.
-
-## PR 2: Offer tricky forms in one place
+## PR 1: Offer tricky forms in one place
 
 - One “Tricky forms” section takes the place of `TrickyFormsRow.svelte` and `PluralHints.svelte`, with the offers and checkboxes
-  above. The button for blank boxes still works until PR 7, and the fields it opens show in the section.
+  above. The button for blank boxes still works until PR 6, and the fields it opens show in the section.
 - `ReadingHint.svelte` tells a screen reader that its section comes after “Grammar”, which is no longer true for a word with
   an offer.
-- `pluralHints` becomes one kind in a function for all kinds, in `packages/card/src/checks/`, so that PRs 3 to 6 each add a kind.
+- `pluralHints` becomes one kind in a function for all kinds, in `packages/card/src/checks/`, so that PRs 2 to 5 each add a kind.
   A kind gives the form, its reason, the English and the answer.
 - A compound asks Anki once whether the deck has its first word, through the allowlisted `findNotes`.
 - A checked form with no English says so: “Write the English for כַּלְבָּה. Without the English, Anki won't make the card.” Today such a
@@ -167,7 +149,7 @@ Tried in throwaway collections on Anki 26.09.5:
 - The site: “Practice an irregular form” in `better-cards.mdx`, “Forms that are easy to get wrong” in `cards.mdx`, and
   `/refresh-showcase` for `extras-tricky-form`.
 
-## PR 3: Offer a feminine that sounds different
+## PR 2: Offer a feminine that sounds different
 
 - One function compares a masculine and its feminine, for nouns and adjectives. It flags “o” that becomes “u”, and a first
   segol that becomes another sound. A segol that becomes a tsere isn't flagged, since both are “e”.
@@ -178,10 +160,18 @@ Tried in throwaway collections on Anki 26.09.5:
   “(feminine)” after its first synonym: “sweet (feminine): having a pleasant taste”.
 - A feminine's own irregular plural, which today is offered with blank English, gets the same treatment.
 - The reasons: “כַּלְבָּה starts with a different vowel from כֶּלֶב.” “אֲדֻמָּה is said with “u”, but אָדֹם is said with “o”.”
+- The card's back says it too, under “a form of כֶּלֶב”: “The first vowel changes from כֶּלֶב.” An adjective's says “The “o” changes to
+  “u”.” Without it, the learner has to spot the difference in the niqqud.
+  - The Styling can't compare two words, only check each for certain vowels. So a noun gets the line when the masculine has a segol, and
+    the feminine ends in ־ָה and has none. An adjective gets it when the masculine has an “o” and the feminine a “u”.
+  - Run that rule over the index's common words before it ships, and compare it with the function above. A word that the Styling can't
+    tell, such as דוב, gets no line.
+  - The tricky form backs and the Styling get a new recorded version, and `note-type/README.md` the decision.
+  - Tests: the cases in `cards.screenshot.ts` that check when a line shows, and an image of כלב.
 - Tests: unit tests for כלב, מלך, דוב, אדום and מתוק, and for חתול, גדול, שף and בן זוג, which aren't flagged. One for a noun whose
   feminine has no entry.
 
-## PR 4: Offer a verb's future
+## PR 3: Offer a verb's future
 
 - The index keeps the pointed future for “I”, so `INDEX_SCHEMA_VERSION` and the add-on's copy go up, and a release needs the new
   dictionary, as the README says.
@@ -198,7 +188,7 @@ Tried in throwaway collections on Anki 26.09.5:
   two “I” forms, a verb in the deck with no entry picked, a meaning with “To” and one without “to”. The
   dictionary's own test covers the new fact.
 
-## PR 5: Make a number's feminine the word
+## PR 4: Make a number's feminine the word
 
 - For a Wiktionary number with a feminine, `candidate.ts` makes the feminine the word. Its spelling without niqqud is the title of
   the feminine's own entry. שמונה has no entry for its feminine, but both genders share one spelling there. Without either, the
@@ -211,7 +201,7 @@ Tried in throwaway collections on Anki 26.09.5:
 - Tests: שלוש, שלושה and “three” all fill in שלוש. One each for שמונה, עשר, 13, which has two spellings of its feminine, and 20, which has one
   form.
 
-## PR 6: Offer a preposition with “me”
+## PR 5: Offer a preposition with “me”
 
 - The list holds each preposition's form with niqqud and its English, such as “with me”. Each is checked against Pealim, and
   against Wiktionary where it has the form. The PR says where each came from.
@@ -219,7 +209,7 @@ Tried in throwaway collections on Anki 26.09.5:
 - The offer goes by the word and the part of speech, so עם, “a people”, gets none.
 - Tests: one on the list, one that isn't, and the noun עם.
 
-## PR 7: Remove the button for blank boxes
+## PR 6: Remove the button for blank boxes
 
 - “+ Add a card for a tricky form” and “+ Add a card for another tricky form” go. So does what only they used:
   `showTrickyForm` and `trickyFormWaits` in `optional-fields.svelte.ts`, and the help in `field-help.ts` on how to write one.
@@ -232,11 +222,10 @@ Tried in throwaway collections on Anki 26.09.5:
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`, and the screenshot specs of the sections it changes.
-- PRs 1 and 4: `pnpm build`, then `just lint && just check && just test`.
-- PRs 3 to 6: run the new rule over the index's common words, and read what it flags. If more than about 1 in 5 looks
+- PRs 2 and 3: `pnpm build`, then `just lint && just check && just test`.
+- PRs 2 to 5: run the new rule over the index's common words, and read what it flags. If more than about 1 in 5 looks
   regular, fix the rule before the offer ships.
-- PR 1, in `just sandbox-anki`: a card made before the update shows the new back.
-- PR 2, in `pnpm sandbox`: add שולחן with its card, reopen it, and check that the fields show with no checkbox.
+- PR 1, in `pnpm sandbox`: add שולחן with its card, reopen it, and check that the fields show with no checkbox.
 
 ## Reworking my deck
 
@@ -252,12 +241,12 @@ card helper stops at a field whose name it doesn't know, and an import can renam
 4. Add or save a word, which updates the cards. Then sync every device.
 5. Export my deck. On my partner's computer, install the same release, import the deck, and sync. If a “Hebrew+” note type shows
    up, rename the fields and card types there by hand instead, as in step 3.
-6. Once PR 4 is released, open these 7 verbs, and check the box for each one's future: ללמוד, לאכול, ללכת, לשבת, לדעת, לקחת and לתת.
+6. Once PR 3 is released, open these 7 verbs, and check the box for each one's future: ללמוד, לאכול, ללכת, לשבת, לדעת, לקחת and לתת.
    Where no box shows, pick the verb's Wiktionary entry first.
 7. Change אישה to ask for “good women”, נָשִׁים טוֹבוֹת. Its plural ends in ־ים, and only an answer with טוֹבוֹת gets the line that says so.
 8. Decide whether מכוניות is worth its card, since the plural is regular. To drop the card, empty both fields, save, and then
    choose Tools › Empty Cards in Anki.
-9. Add the numbers after PR 5, so that each starts from its feminine.
+9. Add the numbers after PR 4, so that each starts from its feminine.
 
 11 of my 19 cards get the line that says why with no change: רחוב, שדה תעופה, מלון, אבא, כיסא, שולחן, עיפרון, ציפור, כנף, עיר and דרך.
 

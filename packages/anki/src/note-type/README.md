@@ -43,7 +43,16 @@ carry as comments.
   word's sound, and the Styling sizes it there. The Listening front wraps its button in
   `.listening-prompt`, which makes it large, since it is that card's one control.
 - **A tricky form's back names the word it is a form of**, from `Word pointed`, since the tricky form's
-  answer alone doesn't say which card it belongs with.
+  answer alone doesn't say which card it belongs with. Its color shows a noun's gender. A verb shows
+  `Answer pointed`, its infinitive and past. *Rejected: `Answer pointed` for a noun too, because כַּלְבָּה
+  is a form of כֶּלֶב, not of כֶּלֶב טוֹב.*
+- **A tricky form's back says why a plural's ending misleads**, as in “The noun is masculine, but its
+  plural ends in ־וֹת.” The Styling works it out from the answer and `Gender`, so nothing is stored,
+  and cards already in a deck get the line. It says nothing where it can't tell, such as for a noun of
+  both genders. *Rejected: writing the reason into the answer, because the computer voice would read it
+  aloud. Rejected: a new field, because it needs a full sync.*
+- **Only a verb's tricky form lists `Forms`**, so that “I will go” also shows “he will go”. A noun's
+  would mostly repeat the answer.
 - **A tricky form's front says which words it isn't a form of**, from `Meanings`, which names the deck's other
   words, so the line stays right when a save changes them. It names those of every meaning, even when its
   prompt is about one. The template hides the field itself, so a Styling that someone edited doesn't show
