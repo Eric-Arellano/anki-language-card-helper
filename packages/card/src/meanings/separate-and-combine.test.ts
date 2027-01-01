@@ -12,7 +12,7 @@ describe('separating a line that combines definitions', () => {
   function part(definition: string, english: string): OfferedLine {
     return {
       ...offered(definition, { key: `${BE_SITTING} ${definition}`, english, claude: { english } }),
-      otherWording: { source: 'wiktionary', english: definition },
+      definitionWording: { source: 'wiktionary', english: definition },
     };
   }
 
@@ -20,8 +20,7 @@ describe('separating a line that combines definitions', () => {
     english: 'to sit, sit down',
     preposition: 'none',
     definitions: [BE_SITTING, SIT_DOWN],
-    checked: true,
-    startedChecked: true,
+    onCard: 'started',
     claude: { english: 'to sit, sit down' },
     parts: [part(BE_SITTING, 'to be sitting'), part(SIT_DOWN, 'to sit down')],
   });
@@ -33,8 +32,8 @@ describe('separating a line that combines definitions', () => {
   }
 
   describe('withLineSeparated', () => {
-    test('puts a line for each in its place, with its preposition and its check', () => {
-      const separated = { preposition: 'none', checked: true, startedChecked: true, combinedAs };
+    test('puts a line for each in its place, with its preposition, on the card if it was', () => {
+      const separated = { preposition: 'none', onCard: 'started', combinedAs };
       expect(withLineSeparated([typed, toSit], toSit)).toEqual([
         typed,
         { ...part(BE_SITTING, 'to be sitting'), ...separated },
@@ -42,9 +41,9 @@ describe('separating a line that combines definitions', () => {
       ]);
     });
 
-    test('leaves each unchecked, if the line was', () => {
-      const [unchecked] = withLineOffCard([toSit], toSit) as [OfferedLine];
-      expect(separate(unchecked).map(({ checked }) => checked)).toEqual([false, false]);
+    test('leaves each off the card, if the line was', () => {
+      const [removed] = withLineOffCard([toSit], toSit) as [OfferedLine];
+      expect(separate(removed).map(({ onCard }) => onCard)).toEqual(['no', 'no']);
     });
 
     test('repeats Claude’s disagreement, but not its words', () => {
@@ -95,7 +94,7 @@ describe('separating a line that combines definitions', () => {
     test('gives back the line as it was, where the first of them on the card is', () => {
       const [first, second] = separate();
       expect(withLinesCombined([first, typed, second], second)).toEqual([toSit, typed]);
-      const off = { ...first, checked: false };
+      const off: OfferedLine = { ...first, onCard: 'no' };
       expect(withLinesCombined([off, typed, second], second)).toEqual([typed, toSit]);
     });
 
@@ -118,13 +117,13 @@ describe('separating a line that combines definitions', () => {
 
     test('is on the card if any of them was, as the learner’s choice if one was', () => {
       const [first, second] = separate();
-      const { startedChecked: _, ...chosen } = first;
-      const off = { ...second, checked: false };
-      const { startedChecked: __, ...toSitChosen } = toSit;
-      const bothOff = [{ ...first, checked: false }, off];
+      const chosen: OfferedLine = { ...first, onCard: 'chosen' };
+      const off: OfferedLine = { ...second, onCard: 'no' };
+      const toSitChosen: OfferedLine = { ...toSit, onCard: 'chosen' };
+      const bothOff: OfferedLine[] = [{ ...first, onCard: 'no' }, off];
       expect(withLinesCombined([chosen, second], chosen)).toEqual([toSitChosen]);
-      expect(withLinesCombined([first, off], first)[0]?.checked).toBe(true);
-      expect(withLinesCombined(bothOff, off)).toStrictEqual([{ ...toSitChosen, checked: false }]);
+      expect(withLinesCombined([first, off], first)[0]?.onCard).toBe('started');
+      expect(withLinesCombined(bothOff, off)).toStrictEqual([{ ...toSitChosen, onCard: 'no' }]);
     });
 
     test('takes a preposition they agree on, and otherwise keeps its own', () => {

@@ -16,11 +16,11 @@ const recording = {
   blob: new Blob(['mp3']),
 } as const;
 const found = { ...recording, foundFor: 'דג' } as const;
-const uncheckedFish = {
+const offeredFish = {
   english: 'fish',
   key: 'fish',
   definitions: ['fish'],
-  checked: false,
+  onCard: 'no',
 } as const;
 
 function dagDraft(images: Attachment[]): CardDraft {
@@ -48,9 +48,9 @@ describe('isUntouched', () => {
     expect(isUntouched({ ...empty, inputs: { ...empty.inputs, word: 'ד' } })).toBe(false);
   });
 
-  test('ignores a definition until it is checked', () => {
+  test('ignores a definition until it is on the card', () => {
     const draft = emptyCardDraft();
-    draft.inputs.meanings.push(uncheckedFish);
+    draft.inputs.meanings.push(offeredFish);
     expect(isUntouched(draft)).toBe(true);
   });
 });
@@ -63,12 +63,12 @@ describe('changedBeyondWord', () => {
     expect(changedBeyondWord(start, now)).toBe(false);
   });
 
-  test('ignores a definition until it is checked', () => {
+  test('ignores a definition until it is on the card', () => {
     const now = emptyCardDraft();
-    now.inputs.meanings.push(uncheckedFish);
+    now.inputs.meanings.push(offeredFish);
     expect(changedBeyondWord(emptyCardDraft(), now)).toBe(false);
     expect(changedBeyondWord(now, emptyCardDraft())).toBe(false);
-    now.inputs.meanings = [{ ...uncheckedFish, checked: true }];
+    now.inputs.meanings = [{ ...offeredFish, onCard: 'chosen' }];
     expect(changedBeyondWord(emptyCardDraft(), now)).toBe(true);
   });
 

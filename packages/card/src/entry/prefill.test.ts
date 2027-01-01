@@ -29,12 +29,12 @@ const typed: CardInputsDraft = {
 
 /** A definition's line, offered beside a meaning the card already has. */
 function offered(definition: string): OfferedLine {
-  return { english: definition, key: definition, definitions: [definition], checked: false };
+  return { english: definition, key: definition, definitions: [definition], onCard: 'no' };
 }
 
 /** A definition's line on a card that had no meaning yet. */
-function startedChecked(definition: string): OfferedLine {
-  return { ...offered(definition), checked: true, startedChecked: true };
+function started(definition: string): OfferedLine {
+  return { ...offered(definition), onCard: 'started' };
 }
 
 describe('prefillDraft', () => {
@@ -325,14 +325,14 @@ describe('prefillDraft', () => {
   });
 
   describe('with one definition', () => {
-    test('checks it in place of the blank meaning', () => {
+    test('starts it on the card in place of the blank meaning', () => {
       const blank = { ...typed, meanings: [{ english: ' ' }] };
       expect(prefillDraft(blank, shulchan).draft.meanings).toEqual([
-        startedChecked('table (piece of furniture), desk'),
+        started('table (piece of furniture), desk'),
       ]);
     });
 
-    test('offers it, unchecked, beside a meaning typed before', () => {
+    test('offers it, off the card, beside a meaning typed before', () => {
       const ownWords = { ...typed, meanings: [{ english: '' }, { english: 'desk' }] };
       expect(prefillDraft(ownWords, shulchan).draft.meanings).toEqual([
         { english: 'desk' },
@@ -343,7 +343,7 @@ describe('prefillDraft', () => {
     test("keeps a blank verb meaning's preposition", () => {
       const blank = { ...typed, meanings: [{ english: '', preposition: 'על' as const }] };
       expect(prefillDraft(blank, diber).draft.meanings).toEqual([
-        { ...startedChecked('to speak (say words)'), preposition: 'על' },
+        { ...started('to speak (say words)'), preposition: 'על' },
       ]);
     });
   });
@@ -450,7 +450,7 @@ describe('prefillBlanks', () => {
   test('fills the meaning a note leaves blank', () => {
     const blankMeaning = { ...held, meanings: [{ english: '' }] };
     expect(prefillBlanks(blankMeaning, kelev).draft.meanings).toEqual(
-      kelev.definitions.map(startedChecked),
+      kelev.definitions.map(started),
     );
   });
 

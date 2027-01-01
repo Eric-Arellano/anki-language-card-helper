@@ -14,12 +14,11 @@ import {
 export function withLineSeparated(lines: readonly MeaningLine[], line: MeaningLine): MeaningLine[] {
   if (line.parts === undefined) return [...lines];
   const { parts, ...combinedAs } = line;
-  const { checked, startedChecked, preposition, claude } = combinedAs;
+  const { onCard, preposition, claude } = combinedAs;
   const separated = parts.map(
     (part, index): OfferedLine => ({
       ...part,
-      checked,
-      ...(startedChecked && { startedChecked }),
+      onCard,
       ...(preposition && { preposition }),
       claude: { ...part.claude, ...noteOnPart(claude?.note, index) },
       combinedAs,
@@ -70,18 +69,17 @@ function separatedWith(lines: readonly MeaningLine[], line: MeaningLine): Offere
 export function withLinesCombined(lines: readonly MeaningLine[], line: MeaningLine): MeaningLine[] {
   if (line.combinedAs === undefined) return [...lines];
   const separated = separatedWith(lines, line);
-  const { startedChecked: _, preposition: own, ...whole } = line.combinedAs;
-  const checked = separated.filter((part) => part.checked);
+  const { preposition: own, ...whole } = line.combinedAs;
+  const rows = separated.filter((part) => part.onCard !== 'no');
   const [preposition, ...others] = new Set(separated.map((part) => part.preposition));
   const agreed = others.length === 0 ? preposition : own;
   const combined: OfferedLine = {
     ...whole,
     ...(agreed && { preposition: agreed }),
-    checked: checked.length > 0,
-    ...(checked.length > 0 && !checked.some(isLearnersChoice) && { startedChecked: true }),
+    onCard: rows.some(isLearnersChoice) ? 'chosen' : (rows[0]?.onCard ?? 'no'),
     parts: separated.map(asPart),
   };
-  const place = checked[0] ?? separated[0];
+  const place = rows[0] ?? separated[0];
   return lines.flatMap((other) => {
     if (other === place) return [combined];
     return separated.some((part) => part === other) ? [] : [other];
@@ -90,7 +88,7 @@ export function withLinesCombined(lines: readonly MeaningLine[], line: MeaningLi
 
 // Without what it takes from the combined line each time it is separated.
 function asPart(line: OfferedLine): OfferedLine {
-  const { combinedAs: _, startedChecked: __, preposition: ___, claude, ...part } = line;
-  const { note: ____, ...answered } = claude ?? {};
-  return { ...part, checked: false, claude: answered };
+  const { combinedAs: _, preposition: __, claude, ...part } = line;
+  const { note: ___, ...answered } = claude ?? {};
+  return { ...part, onCard: 'no', claude: answered };
 }

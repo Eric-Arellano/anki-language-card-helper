@@ -16,10 +16,10 @@ import type { MeaningLine, OfferedLine } from './line.ts';
 const TO_WAIT = 'to wait, wait for [with לְ־ ‘for’]';
 const SPEAK_IMPERATIVE = 'Masculine singular imperative of דיבר / דִּבֵּר (dibér)';
 
-const STARTED = { checked: true, startedChecked: true } as const;
+const STARTED = { onCard: 'started' } as const;
 
 describe('withDefinitionsOffered', () => {
-  test('starts all but the rare senses checked, in place of a blank row', () => {
+  test('starts all but the rare senses on the card, in place of a blank row', () => {
     const wife = '(archaic) to take as a wife';
     expect(withDefinitionsOffered([{ english: '' }], [TO_SAY, wife, TO_MEAN])).toEqual([
       offered(TO_SAY, STARTED),
@@ -32,7 +32,7 @@ describe('withDefinitionsOffered', () => {
     expect(withDefinitionsOffered([{ english: '' }], [])).toEqual([{ english: '' }]);
   });
 
-  test('adds each definition no line holds, once, unchecked beside a typed meaning', () => {
+  test('adds each definition no line holds, once, off the card beside a typed meaning', () => {
     expect(withDefinitionsOffered([{ english: TO_SAY }], [TO_SAY, TO_MEAN, TO_MEAN])).toEqual([
       { english: TO_SAY },
       offered(TO_MEAN),
@@ -59,7 +59,7 @@ describe('withDefinitionsOffered', () => {
 });
 
 describe('withDefinitionsAppended', () => {
-  test('leaves a blank row, and starts nothing checked', () => {
+  test('leaves a blank row, and starts nothing on the card', () => {
     expect(withDefinitionsAppended([{ english: '' }], [TO_SAY])).toEqual([
       { english: '' },
       offered(TO_SAY),
@@ -77,14 +77,14 @@ describe('withoutRepeatedOffers', () => {
   test.each<[string, Partial<OfferedLine>]>([
     ['the learner’s wording', { english: 'to say', preposition: 'את' }],
     ['Claude’s wording for it', { english: 'to say (something)', preposition: 'את' }],
-  ])('leaves out an unchecked line in %s', (_, line) => {
+  ])('leaves out a line off the card in %s', (_, line) => {
     expect(withoutRepeatedOffers([typed, { ...toSay, ...line }])).toEqual([typed]);
   });
 
   test.each<[string, Partial<OfferedLine>]>([
     ['another meaning', { english: 'to mean', preposition: 'את' }],
     ['another preposition', { english: 'to say', preposition: 'ל' }],
-    ['a check', { english: 'to say', preposition: 'את', checked: true }],
+    ['a place on the card', { english: 'to say', preposition: 'את', onCard: 'chosen' }],
   ])('keeps a line with %s', (_, line) => {
     const lines = [typed, { ...toSay, ...line }];
     expect(withoutRepeatedOffers(lines)).toEqual(lines);
@@ -93,7 +93,7 @@ describe('withoutRepeatedOffers', () => {
 
 describe('withLineAdded', () => {
   const line = offered(TO_WAIT, { preposition: 'ל' });
-  const added = { ...line, checked: true };
+  const added = { ...line, onCard: 'chosen' };
   const typed = { english: 'to tell' };
   const blank = { english: '' };
 
@@ -116,15 +116,15 @@ describe('withLineOffCard', () => {
   test('offers a definition again, keeping its edits, and that the learner took it off', () => {
     const edits = { english: 'to say', preposition: 'ל' } as const;
     const edited = offered(TO_SAY, { ...edits, ...STARTED });
-    const [unchecked] = withLineOffCard([edited], edited) as [OfferedLine];
-    expect(unchecked).toStrictEqual(offered(TO_SAY, edits));
-    expect(withLineAdded([unchecked], unchecked)).toStrictEqual([
-      offered(TO_SAY, { ...edits, checked: true }),
+    const [removed] = withLineOffCard([edited], edited) as [OfferedLine];
+    expect(removed).toStrictEqual(offered(TO_SAY, edits));
+    expect(withLineAdded([removed], removed)).toStrictEqual([
+      offered(TO_SAY, { ...edits, onCard: 'chosen' }),
     ]);
   });
 
   test("gives an emptied definition Wiktionary's wording back", () => {
-    const emptied = offered(TO_SAY, { english: ' ', checked: true });
+    const emptied = offered(TO_SAY, { english: ' ', onCard: 'chosen' });
     expect(withLineOffCard([{ english: 'to tell' }, emptied], emptied)).toEqual([
       { english: 'to tell' },
       offered(TO_SAY),
@@ -132,7 +132,7 @@ describe('withLineOffCard', () => {
   });
 
   test("gives a line emptied since a swap Wiktionary's wording back, not Claude's", () => {
-    const emptied = { ...swap({ ...toSay, checked: true }), english: '' };
+    const emptied = { ...swap({ ...toSay, onCard: 'chosen' }), english: '' };
     expect(withLineOffCard([emptied], emptied)[0]).toEqual(swap(toSay));
   });
 
@@ -149,17 +149,17 @@ describe('withLineOffCard', () => {
 describe('withLineMoved', () => {
   const first = { english: 'to tell' };
   const between = offered(TO_SAY);
-  const last = offered(TO_MEAN, { checked: true });
+  const last = offered(TO_MEAN, { onCard: 'chosen' });
 
-  test('trades places with the next line on the card, past an unchecked one', () => {
+  test('trades places with the next line on the card, past one off it', () => {
     expect(withLineMoved([first, between, last], last, -1)).toEqual([last, between, first]);
   });
 
   test('makes the order of both the learner’s choice', () => {
     const lines = [offered(TO_SAY, STARTED), offered(TO_MEAN, STARTED)] as const;
     expect(withLineMoved(lines, lines[1], -1)).toStrictEqual([
-      offered(TO_MEAN, { checked: true }),
-      offered(TO_SAY, { checked: true }),
+      offered(TO_MEAN, { onCard: 'chosen' }),
+      offered(TO_SAY, { onCard: 'chosen' }),
     ]);
   });
 
@@ -169,9 +169,9 @@ describe('withLineMoved', () => {
 });
 
 describe('withLineRestored', () => {
-  const held = offered(TO_SAY, { english: 'to say', checked: true });
+  const held = offered(TO_SAY, { english: 'to say', onCard: 'chosen' });
 
-  test('checks its definition again, as Anki holds it, where it is still offered', () => {
+  test('adds its definition again, as Anki holds it, where it is still offered', () => {
     expect(withLineRestored([{ english: 'to tell' }, offered(TO_SAY)], held, 0)).toEqual([
       held,
       { english: 'to tell' },
@@ -186,7 +186,7 @@ describe('withLineRestored', () => {
   });
 
   test('leaves its definition alone where that is on the card already', () => {
-    const reworded = offered(TO_SAY, { english: 'to tell', checked: true });
+    const reworded = offered(TO_SAY, { english: 'to tell', onCard: 'chosen' });
     expect(withLineRestored([reworded], held, 1)).toEqual([reworded, { english: 'to say' }]);
   });
 

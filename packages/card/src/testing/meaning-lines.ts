@@ -1,4 +1,4 @@
-import { withWordingSwapped } from '../meanings/claudes-wording.ts';
+import { withDefinitionWordingSwapped } from '../meanings/claudes-wording.ts';
 import type { OfferedLine } from '../meanings/line.ts';
 
 // Wiktionary's definitions, as the dictionary gives them for אָמַר.
@@ -10,7 +10,7 @@ export function offered(definition: string, line: Partial<OfferedLine> = {}): Of
     english: definition,
     key: definition,
     definitions: [definition],
-    checked: false,
+    onCard: 'no',
     ...line,
   };
 }
@@ -19,9 +19,9 @@ export function offered(definition: string, line: Partial<OfferedLine> = {}): Of
 export const toSay = offered(TO_SAY, {
   english: 'to say',
   claude: { english: 'to say' },
-  otherWording: { source: 'wiktionary', english: TO_SAY },
+  definitionWording: { source: 'wiktionary', english: TO_SAY },
 });
 
 export function swap(line: OfferedLine): OfferedLine {
-  return withWordingSwapped([line], line)[0] as OfferedLine;
+  return withDefinitionWordingSwapped([line], line)[0] as OfferedLine;
 }

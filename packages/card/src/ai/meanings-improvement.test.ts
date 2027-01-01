@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import type { MeaningLine } from '../meanings/line.ts';
+import type { MeaningLine, OfferedLine } from '../meanings/line.ts';
 import { withLineSeparated } from '../meanings/separate-and-combine.ts';
 import { offered, swap } from '../testing/meaning-lines.ts';
 import { meaningsAnswered, meaningsImprovement } from './meanings-improvement.ts';
@@ -26,7 +26,7 @@ describe('meaningsImprovement', () => {
     test.each<[string, Word, MeaningLine[]]>([
       ['a noun’s typed meaning, as a word opened from Anki has', noun, [{ english: 'wing' }]],
       ['a verb’s, with its preposition', verb, [{ english: 'to talk', preposition: 'עם' }]],
-      ['a definition not checked', noun, [offered('wing')]],
+      ['a definition not on the card', noun, [offered('wing')]],
       ['a line from Claude’s answer in another window', noun, [offered('wing', { claude: {} })]],
     ])('is possible for %s', (_, word, meanings) => {
       expect(meaningsImprovement({ ...word, meanings, answered: undefined })).toEqual(possible);
@@ -55,15 +55,15 @@ describe('meaningsImprovement', () => {
     const extra = offered('a wing of a building', {
       english: 'wing (of a building)',
       claude: { english: 'wing (of a building)' },
-      otherWording: { source: 'wiktionary', english: 'a wing of a building' },
+      definitionWording: { source: 'wiktionary', english: 'a wing of a building' },
     });
 
     test.each<[string, MeaningLine[]]>([
       ['nothing', [typed, extra]],
       ['the order', [extra, typed]],
-      ['which are checked', [typed, { ...extra, checked: true }]],
+      ['which are on the card', [typed, { ...extra, onCard: 'chosen' }]],
       ['which wording a typed meaning uses', [{ ...typed, english: 'wing' }, extra]],
-      ['which wording a definition uses', [typed, { ...swap(extra), checked: true }]],
+      ['which wording a definition uses', [typed, { ...swap(extra), onCard: 'chosen' }]],
       ['a meaning removed', [extra]],
       ['a blank row', [typed, extra, { english: '' }]],
       ['an edit to a meaning off the card', [typed, { ...extra, english: 'annex' }]],
@@ -102,7 +102,7 @@ describe('meaningsImprovement', () => {
       const parts = [offered('wing', { claude: {} }), offered('flank', { claude: {} })];
       const combined = offered('wing', {
         english: 'wing, flank',
-        checked: true,
+        onCard: 'chosen',
         definitions: ['wing', 'flank'],
         claude: { english: 'wing, flank' },
         parts,
@@ -130,9 +130,9 @@ describe('meaningsImprovement', () => {
       test('misses a preposition only for a meaning on the card', () => {
         const unsure = offered('to mean', { claude: {} });
         expect(leftAfter(verb, [unsure], [unsure])).toBe('done');
-        const checked = { ...unsure, checked: true };
-        expect(leftAfter(verb, [checked], [checked])).toBe('prepositionMissing');
-        expect(leftAfter(verb, [checked], [checked, { english: 'to say' }])).toBe('possible');
+        const chosen: OfferedLine = { ...unsure, onCard: 'chosen' };
+        expect(leftAfter(verb, [chosen], [chosen])).toBe('prepositionMissing');
+        expect(leftAfter(verb, [chosen], [chosen, { english: 'to say' }])).toBe('possible');
       });
     });
   });
@@ -155,11 +155,11 @@ describe('meaningsAnswered', () => {
 
   test.each<[string, MeaningLine[], MeaningLine[]]>([
     ['a preposition', [{ english: 'to say' }], [typed]],
-    ['a meaning', [typed], [typed, offered('to mean', { checked: true })]],
+    ['a meaning', [typed], [typed, offered('to mean', { onCard: 'chosen' })]],
     [
       'a definition’s wording',
-      [offered('to say, tell', { checked: true })],
-      [offered('to say, tell', { checked: true, english: 'to say' })],
+      [offered('to say, tell', { onCard: 'chosen' })],
+      [offered('to say, tell', { onCard: 'chosen', english: 'to say' })],
     ],
   ])('improved the card with %s', (_, before, after) => {
     expect(outcome(before, after)).toBe('improved');
@@ -169,7 +169,7 @@ describe('meaningsAnswered', () => {
     ['a wording', [typed], [reworded]],
     ['a wording from an earlier answer', [reworded], [reworded]],
     ['a note', [typed], [{ ...typed, claude: { note } }]],
-    ['an unchecked meaning', [typed], [typed, offered('to mean')]],
+    ['a meaning off the card', [typed], [typed, offered('to mean')]],
   ])('only suggested %s', (_, before, after) => {
     expect(outcome(before, after)).toBe('suggested');
   });

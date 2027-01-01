@@ -68,7 +68,7 @@ describe('meaningImageSearches', () => {
   });
 
   test('leave out a blank row, and a meaning off the card', () => {
-    const offCard = { english: 'easy', key: 'easy', definitions: ['easy'], checked: false };
+    const offCard = { english: 'easy', key: 'easy', definitions: ['easy'], onCard: 'no' } as const;
     expect(meaningImageSearches([{ english: 'light' }, offCard, { english: ' ' }])).toEqual([
       'light',
     ]);

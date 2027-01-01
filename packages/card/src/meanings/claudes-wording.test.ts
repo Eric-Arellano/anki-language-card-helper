@@ -4,9 +4,9 @@ import {
   combinedDefinitions,
   newFromClaude,
   rewordingSwapped,
+  swappableDefinitionWording,
   swappableRewording,
-  swappableWording,
-  withWordingSwapped,
+  withDefinitionWordingSwapped,
 } from './claudes-wording.ts';
 import type { MeaningLine, OfferedLine } from './line.ts';
 
@@ -24,11 +24,11 @@ const toTell: OfferedLine = {
   claude: { english: 'to tell (someone)' },
 };
 
-describe('withWordingSwapped', () => {
-  test('swaps the English alone, leaving the preposition, the check and the other lines', () => {
-    const line: OfferedLine = { ...toSay, preposition: 'את', checked: true };
-    expect(withWordingSwapped([line, toTell], line)).toEqual([
-      { ...line, english: TO_SAY, otherWording: { source: 'claude', english: 'to say' } },
+describe('withDefinitionWordingSwapped', () => {
+  test('swaps the English alone, leaving the preposition, its place on the card and the other lines', () => {
+    const line: OfferedLine = { ...toSay, preposition: 'את', onCard: 'chosen' };
+    expect(withDefinitionWordingSwapped([line, toTell], line)).toEqual([
+      { ...line, english: TO_SAY, definitionWording: { source: 'claude', english: 'to say' } },
       toTell,
     ]);
   });
@@ -37,7 +37,7 @@ describe('withWordingSwapped', () => {
     const line: OfferedLine = {
       ...toSay,
       english: 'to say aloud',
-      otherWording: { source: 'wiktionary', english: 'to say, tell, utter' },
+      definitionWording: { source: 'wiktionary', english: 'to say, tell, utter' },
     };
     const swapped = swap(line);
     expect(swapped.english).toBe('to say, tell, utter');
@@ -50,7 +50,7 @@ describe('withWordingSwapped', () => {
 
   test('gives an emptied wording back as it was offered', () => {
     const swapped = swap({ ...toSay, english: ' ' });
-    expect(swapped.otherWording).toEqual({ source: 'claude', english: 'to say' });
+    expect(swapped.definitionWording).toEqual({ source: 'claude', english: 'to say' });
     expect(swap({ ...swapped, english: '' })).toEqual(toSay);
   });
 
@@ -59,19 +59,19 @@ describe('withWordingSwapped', () => {
   });
 });
 
-describe('swappableWording', () => {
+describe('swappableDefinitionWording', () => {
   const wiktionarys = { source: 'wiktionary', english: TO_SAY, isEdited: false };
 
   test('is offered under the first line Claude made of a definition', () => {
-    expect(swappableWording([toSay, toTell], toSay)).toEqual(wiktionarys);
-    expect(swappableWording([toSay, toTell], toTell)).toBeUndefined();
-    expect(swappableWording([toTell, toSay], toTell)).toEqual(wiktionarys);
+    expect(swappableDefinitionWording([toSay, toTell], toSay)).toEqual(wiktionarys);
+    expect(swappableDefinitionWording([toSay, toTell], toTell)).toBeUndefined();
+    expect(swappableDefinitionWording([toTell, toSay], toTell)).toEqual(wiktionarys);
   });
 
   test('stays under the line that has Wiktionary’s wording, wherever it moves', () => {
     const swapped = swap(toSay);
-    expect(swappableWording([toTell, swapped], toTell)).toBeUndefined();
-    expect(swappableWording([toTell, swapped], swapped)).toEqual({
+    expect(swappableDefinitionWording([toTell, swapped], toTell)).toBeUndefined();
+    expect(swappableDefinitionWording([toTell, swapped], swapped)).toEqual({
       source: 'claude',
       english: 'to say',
       isEdited: false,
@@ -80,23 +80,23 @@ describe('swappableWording', () => {
 
   test('isn’t offered beside a line whose Wiktionary wording Claude kept', () => {
     const kept = offered(TO_SAY, { claude: { english: TO_SAY } });
-    expect(swappableWording([toTell, kept], toTell)).toBeUndefined();
-    expect(swappableWording([toTell, kept], kept)).toBeUndefined();
+    expect(swappableDefinitionWording([toTell, kept], toTell)).toBeUndefined();
+    expect(swappableDefinitionWording([toTell, kept], kept)).toBeUndefined();
   });
 
   test('is offered though the learner’s own wording of the definition comes first', () => {
-    const edited = offered(TO_SAY, { english: 'to say aloud', checked: true, claude: {} });
-    expect(swappableWording([edited, toTell], toTell)).toEqual(wiktionarys);
+    const edited = offered(TO_SAY, { english: 'to say aloud', onCard: 'chosen', claude: {} });
+    expect(swappableDefinitionWording([edited, toTell], toTell)).toEqual(wiktionarys);
   });
 
   test('is offered below lines that Claude made of other definitions', () => {
     const toMean = offered(TO_MEAN, { english: 'to signify', claude: { english: 'to signify' } });
-    expect(swappableWording([toMean, combined, toSay], toSay)).toEqual(wiktionarys);
+    expect(swappableDefinitionWording([toMean, combined, toSay], toSay)).toEqual(wiktionarys);
   });
 
   test('says when the learner edited it', () => {
     const line = swap({ ...toSay, english: 'to say aloud' });
-    expect(swappableWording([line], line)).toEqual({
+    expect(swappableDefinitionWording([line], line)).toEqual({
       source: 'claude',
       english: 'to say aloud',
       isEdited: true,
@@ -180,7 +180,7 @@ describe('a rewording', () => {
 
   test('of Claude’s isn’t offered while another line puts it on the card', () => {
     const claudes = { source: 'claude', english: 'to say' };
-    expect(swappableRewording([typed, { ...toSay, checked: true }], typed)).toBeUndefined();
+    expect(swappableRewording([typed, { ...toSay, onCard: 'chosen' }], typed)).toBeUndefined();
     expect(swappableRewording([typed, toSay], typed)).toEqual(claudes);
     const withAnotherPreposition: MeaningLine = { english: 'to say', preposition: 'ל' };
     expect(swappableRewording([typed, withAnotherPreposition], typed)).toEqual(claudes);

@@ -1,5 +1,6 @@
 import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import {
+  type DefinitionWording,
   englishOrOffered,
   holdsEnglish,
   isBlankMeaning,
@@ -7,24 +8,23 @@ import {
   linesOnCard,
   type MeaningLine,
   type OfferedLine,
-  type OtherWording,
   offeredWording,
   type Rewording,
 } from './line.ts';
 
-/** The lines with `line` in its other wording, keeping the edits to the one it had. */
-export function withWordingSwapped(
+/** The lines with `line` in the other wording of its definition, keeping the edits to the one it had. */
+export function withDefinitionWordingSwapped(
   lines: readonly MeaningLine[],
   line: MeaningLine,
 ): MeaningLine[] {
-  if (line.otherWording === undefined) return [...lines];
-  const { source, english } = line.otherWording;
+  if (line.definitionWording === undefined) return [...lines];
+  const { source, english } = line.definitionWording;
   // Claude's rewording was of the wording that goes.
   const { rewording: _, ...rest } = line;
   const swapped: OfferedLine = {
     ...rest,
     english,
-    otherWording: {
+    definitionWording: {
       source: source === 'claude' ? 'wiktionary' : 'claude',
       english: englishOrOffered(line),
     },
@@ -33,12 +33,13 @@ export function withWordingSwapped(
 }
 
 /** The wording to offer under `line` in place of its own, and whether the learner edited it. */
-export function swappableWording(
+export function swappableDefinitionWording(
   lines: readonly MeaningLine[],
   line: MeaningLine,
-): (OtherWording & { isEdited: boolean }) | undefined {
-  if (line.otherWording === undefined || !speaksForItsDefinitions(lines, line)) return undefined;
-  const { source, english } = line.otherWording;
+): (DefinitionWording & { isEdited: boolean }) | undefined {
+  if (line.definitionWording === undefined || !speaksForItsDefinitions(lines, line))
+    return undefined;
+  const { source, english } = line.definitionWording;
   const original = source === 'claude' ? line.claude?.english : line.definitions[0];
   return { source, english, isEdited: !isSamePointedText(english, original ?? '') };
 }

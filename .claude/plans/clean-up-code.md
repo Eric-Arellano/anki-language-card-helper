@@ -64,7 +64,7 @@ The type is `DictionaryCandidate`, in 29 files, while nearly every function and 
   apart from `turn_cards_in_deck`.
 - **The config key `hebrewCardHelperCardTypesOff` stays**, because it is in learners' collections. The route stays too.
 
-## PR 3: One state for whether a meaning is on the card
+## PR 3 (done): One state for whether a meaning is on the card
 
 An `OfferedLine` has `checked: boolean` and `startedChecked?: true`, so a line can be off the card and also have started on it.
 Three files have to strip one or both.

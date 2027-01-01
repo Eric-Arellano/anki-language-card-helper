@@ -19,13 +19,13 @@ describe('completeVerbMeanings', () => {
 });
 
 describe('filledMeanings', () => {
-  test('leaves out blank rows and unchecked definitions, and what a definition was', () => {
+  test('leaves out blank rows and definitions off the card, and what a definition was', () => {
     expect(
       filledMeanings([
         { english: ' to tell ' },
         { english: ' ' },
         offered(TO_SAY),
-        offered(TO_MEAN, { checked: true, preposition: 'none' }),
+        offered(TO_MEAN, { onCard: 'chosen', preposition: 'none' }),
       ]),
     ).toStrictEqual([{ english: 'to tell' }, { english: TO_MEAN, preposition: 'none' }]);
   });

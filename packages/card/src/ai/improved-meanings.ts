@@ -10,11 +10,12 @@
 // of a meaning that Claude split.*
 // *Rejected: replacing the meanings with the answer whole, because which meanings to learn is the
 // learner's choice, and Claude guesses it wrong.*
-// *Rejected: swapping the learner's row for Claude's, and giving it back on unchecking, because the
+// *Rejected: swapping the learner's row for Claude's, and giving it back on removing that, because the
 // rule takes a page to explain.*
 
 import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import {
+  type DefinitionWording,
   holdsEnglish,
   isBlankMeaning,
   isLearnersChoice,
@@ -22,7 +23,7 @@ import {
   linesOnCard,
   type MeaningLine,
   type OfferedLine,
-  type OtherWording,
+  type OnCard,
   offeredWording,
   type PrepositionChoice,
   type PrepositionNote,
@@ -71,7 +72,7 @@ export function withMeaningsImproved(
     const line = isKept
       ? improvedLine(about, each, combined, starts)
       : addedLine(each, combined, { starts, isSaved });
-    const from = isKept ? about : (combined.find(({ checked }) => checked) ?? about);
+    const from = isKept ? about : (combined.find(({ onCard }) => onCard !== 'no') ?? about);
     return {
       line: withImageSearch(line, each, asked),
       rank,
@@ -84,8 +85,8 @@ export function withMeaningsImproved(
   const untouched = lines.flatMap((line, was) => {
     if (reworked.has(line) || gone.has(line)) return [];
     const isRepeat = isOffered(line) && standsForAny(line, covered);
-    const left = isRepeat ? { ...withoutCheck(line), ...checkAmong([line], false) } : line;
-    if (isRepeat && !left.checked && !isEntryPicked) return [];
+    const left = isRepeat ? { ...line, onCard: onCardInPlaceOf([line], false) } : line;
+    if (isRepeat && left.onCard === 'no' && !isEntryPicked) return [];
     const answered = isOffered(left) ? { claude: {}, ...left } : left;
     return [{ line: answered, rank: rankSkipped(answered), was }];
   });
@@ -149,7 +150,7 @@ function isListed(suggestion: SuggestedMeaning, lines: readonly MeaningLine[]): 
   return lines.some(
     (line) =>
       line.key === addedKey(suggestion) ||
-      ([line, line.otherWording].some(
+      ([line, line.definitionWording].some(
         (wording) => wording !== undefined && holdsEnglish(wording, suggestion.english),
       ) &&
         takesSamePreposition(line, suggestion)),
@@ -216,8 +217,8 @@ function improvedLine(
   const { english } = suggestion;
   const definitions = [...line.definitions, ...combined.flatMap((other) => other.definitions)];
   return {
-    ...withoutCheck(line),
-    ...checkAmong([line, ...combined], starts),
+    ...line,
+    onCard: onCardInPlaceOf([line, ...combined], starts),
     english,
     ...(preposition && { preposition }),
     definitions,
@@ -263,7 +264,7 @@ function rewordingOf(line: MeaningLine, { suggestion, alone }: Placed): Rewordin
   if (claudes === undefined || isGiven) return undefined;
   const known = [
     line.english,
-    line.otherWording?.english,
+    line.definitionWording?.english,
     line.rewording?.claudes,
     line.rewording?.learners,
   ];
@@ -283,36 +284,23 @@ function wordingOfTyped(
   return [...alone].find(([definition]) => holdsEnglish(line, definition))?.[1] ?? english;
 }
 
-type Check = Pick<OfferedLine, 'checked' | 'startedChecked'>;
-
-function withoutCheck({
-  checked: _,
-  startedChecked: __,
-  ...line
-}: OfferedLine): Omit<OfferedLine, keyof Check> {
-  return line;
-}
-
-const UNCHECKED: Check = { checked: false };
-const STARTS_CHECKED: Check = { checked: true, startedChecked: true };
-
-// For a line in place of `lines`, which stays checked if the learner checked one of them or chose
-// its preposition. One that only started checked goes off the card unless it still `starts`, which a
+// For a line in place of `lines`, which stays on the card if the learner added one of them or chose
+// its preposition. One that only started there goes off the card unless it still `starts`, which a
 // rare sense doesn't, nor one that a line of the learner's covers.
-function checkAmong(lines: readonly OfferedLine[], starts: boolean): Check {
-  const checked = lines.filter((line) => line.checked);
-  if (checked.some(isLearnersChoice)) return { checked: true };
-  if (checked.some(({ preposition }) => preposition !== undefined)) return STARTS_CHECKED;
-  return checked.length > 0 && starts ? STARTS_CHECKED : UNCHECKED;
+function onCardInPlaceOf(lines: readonly OfferedLine[], starts: boolean): OnCard {
+  const onCard = linesOnCard(lines);
+  if (onCard.some(isLearnersChoice)) return 'chosen';
+  if (onCard.some(({ preposition }) => preposition !== undefined)) return 'started';
+  return onCard.length > 0 && starts ? 'started' : 'no';
 }
 
 // None for a line that combines definitions, since no one of them says all it does.
 function wiktionarysWording(
   [only, ...others]: readonly string[],
   claudes: string,
-): { otherWording?: OtherWording } {
+): { definitionWording?: DefinitionWording } {
   if (only === undefined || others.length > 0 || isSamePointedText(only, claudes)) return {};
-  return { otherWording: { source: 'wiktionary', english: only } };
+  return { definitionWording: { source: 'wiktionary', english: only } };
 }
 
 // A line for each definition that the line `key` combines. The keys are its own, since a definition can
@@ -329,7 +317,7 @@ function partsOf(
       english,
       key: `${key} ${definition}`,
       definitions: [definition],
-      checked: false,
+      onCard: 'no',
       claude: { english },
       ...wiktionarysWording([definition], english),
     };
@@ -344,7 +332,7 @@ function addedLine(
 ): OfferedLine {
   const { english, preposition } = suggestion;
   const key = addedKey(suggestion);
-  const isOfUnchecked = about?.checked === false;
+  const isOfOneOffCard = about?.onCard === 'no';
   const note = noteOn(preposition, suggestion);
   // A definition that keeps a line of its own isn't this one's.
   const covered = [about, ...combined].flatMap((line) => line?.definitions ?? []);
@@ -354,9 +342,10 @@ function addedLine(
     ...(preposition && { preposition }),
     key,
     definitions: drawnFrom,
-    ...(combined.length === 0 && starts && !isOfUnchecked && !isSaved
-      ? STARTS_CHECKED
-      : checkAmong(combined, starts)),
+    onCard:
+      combined.length === 0 && starts && !isOfOneOffCard && !isSaved
+        ? 'started'
+        : onCardInPlaceOf(combined, starts),
     claude: {
       english,
       ...(note && { note }),

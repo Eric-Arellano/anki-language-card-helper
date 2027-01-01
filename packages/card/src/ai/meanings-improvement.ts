@@ -84,13 +84,13 @@ function wordingsOf(line: MeaningLine): string[] {
 
 // Every wording that a click on the line can bring to the card in place of its own.
 function otherWordingsOf({
-  otherWording,
+  definitionWording,
   rewording,
   parts = [],
   combinedAs,
 }: MeaningLine): string[] {
   return [
-    ...(otherWording === undefined ? [] : [otherWording.english]),
+    ...(definitionWording === undefined ? [] : [definitionWording.english]),
     ...(rewording === undefined ? [] : [rewording.claudes]),
     ...(rewording?.learners === undefined ? [] : [rewording.learners]),
     ...[...parts, ...(combinedAs === undefined ? [] : [combinedAs])].flatMap(wordingsOf),
@@ -176,6 +176,6 @@ function isUnseen(
 ): boolean {
   if (isBlankMeaning(line)) return false;
   // An edit to a line off the card changes nothing the learner will study.
-  if (isOffered(line) && !line.checked) return line.claude === undefined;
+  if (isOffered(line) && line.onCard === 'no') return line.claude === undefined;
   return !seen.has(meaningKey(line, partOfSpeech));
 }

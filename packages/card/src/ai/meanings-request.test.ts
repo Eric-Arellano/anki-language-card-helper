@@ -38,25 +38,25 @@ describe('meaningsRequest', () => {
 
     test.each<[string, MeaningLine, MeaningsRequest['dictionaryDefinitions'][number]]>([
       ['only offered', speak, { english: speak.key, isCovered: false }],
-      ['checked', { ...speak, checked: true }, { english: speak.key, isCovered: false }],
+      ['on the card', { ...speak, onCard: 'chosen' }, { english: speak.key, isCovered: false }],
       ['typed word for word', { english: speak.key }, { english: speak.key, isCovered: false }],
       [
         'given a preposition',
-        { ...speak, checked: true, preposition: 'עם' },
+        { ...speak, onCard: 'chosen', preposition: 'עם' },
         { english: speak.key, isCovered: false, preposition: 'עם' },
       ],
       [
-        'edited, then unchecked',
+        'edited, then removed',
         { ...speak, english: 'to speak up' },
         { english: speak.key, isCovered: false },
       ],
       [
-        'checked, then emptied',
-        { ...speak, english: '', checked: true },
+        'added, then emptied',
+        { ...speak, english: '', onCard: 'chosen' },
         { english: speak.key, isCovered: false },
       ],
       [
-        'unchecked since Claude answered about it',
+        'removed since Claude answered about it',
         { ...speak, claude: {} },
         { english: speak.key, isCovered: true },
       ],
@@ -70,9 +70,9 @@ describe('meaningsRequest', () => {
     });
 
     test.each<[string, MeaningLine]>([
-      ['edited', { ...speak, english: 'to speak up', checked: true }],
-      ['Claude answered about', { ...speak, english: 'to speak', checked: true, claude: {} }],
-      ['whose wording Claude kept', { ...speak, checked: true, claude: {} }],
+      ['edited', { ...speak, english: 'to speak up', onCard: 'chosen' }],
+      ['Claude answered about', { ...speak, english: 'to speak', onCard: 'chosen', claude: {} }],
+      ['whose wording Claude kept', { ...speak, onCard: 'chosen', claude: {} }],
     ])('%s, sends the line in its place', (_, line) => {
       const request = meaningsRequest(
         { partOfSpeech: 'verb', word: 'לדבר', wordPointed: '', meanings: [line] },

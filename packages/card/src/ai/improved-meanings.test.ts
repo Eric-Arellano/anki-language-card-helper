@@ -1,6 +1,6 @@
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { describe, expect, test } from 'vitest';
-import { rewordingSwapped, withWordingSwapped } from '../meanings/claudes-wording.ts';
+import { rewordingSwapped, withDefinitionWordingSwapped } from '../meanings/claudes-wording.ts';
 import {
   currentImageSearch,
   type Meaning,
@@ -28,8 +28,8 @@ const toTell: SuggestedMeaning = {
   fromDefinitionIndices: [0],
 };
 
-const STARTED = { checked: true, startedChecked: true } as const;
-const UNCHECKED = { checked: false } as const;
+const STARTED = { onCard: 'started' } as const;
+const OFF_CARD = { onCard: 'no' } as const;
 
 const NEW = { isSaved: false, isEntryPicked: true };
 const SAVED = { isSaved: true, isEntryPicked: false };
@@ -50,7 +50,7 @@ function reworded(
     preposition,
     claude: { english },
     ...((line.definitions ?? []).length < 2 && {
-      otherWording: { source: 'wiktionary', english: definition },
+      definitionWording: { source: 'wiktionary', english: definition },
     }),
     ...line,
   });
@@ -59,7 +59,7 @@ function reworded(
 function added(
   { english, preposition }: SuggestedMeaning,
   definitions: string[] = [],
-  check: Partial<OfferedLine> = STARTED,
+  line: Partial<OfferedLine> = STARTED,
 ): OfferedLine {
   const [only, ...others] = definitions;
   return {
@@ -67,11 +67,11 @@ function added(
     preposition,
     key: `${english} ${preposition}`,
     definitions,
-    checked: false,
-    ...check,
+    onCard: 'no',
+    ...line,
     claude: { english },
     ...(only !== undefined &&
-      others.length === 0 && { otherWording: { source: 'wiktionary', english: only } }),
+      others.length === 0 && { definitionWording: { source: 'wiktionary', english: only } }),
   };
 }
 
@@ -80,7 +80,7 @@ function part(key: string, definition: string, english = definition): OfferedLin
   return {
     ...offered(definition, { key: `${key} ${definition}`, english, claude: { english } }),
     ...(english !== definition && {
-      otherWording: { source: 'wiktionary', english: definition },
+      definitionWording: { source: 'wiktionary', english: definition },
     }),
   };
 }
@@ -115,28 +115,28 @@ describe('withMeaningsImproved', () => {
   const blank: MeaningLine = { english: '' };
 
   describe('with a definition Claude makes several lines of', () => {
-    test('lists them in its place, unchecked like it, and keeps the definitions Claude skips', () => {
+    test('lists them in its place, off the card like it, and keeps the definitions Claude skips', () => {
       expect(improve([say, intend, mean, blank], [toSay, toTell], AMAR)).toEqual([
         reworded(toSay, 'to say, tell'),
-        added(toTell, ['to say, tell'], UNCHECKED),
+        added(toTell, ['to say, tell'], OFF_CARD),
         answered('to intend'),
         answered('to mean'),
         blank,
       ]);
     });
 
-    test('checks each, if the definition was checked', () => {
-      expect(improve([{ ...say, checked: true }], [toSay, toTell], AMAR)).toEqual([
-        reworded(toSay, 'to say, tell', { checked: true }),
+    test('puts each on the card, if the definition was', () => {
+      expect(improve([{ ...say, onCard: 'chosen' }], [toSay, toTell], AMAR)).toEqual([
+        reworded(toSay, 'to say, tell', { onCard: 'chosen' }),
         added(toTell, ['to say, tell']),
       ]);
     });
 
-    test('checks no rare sense among them', () => {
+    test('puts no rare sense among them on the card', () => {
       const toUtter = { ...toTell, english: '(literary) to utter' };
-      expect(improve([{ ...say, checked: true }], [toSay, toUtter], AMAR)).toEqual([
-        reworded(toSay, 'to say, tell', { checked: true }),
-        added(toUtter, ['to say, tell'], UNCHECKED),
+      expect(improve([{ ...say, onCard: 'chosen' }], [toSay, toUtter], AMAR)).toEqual([
+        reworded(toSay, 'to say, tell', { onCard: 'chosen' }),
+        added(toUtter, ['to say, tell'], OFF_CARD),
       ]);
     });
 
@@ -153,17 +153,17 @@ describe('withMeaningsImproved', () => {
       expect(improve([say], [toSay, { ...toTell, note }], AMAR)).toEqual([
         reworded(toSay, 'to say, tell'),
         {
-          ...added(toTell, ['to say, tell'], UNCHECKED),
+          ...added(toTell, ['to say, tell'], OFF_CARD),
           claude: { english: toTell.english, note: { preposition: 'ל', text: note } },
         },
       ]);
     });
 
     test('keeps the definition’s line for the preposition the learner chose', () => {
-      const checked: OfferedLine = { ...say, checked: true, preposition: 'ל' };
-      expect(improve([checked], [toSay, toTell], AMAR)).toEqual([
+      const chosen: OfferedLine = { ...say, onCard: 'chosen', preposition: 'ל' };
+      expect(improve([chosen], [toSay, toTell], AMAR)).toEqual([
         added(toSay, ['to say, tell']),
-        reworded(toTell, 'to say, tell', { checked: true }),
+        reworded(toTell, 'to say, tell', { onCard: 'chosen' }),
       ]);
     });
   });
@@ -176,7 +176,7 @@ describe('withMeaningsImproved', () => {
       fromDefinitionIndices: [1],
     };
 
-    test('unchecks it, if it only started checked', () => {
+    test('takes it off the card, if it only started there', () => {
       const lines = [
         { ...say, ...STARTED },
         { ...intend, ...STARTED },
@@ -188,9 +188,9 @@ describe('withMeaningsImproved', () => {
     });
 
     test.each<[string, Partial<OfferedLine>]>([
-      ['the learner checked it', { checked: true }],
+      ['the learner added it', { onCard: 'chosen' }],
       ['the learner chose its preposition', { ...STARTED, preposition: 'none' }],
-    ])('leaves it checked, if %s', (_, line) => {
+    ])('leaves it on the card, if %s', (_, line) => {
       expect(improve([say, { ...intend, ...line }], [toSay, toIntend], AMAR)).toEqual([
         reworded(toSay, 'to say, tell'),
         reworded(toIntend, 'to intend', line),
@@ -214,24 +214,24 @@ describe('withMeaningsImproved', () => {
       fromDefinitionIndices: [1, 2],
     };
 
-    test('makes them one line, on the one that was checked', () => {
-      expect(improve([intend, { ...mean, checked: true }], [toMeanIt], AMAR)).toEqual([
+    test('makes them one line, on the one that was on the card', () => {
+      expect(improve([intend, { ...mean, onCard: 'chosen' }], [toMeanIt], AMAR)).toEqual([
         reworded(toMeanIt, 'to mean', {
-          checked: true,
+          onCard: 'chosen',
           definitions: ['to mean', 'to intend'],
           parts: [part('to mean', 'to mean'), part('to mean', 'to intend')],
         }),
       ]);
     });
 
-    test('checks it for the learner, if they checked only a later one', () => {
-      const lines = [
+    test('keeps it the learner’s choice, if they added only a later one', () => {
+      const lines: OfferedLine[] = [
         { ...intend, ...STARTED },
-        { ...mean, checked: true },
+        { ...mean, onCard: 'chosen' },
       ];
       expect(improve(lines, [toMeanIt], AMAR)).toEqual([
         reworded(toMeanIt, 'to intend', {
-          checked: true,
+          onCard: 'chosen',
           definitions: ['to intend', 'to mean'],
           parts: [part('to intend', 'to intend'), part('to intend', 'to mean')],
         }),
@@ -264,7 +264,7 @@ describe('withMeaningsImproved', () => {
     });
 
     test('takes none into a line the learner edited', () => {
-      const edited: OfferedLine = { ...intend, english: 'to intend to', checked: true };
+      const edited: OfferedLine = { ...intend, english: 'to intend to', onCard: 'chosen' };
       expect(improve([edited, mean], [toMeanIt], AMAR)).toEqual([
         { ...edited, preposition: 'את', claude: {} },
         answered('to mean'),
@@ -272,10 +272,10 @@ describe('withMeaningsImproved', () => {
     });
 
     test('takes none into a line with another preposition chosen', () => {
-      const chosen: OfferedLine = { ...intend, checked: true, preposition: 'ל' };
+      const chosen: OfferedLine = { ...intend, onCard: 'chosen', preposition: 'ל' };
       expect(improve([chosen, mean], [toMeanIt], AMAR)).toEqual([
         reworded(toMeanIt, 'to intend', {
-          checked: true,
+          onCard: 'chosen',
           preposition: 'ל',
           claude: { english: 'to mean', note: { preposition: 'ל', instead: 'את' } },
         }),
@@ -283,16 +283,16 @@ describe('withMeaningsImproved', () => {
       ]);
     });
 
-    test('checks a line beside another’s, where it takes in a checked definition', () => {
+    test('puts a line beside another’s on the card, where it takes in a definition there', () => {
       const toSayOrMean = { ...toMeanIt, english: 'to say, mean', fromDefinitionIndices: [0, 2] };
-      const lines = [
-        { ...say, checked: true },
-        { ...mean, checked: true },
+      const lines: OfferedLine[] = [
+        { ...say, onCard: 'chosen' },
+        { ...mean, onCard: 'chosen' },
       ];
       expect(improve(lines, [toSay, toSayOrMean], AMAR)).toEqual([
-        reworded(toSay, 'to say, tell', { checked: true }),
+        reworded(toSay, 'to say, tell', { onCard: 'chosen' }),
         added(toSayOrMean, ['to say, tell', 'to mean'], {
-          checked: true,
+          onCard: 'chosen',
           parts: [part('to say, mean את', 'to say, tell'), part('to say, mean את', 'to mean')],
         }),
       ]);
@@ -308,9 +308,9 @@ describe('withMeaningsImproved', () => {
 
     test('takes the place of the definition it combines', () => {
       const lines: MeaningLine[] = [
-        { ...say, checked: true },
+        { ...say, onCard: 'chosen' },
         { english: 'to order' },
-        { ...mean, checked: true },
+        { ...mean, onCard: 'chosen' },
       ];
       expect(improve(lines, [toSay, toSayOrMean], AMAR).map(({ english }) => english)).toEqual([
         'to say',
@@ -324,7 +324,7 @@ describe('withMeaningsImproved', () => {
       expect(improve([say, mean], [toSay, toMean, toSayOrMean], AMAR)).toEqual([
         reworded(toSay, 'to say, tell'),
         reworded(toMean, 'to mean'),
-        added(toSayOrMean, ['to say, tell'], UNCHECKED),
+        added(toSayOrMean, ['to say, tell'], OFF_CARD),
       ]);
     });
   });
@@ -346,7 +346,7 @@ describe('withMeaningsImproved', () => {
     });
 
     test('keeps a definition as edited', () => {
-      const edited: OfferedLine = { ...say, english: 'to say out loud', checked: true };
+      const edited: OfferedLine = { ...say, english: 'to say out loud', onCard: 'chosen' };
       const fromRow = { ...toSay, fromRowIndex: 0, fromDefinitionIndices: [] };
       expect(improve([edited], [fromRow], AMAR)).toEqual([
         { ...edited, preposition: 'את', claude: {} },
@@ -366,7 +366,7 @@ describe('withMeaningsImproved', () => {
       ]);
     });
 
-    test('fills the second of two alike, not an unchecked definition edited to match', () => {
+    test('fills the second of two alike, not a definition off the card edited to match', () => {
       const alike: Meaning = { english: 'to say' };
       const edited: OfferedLine = { ...say, ...alike };
       const lines: MeaningLine[] = [edited, { ...alike, preposition: 'ל' }, alike];
@@ -409,15 +409,15 @@ describe('withMeaningsImproved', () => {
         ['is the learner’s already', { english: 'to say' }],
         [
           'is beside a definition already',
-          { ...swap(sayInClaudes), english: 'to say out loud', checked: true },
+          { ...swap(sayInClaudes), english: 'to say out loud', onCard: 'chosen' },
         ],
       ])('offers nothing where the wording %s', (_, line) => {
         expect(improve([line], [rewordedRow])[0]?.rewording).toBeUndefined();
       });
 
       test.each<[string, MeaningLine]>([
-        ['Claude gave a definition', { ...sayInClaudes, checked: true }],
-        ['Wiktionary gave', { ...swap(sayInClaudes), checked: true }],
+        ['Claude gave a definition', { ...sayInClaudes, onCard: 'chosen' }],
+        ['Wiktionary gave', { ...swap(sayInClaudes), onCard: 'chosen' }],
         [
           'Claude offered for a typed meaning',
           { english: 'to say', rewording: { claudes: 'to say', learners: 'to speak' } },
@@ -435,9 +435,13 @@ describe('withMeaningsImproved', () => {
     const PICKED = { isSaved: true, isEntryPicked: true };
 
     test.each<[string, Partial<OfferedLine>, Partial<OfferedLine>]>([
-      ['offers it still, where the learner picked the entry', UNCHECKED, UNCHECKED],
-      ['takes it off the card, where it only started there', STARTED, UNCHECKED],
-      ['leaves it on the card, where the learner added it', { checked: true }, { checked: true }],
+      ['offers it still, where the learner picked the entry', OFF_CARD, OFF_CARD],
+      ['takes it off the card, where it only started there', STARTED, OFF_CARD],
+      [
+        'leaves it on the card, where the learner added it',
+        { onCard: 'chosen' },
+        { onCard: 'chosen' },
+      ],
     ])('%s', (_, before, after) => {
       expect(improve([typed, { ...say, ...before }], [covering], AMAR, PICKED)).toEqual(
         expect.arrayContaining([{ ...typed, claude: {} }, answered('to say, tell', after)]),
@@ -503,20 +507,17 @@ describe('withMeaningsImproved', () => {
       fromDefinitionIndices: [],
     };
 
-    test('starts it checked, but for a rare sense', () => {
+    test('starts it on the card, but for a rare sense', () => {
       const toCommand = { ...toOrder, english: '(archaic) to command' };
       expect(improve([], [toOrder, toCommand])).toEqual([
         added(toOrder),
-        added(toCommand, [], UNCHECKED),
+        added(toCommand, [], OFF_CARD),
       ]);
     });
 
     test('only offers it for a saved word', () => {
       const typed: MeaningLine = { english: 'to say', preposition: 'את' };
-      expect(improve([typed], [toOrder], [], SAVED)).toEqual([
-        typed,
-        added(toOrder, [], UNCHECKED),
-      ]);
+      expect(improve([typed], [toOrder], [], SAVED)).toEqual([typed, added(toOrder, [], OFF_CARD)]);
     });
 
     test('leaves it out where the list has it already', () => {
@@ -546,14 +547,14 @@ describe('withMeaningsImproved', () => {
         definitions: [dog],
         ...STARTED,
         claude: { english: 'dog' },
-        otherWording: { source: 'wiktionary', english: dog },
+        definitionWording: { source: 'wiktionary', english: dog },
       });
     });
 
     test('keeps a preposition chosen while the word was a verb, saying nothing of it', () => {
-      const chosen = offered(dog, { checked: true, preposition: 'ל' });
+      const chosen = offered(dog, { onCard: 'chosen', preposition: 'ל' });
       expect(improve([chosen], [toDog], [dog, scoundrel])).toEqual([
-        reworded({ ...toDog, preposition: 'ל' }, dog, { checked: true }),
+        reworded({ ...toDog, preposition: 'ל' }, dog, { onCard: 'chosen' }),
       ]);
       const typed: MeaningLine = { english: 'dog', preposition: 'ל' };
       expect(improve([typed], [{ ...toDog, fromDefinitionIndices: [] }])).toEqual([typed]);
@@ -574,17 +575,22 @@ describe('withMeaningsImproved', () => {
     });
 
     test('keeps a definition as since edited, and still fills its preposition', () => {
-      const edited: OfferedLine = { ...say, english: 'to say aloud', checked: true };
+      const edited: OfferedLine = { ...say, english: 'to say aloud', onCard: 'chosen' };
       expect(
-        withMeaningsImproved([edited], requestFor([{ ...say, checked: true }], AMAR), [toSay], NEW),
+        withMeaningsImproved(
+          [edited],
+          requestFor([{ ...say, onCard: 'chosen' }], AMAR),
+          [toSay],
+          NEW,
+        ),
       ).toEqual([{ ...edited, preposition: 'את', claude: {} }]);
     });
 
-    test('keeps a definition since unchecked off the card', () => {
+    test('keeps a definition since removed off the card', () => {
       expect(
         withMeaningsImproved(
           [say, blank],
-          requestFor([{ ...say, checked: true }], AMAR),
+          requestFor([{ ...say, onCard: 'chosen' }], AMAR),
           [toSay],
           NEW,
         ),
@@ -625,18 +631,18 @@ describe('withMeaningsImproved', () => {
 
     test('offers no meaning that a line swapped to Wiktionary’s wording still holds', () => {
       const [line] = improve([say], [toSay], AMAR) as [OfferedLine];
-      const swapped = withWordingSwapped([line], line);
+      const swapped = withDefinitionWordingSwapped([line], line);
       expect(improve(swapped, [{ ...toSay, fromDefinitionIndices: [] }], AMAR)).toEqual(swapped);
     });
 
     test('fills a cleared preposition, keeping the wording and what it said before', () => {
       const note = { preposition: 'ל', text: 'It comes before the person told.' } as const;
       const lines: OfferedLine[] = [
-        { ...say, checked: true, claude: {} },
+        { ...say, onCard: 'chosen', claude: {} },
         {
           ...mean,
           english: 'to intend to say',
-          checked: true,
+          onCard: 'chosen',
           claude: { english: 'to mean', note },
         },
       ];
@@ -651,7 +657,7 @@ describe('withMeaningsImproved', () => {
     });
 
     test('says nothing of a preposition chosen since it answered', () => {
-      const line = reworded({ ...toSay, preposition: 'ל' }, 'to say, tell', { checked: true });
+      const line = reworded({ ...toSay, preposition: 'ל' }, 'to say, tell', { onCard: 'chosen' });
       expect(improve([line], [toSay], AMAR)).toEqual([line]);
     });
 
@@ -669,7 +675,7 @@ describe('withMeaningsImproved', () => {
     });
   });
 
-  test('puts meanings that only started checked in Claude’s order', () => {
+  test('puts meanings that only started on the card in Claude’s order', () => {
     const lines = [say, intend, mean].map((line) => ({ ...line, ...STARTED }));
     const toMean = { ...toTell, english: 'to mean', fromDefinitionIndices: [2] };
     expect(improve(lines, [toMean, toSay], AMAR).map(({ english }) => english)).toEqual([
@@ -681,9 +687,9 @@ describe('withMeaningsImproved', () => {
 
   test('puts meanings in Claude’s order, but keeps the order of those the learner chose', () => {
     const lines: MeaningLine[] = [
-      { ...say, checked: true },
+      { ...say, onCard: 'chosen' },
       intend,
-      { ...mean, checked: true },
+      { ...mean, onCard: 'chosen' },
       { english: 'to order' },
       blank,
     ];
@@ -713,7 +719,7 @@ describe('withMeaningsImproved', () => {
       const improved = improve([say], [{ ...toSay, imageSearch }], AMAR);
       const [line] = improved;
       expect(searchesOf(improved)).toEqual([phrase]);
-      expect(line && searchesOf(withWordingSwapped(improved, line))).toEqual([phrase]);
+      expect(line && searchesOf(withDefinitionWordingSwapped(improved, line))).toEqual([phrase]);
     });
 
     test('keeps it on the learner’s line, in their wording or Claude’s', () => {
@@ -743,13 +749,13 @@ describe('withMeaningsImproved', () => {
 
     test('isn’t for a definition the learner edited while Claude answered', () => {
       const asked = requestFor([say], AMAR);
-      const edited = [{ ...say, english: 'to recite', checked: true }];
+      const edited: OfferedLine[] = [{ ...say, english: 'to recite', onCard: 'chosen' }];
       const improved = withMeaningsImproved(edited, asked, [{ ...toSay, imageSearch }], NEW);
       expect(searchesOf(improved)).toEqual([undefined]);
     });
 
     test('drops an earlier one where Claude now finds the English good enough', () => {
-      const improved = improve([{ ...say, checked: true }], [{ ...toSay, imageSearch }], AMAR);
+      const improved = improve([{ ...say, onCard: 'chosen' }], [{ ...toSay, imageSearch }], AMAR);
       const again = { ...toSay, fromRowIndex: 0, fromDefinitionIndices: [] };
       expect(
         searchesOf(

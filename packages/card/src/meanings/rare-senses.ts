@@ -14,8 +14,8 @@ export function everydayMeanings(meanings: readonly string[]): string[] {
   return meanings.filter((english) => !isRareSense(english));
 }
 
-// *Rejected: starting with nothing checked, because checking each one is tedious.*
-/** Which of these meanings start checked: all but the rare senses, or all if every one is rare. */
+// *Rejected: starting with nothing on the card, because adding each one is tedious.*
+/** Which of these meanings start on the card: all but the rare senses, or all if every one is rare. */
 export function startingMeanings(meanings: readonly string[]): ReadonlySet<string> {
   const everyday = everydayMeanings(meanings);
   return new Set(everyday.length === 0 ? meanings : everyday);
