@@ -46,8 +46,8 @@ describe('CardEditor', () => {
             [...screen.getAllByRole('img'), document.querySelector('audio')].map(shownFile),
           ),
         ).toEqual([
-          { name: 'dog-on-a-beach.jpg', type: 'image/jpeg' },
           { name: 'white-puppy.jpg', type: 'image/jpeg' },
+          { name: 'dog-on-a-beach.jpg', type: 'image/jpeg' },
           { name: 'pronunciation_he_כלב.mp3', type: 'audio/mpeg' },
         ]),
       );

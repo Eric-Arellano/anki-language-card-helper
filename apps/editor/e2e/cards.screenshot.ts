@@ -5,6 +5,7 @@ import { expect, type Page } from '@playwright/test';
 import {
   addToDeck,
   addTrickyForm,
+  checkTrickyForm,
   choosePartOfSpeech,
   openNoteFromDeck,
   pickWiktionaryEntry,
@@ -165,7 +166,7 @@ for (const { name, word, entry, meaning } of [
     await typeWordIntoNewCard(page, word);
     await pickWiktionaryEntry(page, entry);
     await teachOnlyMeaning(page, meaning);
-    await page.getByRole('button', { name: /^Use .+ as Tricky form 1$/ }).click();
+    await checkTrickyForm(page);
     await addToDeck(page);
     await openCard(page, sandbox.url, { word, cardType: 'Tricky form 1' }, 'back');
     await expectScreenshots(page, `${name}-tricky-form-1-back`, ['mobile']);

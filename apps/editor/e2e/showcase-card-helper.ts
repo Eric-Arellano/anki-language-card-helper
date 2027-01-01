@@ -3,6 +3,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import {
   attachImages,
   betterCardsRow,
+  checkTrickyForm,
   choosePartOfSpeech,
   editorHeader,
   openEditor,
@@ -212,10 +213,14 @@ test.describe('the guide to extras', () => {
   test('extras-tricky-form', async ({ page }) => {
     await typeWordIntoNewCard(page, 'שולחן');
     await pickWiktionaryEntry(page, /^table/);
-    const irregular = sectionTitled(page, 'Irregular plural');
-    await expect(irregular).toBeVisible();
+    // As the page's step leaves it.
+    await typeEnglishMeaning(page, 'table');
+    await checkTrickyForm(page);
     await fitWindowToPage(page, HALF);
-    await saveBetween(irregular, irregular, 'extras-tricky-form');
+    // Or the pointer lights up whatever moved under it.
+    await page.mouse.move(0, 0);
+    const trickyForms = sectionTitled(page, 'Tricky forms');
+    await saveBetween(trickyForms, trickyForms, 'extras-tricky-form');
   });
 });
 

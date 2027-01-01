@@ -12,7 +12,7 @@ describe('CardEditor', () => {
     async ({ title, count }) => {
       await renderConnectedEditor({}, kelevNote({ 'Tricky form 2 prompt': 'dogs' }));
       const inNoteType = Object.keys(FIELDS).map((field) => inputId(field as keyof typeof FIELDS));
-      const section = screen.getByRole('group', { name: title });
+      const section = screen.getByRole('region', { name: title });
       const ids = [...section.querySelectorAll('[id]')]
         .map(({ id }) => id)
         .filter((id) => inNoteType.includes(id));

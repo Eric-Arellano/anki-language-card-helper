@@ -1,28 +1,19 @@
 import { rewordFirstSense } from '@anki-hebrew/dictionary/senses.ts';
 import type { Gender } from '@anki-hebrew/hebrew/gender.ts';
 import { type IrregularPlural, irregularPlural } from '@anki-hebrew/hebrew/plural.ts';
-import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import { englishPlural } from '../english-plural.ts';
 import { filledMeanings } from '../meanings/filled.ts';
 import type { MeaningLine } from '../meanings/line.ts';
 import type { NounDraft } from '../parts-of-speech/noun.ts';
 import { pluralWithTov } from '../parts-of-speech/tov.ts';
+import type { TrickyFormOffer, TrickyFormText } from '../tricky-forms.ts';
 
-type PluralHint = {
-  plural: string;
-  reason: IrregularPlural;
-  // What a card for it could ask for, pointed: `שֻׁלְחָנוֹת טוֹבִים` or `בָּתִּים`.
-  answer: string;
-  // The English that card could show, `good tables` or `houses`, or blank when unknown.
-  prompt: string;
-};
-
-/** The plurals in `noun` irregular enough to suggest a card for, the learner to decide. */
-export function pluralHints(
+/** The plurals in `noun` irregular enough to offer a card for, the word's own before its feminine's. */
+export function irregularPlurals(
   noun: NounDraft,
   wordPointed: string,
   meanings: readonly MeaningLine[],
-): PluralHint[] {
+): TrickyFormOffer[] {
   if (noun.gender === undefined || noun.pluralOnly) return [];
   // The first meaning is the one the card leads with.
   const [meaning] = filledMeanings(meanings);
@@ -46,33 +37,29 @@ export function pluralHints(
         ]
       : []),
   ];
-  const hints = pairs.flatMap((pair) => {
-    const reason = irregularPlural(pair);
-    if (reason === undefined) return [];
-    const plural = pair.plural.trim();
-    return [{ plural, reason, ...cardFor({ ...pair, plural, reason }) }];
+  return pairs.flatMap((pair) => {
+    const kind = irregularPlural(pair);
+    if (kind === undefined) return [];
+    const form = pair.plural.trim();
+    const reason = { kind, singular: pair.singular.trim() };
+    return [{ form, reason, ...cardFor({ ...pair, plural: form, kind }) }];
   });
-  // The same plural typed under both genders is one hint.
-  return hints.filter(
-    (hint, index) =>
-      hints.findIndex((other) => isSamePointedText(other.plural, hint.plural)) === index,
-  );
 }
 
 // טוב shows the gender that a misleading ending hides. Where the letters change instead, it would
 // teach nothing.
 function cardFor({
   plural,
-  reason,
+  kind,
   gender,
   english,
 }: {
   plural: string;
-  reason: IrregularPlural;
+  kind: IrregularPlural;
   gender: Gender;
   english: string;
-}): Pick<PluralHint, 'answer' | 'prompt'> {
-  if (reason === 'changed-stem') {
+}): TrickyFormText {
+  if (kind === 'changed-stem') {
     return { answer: plural, prompt: rewordFirstSense(english, englishPlural) };
   }
   return {

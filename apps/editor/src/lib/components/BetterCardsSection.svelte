@@ -7,7 +7,7 @@ import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import CommentsRow from './fields/CommentsRow.svelte';
 import ExamplesRow from './fields/ExamplesRow.svelte';
 import type { OptionalFields } from './fields/optional-fields.svelte.ts';
-import TrickyFormsRow from './fields/TrickyFormsRow.svelte';
+import type { TrickyFormsState } from './fields/tricky-forms.svelte.ts';
 import MediaRows from './media/MediaRows.svelte';
 import Row from './ui/Row.svelte';
 import Section from './ui/Section.svelte';
@@ -15,22 +15,22 @@ import Section from './ui/Section.svelte';
 let {
   inputs,
   edits = $bindable(),
-  trickyForms = $bindable(),
   media = $bindable(),
   examples = $bindable(),
   held,
   optionalFields,
+  trickyFormsState,
   listeningOn,
   claudeReady,
   onclaudeoff,
 }: {
   inputs: CardDraft['inputs'];
   edits: CardDraft['edits'];
-  trickyForms: CardDraft['trickyForms'];
   media: CardDraft['media'];
   examples: CardDraft['examples'];
   held: Held<CardDraft>;
   optionalFields: OptionalFields;
+  trickyFormsState: TrickyFormsState;
   // Whether the learner has Listening cards on for new words.
   listeningOn: boolean;
   claudeReady: boolean;
@@ -40,11 +40,6 @@ let {
 // Here rather than in the examples' row, which goes away while an undone pick leaves the word
 // without a part of speech.
 let examplesAnswered: ExamplesRequest | undefined = $state.raw();
-
-// Once a tricky form shows, its row offers the next.
-const offersTrickyForm = $derived(
-  optionalFields.trickyFormsShown === 0 && optionalFields.trickyFormWaits,
-);
 </script>
 
 <Section title="Make your cards better">
@@ -72,9 +67,6 @@ const offersTrickyForm = $derived(
         bind:answered={examplesAnswered}
         {onclaudeoff}
       />
-      {#if optionalFields.trickyFormsShown > 0}
-        <TrickyFormsRow {optionalFields} {partOfSpeech} bind:trickyForms held={held?.trickyForms} />
-      {/if}
       {#if optionalFields.commentsShown}
         <CommentsRow
           {partOfSpeech}
@@ -84,12 +76,12 @@ const offersTrickyForm = $derived(
         />
       {/if}
       <!-- Each label says what the field does, since its row and help don't show yet. -->
-      {#if offersTrickyForm || !optionalFields.commentsShown}
+      {#if trickyFormsState.canWriteOwn || !optionalFields.commentsShown}
         <Row name="More">
           <div class="flex flex-wrap gap-2 text-sm @lg:pt-1">
-            {#if offersTrickyForm}
-              <button type="button" onclick={optionalFields.showTrickyForm}>
-                + Add a card for a tricky form
+            {#if trickyFormsState.canWriteOwn}
+              <button type="button" onclick={trickyFormsState.writeOwn}>
+                + Add a card for {trickyFormsState.count === 0 ? 'a' : 'another'} tricky form
               </button>
             {/if}
             {#if !optionalFields.commentsShown}

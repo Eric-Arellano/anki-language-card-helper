@@ -19,7 +19,6 @@ import { ankiIsSetUp, deckWasRenamed, heldReply, stubAddon } from './testing/stu
 const GUIDE_LINK = 'See how to add a word';
 const STUDYING_LINK = 'See how to study your deck';
 const READY = 'Ready to add.';
-const REQUIRED_PART_ENDS = 'Your word needs only the parts above.';
 
 const importedDeck: AnkiSetup = { ...ankiIsSetUp, hasAddedWord: false };
 
@@ -94,19 +93,6 @@ describe('CardEditor', () => {
       await pressCmdEnter();
       await screen.findByText('Saved to Anki.');
       expect(screen.queryByRole('link', { name: STUDYING_LINK })).toBeNull();
-    });
-  });
-
-  describe('where the required part ends', () => {
-    test('says so for a new word', async () => {
-      await openWith(ankiIsSetUp);
-      const optional = screen.getByRole('region', { name: 'Make your cards better' });
-      expect(optional.previousElementSibling).toBe(screen.getByText(REQUIRED_PART_ENDS));
-    });
-
-    test('says nothing for a word in the deck', async () => {
-      await openWith(ankiIsSetUp, kelevNote());
-      expect(screen.queryByText(REQUIRED_PART_ENDS)).toBeNull();
     });
   });
 

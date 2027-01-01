@@ -26,6 +26,8 @@ import DictionaryCredit from './DictionaryCredit.svelte';
 import { createOptionalFields } from './fields/optional-fields.svelte.ts';
 import ReadingHint from './fields/ReadingHint.svelte';
 import { createReadingHint } from './fields/reading-hint.svelte.ts';
+import TrickyForms from './fields/TrickyForms.svelte';
+import { createTrickyForms } from './fields/tricky-forms.svelte.ts';
 import GrammarSection from './grammar/GrammarSection.svelte';
 import { createAnkiSetup } from './header/anki-setup.svelte.ts';
 import Header from './header/Header.svelte';
@@ -95,6 +97,7 @@ const lookup = createWordLookup({
 // What everything but the lookup goes by, since the word typed may be English.
 const word = $derived(hebrewWord(draft.inputs));
 const optionalFields = createOptionalFields({ draft, inAnki: opened?.draft });
+const trickyFormsState = createTrickyForms({ draft, held: () => held, anki: readOnlyAnki });
 const ankiSetup = createAnkiSetup();
 
 // What the save bar reviews and saves. Each edit makes another rather than changing this one, so a
@@ -219,14 +222,19 @@ $effect(() => keepWordInProgress(wordInProgress));
   <GrammarSection
     bind:inputs={draft.inputs}
     bind:edits={draft.edits}
-    trickyForms={draft.trickyForms}
     {held}
     choices={lookup.choices}
     {unoffered}
-    onusetrickyform={optionalFields.fillTrickyForm}
   />
 
   {#if draft.inputs.partOfSpeech !== undefined}
+    <TrickyForms
+      partOfSpeech={draft.inputs.partOfSpeech}
+      wordPointed={draft.inputs.wordPointed}
+      {trickyFormsState}
+      bind:trickyForms={draft.trickyForms}
+      held={held?.trickyForms}
+    />
     <ReadingHint
       partOfSpeech={draft.inputs.partOfSpeech}
       value={draft.edits.readingHint}
@@ -236,18 +244,14 @@ $effect(() => keepWordInProgress(wordInProgress));
     />
   {/if}
 
-  {#if openedNote === undefined}
-    <p class="hint">Your word needs only the parts above.</p>
-  {/if}
-
   <BetterCardsSection
     inputs={draft.inputs}
     bind:edits={draft.edits}
-    bind:trickyForms={draft.trickyForms}
     bind:media={draft.media}
     bind:examples={draft.examples}
     {held}
     {optionalFields}
+    {trickyFormsState}
     listeningOn={!cardTypesOffForNewWords.includes('Listening')}
     {claudeReady}
     {onclaudeoff}

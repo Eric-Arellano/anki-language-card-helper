@@ -35,7 +35,7 @@ function fillIn(text: string) {
 <!-- Outside the section, which comes and goes, so a screen reader announces that it came. -->
 <p class="sr-only" aria-live="polite">
   {#if hint.others !== undefined}
-    Your word now has a “Reading hint” section, after “Grammar”.
+    Your word now has a “Reading hint” section, before “Make your cards better”.
   {/if}
 </p>
 

@@ -3,50 +3,84 @@ import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
 import { FIELD_HELP, TRICKY_FORMS_HELP } from '#lib/field-help.ts';
 import {
+  addToDeck,
   addTrickyForm,
+  chooseNoun,
   choosePartOfSpeech,
   fillDag,
+  fillInputs,
   imagesWidget,
+  input,
   noteField,
   renderConnectedEditor,
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
 
+const NO_ENGLISH = wholeText(
+  "Write the English for שֻׁלְחָנוֹת טוֹבִים. Without the English, Anki won't make the card.",
+);
+
 describe('CardEditor', () => {
   describe('the tricky forms', () => {
-    function prompt(number: 1 | 2) {
-      return screen.queryByLabelText(`Tricky form ${number}: English prompt`, {
-        selector: 'textarea',
-      }) as HTMLTextAreaElement | null;
+    function section() {
+      return screen.queryByRole('region', { name: 'Tricky forms' });
     }
 
-    function trickyFormButton() {
-      return screen.queryByRole('button', {
-        name: /^\+ Add a card for (a|another) tricky form$/,
+    async function fillShulchan(gloss = 'table') {
+      const requests = await renderConnectedEditor();
+      await fillInputs({ word: 'שולחן', wordPointed: 'שֻׁלְחָן', gloss });
+      await chooseNoun('Masculine');
+      await typeInto(input('Masculine plural, with niqqud'), 'שֻׁלְחָנוֹת');
+      return requests;
+    }
+
+    test('offer a card, which goes to Anki once its box is checked', async () => {
+      const requests = await fillShulchan();
+      const why = 'שֻׁלְחָנוֹת ends in ־ות, like most feminine plurals, but the word is masculine.';
+      const offer = within(screen.getByRole('group', { name: why }));
+      await fireEvent.click(
+        offer.getByRole('checkbox', { name: 'Add a card for שֻׁלְחָנוֹת טוֹבִים, “good tables”' }),
+      );
+      expect(noteField('Tricky form 1: English prompt').value).toBe('good tables');
+      expect(await addToDeck(requests)).toMatchObject({
+        fields: {
+          'Tricky form 1 prompt': 'good tables',
+          'Tricky form 1 answer': 'שֻׁלְחָנוֹת טוֹבִים',
+        },
       });
-    }
+    });
 
-    function trickyFormsRow() {
-      return screen.queryByRole('group', { name: 'Tricky forms' });
-    }
+    test('name the feminine whose plural they offer', async () => {
+      await fillShulchan();
+      await typeInto(input('Feminine singular, with niqqud'), 'אֵם');
+      await typeInto(input('Feminine plural, with niqqud'), 'אִמָּהוֹת');
+      expect(
+        screen.getByRole('group', { name: "אִמָּהוֹת isn't just אֵם with a plural ending." }),
+      ).toBeTruthy();
+    });
 
-    test('wait behind a button each, which shows one and moves to it', async () => {
+    test('ask for the English of a checked form that has none', async () => {
+      await fillShulchan('');
+      expect(screen.queryByText(NO_ENGLISH)).toBeNull();
+      await fireEvent.click(screen.getByRole('checkbox', { name: 'Add a card for שֻׁלְחָנוֹת טוֹבִים' }));
+      expect(screen.getByText(NO_ENGLISH)).toBeTruthy();
+      await typeInto(noteField('Tricky form 1: English prompt'), 'good tables');
+      expect(screen.queryByText(NO_ENGLISH)).toBeNull();
+    });
+
+    test('open blank from a button, which moves to the first field', async () => {
       await renderConnectedEditor();
       await fillDag();
-      expect(trickyFormsRow()).toBeNull();
-      expect(prompt(1)).toBeNull();
+      expect(section()).toBeNull();
+      await addTrickyForm();
+      expect(document.activeElement).toBe(noteField('Tricky form 1: English prompt'));
+      expect(within(section() as HTMLElement).getByText(TRICKY_FORMS_HELP)).toBeTruthy();
 
-      expect(trickyFormButton()?.textContent?.trim()).toBe('+ Add a card for a tricky form');
-      await fireEvent.click(trickyFormButton() as HTMLElement);
-      expect(document.activeElement).toBe(prompt(1));
-      expect(within(trickyFormsRow() as HTMLElement).getByText(TRICKY_FORMS_HELP)).toBeTruthy();
-      expect(prompt(2)).toBeNull();
-
-      expect(trickyFormButton()?.textContent?.trim()).toBe('+ Add a card for another tricky form');
-      await fireEvent.click(trickyFormButton() as HTMLElement);
-      expect(document.activeElement).toBe(prompt(2));
-      expect(trickyFormButton()).toBeNull();
+      await fireEvent.click(
+        screen.getByRole('button', { name: '+ Add a card for another tricky form' }),
+      );
+      expect(document.activeElement).toBe(noteField('Tricky form 2: English prompt'));
     });
 
     test('explain with examples for the part of speech', async () => {

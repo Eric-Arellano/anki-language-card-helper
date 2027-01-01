@@ -4,13 +4,11 @@ import { inputName, wordLabel } from '@anki-hebrew/card/input-names.ts';
 import { type CardInputsDraft, hebrewWord, requiresPointedWord } from '@anki-hebrew/card/inputs.ts';
 import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
 import type { UnofferedValues } from '@anki-hebrew/card/note/from-note.ts';
-import type { TrickyForm, TrickyForms, TrickyFormText } from '@anki-hebrew/card/tricky-forms.ts';
 import { spellsWord } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { inputId } from '#lib/input-ids.ts';
 import TextInput from '../ui/TextInput.svelte';
 import AdjectiveInputs from './AdjectiveInputs.svelte';
 import NounInputs from './NounInputs.svelte';
-import PluralHints from './PluralHints.svelte';
 import VerbInputs from './VerbInputs.svelte';
 
 let {
@@ -18,16 +16,12 @@ let {
   held,
   choices,
   unoffered,
-  trickyForms,
-  onusetrickyform,
 }: {
   inputs: CardInputsDraft;
   held: Held<CardInputsDraft>;
   choices: PrefillChoices;
   // What a loaded note holds for a chip that no chip offers.
   unoffered: UnofferedValues;
-  trickyForms: TrickyForms;
-  onusetrickyform: (trickyForm: TrickyForm, text: TrickyFormText) => void;
 } = $props();
 
 // Only a warning, since a correct spelling can fail the comparison.
@@ -72,13 +66,6 @@ const misspellsWord = $derived(
     >
       {@render pointedInput()}
     </NounInputs>
-    <PluralHints
-      noun={inputs.noun}
-      wordPointed={inputs.wordPointed}
-      meanings={inputs.meanings}
-      {trickyForms}
-      onuse={onusetrickyform}
-    />
   {:else if inputs.partOfSpeech === 'verb'}
     <VerbInputs
       bind:verb={inputs.verb}

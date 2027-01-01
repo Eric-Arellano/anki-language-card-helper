@@ -111,6 +111,14 @@ export async function addTrickyForm(page: Page): Promise<void> {
   await page.getByRole('button', { name: '+ Add a card for a tricky form' }).click();
 }
 
+/** Checks the box that offers a card for the word's first tricky form. */
+export async function checkTrickyForm(page: Page): Promise<void> {
+  await sectionTitled(page, 'Tricky forms')
+    .getByText(/^Add a card for/)
+    .first()
+    .click();
+}
+
 /** Shows Comments, which waits behind a button until a word has one. */
 export async function addComment(page: Page): Promise<void> {
   await page.getByRole('button', { name: '+ Add a comment to show with the answer' }).click();

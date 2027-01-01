@@ -2,6 +2,7 @@
 import { expect, type Page } from '@playwright/test';
 import {
   addToDeck,
+  checkTrickyForm,
   pickWiktionaryEntry,
   sectionTitled,
   teachOnlyMeaning,
@@ -50,7 +51,7 @@ test('card-tricky-form', async ({ page, sandbox }) => {
   await typeWordIntoNewCard(page, 'שולחן');
   await pickWiktionaryEntry(page, /^table/);
   await typeEnglishMeaning(page, 'table');
-  await page.getByRole('button', { name: /^Use .+ as Tricky form 1$/ }).click();
+  await checkTrickyForm(page);
   await addToDeck(page);
   await captureCard(page, sandbox.url, 'card-tricky-form', {
     word: 'שולחן',

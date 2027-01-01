@@ -1,7 +1,6 @@
 import {
   addComment,
   addExample,
-  addTrickyForm,
   pickWiktionaryEntry,
   sectionTitled,
   typeWordIntoNewCard,
@@ -20,7 +19,6 @@ test('nothing-used', async ({ page }) => {
 
 test('every-part', async ({ page }) => {
   await addExample(page);
-  await addTrickyForm(page);
   await addComment(page);
   await expectScreenshots(sectionTitled(page, 'Make your cards better'), 'every-part');
 });
