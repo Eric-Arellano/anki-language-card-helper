@@ -46,8 +46,8 @@ show them, so the request, the tabs and the frames here have to work for a word 
   opens Anki's Browse, because its table is a lot for a newcomer to face.*
 - **The cards previewed are the ones the review step names**, from `cardsMadeBy`, so the list
   and the preview can't disagree.
-  `choose-cards-per-word.md` gives Writing and Listening checkboxes there, for the learner to leave a card
-  out.
+  That list is one line, which opens into checkboxes for Writing and Listening, in `CardsToMake.svelte`. The preview goes
+  under it.
 - **The review step shows one card at a time**, with a tab per card named as the list names it,
   and the front beside the back. In a narrow window, the back goes under the front.
   *Rejected: every card at once, because three to five cards, front and back, don't fit the save

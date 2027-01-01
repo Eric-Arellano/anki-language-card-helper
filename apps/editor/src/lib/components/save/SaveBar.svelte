@@ -3,6 +3,8 @@ import { cardsAddedBy, type OptionalCardType } from '@anki-hebrew/anki/card-type
 import { changedFields } from '@anki-hebrew/anki/changed-fields.ts';
 import { fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
+import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
+import { sameEnglishAs } from '@anki-hebrew/card/meanings/other-words.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { onDestroy, untrack } from 'svelte';
 import { createNoteCheck } from '#lib/ai/note-check.svelte.ts';
@@ -10,6 +12,7 @@ import type { LoadedNote } from '#lib/api/anki.ts';
 import { blockerMessage, type SaveBlocker } from '#lib/save-messages.ts';
 import type { DeckWords } from '../meanings/deck-words.svelte.ts';
 import ClaudeCheck from './ClaudeCheck.svelte';
+import { createCardChoice } from './card-choice.svelte.ts';
 import SaveBarButton from './SaveBarButton.svelte';
 import SaveOutcome from './SaveOutcome.svelte';
 import SaveReview from './SaveReview.svelte';
@@ -22,6 +25,7 @@ let {
   onnextcard,
   heldNote,
   cardTypesOff,
+  isRareWord,
   makesDeck,
   hasAddedWord,
   onsaved,
@@ -43,6 +47,8 @@ let {
   heldNote: LoadedNote | undefined;
   // Which the learner turned off for new words.
   cardTypesOff: readonly OptionalCardType[];
+  // Whether Wiktionary marks every meaning of the entry picked as rare or old.
+  isRareWord: boolean;
   // Whether adding the word also makes the deck.
   makesDeck: boolean;
   // Whether the learner had added a word before this one.
@@ -72,12 +78,18 @@ const changes = $derived(
 // answers late would also make Claude's answer outdated, and each check costs money.
 const fields = $derived(fromAnkiFields(word.fieldsWith(unstored)));
 const cardsMade = $derived(cardsAddedBy(fromAnkiFields(heldNote?.fields ?? {}), fields));
-const cardsToStudy = $derived(
-  cardsMade.filter((card) => !cardTypesOff.some((cardType) => cardType === card)),
-);
-const cardTypesToSuspend = $derived(
-  cardTypesOff.filter((cardType) => cardsMade.includes(cardType)),
-);
+const cardChoice = createCardChoice({
+  word: () => word.draft.inputs.word,
+  isNewWord: () => heldNote === undefined,
+  cardsMade: () => cardsMade,
+  cardTypesOff: () => cardTypesOff,
+  isRareWord: () => isRareWord,
+  sameEnglish: () =>
+    sameEnglishAs(
+      filledMeanings(word.draft.inputs.meanings).map(({ english }) => english),
+      deckWords.others,
+    ),
+});
 const hasChanges = $derived(Object.keys(changes).length > 0);
 
 const blocker = $derived.by((): SaveBlocker | undefined => {
@@ -101,7 +113,7 @@ const saving = createSaving({
   word: () => word,
   deckWords: () => deckWords,
   heldNote: () => heldNote,
-  cardTypesToSuspend: () => cardTypesToSuspend,
+  cardTypesToSuspend: () => cardChoice.cardTypesToSuspend,
   isBlocked: () => blocker !== undefined,
   check,
   onsaved: (note, draft) => onsaved?.(note, draft),
@@ -185,7 +197,7 @@ function focusUnlessOutdated(element: HTMLElement) {
       {heldNote}
       {makesDeck}
       {fields}
-      {cardsToStudy}
+      {cardChoice}
       {changes}
       otherNoteChanges={deckWords.naming.otherNoteChanges}
       reopenedBecause={saving.status.reopenedBecause}

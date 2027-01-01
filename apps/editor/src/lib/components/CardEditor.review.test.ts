@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { kelevNote } from '#tests/real-notes.ts';
@@ -9,15 +10,18 @@ import {
   fillDag,
   input,
   noteField,
+  pickEntry,
   pressCmdEnter,
   readingsLookedUp,
+  renderConnectedEditor,
   renderEditor,
   renderWithoutKey,
+  saveBar,
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
-import { addRequests, saveRequests } from './testing/requests-made.ts';
-import { ankiIsSetUp, stubAddon } from './testing/stub-addon.ts';
+import { addRequests } from './testing/requests-made.ts';
+import { ankiIsSetUp, foundInDictionary, stubAddon } from './testing/stub-addon.ts';
 
 async function fillTrickyForm1(prompt: string, answer: string) {
   await addTrickyForm();
@@ -47,31 +51,58 @@ describe('CardEditor', () => {
         { cardTypesToSuspend: ['Writing'] },
       ]);
     });
+  });
 
-    test('suspends nothing of a type the word makes no card of', async () => {
-      const requests = stubAddon();
-      renderEditor({ claude: { kind: 'noKey' }, cardTypesOff: ['Listening'] });
+  describe('leaving out a card of a new word', () => {
+    function cardCheckbox(cardType: string) {
+      return saveBar().getByRole<HTMLInputElement>('checkbox', {
+        name: new RegExp(`^${cardType}`),
+      });
+    }
+
+    test('takes opening the choice, and holds for this word', async () => {
+      const requests = await renderWithoutKey();
       await fillDag();
-      await typeInto(input('Hebrew word, with niqqud'), '');
       await pressCmdEnter();
+      expect(screen.getByText(wholeText(CARDS_FOR_DAG))).toBeTruthy();
+      await fireEvent.click(saveBar().getByRole('button', { name: 'Change cards' }));
+      expect(document.activeElement).toBe(cardCheckbox('Writing'));
+      expect(cardCheckbox('Listening').checked).toBe(true);
+      await fireEvent.click(cardCheckbox('Writing'));
+      // Reopening the review shows the choice as the line.
+      await fireEvent.click(saveBar().getByRole('button', { name: 'Cancel' }));
+      await pressCmdEnter();
+      expect(
+        screen.getByText(wholeText('Adding דג will make two cards: Reading and Listening.')),
+      ).toBeTruthy();
       await pressCmdEnter();
       await screen.findByText('Added to the deck.');
       expect(addRequests(requests).map(({ body }) => body)).toMatchObject([
-        { cardTypesToSuspend: [] },
+        { cardTypesToSuspend: ['Writing'] },
       ]);
     });
 
-    test('leaves it out of an edit that makes the card', async () => {
-      const kelev = kelevNote({ 'Word pointed': '', Audio: '' });
-      const requests = stubAddon({ notes: [kelev] });
-      renderEditor({ openedNote: kelev, claude: { kind: 'noKey' }, cardTypesOff: ['Listening'] });
-      await typeInto(input('Hebrew word, with niqqud'), 'כֶּלֶב');
+    test('is offered at once for a rare word, which starts without its Writing card', async () => {
+      const requests = await renderConnectedEditor(
+        { lookup: foundInDictionary(realEntry('טלגרף', 'verb')) },
+        undefined,
+        { kind: 'noKey' },
+      );
+      await pickEntry(realEntry('טלגרף', 'verb'));
+      await readingsLookedUp();
       await pressCmdEnter();
-      expect(screen.queryByText(/^Saving will also make/)).toBeNull();
+      expect(
+        saveBar().getByText(
+          wholeText(
+            'Wiktionary marks every meaning of לטלגרף as rare or old. You may only need to understand the word.',
+          ),
+        ),
+      ).toBeTruthy();
+      expect(cardCheckbox('Writing').checked).toBe(false);
       await pressCmdEnter();
-      await screen.findByText('Saved to Anki.');
-      expect(saveRequests(requests).map(({ body }) => body)).toMatchObject([
-        { cardTypesToSuspend: ['Listening'] },
+      await screen.findByText('Added to the deck.');
+      expect(addRequests(requests).map(({ body }) => body)).toMatchObject([
+        { cardTypesToSuspend: ['Writing'] },
       ]);
     });
   });

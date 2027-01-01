@@ -29,6 +29,7 @@ const ENTRIES = [
   ['דוקטור', 'דּוֹקְטוֹר'],
   ['רופא', 'רוֹפֵא'],
   ['צרה', 'צָרָה'],
+  ['טלגרף', 'טִלְגְּרֵף'],
 ] as const;
 
 /** What `lookUp` answers for each entry, from the fixture dictionary. */

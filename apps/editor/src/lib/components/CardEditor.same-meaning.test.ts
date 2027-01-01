@@ -72,6 +72,13 @@ describe('CardEditor', () => {
           wholeText('מְכוֹנִית will change too. Its Writing card will also say “not אוֹטוֹ”.'),
         ),
       ).toBeTruthy();
+      expect(
+        saveBar().getByText(
+          wholeText(
+            'You already have a word for “car”: מְכוֹנִית. If you only need to understand אוטו, leave out its Writing card.',
+          ),
+        ),
+      ).toBeTruthy();
       await fireEvent.click(screen.getByRole('button', { name: 'Add to deck' }));
       await screen.findByText('Added to the deck.');
       expect(addRequests(requests).map(({ body }) => body)).toMatchObject([

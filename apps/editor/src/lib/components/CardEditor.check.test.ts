@@ -291,7 +291,7 @@ describe('CardEditor', () => {
         await claudeAnswered();
         expect(checkRequests()).toHaveLength(2);
         expect(addRequests(requests)).toEqual([]);
-        expect(buttonNames()).toEqual(['Add to deck ⌘↵', 'Cancel']);
+        expect(buttonNames()).toEqual(['Change', 'Add to deck ⌘↵', 'Cancel']);
         expect(screen.queryByText(OUTDATED)).toBeNull();
 
         await pressCmdEnter();
@@ -304,7 +304,7 @@ describe('CardEditor', () => {
         await pressCmdEnter();
         await screen.findByText("Claude couldn't check this word. Claude declined to answer.");
         expect(addRequests(requests)).toEqual([]);
-        expect(buttonNames()).toEqual(['Add to deck ⌘↵', 'Cancel']);
+        expect(buttonNames()).toEqual(['Change', 'Add to deck ⌘↵', 'Cancel']);
       });
 
       test('waits when the note changes while Claude checks', async () => {
@@ -383,7 +383,7 @@ describe('CardEditor', () => {
       await clickAdd('Add without check');
       expect(screen.queryByRole('region', { name: "Claude's check" })).toBeNull();
       await typeExample(1, { hebrew: 'הדג גדול.', english: 'The fish is big.' });
-      expect(buttonNames()).toEqual(['Add to deck ⌘↵', 'Cancel']);
+      expect(buttonNames()).toEqual(['Change', 'Add to deck ⌘↵', 'Cancel']);
     });
   });
 

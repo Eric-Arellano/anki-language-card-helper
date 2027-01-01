@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { type DeckWord, otherWordsFor, otherWordsToName } from './other-words.ts';
+import { type DeckWord, otherWordsFor, otherWordsToName, sameEnglishAs } from './other-words.ts';
 
 const mechonit: DeckWord = { word: 'מְכוֹנִית', meanings: ['car (formal register)'] };
 const oto: DeckWord = { word: 'אוֹטוֹ', meanings: ['car (informal register)'] };
@@ -83,5 +83,18 @@ describe('otherWordsToName', () => {
         ['car', ['אוֹטוֹ']],
       ]),
     );
+  });
+});
+
+describe('sameEnglishAs', () => {
+  test('gathers the words that the meanings name, and the English they share', () => {
+    expect(sameEnglishAs(['car', 'to go', 'to walk'], [mechonit, oto, lalechet])).toEqual({
+      words: ['מְכוֹנִית', 'אוֹטוֹ', 'לָלֶכֶת'],
+      senses: ['car', 'to go', 'to walk'],
+    });
+  });
+
+  test('is nothing where brackets tell the words apart', () => {
+    expect(sameEnglishAs(['boat (large)'], [sira])).toBeUndefined();
   });
 });

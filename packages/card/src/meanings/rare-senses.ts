@@ -20,3 +20,8 @@ export function startingMeanings(meanings: readonly string[]): ReadonlySet<strin
   const everyday = everydayMeanings(meanings);
   return new Set(everyday.length === 0 ? meanings : everyday);
 }
+
+/** Whether a word with these meanings is rare itself, since every one of them is. */
+export function isRareWord(meanings: readonly string[]): boolean {
+  return meanings.length > 0 && everydayMeanings(meanings).length === 0;
+}
