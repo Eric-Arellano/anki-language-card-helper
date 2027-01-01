@@ -2,6 +2,7 @@
 import { attachmentsChange } from '@anki-hebrew/card/changed-from.ts';
 import type { MediaDraft } from '@anki-hebrew/card/draft.ts';
 import { INPUT_NAMES } from '@anki-hebrew/card/inputs.ts';
+import type { MeaningLine } from '@anki-hebrew/card/meanings/line.ts';
 import type { ComponentProps } from 'svelte';
 import { buildLinkUrl, LINKS, meaningImageSearches } from '#lib/links.ts';
 import ChangedFrom from '../ui/ChangedFrom.svelte';
@@ -25,8 +26,7 @@ let {
   held: MediaDraft | undefined;
   // Whether the learner has Listening cards on for new words.
   listeningOn: boolean;
-  // The filled meanings' English.
-  meanings: readonly string[];
+  meanings: readonly MeaningLine[];
   word: Spelled;
   // While the note holds one.
   verbPast: Spelled | undefined;

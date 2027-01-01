@@ -167,7 +167,7 @@ async function remove() {
       <p>
         Claude is optional. Claude can improve a word's meanings, write examples, and check your
         Hebrew before you add the word. You pay Anthropic, the company that makes Claude, about
-        $0.01 or $0.02 for each click.
+        $0.01 to $0.03 for each click.
       </p>
       <p>
         To turn Claude on, you need a key, which is like a password.

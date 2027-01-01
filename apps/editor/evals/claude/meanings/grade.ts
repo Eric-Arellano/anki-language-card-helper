@@ -4,6 +4,8 @@ import type { MeaningsCase } from './cases.ts';
 
 // More than any card needs, though a meaning may carry a label and a few words in parentheses.
 const MAX_WORDS = 10;
+// A longer search finds less, and is a long link.
+const MAX_PHRASE_WORDS = 6;
 
 function isSameSet(a: readonly number[], b: readonly number[]): boolean {
   return a.length === b.length && a.every((index) => b.includes(index));
@@ -16,13 +18,18 @@ export function gradeMeanings(
   const expectationProblems = expected.flatMap((want) => {
     const matching = meanings.filter(({ english }) => english.includes(want.meaning));
     if (matching.length === 0) return [`MISSING ${name}: no meaning with “${want.meaning}”`];
-    return matching.flatMap(({ english, preposition }) => [
+    return matching.flatMap(({ english, preposition, imageSearch }) => [
       ...(want.takes === undefined || (preposition && want.takes.includes(preposition))
         ? []
         : [`WRONG ${name}: “${english}” takes ${preposition}`]),
       ...(want.wording === undefined || want.wording.test(english)
         ? []
         : [`WORDING ${name}: “${english}”`]),
+      ...(want.pictures === undefined ||
+      imageSearch === undefined ||
+      imageSearch.replacesEnglish === (want.pictures === 'byPhrase')
+        ? []
+        : [`WRONG SEARCH ${name}: “${english}” or “${imageSearch.phrase}”`]),
     ]);
   });
 
@@ -101,6 +108,14 @@ export function gradeMeanings(
       : [],
   );
 
+  const phraseProblems = meanings.flatMap(({ english, imageSearch }) => {
+    if (imageSearch === undefined) return [`NO SEARCH ${name}: “${english}”`];
+    const { phrase } = imageSearch;
+    return phrase.split(/\s+/).length > MAX_PHRASE_WORDS
+      ? [`LONG SEARCH ${name}: “${phrase}”`]
+      : [];
+  });
+
   const lines = [
     `${name}:`,
     ...meanings.flatMap(
@@ -111,6 +126,7 @@ export function gradeMeanings(
         fromDefinitionIndices,
         separately = [],
         rewording,
+        imageSearch,
         note,
       }) => [
         `  ${english}${preposition === undefined ? '' : ` [${preposition}]`} from ${[
@@ -119,6 +135,11 @@ export function gradeMeanings(
         ].join(
           ', ',
         )}${rewording === undefined ? '' : ` | better: ${rewording}`}${note === undefined ? '' : ` | ${note}`}`,
+        ...(imageSearch === undefined
+          ? []
+          : [
+              `    pictures of “${imageSearch.phrase}”${imageSearch.replacesEnglish ? '' : ', not needed'}`,
+            ]),
         ...separately.map((one) => `    ${one.definitionIndex + 1}: ${one.english}`),
       ],
     ),
@@ -134,6 +155,7 @@ export function gradeMeanings(
       ...addedProblems,
       ...rowProblems,
       ...rewordingProblems,
+      ...phraseProblems,
     ],
     lines,
   };

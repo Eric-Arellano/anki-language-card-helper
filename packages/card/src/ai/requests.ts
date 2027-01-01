@@ -61,6 +61,8 @@ export type SuggestedMeaning = {
   fromDefinitionIndices: number[];
   /** Where this combines definitions, a short wording for each one alone. */
   separately?: { definitionIndex: number; english: string }[];
+  /** What to search for to find a picture, and whether that beats searching for the English. */
+  imageSearch?: { phrase: string; replacesEnglish: boolean };
   /** Why Claude overrode the human's preposition, or which other one fits as well. */
   note?: string;
 };

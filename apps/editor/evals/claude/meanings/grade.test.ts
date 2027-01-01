@@ -35,7 +35,14 @@ const lashevet: MeaningsCase = {
   uncommon: [2],
 };
 
-const answer = await suggestMeanings(request, fakeClaude(meaningsYashav));
+const recorded = await suggestMeanings(request, fakeClaude(meaningsYashav));
+// The reply was recorded before Claude was asked for image searches.
+const answer = {
+  meanings: recorded.meanings.map((meaning) => ({
+    ...meaning,
+    imageSearch: { phrase: 'person sitting on chair', replacesEnglish: false },
+  })),
+};
 
 function problemsWith(expectations: Partial<MeaningsCase>): string[] {
   return gradeMeanings({ ...lashevet, ...expectations }, answer).problems;
@@ -60,10 +67,13 @@ describe('gradeMeanings', () => {
         'lashevet:',
         '  to sit, sit down [none] from definition 1, definition 2 | The seat often follows with ' +
           'על (“on”), as in ישבתי על הכיסא, but that only says where.',
+        '    pictures of “person sitting on chair”, not needed',
         '    1: to be sitting',
         '    2: to sit down',
         '  to work on, spend time on (a task) [על] from ',
+        '    pictures of “person sitting on chair”, not needed',
         '  (formal) to settle, dwell [ב] from definition 3',
+        '    pictures of “person sitting on chair”, not needed',
       ],
     });
   });
@@ -84,6 +94,23 @@ describe('gradeMeanings', () => {
     expect(problemsWith({ expected: [{ meaning: 'sit', wording: /sit down/ }] })).toEqual([]);
     expect(problemsWith({ expected: [{ meaning: 'sit', wording: /\(/ }] })).toEqual([
       'WORDING lashevet: “to sit, sit down”',
+    ]);
+  });
+
+  test('names an image search that is used where the English finds pictures, or the reverse', () => {
+    expect(problemsWith({ expected: [{ meaning: 'sit', pictures: 'byEnglish' }] })).toEqual([]);
+    expect(problemsWith({ expected: [{ meaning: 'sit', pictures: 'byPhrase' }] })).toEqual([
+      'WRONG SEARCH lashevet: “to sit, sit down” or “person sitting on chair”',
+    ]);
+  });
+
+  test('names an image search that is missing, or longer than six words', () => {
+    const phrase = 'person sitting on a chair at home';
+    expect(problemsWithFirst([{ imageSearch: undefined }])).toEqual([
+      'NO SEARCH lashevet: “to sit, sit down”',
+    ]);
+    expect(problemsWithFirst([{ imageSearch: { phrase, replacesEnglish: false } }])).toEqual([
+      `LONG SEARCH lashevet: “${phrase}”`,
     ]);
   });
 
@@ -195,10 +222,11 @@ describe('gradeMeanings', () => {
       combined: [],
       uncommon: [],
     };
-    const meanings = [{ english: 'dog', fromRowIndex: 0, fromDefinitionIndices: [] }];
+    const imageSearch = { phrase: 'dog', replacesEnglish: false };
+    const meanings = [{ english: 'dog', fromRowIndex: 0, fromDefinitionIndices: [], imageSearch }];
     expect(gradeMeanings(kelev, { meanings })).toEqual({
       problems: [],
-      lines: ['kelev:', '  dog from line 1'],
+      lines: ['kelev:', '  dog from line 1', '    pictures of “dog”, not needed'],
     });
   });
 

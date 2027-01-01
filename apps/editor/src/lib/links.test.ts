@@ -42,17 +42,36 @@ describe('meaningImageSearches', () => {
     ],
     ['good morning', 'good morning'],
   ])('for “%s” is “%s”', (meaning, search) => {
-    expect(meaningImageSearches([meaning])).toEqual([search]);
+    expect(meaningImageSearches([{ english: meaning }])).toEqual([search]);
   });
 
   test('is the whole of a meaning that is only a bracket', () => {
-    expect(meaningImageSearches([' (slang) '])).toEqual(['(slang)']);
+    expect(meaningImageSearches([{ english: ' (slang) ' }])).toEqual(['(slang)']);
   });
 
   test('are one for meanings that only their brackets tell apart', () => {
     expect(
-      meaningImageSearches(['hard (difficult)', 'hard (resistant to pressure)', 'hard-boiled']),
+      meaningImageSearches([
+        { english: 'hard (difficult)' },
+        { english: 'hard (resistant to pressure)' },
+        { english: 'hard-boiled' },
+      ]),
     ).toEqual(['hard', 'hard-boiled']);
+  });
+
+  test('are what Claude suggested, where it did', () => {
+    const easy = 'easy (not difficult)';
+    const imageSearch = { phrase: 'child riding bicycle', wordings: [easy] };
+    expect(
+      meaningImageSearches([{ english: 'light' }, { english: easy, claude: { imageSearch } }]),
+    ).toEqual(['light', 'child riding bicycle']);
+  });
+
+  test('leave out a blank row, and a meaning off the card', () => {
+    const offCard = { english: 'easy', key: 'easy', definitions: ['easy'], checked: false };
+    expect(meaningImageSearches([{ english: 'light' }, offCard, { english: ' ' }])).toEqual([
+      'light',
+    ]);
   });
 });
 

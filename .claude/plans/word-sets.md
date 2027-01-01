@@ -44,8 +44,8 @@ On 2026-12-28 I also looked up 216 in English.
   recording and an example.
 - **A picked entry nearly always fills in every part that a word needs**: 2,869 of 3,000 entries did. Most of the others
   are verbs whose infinitive Wiktionary gives only with niqqud.
-- **Filling in a verb costs about $0.03, and another word $0.02**, by the trial in `fill-in-with-claude.md`. A 12-word
-  set is at most about $0.40.
+- **Filling in a verb costs about $0.04, and another word $0.02**, by the trial in `fill-in-with-claude.md`. A 12-word
+  set is at most about $0.50.
 - **A dictionary entry has no lasting ID.** Its `id` is its row in the index, which changes with each new dictionary. Its
   title, niqqud, part of speech and first definition together name one entry, with no two alike.
 - **A note's fields are enough to open a word in the form.** `draftFromNote` turns them back into a draft, and
@@ -92,6 +92,8 @@ On 2026-12-28 I also looked up 216 in English.
 - **The learner picks every picture.** *Rejected: searching Google Images for them, because its robots.txt disallows it;
   Image Playground, because macOS 27 no longer lets a program ask for an image; and emoji or Wikipedia's lead photo,
   because I'd rather choose.* Forvo stays by hand too, since it refuses automated requests.
+- **Claude's picture searches are kept with the set**, and show beside “Images” once the word is open.
+  *Rejected: linking to them in each row, as for Forvo, because a picture can only be pasted in the word's form.*
 
 ### A topic
 
@@ -192,14 +194,16 @@ On 2026-12-28 I also looked up 216 in English.
 - The button under the list, with the number of words and the cost. A few words run at once, and leaving the list doesn't
   stop them. A word that fails says so, and can be tried again.
 - Each filled-in word is kept as its note's fields, with what a note can't hold: which text came from Wiktionary or
-  Claude, and which meanings each example shows. *Rejected: keeping drafts, because an update of the add-on drops them,
-  and here that would lose work the learner paid for.*
+  Claude, which meanings each example shows, and each meaning's picture search (`imageSearch` in `line.ts`).
+  *Rejected: keeping drafts, because an update of the add-on drops them, and here that would lose work the learner paid
+  for.*
 - A filled-in row unfolds to its cards, once `card-preview.md` has landed.
 - Opening one uses `draftFromNote`, then picks its entry again as for a word being edited. That fills only blanks, and
   offers the definitions left out.
 - Work that Anki interrupted waits for a click, since it costs money.
 - Removing a set asks first if Claude has filled in a word that isn't added.
-- Tests: a word that lacks a required part, one that fails, one opened while others run, and a restart halfway.
+- Tests: a word that lacks a required part, one that fails, one opened while others run, and a restart halfway, after which a
+  word still has its picture search.
 
 ## PR 4: Claude settles a topic's words
 

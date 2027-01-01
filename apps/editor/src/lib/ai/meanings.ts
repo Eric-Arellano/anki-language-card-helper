@@ -36,6 +36,9 @@ const meaningSchema = z.object({
   english: z.string(),
   separately: z.array(z.object({ definition: z.number().int(), english: z.string() })),
   rewording: z.string().optional(),
+  // Optional, so that a reply without one still gives its meanings. `phrase` comes first, so that Claude
+  // has it to judge.
+  imageSearch: z.object({ phrase: z.string(), replacesEnglish: z.boolean() }).optional(),
 });
 const verbMeaningSchema = meaningSchema.extend({
   preposition: z.enum(PREPOSITION_CHOICES),
@@ -103,6 +106,22 @@ function systemPrompt(rules: MeaningRules): string {
       'Most meanings need no parentheses. Never use them to explain the English or say it in other ' +
         'words, even where the dictionary does: “now”, not “now (at this time)”.',
     ]),
+    // *Rejected: asking for a phrase only where one is needed, because Claude judges that better with the
+    // phrase in front of it.*
+    section('A picture for each meaning:', [
+      'The learner also puts a picture of each meaning on the card, which they find with an image ' +
+        'search. It searches for the first few words of the meaning, without its parentheses, ' +
+        'unless you suggest something better.',
+      'In `phrase`, write what to search for to find a picture that shows the meaning to someone ' +
+        'who can’t read: what would be in the photo, in two to five plain English words, such as ' +
+        '“person running for train” for “late”. For a thing that can be seen, that may be just ' +
+        'its name.',
+      'Set `replacesEnglish` to false only where the meaning’s own first words name something a ' +
+        'camera can see, such as “horse” or “kitchen”, because searching for them already works. ' +
+        'Set it to true for anything else, however simple the word is: nobody can take a photo of ' +
+        '“late”, “idea” or “very”. Also set it to true where those words alone would mostly find ' +
+        'pictures of something else, as “bat” does for the animal. When unsure, set it to true.',
+    ]),
     section('For each meaning:', [
       '`from`: the number of the learner’s line it is about, or null.',
       '`definitions`: the numbers of the dictionary definitions it is drawn from, always an ' +
@@ -114,6 +133,7 @@ function systemPrompt(rules: MeaningRules): string {
         'to tell it from the others.',
       '`rewording`: only for one of the learner’s lines that needs it, the English you would give it, ' +
         'written as the deck writes it. Otherwise, leave it out.',
+      '`imageSearch`: for every meaning, its `phrase` and `replacesEnglish`.',
       ...rules.answerFields,
     ]),
   ].join('\n\n');
@@ -215,8 +235,9 @@ function separateWordings(
 /**
  * What of `answer` passes the guards, with Claude's 1-based numbers turned into indices among the
  * request's rows and definitions. A meaning whose English fails is dropped, and so is one only from
- * definitions that are covered. A note, a rewording or a separate wording that fails is left off. A
- * meaning Claude gives both a row and a definition becomes one for each, since each has a line.
+ * definitions that are covered. A note, a rewording, an image search or a separate wording that fails is
+ * left off. A meaning Claude gives both a row and a definition becomes one for each, since each has a
+ * line.
  */
 export function toMeaningSuggestions(
   answer: Answer,
@@ -229,6 +250,7 @@ export function toMeaningSuggestions(
       english,
       separately,
       rewording,
+      imageSearch,
       preposition,
       note,
     }): SuggestedMeaning[] => {
@@ -242,6 +264,10 @@ export function toMeaningSuggestions(
         english: english.trim(),
         ...(preposition && { preposition }),
         ...(note != null && isPlainLine(note) ? { note: note.trim() } : {}),
+        ...(imageSearch !== undefined &&
+          isEnglishLine(imageSearch.phrase) && {
+            imageSearch: { ...imageSearch, phrase: imageSearch.phrase.trim() },
+          }),
       };
       const onRow =
         fromRowIndex === undefined

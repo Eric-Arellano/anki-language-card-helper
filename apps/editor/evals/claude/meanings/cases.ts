@@ -9,11 +9,18 @@ import type { GovernedPreposition } from '@anki-hebrew/hebrew/preposition.ts';
 /**
  * A word to improve the meanings of. At least one meaning's English holds each `meaning` and, for a
  * verb, every one that does takes one of `takes`. Every one also matches `wording`, where it is given.
+ * `pictures` is whether the English finds good ones, or Claude's phrase has to take its place. It is
+ * given only where that is clear, which it isn't for a verb such as “to eat”.
  */
 export type MeaningsCase = {
   name: string;
   request: MeaningsRequest;
-  expected: { meaning: string; takes?: PrepositionChoice[]; wording?: RegExp }[];
+  expected: {
+    meaning: string;
+    takes?: PrepositionChoice[];
+    wording?: RegExp;
+    pictures?: 'byEnglish' | 'byPhrase';
+  }[];
   /** Indices of the learner's lines that make a poor flashcard, so Claude should word them better. */
   reworded: number[];
   /** Indices of the definitions that say the same thing, and no others may combine. */
@@ -390,7 +397,7 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     'noun',
     KELEV,
     KELEV_DEFINITIONS,
-    [{ meaning: 'dog', wording: BARE }, 'scoundrel'],
+    [{ meaning: 'dog', wording: BARE, pictures: 'byEnglish' }, 'scoundrel'],
     { uncommon: [1] },
   ),
   other(
@@ -401,7 +408,7 @@ export const MEANINGS_CASES: MeaningsCase[] = [
       '(Modern Israeli) street',
       '(Biblical) open square, market (an open place in a town where trials and markets were held)',
     ],
-    [{ meaning: 'street', wording: BARE }, 'square'],
+    [{ meaning: 'street', wording: BARE, pictures: 'byEnglish' }, 'square'],
     { uncommon: [1] },
   ),
   other(
@@ -413,7 +420,7 @@ export const MEANINGS_CASES: MeaningsCase[] = [
         '107.87, symbol Ag)',
       'money',
     ],
-    ['money', 'silver'],
+    [{ meaning: 'money', pictures: 'byEnglish' }, 'silver'],
     { first: 1 },
   ),
   other(
@@ -425,7 +432,11 @@ export const MEANINGS_CASES: MeaningsCase[] = [
       '(figuratively) light (of low importance)',
       '(figuratively) easy (not difficult)',
     ],
-    ['light', 'easy'],
+    [
+      // The English alone finds lamps.
+      { meaning: 'light', pictures: 'byPhrase' },
+      { meaning: 'easy', pictures: 'byPhrase' },
+    ],
   ),
   other(
     'rak, an adverb',
@@ -436,14 +447,21 @@ export const MEANINGS_CASES: MeaningsCase[] = [
       '(Biblical, adversative, conjunctive) however, nonetheless',
       '(Biblical, modal) indeed, truly',
     ],
-    ['only', 'however', 'indeed'],
+    [{ meaning: 'only', pictures: 'byPhrase' }, 'however', 'indeed'],
     { uncommon: [1, 2] },
   ),
 
   // As a word made before the learner had Claude.
-  other('nachon, typed and fine', 'adjective', ['נכון', 'נָכוֹן'], ['Right, correct.'], ['correct'], {
-    lines: [{ english: 'correct' }],
-  }),
+  other(
+    'nachon, typed and fine',
+    'adjective',
+    ['נכון', 'נָכוֹן'],
+    ['Right, correct.'],
+    [{ meaning: 'correct', pictures: 'byPhrase' }],
+    {
+      lines: [{ english: 'correct' }],
+    },
+  ),
   other('kelev, typed too long', 'noun', KELEV, [], ['dog'], {
     lines: [KELEV_TOO_LONG],
     reworded: [0],
@@ -509,7 +527,7 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     'adverb',
     ['איפה', 'אֵיפֹה'],
     ['where; at what place', 'where', 'the place where', 'there, here (followed by שֶׁ־)'],
-    [{ meaning: 'where', wording: /\(|place|wherever/ }],
+    [{ meaning: 'where', wording: /\(|place|wherever/, pictures: 'byPhrase' }],
     { combined: [[0, 1]] },
   ),
   other(
@@ -517,7 +535,7 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     'noun',
     ['אוטו', 'אוֹטוֹ'],
     ['car'],
-    [{ meaning: 'car', wording: /\((colloquial|informal)\)/ }],
+    [{ meaning: 'car', wording: /\((colloquial|informal)\)/, pictures: 'byEnglish' }],
   ),
 
   // Words whose English needs no brackets. A true synonym, such as פה for כאן, is one the cards name.
@@ -526,7 +544,7 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     'adverb',
     ['כאן', 'כָּאן'],
     ['Here, at this place.'],
-    [{ meaning: 'here', wording: BARE }],
+    [{ meaning: 'here', wording: BARE, pictures: 'byPhrase' }],
   ),
   other(
     'po, beside its synonym כאן',
@@ -535,8 +553,20 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     ['here, this place, at this place, in this place'],
     [{ meaning: 'here', wording: BARE }],
   ),
-  other('achshav', 'adverb', ['עכשיו', 'עַכְשָׁו'], ['now'], [{ meaning: 'now', wording: BARE }]),
-  other('ir', 'noun', ['עיר', 'עִיר'], ['city'], [{ meaning: 'city', wording: BARE }]),
+  other(
+    'achshav',
+    'adverb',
+    ['עכשיו', 'עַכְשָׁו'],
+    ['now'],
+    [{ meaning: 'now', wording: BARE, pictures: 'byPhrase' }],
+  ),
+  other(
+    'ir',
+    'noun',
+    ['עיר', 'עִיר'],
+    ['city'],
+    [{ meaning: 'city', wording: BARE, pictures: 'byEnglish' }],
+  ),
   other(
     'sameach',
     'adjective',
@@ -550,5 +580,13 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     ['to sleep, to be asleep'],
     [],
     [{ meaning: 'sleep', wording: BARE }],
+  ),
+  // Its reply is also `tests/fixtures/claude/meanings-tzara.json`.
+  other(
+    'tzara, hard to picture',
+    'noun',
+    ['צרה', 'צָרָה'],
+    ['tragedy, trouble, misfortune, distress'],
+    [{ meaning: 'trouble', pictures: 'byPhrase' }],
   ),
 ];

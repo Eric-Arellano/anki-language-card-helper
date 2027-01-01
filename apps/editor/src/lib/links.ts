@@ -1,3 +1,9 @@
+import {
+  currentImageSearch,
+  isBlankMeaning,
+  linesOnCard,
+  type MeaningLine,
+} from '@anki-hebrew/card/meanings/line.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { toComparisonKey } from '@anki-hebrew/hebrew/normalize.ts';
 
@@ -60,12 +66,19 @@ function searchableSynonyms(english: string): string[] {
 }
 
 /**
- * What to search images for, given the word's meanings: each one's first synonym, since a link for
- * every synonym would be a dozen for some verbs. Meanings that only their brackets tell apart share
- * a search.
+ * What to search images for, for each meaning on the card: what Claude suggested, or else its first
+ * synonym, since a link for every synonym would be a dozen for some verbs. Meanings with the same
+ * search share it, as those that only their brackets tell apart can.
  */
-export function meaningImageSearches(meanings: readonly string[]): string[] {
-  const searches = meanings.map((meaning) => searchableSynonyms(meaning)[0] ?? meaning.trim());
+// *Rejected: showing Claude's search beside the synonym, because a verb with four meanings could have
+// nine links.*
+export function meaningImageSearches(meanings: readonly MeaningLine[]): string[] {
+  const searches = linesOnCard(meanings)
+    .filter((line) => !isBlankMeaning(line))
+    .map(
+      (line) =>
+        currentImageSearch(line) ?? searchableSynonyms(line.english)[0] ?? line.english.trim(),
+    );
   return [...new Set(searches)];
 }
 

@@ -68,7 +68,12 @@ export function withMeaningsImproved(
       ? improvedLine(about, each, combined, starts)
       : addedLine(each, combined, { starts, isSaved });
     const from = isKept ? about : (combined.find(({ checked }) => checked) ?? about);
-    return { line, rank, was: from === undefined ? lines.length : lines.indexOf(from), combined };
+    return {
+      line: withImageSearch(line, each, asked),
+      rank,
+      was: from === undefined ? lines.length : lines.indexOf(from),
+      combined,
+    };
   });
   const gone = new Set<MeaningLine>(improved.flatMap(({ combined }) => combined));
   const untouched = lines.flatMap((line, was) =>
@@ -208,6 +213,29 @@ function improvedLine(
     claude: { ...claude, english },
     ...wiktionarysWording(definitions, english),
     ...partsOf(line.key, definitions, alone),
+  };
+}
+
+// In place of any from an earlier answer. Its wordings are those Claude was asked about or gave, so that
+// it isn't used for a line the learner edited while Claude answered.
+function withImageSearch<Line extends MeaningLine>(
+  line: Line,
+  { suggestion, definitions }: Placed,
+  asked: MeaningsRequest,
+): Line {
+  const { imageSearch: _, ...claude } = line.claude ?? {};
+  const { english, rewording, fromRowIndex, imageSearch } = suggestion;
+  if (!imageSearch?.replacesEnglish) return { ...line, claude };
+  const row = fromRowIndex === undefined ? undefined : asked.meanings[fromRowIndex]?.english;
+  const wordings = [english, rewording, row, ...definitions].filter(
+    (wording) => wording !== undefined,
+  );
+  return {
+    ...line,
+    claude: {
+      ...claude,
+      imageSearch: { phrase: imageSearch.phrase, wordings: [...new Set(wordings)] },
+    },
   };
 }
 
