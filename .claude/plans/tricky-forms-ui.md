@@ -161,8 +161,8 @@ Only my Claude account can open it. Where it differs from this plan, the plan wi
   whether the deck has a compound's first word, as it waits for the Reading hint.
 - `draft.ts` leaves out the app's own text when it compares drafts, as `withoutFoundAudio` does for a recording.
 - “Offer” no longer fits, so `TrickyFormOffer` and `trickyFormOffers` are renamed for a form that was found.
-- **For now, a feminine's irregular plural blocks the save until the learner writes its English**, as אִמָּהוֹת does for אב.
-  “Find a feminine that sounds different” in `detect-tricky-forms.md` writes it, so land that first if it is ready.
+- **A feminine's irregular plural blocks the save where the app has no English for it**, as it has none for אִמָּהוֹת until the
+  learner picks the entry for אב, or where Wiktionary has no entry for the feminine.
 - `writing-for-learners.md` gains the rule: the card helper fills in what it can, and the learner reviews it. What it can't
   fill in blocks the save, and the message says how to go on without it.
 - The site: “Practice an irregular form” says that the card helper makes the card. Take `extras-tricky-form` again with

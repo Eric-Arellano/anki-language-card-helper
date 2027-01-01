@@ -16,6 +16,7 @@ import {
   type TrickyFormOffer,
   takesTrickyForms,
 } from '@anki-hebrew/card/tricky-forms.ts';
+import type { DictionaryEntry } from '@anki-hebrew/dictionary/types.ts';
 import { toLookupKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import {
   includesPointedText,
@@ -56,14 +57,17 @@ export type ShownTrickyForm = {
 export function createTrickyForms({
   draft,
   held,
+  entry,
   anki,
 }: {
   draft: CardDraft;
   // The word as Anki holds it.
   held: () => Held<CardDraft>;
+  // The word's own in Wiktionary, once known.
+  entry: () => DictionaryEntry | undefined;
   anki: AnkiReadClient;
 }) {
-  const offers = $derived(trickyFormOffers(draft.inputs));
+  const offers = $derived(trickyFormOffers(draft.inputs, entry()));
   let uses: readonly [Use | undefined, Use | undefined] = $state.raw(
     untrack(() => [useAtStart(0), useAtStart(1)]),
   );

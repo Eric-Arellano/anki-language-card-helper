@@ -51,6 +51,10 @@ carry as comments.
   and cards already in a deck get the line. It says nothing where it can't tell, such as for a noun of
   both genders. *Rejected: writing the reason into the answer, because the computer voice would read it
   aloud. Rejected: a new field, because it needs a full sync.*
+- **It also says how a feminine sounds different**, as in “The first vowel changes from כֶּלֶב.” Without the line,
+  the learner has to spot the difference in the niqqud. The Styling only looks for certain vowels in each word, where
+  `changedFeminine` compares the two, so it says nothing for דֹּב → דֻּבָּה. Its rule was checked against every noun
+  and adjective in Wiktionary, so check it again after changing it.
 - **Only a verb's tricky form lists `Forms`**, so that “I will go” also shows “he will go”. A noun's
   would mostly repeat the answer.
 - **A tricky form's front says which words it isn't a form of**, from `Meanings`, which names the deck's other

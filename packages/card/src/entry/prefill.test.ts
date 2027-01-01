@@ -88,7 +88,13 @@ describe('prefillDraft', () => {
         expect(
           prefillDraft(typed, {
             ...kelev,
-            noun: { gender: undefined, plurals: [], feminineSingulars: [], femininePlurals: [] },
+            noun: {
+              gender: undefined,
+              plurals: [],
+              feminineSingulars: [],
+              femininePlurals: [],
+              feminineDefinitions: [],
+            },
           }).draft.noun,
         ).toEqual({
           gender: undefined,

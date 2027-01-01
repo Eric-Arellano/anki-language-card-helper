@@ -1,18 +1,27 @@
 // @vitest-environment jsdom
+import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
+import { loadedNote } from '#tests/real-notes.ts';
 import {
   addToDeck,
   checkTrickyForm,
+  choosePartOfSpeech,
   fillDag,
+  fillInputs,
   fillShulchan,
   imagesWidget,
   input,
   noteField,
+  pickEntry,
   renderConnectedEditor,
   typeInto,
   wholeText,
 } from './testing/editor-page.ts';
+import { foundInDictionary } from './testing/stub-addon.ts';
+
+const kelevEntry = realEntry('כלב', 'noun');
+const OFFER_OF_KALBA = 'Add a card for כַּלְבָּה, “dog (female)”';
 
 const NO_ENGLISH = wholeText(
   "Write the English for שֻׁלְחָנוֹת טוֹבִים. Without the English, Anki won't make the card.",
@@ -51,6 +60,41 @@ describe('CardEditor', () => {
       expect(
         screen.getByRole('group', { name: "אִמָּהוֹת isn't just אֵם with a plural ending." }),
       ).toBeTruthy();
+    });
+
+    test('offer a feminine that sounds different, with the English of its own entry', async () => {
+      await renderConnectedEditor({ lookup: foundInDictionary(kelevEntry) });
+      await pickEntry(kelevEntry);
+      const offer = within(
+        screen.getByRole('group', { name: 'כַּלְבָּה starts with a different vowel from כֶּלֶב.' }),
+      );
+      expect(offer.getByRole('checkbox', { name: OFFER_OF_KALBA })).toBeTruthy();
+    });
+
+    test('find that English for a word in Anki without a pick', async () => {
+      const note = loadedNote('כלב');
+      await renderConnectedEditor(
+        { lookup: foundInDictionary(kelevEntry) },
+        {
+          ...note,
+          fields: {
+            ...note.fields,
+            'Part of speech': 'noun',
+            'Tricky form 1 prompt': '',
+            'Tricky form 1 answer': '',
+          },
+        },
+      );
+      expect(await screen.findByRole('checkbox', { name: OFFER_OF_KALBA })).toBeTruthy();
+    });
+
+    test('offer an adjective’s feminine whose “o” becomes “u”', async () => {
+      await renderConnectedEditor();
+      await fillInputs({ word: 'מתוק', wordPointed: 'מָתוֹק', gloss: 'sweet' });
+      await choosePartOfSpeech('Adjective');
+      await typeInto(input('Feminine singular, with niqqud'), 'מְתוּקָה');
+      const why = 'מְתוּקָה is said with “u”, but מָתוֹק is said with “o”.';
+      expect(screen.getByRole('group', { name: why })).toBeTruthy();
     });
 
     test('ask for the English of a checked form that has none', async () => {

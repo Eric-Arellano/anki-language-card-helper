@@ -97,7 +97,12 @@ const lookup = createWordLookup({
 // What everything but the lookup goes by, since the word typed may be English.
 const word = $derived(hebrewWord(draft.inputs));
 const optionalFields = createOptionalFields({ draft, inAnki: opened?.draft });
-const trickyFormsState = createTrickyForms({ draft, held: () => held, anki: readOnlyAnki });
+const trickyFormsState = createTrickyForms({
+  draft,
+  held: () => held,
+  entry: () => lookup.entry,
+  anki: readOnlyAnki,
+});
 const ankiSetup = createAnkiSetup();
 
 // What the save bar reviews and saves. Each edit makes another rather than changing this one, so a

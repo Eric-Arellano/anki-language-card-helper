@@ -109,21 +109,24 @@ Tried in throwaway collections on Anki 26.09.5:
 - **The back already names the word in its gender's color, without טוב.** For a verb it shows the infinitive and past, then the
   present and future, which is where “he” shows.
 
-## PR 1: Find a feminine that sounds different
+## PR 1 (done): Find a feminine that sounds different
 
 - One function compares a masculine and its feminine, for nouns and adjectives. It flags “o” that becomes “u”, and a first
-  segol that becomes another sound. A segol that becomes a tsere isn't flagged, since both are “e”.
+  segol that becomes another sound. A segol that becomes a tsere isn't flagged, since both are “e”. Nor is one that becomes a
+  shva, as in גֶּבֶר → גְּבֶרֶת, since the “e” still comes first.
 - A feminine that is another word, such as אם for אב or בת זוג for בן זוג, isn't one. The site already tells the learner to add it
   as its own word. Its letters show it: they aren't the masculine's with an ending added.
-- The English for a noun is the first definition of the feminine's own entry, which `dictionary-entry.ts` already reads for its plural. So
-  כלבה needs an entry, picked or found by `onlyEntryFor`. An adjective's is the meaning with
+- The English for a noun is the first synonym in the feminine's own entry, which `dictionary-entry.ts` already reads for its plural. So
+  כלבה needs an entry, picked or found by `onlyEntryFor`. `trickyFormOffers` now takes the word's entry, which is `entry` in
+  `word-lookup.svelte.ts` for a word in the deck too. An adjective's is the meaning with
   “(feminine)” after its first synonym: “sweet (feminine): having a pleasant taste”.
 - A feminine's own irregular plural, which today has blank English, gets the same treatment.
 - The reasons: “כַּלְבָּה starts with a different vowel from כֶּלֶב.” “אֲדֻמָּה is said with “u”, but אָדֹם is said with “o”.”
 - The card's back says it too, under “a form of כֶּלֶב”: “The first vowel changes from כֶּלֶב.” An adjective's says “The “o” changes to
   “u”.” Without it, the learner has to spot the difference in the niqqud.
   - The Styling can't compare two words, only check each for certain vowels. So a noun gets the line when the masculine has a segol, and
-    the feminine ends in ־ָה and has none. An adjective gets it when the masculine has an “o” and the feminine a “u”.
+    the feminine ends in ־ָה and has none. An adjective gets it when the masculine has an “o” and the feminine a “u”. Each rule also
+    leaves out the words it got wrong in the index, such as כֹּמֶר and מְנַקֶּה. `.why-tricky` now has the word and its part of speech.
   - Run that rule over the index's common words before it ships, and compare it with the function above. A word that the Styling can't
     tell, such as דוב, gets no line.
   - The tricky form backs and the Styling get a new recorded version, and `note-type/README.md` the decision.

@@ -181,47 +181,97 @@ test.describe('with a card for the future of ללכת', () => {
   });
 });
 
-// Only a browser runs the Styling that picks the line, so this checks it here, without an image each.
-test('a tricky form says why only when the ending of its plural misleads', async ({
-  page,
-  sandbox,
-}) => {
-  await openCard(page, sandbox.url, { word: 'כלב', cardType: 'Tricky form 1' }, 'back');
-  async function why(gender: string, form: string): Promise<string> {
+// Only a browser runs the Styling that picks the line, so these check it here, without an image each.
+test.describe('a tricky form says why', () => {
+  test.beforeEach(async ({ page, sandbox }) => {
+    await openCard(page, sandbox.url, { word: 'כלב', cardType: 'Tricky form 1' }, 'back');
+  });
+
+  async function why(
+    page: Page,
+    data: { partOfSpeech: 'noun' | 'adjective'; gender: string; word: string; form: string },
+  ): Promise<string> {
     return await page.locator('.why-tricky').evaluate(
       (element: HTMLElement, data) => {
         Object.assign(element.dataset, data);
         return getComputedStyle(element, '::after').content;
       },
       // As Anki stores a field.
-      { gender, form: form.normalize('NFC') },
+      { ...data, word: data.word.normalize('NFC'), form: data.form.normalize('NFC') },
     );
   }
 
-  const masculine = '"The noun is masculine, but its plural ends in ־וֹת."';
-  expect(await why('m', 'שֻׁלְחָנוֹת טוֹבִים')).toBe(masculine);
-  expect(await why('m', 'שְׂדוֹת תְּעוּפָה טוֹבִים')).toBe(masculine);
-  const feminine = '"The noun is feminine, but its plural ends in ־ים."';
-  expect(await why('f', 'עָרִים טוֹבוֹת')).toBe(feminine);
-  expect(await why('f', 'חִטִּים טוֹבוֹת')).toBe(feminine);
-  const dual = '"The noun is feminine, but its plural ends in ־ַיִם."';
-  expect(await why('f', 'כְּנָפַיִם טוֹבוֹת')).toBe(dual);
-  expect(await why('f', 'שִׁנַּיִם טוֹבוֹת')).toBe(dual);
+  test('only when the ending of its plural misleads', async ({ page }) => {
+    async function whyPlural(gender: string, word: string, form: string): Promise<string> {
+      return await why(page, { partOfSpeech: 'noun', gender, word, form });
+    }
 
-  for (const [gender, form] of [
-    // A regular plural, and one whose letters change.
-    ['m', 'כְּלָבִים טוֹבִים'],
-    ['m', 'בָּתִּים'],
-    // A regular plural, with a second word that ends like the other gender.
-    ['f', 'חֲנוּיוֹת סְפָרִים טוֹבוֹת'],
-    ['m', 'בָּתֵּי כְּנֵסִיּוֹת טוֹבִים'],
-    // A noun of both genders.
-    ['mf', 'רוּחוֹת טוֹבִים'],
-    // A feminine's own plural, on the card of its masculine.
-    ['m', 'נָשִׁים טוֹבוֹת'],
-  ] as const) {
-    expect(await why(gender, form), form).toBe('none');
-  }
+    const masculine = '"The noun is masculine, but its plural ends in ־וֹת."';
+    expect(await whyPlural('m', 'שֻׁלְחָן', 'שֻׁלְחָנוֹת טוֹבִים')).toBe(masculine);
+    expect(await whyPlural('m', 'שְׂדֵה תְּעוּפָה', 'שְׂדוֹת תְּעוּפָה טוֹבִים')).toBe(masculine);
+    const feminine = '"The noun is feminine, but its plural ends in ־ים."';
+    expect(await whyPlural('f', 'עִיר', 'עָרִים טוֹבוֹת')).toBe(feminine);
+    expect(await whyPlural('f', 'חִטָּה', 'חִטִּים טוֹבוֹת')).toBe(feminine);
+    const dual = '"The noun is feminine, but its plural ends in ־ַיִם."';
+    expect(await whyPlural('f', 'כָּנָף', 'כְּנָפַיִם טוֹבוֹת')).toBe(dual);
+    expect(await whyPlural('f', 'שֵׁן', 'שִׁנַּיִם טוֹבוֹת')).toBe(dual);
+
+    for (const [gender, word, form] of [
+      // A regular plural, and one whose letters change.
+      ['m', 'כֶּלֶב', 'כְּלָבִים טוֹבִים'],
+      ['m', 'בַּיִת', 'בָּתִּים'],
+      // A regular plural, with a second word that ends like the other gender.
+      ['f', 'חֲנוּת סְפָרִים', 'חֲנוּיוֹת סְפָרִים טוֹבוֹת'],
+      ['m', 'בֵּית כְּנֵסֶת', 'בָּתֵּי כְּנֵסִיּוֹת טוֹבִים'],
+      // A noun of both genders.
+      ['mf', 'רוּחַ', 'רוּחוֹת טוֹבִים'],
+      // A feminine's own plural, on the card of its masculine.
+      ['m', 'אִישׁ', 'נָשִׁים טוֹבוֹת'],
+    ] as const) {
+      expect(await whyPlural(gender, word, form), form).toBe('none');
+    }
+  });
+
+  test('only when a vowel of its feminine changes', async ({ page }) => {
+    async function whyFeminine(
+      partOfSpeech: 'noun' | 'adjective',
+      word: string,
+      form: string,
+    ): Promise<string> {
+      const gender = partOfSpeech === 'noun' ? 'm' : '';
+      return await why(page, { partOfSpeech, gender, word, form });
+    }
+
+    // The sin dot of כִּבְשָׂה comes between its last vowel and the ה, as the dagesh of כַּלְבָּה does.
+    for (const [word, form] of [
+      ['כֶּלֶב', 'כַּלְבָּה'],
+      ['כֶּבֶשׂ', 'כִּבְשָׂה'],
+    ] as const) {
+      // `getComputedStyle` gives the word as a string of its own or joined, by the browser.
+      const line = (await whyFeminine('noun', word, form)).replaceAll('" "', '');
+      expect(line).toBe(`"The first vowel changes from ${word.normalize('NFC')}."`);
+    }
+    const changedO = '"The “o” changes to “u”."';
+    expect(await whyFeminine('adjective', 'אָדֹם', 'אֲדֻמָּה')).toBe(changedO);
+    expect(await whyFeminine('adjective', 'מָתוֹק', 'מְתוּקָה')).toBe(changedO);
+
+    for (const [partOfSpeech, word, form] of [
+      ['noun', 'חָתוּל', 'חֲתוּלָה'],
+      // Only the ending changes.
+      ['noun', 'מְנַקֶּה', 'מְנַקָּה'],
+      // The segol isn't the first vowel.
+      ['noun', 'כֹּמֶר', 'כׇּמְרָה'],
+      // A compound's plural, whose second word ends like a feminine.
+      ['noun', 'פֶּשַׁע מִלְחָמָה', 'פִּשְׁעֵי מִלְחָמָה'],
+      // One that the Styling can't tell.
+      ['noun', 'דֹּב', 'דֻּבָּה'],
+      ['adjective', 'גָּדוֹל', 'גְּדוֹלָה'],
+      // An “o” and a “u” in both.
+      ['adjective', 'פּוֹפּוּלָרִי', 'פּוֹפּוּלָרִית'],
+    ] as const) {
+      expect(await whyFeminine(partOfSpeech, word, form), form).toBe('none');
+    }
+  });
 });
 
 // Slang that Wiktionary lacks, so its cards show the answer without niqqud and have nothing to play.

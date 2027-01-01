@@ -128,6 +128,13 @@ code#typeans { font-family: inherit; font-size: 1.1em; }
 .why-tricky[data-gender="f"][data-form*="ים "][data-form$="טוֹבוֹת"]:not([data-form*="וֹת "])::after { content: "The noun is feminine, but its plural ends in ־ים."; }
 .why-tricky[data-gender="f"][data-form*="יִם "][data-form$="טוֹבוֹת"]:not([data-form*="וֹת "])::after { content: "The noun is feminine, but its plural ends in ־ַיִם."; }
 
+/* Why a feminine sounds different, worked out from the vowels in each word: 5B6 is a segol, 5B9 a holam and
+   5BB a qubuts. The Styling can't tell which letter a vowel is on. So a noun like כֹּמֶר, whose segol isn't
+   first, gets no line, nor one like מְנַקֶּה, whose ending alone changes. Before the last ה, a dagesh, or a shin or
+   sin dot, comes after the qamats, as in כַּלְבָּה and כִּבְשָׂה. */
+.why-tricky[data-gender="m"][data-word*="\5B6"]:not([data-word*="\5B9"], [data-word$="ה"]):is([data-form$="ָה"], [data-form$="ָּה"], [data-form$="ָׁה"], [data-form$="ָׂה"]):not([data-form*="\5B6"], [data-form*=" "])::after { content: "The first vowel changes from " attr(data-word) "."; }
+.why-tricky[data-part-of-speech="adjective"][data-word*="\5B9"]:not([data-word*="\5BB"], [data-word*="וּ"]):is([data-form*="\5BB"], [data-form*="וּ"])::after { content: "The “o” changes to “u”."; }
+
 .forms { font-size: .85em; opacity: .8; margin: .3em 0; line-height: 1.5; }
 .binyan-and-root { font-size: .75em; opacity: .65; margin: .2em 0; }
 

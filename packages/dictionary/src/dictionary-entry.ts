@@ -10,7 +10,7 @@ import {
   type QueryEntries,
   rowsFiledUnder,
 } from './entries.ts';
-import type { DictionaryEntry } from './types.ts';
+import type { DictionaryEntry, FeminineDefinition } from './types.ts';
 
 // `counterpartRows` are the index's rows for the lemmas' feminines.
 function toDictionaryEntry(
@@ -30,7 +30,11 @@ function toDictionaryEntry(
   };
   const partOfSpeech = partOfSpeechOf(lemma.pos);
   switch (partOfSpeech) {
-    case 'noun':
+    case 'noun': {
+      const counterparts = facts.feminines.map((feminine) => ({
+        feminine,
+        entries: counterpartEntries(counterpartRows, lemma, feminine),
+      }));
       return {
         ...shared,
         partOfSpeech,
@@ -42,10 +46,14 @@ function toDictionaryEntry(
           feminineSingulars: facts.feminines,
           femininePlurals: uniquePointedText([
             ...facts.femininePlurals,
-            ...counterpartPlurals(counterpartRows, lemma),
+            ...counterparts.flatMap(({ entries }) =>
+              entries.flatMap((entry) => entry.facts.plurals),
+            ),
           ]),
+          feminineDefinitions: counterparts.flatMap(feminineDefinition),
         },
       };
+    }
     case 'verb':
       return {
         ...shared,
@@ -98,22 +106,32 @@ export async function toDictionaryEntries(
   return lemmas.map((lemma) => toDictionaryEntry(counterpartRows, lemma));
 }
 
-// A masculine noun almost never lists its feminine counterpart's plural: that is on the
-// feminine's own entry, the one whose `m` names this noun. `חתולה` has two entries, and only
-// `חֲתוּלָה` names `חָתוּל`.
-function counterpartPlurals(
+// The entries of `masculine`'s `feminine`, which hold what the masculine's own entry almost never does:
+// the feminine's plural, and what it means. Each names this noun in its `m`. `חתולה` has two entries,
+// and only `חֲתוּלָה` names `חָתוּל`.
+function counterpartEntries(
   counterpartRows: readonly IndexRow[],
-  masculine: IndexedEntry,
-): string[] {
-  const { pointed } = masculine;
+  { pointed }: IndexedEntry,
+  feminine: string,
+): IndexedEntry[] {
   if (pointed === null) return [];
-  return masculine.facts.feminines.flatMap((feminine) =>
-    entriesWithKey(counterpartRows, 'key', toLookupKey(feminine))
-      .filter(
-        (entry) =>
-          entry.pos === 'noun' &&
-          entry.facts.masculines.some((named) => isSamePointedText(named, pointed)),
-      )
-      .flatMap((entry) => entry.facts.plurals),
+  return entriesWithKey(counterpartRows, 'key', toLookupKey(feminine)).filter(
+    (entry) =>
+      entry.pos === 'noun' &&
+      entry.facts.masculines.some((named) => isSamePointedText(named, pointed)),
   );
+}
+
+// None where its entries start with different definitions, since only the learner knows which they mean.
+function feminineDefinition({
+  feminine,
+  entries,
+}: {
+  feminine: string;
+  entries: readonly IndexedEntry[];
+}): FeminineDefinition[] {
+  const [definition, ...others] = new Set(
+    entries.flatMap(({ facts }) => facts.glosses.slice(0, 1)),
+  );
+  return definition === undefined || others.length > 0 ? [] : [{ feminine, definition }];
 }
