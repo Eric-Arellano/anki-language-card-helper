@@ -17,7 +17,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { checkNote } from '#lib/ai/check.ts';
 import { writeExamples } from '#lib/ai/examples.ts';
 import { suggestMeanings } from '#lib/ai/meanings.ts';
-import { type Answer, sharedAnswersDirectory, withSavedAnswers } from './answers.ts';
+import { type Answer, sharedDirectory, withSavedAnswers } from './answers.ts';
 import { CHECK_CASES } from './check/cases.ts';
 import { gradeCheck } from './check/grade.ts';
 import { dollars } from './cost.ts';
@@ -123,7 +123,7 @@ if (pay && !process.env.ANTHROPIC_API_KEY) {
 }
 
 const claude = pay ? withPromptCache(new Anthropic().beta.messages) : undefined;
-const directory = sharedAnswersDirectory();
+const directory = sharedDirectory('claude-eval-answers');
 const answers: (Answer & { isNew: boolean })[] = [];
 const cases = (await kind.cases()).filter(({ name }) => name.includes(only));
 const results = await inPool(
@@ -151,7 +151,7 @@ if (answers.length > 0) {
   const asked = answers.filter(({ isNew }) => isNew);
   const paid = sum(asked.map(({ message }) => dollars(message.usage).paid));
   const inApp = sum(answers.map(({ message }) => dollars(message.usage).inApp));
-  const seconds = sum(answers.map((answer) => answer.seconds));
+  const seconds = sum(answers.map(({ seconds = 0 }) => seconds));
   const models = [...new Set(answers.map(({ message }) => message.model))];
   const stops = answers.flatMap(({ message: { stop_reason } }) =>
     stop_reason === 'end_turn' ? [] : [stop_reason],

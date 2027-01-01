@@ -1,4 +1,15 @@
 import type { ClaudeMessages } from '@anki-hebrew/claude/client.ts';
+import type Anthropic from '@anthropic-ai/sdk';
+
+/** `request`, with its system prompt marked as cached for `ttl`. */
+export function withCachedSystem(
+  request: Anthropic.Beta.MessageCreateParamsNonStreaming,
+  ttl?: '1h',
+): Anthropic.Beta.MessageCreateParamsNonStreaming {
+  if (typeof request.system !== 'string') return request;
+  const cache_control = { type: 'ephemeral' as const, ...(ttl && { ttl }) };
+  return { ...request, system: [{ type: 'text', text: request.system, cache_control }] };
+}
 
 /**
  * `claude`, with each system prompt cached, since an eval sends one dozens of times. A prompt can be read
@@ -9,14 +20,7 @@ export function withPromptCache(claude: ClaudeMessages): ClaudeMessages {
   return {
     async create(request) {
       const { messages: _, system, ...settings } = request;
-      const cached = {
-        ...request,
-        ...(typeof system === 'string' && {
-          system: [
-            { type: 'text' as const, text: system, cache_control: { type: 'ephemeral' as const } },
-          ],
-        }),
-      };
+      const cached = withCachedSystem(request);
       const prompt = JSON.stringify([system, settings]);
       const first = firstAnswers.get(prompt);
       if (first === undefined) {
