@@ -105,6 +105,7 @@ const saving = createSaving({
   cardTypesToSuspend: () => cardChoice.cardTypesToSuspend,
   cardTypesToUnsuspend: () => cardChoice.turnedOn,
   isBlocked: () => blocker !== undefined,
+  claudeReady: () => claudeReady,
   check,
   onsaved: (note, draft) => onsaved(note, draft),
   onloadagain: () => onloadagain(),

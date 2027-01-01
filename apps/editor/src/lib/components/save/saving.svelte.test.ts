@@ -34,6 +34,7 @@ function startReview({ shown, found }: { shown: Naming; found: Naming }) {
     cardTypesToSuspend: () => [],
     cardTypesToUnsuspend: () => [],
     isBlocked: () => false,
+    claudeReady: () => true,
     check: { checking: undefined, outdated: false, ask: async () => {}, abandon: () => {} },
     onsaved: () => {},
     onloadagain: async () => {},
