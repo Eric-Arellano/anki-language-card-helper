@@ -32,7 +32,8 @@ import {
 } from '../../evals/claude/answers.ts';
 import { dollars } from '../../evals/claude/cost.ts';
 import { collectBatches, hasPendingBatches, startBatch } from './batches.ts';
-import { type Candidate, dictionaryWord } from './candidates.ts';
+import { type Candidate, type CandidateWord, dictionaryWord } from './candidates.ts';
+import { frequentSpellings } from './frequent-spellings.ts';
 import { candidateHash, type Judgment, judge } from './judge.ts';
 import { CANDIDATES, VERDICTS } from './paths.ts';
 import { inSampleOrder, mergeVerdicts, withoutVerdict } from './verdict-list.ts';
@@ -65,11 +66,18 @@ if (!existsSync(CANDIDATES)) {
 const shared = sharedDirectory('hebrew-splits');
 const folders = { answers: join(shared, 'answers'), pending: join(shared, 'pending-batches') };
 const queryEntries = localIndex(DICTIONARY_PATHS);
+const subtitleSpellings = new Set(frequentSpellings());
 
 const candidates: Candidate[] = JSON.parse(readFileSync(CANDIDATES, 'utf8'));
 const verdictsBefore: Verdict[] = JSON.parse(readFileSync(VERDICTS, 'utf8'));
 const sample = inSampleOrder(candidates).slice(0, limit === undefined ? undefined : Number(limit));
 const open = withoutVerdict(sample, verdictsBefore);
+
+// Wiktionary lacks some everyday words, such as גול, so one that film subtitles use counts too.
+async function findWord(word: string): Promise<CandidateWord | undefined> {
+  const found = await dictionaryWord(word, queryEntries);
+  return found ?? (subtitleSpellings.has(word) ? { word, entries: [] } : undefined);
+}
 
 type Outcome =
   | { kind: 'judged'; judgment: Judgment }
@@ -96,9 +104,7 @@ async function judgeBySavedAnswers() {
   const outcomes = await Promise.all(
     open.map(async (candidate): Promise<Outcome> => {
       try {
-        const judgment = await judge(candidate, claude, (word) =>
-          dictionaryWord(word, queryEntries),
-        );
+        const judgment = await judge(candidate, claude, findWord);
         return { kind: 'judged', judgment };
       } catch (error) {
         if (error instanceof NotSavedError) return { kind: 'missing' };

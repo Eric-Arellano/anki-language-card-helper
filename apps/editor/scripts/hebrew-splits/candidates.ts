@@ -19,6 +19,30 @@ export type Candidate = { english: string; words: CandidateWord[] };
 // Nobody learns these as a word with this English.
 const NOT_WORDS: readonly string[] = ['character', 'name', 'prefix', 'root', 'suffix'];
 
+// Well-known splits that no two common words share, since Wiktionary words them differently: לבקש is “to ask
+// for”. One common word is enough to ask about these, and Claude adds the other.
+const KNOWN_SPLITS: readonly string[] = [
+  'can',
+  'change',
+  'floor',
+  'free',
+  'hot',
+  'late',
+  'to ask',
+  'to call',
+  'to lend',
+  'to practice',
+  'to rent',
+  'to wash',
+];
+
+/** The Hebrew spellings common enough to ask about. */
+export type CommonSpellings = {
+  words: readonly string[];
+  /** Spellings that count only as a verb’s infinitive, which is rarer than the verb. */
+  infinitives: readonly string[];
+};
+
 function typedSpelling(entry: DictionaryEntry): string {
   const infinitive =
     entry.partOfSpeech === 'verb'
@@ -71,16 +95,26 @@ export async function dictionaryWord(
 }
 
 /**
- * Each English sense that two or more words spelled as in `commonSpellings` give, with the definitions
- * that give it, in alphabetical order.
+ * Each English sense that two or more of the common words give, or one for `KNOWN_SPLITS`, with the
+ * definitions that give it, in alphabetical order.
  */
 export async function findCandidates(
-  commonSpellings: readonly string[],
+  { words: commonWords, infinitives }: CommonSpellings,
   queryEntries: QueryEntries,
 ): Promise<Candidate[]> {
   const found = new Map<number, DictionaryEntry>();
-  for (const spelling of commonSpellings) {
+  for (const spelling of commonWords) {
     for (const entry of await entriesSpelled(spelling, queryEntries)) found.set(entry.id, entry);
+  }
+  for (const spelling of infinitives) {
+    for (const entry of await entriesSpelled(spelling, queryEntries)) {
+      if (
+        toLookupKey(typedSpelling(entry)) === toLookupKey(spelling) &&
+        entry.partOfSpeech === 'verb'
+      ) {
+        found.set(entry.id, entry);
+      }
+    }
   }
 
   const bySense = new Map<string, Map<string, WordEntry[]>>();
@@ -96,7 +130,7 @@ export async function findCandidates(
     }
   }
   return [...bySense]
-    .filter(([, words]) => words.size > 1)
+    .filter(([english, words]) => words.size > 1 || KNOWN_SPLITS.includes(english))
     .map(([english, words]) => ({
       english,
       words: [...words].map(([word, entries]) => ({ word, entries })),

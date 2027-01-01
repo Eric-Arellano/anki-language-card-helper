@@ -10,8 +10,16 @@ beforeAll(async () => {
 afterAll(() => index.remove());
 
 describe('findCandidates', () => {
+  async function englishOf(words: string[], infinitives: string[] = []) {
+    const candidates = await findCandidates({ words, infinitives }, localIndex(index));
+    return candidates.map(({ english }) => english);
+  }
+
   test('gives the English that two words share, with only the definitions that give it', async () => {
-    const candidates = await findCandidates(['הלך', 'טייל'], localIndex(index));
+    const candidates = await findCandidates(
+      { words: ['הלך', 'טייל'], infinitives: [] },
+      localIndex(index),
+    );
     expect(candidates).toEqual([
       {
         english: 'to walk',
@@ -42,12 +50,20 @@ describe('findCandidates', () => {
   });
 
   test('takes a verb that is common only as its infinitive', async () => {
-    const candidates = await findCandidates(['ללכת', 'טייל'], localIndex(index));
-    expect(candidates.map(({ english }) => english)).toEqual(['to walk']);
+    expect(await englishOf(['ללכת', 'טייל'])).toEqual(['to walk']);
+    expect(await englishOf(['טייל'], ['ללכת'])).toEqual(['to walk']);
+  });
+
+  test('takes a rarer spelling only as an infinitive', async () => {
+    expect(await englishOf(['טייל'], ['הלך'])).toEqual([]);
+  });
+
+  test('needs only one common word for a well-known split', async () => {
+    expect(await englishOf(['לשאול'])).toEqual(['to ask']);
   });
 
   test('needs both words to be common', async () => {
-    expect(await findCandidates(['הלך'], localIndex(index))).toEqual([]);
+    expect(await englishOf(['הלך'])).toEqual([]);
   });
 });
 

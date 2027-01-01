@@ -44,7 +44,7 @@ const BACKGROUND =
 
 const SPLIT_SYSTEM = `${BACKGROUND}
 
-You get one English meaning, and Hebrew words whose Wiktionary definitions give it. Wiktionary lists rare, old and far-fetched senses beside everyday ones, so judge by how Israelis speak today. Answer with a \`verdict\`:
+You get one English meaning, and one or more Hebrew words whose Wiktionary definitions give it. Wiktionary lists rare, old and far-fetched senses beside everyday ones, so judge by how Israelis speak today. Answer with a \`verdict\`:
 
 - “split”: everyday Hebrew uses different words for different parts of what the English says. Someone who uses the wrong one makes a mistake, or says something else.
 - “synonyms”: two or more of the words are everyday Hebrew for the English and fit the same sentences, as למה and מדוע do for “why”. They may differ in how formal or how common they are.
@@ -60,7 +60,7 @@ For a split, give \`words\`:
 
 - One word for each part, the one people say most. For each part, think first of what Israelis say, and only then look for it among the words you were given. Leave out any word that isn’t everyday Hebrew, and any that fits the same part as another.
 - \`word\`: the Hebrew without niqqud, spelled as it was given to you, and a verb as its infinitive. Add a word that you weren’t given when it is the everyday word for a part, as לבקש is for “to ask (for a favor)” beside לשאול.
-- \`part\`: a few plain English words that say which part the word is for. They go in parentheses after the English, as in “to know (a fact)” and “to know (a person)”. They go on a small flashcard, so use two to six words: name one or two typical things, not a list or an example sentence. Name only what people use this word for, and nothing for which they would as often say another word, even one you leave out. Say what it is used with or when, not another translation or how formal it is. For a grammar word, say where it goes, such as “in a question”, in words that someone who knows no grammar terms understands. No Hebrew, no parentheses and no quotation marks.
+- \`part\`: a few plain English words that say which part the word is for. They go in parentheses after the English, as in “to know (a fact)” and “to know (a person)”. They go on a small flashcard, so use two to six words: name one or two typical things, not a list or an example sentence. Name only what people use this word for, and nothing for which they would as often say another word, even one you leave out. Say what it is used with or when, not another translation or how formal it is. For a grammar word, say where it goes, such as “in a question”, or give a short example, such as “like the book which I read”. Use no grammar terms. No Hebrew, no parentheses and no quotation marks.
 
 For another verdict, \`words\` is an empty list.`;
 
@@ -79,6 +79,7 @@ Don’t object to a matter of taste, to a part that could be worded a little bet
 Answer with \`problem\`: null if the entry is right, or one short English sentence on what is wrong. When you aren’t sure that it is right, say what you doubt.`;
 
 function wordLines({ word, entries }: CandidateWord): string {
+  if (entries.length === 0) return `${word}\n- not in Wiktionary`;
   return [
     word,
     ...entries.flatMap(({ pointed, partOfSpeech, definitions }) =>
@@ -124,7 +125,7 @@ export function candidateHash(candidate: Candidate): string {
 
 export type FindWord = (word: string) => Promise<CandidateWord | undefined>;
 
-// Those of Claude's words that the dictionary has too, each once, with a part that fits in brackets.
+// Those of Claude's words that `findWord` knows, each once, with a part that fits in brackets.
 async function usableWords(
   answer: SplitAnswer,
   candidate: Candidate,
@@ -135,12 +136,10 @@ async function usableWords(
       if (!isUnpointedHebrew(word) || !isPlainLine(part)) return [];
       if (hasHebrewLetters(part) || /[()[\]]/.test(part)) return [];
       const key = toLookupKey(word);
-      const inDictionary =
+      const known =
         candidate.words.find((given) => toLookupKey(given.word) === key) ??
         (await findWord(word.trim()));
-      return inDictionary === undefined
-        ? []
-        : [{ word: inDictionary.word, part: part.trim(), found: inDictionary }];
+      return known === undefined ? [] : [{ word: known.word, part: part.trim(), found: known }];
     }),
   );
   return found

@@ -24,7 +24,7 @@ export async function fixtureCandidates(): Promise<{
     .map((line) => (JSON.parse(line) as { word: string }).word);
   const queryEntries = localIndex(index);
   return {
-    candidates: await findCandidates(titles, queryEntries),
+    candidates: await findCandidates({ words: titles, infinitives: [] }, queryEntries),
     findWord: (word) => dictionaryWord(word, queryEntries),
     remove: index.remove,
   };
