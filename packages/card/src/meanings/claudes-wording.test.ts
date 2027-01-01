@@ -126,6 +126,14 @@ describe('newFromClaude', () => {
     expect(newFromClaude([toOrder], toOrder)).toEqual({ from: [] });
   });
 
+  test('is a line Claude split from a meaning the learner typed', () => {
+    const split = offered('to tell', {
+      definitions: [],
+      claude: { english: 'to tell', splitFrom: TO_SAY },
+    });
+    expect(newFromClaude([split], split)).toEqual({ from: [TO_SAY] });
+  });
+
   test('is each line Claude split from a definition, but the one that offers its wording', () => {
     expect(newFromClaude([toSay, toTell], toTell)).toEqual({ from: [TO_SAY] });
     expect(newFromClaude([toSay, toTell], toSay)).toBeUndefined();

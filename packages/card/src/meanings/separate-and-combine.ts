@@ -38,18 +38,19 @@ function noteOnPart(
 }
 
 /**
- * The lines separated along with `line`, itself among them, while they are next to each other. None
- * once another line is between them, or for a line that wasn't separated.
+ * Those of `rows`, the lines on the card, that were separated along with `line`, itself among them,
+ * while they are next to each other. None once another row is between them, for one left alone, or for
+ * a line that wasn't separated.
  */
 export function separatedLines(
-  lines: readonly MeaningLine[],
+  rows: readonly MeaningLine[],
   line: MeaningLine,
 ): readonly OfferedLine[] {
-  const separated = separatedWith(lines, line);
-  const [first] = separated;
-  if (first === undefined) return [];
-  const start = lines.indexOf(first);
-  return separated.every((part, index) => lines[start + index] === part) ? separated : [];
+  const separated = separatedWith(rows, line);
+  const [first, ...others] = separated;
+  if (first === undefined || others.length === 0) return [];
+  const start = rows.indexOf(first);
+  return separated.every((part, index) => rows[start + index] === part) ? separated : [];
 }
 
 // By key, since Svelte's state gives each line a copy of its own of the line it came from.
@@ -63,7 +64,7 @@ function separatedWith(lines: readonly MeaningLine[], line: MeaningLine): Offere
 
 /**
  * The lines with those separated along with `line` combined again, as they were, where the first of
- * them is. The line is on the card if any of them was. It takes their preposition if they agree on
+ * them on the card is. The line is on the card if any of them was. It takes their preposition if they agree on
  * one, and otherwise keeps its own.
  */
 export function withLinesCombined(lines: readonly MeaningLine[], line: MeaningLine): MeaningLine[] {
@@ -80,8 +81,9 @@ export function withLinesCombined(lines: readonly MeaningLine[], line: MeaningLi
     ...(checked.length > 0 && !checked.some(isLearnersChoice) && { startedChecked: true }),
     parts: separated.map(asPart),
   };
+  const place = checked[0] ?? separated[0];
   return lines.flatMap((other) => {
-    if (other === separated[0]) return [combined];
+    if (other === place) return [combined];
     return separated.some((part) => part === other) ? [] : [other];
   });
 }

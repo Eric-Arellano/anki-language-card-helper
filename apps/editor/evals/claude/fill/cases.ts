@@ -98,7 +98,9 @@ async function fillWord(
   const { word, wordPointed: pointed } = started;
   const asked = meaningsRequest({ partOfSpeech, word, pointed, meanings: started.meanings }, entry);
   const improved = await suggestMeanings(asked, claude);
-  const meanings = withMeaningsImproved(started.meanings, asked, improved.meanings);
+  const meanings = withMeaningsImproved(started.meanings, asked, improved.meanings, {
+    isSaved: false,
+  });
   const inputs = { ...started, meanings };
 
   const { examples = [] } = await suggest(

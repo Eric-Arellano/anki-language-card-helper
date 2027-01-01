@@ -66,7 +66,6 @@ test.describe('the guide to adding ספר', () => {
 
   test('guide-meanings', async ({ page }) => {
     await pickWiktionaryEntry(page, 'book');
-    await page.getByRole('checkbox', { name: 'book', exact: true }).check();
     await fitWindowToPage(page, HALF);
     const meanings = sectionTitled(page, 'Meanings');
     await saveBetween(meanings, meanings, 'guide-meanings');
@@ -268,7 +267,7 @@ test.describe('with Claude improving the meanings of לשמור', () => {
     await typeEnglishMeaning(page, 'to keep, guard');
     const meanings = sectionTitled(page, 'Meanings');
     await meanings.getByRole('button', { name: 'Improve with Claude' }).click();
-    await expect(meanings.getByText('Added by Claude')).toHaveCount(2);
+    await expect(meanings.getByText('Split by Claude')).toHaveCount(2);
     await fitWindowToPage(page, HALF);
     const list = meanings.getByRole('group', { name: 'English meaning', exact: true });
     await saveBetween(list, list, 'editor-claude-meanings');
@@ -297,7 +296,6 @@ test.describe('with Claude ready to check', () => {
   test('editor-claude-check-buttons', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');
     await pickWiktionaryEntry(page, 'book');
-    await page.getByRole('checkbox', { name: 'book', exact: true }).check();
     await expect(saveBar(page).getByRole('button', { name: 'Add without check' })).toBeEnabled();
     await fitWindowToPage(page, HALF);
     await saveBetween(saveBar(page), saveBar(page), 'editor-claude-check-buttons');
@@ -328,7 +326,6 @@ test.describe('with the Anthropic account out of credit', () => {
   test('editor-claude-no-credit', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');
     await pickWiktionaryEntry(page, 'book');
-    await page.getByRole('checkbox', { name: 'book', exact: true }).check();
     await saveBar(page).getByRole('button', { name: 'Check and add' }).click();
     const status = editorHeader(page).getByRole('status');
     await expect(status.getByText('is out of credit')).toBeVisible();
@@ -357,7 +354,6 @@ async function saveAudio(page: Page, name: string) {
 // As far as the last look at which cards ספר will make.
 async function reviewSefer(page: Page) {
   await pickWiktionaryEntry(page, 'book');
-  await page.getByRole('checkbox', { name: 'book', exact: true }).check();
   await saveBar(page).getByRole('button', { name: 'Add' }).click();
   await expect(saveBar(page).getByText(/will make three cards/)).toBeVisible();
 }

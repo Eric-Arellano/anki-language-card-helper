@@ -15,7 +15,7 @@ import { test } from './lib/test.ts';
 test('waits-for-a-meaning', async ({ page }) => {
   await typeWordIntoNewCard(page, 'ספר');
   await pickWiktionaryEntry(page, 'book');
-  await page.getByRole('checkbox', { name: 'book', exact: true }).uncheck();
+  await page.getByRole('button', { name: 'Remove English meaning', exact: true }).click();
   await expect(examples(page).getByText('Type the word and a meaning first.')).toBeVisible();
   await expectScreenshots(examples(page), 'waits-for-a-meaning');
 });

@@ -4,14 +4,11 @@ import type { Snippet } from 'svelte';
 let {
   id,
   label,
-  labelHidden = false,
   checked = $bindable(),
 }: {
   id?: string;
   /** Markup, where the label is more than words. */
   label: string | Snippet;
-  /** Leaves the words to screen readers, where an input beside the box already shows them. */
-  labelHidden?: boolean;
   checked: boolean;
 } = $props();
 </script>
@@ -21,7 +18,7 @@ let {
 <!-- biome-ignore lint/a11y/noLabelWithoutControl: The input is inside, and Biome can't read a label that's a snippet. -->
 <label class="flex w-fit cursor-pointer items-start gap-2">
   <!-- Beside the first line of a label that has several. -->
-  <span class={['relative grid shrink-0 place-items-center', !labelHidden && 'mt-0.5']}>
+  <span class="relative mt-0.5 grid shrink-0 place-items-center">
     <input
       {id}
       type="checkbox"
@@ -41,7 +38,7 @@ let {
       <path d="M3 8.5 6.5 12 13 4.5" />
     </svg>
   </span>
-  <span class={{ 'sr-only': labelHidden }}>
+  <span>
     {#if typeof label === 'string'}
       {label}
     {:else}

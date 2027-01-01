@@ -81,6 +81,10 @@ describe('separating a line that combines definitions', () => {
       expect(separatedLines([first, typed, second], first)).toEqual([]);
     });
 
+    test('is none for one left alone on the card', () => {
+      expect(separatedLines([typed, second], second)).toEqual([]);
+    });
+
     test('is none for a line that wasn’t separated', () => {
       expect(separatedLines([typed, first, second], typed)).toEqual([]);
       expect(separatedLines([toSit], toSit)).toEqual([]);
@@ -88,9 +92,11 @@ describe('separating a line that combines definitions', () => {
   });
 
   describe('withLinesCombined', () => {
-    test('gives back the line as it was, where the first of them is', () => {
+    test('gives back the line as it was, where the first of them on the card is', () => {
       const [first, second] = separate();
       expect(withLinesCombined([first, typed, second], second)).toEqual([toSit, typed]);
+      const off = { ...first, checked: false };
+      expect(withLinesCombined([off, typed, second], second)).toEqual([typed, toSit]);
     });
 
     test('keeps the edits to each line for the next time it is separated', () => {

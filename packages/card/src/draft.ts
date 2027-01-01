@@ -91,7 +91,7 @@ function withoutFoundAudio(start: Recordings, now: Recordings): Recordings {
   return { word: kept('word'), verbPast: kept('verbPast') };
 }
 
-// A definition Wiktionary offers counts as nothing typed until it is checked.
+// A definition Wiktionary offers counts as nothing typed until it is on the card.
 function withoutUnchecked(inputs: CardInputsDraft) {
   return { ...inputs, meanings: meaningsOnCard(inputs.meanings) };
 }

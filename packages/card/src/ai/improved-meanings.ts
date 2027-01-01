@@ -1,11 +1,12 @@
 // How Claude's answer to “Improve with Claude” improves the list of a word's meanings.
 //
 // Claude edits the list, and the learner chooses from it. So an answer never takes a definition out
-// of the list, or changes what the learner typed, checked or unchecked. Better wording for what they
-// typed waits under it. A line Claude adds starts checked, as Wiktionary's do, but for a rare sense or
-// part of a definition the learner unchecked.
-// *Rejected: leaving Claude's new lines unchecked, because a card then quietly loses half of a
-// meaning that Claude split.*
+// of the list, or changes what the learner typed, added or removed. Better wording for what they typed
+// waits under it. On a new word, a line Claude adds starts on the card, as Wiktionary's do, but for a
+// rare sense or part of a definition the learner removed. On a saved word it is only offered, since the
+// learner already chose what that card teaches.
+// *Rejected: only offering Claude's new lines on a new word too, because a card then quietly loses half
+// of a meaning that Claude split.*
 // *Rejected: replacing the meanings with the answer whole, because which meanings to learn is the
 // learner's choice, and Claude guesses it wrong.*
 // *Rejected: swapping the learner's row for Claude's, and giving it back on unchecking, because the
@@ -43,12 +44,13 @@ type Placed = {
 /**
  * The lines improved by Claude's answer to `asked`. They may have changed since Claude was asked, so
  * the answer applies to each line as it is now, and what Claude said of a line since gone is dropped.
- * The typed lines are all still there, in the same order.
+ * The typed lines are all still there, in the same order. `isSaved` is whether Anki holds the word.
  */
 export function withMeaningsImproved(
   lines: readonly MeaningLine[],
   asked: MeaningsRequest,
   suggested: readonly SuggestedMeaning[],
+  { isSaved }: { isSaved: boolean },
 ): MeaningLine[] {
   const placed = suggested.map((suggestion) => place(suggestion, lines, asked));
   const used = placed.filter((each) => isUsed(each, placed, lines));
@@ -64,7 +66,7 @@ export function withMeaningsImproved(
     const starts = starting.has(suggestion.english);
     const line = isKept
       ? improvedLine(about, each, combined, starts)
-      : addedLine(each, combined, starts);
+      : addedLine(each, combined, { starts, isSaved });
     const from = isKept ? about : (combined.find(({ checked }) => checked) ?? about);
     return { line, rank, was: from === undefined ? lines.length : lines.indexOf(from), combined };
   });
@@ -298,7 +300,7 @@ function partsOf(
 function addedLine(
   { suggestion, definitions, alone, about }: Placed,
   combined: readonly OfferedLine[],
-  starts: boolean,
+  { starts, isSaved }: { starts: boolean; isSaved: boolean },
 ): OfferedLine {
   const { english, preposition } = suggestion;
   const key = addedKey(suggestion);
@@ -312,10 +314,14 @@ function addedLine(
     ...(preposition && { preposition }),
     key,
     definitions: drawnFrom,
-    ...(combined.length === 0 && starts && !isOfUnchecked
+    ...(combined.length === 0 && starts && !isOfUnchecked && !isSaved
       ? STARTS_CHECKED
       : checkAmong(combined, starts)),
-    claude: { english, ...(note && { note }) },
+    claude: {
+      english,
+      ...(note && { note }),
+      ...(drawnFrom.length === 0 && about !== undefined && { splitFrom: about.english }),
+    },
     ...wiktionarysWording(drawnFrom, english),
     ...partsOf(key, drawnFrom, alone),
   };

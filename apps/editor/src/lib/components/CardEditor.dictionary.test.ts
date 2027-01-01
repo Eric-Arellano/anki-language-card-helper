@@ -19,6 +19,7 @@ import {
   fillInputs,
   fillVerb,
   input,
+  offeredMeanings,
   pickEntry,
   renderConnectedEditor,
   renderEditor,
@@ -44,10 +45,8 @@ describe('CardEditor', () => {
     await pickEntry(kelevEntry, 'כלבים');
 
     expect(wordInput().value).toBe('כלב');
-    // Beside the meaning typed, each starts unchecked.
-    for (const name of [/^dog \(the species/, '(derogatory) scoundrel, bitch']) {
-      expect(screen.getByRole<HTMLInputElement>('checkbox', { name }).checked).toBe(false);
-    }
+    // Beside the meaning typed, each is only offered.
+    expect(offeredMeanings()).toEqual(kelevEntry.definitions);
     expect(await addToDeck(requests)).toEqual({
       allowDuplicate: false,
       cardTypesToSuspend: [],

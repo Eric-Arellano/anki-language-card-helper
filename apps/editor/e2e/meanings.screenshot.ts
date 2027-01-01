@@ -22,7 +22,7 @@ test('wiktionary-meanings-beside-a-note', async ({ page }) => {
   await openNoteFromDeck(page, 'כלב');
   await page.getByText(/^Fill blanks from Wiktionary/).click();
   await pickWiktionaryEntry(page, /^dog \(the species/);
-  await expect(meanings(page).getByRole('checkbox')).not.toHaveCount(0);
+  await expect(meanings(page).getByText('Not on your card')).toBeVisible();
   await expectScreenshots(list(page), 'wiktionary-meanings-beside-a-note');
 });
 
@@ -87,6 +87,13 @@ test.describe('with Claude improving the meanings of כלב', () => {
     await improve(page);
     await expect(meanings(page).getByText('Wiktionary: “dog (the species')).toBeVisible();
     await expectScreenshots(meanings(page), 'claude-shortened-a-noun');
+  });
+
+  test('claude-offers-a-saved-word-more', async ({ page }) => {
+    await openNoteFromDeck(page, 'כלב');
+    await improve(page);
+    await expect(meanings(page).getByText('Not on your card')).toBeVisible();
+    await expectScreenshots(meanings(page), 'claude-offers-a-saved-word-more');
   });
 });
 

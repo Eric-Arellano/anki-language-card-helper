@@ -19,6 +19,7 @@ import {
   type MeaningLine,
   meaningsOnCard,
   type VerbPrepositions,
+  withRowToFill,
 } from '@anki-hebrew/card/meanings/line.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
@@ -133,8 +134,12 @@ async function improve(): Promise<string | undefined> {
       'Click “Improve with Claude” to ask about the new one.'
     );
   }
-  const improved = withMeaningsImproved(now.lines, asked, answer.meanings);
-  const listed = lookup.picked === undefined ? withoutRepeatedOffers(improved) : improved;
+  const improved = withMeaningsImproved(now.lines, asked, answer.meanings, {
+    isSaved: held !== undefined,
+  });
+  const listed = withRowToFill(
+    lookup.picked === undefined ? withoutRepeatedOffers(improved) : improved,
+  );
   // First, since `replaceLines` changes the typed lines in place.
   answered = meaningsAnswered(asked, meanings, listed);
   await replaceLines(listed);
@@ -157,13 +162,7 @@ async function replaceLines(improved: MeaningLine[]) {
 }
 </script>
 
-<Section
-  title="Meanings"
-  required
-  description={meanings.some(isOffered)
-    ? 'Your Anki card will teach the meanings you check or type.'
-    : undefined}
->
+<Section title="Meanings" required>
   {#snippet actions()}
     {#if claudeReady}
       <ClaudeButton
@@ -185,14 +184,17 @@ async function replaceLines(improved: MeaningLine[]) {
       />
     {/if}
   {/snippet}
-  <MeaningsInput bind:meanings {held} {prepositions} deckWords={deckWords.others} />
+  <MeaningsInput bind:meanings {held} {prepositions} deckWords={deckWords.others}>
+    {#snippet help()}
+      {#if prepositions !== undefined}
+        <PrepositionHelp {word} {claudeReady} suggested={prepositions.suggested} />
+      {/if}
+    {/snippet}
+  </MeaningsInput>
   {#if deckWords.problem !== undefined}
     <ErrorMessage
       lead="The card helper couldn't search your deck for other words with the same English."
       problem={deckWords.problem}
     />
-  {/if}
-  {#if prepositions !== undefined}
-    <PrepositionHelp {word} {claudeReady} suggested={prepositions.suggested} />
   {/if}
 </Section>

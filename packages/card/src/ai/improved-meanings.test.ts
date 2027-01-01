@@ -26,6 +26,9 @@ const toTell: SuggestedMeaning = {
 const STARTED = { checked: true, startedChecked: true } as const;
 const UNCHECKED = { checked: false } as const;
 
+const NEW = { isSaved: false };
+const SAVED = { isSaved: true };
+
 /** A definition's line after Claude answered, which skipped it unless `line` says more. */
 function answered(definition: string, line: Partial<OfferedLine> = {}): OfferedLine {
   return offered(definition, { claude: {}, ...line });
@@ -93,8 +96,9 @@ function improve(
   lines: readonly MeaningLine[],
   suggested: readonly SuggestedMeaning[],
   definitions?: string[],
+  word = NEW,
 ): MeaningLine[] {
-  return withMeaningsImproved(lines, requestFor(lines, definitions), suggested);
+  return withMeaningsImproved(lines, requestFor(lines, definitions), suggested, word);
 }
 
 describe('withMeaningsImproved', () => {
@@ -329,7 +333,10 @@ describe('withMeaningsImproved', () => {
       ];
       expect(improve([typed], fromRow)).toEqual([
         { english: 'to say, tell', preposition: 'את', claude: {} },
-        added(toTell),
+        {
+          ...added(toTell),
+          claude: { english: toTell.english, splitFrom: 'to say, tell' },
+        },
       ]);
     });
 
@@ -349,7 +356,7 @@ describe('withMeaningsImproved', () => {
         fromDefinitionIndices: [],
       }));
       expect(improve([typed], fromRow)).toEqual([
-        added(toSay),
+        { ...added(toSay), claude: { english: 'to say', splitFrom: typed.english } },
         { ...typed, preposition: 'ל', claude: {} },
       ]);
     });
@@ -462,6 +469,14 @@ describe('withMeaningsImproved', () => {
       ]);
     });
 
+    test('only offers it for a saved word', () => {
+      const typed: MeaningLine = { english: 'to say', preposition: 'את' };
+      expect(improve([typed], [toOrder], [], SAVED)).toEqual([
+        typed,
+        added(toOrder, [], UNCHECKED),
+      ]);
+    });
+
     test('leaves it out where the list has it already', () => {
       const typed: MeaningLine = { english: 'to order', preposition: 'ל' };
       expect(improve([typed], [toOrder])).toEqual([typed]);
@@ -509,32 +524,40 @@ describe('withMeaningsImproved', () => {
 
     test('leaves alone a typed line since edited', () => {
       const edited = { english: 'to shout' };
-      expect(withMeaningsImproved([edited], requestFor([typed]), [fromRow])).toEqual([edited]);
+      expect(withMeaningsImproved([edited], requestFor([typed]), [fromRow], NEW)).toEqual([edited]);
     });
 
     test('brings back no line since removed', () => {
-      expect(withMeaningsImproved([blank], requestFor([typed]), [fromRow])).toEqual([blank]);
+      expect(withMeaningsImproved([blank], requestFor([typed]), [fromRow], NEW)).toEqual([blank]);
     });
 
     test('keeps a definition as since edited, and still fills its preposition', () => {
       const edited: OfferedLine = { ...say, english: 'to say aloud', checked: true };
       expect(
-        withMeaningsImproved([edited], requestFor([{ ...say, checked: true }], AMAR), [toSay]),
+        withMeaningsImproved([edited], requestFor([{ ...say, checked: true }], AMAR), [toSay], NEW),
       ).toEqual([{ ...edited, preposition: 'את', claude: {} }]);
     });
 
     test('keeps a definition since unchecked off the card', () => {
       expect(
-        withMeaningsImproved([say, blank], requestFor([{ ...say, checked: true }], AMAR), [toSay]),
+        withMeaningsImproved(
+          [say, blank],
+          requestFor([{ ...say, checked: true }], AMAR),
+          [toSay],
+          NEW,
+        ),
       ).toEqual([reworded(toSay, 'to say, tell'), blank]);
     });
 
     test('fills neither of two alike once one is gone', () => {
       const left: MeaningLine = { english: 'to say' };
       expect(
-        withMeaningsImproved([left], requestFor([{ ...typed, preposition: 'ל' }, typed]), [
-          fromRow,
-        ]),
+        withMeaningsImproved(
+          [left],
+          requestFor([{ ...typed, preposition: 'ל' }, typed]),
+          [fromRow],
+          NEW,
+        ),
       ).toEqual([left]);
     });
   });

@@ -180,7 +180,7 @@ function isSameMeaning(a: SuggestedMeaning, b: SuggestedMeaning): boolean {
   );
 }
 
-// Two meanings alike in both English and preposition would be one checkbox twice. The first keeps its
+// Two meanings alike in both English and preposition would be one meaning listed twice. The first keeps its
 // place, and is drawn from the definitions of both. One of the human's rows stays apart, since a
 // definition that says the same has a line of its own.
 function withoutRepeats(meanings: readonly SuggestedMeaning[]): SuggestedMeaning[] {

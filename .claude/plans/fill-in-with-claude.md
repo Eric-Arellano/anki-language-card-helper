@@ -38,7 +38,7 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
   only about a second to a wait of 4 to 9 seconds. The longest waits were 14 to 20 seconds.
 - **For 6 of the 20 words, the card got meanings that I hadn't kept on mine**, and most of those meanings got an example
   too. חדר came with “cheder” and “ventricle” beside “room”, and ללכת with seven meanings where I have four. Every
-  meaning starts checked, unless Wiktionary's label says that it is old or rare.
+  meaning starts on the card, unless Wiktionary's label says that it is old or rare.
 - **Adding a picture makes Claude's check out of date**, although Claude is never sent one. `createNoteCheck` compares
   every field, not only those it sends. So today, checking before I add the picture means paying twice.
 - **Of my deck's 115 words, 12 have a comment**, such as “אמר for past and present” on להגיד. All 115 have at least two
@@ -79,7 +79,7 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
 ### The check
 
 - **Open:** whether the button ends with a check. The rest of this plan is written as if it doesn't, because a check costs
-  half as much again, and unchecking a meaning afterward would offer to check a second time. **Decide before
+  half as much again, and removing a meaning afterward would offer to check a second time. **Decide before
   PR 2**, from the findings in the 60 words of `fill-more`. I read each one above, and count the words where the check is
   right about a mistake that I would have fixed. `pnpm eval fill-more` prints every card again:
   - **None:** leave the check out. Mistakes in more than about 1 word in 20 would then be unlikely.
@@ -88,7 +88,7 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
   - **One or two:** ask me, with the mistakes in front of us. If they are all of one kind, as with כלב, try fixing the
     meanings prompt first.
 - **The bar offers a check only when the word holds text that the learner typed**, since that is where the mistakes are.
-  Text from Wiktionary or Claude doesn't count, nor does a reading hint that the card helper wrote. Unchecking or
+  Text from Wiktionary or Claude doesn't count, nor does a reading hint that the card helper wrote. Removing or
   reordering a meaning, deleting an example, and adding a picture or recording aren't typing. Choosing another
   preposition for a verb is, since it can be wrong.
 - **A word opened from the deck counts as typed**, and so does one brought back after Anki restarts, since nothing
@@ -97,12 +97,12 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
 
 ### Meanings the learner doesn't want
 
-- **Unchecking a meaning also takes away the example Claude wrote for it, and checking it again brings the example
-  back.** An example stays while any meaning that it shows is still checked, and always once the learner edits it.
+- **Removing a meaning also takes away the example Claude wrote for it, and adding it again brings the example
+  back.** An example stays while any meaning that it shows is still on the card, and always once the learner edits it.
   - *Rejected: stopping after the meanings for the learner to choose, because every word would need a second click and a
     second wait.*
-  - *Rejected for now: having Claude leave the less common meanings unchecked, because it would sometimes leave out one
-    that I want. Unchecking is one click, and the other way round is easy to miss.*
+  - *Rejected for now: having Claude leave the less common meanings off the card, because it would sometimes leave out
+    one that I want. Removing one is one click, and the other way round is easy to miss.*
 
 ### Comments
 
@@ -123,15 +123,15 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
 
 - Claude's answer says which meanings each example shows, by their number in the request. The guard drops a number that
   names none, and an example without a meaning always shows.
-- The draft keeps that on the example, by the meaning's `key`, and keeps an example whose meanings are all unchecked, as
-  it keeps unchecked meanings. The form hides it, and `noteToSave` leaves it out. Editing the example forgets its
-  meanings. A meaning the learner typed has no checkbox, so its example always shows.
-- An answer still fits when the learner only unchecked a meaning while Claude was writing, so `isStillAsked` allows it.
+- The draft keeps that on the example, by the meaning's `key`, and keeps an example whose meanings are all off the card, as
+  it keeps those meanings. The form hides it, and `noteToSave` leaves it out. Editing the example forgets its
+  meanings. A meaning the learner typed has no `key`, so its example always shows.
+- An answer still fits when the learner only removed a meaning while Claude was writing, so `isStillAsked` allows it.
 - It works with “Write with Claude” as it is today, so it doesn't wait for the new button.
 - **It changes the examples prompt, so run `pnpm eval suggest --pay`, for about $0.10. Ask me first.** The eval also grades
   that each example names the right meanings, for cases with two or more.
-- Tests: unit tests for what shows after unchecking, checking again, editing and deleting, and for an example that shows
-  two meanings. One component test that unchecking a meaning hides its example.
+- Tests: unit tests for what shows after removing, adding again, editing and deleting, and for an example that shows
+  two meanings. One component test that removing a meaning hides its example.
 
 ## PR 2: Offer a check only for what the learner typed
 
@@ -173,7 +173,7 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
 - In `AGENTS.md`, the rule on reaching Claude says that one click may ask more than once.
 - `/he/claude/` leads with this button, and describes the others after it. “What Claude costs” and the home page say
   what a word costs, where they now count clicks. Take the showcase pictures again with `/refresh-showcase`.
-- Tests: in the module, the order, each step skipped, a failure and then a second click, a meaning unchecked while
+- Tests: in the module, the order, each step skipped, a failure and then a second click, a meaning removed while
   Claude writes, a word changed while Claude writes, and an add that stops it. One component test from the click to
   “Add”. Screenshots of `save` for each row of the table above that looks different. A sandbox scenario queues the
   replies, which are recorded from real calls: **about $0.05, so ask me first.**
@@ -214,5 +214,5 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
   at a phone's width too.
 - After PR 4, in `pnpm sandbox`, add a word with the keyboard alone: choose it, press Cmd+Enter, paste a picture while
   Claude works, and press Cmd+Enter twice more. Then do the same at 390 pixels wide.
-- After PR 4, with my key and asking first, add my next lesson's words with it. If I keep unchecking the same kind of
-  meaning, reconsider having Claude leave those unchecked.
+- After PR 4, with my key and asking first, add my next lesson's words with it. If I keep removing the same kind of
+  meaning, reconsider having Claude leave those off the card.

@@ -1,5 +1,4 @@
 import {
-  blankMeaning,
   englishOrOffered,
   holdsEnglish,
   isBlankMeaning,
@@ -10,6 +9,7 @@ import {
   type OfferedLine,
   standsForAny,
   toMeaning,
+  withRowToFill,
 } from './line.ts';
 import { startingMeanings } from './rare-senses.ts';
 
@@ -68,25 +68,32 @@ function withoutListed(
   });
 }
 
-export function withLineChecked(lines: readonly MeaningLine[], line: OfferedLine): MeaningLine[] {
-  return lines.map((other) => (other === line ? { ...line, checked: true } : other));
+/** The lines with `line` on the card, after the others there but before any row still to type in. */
+export function withLineAdded(lines: readonly MeaningLine[], line: OfferedLine): MeaningLine[] {
+  const last = linesOnCard(lines).findLast((other) => !isBlankMeaning(other));
+  // With nothing else on the card, a blank row is only there to fill.
+  const others = lines.filter(
+    (other) => other !== line && (last !== undefined || isOffered(other) || !isBlankMeaning(other)),
+  );
+  const at = last === undefined ? 0 : others.indexOf(last) + 1;
+  return others.toSpliced(at, 0, { ...line, checked: true });
 }
 
-// Edits are kept for the next time it is checked, but an emptied line would leave nothing to check.
+// Edits are kept for the next time it is added, but an emptied line would leave nothing to add.
 function unchecked({ startedChecked: _, ...line }: OfferedLine): OfferedLine {
   return { ...line, english: englishOrOffered(line), checked: false };
 }
 
 /**
- * The lines with `line` off the card: unchecked if it was offered, or else gone. A blank row takes
- * the place of the last line, so there is always one to check or to type in.
+ * The lines with `line` off the card: offered again if it was offered, or else gone. A blank row takes
+ * the place of the last one on the card, so there is always one to type in.
  */
 export function withLineOffCard(lines: readonly MeaningLine[], line: MeaningLine): MeaningLine[] {
   const left = lines.flatMap((other) => {
     if (other !== line) return [other];
     return isOffered(other) ? [unchecked(other)] : [];
   });
-  return left.length === 0 ? [blankMeaning()] : left;
+  return withRowToFill(left);
 }
 
 function asLearnersChoice(line: MeaningLine): MeaningLine {
@@ -111,7 +118,7 @@ export function withLineMoved(
 }
 
 /**
- * The lines with `row`, which Anki holds, back as the card's row `at`. It checks its line
+ * The lines with `row`, which Anki holds, back as the card's row `at`. It adds its line
  * again where that is still offered, so a meaning never shows twice.
  */
 export function withLineRestored(
