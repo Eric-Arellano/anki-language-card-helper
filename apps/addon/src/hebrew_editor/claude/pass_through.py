@@ -10,8 +10,8 @@ Claude still finishes it.
 from collections.abc import Mapping
 from http import HTTPStatus
 
+from ..api_response import ApiResponse
 from .anthropic_api import AnthropicUnreachable, ask_anthropic
-from .api_response import ApiResponse
 
 # As long as the SDK in the page waits.
 TIMEOUT_SECONDS = 600

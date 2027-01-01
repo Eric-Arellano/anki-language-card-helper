@@ -6,9 +6,10 @@ from pathlib import Path
 import pytest
 from anki.collection import Collection
 
-from hebrew_editor import anthropic_api, api
+from hebrew_editor import api
 from hebrew_editor.addon_files import AddonFiles
 from hebrew_editor.api_response import ApiResponse, answer_or_error
+from hebrew_editor.claude import anthropic_api
 from hebrew_editor_dev.paths import DICTIONARY_FIXTURE, REPO_ROOT
 from hebrew_editor_dev.sandbox.collection import sample_collection
 from hebrew_editor_dev.testing.contract import Ask

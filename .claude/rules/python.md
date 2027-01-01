@@ -10,6 +10,9 @@ and all of it ships. `hebrew_editor_dev` is what only this checkout runs, such a
 and the tools that install and package the add-on. `AGENTS.md` applies here too, apart from what is
 specific to TypeScript and Svelte.
 
+- **In `hebrew_editor`, a folder holds what one subject needs several modules for**, and its `__init__.py`
+  says what the subject is. `notes/` may import `cards/` and `set_up/`, and `cards/` may import `set_up/`,
+  never the other way. What no folder covers stays at the top.
 - **`hebrew_editor` never imports `hebrew_editor_dev`**, which no learner has.
 - **Run the tools through the root `Justfile`**, which `just` lists, from anywhere in the repo:
   `just test -k notes_info -x`. Anything else is `uv run` from `apps/addon/`. `AGENTS.md` §

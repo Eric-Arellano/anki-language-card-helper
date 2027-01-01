@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from hebrew_editor.addon_files import private_folder_in
-from hebrew_editor.claude_key import read_key
+from hebrew_editor.claude.key import read_key
 from hebrew_editor_dev import install
 from hebrew_editor_dev.dev_anki import real_anki
 from hebrew_editor_dev.dev_anki.data_folder import addon_path

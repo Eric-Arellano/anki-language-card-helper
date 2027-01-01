@@ -6,7 +6,7 @@ from pathlib import Path
 from anki.collection import Collection
 from anki.notes import NoteId
 
-from hebrew_editor.claude_key import KeyCheck
+from hebrew_editor.claude.key import KeyCheck
 from hebrew_editor_dev.paths import SCENARIOS
 from hebrew_editor_dev.sandbox.claude_replies import ClaudeReply, read_reply
 from hebrew_editor_dev.sandbox.collection import (

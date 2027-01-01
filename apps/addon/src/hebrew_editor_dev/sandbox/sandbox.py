@@ -8,7 +8,7 @@ from typing import Self
 from anki.collection import Collection
 
 from hebrew_editor.addon_files import AddonFiles, private_folder_in
-from hebrew_editor.claude_key import save_key
+from hebrew_editor.claude.key import save_key
 from hebrew_editor_dev.paths import TONE
 from hebrew_editor_dev.sandbox.claude_replies import NOTHING_QUEUED, ClaudeReply
 from hebrew_editor_dev.sandbox.collection import empty_collection, sample_collection

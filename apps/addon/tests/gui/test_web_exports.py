@@ -10,7 +10,7 @@ from types import ModuleType
 import pytest
 
 from hebrew_editor.addon_files import WEB_FOLDER
-from hebrew_editor.claude_key import KEY_FILENAME, save_key
+from hebrew_editor.claude.key import KEY_FILENAME, save_key
 from hebrew_editor_dev.dev_anki.data_folder import ADDON_FOLDER
 from hebrew_editor_dev.paths import EDITOR_BUILD
 from hebrew_editor_dev.testing.editor_window import evaluate_in, private_folder, wait_until

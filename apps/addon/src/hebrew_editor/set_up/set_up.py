@@ -31,9 +31,8 @@ from anki.collection import Collection
 from anki.decks import DEFAULT_DECK_CONF_ID, DeckId
 from anki.models import NotetypeDict
 
-from .api_response import LearnerFacingError
-from .deck_options import Preset, give_preset, turn_on_fsrs
-from .note_type import (
+from ..api_response import LearnerFacingError
+from ..note_type import (
     CARD_TEMPLATES,
     DECK,
     DECK_DESCRIPTION,
@@ -43,6 +42,7 @@ from .note_type import (
     STYLING,
     WRITING_DECK,
 )
+from .deck_options import Preset, give_preset, turn_on_fsrs
 from .setup_check import find_problem, has_words
 from .study_time import STARTING_LIMITS
 

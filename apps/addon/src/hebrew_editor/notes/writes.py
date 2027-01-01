@@ -12,13 +12,13 @@ from anki.collection import Collection, OpChanges
 from anki.errors import NotFoundError
 from anki.notes import Note, NoteFieldsCheckResult, NoteId
 
-from .api_response import ApiResponse, AppBug, LearnerFacingError
-from .card_types import refuse_required_card_types, suspend_card_types
-from .first_add import has_added_word, note_added_word
-from .note_type import DECK, FIELD_NAMES, NOTE_TYPE, TAGS
-from .request_checks import is_list_of_text, is_text_by_name, refuse_unknown_fields
-from .set_up import set_up
-from .setup_check import find_fields_problem
+from ..api_response import ApiResponse, AppBug, LearnerFacingError
+from ..cards.card_types import refuse_required_card_types, suspend_card_types
+from ..note_type import DECK, FIELD_NAMES, NOTE_TYPE, TAGS
+from ..request_checks import is_list_of_text, is_text_by_name, refuse_unknown_fields
+from ..set_up.first_add import has_added_word, note_added_word
+from ..set_up.set_up import set_up
+from ..set_up.setup_check import find_fields_problem
 
 # Past this, JavaScript no longer holds every whole number, so the page can't name such a note.
 MAX_SAFE_INTEGER = 2**53 - 1

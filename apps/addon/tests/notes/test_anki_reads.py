@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from anki.collection import Collection
 
-from hebrew_editor import anki_reads
 from hebrew_editor.note_type import CARD_TEMPLATES, FIELDS, STYLING
+from hebrew_editor.notes import anki_reads
 from hebrew_editor_dev.sandbox.collection import saved_notes, seed_notes
 
 

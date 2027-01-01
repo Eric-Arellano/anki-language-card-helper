@@ -7,7 +7,7 @@ from anki.collection import Collection, DeckIdLimit, ExportAnkiPackageOptions
 from anki.decks import DeckDict
 
 from hebrew_editor.api_response import ApiResponse
-from hebrew_editor.study_time import choose_study_time
+from hebrew_editor.set_up.study_time import choose_study_time
 from hebrew_editor_dev.sandbox.collection import (
     Renames,
     deck_named,

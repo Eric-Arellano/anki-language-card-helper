@@ -6,7 +6,7 @@ from pathlib import Path
 
 import hebrew_editor
 from hebrew_editor.addon_files import WEB_FOLDER, private_folder_in
-from hebrew_editor.claude_key import parse_key, save_key
+from hebrew_editor.claude.key import parse_key, save_key
 from hebrew_editor.dictionary import INDEX_FILENAME
 from hebrew_editor_dev.paths import EDITOR_BUILD
 

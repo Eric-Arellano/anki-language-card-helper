@@ -15,10 +15,10 @@ from typing import TypedDict
 
 from anki.collection import Collection
 
-from .api_response import ApiResponse, AppBug
+from ..api_response import ApiResponse, AppBug
+from ..note_type import DECK, NOTE_TYPE
 from .deck_options import give_preset, limits_in_use, turn_on_fsrs
 from .first_add import has_added_word
-from .note_type import DECK, NOTE_TYPE
 from .set_up import PRESETS, our_decks_on_default
 from .setup_check import has_our_fields, our_decks
 

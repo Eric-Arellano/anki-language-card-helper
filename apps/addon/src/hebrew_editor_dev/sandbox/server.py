@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from hebrew_editor import api
 from hebrew_editor.api_response import ApiResponse, answer_or_error
-from hebrew_editor.claude_key import KeyCheck
+from hebrew_editor.claude.key import KeyCheck
 from hebrew_editor_dev.sandbox.cards import MEDIA_PATH, card_page
 from hebrew_editor_dev.sandbox.sandbox import Sandbox
 

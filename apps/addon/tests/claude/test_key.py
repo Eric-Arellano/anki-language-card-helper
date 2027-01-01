@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from hebrew_editor import anthropic_api
-from hebrew_editor.claude_key import check_key, claude_access, read_key, remove_key, save_key
+from hebrew_editor.claude import anthropic_api
+from hebrew_editor.claude.key import check_key, claude_access, read_key, remove_key, save_key
 from hebrew_editor_dev.testing.fake_anthropic import FakeAnthropic
 
 

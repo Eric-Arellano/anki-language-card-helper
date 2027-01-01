@@ -9,8 +9,8 @@ from anki.collection import Collection
 from anki.decks import DeckDict
 from anki.models import NotetypeDict
 
+from ..note_type import DECK, FIELD_NAMES, NOTE_TYPE, WRITING_DECK
 from .first_add import has_added_word
-from .note_type import DECK, FIELD_NAMES, NOTE_TYPE, WRITING_DECK
 
 MANAGE_NOTE_TYPES = "Tools › Manage Note Types"
 

@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 from anki.collection import Collection
 
-from hebrew_editor.card_preview import preview_cards
-from hebrew_editor.card_renderer import render_side
+from hebrew_editor.cards.card_preview import preview_cards
+from hebrew_editor.cards.card_renderer import render_side
 from hebrew_editor_dev.sandbox.collection import (
     Renames,
     empty_collection,

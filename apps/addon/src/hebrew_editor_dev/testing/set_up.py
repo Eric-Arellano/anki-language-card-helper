@@ -13,8 +13,8 @@ from anki.decks import DeckId
 from anki.models import NotetypeDict
 
 from hebrew_editor.api_response import ApiResponse
-from hebrew_editor.first_add import has_added_word
-from hebrew_editor.writes import add_note
+from hebrew_editor.notes.writes import add_note
+from hebrew_editor.set_up.first_add import has_added_word
 from hebrew_editor_dev.paths import ANKI_FIXTURES
 from hebrew_editor_dev.sandbox.collection import (
     empty_collection,

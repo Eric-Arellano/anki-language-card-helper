@@ -3,7 +3,7 @@
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import { getJson, postJsonForReply, sendDelete } from '#lib/api/http.ts';
 
-// What came of asking Anthropic about a key, as `claude_key.py` in the add-on names it. `unclear` is
+// What came of asking Anthropic about a key, as `claude/key.py` in the add-on names it. `unclear` is
 // an answer that says nothing of the key, such as Anthropic being overloaded.
 export type KeyCheck = 'accepted' | KeyCheckFailure;
 type KeyCheckFailure = 'refused' | 'unreachable' | 'unclear';

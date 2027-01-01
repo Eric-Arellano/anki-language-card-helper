@@ -4,7 +4,7 @@ import pytest
 from anki.collection import Collection
 
 from hebrew_editor.api_response import ApiResponse
-from hebrew_editor.first_add import has_added_word
+from hebrew_editor.set_up.first_add import has_added_word
 from hebrew_editor_dev.sandbox.collection import Renames, note_type_named, rename
 from hebrew_editor_dev.testing.contract import Ask
 from hebrew_editor_dev.testing.set_up import add, add_basic_card, everything_in, read_setup
