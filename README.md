@@ -150,6 +150,26 @@ changed. To compare with `main`, run the same eval there, which is free if it ha
 `--only kelev` runs only the cases whose name holds “kelev”, and `--verbose` prints every answer.
 Claude doesn't always answer the same, so `--runs 3` grades three answers to each case.
 
+### The list of Hebrew splits
+
+Everyday Hebrew splits some English between words, as “to know” is לדעת for a fact and להכיר for a person.
+`apps/editor/src/lib/hebrew-splits/verdicts.json` lists such words. After you download a newer dictionary,
+bring it up to date:
+
+```sh
+pnpm hebrew-splits:find-candidates       # list the English that common words share, for free
+pnpm hebrew-splits:ask-claude            # see what is new, and what asking about it would cost
+pnpm hebrew-splits:ask-claude --pay      # ask Claude, which bills your key
+```
+
+The first command needs a list of frequent Hebrew spellings. Save
+[`he_50k.txt`](https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/he/he_50k.txt) in
+`data/`.
+
+Claude is asked only about what is new or changed. It answers in batches, which cost half as much but
+can take an hour or more. You can stop a run at any time, and the next one picks up its answers, from any
+worktree. Add `--limit 40` to try a sample first, and read the verdicts that it prints.
+
 ### The site
 
 The site is for learners. Its pages are Markdown in `apps/docs/src/content/docs/`, built with

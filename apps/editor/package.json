@@ -12,6 +12,8 @@
     "sandbox": "node scripts/sandbox.ts",
     "build": "vite build",
     "eval": "node --env-file-if-exists=../../.env evals/claude/run.ts",
+    "hebrew-splits:find-candidates": "node scripts/hebrew-splits/find-candidates.ts",
+    "hebrew-splits:ask-claude": "node --env-file-if-exists=../../.env scripts/hebrew-splits/ask-claude.ts",
     "prepare": "svelte-kit sync || echo ''",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "svelte-kit sync && vitest run",

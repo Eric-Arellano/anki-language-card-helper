@@ -16,6 +16,8 @@
     "entries:update": "pnpm --filter @anki-hebrew/dictionary run entries:update",
     "snapshot-note-type": "pnpm --filter @anki-hebrew/anki run snapshot-note-type",
     "eval": "pnpm --filter @anki-hebrew/editor run eval",
+    "hebrew-splits:find-candidates": "pnpm --filter @anki-hebrew/editor run hebrew-splits:find-candidates",
+    "hebrew-splits:ask-claude": "pnpm --filter @anki-hebrew/editor run hebrew-splits:ask-claude",
     "check": "pnpm --recursive --no-sort check",
     "lint": "biome ci --error-on-warnings .",
     "format": "biome check --write .",

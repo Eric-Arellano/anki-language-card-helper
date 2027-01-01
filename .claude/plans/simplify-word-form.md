@@ -1,13 +1,16 @@
 # Simplify the word form
 
+**Order**: PRs 1 to 3 in sequence. PR 4 can land at any time.
+
 ## Context
 
-The form shows nearly every part of a word at once, most of it before the learner has typed anything. Once they pick a
-Wiktionary entry, the part of speech still shows as chips, so the learner scrolls past it on every word, and rarely changes it.
+The form shows every part of a word at once, most of it before the learner has typed anything. Once they pick a
+Wiktionary entry, it shows each thing that the entry filled in as a field to edit. So the learner scrolls past the part of
+speech and the grammar on every word, and rarely changes either.
 
-This plan makes the form show what needs the learner, and sum up the rest. The grammar is already one line, with “Edit” for
-its fields. What is left is the part of speech, and what shows before a word is chosen. `detect-tricky-forms.md` has the
-“Tricky forms” section, which finds more kinds of form with each of its PRs. Neither plan waits for the other.
+This plan makes the form show what needs the learner, and sum up the rest. It covers the part of speech, the grammar, what
+shows before a word is chosen, and Comments. `tricky-forms-ui.md` has the “Tricky forms” section, and starts after PR 1, since
+its lines look like the grammar's. `detect-tricky-forms.md` finds more kinds of form, and waits for neither.
 
 [A mockup](https://claude.ai/artifact/7dT3p8oqb8cG2pWEWs2gtR) shows the form as it will be, with this plan and those for tricky
 forms and for “Fill in the rest with Claude” done. Only my Claude account can open it. Where it differs from a plan, the plan
@@ -34,6 +37,11 @@ subtitles:
 - **Nearly every word has an entry to pick**: 114 of my 115.
 - **What Wiktionary finds changes as a word is typed.** Looked up after each letter, 71 of my 115 words go between some
   entries and none at least once. The lookup waits for a pause in typing, so a learner sees fewer of these changes.
+- **My 12 comments are all one line, and most are about when to use the word.** 6 name a word to use instead or beside it, such
+  as “סטודנט used for university students” on תלמיד, and 2 say how far the word stretches. The others are 2 that explain a
+  word's parts, a second spelling, and a word that sounds the same.
+- **A comment goes by two names.** The form, Anki and the site call it a comment, but the card says “Note:”, a word that
+  `writing-for-learners.md` rules out.
 
 ## Decisions
 
@@ -56,38 +64,105 @@ subtitles:
 
 ### The grammar is one line
 
-`card/src/grammar/` has the line and what needs the learner, and `grammar-fields.svelte.ts` has when the fields open and close.
+- **“Grammar” is a line that sums up what is filled in, with “Edit”**, for a new word and a saved one alike:
 
-- **The fields open by themselves when they need the learner, and never close by themselves**, so choosing a missing part
-  doesn't take its chips away from under the cursor. Picking another entry starts again. “Done” waits until every required
-  part is filled in.
-- **A word filled in without an entry keeps its fields open** until “Done”.
+  > Noun · masculine · plural סְפָרִים
+  >
+  > Noun · masculine · only plural
+  >
+  > Noun · feminine · no plural listed
+  >
+  > Verb · pi'el · root ח־כ־ה · past חִכָּה · present מְחַכֶּה · future יְחַכֶּה
+
+- **The line names a blank that most words of its kind fill**: a noun's plural, a verb's or an adjective's forms, and the
+  niqqud. That is how I would notice what the app can't ask about. It never names a blank root or feminine.
+- **When Wiktionary lists several forms, the form asks under the line**, as it already asks which infinitive to use:
+
+  > Noun · feminine · no plural chosen
+  >
+  > Wiktionary has two plurals for כָּנָף. Choose one: כְּנָפוֹת · כְּנָפַיִם
+
+  The choices stay once one is chosen, so the learner can change it. “Ask for a plural before adding a word” in
+  `tricky-forms-ui.md` makes the word wait for an answer. While the fields are open, the choices show beside their field
+  instead, as today. *Rejected: opening the fields, because the plural is below the part of speech, the gender and
+  “Only plural”, and nothing says why they opened.*
+- **“Edit” opens today's fields, and “Done” closes them.** “Done” waits until every required part is filled in.
+- **The fields open by themselves when they need the learner**:
+  - a required part is blank, unless what is missing is an infinitive, which the learner chooses under the word;
+  - Wiktionary differs from what a saved word holds;
+  - the learner is filling in a word without an entry;
+  - the letters with niqqud don't match the word's.
+- **The fields never close by themselves**, so choosing a missing gender doesn't take its chips away from under the cursor.
+  Picking another entry starts again.
+- **“Only plural” stays among the fields**, since only a word without an entry needs it.
+- *Rejected: no grammar at all until something is needed, because nothing would show a missing plural or an unwanted
+  feminine before the card does. Rejected: the line in the blue “Filled in from Wiktionary” box, because a saved word has no
+  such box. Rejected: open fields without the blank ones, because a verb fills nearly all of its fields.*
 
 ### The part of speech
 
-- **It already starts the grammar's line. Its chips come first among the fields**, once an entry is picked or for a word opened
+- **It starts the grammar's line, and its chips come first among the fields**, once an entry is picked or for a word opened
   from the deck. Changing it matters for a word such as a country, which the app files as Other.
 - **For a word without an entry, the chips stay in the “Word” section**, where the learner chose one. *Rejected: moving them
   to “Grammar” as soon as one is chosen, because the chip would vanish as it is clicked.*
+
+### Comments
+
+- **Comments stays in “Make your cards better”, with a row of its own from the start**, like Examples.
+- **The row starts as buttons, and the field shows once it holds text or the learner clicks to write**, since most words have
+  no comment:
+
+  > Comments · “Write with Claude ~$0.01” · “+ Write your own”
+
+  `fill-in-with-claude.md` adds Claude's button. Until then, and for a learner without Claude, the other button says what it
+  adds, as it does today: “+ Add a comment to show with the answer”.
+- **It is called a comment everywhere**, so the card says “Comment:” in place of “Note:”. *Rejected: “Tip”, because a comment is
+  more like a note on how the word is used. Rejected: “Usage”, because it doesn't fit 4 of my 12.*
+- **The help shows the most common use**, which word to choose: “use סטודנט for university students” for תלמיד. *Rejected:
+  “סטודנט is for university students”, because a quote that starts in Hebrew is laid out right to left, which scrambles it.
+  Rejected: a homophone, because it is a word to look up, and only 1 of my 12.*
 
 ### The order of the form
 
 - **Word, Meanings, Grammar, Tricky forms, Reading hint, Make your cards better.** Tricky forms and the Reading hint each show
   only for a word that needs one.
 
-## PR 1: Move the part of speech into the grammar
+## PR 1: Show the grammar as one line
+
+- A pure function in `packages/card` turns the inputs into the line's parts. Another says whether the grammar needs the
+  learner, from the inputs and the choices that the pick offers.
+- Whether the fields are open is state with rules of its own, so it gets a `.svelte.ts` module in `grammar/`.
+- The question under the line is `WiktionaryHas.svelte` with a `lead`, as in `InfinitiveChoices.svelte`, for each optional part
+  with two or more choices. A required part with several, such as a gender, is blank, so the fields open and show its choices.
+- **A link from the save bar has to open the fields first.** Claude's check can find a problem with the gender or the binyan,
+  and `InputLink.svelte` finds its input by id. It does nothing when the input isn't there.
+- “Edit” is “Edit grammar” to a screen reader, because each of the deck's words has an “Edit” too.
+- The part of speech starts the line, but its chips stay where they are until PR 2.
+- `writing-for-learners.md` gains the rule: what Wiktionary filled in shows as one line, and opens when it needs the
+  learner.
+- The site: `/he/adding-words/` says to read the line, and to click “Edit” to change something. Take `guide-grammar` again with
+  `/refresh-showcase`.
+- Tests:
+  - Unit tests of the line: ספר, מים, חתול with its feminine, חיכה, an adjective, an adverb, and a noun with no plural, such as
+    בהלה.
+  - Unit tests of what needs the learner: כנף with two plurals, which asks and opens nothing, אמר with two infinitives, a
+    missing binyan, letters that differ, and a saved word that Wiktionary differs from.
+  - In the module: the fields stay open once the learner answers, “Done” closes them, and another pick starts again.
+  - Component tests: “Edit” shows the fields, a link from Claude's check opens them, and choosing a plural under the line
+    fills it in.
+  - Screenshots of `grammar`: the line for a noun and for a verb, and the question for כנף. The specs of the fields click
+    “Edit” first where nothing opens them.
+
+## PR 2: Move the part of speech into the grammar
 
 - `PartOfSpeechInput.svelte` shows first among the grammar's fields once an entry is picked, or for a word opened from the
   deck. Otherwise it stays in the “Word” section, even after the word is added, so that it doesn't move while the learner
   works.
-- A saved word with no part of speech, or with one that no chip offers, already opens the fields, because it is a required
-  part. One that Wiktionary gives differently has to open them too, so `grammarNeeds` compares it, as it does a gender.
-- `grammar-fields.svelte.ts` lists the inputs that a link from the save bar opens the fields for. The part of speech joins them
-  once its chips are there.
+- A saved word with no part of speech, or with one that no chip offers, opens the fields, because it is a required part.
 - Tests: component tests for a picked entry, a word without one, and an old saved word. They replace those in
   `CardEditor.parts-of-speech.test.ts` that look for the chips under a picked entry. Screenshots of `word` and `grammar`.
 
-## PR 2: Show only the word until the learner chooses one
+## PR 3: Show only the word until the learner chooses one
 
 - Whether the form is open is worked out from the draft, so nothing records it, and a word restored after Anki restarts
   opens as it was. `changedBeyondWord` already says whether the draft holds more than its word, and a part of speech counts.
@@ -105,10 +180,26 @@ subtitles:
     first.
   - Screenshots: `page/empty`, and `word` for the chips under the entries and for a word without any.
 
+## PR 4 (done): Give Comments a row of its own
+
+- `CommentsRow.svelte` always shows once the word has a part of speech, with its button until the field shows. The “More” row goes,
+  since nothing else is in it.
+- Claude's button goes before the row's own, as in `ExamplesRow.svelte`, which then says “+ Write your own”. `CommentsRow.svelte`
+  has no place for it until `fill-in-with-claude.md` adds it.
+- The three backs that say “Note:” say “Comment:”, with a new recorded
+  version of each.
+- `field-help.ts` gets the new example, and so does “See a comment with the answer” in `better-cards.mdx`.
+- Tests: `CardEditor.comments.test.ts` opens the field from the row. Screenshots of `comments` and `better-cards`. אמא already has a
+  comment, so its backs in `cards` show the new label.
+
 ## Verification
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job. `pnpm site` too, at a phone's width.
-- After PR 2, in `pnpm sandbox`: type a word slowly, letter by letter, and check that the input stays where it is. Then add a
+- PR 4 changes the add-on's templates, so also `pnpm build`, then `just lint && just check && just test`. In
+  `just sandbox-anki`, check that a card made before the update says “Comment:”.
+- After PR 1, in `pnpm sandbox`: pick ספר, חיכה, מים and כנף, and check that none opens the fields, and that only כנף asks for
+  a plural.
+- After PR 3, in `pnpm sandbox`: type a word slowly, letter by letter, and check that the input stays where it is. Then add a
   word that Wiktionary lacks, with the keyboard alone. Do both at 390 pixels wide too.
-- After PR 2, use it for my next lesson. If I click “Edit” on more than about 1 word in 5, look at what for, and whether the
+- After PR 3, use it for my next lesson. If I click “Edit” on more than about 1 word in 5, look at what for, and whether the
   line or the fields should have shown it.
