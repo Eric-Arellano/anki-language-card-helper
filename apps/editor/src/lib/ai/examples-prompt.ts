@@ -52,7 +52,7 @@ const VERB_EXAMPLES =
   'For את, give the object ה or make it a name, so את appears: “ראיתי את הסרט.”, not ' +
   '“ראיתי סרט.” ל, ב and מ join the next word, as in “הלכתי לים.”\n';
 
-export function examplesPrompt(partOfSpeech: PartOfSpeech): string {
+export function examplesRules(partOfSpeech: PartOfSpeech): string {
   return (
     `Examples: ${guidanceText(FIELD_HELP.examples[partOfSpeech])}\n` +
     '- Write full sentences a native speaker would say in daily life, each about one thing: ' +

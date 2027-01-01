@@ -1,6 +1,10 @@
 <script lang="ts">
-import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
-import { examplesSuggestion, isStillAsked, suggestRequest } from '@anki-hebrew/card/ai/suggest.ts';
+import {
+  examplesRequest,
+  examplesSuggestion,
+  isStillAsked,
+} from '@anki-hebrew/card/ai/examples-request.ts';
+import type { ExamplesRequest } from '@anki-hebrew/card/ai/requests.ts';
 import { examplesWithoutWord } from '@anki-hebrew/card/checks/examples.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import type { Example } from '@anki-hebrew/card/examples.ts';
@@ -10,7 +14,7 @@ import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
 import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { type Snippet, tick } from 'svelte';
-import { askForSuggestions } from '#lib/ai/ask.ts';
+import { askForExamples } from '#lib/ai/ask.ts';
 import { createClaudeCall } from '#lib/ai/claude-call.svelte.ts';
 import { EXAMPLES_COST } from '#lib/claude-cost.ts';
 import { fieldDisplay } from '#lib/field-help.ts';
@@ -42,14 +46,14 @@ let {
   optionalFields: OptionalFields;
   claudeReady: boolean;
   // The word as it was once Claude's last examples were added.
-  answered: SuggestRequest | undefined;
+  answered: ExamplesRequest | undefined;
   onclaudeoff?: (access: ClaudeAccess) => void;
 } = $props();
 
 let box: HTMLFieldSetElement;
 
 const { label, help } = $derived(fieldDisplay('examples', partOfSpeech));
-const request = $derived(suggestRequest({ inputs, edits, examples }, partOfSpeech));
+const request = $derived(examplesRequest({ inputs, edits, examples }, partOfSpeech));
 const helpShown = $derived(help !== undefined && optionalFields.examplesHelpShown);
 const word = $derived(hebrewWord(inputs).trim());
 
@@ -59,18 +63,18 @@ const suggestion = $derived(examplesSuggestion(request, answered));
 const hasExamples = $derived(request.examples.length > 0);
 const claudeLabel = $derived(hasExamples ? 'Add more with Claude' : 'Write with Claude');
 
-async function suggest(): Promise<string | undefined> {
+async function writeExamples(): Promise<string | undefined> {
   const asked = request;
   const hadFocus = box.contains(document.activeElement);
-  const suggestions = await askForSuggestions(asked);
+  const written = await askForExamples(asked);
   if (!isStillAsked(asked, request)) {
     return (
       'You made changes while Claude was answering, so Claude filled in nothing. ' +
       `Click “${claudeLabel}” to ask again.`
     );
   }
-  if (suggestions.examples === undefined) return 'Claude added no examples.';
-  optionalFields.addExamples(suggestions.examples);
+  if (written.length === 0) return 'Claude added no examples.';
+  optionalFields.addExamples(written);
   answered = request;
   if (hadFocus) await keepFocus();
   return undefined;
@@ -98,7 +102,7 @@ async function keepFocus() {
     done={suggestion.kind === 'done' ? 'Added by Claude' : undefined}
     status={call.status}
     failure="Claude couldn't write examples."
-    onclick={() => call.run(suggest)}
+    onclick={() => call.run(writeExamples)}
     align="start"
     {beside}
   />

@@ -131,7 +131,7 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
   meanings. A meaning the learner typed has no `key`, so its example always shows.
 - An answer still fits when the learner only removed a meaning while Claude was writing, so `isStillAsked` allows it.
 - It works with “Write with Claude” as it is today, so it doesn't wait for the new button.
-- **It changes the examples prompt, so run `pnpm eval suggest --pay`, for about $0.10. Ask me first.** The eval also grades
+- **It changes the examples prompt, so run `pnpm eval examples --pay`, for about $0.10. Ask me first.** The eval also grades
   that each example names the right meanings, for cases with two or more.
 - Tests: unit tests for what shows after removing, adding again, editing and deleting, and for an example that shows
   two meanings. One component test that removing a meaning hides its example.
@@ -155,7 +155,7 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
 
 - Two functions, one for the meanings and one for the examples. Each takes a draft and the word's entry, asks Claude,
   and returns the draft with the answer in it. The code comes from `improve()` in `MeaningsSection.svelte` and
-  `suggest()` in `ExamplesRow.svelte`, which then call them.
+  `writeExamples()` in `ExamplesRow.svelte`, which then call them.
 - What Claude last answered about moves out of those components too, since the save bar needs it to know what is left to
   do.
 - They stay clear of `$app/*`, so that `word-sets.md` can run them on a word that isn't open, and the script in

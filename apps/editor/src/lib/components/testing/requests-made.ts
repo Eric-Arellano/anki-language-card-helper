@@ -2,17 +2,17 @@
 // so that its mocks are in place before the modules below load, whichever file a test imports first.
 import './stub-addon.ts';
 import type { ReadAction } from '@anki-hebrew/anki/client.ts';
-import type { MeaningsRequest, SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
+import type { ExamplesRequest, MeaningsRequest } from '@anki-hebrew/card/ai/requests.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
 import { vi } from 'vitest';
-import { askForMeanings, askForNoteCheck, askForSuggestions } from '#lib/ai/ask.ts';
+import { askForExamples, askForMeanings, askForNoteCheck } from '#lib/ai/ask.ts';
 import type { CheckRequest } from '#lib/ai/note-text.ts';
 import { fetchHomographs, fetchReadings } from '#lib/api/dictionary.ts';
 import type { AddonRequest } from './stub-addon.ts';
 
 /** What the editor asked Claude for, in order. */
-export function suggestRequests(): SuggestRequest[] {
-  return vi.mocked(askForSuggestions).mock.calls.map(([request]) => request);
+export function examplesRequests(): ExamplesRequest[] {
+  return vi.mocked(askForExamples).mock.calls.map(([request]) => request);
 }
 
 export function meaningsRequests(): MeaningsRequest[] {

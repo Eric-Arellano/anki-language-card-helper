@@ -1,18 +1,18 @@
 import { cardsMadeBy, type OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import { fromAnkiFields } from '@anki-hebrew/anki/note-type.ts';
 import type {
+  ExamplesRequest,
   MeaningSuggestions,
   MeaningsRequest,
-  Suggestions,
-  SuggestRequest,
 } from '@anki-hebrew/card/ai/requests.ts';
+import type { Example } from '@anki-hebrew/card/examples.ts';
 import { homographsOf, NOTHING_FOUND } from '@anki-hebrew/card/reading-hint/homographs.ts';
 import { AiError } from '@anki-hebrew/claude/client.ts';
 import { lookUpEnglish } from '@anki-hebrew/dictionary/english.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { vi } from 'vitest';
-import { askForMeanings, askForNoteCheck, askForSuggestions } from '#lib/ai/ask.ts';
+import { askForExamples, askForMeanings, askForNoteCheck } from '#lib/ai/ask.ts';
 import type { NoteCheck } from '#lib/ai/check.ts';
 import type { CheckRequest } from '#lib/ai/note-text.ts';
 import type { CardsInDeck } from '#lib/api/anki/cards.ts';
@@ -45,7 +45,7 @@ vi.mock('#lib/api/dictionary.ts', async (importOriginal) => ({
 // what the add-on is sent.
 vi.mock('#lib/ai/ask.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#lib/ai/ask.ts')>()),
-  askForSuggestions: vi.fn(),
+  askForExamples: vi.fn(),
   askForMeanings: vi.fn(),
   askForNoteCheck: vi.fn(),
 }));
@@ -148,8 +148,8 @@ export type AddonReplies = {
   // How Wiktionary reads a spelling, by default in no way it knows.
   readings?: (spelling: string) => string[];
   forvoFile?: (filename: string) => Response | Promise<Response>;
-  // By default, Claude suggests nothing and finds no problems.
-  suggest?: (request: SuggestRequest) => Suggestions | Promise<Suggestions>;
+  // By default, Claude writes no examples, suggests no meanings and finds no problems.
+  writeExamples?: (request: ExamplesRequest) => Example[] | Promise<Example[]>;
   improveMeanings?: (request: MeaningsRequest) => MeaningSuggestions | Promise<MeaningSuggestions>;
   check?: (request: CheckRequest, signal?: AbortSignal) => NoteCheck | Promise<NoteCheck>;
   // By default, Anki takes the choice.
@@ -189,7 +189,7 @@ export function stubAddon({
   forvoFilenames = () => [],
   readings = () => [],
   forvoFile = () => new Response('mp3 bytes'),
-  suggest = () => ({}),
+  writeExamples = () => [],
   improveMeanings = () => ({ meanings: [] }),
   check = () => ({ findings: [] }),
   turnCardType = () => Response.json(null),
@@ -244,9 +244,9 @@ export function stubAddon({
       }
       return homographsOf(lookup, note);
     });
-  vi.mocked(askForSuggestions)
+  vi.mocked(askForExamples)
     .mockReset()
-    .mockImplementation(async (request) => suggest(request));
+    .mockImplementation(async (request) => writeExamples(request));
   vi.mocked(askForMeanings)
     .mockReset()
     .mockImplementation(async (request) => improveMeanings(request));

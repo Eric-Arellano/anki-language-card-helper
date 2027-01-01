@@ -64,10 +64,10 @@ def test_parse_scenario_refuses_a_scenario_of_another_shape(scenario: object, me
 @pytest.mark.parametrize(
     "entry",
     [
-        "suggest-sefer.json",
-        {"reply": "suggest-sefer.json"},
-        {"status": 200, "reply": "suggest-sefer.json", "after": 1},
-        {"status": "200", "reply": "suggest-sefer.json"},
+        "examples-sefer.json",
+        {"reply": "examples-sefer.json"},
+        {"status": 200, "reply": "examples-sefer.json", "after": 1},
+        {"status": "200", "reply": "examples-sefer.json"},
     ],
 )
 def test_parse_scenario_refuses_a_claude_reply_of_another_shape(entry: object) -> None:

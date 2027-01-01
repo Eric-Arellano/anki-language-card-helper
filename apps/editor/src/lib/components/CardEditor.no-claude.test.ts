@@ -19,11 +19,11 @@ import {
   wholeText,
   wordInput,
 } from './testing/editor-page.ts';
-import { checkRequests, meaningsRequests, suggestRequests } from './testing/requests-made.ts';
+import { checkRequests, examplesRequests, meaningsRequests } from './testing/requests-made.ts';
 import { stubAddon } from './testing/stub-addon.ts';
 
 function claudeRequests() {
-  return [...suggestRequests(), ...meaningsRequests(), ...checkRequests()];
+  return [...examplesRequests(), ...meaningsRequests(), ...checkRequests()];
 }
 
 function buttonNames(): string[] {

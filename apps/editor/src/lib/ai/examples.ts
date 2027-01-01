@@ -1,7 +1,8 @@
-// The examples Claude suggests. Only the word, its meanings, its forms and its examples go in the
+// The examples Claude writes. Only the word, its meanings, its forms and its examples go in the
 // request.
 
-import type { Suggestions, SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
+import type { ExamplesRequest } from '@anki-hebrew/card/ai/requests.ts';
+import type { Example } from '@anki-hebrew/card/examples.ts';
 import {
   askForStructured,
   type ClaudeMessages,
@@ -9,8 +10,8 @@ import {
 } from '@anki-hebrew/claude/client.ts';
 import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import { z } from 'zod';
+import { examplesRules, examplesSchema, keptExamples } from './examples-prompt.ts';
 import { REQUEST_SETTINGS } from './settings.ts';
-import { examplesPrompt, examplesSchema, keptExamples } from './suggest-examples.ts';
 import { verbMeaningLines } from './verb-prepositions.ts';
 
 const answerSchema = z.object({ examples: examplesSchema });
@@ -23,21 +24,21 @@ const ADDING_EXAMPLES =
   'them shows. If they show every meaning, write one or two that use the word another common way. ' +
   'Never repeat or reword one of theirs.';
 
-export function suggestPrompt({
+export function examplesPrompt({
   word,
   wordPointed,
   partOfSpeech,
   meanings,
   forms,
   examples,
-}: SuggestRequest): StructuredRequest<Answer> {
+}: ExamplesRequest): StructuredRequest<Answer> {
   const system = [
     'You help someone learning Modern Hebrew write flashcards for one word, by writing the ' +
       'examples they would otherwise write themselves. The help they see comes with them.',
     '- Write the Hebrew of today’s Israel, as a native speaker says it, and without niqqud.\n' +
       '- Use the word in the sense its meanings give.\n' +
       '- Write plain text, with no HTML and no line breaks.',
-    examplesPrompt(partOfSpeech),
+    examplesRules(partOfSpeech),
     ...(examples.length === 0 ? [] : [ADDING_EXAMPLES]),
   ].join('\n\n');
 
@@ -68,17 +69,16 @@ export function suggestPrompt({
 }
 
 /** What of `answer` passes the guards and isn't on the card already, as the examples' inputs hold it. */
-export function toSuggestions(answer: Answer, asked: SuggestRequest): Suggestions {
-  const examples = keptExamples(answer.examples).filter(
+export function toExamples(answer: Answer, asked: ExamplesRequest): Example[] {
+  return keptExamples(answer.examples).filter(
     ({ hebrew }) => !asked.examples.some((held) => isSamePointedText(held.hebrew, hebrew)),
   );
-  return examples.length === 0 ? {} : { examples };
 }
 
-export async function suggest(
-  request: SuggestRequest,
+export async function writeExamples(
+  request: ExamplesRequest,
   messages: ClaudeMessages,
-): Promise<Suggestions> {
-  const answer = await askForStructured(suggestPrompt(request), messages, REQUEST_SETTINGS);
-  return toSuggestions(answer, request);
+): Promise<Example[]> {
+  const answer = await askForStructured(examplesPrompt(request), messages, REQUEST_SETTINGS);
+  return toExamples(answer, request);
 }

@@ -144,7 +144,7 @@ test.describe('with Claude improving the meanings of ישב', () => {
 
 // A refused key would turn Claude off, and hide the button.
 test.describe('with Claude answering another question', () => {
-  test.use({ anki: { scenario: 'claude-suggest-sefer' } });
+  test.use({ anki: { scenario: 'claude-examples-sefer' } });
 
   test('claude-meanings-failed', async ({ page }) => {
     await typeLishmor(page);

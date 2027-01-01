@@ -238,8 +238,8 @@ test.describe('with no Claude key', () => {
   });
 });
 
-test.describe('with Claude suggesting for ספר', () => {
-  test.use({ anki: { scenario: 'claude-suggest-sefer' }, deviceScaleFactor: 2 });
+test.describe('with Claude writing for ספר', () => {
+  test.use({ anki: { scenario: 'claude-examples-sefer' }, deviceScaleFactor: 2 });
 
   test('editor-claude-examples', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');

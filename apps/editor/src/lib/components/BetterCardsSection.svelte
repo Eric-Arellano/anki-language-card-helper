@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
+import type { ExamplesRequest } from '@anki-hebrew/card/ai/requests.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import { hebrewWord, holdsVerbPast } from '@anki-hebrew/card/inputs.ts';
 import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
@@ -37,7 +37,7 @@ let {
 
 // Here rather than in the examples' row, which goes away while an undone pick leaves the word
 // without a part of speech.
-let examplesAnswered: SuggestRequest | undefined = $state.raw();
+let examplesAnswered: ExamplesRequest | undefined = $state.raw();
 
 // Once a tricky form shows, its row offers the next.
 const offersTrickyForm = $derived(

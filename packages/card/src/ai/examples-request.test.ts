@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { type CardDraft, emptyCardDraft } from '../draft.ts';
-import type { SuggestRequest } from './requests.ts';
-import { examplesSuggestion, isStillAsked, suggestRequest } from './suggest.ts';
+import { examplesRequest, examplesSuggestion, isStillAsked } from './examples-request.ts';
+import type { ExamplesRequest } from './requests.ts';
 
-const seferRequest: SuggestRequest = {
+const seferRequest: ExamplesRequest = {
   word: 'ספר',
   wordPointed: 'סֵפֶר',
   partOfSpeech: 'noun',
@@ -34,7 +34,7 @@ describe('examplesSuggestion', () => {
   const NEEDS_WORD_AND_MEANING = { kind: 'blocked', reason: 'Type the word and a meaning first.' };
 
   describe('before Claude writes any', () => {
-    function suggestionFor(request: SuggestRequest) {
+    function suggestionFor(request: ExamplesRequest) {
       return examplesSuggestion(request, undefined);
     }
 
@@ -52,7 +52,7 @@ describe('examplesSuggestion', () => {
     });
 
     test('waits for the preposition of each of a verb’s meanings', () => {
-      const lishmor: SuggestRequest = {
+      const lishmor: ExamplesRequest = {
         word: 'לשמור',
         wordPointed: 'לִשְׁמֹר',
         partOfSpeech: 'verb',
@@ -78,13 +78,13 @@ describe('examplesSuggestion', () => {
   });
 
   describe('once Claude wrote them', () => {
-    const answered: SuggestRequest = { ...seferRequest, examples: [newBook] };
+    const answered: ExamplesRequest = { ...seferRequest, examples: [newBook] };
 
     test('is done while the word stays as it was', () => {
       expect(examplesSuggestion({ ...answered }, answered)).toEqual({ kind: 'done' });
     });
 
-    test.each<[string, Partial<SuggestRequest>]>([
+    test.each<[string, Partial<ExamplesRequest>]>([
       ['an example is edited', { examples: [{ ...newBook, english: 'A new book!' }] }],
       ['an example is removed', { examples: [] }],
       ['a meaning is added', { meanings: [{ english: 'book' }, { english: 'volume' }] }],
@@ -104,11 +104,11 @@ describe('isStillAsked', () => {
   });
 });
 
-describe('suggestRequest', () => {
+describe('examplesRequest', () => {
   test('sends the trimmed word, its niqqud, its meanings, its forms and its examples', () => {
     const draft = seferDraft();
     expect(
-      suggestRequest(
+      examplesRequest(
         {
           ...draft,
           examples: [
@@ -138,14 +138,14 @@ describe('suggestRequest', () => {
   test('leaves the word blank while it is English', () => {
     const draft = seferDraft();
     const inEnglish = { ...draft, inputs: { ...draft.inputs, word: 'book' } };
-    expect(suggestRequest(inEnglish, 'noun').word).toBe('');
+    expect(examplesRequest(inEnglish, 'noun').word).toBe('');
   });
 
   describe('for a verb', () => {
     test('sends each meaning with its preposition', () => {
       const draft = seferDraft();
       expect(
-        suggestRequest(
+        examplesRequest(
           {
             ...draft,
             inputs: {
@@ -182,13 +182,13 @@ describe('suggestRequest', () => {
       inputs: { ...draft.inputs, word: 'לפני', partOfSpeech: 'preposition' },
       edits: { forms: 'me: לְפָנַי' },
     };
-    expect(suggestRequest(lifnei, 'preposition').forms).toEqual([{ label: 'me', form: 'לְפָנַי' }]);
+    expect(examplesRequest(lifnei, 'preposition').forms).toEqual([{ label: 'me', form: 'לְפָנַי' }]);
   });
 
   test('leaves out a preposition kept from when the word was a verb', () => {
     const draft = seferDraft();
     expect(
-      suggestRequest(
+      examplesRequest(
         {
           ...draft,
           inputs: { ...draft.inputs, meanings: [{ english: 'book', preposition: 'את' }] },

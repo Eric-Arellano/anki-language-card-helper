@@ -1,4 +1,3 @@
-import type { Suggestions } from '@anki-hebrew/card/ai/requests.ts';
 import { examplesWithoutWord } from '@anki-hebrew/card/checks/examples.ts';
 import type { Example } from '@anki-hebrew/card/examples.ts';
 import type { CardInputsDraft } from '@anki-hebrew/card/inputs.ts';
@@ -9,7 +8,7 @@ import type { GovernedPreposition } from '@anki-hebrew/hebrew/preposition.ts';
 import { toDefectiveKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { usageRanges } from '@anki-hebrew/hebrew/usage.ts';
 import type { Graded } from '../graded.ts';
-import type { SuggestCase } from './cases.ts';
+import type { ExamplesCase } from './cases.ts';
 
 // A backstop, since a word that only starts with the letter passes too, like לא for ל. The verb itself
 // doesn't count, or the ל of its infinitive would.
@@ -72,9 +71,9 @@ export function exampleLines(examples: readonly Example[]): string[] {
 }
 
 // Whether the examples sound natural is for a person to read.
-export function gradeSuggestions(
-  { name, inputs, request }: SuggestCase,
-  { examples = [] }: Suggestions,
+export function gradeExamples(
+  { name, inputs, request }: ExamplesCase,
+  examples: readonly Example[],
 ): Graded {
   return {
     problems: exampleProblems(name, inputs, { held: request.examples, written: examples }),

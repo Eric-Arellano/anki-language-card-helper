@@ -15,20 +15,20 @@
 import { parseArgs } from 'node:util';
 import Anthropic from '@anthropic-ai/sdk';
 import { checkNote } from '#lib/ai/check.ts';
+import { writeExamples } from '#lib/ai/examples.ts';
 import { suggestMeanings } from '#lib/ai/meanings.ts';
-import { suggest } from '#lib/ai/suggest.ts';
 import { type Answer, sharedAnswersDirectory, withSavedAnswers } from './answers.ts';
 import { CHECK_CASES } from './check/cases.ts';
 import { gradeCheck } from './check/grade.ts';
 import { dollars } from './cost.ts';
+import { EXAMPLES_CASES } from './examples/cases.ts';
+import { gradeExamples } from './examples/grade.ts';
 import { fillCases } from './fill/cases.ts';
 import { MORE_WORDS, USUAL_WORDS } from './fill/words.ts';
 import { type EvalCase, gradeCase } from './graded.ts';
 import { MEANINGS_CASES } from './meanings/cases.ts';
 import { gradeMeanings } from './meanings/grade.ts';
 import { withPromptCache } from './prompt-cache.ts';
-import { SUGGEST_CASES } from './suggest/cases.ts';
-import { gradeSuggestions } from './suggest/grade.ts';
 
 // `dollarsPerCall` is about what the app would pay, which is more than an eval does.
 type Kind = {
@@ -57,14 +57,14 @@ const KINDS: Record<string, Kind> = {
         grade: async (claude) => gradeMeanings(c, await suggestMeanings(c.request, claude)),
       })),
   },
-  suggest: {
+  examples: {
     callsPerCase: 1,
     dollarsPerCall: 0.01,
     isForReading: true,
     cases: () =>
-      SUGGEST_CASES.map((c) => ({
+      EXAMPLES_CASES.map((c) => ({
         name: c.name,
-        grade: async (claude) => gradeSuggestions(c, await suggest(c.request, claude)),
+        grade: async (claude) => gradeExamples(c, await writeExamples(c.request, claude)),
       })),
   },
   fill: {

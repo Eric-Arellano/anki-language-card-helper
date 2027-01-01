@@ -16,8 +16,8 @@ test('empty', async ({ page }) => {
   await expectScreenshots(page, 'empty');
 });
 
-test.describe('with Claude suggesting for סֵפֶר', () => {
-  test.use({ anki: { scenario: 'claude-suggest-sefer' } });
+test.describe('with Claude writing for סֵפֶר', () => {
+  test.use({ anki: { scenario: 'claude-examples-sefer' } });
 
   test('finished-card', async ({ page }) => {
     await typeWordIntoNewCard(page, 'ספר');

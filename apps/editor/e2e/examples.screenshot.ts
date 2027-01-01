@@ -53,7 +53,7 @@ test('example-edited-after-one-removed', async ({ page }) => {
 });
 
 test.describe('with Claude writing for סֵפֶר', () => {
-  test.use({ anki: { scenario: 'claude-suggest-sefer' } });
+  test.use({ anki: { scenario: 'claude-examples-sefer' } });
 
   test('written-by-claude', async ({ page }) => {
     await startSefer(page);
@@ -75,7 +75,7 @@ test.describe('with Claude answering another question', () => {
   });
 });
 
-// As the recorded suggestions for סֵפֶר were asked for.
+// As the recorded examples for סֵפֶר were asked for.
 async function startSefer(page: Page) {
   await typeWordIntoNewCard(page, 'ספר');
   await pickWiktionaryEntry(page, 'book');

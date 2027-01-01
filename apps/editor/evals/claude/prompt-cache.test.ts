@@ -1,13 +1,13 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, test, vi } from 'vitest';
-import { suggestPrompt } from '#lib/ai/suggest.ts';
+import { examplesPrompt } from '#lib/ai/examples.ts';
+import { EXAMPLES_CASES } from './examples/cases.ts';
 import { withPromptCache } from './prompt-cache.ts';
-import { SUGGEST_CASES } from './suggest/cases.ts';
 
 function requestFor(name: string): Anthropic.Beta.MessageCreateParamsNonStreaming {
-  const found = SUGGEST_CASES.find((each) => each.name === name);
+  const found = EXAMPLES_CASES.find((each) => each.name === name);
   if (found === undefined) throw new Error(`No case named ${name}`);
-  const { system, user } = suggestPrompt(found.request);
+  const { system, user } = examplesPrompt(found.request);
   return {
     model: 'claude-opus-5-6',
     max_tokens: 16000,
