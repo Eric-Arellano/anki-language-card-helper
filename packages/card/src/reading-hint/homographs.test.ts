@@ -1,8 +1,8 @@
-import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
 import { buildFixtureIndex } from '@anki-hebrew/dictionary/testing/dictionary-index.ts';
 import { localIndex } from '@anki-hebrew/dictionary/testing/local-index.ts';
 import type { DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { type Homograph, type HomographSearch, homographsOf } from './homographs.ts';
 

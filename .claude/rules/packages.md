@@ -6,7 +6,7 @@ paths:
 # The shared packages
 
 Imports point one way: `hebrew`, `anki` and `claude` import none of ours, `dictionary` imports
-`hebrew` and `anki`, and `card` imports `hebrew`, `anki` and `dictionary`.
+`hebrew`, and `card` imports `hebrew`, `anki` and `dictionary`.
 
 - `hebrew` knows Hebrew text, and nothing of Anki or the editor. It is pure: its `check` fails on a
   `fetch`, the DOM or a `node:` import.

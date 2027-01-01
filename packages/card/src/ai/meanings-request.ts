@@ -1,7 +1,7 @@
 // What “Improve with Claude” asks about a word's meanings, and whether an answer still fits the word.
 
-import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { filledMeanings } from '../meanings/filled.ts';
 import {
   holdsAny,

@@ -1,4 +1,4 @@
-import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 
 // What one call to Claude costs, beside each button that makes one. In a trial of 20 words on
 // 2026-12-31, with Claude Opus 5.6 at medium effort, a verb averaged $0.023 for its meanings, $0.010

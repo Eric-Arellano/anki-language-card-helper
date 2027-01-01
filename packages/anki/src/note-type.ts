@@ -19,24 +19,6 @@ export const DECK = 'Hebrew';
 export const NOTE_TYPE = 'Hebrew';
 export const TAGS: readonly string[] = [];
 
-export const PARTS_OF_SPEECH = [
-  'noun',
-  'verb',
-  'adjective',
-  'adverb',
-  'preposition',
-  'phrase',
-  'other',
-] as const;
-
-export type PartOfSpeech = (typeof PARTS_OF_SPEECH)[number];
-
-// The ones with no inputs of their own, beyond the word and its meanings.
-export type PlainPartOfSpeech = Extract<
-  PartOfSpeech,
-  'adverb' | 'preposition' | 'phrase' | 'other'
->;
-
 // How Anki's own editor shows each field. `description` is its placeholder, on one line that cuts off
 // what doesn't fit. Anki puts it in a quoted CSS string, so a straight double quote would blank it. One
 // that doesn't start with “Optional.” is for a field the card helper requires or fills in.

@@ -2,7 +2,7 @@
 // The rules every word shares are in `meanings.ts`. An example belongs here, since a verb's would
 // only distract Claude from a noun.
 
-import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { VERB_MEANING_PREPOSITION_HELP } from '#lib/field-help.ts';
 import { PREPOSITION_RULES } from './verb-prepositions.ts';
 

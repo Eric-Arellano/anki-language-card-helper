@@ -1,10 +1,10 @@
 // The other words a note's spelling could be read as without niqqud, which its Reading hint has to
 // tell it apart from.
 
-import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import { readingSpelledAs, type SpelledReading } from '@anki-hebrew/dictionary/readings.ts';
 import { sharedSenses } from '@anki-hebrew/dictionary/senses.ts';
 import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { toLookupKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { isSameReading } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
 import { everydayMeanings } from '../meanings/rare-senses.ts';

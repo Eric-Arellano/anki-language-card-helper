@@ -1,6 +1,6 @@
 // What “Write with Claude” asks about, and what its reply may fill.
 
-import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import type { CardDraft } from '../draft.ts';
 import { isBlankExample } from '../examples.ts';
 import { hebrewWord } from '../inputs.ts';

@@ -1,7 +1,7 @@
-import { PARTS_OF_SPEECH } from '@anki-hebrew/anki/note-type.ts';
 import type { DefinitionAsked, MeaningsRequest } from '@anki-hebrew/card/ai/requests.ts';
 import { fakeClaude } from '@anki-hebrew/claude/testing/fake-claude.ts';
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
+import { PARTS_OF_SPEECH } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import meaningsKelev from '@anki-hebrew/tests/fixtures/claude/meanings-kelev.json' with {
   type: 'json',
 };

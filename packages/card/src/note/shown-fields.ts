@@ -2,7 +2,8 @@
 // the word, its meanings and a noun's gender, write the rest, because a second place to edit those
 // would let the two drift apart. The Media section fills `Images` and `Audio`.
 
-import { type FieldKey, PARTS_OF_SPEECH, type PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
+import type { FieldKey } from '@anki-hebrew/anki/note-type.ts';
+import { PARTS_OF_SPEECH, type PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 
 // An adverb never changes form, so it has no unusual one to quiz.
 const PARTS_OF_SPEECH_WITH_TRICKY_FORMS = PARTS_OF_SPEECH.filter(

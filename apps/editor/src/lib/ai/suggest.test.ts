@@ -1,6 +1,6 @@
-import { PARTS_OF_SPEECH } from '@anki-hebrew/anki/note-type.ts';
 import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
 import { claudeMessage, fakeClaude, textBlock } from '@anki-hebrew/claude/testing/fake-claude.ts';
+import { PARTS_OF_SPEECH } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { describe, expect, test } from 'vitest';
 import { FIELD_HELP, guidanceText } from '#lib/field-help.ts';
 import { suggest, suggestPrompt, toSuggestions } from './suggest.ts';

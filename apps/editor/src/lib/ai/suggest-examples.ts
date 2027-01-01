@@ -1,9 +1,9 @@
 // The examples of “Write with Claude”: what the prompt says of them, their part of the answer, and
 // the guard on it.
 
-import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
 import type { Example } from '@anki-hebrew/card/examples.ts';
 import { hasHebrewLetters } from '@anki-hebrew/hebrew/letters.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { z } from 'zod';
 import { FIELD_HELP, guidanceText } from '#lib/field-help.ts';
 import { LEARNER_LEVEL } from './learner-level.ts';

@@ -1,7 +1,7 @@
 // Converts what Wiktionary writes into the values the editor's inputs take. Anything without a
 // sure counterpart converts to nothing, so the input stays blank rather than guessed.
 
-import type { PartOfSpeech } from '@anki-hebrew/anki/note-type.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import {
   GOVERNED_PREPOSITIONS,
   type GovernedPreposition,

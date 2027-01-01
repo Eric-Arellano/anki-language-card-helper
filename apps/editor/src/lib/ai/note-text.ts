@@ -1,14 +1,10 @@
 // A note as Claude reads it when it checks one. Only its text is sent, never its images or audio.
 
 import { ankiFieldHtmlToText, splitAtLineBreaks } from '@anki-hebrew/anki/html.ts';
-import {
-  FIELDS,
-  type FieldKey,
-  type FieldValues,
-  type PartOfSpeech,
-} from '@anki-hebrew/anki/note-type.ts';
+import { FIELDS, type FieldKey, type FieldValues } from '@anki-hebrew/anki/note-type.ts';
 import { examplesFromHtml, isBlankExample } from '@anki-hebrew/card/examples.ts';
 import { meaningsFromHtml } from '@anki-hebrew/card/meanings/html.ts';
+import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { verbMeaningLines } from './verb-prepositions.ts';
 
 // The note's fields as Anki will hold them, as HTML. Claude is sent only their text.

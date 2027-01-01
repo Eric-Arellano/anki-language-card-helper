@@ -404,9 +404,6 @@ importers:
 
   packages/dictionary:
     dependencies:
-      '@anki-hebrew/anki':
-        specifier: workspace:*
-        version: link:../anki
       '@anki-hebrew/hebrew':
         specifier: workspace:*
         version: link:../hebrew
