@@ -12,9 +12,12 @@ function isSameSet(a: readonly number[], b: readonly number[]): boolean {
 }
 
 export function gradeMeanings(
-  { name, request, expected, reworded, combined, uncommon, first }: MeaningsCase,
+  { name, request, expected, reworded, combined, covered, once, uncommon, first }: MeaningsCase,
   { meanings }: MeaningSuggestions,
 ): Graded {
+  const onRows = meanings.filter(({ fromRowIndex }) => fromRowIndex !== undefined);
+  const improved = meanings.filter(({ fromRowIndex }) => fromRowIndex === undefined);
+
   const expectationProblems = expected.flatMap((want) => {
     const matching = meanings.filter(({ english }) => english.includes(want.meaning));
     if (matching.length === 0) return [`MISSING ${name}: no meaning with “${want.meaning}”`];
@@ -33,6 +36,23 @@ export function gradeMeanings(
     ]);
   });
 
+  const repeatedProblems = once.flatMap((english) => {
+    const alike = meanings.filter((each) => each.english.includes(english));
+    return alike
+      .filter(({ preposition }, index) =>
+        alike.slice(0, index).some((earlier) => earlier.preposition === preposition),
+      )
+      .map((repeat) => `REPEATED ${name}: “${repeat.english}”`);
+  });
+
+  // The editor may not offer such a definition, so a wrong one costs the learner a meaning.
+  const hiddenProblems = request.dictionaryDefinitions.flatMap(({ english }, index) =>
+    !covered.includes(index) &&
+    onRows.some(({ fromDefinitionIndices }) => fromDefinitionIndices.includes(index))
+      ? [`HIDDEN ${name}: “${english}”`]
+      : [],
+  );
+
   const definitionProblems = request.dictionaryDefinitions.flatMap((definition, index) => {
     if (definition.isCovered) return [];
     const drawn = meanings.filter((each) => each.fromDefinitionIndices.includes(index));
@@ -44,10 +64,10 @@ export function gradeMeanings(
   });
 
   // One whose definitions each have a meaning of their own too only adds a preposition they share.
-  const alone = meanings.flatMap(({ fromDefinitionIndices: [only, ...others] }) =>
+  const alone = improved.flatMap(({ fromDefinitionIndices: [only, ...others] }) =>
     only === undefined || others.length > 0 ? [] : [only],
   );
-  const combinations = meanings.filter(
+  const combinations = improved.filter(
     ({ fromDefinitionIndices }) =>
       fromDefinitionIndices.length > 1 &&
       !fromDefinitionIndices.every((index) => alone.includes(index)),
@@ -66,8 +86,10 @@ export function gradeMeanings(
     ]),
   ];
 
-  const uncommonAt = meanings.flatMap(({ fromDefinitionIndices }, at) =>
-    fromDefinitionIndices.some((index) => uncommon.includes(index)) ? [at] : [],
+  const uncommonAt = meanings.flatMap(({ fromRowIndex, fromDefinitionIndices }, at) =>
+    fromRowIndex === undefined && fromDefinitionIndices.some((index) => uncommon.includes(index))
+      ? [at]
+      : [],
   );
   const uncommonProblems = uncommonAt.flatMap((at) => {
     const { english } = meanings[at] ?? { english: '' };
@@ -97,7 +119,6 @@ export function gradeMeanings(
       ? []
       : [`NOT FIRST ${name}: definition ${first + 1}`];
 
-  const improved = meanings.filter(({ fromRowIndex }) => fromRowIndex === undefined);
   const longProblems = improved.flatMap(({ english }) =>
     english.split(/\s+/).length > MAX_WORDS ? [`LONG ${name}: “${english}”`] : [],
   );
@@ -147,6 +168,8 @@ export function gradeMeanings(
   return {
     problems: [
       ...expectationProblems,
+      ...repeatedProblems,
+      ...hiddenProblems,
       ...definitionProblems,
       ...combinationProblems,
       ...uncommonProblems,

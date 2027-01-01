@@ -32,6 +32,8 @@ const lashevet: MeaningsCase = {
   expected: [{ meaning: 'sit', takes: ['none'] }],
   reworded: [],
   combined: [[0, 1]],
+  covered: [],
+  once: [],
   uncommon: [2],
 };
 
@@ -160,7 +162,9 @@ describe('gradeMeanings', () => {
     const long = words.slice(0, 11).join(' ');
     expect(problemsWithFirst([{ english: words.slice(0, 10).join(' ') }])).toEqual([]);
     expect(problemsWithFirst([{ english: long }])).toEqual([`LONG lashevet: “${long}”`]);
-    expect(problemsWithFirst([{ english: long, fromRowIndex: 0 }])).toEqual([]);
+    expect(
+      problemsWithFirst([{ english: long, fromRowIndex: 0 }], { combined: [], covered: [0, 1] }),
+    ).toEqual([]);
   });
 
   test('names a meaning added to a word that isn’t a verb', () => {
@@ -182,6 +186,27 @@ describe('gradeMeanings', () => {
     expect(gradeMeanings(covered, { meanings }).problems).toEqual([]);
   });
 
+  test('names a meaning that repeats another’s English with the same preposition', () => {
+    const again = { english: 'to sit down, be seated', fromDefinitionIndices: [] };
+    const expectations = { expected: [], once: ['sit down'] };
+    expect(problemsWithFirst([{}, again], expectations)).toEqual([
+      'REPEATED lashevet: “to sit down, be seated”',
+    ]);
+    expect(problemsWithFirst([{}, { ...again, preposition: 'על' }], expectations)).toEqual([]);
+  });
+
+  test('names a definition that a line of the learner’s covers, unless it may', () => {
+    const typed = {
+      request: { ...request, meanings: [{ english: 'to sit, sit down' }] },
+      combined: [],
+    };
+    const row = [{ fromRowIndex: 0 }];
+    expect(problemsWithFirst(row, { ...typed, covered: [0, 1] })).toEqual([]);
+    expect(problemsWithFirst(row, { ...typed, covered: [0] })).toEqual([
+      'HIDDEN lashevet: “to sit, to move into such a position”',
+    ]);
+  });
+
   test('names a preposition the learner chose that the answer overrides', () => {
     const dictionaryDefinitions = request.dictionaryDefinitions.map(
       ({ english }, index): DefinitionAsked =>
@@ -196,9 +221,10 @@ describe('gradeMeanings', () => {
 
   test('names a line of the learner’s that the answer rewords, or gives without pointing at it', () => {
     function lineOf(english: string) {
-      return { request: { ...request, meanings: [{ english }] } };
+      return { request: { ...request, meanings: [{ english }] }, covered: [0, 1] };
     }
-    expect(problemsWithFirst([{ fromRowIndex: 0 }], lineOf('to sit'))).toEqual([
+    const row = { fromRowIndex: 0 };
+    expect(problemsWithFirst([row], { ...lineOf('to sit'), combined: [] })).toEqual([
       'REWORDED lashevet: “to sit”',
     ]);
     expect(problemsWithFirst([{}], lineOf('to sit, sit down'))).toEqual([
@@ -220,6 +246,8 @@ describe('gradeMeanings', () => {
       expected: [],
       reworded: [],
       combined: [],
+      covered: [],
+      once: [],
       uncommon: [],
     };
     const imageSearch = { phrase: 'dog', replacesEnglish: false };

@@ -25,13 +25,19 @@ export type MeaningsCase = {
   reworded: number[];
   /** Indices of the definitions that say the same thing, and no others may combine. */
   combined: number[][];
+  /** Indices of the definitions that the learner's lines may cover, so no others go unoffered. */
+  covered: number[];
+  /** English that only one meaning with each preposition may hold. */
+  once: string[];
   /** Indices of the definitions to label, and to list after the everyday ones. */
   uncommon: number[];
   /** The index of the definition to list first, where Wiktionary doesn't. */
   first?: number;
 };
 
-type Expectations = Partial<Pick<MeaningsCase, 'reworded' | 'combined' | 'uncommon' | 'first'>>;
+type Expectations = Partial<
+  Pick<MeaningsCase, 'reworded' | 'combined' | 'covered' | 'once' | 'uncommon' | 'first'>
+>;
 
 // `lines` are the list before the definitions it lacks join it. One the learner typed that holds a
 // definition word for word stands for it, as checking it does.
@@ -66,6 +72,8 @@ function verb(
     expected,
     reworded: [],
     combined: [],
+    covered: [],
+    once: [],
     uncommon: [],
     ...expectations,
   };
@@ -97,6 +105,8 @@ function other(
     expected: expected.map((one) => (typeof one === 'string' ? { meaning: one } : one)),
     reworded: [],
     combined: [],
+    covered: [],
+    once: [],
     uncommon: [],
     ...expectations,
   };
@@ -118,6 +128,24 @@ const BRACKETED = /\(/;
 const BARE = /^[^(]*$/;
 const LEHISTAKEL: [string, string] = ['להסתכל', 'לְהִסְתַּכֵּל'];
 
+const LAKACHAT: [string, string] = ['לקחת', 'לָקַחַת'];
+const LAKACHAT_DEFINITIONS = [
+  'to take (grasp with the hands)',
+  'to take (carry somewhere, remove)',
+  'to take (get possession of)',
+  'to take (last or expend an amount of time)',
+  'to take (ingest or inject a drug)',
+  'to take (enroll in a course of study)',
+  'to take (capture a photograph)',
+  '(archaic) to take as a wife',
+];
+const KAL: [string, string] = ['קל', 'קַל'];
+const KAL_DEFINITIONS = [
+  'light (of low weight)',
+  '(figuratively) light (of low importance)',
+  '(figuratively) easy (not difficult)',
+];
+
 export const MEANINGS_CASES: MeaningsCase[] = [
   verb('lishmor, blank', LISHMOR, LISHMOR_DEFINITIONS, [], [{ meaning: 'guard', takes: ['על'] }]),
   verb(
@@ -126,6 +154,7 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     LISHMOR_DEFINITIONS,
     [{ english: 'to keep, guard' }],
     [{ meaning: 'guard', takes: ['את', 'על'] }],
+    { covered: [0, 1], once: ['guard'] },
   ),
   verb(
     'lishmor, asked again for one typed since',
@@ -149,6 +178,7 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     ['to speak (say words)'],
     [{ english: 'to speak, talk' }],
     [{ meaning: 'speak', takes: ['עם', 'על', 'ב', 'none'] }],
+    { covered: [0], once: ['speak'] },
   ),
   verb(
     'lesaper, blank',
@@ -202,7 +232,12 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     ['לעזור', 'לַעֲזֹר'],
     ['to help, to assist'],
     [{ english: 'to help', preposition: 'את' }],
-    [{ meaning: 'help', takes: ['ל', 'ב', 'עם'] }],
+    [
+      { meaning: 'help', takes: ['ל', 'ב', 'עם'] },
+      // The definition says only “to help”, but a repeat of the line with ל isn't one with ב.
+      { meaning: 'help with', takes: ['ב', 'עם'] },
+    ],
+    { covered: [0], once: ['help'] },
   ),
   verb(
     'lirtzot, blank',
@@ -248,7 +283,7 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     ['to look at [with בְּ־]'],
     [{ english: 'to look at', preposition: 'ב' }],
     [{ meaning: 'look at', takes: ['ב', 'על'] }],
-    { prepositions: ['ב'] },
+    { prepositions: ['ב'], covered: [0], once: ['look at'] },
   ),
   verb(
     'lefached, blank',
@@ -298,7 +333,7 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     [{ english: 'to see' }, { english: 'to watch' }],
     [{ meaning: 'see', takes: ['את', 'ב'] }],
     // לראות is “to watch” only for a show or a game, since watching a person is להסתכל.
-    { reworded: [1] },
+    { reworded: [1], covered: [0], once: ['see'] },
   ),
   verb(
     'lehitkasher, blank',
@@ -366,20 +401,42 @@ export const MEANINGS_CASES: MeaningsCase[] = [
   ),
   verb(
     'lakachat, one definition checked',
-    ['לקחת', 'לָקַחַת'],
-    [
-      'to take (grasp with the hands)',
-      'to take (carry somewhere, remove)',
-      'to take (get possession of)',
-      'to take (last or expend an amount of time)',
-      'to take (ingest or inject a drug)',
-      'to take (enroll in a course of study)',
-      'to take (capture a photograph)',
-      '(archaic) to take as a wife',
-    ],
+    LAKACHAT,
+    LAKACHAT_DEFINITIONS,
     [{ english: 'to take (get possession of)' }],
     [{ meaning: 'take', takes: ['את', 'מ', 'ל', 'none'] }],
     { uncommon: [7] },
+  ),
+  verb(
+    'lakachat, a saved card with all but the archaic one',
+    LAKACHAT,
+    LAKACHAT_DEFINITIONS,
+    [
+      { english: 'to take (in one’s hand)', preposition: 'את' },
+      { english: 'to take (somewhere), take away', preposition: 'את' },
+      { english: 'to take (someone time)', preposition: 'ל' },
+      { english: 'to take (get possession of)', preposition: 'את' },
+      { english: 'to take (medicine, a drug)', preposition: 'את' },
+      { english: 'to take (a course)', preposition: 'את' },
+      { english: 'to take (a photo) (colloquial)', preposition: 'את' },
+      { english: 'to take from (someone, somewhere)', preposition: 'מ' },
+    ],
+    [{ meaning: 'take', takes: ['את', 'מ', 'ל'] }],
+    {
+      // The third is the learner's line word for word, so it is asked about as a definition.
+      covered: [0, 1, 3, 4, 5, 6],
+      once: ['hand', 'somewhere)', 'time', 'drug', 'course', 'photo', 'from'],
+      uncommon: [7],
+    },
+  ),
+  // Vague English mustn't count as saying every sense of the Hebrew.
+  verb(
+    'lakachat, a saved card with only “to take”',
+    LAKACHAT,
+    LAKACHAT_DEFINITIONS,
+    [{ english: 'to take', preposition: 'את' }],
+    [{ meaning: 'take', takes: ['את', 'מ', 'ל', 'none'] }],
+    { covered: [0, 1, 2], uncommon: [7] },
   ),
   verb(
     'leechol, blank',
@@ -423,21 +480,16 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     [{ meaning: 'money', pictures: 'byEnglish' }, 'silver'],
     { first: 1 },
   ),
-  other(
-    'kal, an adjective',
-    'adjective',
-    ['קל', 'קַל'],
-    [
-      'light (of low weight)',
-      '(figuratively) light (of low importance)',
-      '(figuratively) easy (not difficult)',
-    ],
-    [
-      // The English alone finds lamps.
-      { meaning: 'light', pictures: 'byPhrase' },
-      { meaning: 'easy', pictures: 'byPhrase' },
-    ],
-  ),
+  other('kal, an adjective', 'adjective', KAL, KAL_DEFINITIONS, [
+    // The English alone finds lamps.
+    { meaning: 'light', pictures: 'byPhrase' },
+    { meaning: 'easy', pictures: 'byPhrase' },
+  ]),
+  other('kal, typed “light”', 'adjective', KAL, KAL_DEFINITIONS, ['light', 'easy'], {
+    lines: [{ english: 'light' }],
+    reworded: [0],
+    covered: [0],
+  }),
   other(
     'rak, an adverb',
     'adverb',
@@ -458,9 +510,7 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     ['נכון', 'נָכוֹן'],
     ['Right, correct.'],
     [{ meaning: 'correct', pictures: 'byPhrase' }],
-    {
-      lines: [{ english: 'correct' }],
-    },
+    { lines: [{ english: 'correct' }], covered: [0], once: ['correct'] },
   ),
   other('kelev, typed too long', 'noun', KELEV, [], ['dog'], {
     lines: [KELEV_TOO_LONG],
@@ -472,7 +522,7 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     KELEV,
     KELEV_DEFINITIONS,
     ['dog', 'scoundrel'],
-    { lines: [KELEV_TOO_LONG], reworded: [0], uncommon: [1] },
+    { lines: [KELEV_TOO_LONG], reworded: [0], covered: [0], once: ['dog'], uncommon: [1] },
   ),
   other('sefer, typed wrong', 'noun', ['ספר', 'סֵפֶר'], [], ['library'], {
     lines: [{ english: 'library' }],

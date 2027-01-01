@@ -37,7 +37,6 @@ Surveyed on 2026-12-31, at #546:
   - PR 2 before “An example goes with its meaning” in `fill-in-with-claude.md` and “Choose your Hebrew level” in
     `fit-examples-to-the-learner.md`.
   - PR 6 before “Show the grammar as one line” and “Give Comments a row of its own” in `simplify-word-form.md`.
-  - PR 7 before “No meaning twice” in `stop-claude-repeating-meanings.md`.
   - PRs 6 and 8 before “Offer tricky forms in one place” in `detect-tricky-forms.md`.
   - PR 10 before “Offer a check only for what the learner typed” in `fill-in-with-claude.md`.
   - PRs 11 and 12 before “Add many words at once” in `ready-made-word-sets.md`.

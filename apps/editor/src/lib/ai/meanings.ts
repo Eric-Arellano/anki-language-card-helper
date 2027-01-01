@@ -4,7 +4,9 @@
 //
 // Claude answers about every definition, since which ones to learn is the learner's choice. It says
 // which of the human's lines and which definitions each meaning comes from, so the editor can
-// improve each line in place.
+// improve each line in place, and which definitions a line of the human's already says.
+// *Rejected: having the code compare the English of two meanings to find a repeat, because real
+// meanings share English too, as “to work (at a job)” and “to work, function (of a device)” do.*
 // *Rejected: a Hebrew phrase under each meaning, because it never reaches the card and is noise on
 // the hundredth one.*
 // *Rejected: asking only for the prepositions of the human's lines, because the meanings worth
@@ -73,8 +75,7 @@ function systemPrompt(rules: MeaningRules): string {
         '“(slang)”, “(archaic)” or “(Biblical)”. Keep the dictionary’s label, or add one where it ' +
         `gives none. An everyday meaning has no label, so drop others, like ${rules.droppedLabels}.`,
       ...rules.definitions,
-      'A definition that says the same as one of the learner’s lines still gets a meaning of its ' +
-        'own, with a null `from`, even in the same words.',
+      rules.repeats,
     ]),
     section(`The learner’s lines${rules.lineFormat ?? ''}:`, [
       'Keep each of them, in order, before the dictionary’s, with its exact wording, and set ' +
@@ -124,11 +125,12 @@ function systemPrompt(rules: MeaningRules): string {
     ]),
     section('For each meaning:', [
       '`from`: the number of the learner’s line it is about, or null.',
-      '`definitions`: the numbers of the dictionary definitions it is drawn from, always an ' +
-        'empty list when `from` has a number.',
+      '`definitions`: the numbers of the dictionary definitions it is drawn from. For one of the ' +
+        'learner’s lines, those that say the same as it, or an empty list.',
       '`english`: for one of the learner’s lines, its exact wording. Otherwise, as the deck ' +
         `writes it: ${rules.english} No Hebrew.`,
-      '`separately`: an empty list, unless the meaning combines definitions. Then, for each ' +
+      '`separately`: an empty list for one of the learner’s lines, and for any other meaning unless ' +
+        'it combines definitions. Then, for each ' +
         'definition, its number and the short English it would have as a meaning of its own, worded ' +
         'to tell it from the others.',
       '`rewording`: only for one of the learner’s lines that needs it, the English you would give it, ' +
@@ -201,8 +203,8 @@ function isSameMeaning(a: SuggestedMeaning, b: SuggestedMeaning): boolean {
 }
 
 // Two meanings alike in both English and preposition would be one meaning listed twice. The first keeps its
-// place, and is drawn from the definitions of both. One of the human's rows stays apart, since a
-// definition that says the same has a line of its own.
+// place, and is drawn from the definitions of both. One of the human's rows stays apart, since only
+// Claude says which definitions it covers.
 function withoutRepeats(meanings: readonly SuggestedMeaning[]): SuggestedMeaning[] {
   return meanings.flatMap((meaning, index) => {
     if (meanings.slice(0, index).some((earlier) => isSameMeaning(earlier, meaning))) return [];
@@ -236,8 +238,7 @@ function separateWordings(
  * What of `answer` passes the guards, with Claude's 1-based numbers turned into indices among the
  * request's rows and definitions. A meaning whose English fails is dropped, and so is one only from
  * definitions that are covered. A note, a rewording, an image search or a separate wording that fails is
- * left off. A meaning Claude gives both a row and a definition becomes one for each, since each has a
- * line.
+ * left off.
  */
 export function toMeaningSuggestions(
   answer: Answer,
@@ -260,33 +261,25 @@ export function toMeaningSuggestions(
         const index = indexOf(number, dictionaryDefinitions.length);
         return index === undefined || dictionaryDefinitions[index]?.isCovered ? [] : [index];
       });
-      const meaning = {
-        english: english.trim(),
-        ...(preposition && { preposition }),
-        ...(note != null && isPlainLine(note) ? { note: note.trim() } : {}),
-        ...(imageSearch !== undefined &&
-          isEnglishLine(imageSearch.phrase) && {
-            imageSearch: { ...imageSearch, phrase: imageSearch.phrase.trim() },
-          }),
-      };
-      const onRow =
-        fromRowIndex === undefined
-          ? []
-          : [
-              {
-                ...meaning,
-                fromRowIndex,
-                fromDefinitionIndices: [],
-                ...(rewording !== undefined &&
-                  isEnglishLine(rewording) && { rewording: rewording.trim() }),
-              },
-            ];
-      const isFromNone = fromDefinitionIndices.length === 0;
-      if (isFromNone && (onRow.length > 0 || definitions.length > 0)) return onRow;
-      const alone = separateWordings(separately, fromDefinitionIndices);
+      const isRow = fromRowIndex !== undefined;
+      if (!isRow && fromDefinitionIndices.length === 0 && definitions.length > 0) return [];
+      const alone = isRow ? [] : separateWordings(separately, fromDefinitionIndices);
       return [
-        ...onRow,
-        { ...meaning, fromDefinitionIndices, ...(alone.length > 0 && { separately: alone }) },
+        {
+          english: english.trim(),
+          ...(preposition && { preposition }),
+          ...(isRow && { fromRowIndex }),
+          ...(isRow &&
+            rewording !== undefined &&
+            isEnglishLine(rewording) && { rewording: rewording.trim() }),
+          fromDefinitionIndices,
+          ...(alone.length > 0 && { separately: alone }),
+          ...(note != null && isPlainLine(note) ? { note: note.trim() } : {}),
+          ...(imageSearch !== undefined &&
+            isEnglishLine(imageSearch.phrase) && {
+              imageSearch: { ...imageSearch, phrase: imageSearch.phrase.trim() },
+            }),
+        },
       ];
     },
   );

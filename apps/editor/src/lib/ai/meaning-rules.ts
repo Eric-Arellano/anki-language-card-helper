@@ -19,6 +19,8 @@ export type MeaningRules = {
   droppedLabels: string;
   /** When a definition becomes several meanings, and when several become one. */
   definitions: string[];
+  /** What to do with a definition that says the same as one of the learner's lines. */
+  repeats: string;
   /** What a line of the learner's holds beyond its English, after “The learner’s lines”. */
   lineFormat?: string;
   lines: string[];
@@ -61,6 +63,14 @@ const VERB_RULES: MeaningRules = {
       'different kinds of things, like “to run (a race)” and “to run (a program)”, or say more or ' +
       'less than each other, like “to break” and “to shatter”.',
   ],
+  // A card quizzes each preposition, so only a meaning with the same one is a repeat.
+  repeats:
+    'A definition that says the same as one of the learner’s lines, with the same preposition, gets ' +
+    'no meaning of its own, even where its English has more words: “to start, begin” teaches nothing ' +
+    'new beside “to start”. Put its number in that line’s `definitions` instead. This leaves out ' +
+    'only a meaning with the line’s own preposition. Still give a meaning for each other ' +
+    'preposition that a beginner often meets, such as “to start with” ב, and for any sense of the ' +
+    'definition that no line has.',
   lineFormat: ', each ending in the preposition they chose, if any',
   lines: [
     'Keep a preposition they chose unless the verb never takes it in that meaning. Where ' +
@@ -111,6 +121,10 @@ function rulesWithoutPrepositions({
     background: [],
     droppedLabels,
     definitions: ['Never make several meanings of one definition.', combining],
+    repeats:
+      'A definition that says the same as one of the learner’s lines gets no meaning of its own, ' +
+      'even where its English has more words, as “glad, pleased” does beside “glad”. Put its number ' +
+      'in that line’s `definitions` instead. One in another sense still gets a meaning of its own.',
     lines: [],
     adding: [
       'Never add a meaning that neither the dictionary nor the learner has. A meaning with a null ' +
