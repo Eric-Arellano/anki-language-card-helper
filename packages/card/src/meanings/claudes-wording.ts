@@ -82,7 +82,7 @@ export function combinedDefinitions(
   return speaksForItsDefinitions(lines, line) ? line.definitions : [];
 }
 
-/** How a line of Claude's came to be: `from` is empty for a meaning that Wiktionary lacks. */
+/** How a line of Claude's came to be: `from` is what Claude split it from, and empty for a new meaning. */
 export type NewFromClaude = { from: readonly string[] };
 
 /** Says that `line` is new from Claude, unless it is the one that speaks for its definitions. */
@@ -91,8 +91,11 @@ export function newFromClaude(
   line: MeaningLine,
 ): NewFromClaude | undefined {
   if (!isOffered(line) || line.claude?.english === undefined) return undefined;
-  const isSplit = line.definitions.length > 0;
-  return isSplit && speaksForItsDefinitions(lines, line) ? undefined : { from: line.definitions };
+  const { definitions, claude } = line;
+  if (definitions.length === 0) {
+    return { from: claude.splitFrom === undefined ? [] : [claude.splitFrom] };
+  }
+  return speaksForItsDefinitions(lines, line) ? undefined : { from: definitions };
 }
 
 // Where Claude made several lines of the same definitions, only one offers their wording or lists

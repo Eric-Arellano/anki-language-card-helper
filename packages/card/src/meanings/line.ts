@@ -27,6 +27,8 @@ export type ClaudeAnswered = {
   /** The wording Claude gave the line, absent where the line kept the wording it had. */
   english?: string;
   note?: PrepositionNote;
+  /** The learner's meaning that Claude split the line from. */
+  splitFrom?: string;
 };
 
 export type PrepositionNote = {
@@ -47,17 +49,18 @@ export type OtherWording = { source: 'wiktionary' | 'claude'; english: string };
  */
 export type Rewording = { claudes: string; learners?: string };
 
-// A meaning the learner checks to put on the card, from Wiktionary or added by Claude. Its English
-// may be edited, and keeps the edits while unchecked.
+// A meaning the learner can add to the card or take off it, from Wiktionary or added by Claude. Its
+// English may be edited, and keeps the edits while off the card.
 export type OfferedLine = Meaning & {
   /** Tells the line from the others however it is reworded, so its checkbox keeps the focus. */
   key: string;
   /** The definitions it stands for, as Wiktionary wrote them. None for a meaning Claude added. */
   definitions: readonly string[];
+  /** Whether it is on the card. */
   checked: boolean;
   /**
-   * There while the line is checked only because it started so. It goes once the learner checks,
-   * unchecks or moves the line, since Claude may then no longer reorder or uncheck it.
+   * There while the line is on the card only because it started there. It goes once the learner adds,
+   * removes or moves the line, since Claude may then no longer reorder it or take it off.
    */
   startedChecked?: true;
   claude?: ClaudeAnswered;
@@ -84,7 +87,7 @@ type TypedLine = Meaning & {
 };
 
 // A line of the draft's meanings. The draft holds unchecked lines too, so undoing a pick drops all
-// that the entry offered, and no code has to match a row to its checkbox by comparing English.
+// that the entry offered, and no code has to match a row to its offer by comparing English.
 export type MeaningLine = TypedLine | OfferedLine;
 
 export function blankMeaning(): Meaning {
@@ -124,12 +127,17 @@ export function toMeaning({ english, preposition }: MeaningLine): Meaning {
   return preposition === undefined ? { english } : { english, preposition };
 }
 
+/** The lines, with a blank row to type in where none is on the card. */
+export function withRowToFill(lines: readonly MeaningLine[]): MeaningLine[] {
+  return linesOnCard(lines).length === 0 ? [...lines, blankMeaning()] : [...lines];
+}
+
 /** What each line on the card says, without where it came from. */
 export function meaningsOnCard(lines: readonly MeaningLine[]): Meaning[] {
   return linesOnCard(lines).map(toMeaning);
 }
 
-/** Whether the learner put the line on the card, by typing it or by checking it. */
+/** Whether the learner put the line on the card, by typing it or by adding it. */
 export function isLearnersChoice(line: MeaningLine): boolean {
   return !isOffered(line) || (line.checked && line.startedChecked === undefined);
 }

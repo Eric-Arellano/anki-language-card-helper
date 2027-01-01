@@ -43,8 +43,8 @@ export type CardInputs = WordInputs &
 
 // The inputs as the editor holds them while the human types: the part of speech starts unchosen,
 // so the editor never guesses it. Each part of speech keeps its inputs under its own key while
-// another is chosen, so switching back loses nothing. A meaning may be blank, or an unchecked
-// definition, and the root is as the human typed it.
+// another is chosen, so switching back loses nothing. A meaning may be blank, or a definition
+// off the card, and the root is as the human typed it.
 export type CardInputsDraft = WordInputs & {
   meanings: MeaningLine[];
   partOfSpeech: PartOfSpeech | undefined;

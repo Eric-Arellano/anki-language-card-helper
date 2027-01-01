@@ -64,6 +64,33 @@ export function englishMeanings(): string[] {
     .map((element) => element.value);
 }
 
+/** Each meaning offered but not on the card, as its words and any preposition. */
+export function offeredMeanings(): string[] {
+  return screen.queryAllByRole('button', { name: /^Add meaning: / }).map((button) => {
+    const text = button.closest('li')?.querySelector('p')?.textContent ?? '';
+    return text.replace(/\s+/g, ' ').trim();
+  });
+}
+
+/** The button that puts an offered meaning on the card. */
+export function addMeaningButton(english: string) {
+  return screen.getByRole('button', { name: `Add meaning: ${english}` });
+}
+
+/** Takes the meaning that reads `english` off the card. */
+export async function removeMeaning(english: string) {
+  const label = rowLabel(english);
+  await fireEvent.click(
+    screen.getByRole('button', { name: new RegExp(`^(Remove|Clear) ${label}$`) }),
+  );
+}
+
+function rowLabel(english: string): string {
+  const index = englishMeanings().indexOf(english);
+  if (index === -1) throw new Error(`No meaning on the card reads ${english}`);
+  return index === 0 ? 'English meaning' : `English meaning ${index + 1}`;
+}
+
 /** Types a word, `entry`'s title unless `typed` says otherwise, and picks `entry` for it. */
 export async function pickEntry(entry: DictionaryCandidate, typed = entry.title) {
   await typeInto(wordInput(), typed);

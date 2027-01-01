@@ -4,7 +4,7 @@ import {
   holdsMeaning,
   withDefinitionsAppended,
   withDefinitionsOffered,
-  withLineChecked,
+  withLineAdded,
   withLineMoved,
   withLineOffCard,
   withLineRestored,
@@ -91,13 +91,19 @@ describe('withoutRepeatedOffers', () => {
   });
 });
 
-describe('withLineChecked', () => {
-  test('checks the line where it is, leaving a blank row the learner added', () => {
-    const line = offered(TO_WAIT, { preposition: 'ל' });
-    expect(withLineChecked([line, { english: '' }], line)).toEqual([
-      offered(TO_WAIT, { checked: true, preposition: 'ל' }),
-      { english: '' },
-    ]);
+describe('withLineAdded', () => {
+  const line = offered(TO_WAIT, { preposition: 'ל' });
+  const added = { ...line, checked: true };
+  const typed = { english: 'to tell' };
+  const blank = { english: '' };
+
+  test('puts the line after the others on the card, before a row still to type in', () => {
+    const lines = [line, typed, offered(TO_SAY), blank];
+    expect(withLineAdded(lines, line)).toEqual([typed, added, offered(TO_SAY), blank]);
+  });
+
+  test('takes the place of a blank row with nothing else on the card', () => {
+    expect(withLineAdded([offered(TO_SAY), line, blank], line)).toEqual([added, offered(TO_SAY)]);
   });
 });
 
@@ -107,12 +113,12 @@ describe('withLineOffCard', () => {
     expect(withLineOffCard([typed, { english: TO_MEAN }], typed)).toEqual([{ english: TO_MEAN }]);
   });
 
-  test('unchecks a definition, keeping its edits, and that the learner did so', () => {
+  test('offers a definition again, keeping its edits, and that the learner took it off', () => {
     const edits = { english: 'to say', preposition: 'ל' } as const;
     const edited = offered(TO_SAY, { ...edits, ...STARTED });
     const [unchecked] = withLineOffCard([edited], edited) as [OfferedLine];
     expect(unchecked).toStrictEqual(offered(TO_SAY, edits));
-    expect(withLineChecked([unchecked], unchecked)).toStrictEqual([
+    expect(withLineAdded([unchecked], unchecked)).toStrictEqual([
       offered(TO_SAY, { ...edits, checked: true }),
     ]);
   });
@@ -130,17 +136,13 @@ describe('withLineOffCard', () => {
     expect(withLineOffCard([emptied], emptied)[0]).toEqual(swap(toSay));
   });
 
-  test('adds no blank row while there is a line to check', () => {
-    const only = offered(TO_SAY, { checked: true });
-    expect(withLineOffCard([only, offered(TO_MEAN)], only)).toEqual([
-      offered(TO_SAY),
-      offered(TO_MEAN),
-    ]);
-  });
-
-  test('leaves a blank row in place of the last line', () => {
+  test('leaves a blank row in place of the last line on the card', () => {
     const typed = { english: 'to tell' };
     expect(withLineOffCard([typed], typed)).toEqual([{ english: '' }]);
+    expect(withLineOffCard([typed, offered(TO_MEAN)], typed)).toEqual([
+      offered(TO_MEAN),
+      { english: '' },
+    ]);
   });
 });
 

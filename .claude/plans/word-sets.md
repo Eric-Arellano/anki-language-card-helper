@@ -65,7 +65,7 @@ On 2026-12-28 I also looked up 216 in English.
 - **The learner types one word per line, in either language or in both**, so a textbook's list can be pasted. More can be
   added later.
 - **With both, such as “ספר book”, the Hebrew finds the entries and the English picks one**, when only one entry shares that
-  meaning, by `sharedSenses`. Only that meaning then starts checked, and the others stay in the form to add. The
+  meaning, by `sharedSenses`. Only that meaning then starts on the card, and the others stay in the form to add. The
   row shows what was picked, and the learner can change it. Where the English fits no entry or several, the row asks.
 - **The learner picks each typed word's entry in the list.** It is free, works without Claude, and comes just after they
   met the word. A word with only one match is already picked, and the learner can change it.
@@ -87,7 +87,7 @@ On 2026-12-28 I also looked up 216 in English.
   decides for both.
 - **It fills in every word that has all its required parts**, and shows the cost first. Any other word says what it
   needs. Once the learner fills that in, the save bar's button does the rest.
-- **A word it filled in opens as if it had been filled in there.** Unchecking a meaning takes its example away, and the
+- **A word it filled in opens as if it had been filled in there.** Removing a meaning takes its example away, and the
   bar offers no check until the learner types something.
 - **The learner picks every picture.** *Rejected: searching Google Images for them, because its robots.txt disallows it;
   Image Playground, because macOS 27 no longer lets a program ask for an image; and emoji or Wikipedia's lead photo,

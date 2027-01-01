@@ -13,22 +13,20 @@ let {
   label,
   index,
   count,
-  isOnlyLine,
   held,
   prepositions,
   englishId,
   english = $bindable(),
   preposition = $bindable(),
-  besideRemovable,
+  onrestore,
   onmove,
+  removal,
   onremove,
 }: {
   label: string;
   // Where the row sits among the `count` meanings of the card.
   index: number;
   count: number;
-  // Whether nothing else is listed, checked or not, so removing the row would only leave a blank one.
-  isOnlyLine: boolean;
   // The meaning Anki holds for this row, blank for a row Anki lacks.
   held: Held<Meaning>;
   // Present for a verb, whose every meaning can take a preposition.
@@ -36,11 +34,12 @@ let {
   englishId: string | undefined;
   english: Meaning['english'];
   preposition: Meaning['preposition'];
-  // Whether another row has a remove button, so one without keeps its controls in line.
-  besideRemovable: boolean;
+  // Puts back the English that Anki holds.
+  onrestore: () => void;
   onmove: (by: -1 | 1) => void;
-  // Absent for one of Wiktionary's definitions, which its checkbox takes off the card.
-  onremove: (() => void) | undefined;
+  // `clear` where taking the row off the card would only leave a blank one.
+  removal: 'remove' | 'clear';
+  onremove: () => void;
 } = $props();
 
 const blank = $derived(isBlankMeaning({ english }));
@@ -63,12 +62,7 @@ async function move(by: -1 | 1) {
      own, since beside a preposition and the buttons it would show only a few letters. -->
 <div class="flex flex-wrap items-start gap-2 sm:flex-nowrap">
   <div class={['min-w-0 grow', prepositions === undefined ? 'basis-0' : 'basis-full sm:basis-0']}>
-    <ChangedFrom
-      {label}
-      lang="en"
-      change={textChange(held?.english, english)}
-      onrestore={() => (english = held?.english ?? '')}
-    >
+    <ChangedFrom {label} lang="en" change={textChange(held?.english, english)} {onrestore}>
       <input
         id={englishId}
         class="w-full text-2xl"
@@ -110,17 +104,13 @@ async function move(by: -1 | 1) {
       ↓
     </button>
   {/if}
-  {#if onremove !== undefined}
-    <button
-      type="button"
-      class="w-8 shrink-0 px-0 py-2"
-      aria-label="{isOnlyLine ? 'Clear' : 'Remove'} {label}"
-      disabled={isOnlyLine && blank}
-      onclick={onremove}
-    >
-      ×
-    </button>
-  {:else if besideRemovable}
-    <span class="w-8 shrink-0" aria-hidden="true"></span>
-  {/if}
+  <button
+    type="button"
+    class="w-8 shrink-0 px-0 py-2"
+    aria-label="{removal === 'clear' ? 'Clear' : 'Remove'} {label}"
+    disabled={removal === 'clear' && blank}
+    onclick={onremove}
+  >
+    ×
+  </button>
 </div>

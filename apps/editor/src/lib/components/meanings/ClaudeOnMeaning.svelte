@@ -1,11 +1,12 @@
 <script lang="ts">
 import type {
-  NewFromClaude,
+  NewFromClaude as Origin,
   swappableRewording,
   swappableWording,
 } from '@anki-hebrew/card/meanings/claudes-wording.ts';
 import { type PrepositionNote, prepositionLabel } from '@anki-hebrew/card/meanings/line.ts';
 import LinkButton from '../ui/LinkButton.svelte';
+import NewFromClaude from './NewFromClaude.svelte';
 
 let {
   combined,
@@ -21,7 +22,7 @@ let {
   combined: readonly string[];
   onseparate: () => void;
   // Where the meaning came from, if Claude made a new line for it.
-  origin: NewFromClaude | undefined;
+  origin: Origin | undefined;
   otherWording: ReturnType<typeof swappableWording>;
   onswap: () => void;
   // For a meaning the learner worded: Claude's wording, or theirs once the meaning uses Claude's.
@@ -53,17 +54,7 @@ let {
   </div>
 {/if}
 {#if origin !== undefined}
-  <p class="hint">
-    <span class="chip claude-tag"
-      >{origin.from.length > 0 ? 'Split by Claude' : 'Added by Claude'}</span
-    >
-    {#if origin.from.length > 0}
-      from
-      {#each origin.from as definition, index (definition)}
-        {index > 0 ? 'and ' : ''}“<bdi class="break-words" lang="en">{definition}</bdi>”
-      {/each}
-    {/if}
-  </p>
+  <NewFromClaude from={origin.from} />
 {/if}
 {#if otherWording !== undefined}
   {@const source = otherWording.source === 'claude' ? 'Claude' : 'Wiktionary'}

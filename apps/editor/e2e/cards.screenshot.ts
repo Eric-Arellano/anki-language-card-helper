@@ -9,6 +9,7 @@ import {
   pickWiktionaryEntry,
   saveBar,
   sectionTitled,
+  teachOnlyMeaning,
   typeEnglishMeaning,
   typeWordIntoNewCard,
 } from './lib/editor.ts';
@@ -77,9 +78,7 @@ test.describe('with אמא holding a recording', () => {
 test('ruach-writing-back, a noun of both genders', async ({ page, sandbox }) => {
   await typeWordIntoNewCard(page, 'רוח');
   await pickWiktionaryEntry(page, /^Wind, a wind/);
-  await typeEnglishMeaning(page, 'wind');
-  const meanings = sectionTitled(page, 'Meanings');
-  for (const other of (await meanings.getByRole('checkbox').all()).slice(1)) await other.uncheck();
+  await teachOnlyMeaning(page, 'wind');
   await addToDeck(page);
 
   const card = { word: 'רוח', cardType: 'Writing', typed: 'רוח טובה' };

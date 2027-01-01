@@ -8,6 +8,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { AddonError } from '#lib/api/http.ts';
 import { kelevNote } from '#tests/real-notes.ts';
 import {
+  addMeaningButton,
   choosePartOfSpeech,
   choosePreposition,
   chosenPreposition,
@@ -16,7 +17,9 @@ import {
   fillInputs,
   input,
   meaningsList,
+  offeredMeanings,
   pickEntry,
+  removeMeaning,
   renderConnectedEditor,
   renderEditor,
   typeInto,
@@ -116,16 +119,6 @@ async function typeVerb(word: string, pointed: string, gloss: string) {
   await choosePartOfSpeech('Verb');
 }
 
-/** Each checkbox's words, with whether it is checked. */
-function choices(): [string, boolean][] {
-  return meaningsList()
-    .queryAllByRole<HTMLInputElement>('checkbox')
-    .map((checkbox) => [
-      checkbox.closest('label')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
-      checkbox.checked,
-    ]);
-}
-
 describe('CardEditor', () => {
   test('says that improving a verb’s meanings costs more than another word’s', async () => {
     await renderConnectedEditor();
@@ -188,7 +181,7 @@ describe('CardEditor', () => {
         },
       ]);
       expect(englishMeanings()).toEqual(['dog']);
-      expect(choices()).toEqual([['(derogatory) scoundrel, bastard', false]]);
+      expect(offeredMeanings()).toEqual(['(derogatory) scoundrel, bastard']);
       expect(screen.getByRole('button', { name: '✓ Claude suggested changes' })).toBeTruthy();
     });
 
@@ -213,7 +206,7 @@ describe('CardEditor', () => {
       ]);
       await typeInto(input('English meaning'), 'second wife');
       send({ meanings: [{ english: 'co-wife, rival wife', fromDefinitionIndices: [0] }] });
-      await waitFor(() => expect(choices()).toEqual([['co-wife, rival wife', false]]));
+      await waitFor(() => expect(offeredMeanings()).toEqual(['co-wife, rival wife']));
       expect(englishMeanings()).toEqual(['second wife']);
     });
 
@@ -252,7 +245,44 @@ describe('CardEditor', () => {
       await typeInto(input('Hebrew word, with niqqud'), 'כַּלָּב');
       send(kelevShortened);
       await waitFor(() => expect(status()).toMatch(/^You changed the word while Claude/));
-      expect(choices()).toEqual([]);
+      expect(offeredMeanings()).toEqual([]);
+    });
+
+    test('offers a new meaning without adding it, and marks it only as added once it is', async () => {
+      function improveMeanings(): MeaningSuggestions {
+        return {
+          meanings: [
+            { english: 'dog', ...row },
+            { english: 'hound', fromDefinitionIndices: [] },
+          ],
+        };
+      }
+      await renderConnectedEditor({ improveMeanings }, kelevNote());
+      await clickImprove();
+      expect(englishMeanings()).toEqual(['dog']);
+      expect(offeredMeanings()).toEqual(['hound']);
+      expect(screen.getByText('Added by Claude')).toBeTruthy();
+
+      await fireEvent.click(addMeaningButton('hound'));
+      expect(englishMeanings()).toEqual(['dog', 'hound']);
+      expect(screen.getByText('Added')).toBeTruthy();
+      expect(screen.queryByText('Added by Claude')).toBeNull();
+    });
+
+    test('offers only “Restore” for the wording Anki holds, and then Claude’s again', async () => {
+      function improveMeanings(): MeaningSuggestions {
+        return { meanings: [{ english: 'dog', rewording: 'dog (animal)', ...row }] };
+      }
+      await renderConnectedEditor({ improveMeanings }, kelevNote());
+      await clickImprove();
+      await fireEvent.click(meaningsList().getByRole('button', { name: /^Use this/ }));
+      expect(englishMeanings()).toEqual(['dog (animal)']);
+      expect(meaningsList().getByText(wholeText('Was “dog” · Restore'))).toBeTruthy();
+      expect(meaningsList().queryByRole('button', { name: /^Use this/ })).toBeNull();
+
+      await fireEvent.click(meaningsList().getByRole('button', { name: /^Restore/ }));
+      expect(englishMeanings()).toEqual(['dog']);
+      expect(meaningsList().getByText(wholeText('Claude: “dog (animal)” · Use this'))).toBeTruthy();
     });
 
     test('says when Claude suggested nothing, until the learner edits a meaning', async () => {
@@ -294,19 +324,14 @@ describe('CardEditor', () => {
         await pickEntry(amarEntry);
         await typeInto(input('Infinitive, without niqqud'), 'לומר');
         for (const name of ['to intend', 'to mean']) {
-          await fireEvent.click(meaningsList().getByRole('checkbox', { name }));
+          await removeMeaning(name);
         }
         await clickImprove();
       }
 
-      test('puts both on the card in its place, and leaves the rest unchecked', async () => {
+      test('puts both on the card in its place, and leaves the rest off it', async () => {
         await improveAmar();
-        expect(choices()).toEqual([
-          ['to say', true],
-          ['to tell (someone)', true],
-          ['to intend', false],
-          ['to mean', false],
-        ]);
+        expect(offeredMeanings()).toEqual(['to intend', 'to mean']);
         expect(englishMeanings()).toEqual(['to say', 'to tell (someone)']);
         expect(chosenPreposition('to say')).toBe('אֶת');
         expect(chosenPreposition('to tell (someone)')).toBe('לְ־');
@@ -317,8 +342,8 @@ describe('CardEditor', () => {
           meaningsList().getAllByText(wholeText('Split by Claude from “to say, tell”')),
         ).toHaveLength(1);
 
-        await fireEvent.click(meaningsList().getByRole('checkbox', { name: 'to tell (someone)' }));
-        expect(choices()[1]).toEqual(['to tell (someone) לְ־', false]);
+        await removeMeaning('to tell (someone)');
+        expect(offeredMeanings()[0]).toBe('to tell (someone) לְ־');
       });
 
       test('swaps between the two wordings, keeping an edit to each', async () => {
@@ -344,7 +369,7 @@ describe('CardEditor', () => {
       test('goes with the rest once the entry is undone', async () => {
         await improveAmar();
         await fireEvent.click(screen.getByRole('button', { name: 'Undo and choose another' }));
-        expect(choices()).toEqual([]);
+        expect(offeredMeanings()).toEqual([]);
       });
     });
 
@@ -384,7 +409,7 @@ describe('CardEditor', () => {
         expect(englishMeanings()).toEqual([settle, 'to be sitting', 'to sit down']);
         expect(
           meaningsList().getByText(
-            wholeText('Claude combined these 2 as “to sit, sit down” · Combine again'),
+            wholeText('Claude combined these as “to sit, sit down” · Combine again'),
           ),
         ).toBeTruthy();
         const combineAgain = meaningsList().getByRole('button', { name: 'Combine again' });
@@ -431,8 +456,9 @@ describe('CardEditor', () => {
         await waitFor(() => expect(queryImproveButton()).toBeNull());
         expect(englishMeanings()).toEqual(['to keep, guard', 'to guard, look after']);
         expect(chosenPreposition('to keep, guard')).toBe('אֶת');
-        expect(choices()).toEqual([['to guard, look after', true]]);
-        expect(meaningsList().getByText('Added by Claude')).toBeTruthy();
+        expect(
+          meaningsList().getByText(wholeText('Split by Claude from “to keep, guard”')),
+        ).toBeTruthy();
         expect(document.activeElement).toBe(row);
         expect(input('English meaning')).toBe(row);
       });
@@ -541,7 +567,7 @@ describe('CardEditor', () => {
         send(lishmorSplit);
         await waitFor(() => expect(status()).toMatch(/^You changed the word while Claude/));
         expect(chosenPreposition('to keep, guard')).toBeUndefined();
-        expect(choices()).toEqual([]);
+        expect(offeredMeanings()).toEqual([]);
       });
 
       test('drops the answer about an entry since undone', async () => {
@@ -555,7 +581,7 @@ describe('CardEditor', () => {
         await fireEvent.click(screen.getByRole('button', { name: 'Undo and choose another' }));
         send(kelevShortened);
         await waitFor(() => expect(status()).toMatch(/^You changed the word while Claude/));
-        expect(choices()).toEqual([]);
+        expect(offeredMeanings()).toEqual([]);
       });
     });
 

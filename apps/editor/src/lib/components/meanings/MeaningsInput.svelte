@@ -1,8 +1,10 @@
 <script lang="ts">
-// *Rejected: a box of checkboxes above the rows, because each checked meaning shows twice, and
-// editing its row leaves the two disagreeing.*
+// The rows are the meanings on the card, and the offers under them are the rest, so that where a
+// meaning is says whether the card teaches it.
+// *Rejected: one list with a checkbox on each meaning offered, because a typed meaning has none, and
+// the learner can't tell at a glance what is on the card.*
 // *Rejected: a How many? fold under the list, advising one or two meanings, because it was noise
-// on every card, and unchecking a line shows at once what it does.*
+// on every card.*
 
 import { type Held, pairRows } from '@anki-hebrew/card/changed-from.ts';
 import {
@@ -14,7 +16,7 @@ import {
   withWordingSwapped,
 } from '@anki-hebrew/card/meanings/claudes-wording.ts';
 import {
-  withLineChecked,
+  withLineAdded,
   withLineMoved,
   withLineOffCard,
   withLineRestored,
@@ -23,12 +25,13 @@ import {
   blankMeaning,
   currentNote,
   englishOrOffered,
+  holdsEnglish,
   isBlankMeaning,
   isOffered,
   linesOnCard,
+  type Meaning,
   type MeaningLine,
   type OfferedLine,
-  prepositionLabel,
   type VerbPrepositions,
 } from '@anki-hebrew/card/meanings/line.ts';
 import type { DeckWord } from '@anki-hebrew/card/meanings/other-words.ts';
@@ -37,13 +40,13 @@ import {
   withLineSeparated,
   withLinesCombined,
 } from '@anki-hebrew/card/meanings/separate-and-combine.ts';
-import { tick, untrack } from 'svelte';
+import { type Snippet, tick, untrack } from 'svelte';
 import { inputId } from '#lib/input-ids.ts';
-import Checkbox from '../ui/Checkbox.svelte';
 import LinkButton from '../ui/LinkButton.svelte';
 import RemovedRow from '../ui/RemovedRow.svelte';
 import ClaudeOnMeaning from './ClaudeOnMeaning.svelte';
 import MeaningRow from './MeaningRow.svelte';
+import OfferedMeanings from './OfferedMeanings.svelte';
 import OtherWords from './OtherWords.svelte';
 
 let {
@@ -51,6 +54,7 @@ let {
   held,
   prepositions,
   deckWords,
+  help,
 }: {
   meanings: MeaningLine[];
   // Marked meaning by meaning.
@@ -59,31 +63,77 @@ let {
   prepositions: VerbPrepositions | undefined;
   // The deck's other words for any of the meanings.
   deckWords: readonly DeckWord[];
+  // About filling in the rows, so it goes above the offers.
+  help?: Snippet;
 } = $props();
 
 const rows = $derived(linesOnCard(meanings));
-const offersLines = $derived(meanings.some(isOffered));
-
-function toggle(line: OfferedLine, checked: boolean) {
-  meanings = (checked ? withLineChecked : withLineOffCard)(meanings, line);
-}
+const offers = $derived(
+  meanings.filter((line): line is OfferedLine => isOffered(line) && !line.checked),
+);
 
 let list: HTMLUListElement | undefined = $state();
+let offerList: HTMLUListElement | undefined = $state();
+
+// A meaning leaves the list that its button was in, so the focus goes to the next offer to add, or to
+// the meaning itself after the last one. Without scrolling, since the learner is looking at the offers.
+async function add(line: OfferedLine) {
+  const index = offers.indexOf(line);
+  meanings = withLineAdded(meanings, line);
+  await tick();
+  const added = rows.findIndex(({ key }) => key === line.key);
+  const next =
+    offerList?.children[Math.min(index, offers.length - 1)]?.querySelector('button') ??
+    list?.children[added]?.querySelector('input');
+  next?.focus({ preventScroll: true });
+}
+
+// To the button that adds the meaning back, if it has one.
+async function remove(line: MeaningLine) {
+  meanings = withLineOffCard(meanings, line);
+  if (!isOffered(line)) return;
+  await tick();
+  const index = offers.findIndex(({ key }) => key === line.key);
+  offerList?.children[index]?.querySelector('button')?.focus({ preventScroll: true });
+}
 
 // “Separate” and “Combine again” each take themselves away, so the focus goes to the other one. It is
-// on the line now at `index`, where the change began.
-async function regroup(regrouped: MeaningLine[], index: number) {
+// on the line that `key` names, or on the first separated from that line.
+async function regroup(regrouped: MeaningLine[], key: string | undefined) {
   meanings = regrouped;
   await tick();
+  const index = rows.findIndex((row) => (row.combinedAs?.key ?? row.key) === key);
   list?.children[index]?.querySelector<HTMLElement>('[data-regroup]')?.focus();
+}
+
+// “Restore” already offers the wording that Anki holds.
+function unlessHeld<Wording extends Meaning>(
+  wording: Wording | undefined,
+  was: Held<Meaning>,
+): Wording | undefined {
+  return wording !== undefined && was !== undefined && holdsEnglish(was, wording.english)
+    ? undefined
+    : wording;
+}
+
+// By swapping the wordings where that gives Anki's back, so that Claude's is still offered after.
+function restoreEnglish(line: MeaningLine, was: Held<Meaning>) {
+  const english = was?.english ?? '';
+  function isHeld(wording: Meaning | undefined) {
+    return wording !== undefined && holdsEnglish(wording, english);
+  }
+  if (isHeld(swappableWording(meanings, line))) {
+    meanings = withWordingSwapped(meanings, line);
+  } else if (isHeld(swappableRewording(meanings, line))) {
+    Object.assign(line, rewordingSwapped(line));
+  } else {
+    line.english = english;
+  }
 }
 
 function labelAt(index: number) {
   return index === 0 ? 'English meaning' : `English meaning ${index + 1}`;
 }
-
-// With nothing on the card, the save bar's "English meaning" links to the first checkbox.
-const firstToCheck = $derived(rows.length === 0 ? meanings[0] : undefined);
 
 // Each row's index when Anki's version was last loaded or saved, when the rows lined up with it.
 const began = $derived(held && untrack(() => new Map(rows.map((row, index) => [row, index]))));
@@ -98,38 +148,22 @@ const pairing = $derived(
 );
 </script>
 
-{#snippet meaningRow(line: MeaningLine)}
-  {@const index = rows.indexOf(line)}
-  {@const label = labelAt(index)}
-  <MeaningRow
-    {label}
-    {index}
-    count={rows.length}
-    isOnlyLine={meanings.length === 1}
-    held={pairing && (pairing.was[index] ?? blankMeaning())}
-    {prepositions}
-    englishId={index === 0 ? inputId('meanings') : undefined}
-    bind:english={line.english}
-    bind:preposition={line.preposition}
-    besideRemovable={!rows.every(isOffered)}
-    onmove={(by) => (meanings = withLineMoved(meanings, line, by))}
-    onremove={isOffered(line) ? undefined : () => (meanings = withLineOffCard(meanings, line))}
-  />
-{/snippet}
-
 <!-- `grid-cols-1` lets a row shrink below its inputs' intrinsic width, which overflows a phone. -->
 <fieldset class="grid grid-cols-1 content-start gap-3">
   <!-- The section's title says as much to the eye. -->
   <legend class="sr-only">English meaning</legend>
   <ul class="grid grid-cols-1 gap-3" bind:this={list}>
-    <!-- Keyed, since checking a line replaces it, and the checkbox keeps its focus. -->
-    {#each meanings as line (line.key ?? line)}
+    <!-- Keyed, since adding or moving a line replaces it, and its row keeps its focus. -->
+    {#each rows as line, index (line.key ?? line)}
+      {@const label = labelAt(index)}
+      {@const was = pairing && (pairing.was[index] ?? blankMeaning())}
       {@const combined = combinedDefinitions(meanings, line)}
-      {@const otherWording = swappableWording(meanings, line)}
-      {@const rewording = swappableRewording(meanings, line)}
-      {@const origin = newFromClaude(meanings, line)}
+      {@const otherWording = unlessHeld(swappableWording(meanings, line), was)}
+      {@const rewording = unlessHeld(swappableRewording(meanings, line), was)}
+      <!-- On a saved word, the row is marked as added, and it was the learner who added it. -->
+      {@const origin = held === undefined ? newFromClaude(meanings, line) : undefined}
       {@const note = prepositions && currentNote(line)}
-      {@const separated = separatedLines(meanings, line)}
+      {@const separated = separatedLines(rows, line)}
       {@const isFirst = separated[0] === line}
       <!-- Separated lines share a frame, which each draws its part of: a list around them would make
            a line anew, and lose the focus, whenever a move put it in or took it out. The frame
@@ -146,69 +180,49 @@ const pairing = $derived(
       >
         {#if isFirst && line.combinedAs !== undefined}
           <p class="hint mb-1">
-            Claude combined these {separated.length} as “<bdi class="break-words" lang="en"
+            Claude combined these as “<bdi class="break-words" lang="en"
               >{englishOrOffered(line.combinedAs)}</bdi
             >” ·
             <LinkButton
               data-regroup
-              onclick={() => regroup(withLinesCombined(meanings, line), meanings.indexOf(line))}
+              onclick={() => regroup(withLinesCombined(meanings, line), line.combinedAs?.key)}
             >
               Combine again
             </LinkButton>
           </p>
         {/if}
         <div>
-          <div class="flex items-start gap-2">
-            {#if isOffered(line)}
-              {#snippet wording()}
-                {englishOrOffered(line)}
-                {#if prepositions !== undefined && !line.checked && line.preposition !== undefined}
-                  <bdi
-                    lang={line.preposition === 'none' ? 'en' : 'he'}
-                    class={['chip px-2 py-0', line.preposition === 'none' ? 'text-sm' : 'text-lg']}
-                    >{prepositionLabel(line.preposition)}</bdi
-                  >
-                {/if}
-              {/snippet}
-              <!-- As tall as the row's inputs while there is one, to sit level with them. -->
-              <div class={['flex items-center', line.checked && 'h-10.5 shrink-0']} lang="en">
-                <Checkbox
-                  id={line === firstToCheck ? inputId('meanings') : undefined}
-                  label={wording}
-                  labelHidden={line.checked}
-                  bind:checked={() => line.checked, (checked) => toggle(line, checked)}
-                />
-              </div>
-            {:else if offersLines}
-              <!-- Keeps a typed row in line with the checked ones. -->
-              <span class="w-5 shrink-0" aria-hidden="true"></span>
-            {/if}
-            {#if !isOffered(line) || line.checked}
-              <div class="min-w-0 grow">{@render meaningRow(line)}</div>
-            {/if}
-          </div>
+          <MeaningRow
+            {label}
+            {index}
+            count={rows.length}
+            held={was}
+            {prepositions}
+            englishId={index === 0 ? inputId('meanings') : undefined}
+            bind:english={line.english}
+            bind:preposition={line.preposition}
+            onrestore={() => restoreEnglish(line, was)}
+            onmove={(by) => (meanings = withLineMoved(meanings, line, by))}
+            removal={rows.length === 1 && !isOffered(line) ? 'clear' : 'remove'}
+            onremove={() => remove(line)}
+          />
           <!-- Present from the start, so a screen reader announces what arrives in it. Outside the
                list's gaps, so it takes no room while empty. -->
-          <div aria-live="polite" class={['*:mt-1', { 'ps-7': offersLines }]}>
-            {#if !isOffered(line) || line.checked}
-              <OtherWords english={line.english.trim()} {deckWords} />
-            {/if}
+          <div aria-live="polite" class="*:mt-1">
+            <OtherWords english={line.english.trim()} {deckWords} />
           </div>
         </div>
         {#if combined.length > 0 || (otherWording ?? rewording ?? origin ?? note) !== undefined}
-          <!-- Under the English, past the checkbox. -->
-          <div class={{ 'ps-7': offersLines }}>
-            <ClaudeOnMeaning
-              {combined}
-              onseparate={() => regroup(withLineSeparated(meanings, line), meanings.indexOf(line))}
-              {origin}
-              {otherWording}
-              onswap={() => (meanings = withWordingSwapped(meanings, line))}
-              {rewording}
-              onreword={() => Object.assign(line, rewordingSwapped(line))}
-              {note}
-            />
-          </div>
+          <ClaudeOnMeaning
+            {combined}
+            onseparate={() => regroup(withLineSeparated(meanings, line), line.key)}
+            {origin}
+            {otherWording}
+            onswap={() => (meanings = withWordingSwapped(meanings, line))}
+            {rewording}
+            onreword={() => Object.assign(line, rewordingSwapped(line))}
+            {note}
+          />
         {/if}
       </li>
     {/each}
@@ -228,4 +242,14 @@ const pairing = $derived(
   >
     + Another meaning
   </button>
+  {@render help?.()}
+  {#if offers.length > 0}
+    <OfferedMeanings
+      {offers}
+      {meanings}
+      showsPrepositions={prepositions !== undefined}
+      bind:list={offerList}
+      onadd={add}
+    />
+  {/if}
 </fieldset>
