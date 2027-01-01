@@ -109,7 +109,7 @@ subtitles:
 ### Comments
 
 - **Comments stays in “Make your cards better”, with a row of its own from the start**, like Examples. Today it waits behind
-  a button in the “More” row, which has nothing else once `detect-tricky-forms.md` removes the button for blank boxes.
+  a button in the “More” row, which holds nothing else.
 - **The row starts as buttons, and the field shows once it holds text or the learner clicks to write**, since most words have
   no comment:
 
@@ -182,9 +182,8 @@ subtitles:
 
 ## PR 4: Give Comments a row of its own
 
-- `CommentsRow.svelte` always shows once the word has a part of speech, with its button until the field shows. The “More” row goes
-  once nothing is left in it, so whichever lands second, this PR or the one that removes the button for blank boxes, removes the
-  row.
+- `CommentsRow.svelte` always shows once the word has a part of speech, with its button until the field shows. The “More” row goes,
+  since nothing else is in it.
 - The row takes Claude's button the way `ExamplesRow.svelte` does, so adding it later moves nothing.
 - The three backs that say “Note:” say “Comment:”, with a new recorded
   version of each.

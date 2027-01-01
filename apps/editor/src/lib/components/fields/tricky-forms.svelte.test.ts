@@ -163,10 +163,6 @@ describe('createTrickyForms', () => {
       ]);
     });
 
-    test('leave no place to write another form', () => {
-      expect(start(father()).state.canWriteOwn).toBe(false);
-    });
-
     describe('with room for only one', () => {
       test('show the first', () => {
         const other = { ...blankTrickyForm(), prompt: 'my father', answer: 'אָבִי' };
@@ -193,25 +189,15 @@ describe('createTrickyForms', () => {
     });
   });
 
-  describe('a form written by hand', () => {
-    test('takes the next place, until both are taken', async () => {
-      const { state, shown } = start(nounDraft('כלב', 'כֶּלֶב', 'dog', {}));
-      expect(shown()).toEqual([]);
-      state.writeOwn();
+  describe('a form filled before the app could offer it', () => {
+    test('keeps its fields, and no checkbox offers it again', () => {
+      const withoutPlural = nounDraft('שולחן', 'שֻׁלְחָן', 'table', {});
+      const { draft, shown } = start({
+        ...withoutPlural,
+        trickyForms: [goodTables, blankTrickyForm()],
+      });
       expect(shown()).toEqual([{ offers: undefined, place: 0 }]);
-      expect(state.canWriteOwn).toBe(true);
-      state.writeOwn();
-      expect(shown()).toEqual([
-        { offers: undefined, place: 0 },
-        { offers: undefined, place: 1 },
-      ]);
-      expect(state.canWriteOwn).toBe(false);
-    });
-
-    test('replaces an offer of the same form', () => {
-      const { draft, state, shown } = start(table());
-      state.writeOwn();
-      draft.trickyForms[0].answer = TABLES;
+      draft.inputs.noun.plural = TABLES;
       expect(shown()).toEqual([{ offers: undefined, place: 0 }]);
     });
   });

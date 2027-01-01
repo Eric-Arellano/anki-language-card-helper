@@ -251,7 +251,6 @@ $effect(() => keepWordInProgress(wordInProgress));
     bind:examples={draft.examples}
     {held}
     {optionalFields}
-    {trickyFormsState}
     listeningOn={!cardTypesOffForNewWords.includes('Listening')}
     {claudeReady}
     {onclaudeoff}

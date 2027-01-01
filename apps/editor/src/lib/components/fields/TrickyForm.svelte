@@ -16,7 +16,6 @@ import type { Place } from './tricky-forms.svelte.ts';
 let {
   place,
   partOfSpeech,
-  isByHand,
   prompt = $bindable(),
   answer = $bindable(),
   images = $bindable(),
@@ -24,15 +23,12 @@ let {
 }: TrickyForm & {
   place: Place;
   partOfSpeech: PartOfSpeech;
-  // Whether the learner has both sides to write, and so gets help with them.
-  isByHand: boolean;
   held: Held<TrickyForm>;
 } = $props();
 
 const fields = $derived(TRICKY_FORM_FIELDS[place]);
 // The section's title says it for everyone else.
 const hiddenLabelStart = $derived(`Tricky form ${place + 1}: `);
-const help = $derived(isByHand ? undefined : null);
 const imagesLabel = $derived(`Images for ${FIELD_LABELS[fields.prompt]}`);
 </script>
 
@@ -42,7 +38,6 @@ const imagesLabel = $derived(`Images for ${FIELD_LABELS[fields.prompt]}`);
     <TextField
       field={fields.prompt}
       {partOfSpeech}
-      {help}
       {hiddenLabelStart}
       value={prompt}
       held={held?.prompt}
@@ -61,7 +56,6 @@ const imagesLabel = $derived(`Images for ${FIELD_LABELS[fields.prompt]}`);
     <TextField
       field={fields.answer}
       {partOfSpeech}
-      {help}
       {hiddenLabelStart}
       value={answer}
       held={held?.answer}

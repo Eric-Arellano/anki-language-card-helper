@@ -1,7 +1,7 @@
 import { FIELDS } from '@anki-hebrew/anki/note-type.ts';
 import type { Homograph } from '@anki-hebrew/card/reading-hint/homographs.ts';
 import { describe, expect, test } from 'vitest';
-import { FIELD_HELP, guidanceText, TRICKY_FORMS_HELP } from '#lib/field-help.ts';
+import { FIELD_HELP, guidanceText } from '#lib/field-help.ts';
 import { checkPrompt } from './check-prompt.ts';
 import { noteText } from './note-text.ts';
 import { kelev, lalechet } from './testing/check-requests.ts';
@@ -38,7 +38,6 @@ describe('checkPrompt', () => {
     const { system } = checkPrompt(lalechet, []);
     expect(system).toContain(guidanceText(FIELD_HELP.examples.verb));
     expect(system).toContain(guidanceText(FIELD_HELP.readingHint.verb));
-    expect(system).toContain(TRICKY_FORMS_HELP);
     expect(system).toContain(guidanceText(FIELD_HELP.comments));
   });
 

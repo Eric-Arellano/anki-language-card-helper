@@ -1,14 +1,11 @@
 // @vitest-environment jsdom
 import { fireEvent, screen, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
-import { FIELD_HELP, TRICKY_FORMS_HELP } from '#lib/field-help.ts';
 import {
   addToDeck,
-  addTrickyForm,
-  chooseNoun,
-  choosePartOfSpeech,
+  checkTrickyForm,
   fillDag,
-  fillInputs,
+  fillShulchan,
   imagesWidget,
   input,
   noteField,
@@ -23,20 +20,15 @@ const NO_ENGLISH = wholeText(
 
 describe('CardEditor', () => {
   describe('the tricky forms', () => {
-    function section() {
-      return screen.queryByRole('region', { name: 'Tricky forms' });
-    }
-
-    async function fillShulchan(gloss = 'table') {
-      const requests = await renderConnectedEditor();
-      await fillInputs({ word: 'שולחן', wordPointed: 'שֻׁלְחָן', gloss });
-      await chooseNoun('Masculine');
-      await typeInto(input('Masculine plural, with niqqud'), 'שֻׁלְחָנוֹת');
-      return requests;
-    }
+    test('show nothing for a word without one', async () => {
+      await renderConnectedEditor();
+      await fillDag();
+      expect(screen.queryByText(/tricky form/i)).toBeNull();
+    });
 
     test('offer a card, which goes to Anki once its box is checked', async () => {
-      const requests = await fillShulchan();
+      const requests = await renderConnectedEditor();
+      await fillShulchan();
       const why = 'שֻׁלְחָנוֹת ends in ־ות, like most feminine plurals, but the word is masculine.';
       const offer = within(screen.getByRole('group', { name: why }));
       await fireEvent.click(
@@ -52,6 +44,7 @@ describe('CardEditor', () => {
     });
 
     test('name the feminine whose plural they offer', async () => {
+      await renderConnectedEditor();
       await fillShulchan();
       await typeInto(input('Feminine singular, with niqqud'), 'אֵם');
       await typeInto(input('Feminine plural, with niqqud'), 'אִמָּהוֹת');
@@ -61,6 +54,7 @@ describe('CardEditor', () => {
     });
 
     test('ask for the English of a checked form that has none', async () => {
+      await renderConnectedEditor();
       await fillShulchan('');
       expect(screen.queryByText(NO_ENGLISH)).toBeNull();
       await fireEvent.click(screen.getByRole('checkbox', { name: 'Add a card for שֻׁלְחָנוֹת טוֹבִים' }));
@@ -69,32 +63,10 @@ describe('CardEditor', () => {
       expect(screen.queryByText(NO_ENGLISH)).toBeNull();
     });
 
-    test('open blank from a button, which moves to the first field', async () => {
-      await renderConnectedEditor();
-      await fillDag();
-      expect(section()).toBeNull();
-      await addTrickyForm();
-      expect(document.activeElement).toBe(noteField('Tricky form 1: English prompt'));
-      expect(within(section() as HTMLElement).getByText(TRICKY_FORMS_HELP)).toBeTruthy();
-
-      await fireEvent.click(
-        screen.getByRole('button', { name: '+ Add a card for another tricky form' }),
-      );
-      expect(document.activeElement).toBe(noteField('Tricky form 2: English prompt'));
-    });
-
-    test('explain with examples for the part of speech', async () => {
-      await renderConnectedEditor();
-      await choosePartOfSpeech('Verb');
-      await addTrickyForm();
-      const example = FIELD_HELP.trickyForm1Answer.verb.example ?? '';
-      expect(screen.getByText(wholeText(example)).closest('details')).toBeTruthy();
-    });
-
     test('search images for each synonym in a prompt, once there is one', async () => {
       await renderConnectedEditor();
-      await choosePartOfSpeech('Other');
-      await addTrickyForm();
+      await fillShulchan('');
+      await checkTrickyForm();
       const images = imagesWidget('Images for Tricky form 1: English prompt');
       expect(images.getByText('the English').title).toBe('Type the prompt first');
       await typeInto(

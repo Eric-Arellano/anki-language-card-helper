@@ -7,13 +7,14 @@ import { stubImageDecoding } from '#tests/stub-image-decoding.ts';
 import {
   addComment,
   addToDeck,
-  addTrickyForm,
+  checkTrickyForm,
   choosePartOfSpeech,
   claudeAnswered,
   clickAdd,
   dropFiles,
   emptyTransfer,
   fillDag,
+  fillShulchan,
   imagesWidget,
   input,
   noteField,
@@ -232,8 +233,8 @@ describe('CardEditor', () => {
   describe('attaching an image to a tricky form prompt', () => {
     async function renderWithTrickyForms() {
       const requests = await renderConnectedEditor();
-      await fillDag();
-      await addTrickyForm();
+      await fillShulchan();
+      await checkTrickyForm();
       return requests;
     }
 
@@ -279,12 +280,13 @@ describe('CardEditor', () => {
     describe('without an answer', () => {
       test('warns that no card shows the image, until there is one', async () => {
         await renderWithTrickyForms();
+        await typeInto(noteField('Tricky form 1: Hebrew answer, with niqqud'), '');
         noteField('Tricky form 1: English prompt').focus();
         await pasteImage();
         await imagesWidget(TRICKY_FORM_1_IMAGES).findByRole('img');
         const warning = /Anki won't make a card with these images/;
         expect(screen.getByText(warning)).toBeTruthy();
-        await typeInto(noteField('Tricky form 1: Hebrew answer, with niqqud'), 'דָּגָה');
+        await typeInto(noteField('Tricky form 1: Hebrew answer, with niqqud'), 'שֻׁלְחָנוֹת טוֹבִים');
         expect(screen.queryByText(warning)).toBeNull();
       });
     });
@@ -294,15 +296,14 @@ describe('CardEditor', () => {
       const requests = await renderConnectedEditor({
         storeMedia: () => Response.json({ filename: stored }),
       });
-      await fillDag();
-      await addTrickyForm();
-      await typeInto(noteField('Tricky form 1: English prompt'), 'female fish');
+      await fillShulchan();
+      await checkTrickyForm();
       noteField('Tricky form 1: English prompt').focus();
       await pasteImage();
       await imagesWidget(TRICKY_FORM_1_IMAGES).findByRole('img');
 
       expect(await addToDeck(requests)).toMatchObject({
-        fields: { 'Tricky form 1 prompt': `female fish<div><img src="${stored}"></div>` },
+        fields: { 'Tricky form 1 prompt': `good tables<div><img src="${stored}"></div>` },
       });
       expect(mediaRequests(requests)).toEqual([
         { method: 'POST', path: '/api/anki/media', body: { filename: FILENAME, data: BASE64 } },
@@ -328,7 +329,7 @@ describe('CardEditor', () => {
         await imagesWidget(TRICKY_FORM_1_IMAGES).findByRole('img');
 
         await choosePartOfSpeech('Adverb');
-        await choosePartOfSpeech('Other');
+        await choosePartOfSpeech('Noun');
         expect(imagesWidget(TRICKY_FORM_1_IMAGES).getAllByRole('img')).toHaveLength(1);
       });
     });

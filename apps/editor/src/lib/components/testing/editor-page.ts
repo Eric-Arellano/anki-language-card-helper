@@ -303,11 +303,20 @@ export function addButton() {
   return screen.getByRole('button', { name: 'Check and add' }) as HTMLButtonElement;
 }
 
-/** Shows the next tricky form's fields, which wait behind a button until a word uses them. */
-export async function addTrickyForm() {
-  await fireEvent.click(
-    screen.getByRole('button', { name: /^\+ Add a card for (a|another) tricky form$/ }),
+/** Fills in a word whose plural is irregular, so the page offers a card for it. */
+export async function fillShulchan(gloss = 'table') {
+  await fillInputs({ word: 'שולחן', wordPointed: 'שֻׁלְחָן', gloss });
+  await chooseNoun('Masculine');
+  await typeInto(input('Masculine plural, with niqqud'), 'שֻׁלְחָנוֹת');
+}
+
+/** Checks the box that offers a card for the word's first tricky form, which shows its fields. */
+export async function checkTrickyForm() {
+  const [first] = within(screen.getByRole('region', { name: 'Tricky forms' })).getAllByRole(
+    'checkbox',
   );
+  if (first === undefined) throw new Error('No tricky form is offered');
+  await fireEvent.click(first);
 }
 
 /** Shows Comments, which waits behind a button until a word has one. */

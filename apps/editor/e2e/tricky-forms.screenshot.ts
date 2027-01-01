@@ -1,6 +1,5 @@
 import { expect, type Page } from '@playwright/test';
 import {
-  addTrickyForm,
   attachImages,
   checkTrickyForm,
   openNoteFromDeck,
@@ -27,6 +26,14 @@ test.describe('for שולחן, whose plural has the ending of the other gender',
     await checkTrickyForm(page);
     await expectScreenshots(trickyForms(page), 'checked');
   });
+
+  test('images-without-an-answer', async ({ page }) => {
+    await checkTrickyForm(page);
+    await page.getByRole('textbox', { name: /^Tricky form 1: Hebrew answer/ }).fill('');
+    await attachImages(page, 'Images for Tricky form 1: English prompt', 'tabby-cat.jpg');
+    await expect(page.getByText("Anki won't make a card with these images until")).toBeVisible();
+    await expectScreenshots(trickyForms(page), 'images-without-an-answer');
+  });
 });
 
 // One checked, whose English the app can't write, and one not.
@@ -44,15 +51,6 @@ test('in-anki', async ({ page }) => {
   await openNoteFromDeck(page, 'כלב');
   await expect(trickyForms(page).getByRole('img')).toHaveJSProperty('complete', true);
   await expectScreenshots(trickyForms(page), 'in-anki');
-});
-
-test('images-without-an-answer', async ({ page }) => {
-  await typeWordIntoNewCard(page, 'ספר');
-  await pickWiktionaryEntry(page, 'book');
-  await addTrickyForm(page);
-  await attachImages(page, 'Images for Tricky form 1: English prompt', 'tabby-cat.jpg');
-  await expect(page.getByText("Anki won't make a card with these images until")).toBeVisible();
-  await expectScreenshots(trickyForms(page), 'images-without-an-answer');
 });
 
 function trickyForms(page: Page) {

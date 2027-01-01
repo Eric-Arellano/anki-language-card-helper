@@ -1,5 +1,4 @@
 import { SHOWN_FOR } from '@anki-hebrew/card/note/shown-fields.ts';
-import { PARTS_OF_SPEECH_WITH_TRICKY_FORMS } from '@anki-hebrew/card/tricky-forms.ts';
 import { describe, expect, test } from 'vitest';
 import {
   FIELD_HELP,
@@ -12,13 +11,8 @@ import {
 } from './field-help.ts';
 
 describe('FIELD_HELP', () => {
-  const shownFor = {
-    ...SHOWN_FOR,
-    trickyForm1Prompt: PARTS_OF_SPEECH_WITH_TRICKY_FORMS,
-    trickyForm1Answer: PARTS_OF_SPEECH_WITH_TRICKY_FORMS,
-  };
   const helpByPartOfSpeech = Object.entries(FIELD_HELP).flatMap(([key, help]) =>
-    isGuidance(help) ? [] : [[key as keyof typeof shownFor, help] as const],
+    isGuidance(help) ? [] : [[key as keyof typeof SHOWN_FOR, help] as const],
   );
   const summaries = Object.values(FIELD_HELP)
     .flatMap((help: FieldHelp): Guidance[] => (isGuidance(help) ? [help] : Object.values(help)))
@@ -36,16 +30,16 @@ describe('FIELD_HELP', () => {
   test.each(helpByPartOfSpeech)(
     'gives %s help for exactly the parts of speech showing it',
     (key, help) => {
-      expect(Object.keys(help).sort()).toEqual([...shownFor[key]].sort());
+      expect(Object.keys(help).sort()).toEqual([...SHOWN_FOR[key]].sort());
     },
   );
 });
 
 describe('fieldDisplay', () => {
   test('gives a field the help for the part of speech', () => {
-    expect(fieldDisplay('trickyForm1Answer', 'verb')).toEqual({
-      label: 'Tricky form 1: Hebrew answer, with niqqud',
-      help: FIELD_HELP.trickyForm1Answer.verb,
+    expect(fieldDisplay('readingHint', 'verb')).toEqual({
+      label: 'Reading hint',
+      help: FIELD_HELP.readingHint.verb,
     });
   });
 

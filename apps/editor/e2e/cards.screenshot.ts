@@ -4,10 +4,8 @@
 import { expect, type Page } from '@playwright/test';
 import {
   addToDeck,
-  addTrickyForm,
   checkTrickyForm,
   choosePartOfSpeech,
-  openNoteFromDeck,
   pickWiktionaryEntry,
   saveBar,
   sectionTitled,
@@ -73,6 +71,20 @@ test.describe('with אמא holding a recording', () => {
       await expectCard(page, sandbox.url, name, card);
     });
   }
+
+  // אם is another word for “mother”.
+  test('em-tricky-form-1-front, naming other words', async ({ page, sandbox }) => {
+    await typeWordIntoNewCard(page, 'אם');
+    await typeEnglishMeaning(page, 'mother');
+    await choosePartOfSpeech(page, 'Noun');
+    await page.getByText('Feminine', { exact: true }).click();
+    await page.getByLabel('Hebrew word, with niqqud').fill('אֵם');
+    await page.getByLabel('Plural, with niqqud').fill('אִמָּהוֹת');
+    await checkTrickyForm(page);
+    await addToDeck(page);
+    await openCard(page, sandbox.url, { word: 'אם', cardType: 'Tricky form 1' }, 'front');
+    await expectScreenshots(page, 'em-tricky-form-1-front', ['mobile']);
+  });
 });
 
 // No recorded note is a noun of both genders, so the card helper adds רוח from Wiktionary first. The
@@ -142,19 +154,6 @@ test.describe('with מכונית and אוטו, two words for “car”', () => {
     await openCard(page, sandbox.url, { word: 'רכב', cardType: 'Writing' }, 'front');
     await expectScreenshots(page, 'rechev-writing-front-several-meanings', ['mobile']);
   });
-
-  test('rechev-tricky-form-1-front, naming other words', async ({ page, sandbox }) => {
-    await typeWordIntoNewCard(page, 'רכב');
-    await typeEnglishMeaning(page, 'car');
-    await choosePartOfSpeech(page, 'Noun');
-    await page.getByText('Masculine', { exact: true }).click();
-    await addTrickyForm(page);
-    await page.getByRole('textbox', { name: 'Tricky form 1: English prompt' }).fill('good cars');
-    await page.getByRole('textbox', { name: /^Tricky form 1: Hebrew answer/ }).fill('רְכָבִים טוֹבִים');
-    await addToDeck(page);
-    await openCard(page, sandbox.url, { word: 'רכב', cardType: 'Tricky form 1' }, 'front');
-    await expectScreenshots(page, 'rechev-tricky-form-1-front', ['mobile']);
-  });
 });
 
 // Each plural has the ending of the other gender, and the back says so.
@@ -173,16 +172,13 @@ for (const { name, word, entry, meaning } of [
   });
 }
 
-test('lalechet-tricky-form-1-back, a verb with its other forms', async ({ page, sandbox }) => {
-  await openNoteFromDeck(page, 'ללכת');
-  await addTrickyForm(page);
-  await page.getByRole('textbox', { name: 'Tricky form 1: English prompt' }).fill('I will go');
-  await page.getByRole('textbox', { name: /^Tricky form 1: Hebrew answer/ }).fill('אֵלֵךְ');
-  await saveBar(page).getByRole('button', { name: 'Save without check' }).click();
-  await saveBar(page).getByRole('button', { name: 'Save changes' }).click();
-  await expect(saveBar(page).getByText(/^Saved/)).toBeVisible();
-  await openCard(page, sandbox.url, { word: 'ללכת', cardType: 'Tricky form 1' }, 'back');
-  await expectScreenshots(page, 'lalechet-tricky-form-1-back', ['mobile']);
+test.describe('with a card for the future of ללכת', () => {
+  test.use({ anki: { scenario: 'tricky-form-lalechet' } });
+
+  test('lalechet-tricky-form-1-back, a verb with its other forms', async ({ page, sandbox }) => {
+    await openCard(page, sandbox.url, { word: 'ללכת', cardType: 'Tricky form 1' }, 'back');
+    await expectScreenshots(page, 'lalechet-tricky-form-1-back', ['mobile']);
+  });
 });
 
 // Only a browser runs the Styling that picks the line, so this checks it here, without an image each.
