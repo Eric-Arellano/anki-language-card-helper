@@ -24,9 +24,9 @@ import { addRequests, checkRequests, saveRequests } from './testing/requests-mad
 import { ankiIsSetUp, foundInDictionary, stubAddon } from './testing/stub-addon.ts';
 
 function changedFields(): string[] {
-  return [...document.querySelectorAll('dt')].map(
-    (term) => term.parentElement?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
-  );
+  return saveBar()
+    .getAllByRole('term')
+    .map((term) => term.parentElement?.textContent?.replace(/\s+/g, ' ').trim() ?? '');
 }
 
 function cardCheckbox(cardType: string) {

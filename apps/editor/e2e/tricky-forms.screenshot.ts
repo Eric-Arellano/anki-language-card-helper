@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import {
   attachImages,
   checkTrickyForm,
+  editGrammar,
   openNoteFromDeck,
   pickWiktionaryEntry,
   sectionTitled,
@@ -41,6 +42,7 @@ test('two-offers', async ({ page }) => {
   await typeWordIntoNewCard(page, 'אב');
   await pickWiktionaryEntry(page, /^father/);
   await teachOnlyMeaning(page, 'father');
+  await editGrammar(page);
   await page.getByLabel('Feminine plural, with niqqud').fill('אִמָּהוֹת');
   await trickyForms(page).getByText('Add a card for אִמָּהוֹת').click();
   await expect(page.getByText('Write the English for')).toBeVisible();

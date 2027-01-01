@@ -248,7 +248,7 @@ The home page says what a set is, with a picture from `pnpm showcase`, and that 
 
 - **Open:** where the learner finishes a set's words. For now it is the whole form, one word at a time.
   `simplify-word-form.md` makes that form shorter for every word, so decide once it has landed. What to weigh:
-  - The form needs nothing new. Once an entry is picked, it shows the four parts above, and the grammar as one line.
+  - The form needs nothing new. Once an entry is picked, it shows the four parts above, and the grammar as text.
   - A row in the list could unfold to those four parts, so the learner never leaves the set. But that is a second form to keep
     in step with the first, and a set would then hold several unfinished words with their pictures.
   - “Fill in the rest with Claude” is in the save bar, so it stays where it is however the form changes.
