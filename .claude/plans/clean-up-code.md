@@ -1,6 +1,6 @@
 # Clean up the code
 
-**Order**: PRs 1 to 5 in sequence, then PRs 6 to 10 in parallel, then PR 11.
+**Order**: PRs 1 to 4 in sequence, then PRs 5 to 9 in parallel, then PR 10.
 
 ## Context
 
@@ -16,12 +16,7 @@ Surveyed on 2026-12-31, at #546:
 - **What was read**: all the source of `packages/`, the editor's `src/lib/` outside `components/`, the scripts of its larger
   components, and most of `hebrew_editor`. The site, `hebrew_editor_dev`, the smaller components and the tests were only skimmed.
 - **No comment or doc names a file that is gone**, and no Python function is unused.
-- **`CardEditor.svelte` and the save bar change most.** In three weeks, 74 commits changed `CardEditor.svelte`, and 37 changed
-  `SaveBar.svelte`.
-- **`CardEditor.svelte` grows back.** The last pass took it from 581 lines to 375 on December 29, and two days later it has 415.
-  Its sections “Grammar” and “Make your cards better” are still written out in it, so each feature there adds to it.
-- **Splitting it works**, as a trial of PR 5 showed, whose code was thrown away. The file came to 274 lines. `pnpm check`, the
-  editor's 944 tests and the screenshots of `grammar`, `better-cards`, `comments` and `page` passed with no test or image changed.
+- **The save bar changes often.** In three weeks, 37 commits changed `SaveBar.svelte`.
 - **The survey found a comment that explains a line that is gone**, under “Bugs found”.
 - **The evals can check a refactor for free.** Each saved answer is filed under a hash of its request. `pnpm eval suggest` finds
   all 12 of its answers and `pnpm eval meanings` all 51, so a missing one means that a request changed. `check` has none saved,
@@ -35,11 +30,10 @@ Surveyed on 2026-12-31, at #546:
 - **Each later PR lands before the feature that builds on it:**
   - PR 1 before “An example goes with its meaning” in `fill-in-with-claude.md` and “Choose your Hebrew level” in
     `fit-examples-to-the-learner.md`.
-  - PR 5 before “Show the grammar as one line” and “Give Comments a row of its own” in `simplify-word-form.md`.
-  - PR 6 before “No meaning twice” in `stop-claude-repeating-meanings.md`.
-  - PRs 5 and 7 before “Offer tricky forms in one place” in `detect-tricky-forms.md`.
-  - PR 9 before “Offer a check only for what the learner typed” in `fill-in-with-claude.md`.
-  - PRs 10 and 11 before “Add many words at once” in `ready-made-word-sets.md`.
+  - PR 5 before “No meaning twice” in `stop-claude-repeating-meanings.md`.
+  - PR 6 before “Offer tricky forms in one place” in `detect-tricky-forms.md`.
+  - PR 8 before “Offer a check only for what the learner typed” in `fill-in-with-claude.md`.
+  - PRs 9 and 10 before “Add many words at once” in `ready-made-word-sets.md`.
   - If a feature is ready first, it goes first, and the cleanup adapts.
 - **What another plan already cleans up stays out of this one:**
   - `fill-in-with-claude.md` moves `improve()` and `suggest()` out of their components.
@@ -50,8 +44,10 @@ Looked at, and left alone:
 
 - *Rejected: one helper for the searches in `deck-words.svelte.ts` and `reading-hint.svelte.ts`, because they do different things
   with an answer.*
+- *Rejected: moving the draft and what Anki holds out of `CardEditor.svelte` to a module, because the file would then only pass that
+  module's parts along.*
 - *Rejected: generating the constants that Python and TypeScript both hold, because a test that compares them is simpler. Only
-  `OPTIONAL_CARD_TYPES` has none, and PR 10 adds it.*
+  `OPTIONAL_CARD_TYPES` has none, and PR 9 adds it.*
 
 ## PR 1: Say “examples” for what Claude writes
 
@@ -94,23 +90,7 @@ step between the two renames it, as `askForNoteCheck` does.
 - *Rejected: `pointed` for both, because a past, an answer and an entry each have niqqud too, and the first two are already
   `pastPointed` and `answerPointed`.*
 
-## PR 5: Split `CardEditor.svelte` by section
-
-What stays is the draft, what Anki holds of it, the state that several sections share, and one tag for each section. That is about
-275 lines.
-
-- `grammar/GrammarSection.svelte` is the “Grammar” section: the link to Pealim, `GrammarInputs` and the box for `Forms`.
-- `BetterCardsSection.svelte`, beside `CardEditor.svelte`, is “Make your cards better”, with the “More” row. What Claude last wrote
-  examples for moves there too, since the section stays when a part of speech goes.
-- `DictionaryCredit.svelte` is the footer that credits Wiktionary.
-- `header/anki-setup.svelte.ts` asks whether Anki can take a word, and holds what to assume until it answers.
-- `save/draft-blocker.ts` is a pure function for why the draft can't be saved yet.
-- `MeaningsSection` works out a verb's prepositions itself, from the `lookup` it already has.
-- *Rejected: moving the draft and what Anki holds to a module too, because this file would then only pass that
-  module's parts along.*
-- Tests: none change, since the component tests already cover what moves.
-
-## PR 6: One state for whether a meaning is on the card
+## PR 5: One state for whether a meaning is on the card
 
 An `OfferedLine` has `checked: boolean` and `startedChecked?: true`, so a line can be off the card and also have started on it.
 Three files have to strip one or both.
@@ -127,7 +107,7 @@ Three files have to strip one or both.
 - A draft that the add-on kept needs no conversion, since `api/draft.ts` drops one from another build.
 - Tests: the ones there cover each rule, so only the shape of their lines changes.
 
-## PR 7: A list of tricky forms in the draft
+## PR 6: A list of tricky forms in the draft
 
 A tricky form's text is in `edits.trickyForm1Prompt` and `edits.trickyForm1Answer`, and its images are in `media.promptImages`.
 `edits` can also hold any of the note's fields, though only some have a text box.
@@ -138,7 +118,7 @@ A tricky form's text is in `edits.trickyForm1Prompt` and `edits.trickyForm1Answe
 - The components change only as much as the new shape needs, since `detect-tricky-forms.md` replaces two of them.
 - Tests: `tricky-forms.test.ts` still owns how many forms a draft uses, and the `to-note` and `from-note` tests own the fields.
 
-## PR 8: Share what the editor and the card package write twice
+## PR 7: Share what the editor and the card package write twice
 
 - **Labeled forms**: `forms.ts` has both `FormLine`, a pair, and `LabeledForm`, an object. `LabeledForm` stays, and `adjective.ts`
   then lists its forms once for the card and for Claude. A noun and a verb keep two lists, because Claude reads other labels than
@@ -152,7 +132,7 @@ A tricky form's text is in `edits.trickyForm1Prompt` and `edits.trickyForm1Answe
   become required, and wrappers such as `(access) => onclaudeoff?.(access)` go. `renderEditor` in the tests passes defaults.
 - Tests: none new, except a module test for the pairing if the component tests don't already cover a row that moved.
 
-## PR 9: Work out the save bar's buttons in one place
+## PR 8: Work out the save bar's buttons in one place
 
 `SaveBar.svelte` has about ten values that say what each button is called, whether it shows and whether it leads. Four of them
 ask separately whether the word is new. The markup then combines them again.
@@ -165,7 +145,7 @@ ask separately whether the word is new. The markup then combines them again.
 - Tests: a table in a unit test, with a row for each state and its buttons. It replaces the component tests that check only a label.
   `CardEditor.check.test.ts` keeps one for each path, and the ones about focus.
 
-## PR 10: Share what the add-on's modules write twice
+## PR 9: Share what the add-on's modules write twice
 
 - **Refusing a write**: `set_up.py`, `card_preview.py` and two places in `writes.py` each turn a `SetupProblem` into the same
   `LearnerFacingError`. One function beside `SetupProblem` does it.
@@ -177,7 +157,7 @@ ask separately whether the word is new. The markup then combines them again.
 - Test: `OPTIONAL_CARD_TYPES` in `card_types.py` is the same as in `card-types.ts`, as `test_dictionary.py` does for the index's
   version.
 
-## PR 11: Move the checks of a write's request out of `writes.py`
+## PR 10: Move the checks of a write's request out of `writes.py`
 
 - `writes.py` has 313 lines, and over 100 only check the shape of a request. They go to `notes/write_requests.py`, with `AddRequest`,
   `SaveRequest` and `OtherNote`. What is left is what changes the collection, which is what a reviewer has to read closely.
@@ -187,7 +167,7 @@ ask separately whether the word is new. The markup then combines them again.
 ## Bugs found
 
 1. **A comment in `from-note.ts` explains a line that is gone.** “No field holds the choice, so it is made again on each save” was
-   about `noImage`, and now sits above `promptImages`. PR 7 removes it.
+   about `noImage`, and now sits above `promptImages`. PR 6 removes it.
 
 ## Verification
 
@@ -195,7 +175,7 @@ Each PR runs what `AGENTS.md` asks for, and then:
 
 - **The editor**: `pnpm test:screenshots` shows no changed image, in any PR.
 - **Requests to Claude**: `pnpm eval suggest` (`examples` after PR 1) and `pnpm eval meanings`, without `--pay`, before and after PRs
-  1 to 8. Neither should say that more need an answer. No PR here needs `--pay`.
+  1 to 7. Neither should say that more need an answer. No PR here needs `--pay`.
 - **The requests for a check**, which have no saved answers: no diff in `check-prompt.ts`, `note-text.ts` or `field-help.ts` beyond
   names and imports.
-- **The add-on**: after PRs 3, 10 and 11, add a word, save it and open Settings under `just sandbox-anki`, without asking Claude.
+- **The add-on**: after PRs 3, 9 and 10, add a word, save it and open Settings under `just sandbox-anki`, without asking Claude.

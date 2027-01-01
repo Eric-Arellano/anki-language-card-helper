@@ -43,7 +43,6 @@ let {
   partOfSpeech,
   meanings = $bindable(),
   held,
-  prepositions,
   deckWords,
   lookup,
   claudeReady,
@@ -54,15 +53,21 @@ let {
   partOfSpeech: PartOfSpeech | undefined;
   meanings: MeaningLine[];
   held: Held<readonly MeaningLine[]>;
-  // Present for a verb.
-  prepositions: VerbPrepositions | undefined;
   // The deck's other words for the meanings, which the card names.
   deckWords: DeckWords;
-  // Whose entry Claude is asked with.
+  // Whose entry names a verb's prepositions, and is what Claude is asked with.
   lookup: Pick<WordLookup, 'picked' | 'entryToAskWith'>;
   claudeReady: boolean;
   onclaudeoff?: (access: ClaudeAccess) => void;
 } = $props();
+
+// A verb's every meaning can take a preposition. The dictionary names them for few verbs, and for the
+// entry, not for a meaning.
+const prepositions: VerbPrepositions | undefined = $derived.by(() => {
+  if (partOfSpeech !== 'verb') return undefined;
+  const entry = lookup.picked?.candidate;
+  return { suggested: entry?.partOfSpeech === 'verb' ? entry.verb.prepositions : [] };
+});
 
 const call = createClaudeCall({ onclaudeoff: (access) => onclaudeoff?.(access) });
 let answered: MeaningsAnswered | undefined = $state.raw();
