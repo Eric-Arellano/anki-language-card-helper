@@ -14,7 +14,15 @@ import { vi } from 'vitest';
 import { askForMeanings, askForNoteCheck, askForSuggestions } from '#lib/ai/ask.ts';
 import type { NoteCheck } from '#lib/ai/check.ts';
 import type { CheckRequest } from '#lib/ai/note-text.ts';
-import type { AnkiSetup, CheckUp, Fix, LoadedNote, OtherNote, StudyTime } from '#lib/api/anki.ts';
+import type {
+  AnkiSetup,
+  CardsInDeck,
+  CheckUp,
+  Fix,
+  LoadedNote,
+  OtherNote,
+  StudyTime,
+} from '#lib/api/anki.ts';
 import type { KeyCheck, SaveKeyResult } from '#lib/api/claude.ts';
 import { fetchHomographs, fetchReadings } from '#lib/api/dictionary.ts';
 import type { AddonError } from '#lib/api/http.ts';
@@ -58,6 +66,12 @@ export const tenMinutesADay: StudyTime = {
     { minutes: 10, newCards: 5, reviews: 50 },
   ],
   inUse: { kind: 'choice', minutes: 10 },
+};
+
+/** A deck with no cards to turn off or on. */
+export const noCardsInDeck: CardsInDeck = {
+  Writing: { on: 0, off: 0 },
+  Listening: { on: 0, off: 0 },
 };
 
 /** What the add-on answers when nothing about the rest of Anki needs fixing. */
@@ -140,6 +154,12 @@ export type AddonReplies = {
   check?: (request: CheckRequest, signal?: AbortSignal) => NoteCheck | Promise<NoteCheck>;
   // By default, Anki takes the choice.
   turnCardType?: () => Response | Promise<Response>;
+  // By default, there are none.
+  cardsInDeck?: () => CardsInDeck | Response;
+  turnCardsInDeck?: (body: {
+    cardType: OptionalCardType;
+    on: boolean;
+  }) => CardsInDeck | Response | Promise<CardsInDeck>;
   studyTime?: () => StudyTime | null | Response;
   // By default, Anki takes the choice.
   chooseStudyTime?: (body: { minutes: number }) => Response | Promise<Response>;
@@ -171,6 +191,8 @@ export function stubAddon({
   improveMeanings = () => ({ meanings: [] }),
   check = () => ({ findings: [] }),
   turnCardType = () => Response.json(null),
+  cardsInDeck = () => noCardsInDeck,
+  turnCardsInDeck = () => noCardsInDeck,
   studyTime = () => tenMinutesADay,
   chooseStudyTime = () => Response.json(null),
   checkUp = () => nothingToFix,
@@ -238,6 +260,8 @@ export function stubAddon({
       'POST /api/anki/notes': () => addAndHold(body),
       'POST /api/anki/media': () => storeMedia(body),
       'POST /api/anki/card-types-off': turnCardType,
+      'GET /api/anki/cards-in-deck': cardsInDeck,
+      'POST /api/anki/cards-in-deck': () => turnCardsInDeck(body),
       'GET /api/anki/study-time': studyTime,
       'POST /api/anki/study-time': () => chooseStudyTime(body),
       'GET /api/anki/check-up': checkUp,

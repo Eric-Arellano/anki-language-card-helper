@@ -139,6 +139,14 @@
       }
     },
     {
+      "name": "counts the cards in the deck that are on, and that are off",
+      "request": { "method": "GET", "path": "/api/anki/cards-in-deck" },
+      "expectedAnswer": {
+        "status": 200,
+        "body": { "Writing": { "on": 3, "off": 0 }, "Listening": { "on": 3, "off": 0 } }
+      }
+    },
+    {
       "name": "says how long the learner studies each day, and what else they may choose",
       "request": { "method": "GET", "path": "/api/anki/study-time" },
       "expectedAnswer": {
