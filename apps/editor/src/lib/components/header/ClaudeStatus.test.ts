@@ -9,8 +9,8 @@ function shownText(element: Element): string {
   return element.textContent?.replace(/\s+/g, ' ').trim() ?? '';
 }
 
-function statusOf(access: ClaudeAccess, onsettings?: () => void): string {
-  return shownText(render(ClaudeStatus, { access, onsettings }).container);
+function statusOf(access: ClaudeAccess, onsettings = vi.fn()): string {
+  return shownText(render(ClaudeStatus, { access, onturnon: vi.fn(), onsettings }).container);
 }
 
 // `page.test.ts` covers what turns Claude off in the middle of a word.
@@ -46,7 +46,7 @@ describe('ClaudeStatus', () => {
     ],
   ])('says where to fix it once %s, and turns Claude on', async (_, access, status, link) => {
     const onturnon = vi.fn();
-    render(ClaudeStatus, { access, onturnon });
+    render(ClaudeStatus, { access, onturnon, onsettings: vi.fn() });
     expect(shownText(screen.getByText(/Claude is off/))).toBe(status);
     expect(screen.getByRole('link', { name: link.name }).getAttribute('href')).toBe(link.href);
     await fireEvent.click(screen.getByRole('button', { name: 'Turn on Claude' }));

@@ -17,7 +17,7 @@ const ABBREVIATIONS = {
 } as const;
 
 export type FormLabel = keyof typeof ABBREVIATIONS;
-export type FormLine = [label: FormLabel, form: string];
+export type LabeledForm<Label extends string = string> = { label: Label; form: string };
 export type FormsByLabel = ReadonlyMap<FormLabel, string>;
 
 const FORM_LABELS = Object.keys(ABBREVIATIONS) as FormLabel[];
@@ -27,11 +27,10 @@ function toFormLabel(text: string): FormLabel | undefined {
 }
 
 /** The `Forms` field: one `label: form` line each. A blank form is left out, not labelled. */
-export function formsHtml(lines: readonly FormLine[]): string {
+export function formsHtml(lines: readonly LabeledForm<FormLabel>[]): string {
   return lines
-    .map(([label, form]): FormLine => [label, form.trim()])
-    .filter(([, form]) => form !== '')
-    .map(([label, form]) => `${label}: ${textToAnkiFieldHtml(form)}`)
+    .filter(({ form }) => form.trim() !== '')
+    .map(({ label, form }) => `${label}: ${textToAnkiFieldHtml(form.trim())}`)
     .join('<br>');
 }
 
@@ -40,16 +39,18 @@ export function formsHtml(lines: readonly FormLine[]): string {
  * or none is left out, and of a label on two lines, the first.
  */
 export function formsByLabel(html: string): FormsByLabel {
-  const lines = splitAtLineBreaks(html).flatMap((line): FormLine[] => {
+  const lines = splitAtLineBreaks(html).flatMap((line): LabeledForm<FormLabel>[] => {
     // Unlike `formsFieldLines` in `word-forms.ts`, only labels like those `formsHtml` writes count,
     // since what this finds refills a part of speech's inputs, and a hand-typed line must not land
     // in one.
     const { label, form } = labeledLine(ankiFieldHtmlToText(line));
     const known = toFormLabel(label);
-    return known === undefined ? [] : [[known, form.trim()]];
+    return known === undefined ? [] : [{ label: known, form: form.trim() }];
   });
   return new Map(
-    lines.filter(([label], index) => lines.findIndex(([other]) => other === label) === index),
+    lines
+      .filter(({ label }, index) => lines.findIndex((other) => other.label === label) === index)
+      .map(({ label, form }) => [label, form]),
   );
 }
 
@@ -64,8 +65,6 @@ export function formsOver(held: string, forms: string): string {
   const changes = changedFields({ Forms: spelledOut }, { Forms: forms });
   return Object.keys(changes).length === 0 ? held : forms;
 }
-
-export type LabeledForm = { label: string; form: string };
 
 export function labeledLine(line: string): LabeledForm {
   const colon = line.indexOf(':');

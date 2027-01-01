@@ -17,7 +17,16 @@ export type ConnectedReplies = Omit<AddonReplies, 'setup'>;
 
 /** Renders the editor over whatever `stubAddon` was last told to answer. */
 export function renderEditor(props: Partial<ComponentProps<typeof CardEditor>> = {}) {
-  return render(CardEditor, { claude: { kind: 'ready' }, cardTypesOffForNewWords: [], ...props });
+  return render(CardEditor, {
+    claude: { kind: 'ready' },
+    cardTypesOffForNewWords: [],
+    onclaudeoff: () => {},
+    onclaudeon: () => {},
+    onsettings: () => {},
+    onnextcard: () => {},
+    onopennote: () => {},
+    ...props,
+  });
 }
 
 export async function renderConnectedEditor(

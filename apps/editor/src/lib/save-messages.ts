@@ -1,5 +1,6 @@
 // What the save bar says about saving a word: why it can't yet, and the cards it makes.
 import type { CardType } from '@anki-hebrew/anki/card-types.ts';
+import { andList } from './english-lists.ts';
 import type { LinkedInput } from './input-ids.ts';
 
 /** An input still blank, with the name the bar gives it. */
@@ -35,7 +36,6 @@ export function blockerMessage(blocker: SaveBlocker): string {
 }
 
 const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five'];
-const list = new Intl.ListFormat('en', { type: 'conjunction' });
 
 /** "a Reading card", or `cardsNamed` for several. */
 export function oneCardOrMore(cards: readonly CardType[]): string {
@@ -44,7 +44,7 @@ export function oneCardOrMore(cards: readonly CardType[]): string {
 
 /** "Writing card", or "Writing and Listening cards". */
 export function cardsOfTypes(cards: readonly CardType[]): string {
-  return `${list.format(cards)} ${cards.length === 1 ? 'card' : 'cards'}`;
+  return `${andList.format(cards)} ${cards.length === 1 ? 'card' : 'cards'}`;
 }
 
 /** "Writing card is", or "Writing and Listening cards are". */
@@ -55,5 +55,5 @@ export function cardsAre(cards: readonly CardType[]): string {
 /** How many `cards` there are, and their names: "two cards: Reading and Writing". */
 export function cardsNamed(cards: readonly CardType[]): string {
   const count = `${NUMBERS[cards.length] ?? cards.length} ${cards.length === 1 ? 'card' : 'cards'}`;
-  return `${count}: ${list.format(cards)}`;
+  return `${count}: ${andList.format(cards)}`;
 }

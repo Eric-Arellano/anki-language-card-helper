@@ -59,12 +59,12 @@ let {
   claude: ClaudeAccess;
   cardTypesOffForNewWords: readonly OptionalCardType[];
   // Called when a reply says Claude can no longer answer, such as at a spend limit.
-  onclaudeoff?: (access: ClaudeAccess) => void;
+  onclaudeoff: (access: ClaudeAccess) => void;
   // Called when the learner says Claude can answer again.
-  onclaudeon?: () => void;
-  onsettings?: () => void;
-  onnextcard?: () => void;
-  onopennote?: (note: LoadedNote) => void;
+  onclaudeon: () => void;
+  onsettings: () => void;
+  onnextcard: () => void;
+  onopennote: (note: LoadedNote) => void;
 } = $props();
 
 type InAnki = { note: LoadedNote; draft: CardDraft };
@@ -163,7 +163,7 @@ function saved(note: LoadedNote, savedDraft: CardDraft) {
 }
 
 async function loadAgain() {
-  if (inAnki !== undefined) onopennote?.(await openNote(readOnlyAnki, inAnki.note.noteId));
+  if (inAnki !== undefined) onopennote(await openNote(readOnlyAnki, inAnki.note.noteId));
 }
 
 // This runs as a new word starts too, which drops the one the learner left unfinished.

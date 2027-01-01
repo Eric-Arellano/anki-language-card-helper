@@ -97,7 +97,7 @@ A tricky form's text is in `edits.trickyForm1Prompt` and `edits.trickyForm1Answe
 - The components change only as much as the new shape needs, since `detect-tricky-forms.md` replaces two of them.
 - Tests: `tricky-forms.test.ts` still owns how many forms a draft uses, and the `to-note` and `from-note` tests own the fields.
 
-## PR 5: Share what the editor and the card package write twice
+## PR 5 (done): Share what the editor and the card package write twice
 
 - **Labeled forms**: `forms.ts` has both `FormLine`, a pair, and `LabeledForm`, an object. `LabeledForm` stays, and `adjective.ts`
   then lists its forms once for the card and for Claude. A noun and a verb keep two lists, because Claude reads other labels than
@@ -108,7 +108,8 @@ A tricky form's text is in `edits.trickyForm1Prompt` and `edits.trickyForm1Answe
   component in `media/` does it for both.
 - **Lists in English**: `quoted-list.ts` and `save-messages.ts` each make the same `Intl.ListFormat`. One is enough.
 - **Callbacks**: `onclaudeoff`, `onnextcard` and others are optional all the way down, though the page always passes them. They
-  become required, and wrappers such as `(access) => onclaudeoff?.(access)` go. `renderEditor` in the tests passes defaults.
+  become required. Wrappers such as `(access) => onclaudeoff(access)` stay where a `create…` module takes the callback, because
+  Svelte warns about a prop that is read only once. `renderEditor` in the tests passes defaults.
 - Tests: none new, except a module test for the pairing if the component tests don't already cover a row that moved.
 
 ## PR 6: Work out the save bar's buttons in one place

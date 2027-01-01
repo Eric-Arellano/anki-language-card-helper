@@ -12,7 +12,7 @@ let {
   // What they chose, which opens the sentence, like “Starting a new word”.
   action: Snippet;
   confirmLabel: string;
-  onconfirm?: () => void;
+  onconfirm: () => void;
   oncancel: () => void;
 } = $props();
 </script>

@@ -58,7 +58,7 @@ let {
   // Whose entry names a verb's prepositions, and is what Claude is asked with.
   lookup: Pick<WordLookup, 'picked' | 'entryToAskWith'>;
   claudeReady: boolean;
-  onclaudeoff?: (access: ClaudeAccess) => void;
+  onclaudeoff: (access: ClaudeAccess) => void;
 } = $props();
 
 // A verb's every meaning can take a preposition. The dictionary names them for few verbs, and for the
@@ -69,7 +69,7 @@ const prepositions: VerbPrepositions | undefined = $derived.by(() => {
   return { suggested: entry?.partOfSpeech === 'verb' ? entry.verb.prepositions : [] };
 });
 
-const call = createClaudeCall({ onclaudeoff: (access) => onclaudeoff?.(access) });
+const call = createClaudeCall({ onclaudeoff: (access) => onclaudeoff(access) });
 let answered: MeaningsAnswered | undefined = $state.raw();
 const improvement = $derived(
   meaningsImprovement({ word, wordPointed, partOfSpeech, meanings, answered }),

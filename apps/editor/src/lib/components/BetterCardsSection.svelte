@@ -34,7 +34,7 @@ let {
   // Whether the learner has Listening cards on for new words.
   listeningOn: boolean;
   claudeReady: boolean;
-  onclaudeoff?: (access: ClaudeAccess) => void;
+  onclaudeoff: (access: ClaudeAccess) => void;
 } = $props();
 
 // Here rather than in the examples' row, which goes away while an undone pick leaves the word

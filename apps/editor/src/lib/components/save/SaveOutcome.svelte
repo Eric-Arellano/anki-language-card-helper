@@ -30,7 +30,7 @@ let {
   nextWordLeads: boolean;
   // Whether moving on would lose something typed, so “Next word” asks first.
   replacesDraft: boolean;
-  onnextcard?: () => void;
+  onnextcard: () => void;
 } = $props();
 
 // Not after an edit made while Anki was saving, since the learner is then typing in a field.
