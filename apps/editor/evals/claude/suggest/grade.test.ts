@@ -1,24 +1,25 @@
-import type { SuggestRequest } from '@anki-hebrew/card/ai/requests.ts';
+import type { Example } from '@anki-hebrew/card/examples.ts';
 import { fakeClaude } from '@anki-hebrew/claude/testing/fake-claude.ts';
 import suggestSefer from '@anki-hebrew/tests/fixtures/claude/suggest-sefer.json' with {
   type: 'json',
 };
 import { describe, expect, test } from 'vitest';
 import { suggest } from '#lib/ai/suggest.ts';
-import { gradeSuggestions } from './grade.ts';
+import { SUGGEST_CASES, type SuggestCase } from './cases.ts';
+import { exampleProblems, gradeSuggestions } from './grade.ts';
 
-const sefer: SuggestRequest = {
-  word: 'ספר',
-  pointed: 'סֵפֶר',
-  partOfSpeech: 'noun',
-  meanings: [{ english: 'book' }],
-  forms: [],
-  examples: [],
-};
+function caseNamed(name: string): SuggestCase {
+  const found = SUGGEST_CASES.find((each) => each.name === name);
+  if (found === undefined) throw new Error(`No case named ${name}`);
+  return found;
+}
+
+const sefer = caseNamed('ספר');
 
 describe('gradeSuggestions', () => {
   test('lists the answer to read, with nothing wrong', async () => {
-    expect(gradeSuggestions(sefer, await suggest(sefer, fakeClaude(suggestSefer)))).toEqual({
+    const answer = await suggest(sefer.request, fakeClaude(suggestSefer));
+    expect(gradeSuggestions(sefer, answer)).toEqual({
       problems: [],
       lines: [
         'ספר:',
@@ -28,8 +29,45 @@ describe('gradeSuggestions', () => {
       ],
     });
   });
+});
 
-  test('lists only the word when Claude wrote no examples', () => {
-    expect(gradeSuggestions(sefer, {}).lines).toEqual(['ספר:']);
+describe('exampleProblems', () => {
+  function problems(name: string, written: Example[], held: Example[] = []): string[] {
+    return exampleProblems(name, caseNamed(name).inputs, { held, written });
+  }
+  const reading = { hebrew: 'אני קורא ספר.', english: 'I am reading a book.' };
+  const keeping = { hebrew: 'שמרתי את המכתב.', english: 'I kept the letter.' };
+  const guarding = { hebrew: 'היא שומרת על הילדים.', english: 'She looks after the kids.' };
+
+  test('names a word that got no examples', () => {
+    expect(problems('ספר', [])).toEqual(['NO EXAMPLES ספר']);
+  });
+
+  test('names an example that doesn’t use the word', () => {
+    const other = { hebrew: 'יש לי כלב.', english: 'I have a dog.' };
+    expect(problems('ספר', [reading, other])).toEqual(['WITHOUT WORD ספר: יש לי כלב.']);
+  });
+
+  test('passes a verb whose every preposition is shown, by an example it already had too', () => {
+    expect(problems('לשמור', [keeping, guarding])).toEqual([]);
+    expect(problems('לשמור', [guarding], [keeping])).toEqual([]);
+  });
+
+  test('names a preposition that no example shows', () => {
+    expect(problems('לשמור', [keeping])).toEqual(['NOT SHOWN לשמור: על']);
+  });
+
+  test('doesn’t take the ל of an infinitive for the preposition', () => {
+    const infinitive = { hebrew: 'אני צריך לחכות.', english: 'I need to wait.' };
+    expect(problems('לחכות', [infinitive])).toEqual(['NOT SHOWN לחכות: ל']);
+  });
+
+  test.each([
+    ['Hebrew', { hebrew: 'אני קורא ספר!', english: 'I read a book.' }],
+    ['English', { hebrew: 'אני קוראת ספר.', english: 'I am reading a book!' }],
+  ])('names an example whose %s is the same as another’s', (_, example) => {
+    expect(problems('ספר', [example], [reading])).toEqual([
+      `ALIKE ספר: ${example.hebrew} | ${example.english}`,
+    ]);
   });
 });

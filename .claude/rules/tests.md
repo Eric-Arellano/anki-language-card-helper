@@ -23,7 +23,7 @@ that the parts are connected: that a click reaches the module, and that its answ
 | What the page and the add-on send each other | Contract, read by both sides | `tests/contract/` |
 | What the add-on does, such as a write to Anki | pytest, on a real collection where it needs one | `apps/addon/tests/` |
 | What needs Anki's window, bridge or web server | pytest, in Anki | `apps/addon/tests/gui/` |
-| How good Claude's answers are | Eval, which is billed | `apps/editor/evals/` |
+| How good Claude's answers are | Eval, which bills only with `--pay` | `apps/editor/evals/` |
 
 - **Ask of each component test**: if the module under it were certainly correct, could this test
   still fail? If not, it tests the module again.

@@ -1,85 +1,75 @@
-// `pnpm eval <check|meanings|suggest> [efforts] [runs]`: asks the real Claude, at each
-// effort, about every case in that kind's `cases.ts`, and prints what it got wrong and what it
-// cost. Every call is billed, so this runs only when the human asks: the check, three efforts and
-// two runs cost about $3. Set EVAL_VERBOSE to print every answer, not just the wrong ones, and
-// EVAL_ONLY to run only the cases whose name holds it.
+// `pnpm eval <kind>` grades what Claude answered about every case of that kind, by the answers saved in
+// `answers.ts`. It asks Claude nothing, and says how many answers are missing and about what they would
+// cost. With `--pay`, it asks for those, and every call is billed.
 //
-// It calls the same functions as the editor, so it grades what the editor would show,
-// guards included. Only the effort is swapped, on its way to the API.
+//   --pay          ask Claude for each answer that isn't saved
+//   --runs 3       grade three answers to each case, since Claude doesn't always answer the same
+//   --only kelev   only the cases whose name holds it
+//   --verbose      print every answer, not just what is wrong
 //
-// This file keeps its path, which `.claude/settings.json` matches to ask before a billed run.
+// It calls the same functions as the editor, with the same settings, so it grades what the editor would
+// show, guards included. To try another effort, change `settings.ts`.
+//
+// `--pay` keeps its name, which `.claude/settings.json` matches to ask before a billed run.
 
-import type { ClaudeMessages } from '@anki-hebrew/claude/client.ts';
+import { parseArgs } from 'node:util';
 import Anthropic from '@anthropic-ai/sdk';
 import { checkNote } from '#lib/ai/check.ts';
 import { suggestMeanings } from '#lib/ai/meanings.ts';
 import { suggest } from '#lib/ai/suggest.ts';
+import { type Answer, sharedAnswersDirectory, withSavedAnswers } from './answers.ts';
 import { CHECK_CASES } from './check/cases.ts';
 import { gradeCheck } from './check/grade.ts';
-import type { Graded } from './graded.ts';
+import { dollars } from './cost.ts';
+import { fillCases } from './fill/cases.ts';
+import { MORE_WORDS, USUAL_WORDS } from './fill/words.ts';
+import { type EvalCase, gradeCase } from './graded.ts';
 import { MEANINGS_CASES } from './meanings/cases.ts';
 import { gradeMeanings } from './meanings/grade.ts';
+import { withPromptCache } from './prompt-cache.ts';
 import { SUGGEST_CASES } from './suggest/cases.ts';
 import { gradeSuggestions } from './suggest/grade.ts';
 
-type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
-
-// Claude Opus 5.6's price per token, for an estimate. Check it against Anthropic's pricing page.
-const DOLLARS_PER_INPUT_TOKEN = 4 / 1e6;
-const DOLLARS_PER_OUTPUT_TOKEN = 20 / 1e6;
-
-type Usage = { dollars: number; seconds: number; thinkingTokens: number };
-
-// The real client, with `effort` in place of the app's, and what each call cost.
-function measuredClaude(effort: Effort): { messages: ClaudeMessages; usage: Usage[] } {
-  const real = new Anthropic().beta.messages;
-  const usage: Usage[] = [];
-  return {
-    usage,
-    messages: {
-      async create(params) {
-        const started = performance.now();
-        const message = await real.create({
-          ...params,
-          output_config: { ...params.output_config, effort },
-        });
-        const { input_tokens, output_tokens, output_tokens_details } = message.usage;
-        usage.push({
-          dollars:
-            input_tokens * DOLLARS_PER_INPUT_TOKEN + output_tokens * DOLLARS_PER_OUTPUT_TOKEN,
-          seconds: (performance.now() - started) / 1000,
-          thinkingTokens: output_tokens_details?.thinking_tokens ?? 0,
-        });
-        return message;
-      },
-    },
-  };
-}
-
-type Grader = (messages: ClaudeMessages) => Promise<Graded>;
-
-function only<C>(cases: C[], name: (c: C) => string): C[] {
-  const wanted = process.env.EVAL_ONLY;
-  return wanted === undefined ? cases : cases.filter((c) => name(c).includes(wanted));
-}
-
-const GRADERS: Record<string, () => Grader[]> = {
-  check: () =>
-    only(CHECK_CASES, (c) => c.name).map(
-      (c) => async (messages) => gradeCheck(c, await checkNote(c.request, c.homographs, messages)),
-    ),
-  meanings: () =>
-    only(MEANINGS_CASES, (c) => c.name).map(
-      (c) => async (messages) => gradeMeanings(c, await suggestMeanings(c.request, messages)),
-    ),
-  suggest: () =>
-    only(SUGGEST_CASES, (c) => c.word).map(
-      (c) => async (messages) => gradeSuggestions(c, await suggest(c, messages)),
-    ),
+// `dollarsEach` is about what a case costs before caching.
+type Kind = {
+  dollarsEach: number;
+  isForReading?: true;
+  cases: () => EvalCase[] | Promise<EvalCase[]>;
 };
 
-// A few calls at a time, so a run finishes in a minute without tripping the rate limit.
-async function inPool<T>(jobs: (() => Promise<T>)[], size = 6): Promise<T[]> {
+const KINDS: Record<string, Kind> = {
+  check: {
+    dollarsEach: 0.014,
+    cases: () =>
+      CHECK_CASES.map((c) => ({
+        name: c.name,
+        grade: async (claude) => gradeCheck(c, await checkNote(c.request, c.homographs, claude)),
+      })),
+  },
+  meanings: {
+    dollarsEach: 0.02,
+    cases: () =>
+      MEANINGS_CASES.map((c) => ({
+        name: c.name,
+        grade: async (claude) => gradeMeanings(c, await suggestMeanings(c.request, claude)),
+      })),
+  },
+  suggest: {
+    dollarsEach: 0.01,
+    isForReading: true,
+    cases: () =>
+      SUGGEST_CASES.map((c) => ({
+        name: c.name,
+        grade: async (claude) => gradeSuggestions(c, await suggest(c.request, claude)),
+      })),
+  },
+  fill: { dollarsEach: 0.04, isForReading: true, cases: () => fillCases(USUAL_WORDS) },
+  // Apart from `fill`, since it costs three times as much.
+  'fill-more': { dollarsEach: 0.04, isForReading: true, cases: () => fillCases(MORE_WORDS) },
+};
+
+// A few calls at a time, so that a run takes about a minute without tripping the rate limit.
+async function inPool<T>(jobs: (() => Promise<T>)[], size = 12): Promise<T[]> {
   const queue = jobs.map((job, index) => ({ job, index }));
   const results: T[] = new Array(jobs.length);
   async function work() {
@@ -91,42 +81,81 @@ async function inPool<T>(jobs: (() => Promise<T>)[], size = 6): Promise<T[]> {
   return results;
 }
 
-function repeated<C>(cases: C[], runs: number): C[] {
-  return Array.from({ length: runs }, () => cases).flat();
+function sum(values: number[]): number {
+  return values.reduce((total, value) => total + value, 0);
 }
 
-function average(values: number[]): number {
-  return values.reduce((sum, value) => sum + value, 0) / values.length;
-}
-
-const [kind = '', effortList = 'low,medium,high', runsArg = '1'] = process.argv.slice(2);
-const graders = GRADERS[kind]?.();
-if (graders === undefined) {
-  const kinds = Object.keys(GRADERS).join('|');
-  console.error(`Usage: pnpm eval <${kinds}> [low,medium,high] [runs]`);
+const {
+  positionals: [kindName = ''],
+  values: { pay, runs, only, verbose },
+} = parseArgs({
+  allowPositionals: true,
+  options: {
+    pay: { type: 'boolean', default: false },
+    runs: { type: 'string', default: '1' },
+    only: { type: 'string', default: '' },
+    verbose: { type: 'boolean', default: false },
+  },
+});
+const kind = KINDS[kindName];
+if (kind === undefined || !/^[1-9]\d*$/.test(runs)) {
+  const kinds = Object.keys(KINDS).join('|');
+  console.error(`Usage: pnpm eval <${kinds}> [--pay] [--runs 1] [--only <name>] [--verbose]`);
   process.exit(1);
 }
-if (!process.env.ANTHROPIC_API_KEY) {
+if (pay && !process.env.ANTHROPIC_API_KEY) {
   console.error('Set ANTHROPIC_API_KEY, in .env or your shell. The README says how.');
   process.exit(1);
 }
-const showAnswers = kind === 'suggest' || process.env.EVAL_VERBOSE !== undefined;
 
-for (const effort of effortList.split(',') as Effort[]) {
-  const { messages, usage } = measuredClaude(effort);
-  const graded = await inPool(
-    repeated(graders, Number(runsArg)).map((grade) => () => grade(messages)),
+const claude = pay ? withPromptCache(new Anthropic().beta.messages) : undefined;
+const directory = sharedAnswersDirectory();
+const answers: (Answer & { isNew: boolean })[] = [];
+const cases = (await kind.cases()).filter(({ name }) => name.includes(only));
+const results = await inPool(
+  Array.from({ length: Number(runs) }, (_, run) =>
+    cases.map((each) => () => {
+      const saved = withSavedAnswers(claude, {
+        directory,
+        run,
+        onanswer: (answer, isNew) => answers.push({ ...answer, isNew }),
+      });
+      return gradeCase(each, saved);
+    }),
+  ).flat(),
+);
+
+const graded = results.filter((result) => result !== undefined);
+for (const { problems, lines } of graded) {
+  for (const line of [...problems, ...(kind.isForReading || verbose ? lines : [])])
+    console.log(line);
+}
+
+const right = graded.filter(({ problems }) => problems.length === 0).length;
+console.log(graded.length === 0 ? 'Nothing to grade' : `\n${right} of ${graded.length} right`);
+if (answers.length > 0) {
+  const asked = answers.filter(({ isNew }) => isNew);
+  const paid = sum(asked.map(({ message }) => dollars(message.usage).paid));
+  const inApp = sum(answers.map(({ message }) => dollars(message.usage).inApp));
+  const seconds = sum(answers.map((answer) => answer.seconds));
+  const models = [...new Set(answers.map(({ message }) => message.model))];
+  const stops = answers.flatMap(({ message: { stop_reason } }) =>
+    stop_reason === 'end_turn' ? [] : [stop_reason],
   );
-  const right = graded.filter(({ problems }) => problems.length === 0).length;
-  const summary = [
-    `\n## ${effort}`,
-    `$${average(usage.map((u) => u.dollars)).toFixed(4)} a call`,
-    `${average(usage.map((u) => u.seconds)).toFixed(1)}s`,
-    `${Math.round(average(usage.map((u) => u.thinkingTokens)))} thinking tokens`,
-    `${right}/${graded.length} right`,
-  ];
-  console.log(summary.join(' · '));
-  for (const { problems, lines } of graded) {
-    for (const line of [...problems, ...(showAnswers ? lines : [])]) console.log(`  ${line}`);
-  }
+  console.log(
+    `${answers.length} answers by ${models.join(' and ')}: ${asked.length} new, for $${paid.toFixed(2)}, ` +
+      `and the rest saved before`,
+  );
+  console.log(
+    `In the app, a call costs $${(inApp / answers.length).toFixed(4)} and takes ` +
+      `${(seconds / answers.length).toFixed(1)}s`,
+  );
+  if (stops.length > 0) console.log(`Stopped early: ${stops.join(', ')}`);
+}
+const missing = results.length - graded.length;
+if (missing > 0) {
+  const most = (missing * kind.dollarsEach).toFixed(2);
+  console.log(
+    `${missing} more need an answer that isn't saved. Add --pay to ask, for at most about $${most}.`,
+  );
 }

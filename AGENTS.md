@@ -55,8 +55,10 @@ This tool talks to my real Anki collection, spends my money on Claude, and is pu
   saves one. No test reaches the network, a real Anki or the real Anthropic API.
   The site loads nothing from another host either: no analytics, font service or embed.
 - **Ask before calling the real Claude**, whether by clicking in a running app or from a script such
-  as `pnpm eval`. Every call costs money. Claude is real under `just sandbox-anki` too. Under
-  `pnpm sandbox`, Claude replays recorded replies, so there a click needs no asking.
+  as `pnpm eval check --pay`. Every call costs money. Claude is real under `just sandbox-anki` too. Under
+  `pnpm sandbox`, Claude replays recorded replies, so there a click needs no asking. Nor does `pnpm eval`
+  without `--pay`, which grades the answers that any worktree has paid for. Run it first, and tell me the
+  price it gives.
 - **No secrets, and no absolute home paths**, in code, config or fixtures. The page can save
   the Anthropic key, check it or remove it, but never read it: no answer, error or log holds one. The
   key is only read from `ANTHROPIC_API_KEY`, or in the add-on from its private folder in Anki's data

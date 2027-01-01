@@ -128,12 +128,27 @@ To adapt the editor, edit that file. After you edit a card template or the Styli
 
 ### Claude's prompts
 
-To see how Claude does after you change a prompt or its settings, run an eval. Each bills your
-key, a dollar or two a run.
+To see how Claude does after you change a prompt or its settings, run an eval:
 
-- `pnpm eval check` reviews a set of notes with mistakes planted in them.
-- `pnpm eval meanings` grades how Claude improves the meanings of a set of words.
-- `pnpm eval suggest` prints suggestions for you to read.
+```sh
+pnpm eval check          # grade the answers you have, for free, and see what the rest would cost
+pnpm eval check --pay    # ask Claude for the rest, which bills your key
+```
+
+| Eval | What it does | A full run |
+| --- | --- | --- |
+| `check` | Reviews notes with mistakes planted in them | $0.20 |
+| `meanings` | Grades how Claude improves the meanings of a set of words | Under $1 |
+| `suggest` | Grades examples by a few rules, and prints them for you to read | $0.10 |
+| `fill` | Does all three steps on 20 words, as a learner would, and prints each card | $0.45 |
+| `fill-more` | The same on 60 other words | $0.80 |
+
+Each answer is saved in the `.git` folder, which all your worktrees share, and is used again until its
+prompt, its case or the settings change. So after you edit a prompt, `--pay` asks only for what the edit
+changed. To compare with `main`, run the same eval there, which is free if it has run before.
+
+`--only kelev` runs only the cases whose name holds “kelev”, and `--verbose` prints every answer.
+Claude doesn't always answer the same, so `--runs 3` grades three answers to each case.
 
 ### The site
 

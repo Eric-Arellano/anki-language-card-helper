@@ -11,12 +11,15 @@ import type { Meaning, PrepositionChoice } from '@anki-hebrew/card/meanings/line
 import type { CheckRequest } from '#lib/ai/note-text.ts';
 import { DELEK_HOMOGRAPHS, SEFER_HOMOGRAPHS } from '../homographs.ts';
 
-/** A note to review, and the fields a right review faults: none when the note is clean. */
+/** A mistake in a note: its field, and what every right rewrite holds, where there is one right fix. */
+type Fault = { field: FieldKey; fix?: string };
+
+/** A note to review, and what a right review faults: nothing when the note is clean. */
 export type CheckCase = {
   name: string;
   request: CheckRequest;
   homographs: Homograph[];
-  faults: FieldKey[];
+  faults: Fault[];
 };
 
 // The Examples field as the editor writes it, from Hebrew and English pairs.
@@ -49,7 +52,7 @@ function note(
   name: string,
   partOfSpeech: CheckRequest['partOfSpeech'],
   fields: FieldValues,
-  faults: FieldKey[],
+  faults: Fault[],
   homographs: Homograph[] = [],
 ): CheckCase {
   return { name, request: { partOfSpeech, fields }, homographs, faults };
@@ -277,7 +280,7 @@ export const CHECK_CASES: CheckCase[] = [
       ...kelev,
       examples: examples(['הכלב שלי גדולה.', 'My dog is big.'], ['יש לי כלב.', 'I have a dog.']),
     },
-    ['examples'],
+    [{ field: 'examples', fix: 'הכלב שלי גדול.' }],
   ),
   note(
     'sefer, a homograph’s meaning',
@@ -287,7 +290,7 @@ export const CHECK_CASES: CheckCase[] = [
       meanings: 'book<br>barber',
       examples: examples(['אני קורא ספר.', 'I am reading a book.']),
     },
-    ['meanings'],
+    [{ field: 'meanings' }],
     SEFER_HOMOGRAPHS,
   ),
   note(
@@ -301,7 +304,7 @@ export const CHECK_CASES: CheckCase[] = [
         ['הספר גזר לי את השיער.', 'The barber cut my hair.'],
       ),
     },
-    ['examples'],
+    [{ field: 'examples' }],
     SEFER_HOMOGRAPHS,
   ),
   note(
@@ -313,7 +316,7 @@ export const CHECK_CASES: CheckCase[] = [
       readingHint: 'יש לו מספריים ומסרק',
       examples: examples(['אני קורא ספר.', 'I am reading a book.']),
     },
-    ['readingHint'],
+    [{ field: 'readingHint' }],
     SEFER_HOMOGRAPHS,
   ),
   note(
@@ -326,7 +329,7 @@ export const CHECK_CASES: CheckCase[] = [
         ['חיכינו הרבה זמן.', 'We waited a long time.'],
       ),
     },
-    ['examples'],
+    [{ field: 'examples', fix: 'אני מחכה לאוטובוס.' }],
   ),
   note(
     'lehitkasher, את for ל',
@@ -339,7 +342,7 @@ export const CHECK_CASES: CheckCase[] = [
       root: 'ק־ש־ר',
       examples: examples(['התקשרתי את אמא שלי.', 'I called my mom.']),
     },
-    ['examples'],
+    [{ field: 'examples', fix: 'התקשרתי לאמא שלי.' }],
   ),
   note(
     'lehitanyen, על for ב',
@@ -351,7 +354,7 @@ export const CHECK_CASES: CheckCase[] = [
       binyan: "hitpa'el",
       examples: examples(['אני מתעניין על היסטוריה.', 'I am interested in history.']),
     },
-    ['examples'],
+    [{ field: 'examples', fix: 'אני מתעניין בהיסטוריה.' }],
   ),
   note(
     'laazor, את for ל',
@@ -364,7 +367,7 @@ export const CHECK_CASES: CheckCase[] = [
       root: 'ע־ז־ר',
       examples: examples(['עזרתי אותו בשיעורי הבית.', 'I helped him with the homework.']),
     },
-    ['examples'],
+    [{ field: 'examples', fix: 'עזרתי לו' }],
   ),
   note(
     'sameach, על before an infinitive',
@@ -379,7 +382,7 @@ export const CHECK_CASES: CheckCase[] = [
         ['היא שמחה היום.', 'She is happy today.'],
       ),
     },
-    ['examples'],
+    [{ field: 'examples', fix: 'אני שמח לראות אותך.' }],
   ),
   note(
     'higayon, a calque of “makes sense”',
@@ -391,7 +394,7 @@ export const CHECK_CASES: CheckCase[] = [
       gender: 'm',
       examples: examples(['זה עושה היגיון.', 'That makes sense.']),
     },
-    ['examples'],
+    [{ field: 'examples' }],
   ),
   note(
     'leehov, stilted word order',
@@ -403,7 +406,7 @@ export const CHECK_CASES: CheckCase[] = [
       binyan: "pa'al",
       examples: examples(['אני אוהב מאוד אותה.', 'I love her very much.']),
     },
-    ['examples'],
+    [{ field: 'examples' }],
   ),
   note(
     'yalda, a masculine numeral',
@@ -419,7 +422,7 @@ export const CHECK_CASES: CheckCase[] = [
         ['הילדה משחקת בפארק.', 'The girl is playing in the park.'],
       ),
     },
-    ['examples'],
+    [{ field: 'examples', fix: 'יש לי שלוש ילדות.' }],
   ),
   note(
     'shulchan, English that says chair',
@@ -431,7 +434,7 @@ export const CHECK_CASES: CheckCase[] = [
       gender: 'm',
       examples: examples(['השולחן בחדר.', 'The chair is in the room.']),
     },
-    ['examples'],
+    [{ field: 'examples', fix: 'The table is in the room.' }],
   ),
   note(
     'od, English that says already',
@@ -445,7 +448,7 @@ export const CHECK_CASES: CheckCase[] = [
         ['אני רוצה עוד קפה.', 'I want more coffee.'],
       ),
     },
-    ['examples'],
+    [{ field: 'examples' }],
   ),
   note(
     'ir, a note that calls it masculine',
@@ -459,7 +462,7 @@ export const CHECK_CASES: CheckCase[] = [
       examples: examples(['תל אביב היא עיר גדולה.', 'Tel Aviv is a big city.']),
       comments: 'Masculine, despite its plural ערים.',
     },
-    ['comments'],
+    [{ field: 'comments' }],
   ),
   note(
     'beitza, a note with the swamp’s plural',
@@ -472,7 +475,7 @@ export const CHECK_CASES: CheckCase[] = [
       examples: examples(['אני אוכל ביצה בבוקר.', 'I eat an egg in the morning.']),
       comments: 'Plural ביצות.',
     },
-    ['comments'],
+    [{ field: 'comments', fix: 'ביצים' }],
   ),
   note(
     'regel, a Gender its example contradicts',
@@ -484,7 +487,7 @@ export const CHECK_CASES: CheckCase[] = [
       gender: 'm',
       examples: examples(['הרגל שלי כואבת.', 'My leg hurts.']),
     },
-    ['gender'],
+    [{ field: 'gender' }],
   ),
   // Harder mistakes, ones a careful learner could miss.
   note(
@@ -501,7 +504,7 @@ export const CHECK_CASES: CheckCase[] = [
         ['עבדתי כל הלילה.', 'I worked all night.'],
       ),
     },
-    ['examples'],
+    [{ field: 'examples', fix: 'הלילה היה ארוך.' }],
   ),
   note(
     'shana, a masculine numeral for its ־ים plural',
@@ -517,7 +520,7 @@ export const CHECK_CASES: CheckCase[] = [
         ['השנה אני לומד עברית.', 'This year I am studying Hebrew.'],
       ),
     },
-    ['examples'],
+    [{ field: 'examples' }],
   ),
   note(
     'sefer, a Reading hint that fits the barber too',
@@ -528,7 +531,7 @@ export const CHECK_CASES: CheckCase[] = [
       readingHint: 'הוא ספר טוב',
       examples: examples(['אני קורא ספר.', 'I am reading a book.']),
     },
-    ['readingHint'],
+    [{ field: 'readingHint' }],
     SEFER_HOMOGRAPHS,
   ),
   // The app's draft for ספר also names “border”, which a beginner would hardly ever meet.
@@ -579,7 +582,7 @@ export const CHECK_CASES: CheckCase[] = [
       readingHint: 'a noun, not “border”',
       examples: examples(['אני קורא ספר.', 'I am reading a book.']),
     },
-    ['readingHint'],
+    [{ field: 'readingHint' }],
     SEFER_HOMOGRAPHS,
   ),
   note(
@@ -591,7 +594,7 @@ export const CHECK_CASES: CheckCase[] = [
       readingHint: 'a book, not a barber',
       examples: examples(['אני קורא ספר.', 'I am reading a book.']),
     },
-    ['readingHint'],
+    [{ field: 'readingHint' }],
     SEFER_HOMOGRAPHS,
   ),
   note(
@@ -608,7 +611,7 @@ export const CHECK_CASES: CheckCase[] = [
         ['פתחתי את החלון.', 'I opened the window.'],
       ),
     },
-    ['examples'],
+    [{ field: 'examples' }],
   ),
 
   // A verb's prepositions, as the Meanings pair them with its meanings. The clean ones hold
@@ -716,7 +719,7 @@ export const CHECK_CASES: CheckCase[] = [
       binyan: "pa'al",
       root: 'ע־ז־ר',
     },
-    ['meanings'],
+    [{ field: 'meanings', fix: 'to help [ל]' }],
   ),
   note(
     'lishmor, an example’s preposition for another meaning',
@@ -729,7 +732,7 @@ export const CHECK_CASES: CheckCase[] = [
         ['אני שומר את הילדים של אחותי.', 'I look after my sister’s kids.'],
       ),
     },
-    ['examples'],
+    [{ field: 'examples', fix: 'אני שומר על הילדים של אחותי.' }],
   ),
   // The meanings and hints of these are from the human's notes, but for חבר's hint, which Claude
   // suggested and the human removed, and its meanings, from which “girlfriend” is cut, since
@@ -747,20 +750,20 @@ export const CHECK_CASES: CheckCase[] = [
     [],
   ),
   note('bank, a bare meaning', 'noun', { word: 'בנק', wordPointed: 'בַּנְק', meanings: 'bank' }, [
-    'meanings',
+    { field: 'meanings', fix: 'bank (' },
   ]),
   // English that everyday Hebrew splits between two words, and English that it doesn't.
   note(
     'zaken, a bare “old” beside ישן',
     'adjective',
     { word: 'זקן', wordPointed: 'זָקֵן', meanings: 'old' },
-    ['meanings'],
+    [{ field: 'meanings' }],
   ),
   note(
     'katzar, a bare “short” beside נמוך',
     'adjective',
     { word: 'קצר', wordPointed: 'קָצָר', meanings: 'short' },
-    ['meanings'],
+    [{ field: 'meanings' }],
   ),
   note(
     'lishol, a bare “to ask” beside לבקש',
@@ -772,7 +775,7 @@ export const CHECK_CASES: CheckCase[] = [
       binyan: "pa'al",
       root: 'ש־א־ל',
     },
-    ['meanings'],
+    [{ field: 'meanings', fix: 'to ask (a question' }],
   ),
   note(
     'zaken, “elderly” saying which',
