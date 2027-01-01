@@ -110,7 +110,8 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
   word, a formal or casual twin, a second spelling, or a word that sounds the same.
 - **It never repeats what the card already says**, such as brackets in a meaning, or another word with the same English,
   which the card names by itself.
-- **It comes with the examples**, not in a request of its own.
+- **It comes with the examples**, not in a request of its own. `simplify-word-form.md` asks whether the field should also have
+  a button of its own, and gives the field a new name.
 
 ## PR 1: An example goes with its meaning
 

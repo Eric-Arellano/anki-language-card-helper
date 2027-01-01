@@ -2,8 +2,6 @@
 
 **Order**: PRs 1 and 2 in sequence, then PRs 3 to 6 in parallel, then PR 7.
 
-PR 2 waits for the open question of where the offers go. PR 1 doesn't depend on it.
-
 ## Context
 
 A word can have a card for a “tricky form”, a single form that is hard to guess, such as “good tables” for
@@ -66,9 +64,13 @@ Tried in throwaway collections on Anki 26.09.5:
   idea that a beginner has to understand. Rejected: the button for phrases alone, because it is for very few words.*
 - **The offers go under the name “Tricky forms”**, in one place that shows only when the app finds a form, or the word already has
   such a card. That place takes over from both the box under “Grammar” and the “Tricky forms” row.
-- **Open:** where in the form that place is. Under “Grammar”, each offer would sit beside the form it is about. In “Make your cards
-  better”, it would sit with the other optional parts. I may also remove the line “Your word needs only the parts above”, and
-  then nothing would keep an optional part out of the top of the form. The answer may move Comments too, so settle both together.
+- **That place is a section of its own, right after “Grammar”**, as the Reading hint has. `simplify-word-form.md` folds the
+  grammar into one line, and the section shows either way. *Rejected: under the grammar's line, because it would mix what is
+  already filled in with a choice to make. Rejected: in “Make your cards better”, because it is far from the plural and
+  easy to miss under the examples.*
+- **The line “Your word needs only the parts above” goes**, since this section is optional and above it. The stars and the save
+  bar still say what a word needs. Comments stay in “Make your cards better”, where `simplify-word-form.md` gives them a row
+  of their own.
 - **Each offer gives its reason, then the checkbox**:
 
   > שֻׁלְחָנוֹת ends in ־ות, like most feminine plurals, but the word is masculine.
@@ -147,8 +149,10 @@ Tried in throwaway collections on Anki 26.09.5:
 
 ## PR 2: Offer tricky forms in one place
 
-- Settle the open question first. One component then takes the place of `TrickyFormsRow.svelte` and `PluralHints.svelte`, with the
-  offers and checkboxes above. The button for blank boxes still works until PR 7.
+- One “Tricky forms” section takes the place of `TrickyFormsRow.svelte` and `PluralHints.svelte`, with the offers and checkboxes
+  above. The button for blank boxes still works until PR 7, and the fields it opens show in the section.
+- `ReadingHint.svelte` tells a screen reader that its section comes after “Grammar”, which is no longer true for a word with
+  an offer.
 - `pluralHints` becomes one kind in a function for all kinds, in `packages/card/src/checks/`, so that PRs 3 to 6 each add a kind.
   A kind gives the form, its reason, the English and the answer.
 - A compound asks Anki once whether the deck has its first word, through the allowlisted `findNotes`.
