@@ -1,5 +1,6 @@
 <script lang="ts">
 import { type DeckWord, otherWordsFor } from '@anki-hebrew/card/meanings/other-words.ts';
+import { quotedList } from '#lib/quoted-list.ts';
 import WordList from '../ui/WordList.svelte';
 
 let {
@@ -15,17 +16,11 @@ let {
 const { named, sharedSenses, namesEachOther, toldApart } = $derived(
   otherWordsFor(english, deckWords),
 );
-
-const andList = new Intl.ListFormat('en', { type: 'conjunction' });
-
-function quoted(meanings: readonly string[]): string {
-  return andList.format(meanings.map((meaning) => `“${meaning}”`));
-}
 </script>
 
 {#if named.length > 0}
   <p class="hint">
-    Your deck also has <WordList words={named} /> for {quoted(sharedSenses)}.
+    Your deck also has <WordList words={named} /> for {quotedList(sharedSenses)}.
     {#if namesEachOther}
       Each word's Writing card will name the {named.length === 1 ? 'other' : 'others'}, like
     {:else}
@@ -41,7 +36,7 @@ function quoted(meanings: readonly string[]): string {
     <p>Make sure your brackets tell your word apart from:</p>
     <ul class="list-disc ps-5">
       {#each toldApart as { word, meanings }, index (index)}
-        <li><bdi lang="he" class="font-hebrew text-base">{word}</bdi>, {quoted(meanings)}</li>
+        <li><bdi lang="he" class="font-hebrew text-base">{word}</bdi>, {quotedList(meanings)}</li>
       {/each}
     </ul>
   </div>

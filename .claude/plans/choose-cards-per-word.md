@@ -34,13 +34,18 @@ Tried in throwaway collections, 2026-12-26 and 2026-12-27:
   and because the newest word can't say why its Writing card is off.*
 - **Every word gets a Reading card**, and Settings says so. *Rejected: a setting for Reading too. It would look
   more consistent, but it needs a rule that some card stays on.*
-- **The review step has a checkbox for each of the two that Settings has on.** One that is off there isn't
-  mentioned, so a learner who turned Listening off never reads about it again. The checkboxes take the place of
-  the sentence that names the cards, and two presses of Cmd+Enter still add a word.
+- **The review names a word's cards in one line, which opens into checkboxes**, in `CardsToMake.svelte`. It opens when the
+  learner clicks “Change”, and by itself when there is a reason to leave out the Writing card. Two presses of Cmd+Enter still
+  add a word. On 2026-12-31, 3 of my deck's 115 words had shared their English with an earlier word, and none was rare, so nearly
+  every word keeps the one line. *Rejected: checkboxes on every word, because a newcomer can't choose between cards they
+  haven't seen, and by the hundredth word they are noise. Rejected: a tile that explains each card, because it is taller, and the
+  tabs of `card-preview.md` will name each card again.*
+- **Only a card that Settings has on gets a checkbox.** One that is off there isn't mentioned, so a learner who turned
+  Listening off never reads about it again.
+- **A choice belongs to one word.** Another word typed over it starts from its own, in `card-choice.svelte.ts`.
 - **A tricky form has no checkbox and no setting**, because the learner already chose it by filling it in.
 - **Writing starts unchecked when Wiktionary labels every meaning of the picked entry old or seldom said**, and
-  the review says why. Rare meanings already start unchecked by the same rule. Any other checkbox starts
-  checked, whatever the last word had.
+  the review says why. Rare meanings already start unchecked by the same rule. Any other checkbox starts checked.
 - **Where the deck already has a word for the same English, the review says so beside the Writing checkbox**, which stays
   checked. A learner who says למה may only need to understand מדוע, and leaving out its Writing card saves review time.
   *Rejected: starting it unchecked for a formal word, because Wiktionary doesn't label מדוע as one.*
@@ -51,32 +56,21 @@ Tried in throwaway collections, 2026-12-26 and 2026-12-27:
   offers to turn on every card of that type, including ones left out of a word with a checkbox. Anki can't say why a
   card is suspended, so the text beside the button says that cards the learner suspended will come back.
 - **The page sends the card types to suspend, as `cardTypesToSuspend`, and `writes.py` suspends only cards of that
-  word.** `SaveBar.svelte` works them out beside the cards the review names, so a setting that synced in meanwhile
+  word.** `card-choice.svelte.ts` works them out beside the cards the review names, so a setting that synced in meanwhile
   changes nothing the learner agreed to. The suspension joins the add's Undo.
 - **A save changes only the cards whose checkbox the learner changed**, so it never wakes a card they suspended
   in Anki for another reason.
 
-## PR 1: Leave out a card when adding a word
-
-- `SaveReview.svelte` shows a checkbox for Writing and Listening where Settings has them on and the word makes
-  them, and what Writing says for a rare word: “Wiktionary marks every meaning of this word as rare or old.”
-- The same place says when the deck already has a word for the English: “You already have a word for “why”: למה. If you
-  only need to understand מדוע, leave out its Writing card.” It reads `deckWords.others` through `otherWordsFor`, and shows
-  only for a new word. The two words still name each other, as `tell-same-english-words-apart.md` decides, because מדוע stays a
-  right answer to “why”.
-- `/he/study-settings/` says that the learner can leave out a card, beside what it says of Settings.
-- Tests: component tests for a rare word, a rare word before an ordinary one, a word whose English the deck
-  has, and a type that is off in Settings; and screenshots of the review step.
-
-## PR 2: Turn a word's cards on and off later
+## PR 1: Turn a word's cards on and off later
 
 - Opening a word from the deck reads which of its cards are suspended.
-- The save bar shows the checkboxes while editing, before the review, because the review can't open until
-  something has changed. A changed checkbox counts as a change.
+- The save bar shows the line of cards, with “Change”, while editing and before the review, because the review can't open until
+  something has changed. A changed checkbox counts as a change. Today `createCardChoice` offers nothing for a saved word.
 - `save_note` takes the cards to bring back too, and suspends a card the word already had, where today it
   suspends only those the save makes. A save may then change cards and no field, which it refuses today.
 - A save that makes a new card, such as Listening once a word gets niqqud, offers that card's checkbox as an
   add does.
+- `/he/study-settings/` says how to bring back a card left out, in “Leave out a card for one word”.
 - Tests: turning Writing on for a word added without it, a card suspended in Anki that a save leaves alone,
   and a word that changed in Anki since it was opened.
 

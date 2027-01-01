@@ -1,5 +1,4 @@
 <script lang="ts">
-import type { CardType } from '@anki-hebrew/anki/card-types.ts';
 import { DECK, type FieldValues, fieldKeyNamed } from '@anki-hebrew/anki/note-type.ts';
 import { type DiffLine, fieldDiff } from '@anki-hebrew/card/field-diff.ts';
 import type { OtherNoteChange } from '@anki-hebrew/card/meanings/other-notes.ts';
@@ -7,13 +6,15 @@ import type { LoadedNote } from '#lib/api/anki.ts';
 import { fieldLabelNamed } from '#lib/field-labels.ts';
 import { cardsNamed } from '#lib/save-messages.ts';
 import FieldLine from '../ui/FieldLine.svelte';
+import CardsToMake from './CardsToMake.svelte';
+import type { CardChoice } from './card-choice.svelte.ts';
 import OtherNoteChanges from './OtherNoteChanges.svelte';
 
 let {
   heldNote,
   makesDeck,
   fields,
-  cardsToStudy,
+  cardChoice,
   changes,
   otherNoteChanges,
   reopenedBecause,
@@ -25,8 +26,8 @@ let {
   makesDeck: boolean;
   // The note as the save will leave it.
   fields: FieldValues;
-  // The cards the save makes, except those of a type the learner turned off.
-  cardsToStudy: readonly CardType[];
+  // The cards the save makes, and those the learner may leave out.
+  cardChoice: CardChoice;
   // What the save writes over `heldNote`, keyed by Anki field name.
   changes: Readonly<Record<string, string>>;
   // The other words that name the wrong words after the save.
@@ -70,9 +71,7 @@ let {
 {#if heldNote === undefined}
   <!-- Not once outdated, since Check and add adds too, and the outdated line says what changed. -->
   {#if !outdated}
-    <p class="basis-full">
-      Adding <bdi lang="he">{fields.word}</bdi> will make {cardsNamed(cardsToStudy)}.
-    </p>
+    <CardsToMake word={fields.word ?? ''} {cardChoice} />
     {#if makesDeck}
       <p class="basis-full">
         This is your first word, so Anki will also make a deck named “{DECK}”.
@@ -100,8 +99,8 @@ let {
       </div>
     {/each}
   </dl>
-  {#if cardsToStudy.length > 0}
-    <p class="basis-full">Saving will also make {cardsNamed(cardsToStudy)}.</p>
+  {#if cardChoice.cardsToStudy.length > 0}
+    <p class="basis-full">Saving will also make {cardsNamed(cardChoice.cardsToStudy)}.</p>
   {/if}
 {/if}
 <OtherNoteChanges changes={otherNoteChanges} />

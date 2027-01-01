@@ -35,6 +35,16 @@ test('review', async ({ page }) => {
   await expectScreenshots(saveBar(page), 'review');
 });
 
+test('review-leaving-out-a-card', async ({ page }) => {
+  await finishSefer(page);
+  await saveBar(page).getByRole('button', { name: 'Add without check' }).click();
+  await saveBar(page).getByRole('button', { name: 'Change cards' }).click();
+  await saveBar(page)
+    .getByRole('checkbox', { name: /^Writing/ })
+    .uncheck();
+  await expectScreenshots(saveBar(page), 'review-leaving-out-a-card');
+});
+
 test.describe('with nothing set up in Anki', () => {
   test.use({ anki: { scenario: 'nothing-set-up' } });
 

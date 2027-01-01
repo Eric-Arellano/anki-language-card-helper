@@ -70,3 +70,17 @@ export function otherWordsToName(
       .filter(([, named]) => named.length > 0),
   );
 }
+
+/** The deck's words for the same English as a word, and the English they share with it. */
+export type SameEnglish = { words: readonly string[]; senses: readonly string[] };
+
+/** The words that any of `meanings` names, or `undefined` where none names one. */
+export function sameEnglishAs(
+  meanings: readonly string[],
+  deckWords: readonly DeckWord[],
+): SameEnglish | undefined {
+  const others = meanings.map((english) => otherWordsFor(english, deckWords));
+  const words = [...new Set(others.flatMap(({ named }) => named))];
+  if (words.length === 0) return undefined;
+  return { words, senses: [...new Set(others.flatMap(({ sharedSenses }) => sharedSenses))] };
+}

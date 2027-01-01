@@ -522,5 +522,29 @@
       "feminineSingulars": [],
       "femininePlurals": []
     }
+  },
+  {
+    "id": 96,
+    "title": "טלגרף",
+    "pointed": "טִלְגְּרֵף",
+    "wiktionaryPartOfSpeech": "verb",
+    "definitions": ["(rare) To telegraph, to wire, to send a telegraph (to)."],
+    "roots": [],
+    "alternatives": [],
+    "etymologyNumber": "2",
+    "partOfSpeech": "verb",
+    "verb": {
+      "binyan": "pi'el",
+      "infinitives": [
+        {
+          "pointed": "לְטַלְגְּרֵף",
+          "unpointed": "לטלגרף"
+        }
+      ],
+      "presents": ["מְטַלְגְּרֵף"],
+      "futures": ["יְטַלְגְּרֵף"],
+      "femininePasts": ["טִלְגְּרְפָה"],
+      "prepositions": []
+    }
   }
 ]

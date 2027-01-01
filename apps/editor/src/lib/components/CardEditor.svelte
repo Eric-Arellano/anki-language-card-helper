@@ -20,6 +20,7 @@ import {
   missingInputs,
 } from '@anki-hebrew/card/inputs.ts';
 import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
+import { isRareWord } from '@anki-hebrew/card/meanings/rare-senses.ts';
 import { fieldsShownFor } from '@anki-hebrew/card/shown-fields.ts';
 import { noteToSave } from '@anki-hebrew/card/to-note.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
@@ -383,6 +384,7 @@ $effect(() => keepWordInProgress(wordInProgress));
     {onnextcard}
     heldNote={inAnki?.note}
     {cardTypesOff}
+    isRareWord={pickedEntry !== undefined && isRareWord(pickedEntry.definitions)}
     makesDeck={ankiSetup.makesDeck}
     hasAddedWord={ankiSetup.hasAddedWord}
     onsaved={saved}

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { startingMeanings } from './rare-senses.ts';
+import { isRareWord, startingMeanings } from './rare-senses.ts';
 
 describe('startingMeanings', () => {
   // Wiktionary's, for רחוב, לקח, אבר, גשם, מוהל, רגל, חבר, הלך, אבל, בד, צען, ראש עיר, צרפת, גולם,
@@ -30,5 +30,20 @@ describe('startingMeanings', () => {
   test('is every meaning where all are rare', () => {
     const rare = ['(Biblical) darling, beloved', '(archaic) friend'];
     expect([...startingMeanings(rare)]).toEqual(rare);
+  });
+});
+
+describe('isRareWord', () => {
+  // Wiktionary's, for טלגרף and לקח.
+  test.each<[string, string[], boolean]>([
+    [
+      'whose every meaning is rare',
+      ['(rare) To telegraph, to wire, to send a telegraph (to).'],
+      true,
+    ],
+    ['with an everyday meaning too', ['to take', '(archaic) to take as a wife'], false],
+    ['that Wiktionary gives no meaning', [], false],
+  ])('for a word %s', (_, meanings, expected) => {
+    expect(isRareWord(meanings)).toBe(expected);
   });
 });

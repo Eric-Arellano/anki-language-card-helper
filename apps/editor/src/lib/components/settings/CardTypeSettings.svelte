@@ -1,18 +1,9 @@
-<script module lang="ts">
-import type { OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
-
-const DESCRIPTIONS: Record<OptionalCardType, string> = {
-  Writing: 'You see the English and type the Hebrew, which also helps you speak.',
-  Listening: 'You hear the Hebrew and recall the English.',
-};
-</script>
-
 <script lang="ts">
 // A checkbox covers new words, and a button under it offers to change the cards already in the deck.
 // *Rejected: changing those along with the checkbox, because the learner may have chosen some of them
 // one at a time.*
 
-import { OPTIONAL_CARD_TYPES } from '@anki-hebrew/anki/card-types.ts';
+import { OPTIONAL_CARD_TYPES, type OptionalCardType } from '@anki-hebrew/anki/card-types.ts';
 import { onMount } from 'svelte';
 import {
   type CardsInDeck,
@@ -20,6 +11,7 @@ import {
   turnCardsInDeck,
   turnCardType,
 } from '#lib/api/anki.ts';
+import { CARD_TYPE_HELP } from '#lib/card-type-help.ts';
 import { describeFailure, type Failure } from '#lib/problem.ts';
 import Checkbox from '../ui/Checkbox.svelte';
 import ErrorMessage from '../ui/ErrorMessage.svelte';
@@ -116,7 +108,7 @@ async function turnInDeck(cardType: OptionalCardType, on: boolean) {
     {#each OPTIONAL_CARD_TYPES as cardType (cardType)}
       {#snippet label()}
         {cardType}
-        <span class="hint block">{DESCRIPTIONS[cardType]}</span>
+        <span class="hint block">{CARD_TYPE_HELP[cardType]}</span>
       {/snippet}
       <Checkbox
         {label}
