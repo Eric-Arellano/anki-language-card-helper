@@ -10,10 +10,10 @@ from anki.errors import NotFoundError
 from anki.models import NotetypeDict
 from anki.notes import NoteId
 
-from hebrew_editor.anki_reads import NoteInfo
-from hebrew_editor.first_add import note_added_word
 from hebrew_editor.note_type import DECK, NOTE_TYPE
-from hebrew_editor.set_up import set_up
+from hebrew_editor.notes.anki_reads import NoteInfo
+from hebrew_editor.set_up.first_add import note_added_word
+from hebrew_editor.set_up.set_up import set_up
 from hebrew_editor_dev.paths import ANKI_FIXTURES, MEDIA_FIXTURES, TONE
 
 # A noun, an adjective and a verb of mine, whose IDs the contracts and the scenarios name.

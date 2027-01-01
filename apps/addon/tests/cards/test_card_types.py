@@ -6,7 +6,7 @@ from anki.cards import CardId
 from anki.collection import Collection
 
 from hebrew_editor.api_response import ApiResponse
-from hebrew_editor.card_types import CONFIG_KEY
+from hebrew_editor.cards.card_types import CONFIG_KEY
 from hebrew_editor_dev.sandbox.collection import (
     Renames,
     deck_named,

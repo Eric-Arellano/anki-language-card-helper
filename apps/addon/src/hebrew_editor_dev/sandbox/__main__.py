@@ -2,7 +2,7 @@ import argparse
 import signal
 from pathlib import Path
 
-from hebrew_editor import anthropic_api
+from hebrew_editor.claude import anthropic_api
 from hebrew_editor_dev.sandbox.sandbox import Sandbox
 from hebrew_editor_dev.sandbox.server import SandboxServer
 

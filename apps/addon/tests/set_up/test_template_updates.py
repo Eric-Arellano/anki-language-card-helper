@@ -5,7 +5,7 @@ import pytest
 from anki.collection import Collection
 
 from hebrew_editor.note_type import CARD_TEMPLATES, PART_VERSIONS, STYLING
-from hebrew_editor.set_up import hash_part
+from hebrew_editor.set_up.set_up import hash_part
 from hebrew_editor_dev.sandbox.collection import note_type_named
 from hebrew_editor_dev.testing.contract import Ask
 from hebrew_editor_dev.testing.set_up import (

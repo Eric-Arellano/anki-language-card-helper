@@ -18,9 +18,9 @@ from http import HTTPStatus
 from pathlib import Path
 from typing import Literal, TypedDict
 
+from ..api_response import AppBug
+from ..replace_file import replace_file
 from .anthropic_api import AnthropicUnreachable, ask_anthropic
-from .api_response import AppBug
-from .replace_file import replace_file
 
 logger = logging.getLogger(__name__)
 

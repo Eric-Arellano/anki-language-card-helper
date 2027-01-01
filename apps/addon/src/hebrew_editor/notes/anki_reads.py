@@ -17,7 +17,7 @@ from anki.errors import NotFoundError
 from anki.models import NotetypeDict
 from anki.notes import NoteId
 
-from .api_response import AppBug
+from ..api_response import AppBug
 
 
 class Refusal(Exception):

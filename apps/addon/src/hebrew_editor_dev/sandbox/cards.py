@@ -1,7 +1,7 @@
 from anki.cards import Card
 from anki.collection import Collection
 
-from hebrew_editor.card_renderer import REVIEWER_CSS, Side, render_side
+from hebrew_editor.cards.card_renderer import REVIEWER_CSS, Side, render_side
 from hebrew_editor.note_type import NOTE_TYPE
 
 # Where a card's page finds its pictures and recordings, by name, which the sandbox serves.

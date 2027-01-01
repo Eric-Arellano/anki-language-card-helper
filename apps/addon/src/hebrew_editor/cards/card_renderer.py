@@ -8,7 +8,6 @@ from typing import Literal
 from anki.cards import Card
 from anki.collection import Collection
 from anki.sound import AVTag, TTSTag
-from anki.utils import html_to_text_line
 
 Side = Literal["front", "back"]
 
@@ -83,8 +82,9 @@ def _fill_type_answer(
     if side == "front":
         box = f'<center>\n<input type=text id=typeans style="{font};">\n</center>'
         return TYPE_ANSWER.sub(box, text)
-    # Anki takes the HTML out of `expected`, but not out of what was typed.
-    comparison = collection.compare_answer(
-        expected, html_to_text_line(expected) if typed is None else typed
-    )
+    if typed is None:
+        # Anki takes the HTML out of `expected`, but not out of what was typed. Not through
+        # `anki.utils`, which works only while Anki's own app has a collection open.
+        typed = collection._backend.html_to_text_line(text=expected, preserve_media_filenames=False)
+    comparison = collection.compare_answer(expected, typed)
     return TYPE_ANSWER.sub(lambda _: f'<div style="{font}">{comparison}</div>', text)

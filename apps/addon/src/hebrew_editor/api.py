@@ -12,29 +12,30 @@ from urllib.parse import urlsplit
 
 from anki.collection import Collection
 
-from . import anki_reads, dictionary, forvo, writes
+from . import dictionary, forvo
 from .addon_files import AddonFiles
 from .api_response import ApiResponse, AppBug
-from .card_preview import preview_cards
-from .card_types import (
+from .cards.card_preview import preview_cards
+from .cards.card_types import (
     card_types_off,
     count_cards_in_deck,
     turn_card_type,
     turn_cards_in_deck,
 )
-from .check_up import fix, read_check_up
-from .claude_key import (
+from .claude.key import (
     check_saved_key,
     check_then_save_key,
     claude_access,
     read_key,
     remove_key,
 )
-from .claude_pass_through import forward_to_anthropic
+from .claude.pass_through import forward_to_anthropic
 from .draft import draft_file, read_draft, write_draft
-from .media import store_media
-from .setup_check import read_setup
-from .study_time import choose_study_time, read_study_time
+from .notes import anki_reads, writes
+from .notes.media import store_media
+from .set_up.check_up import fix, read_check_up
+from .set_up.setup_check import read_setup
+from .set_up.study_time import choose_study_time, read_study_time
 
 NOTE_PATH = re.compile(r"/api/anki/notes/([^/]+)")
 

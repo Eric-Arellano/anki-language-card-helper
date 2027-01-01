@@ -12,9 +12,9 @@ from typing import TypedDict
 from anki.cards import Card, CardId
 from anki.collection import Collection
 
-from .api_response import ApiResponse, AppBug
-from .note_type import NOTE_TYPE
-from .setup_check import find_problem
+from ..api_response import ApiResponse, AppBug
+from ..note_type import NOTE_TYPE
+from ..set_up.setup_check import find_problem
 
 CONFIG_KEY = "hebrewCardHelperCardTypesOff"
 # `OPTIONAL_CARD_TYPES` in `packages/anki/src/card-types.ts`.

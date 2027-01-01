@@ -6,10 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from hebrew_editor import anki_reads, api
+from hebrew_editor import api
 from hebrew_editor.addon_files import AddonFiles
 from hebrew_editor.api_response import ApiResponse
-from hebrew_editor.claude_key import read_key, save_key
+from hebrew_editor.claude.key import read_key, save_key
+from hebrew_editor.notes import anki_reads
 from hebrew_editor_dev.paths import REPO_ROOT
 from hebrew_editor_dev.testing.contract import Ask, load_contract
 from hebrew_editor_dev.testing.fake_anthropic import FakeAnthropic

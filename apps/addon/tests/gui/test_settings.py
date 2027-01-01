@@ -24,7 +24,7 @@ KEY = "sk-ant-the-learners-key"
 def test_a_key_is_saved_used_and_removed_and_never_sent_back_to_the_page(
     aqt: ModuleType, window: Any, anthropic: FakeAnthropic, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(installed("anthropic_api"), "ORIGIN", anthropic.origin)
+    monkeypatch.setattr(installed("claude.anthropic_api"), "ORIGIN", anthropic.origin)
     scripts = record_scripts(monkeypatch)
     key_file = private_folder(aqt) / "claude-key"
     type_word(window, "ספר")

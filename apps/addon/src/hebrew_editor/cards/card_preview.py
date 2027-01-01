@@ -12,12 +12,12 @@ from typing import TypedDict
 from anki.collection import Collection
 from anki.models import NotetypeDict
 
-from .api_response import AppBug, LearnerFacingError
+from ..api_response import AppBug, LearnerFacingError
+from ..note_type import CARD_TEMPLATES, NOTE_TYPE, TAGS
+from ..request_checks import is_list_of_text, is_text_by_name, refuse_unknown_fields
+from ..set_up.set_up import set_up, with_current_text
+from ..set_up.setup_check import find_problem
 from .card_renderer import REVIEWER_CSS, render_side
-from .note_type import CARD_TEMPLATES, NOTE_TYPE, TAGS
-from .request_checks import is_list_of_text, is_text_by_name, refuse_unknown_fields
-from .set_up import set_up, with_current_text
-from .setup_check import find_problem
 
 
 @dataclass(frozen=True)

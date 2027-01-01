@@ -9,7 +9,7 @@ from typing import TypedDict
 
 from anki.collection import Collection
 
-from .api_response import AppBug
+from ..api_response import AppBug
 
 # Card webviews load from the media folder, so a stored `.html` or `.svg` could run script there.
 STORABLE_FILENAME = re.compile(r"[^/\\]+\.(jpg|mp3)")

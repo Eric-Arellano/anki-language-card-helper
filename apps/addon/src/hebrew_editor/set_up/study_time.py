@@ -10,9 +10,9 @@ from typing import Literal, TypedDict
 
 from anki.collection import Collection
 
-from .api_response import ApiResponse, AppBug, LearnerFacingError
+from ..api_response import ApiResponse, AppBug, LearnerFacingError
+from ..note_type import DECK, WRITING_DECK
 from .deck_options import REVIEWS_PER_NEW_CARD, DailyLimits, limits_in_use
-from .note_type import DECK, WRITING_DECK
 from .setup_check import find_problem, our_decks
 
 

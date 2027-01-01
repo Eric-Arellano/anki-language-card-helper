@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from hebrew_editor.claude_key import claude_access
+from hebrew_editor.claude.key import claude_access
 from hebrew_editor_dev.paths import CLAUDE_FIXTURES, TONE
 from hebrew_editor_dev.sandbox import scenario as scenario_module
 from hebrew_editor_dev.sandbox.claude_replies import NOTHING_QUEUED

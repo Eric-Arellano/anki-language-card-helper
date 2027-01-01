@@ -9,7 +9,7 @@ from urllib.parse import quote
 
 import pytest
 
-from hebrew_editor import anthropic_api
+from hebrew_editor.claude import anthropic_api
 from hebrew_editor_dev.paths import CLAUDE_FIXTURES, TONE
 from hebrew_editor_dev.sandbox import scenario as scenario_module
 from hebrew_editor_dev.sandbox.claude_replies import NOTHING_QUEUED

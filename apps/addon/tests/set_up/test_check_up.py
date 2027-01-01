@@ -9,7 +9,7 @@ from anki.collection import Collection
 from anki.decks import DEFAULT_DECK_CONF_ID
 
 from hebrew_editor.api_response import ApiResponse
-from hebrew_editor.deck_options import DailyLimits, limits_in_use
+from hebrew_editor.set_up.deck_options import DailyLimits, limits_in_use
 from hebrew_editor_dev.sandbox.collection import Renames, rename
 from hebrew_editor_dev.testing.contract import Ask
 from hebrew_editor_dev.testing.set_up import (

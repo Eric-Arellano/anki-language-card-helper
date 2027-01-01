@@ -23,7 +23,7 @@ import { suggestMeanings } from './meanings.ts';
 import { type CheckRequest, fieldTexts } from './note-text.ts';
 import { suggest } from './suggest.ts';
 
-// The add-on's pass-through, `claude_pass_through.py`, which holds the key.
+// The add-on's pass-through, `claude/pass_through.py`, which holds the key.
 function claudeThroughPassThrough(signal?: AbortSignal): ClaudeMessages {
   return passThroughMessages(`${location.origin}/api/claude`, {
     signal,

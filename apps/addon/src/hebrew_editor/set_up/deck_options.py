@@ -7,7 +7,7 @@ from anki.collection import Collection
 from anki.deck_config_pb2 import DeckConfig
 from anki.decks import DeckConfigsForUpdate, DeckDict, DeckId, UpdateDeckConfigs
 
-from .note_type import DECK
+from ..note_type import DECK
 
 # The least that Anki advises. Anki shows no new cards on a day that reaches the review limit, so
 # after a week away, a learner catches up before they meet new cards.

@@ -3,9 +3,9 @@ import re
 
 import pytest
 
-from hebrew_editor import anthropic_api
 from hebrew_editor.api_response import ApiResponse
-from hebrew_editor.claude_pass_through import forward_to_anthropic
+from hebrew_editor.claude import anthropic_api
+from hebrew_editor.claude.pass_through import forward_to_anthropic
 from hebrew_editor_dev.paths import CLAUDE_FIXTURES, REPO_ROOT
 from hebrew_editor_dev.testing.contract import load_contract
 from hebrew_editor_dev.testing.fake_anthropic import FakeAnthropic
