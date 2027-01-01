@@ -55,6 +55,18 @@ test('card-types', async ({ page }) => {
   await expectScreenshots(cardsSection(page), 'card-types');
 });
 
+test('card-types-back-on', async ({ page }) => {
+  await openEditorSettings(page);
+  const cards = cardsSection(page);
+  await cards.getByLabel('Listening').uncheck();
+  await cards.getByRole('button', { name: 'Also turn off' }).click();
+  await expect(cards.getByText('Turned off 3 Listening cards')).toBeVisible();
+  await cards.getByLabel('Listening').check();
+  await expect(cards.getByRole('button', { name: 'Also turn on' })).toBeVisible();
+  await expect(cards.getByText('Saved in Anki')).toBeVisible();
+  await expectScreenshots(cards, 'card-types-back-on');
+});
+
 test('study-time', async ({ page }) => {
   await openEditorSettings(page);
   await studyTimeSection(page).getByText('15 minutes').click();

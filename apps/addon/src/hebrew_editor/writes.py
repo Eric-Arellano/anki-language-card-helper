@@ -1,6 +1,6 @@
 """Adding a note and saving one, with the checks that keep the collection safe. The page can't skip
-them, and nothing here can delete a note. The cases in `tests/contract/page-writes.json` are their
-spec.
+them, and nothing here can delete a note. Of any other word, a write changes only the `Meanings`, as
+the review showed. The cases in `tests/contract/page-writes.json` are their spec.
 """
 
 import re
