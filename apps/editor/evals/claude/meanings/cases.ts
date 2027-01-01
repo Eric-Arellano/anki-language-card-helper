@@ -162,13 +162,15 @@ export const MEANINGS_CASES: MeaningsCase[] = [
     LISHMOR_DEFINITIONS,
     [
       { english: 'to observe (a holiday)' },
-      ...LISHMOR_DEFINITIONS.map((definition) => ({
-        english: definition,
-        key: definition,
-        definitions: [definition],
-        checked: false,
-        claude: {},
-      })),
+      ...LISHMOR_DEFINITIONS.map(
+        (definition): MeaningLine => ({
+          english: definition,
+          key: definition,
+          definitions: [definition],
+          onCard: 'no',
+          claude: {},
+        }),
+      ),
     ],
     [{ meaning: 'observe', takes: ['את', 'על'] }],
   ),

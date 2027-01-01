@@ -48,8 +48,11 @@ export type PrepositionNote = {
   text?: string;
 };
 
-/** The wording a line isn't using, with any edits the learner made while it was. */
-export type OtherWording = { source: 'wiktionary' | 'claude'; english: string };
+/**
+ * For a line that stands for a definition, Wiktionary's wording of it or Claude's, whichever the line
+ * isn't using, with any edits the learner made while it was.
+ */
+export type DefinitionWording = { source: 'wiktionary' | 'claude'; english: string };
 
 /**
  * Claude's wording for a meaning the learner worded, which they can swap with their own. `learners`
@@ -57,23 +60,23 @@ export type OtherWording = { source: 'wiktionary' | 'claude'; english: string };
  */
 export type Rewording = { claudes: string; learners?: string };
 
+/**
+ * Whether a line is on the card. One that `started` there is on it only because the app put it there,
+ * so Claude may still reorder it or take it off. It is `chosen` once the learner adds or moves it.
+ */
+export type OnCard = 'no' | 'started' | 'chosen';
+
 // A meaning the learner can add to the card or take off it, from Wiktionary or added by Claude. Its
 // English may be edited, and keeps the edits while off the card.
 export type OfferedLine = Meaning & {
-  /** Tells the line from the others however it is reworded, so its checkbox keeps the focus. */
+  /** Tells the line from the others however it is reworded, so its row keeps the focus. */
   key: string;
   /** The definitions it stands for, as Wiktionary wrote them. None for a meaning Claude added. */
   definitions: readonly string[];
-  /** Whether it is on the card. */
-  checked: boolean;
-  /**
-   * There while the line is on the card only because it started there. It goes once the learner adds,
-   * removes or moves the line, since Claude may then no longer reorder it or take it off.
-   */
-  startedChecked?: true;
+  onCard: OnCard;
   claude?: ClaudeAnswered;
   /** There once Claude rewords a single definition, for the learner to swap with `english`. */
-  otherWording?: OtherWording;
+  definitionWording?: DefinitionWording;
   rewording?: Rewording;
   /** On a line that combines definitions: a line for each alone, with any edits, to separate into. */
   parts?: readonly OfferedLine[];
@@ -81,20 +84,13 @@ export type OfferedLine = Meaning & {
   combinedAs?: OfferedLine;
 };
 
-// One the learner typed has no `checked`, since it is always on the card.
-type TypedLine = Meaning & {
-  key?: never;
-  definitions?: never;
-  checked?: never;
-  startedChecked?: never;
-  claude?: ClaudeAnswered;
-  otherWording?: never;
-  rewording?: Rewording;
-  parts?: never;
-  combinedAs?: never;
-};
+type TypedFields = Meaning & Pick<OfferedLine, 'claude' | 'rewording'>;
 
-// A line of the draft's meanings. The draft holds unchecked lines too, so undoing a pick drops all
+// One the learner typed has no `onCard`, since it is always on the card.
+type TypedLine = TypedFields &
+  Partial<Record<Exclude<keyof OfferedLine, keyof TypedFields>, never>>;
+
+// A line of the draft's meanings. The draft holds lines off the card too, so undoing a pick drops all
 // that the entry offered, and no code has to match a row to its offer by comparing English.
 export type MeaningLine = TypedLine | OfferedLine;
 
@@ -126,9 +122,9 @@ export function holdsAny(line: MeaningLine, definitions: readonly string[]): boo
   return definitions.some((definition) => holdsEnglish(line, definition));
 }
 
-/** The lines on the card: each one typed or checked. A blank one counts, as a row to type in. */
+/** The lines on the card, as every typed one is. A blank one counts, as a row to type in. */
 export function linesOnCard(lines: readonly MeaningLine[]): MeaningLine[] {
-  return lines.filter((line) => !isOffered(line) || line.checked);
+  return lines.filter((line) => !isOffered(line) || line.onCard !== 'no');
 }
 
 export function toMeaning({ english, preposition }: MeaningLine): Meaning {
@@ -147,12 +143,12 @@ export function meaningsOnCard(lines: readonly MeaningLine[]): Meaning[] {
 
 /** Whether the learner put the line on the card, by typing it or by adding it. */
 export function isLearnersChoice(line: MeaningLine): boolean {
-  return !isOffered(line) || (line.checked && line.startedChecked === undefined);
+  return !isOffered(line) || line.onCard === 'chosen';
 }
 
 // The wording the line is using, Claude's or Wiktionary's, before the learner edited it.
-export function offeredWording({ claude, definitions, otherWording }: OfferedLine): string {
-  const claudes = otherWording?.source === 'claude' ? undefined : claude?.english;
+export function offeredWording({ claude, definitions, definitionWording }: OfferedLine): string {
+  const claudes = definitionWording?.source === 'claude' ? undefined : claude?.english;
   return claudes ?? definitions[0] ?? '';
 }
 

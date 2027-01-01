@@ -20,7 +20,7 @@ export function holdsMeaning(lines: readonly Meaning[], english: string): boolea
 
 /**
  * The lines with each of `definitions` that none of them holds yet, after what the learner typed.
- * On a card with no meaning yet, all but the rare senses start checked. The lines replace a blank
+ * On a card with no meaning yet, all but the rare senses start on it. The lines replace a blank
  * row, whose preposition an entry's only definition keeps.
  */
 export function withDefinitionsOffered(
@@ -33,28 +33,30 @@ export function withDefinitionsOffered(
   const preposition = isOnlyMeaning
     ? lines.find((line) => line.preposition)?.preposition
     : undefined;
-  const offered = definitions.map((definition) => ({
-    ...uncheckedOffer(definition),
-    ...(preposition && { preposition }),
-    ...(starting.has(definition) && { checked: true, startedChecked: true as const }),
-  }));
+  const offered = definitions.map(
+    (definition): OfferedLine => ({
+      ...offerOf(definition),
+      ...(preposition && { preposition }),
+      ...(starting.has(definition) && { onCard: 'started' }),
+    }),
+  );
   const unlisted = withoutListed(offered, lines);
   return unlisted.length === 0 && filled.length === 0 ? [...lines] : [...filled, ...unlisted];
 }
 
 /**
- * The lines, then each of `definitions` that none of them holds yet, unchecked. A blank row stays, since
- * the learner may be about to type in it.
+ * The lines, then each of `definitions` that none of them holds yet, off the card. A blank row stays,
+ * since the learner may be about to type in it.
  */
 export function withDefinitionsAppended(
   lines: readonly MeaningLine[],
   definitions: readonly string[],
 ): MeaningLine[] {
-  return [...lines, ...withoutListed(definitions.map(uncheckedOffer), lines)];
+  return [...lines, ...withoutListed(definitions.map(offerOf), lines)];
 }
 
-function uncheckedOffer(definition: string): OfferedLine {
-  return { english: definition, key: definition, definitions: [definition], checked: false };
+function offerOf(definition: string): OfferedLine {
+  return { english: definition, key: definition, definitions: [definition], onCard: 'no' };
 }
 
 // An entry can repeat a definition, and Claude may have reworded a line that stands for one.
@@ -76,12 +78,12 @@ export function withLineAdded(lines: readonly MeaningLine[], line: OfferedLine):
     (other) => other !== line && (last !== undefined || isOffered(other) || !isBlankMeaning(other)),
   );
   const at = last === undefined ? 0 : others.indexOf(last) + 1;
-  return others.toSpliced(at, 0, { ...line, checked: true });
+  return others.toSpliced(at, 0, { ...line, onCard: 'chosen' });
 }
 
 // Edits are kept for the next time it is added, but an emptied line would leave nothing to add.
-function unchecked({ startedChecked: _, ...line }: OfferedLine): OfferedLine {
-  return { ...line, english: englishOrOffered(line), checked: false };
+function offCard(line: OfferedLine): OfferedLine {
+  return { ...line, english: englishOrOffered(line), onCard: 'no' };
 }
 
 /**
@@ -91,15 +93,13 @@ function unchecked({ startedChecked: _, ...line }: OfferedLine): OfferedLine {
 export function withLineOffCard(lines: readonly MeaningLine[], line: MeaningLine): MeaningLine[] {
   const left = lines.flatMap((other) => {
     if (other !== line) return [other];
-    return isOffered(other) ? [unchecked(other)] : [];
+    return isOffered(other) ? [offCard(other)] : [];
   });
   return withRowToFill(left);
 }
 
 function asLearnersChoice(line: MeaningLine): MeaningLine {
-  if (!isOffered(line)) return line;
-  const { startedChecked: _, ...chosen } = line;
-  return chosen;
+  return isOffered(line) ? { ...line, onCard: 'chosen' } : line;
 }
 
 /** The lines with `line` traded with its neighbour `by` rows away on the card, if there is one. */
@@ -126,7 +126,9 @@ export function withLineRestored(
   row: MeaningLine,
   at: number,
 ): MeaningLine[] {
-  const offered = lines.find((line) => isOffered(line) && !line.checked && line.key === row.key);
+  const offered = lines.find(
+    (line) => isOffered(line) && line.onCard === 'no' && line.key === row.key,
+  );
   const others = lines.filter((line) => line !== offered);
   const next = linesOnCard(others)[at];
   return others.toSpliced(
@@ -137,15 +139,15 @@ export function withLineRestored(
 }
 
 /**
- * The lines without each unchecked one that says what a line on the card does, or would in Claude's
- * wording for it.
+ * The lines without each offer off the card that says what a line on the card does, or would in
+ * Claude's wording for it.
  */
 export function withoutRepeatedOffers(lines: readonly MeaningLine[]): MeaningLine[] {
   const onCard = linesOnCard(lines);
   return lines.filter(
     (line) =>
       !isOffered(line) ||
-      line.checked ||
+      line.onCard !== 'no' ||
       !onCard.some(
         (other) =>
           (line.preposition === undefined || line.preposition === other.preposition) &&

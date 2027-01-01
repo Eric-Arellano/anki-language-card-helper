@@ -10,9 +10,9 @@ import {
   combinedDefinitions,
   newFromClaude,
   rewordingSwapped,
+  swappableDefinitionWording,
   swappableRewording,
-  swappableWording,
-  withWordingSwapped,
+  withDefinitionWordingSwapped,
 } from '@anki-hebrew/card/meanings/claudes-wording.ts';
 import {
   withLineAdded,
@@ -69,7 +69,7 @@ let {
 
 const rows = $derived(linesOnCard(meanings));
 const offers = $derived(
-  meanings.filter((line): line is OfferedLine => isOffered(line) && !line.checked),
+  meanings.filter((line): line is OfferedLine => isOffered(line) && line.onCard === 'no'),
 );
 
 let list: HTMLUListElement | undefined = $state();
@@ -122,8 +122,8 @@ function restoreEnglish(line: MeaningLine, was: Held<Meaning>) {
   function isHeld(wording: Meaning | undefined) {
     return wording !== undefined && holdsEnglish(wording, english);
   }
-  if (isHeld(swappableWording(meanings, line))) {
-    meanings = withWordingSwapped(meanings, line);
+  if (isHeld(swappableDefinitionWording(meanings, line))) {
+    meanings = withDefinitionWordingSwapped(meanings, line);
   } else if (isHeld(swappableRewording(meanings, line))) {
     Object.assign(line, rewordingSwapped(line));
   } else {
@@ -158,7 +158,7 @@ const pairing = $derived(
       {@const label = labelAt(index)}
       {@const was = pairing && (pairing.was[index] ?? blankMeaning())}
       {@const combined = combinedDefinitions(meanings, line)}
-      {@const otherWording = unlessHeld(swappableWording(meanings, line), was)}
+      {@const definitionWording = unlessHeld(swappableDefinitionWording(meanings, line), was)}
       {@const rewording = unlessHeld(swappableRewording(meanings, line), was)}
       <!-- On a saved word, the row is marked as added, and it was the learner who added it. -->
       {@const origin = held === undefined ? newFromClaude(meanings, line) : undefined}
@@ -212,13 +212,14 @@ const pairing = $derived(
             <OtherWords english={line.english.trim()} {deckWords} />
           </div>
         </div>
-        {#if combined.length > 0 || (otherWording ?? rewording ?? origin ?? note) !== undefined}
+        {#if combined.length > 0 ||
+          (definitionWording ?? rewording ?? origin ?? note) !== undefined}
           <ClaudeOnMeaning
             {combined}
             onseparate={() => regroup(withLineSeparated(meanings, line), line.key)}
             {origin}
-            {otherWording}
-            onswap={() => (meanings = withWordingSwapped(meanings, line))}
+            {definitionWording}
+            onswap={() => (meanings = withDefinitionWordingSwapped(meanings, line))}
             {rewording}
             onreword={() => Object.assign(line, rewordingSwapped(line))}
             {note}
