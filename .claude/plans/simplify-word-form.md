@@ -1,6 +1,6 @@
 # Simplify the word form
 
-**Order**: PRs 1 to 3 in sequence. PR 4 can land at any time, once its name is settled.
+**Order**: PRs 1 to 3 in sequence. PR 4 can land at any time.
 
 ## Context
 
@@ -94,22 +94,17 @@ subtitles:
 
 - **Comments stays in “Make your cards better”, with a row of its own from the start**, like Examples. Today it waits behind
   a button in the “More” row, which has nothing else once `detect-tricky-forms.md` removes the button for blank boxes.
-- **The row starts as a button, and the field shows once it is clicked**, since most words have no comment. The row has room for
-  a button that asks Claude too. As in Examples, the learner's own button then says “+ Write your own”, and without Claude it
-  says what it adds.
-- **It gets one clearer name, the same in the form, on the card and on the site.** “Comments” sounds like what other people
-  say about the word. The name has to fit all 12 of mine, and something that Claude writes.
-  - **Open:** which name. “Tip” is the suggestion, because it is short and reads well everywhere: “Tip: חולים = patients” on a card,
-    and “Write a tip with Claude” on a button. “Good to know” reads better on a card, but is awkward on a button. “Usage”
-    doesn't fit 4 of the 12, and “Reminder” sounds like Anki's own reviews.
-  - **The field in Anki stays “Comments”.** *Rejected: renaming it too, because the card helper refuses to save until each
-    learner renames theirs by hand.*
+- **The row starts as buttons, and the field shows once it holds text or the learner clicks to write**, since most words have
+  no comment:
+
+  > Comments · “Write with Claude ~$0.01” · “+ Write your own”
+
+  `fill-in-with-claude.md` adds Claude's button. Until then, and for a learner without Claude, the other button says what it
+  adds, as it does today: “+ Add a comment to show with the answer”.
+- **It is called a comment everywhere**, so the card says “Comment:” in place of “Note:”. *Rejected: “Tip”, because a comment is
+  more like a note on how the word is used. Rejected: “Usage”, because it doesn't fit 4 of my 12.*
 - **The help shows the most common use**, which word to choose: “סטודנט is for university students” for תלמיד. Today's example
   is a homophone, which is a word to look up, and only 1 of my 12.
-- **Open:** whether Claude's button in this row is a request of its own. `fill-in-with-claude.md` has Claude write a comment
-  only along with the examples, so a word that already has examples gets one only by asking for more of them. A button of its
-  own would fix that. But about 9 in 10 of my words have no comment, so it would often cost money to say that none is needed.
-  Decide before that plan's “Claude writes a comment where one helps”.
 
 ### The order of the form
 
@@ -166,16 +161,15 @@ subtitles:
     first.
   - Screenshots: `page/empty`, and `word` for the chips under the entries and for a word without any.
 
-## PR 4: Give Comments a clearer name and its own row
+## PR 4: Give Comments a row of its own
 
-- Settle the name first. `field-labels.ts` holds the form's, and `writing-for-learners.md` says what to call it.
 - `CommentsRow.svelte` always shows once the word has a part of speech, with its button until the field shows. The “More” row goes
   once nothing is left in it, so whichever lands second, this PR or the one that removes the button for blank boxes, removes the
   row.
-- Claude's button isn't part of this PR. The row takes one the way `ExamplesRow.svelte` does, so adding it later moves nothing.
-- The three backs that say “Note:” get the new name, with a new recorded version of each. `detect-tricky-forms.md` changes
+- The row takes Claude's button the way `ExamplesRow.svelte` does, so adding it later moves nothing.
+- The three backs that say “Note:” say “Comment:”, with a new recorded version of each. `detect-tricky-forms.md` changes
   templates too, so whichever lands second takes its versions from the other.
-- The site: “See a comment with the answer” in `better-cards.mdx`.
+- `field-help.ts` gets the new example, and so does “See a comment with the answer” in `better-cards.mdx`.
 - Tests: `CardEditor.comments.test.ts` opens the field from the row. Screenshots of `comments` and `better-cards`, and of one card's
   back with a comment.
 
@@ -183,7 +177,7 @@ subtitles:
 
 - Every PR: `pnpm lint && pnpm check && pnpm test`, and CI's Screenshots job. `pnpm site` too, at a phone's width.
 - PR 4 changes the add-on's templates, so also `pnpm build`, then `just lint && just check && just test`. In
-  `just sandbox-anki`, check that a card made before the update shows the new name.
+  `just sandbox-anki`, check that a card made before the update says “Comment:”.
 - After PR 1, in `pnpm sandbox`: pick ספר, חיכה, מים and כנף, and check that only כנף opens the fields.
 - After PR 3, in `pnpm sandbox`: type a word slowly, letter by letter, and check that nothing below the list moves. Then add a
   word that Wiktionary lacks, with the keyboard alone. Do both at 390 pixels wide too.
