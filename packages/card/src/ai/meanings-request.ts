@@ -1,6 +1,6 @@
 // What “Improve with Claude” asks about a word's meanings, and whether an answer still fits the word.
 
-import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry } from '@anki-hebrew/dictionary/types.ts';
 import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { filledMeanings } from '../meanings/filled.ts';
 import {
@@ -24,7 +24,7 @@ export function meaningsRequest(
     wordPointed: string;
     meanings: readonly MeaningLine[];
   },
-  pickedEntry: DictionaryCandidate | undefined,
+  pickedEntry: DictionaryEntry | undefined,
 ): MeaningsRequest {
   const isVerb = partOfSpeech === 'verb';
   // A line keeps the preposition chosen while the word was a verb, which Claude would only puzzle at.

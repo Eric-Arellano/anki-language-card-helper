@@ -1,11 +1,11 @@
 import { toDefectiveKey, toLookupKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { hasNiqqud } from '@anki-hebrew/hebrew/spelling/marks.ts';
 import { isSamePointedText } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
-import { toCandidates } from './candidate.ts';
+import { toDictionaryEntries } from './dictionary-entry.ts';
 import {
-  type Entry,
   entriesTitled,
   entriesWithKey,
+  type IndexedEntry,
   type IndexRow,
   type QueryEntries,
   rowsFiledUnder,
@@ -17,7 +17,7 @@ import type { DictionaryLookup } from './types.ts';
 const MAX_TARGET_DEPTH = 3;
 
 // A form shared by many words, like a common possessive, shouldn't list them all.
-const MAX_CANDIDATES = 12;
+const MAX_ENTRIES = 12;
 
 /**
  * The lemmas `word` may be: those with a spelling whose key is `word`'s, following a plural or
@@ -26,7 +26,7 @@ const MAX_CANDIDATES = 12;
 export async function lookUp(word: string, queryEntries: QueryEntries): Promise<DictionaryLookup> {
   const key = toLookupKey(word);
   if (key === '') {
-    return { match: 'exact', candidates: [], titleHasEntry: false };
+    return { match: 'exact', entries: [], titleHasEntry: false };
   }
   const { rows } = await queryEntries({ lookupKeys: [key] });
   const titleHasEntry = entriesTitled(rows, key).length > 0;
@@ -36,7 +36,7 @@ export async function lookUp(word: string, queryEntries: QueryEntries): Promise<
     return {
       titleHasEntry,
       match: 'exact',
-      candidates: await toCandidates(queryEntries, exact.slice(0, MAX_CANDIDATES)),
+      entries: await toDictionaryEntries(queryEntries, exact.slice(0, MAX_ENTRIES)),
     };
   }
   const defectiveKey = toDefectiveKey(word);
@@ -48,7 +48,7 @@ export async function lookUp(word: string, queryEntries: QueryEntries): Promise<
   return {
     titleHasEntry,
     match: 'possible',
-    candidates: await toCandidates(queryEntries, possible.slice(0, MAX_CANDIDATES)),
+    entries: await toDictionaryEntries(queryEntries, possible.slice(0, MAX_ENTRIES)),
   };
 }
 
@@ -57,9 +57,9 @@ export async function lookUp(word: string, queryEntries: QueryEntries): Promise<
 // once, for every target at that depth.
 async function lemmasOf(
   queryEntries: QueryEntries,
-  entries: readonly Entry[],
+  entries: readonly IndexedEntry[],
   depth = 0,
-): Promise<Entry[]> {
+): Promise<IndexedEntry[]> {
   const targetRows =
     depth < MAX_TARGET_DEPTH
       ? await rowsFiledUnder(queryEntries, 'key', entries.flatMap(targetsOf).map(toLookupKey))
@@ -76,13 +76,13 @@ async function lemmasOf(
   );
 }
 
-function targetsOf(entry: Entry): string[] {
+function targetsOf(entry: IndexedEntry): string[] {
   return [...entry.facts.formOf, ...entry.facts.altOf];
 }
 
 // An alt-of target is a ktiv male title. A form-of target may be pointed, which tells `עִיר`
 // (city) from `עַיִר` (donkey foal), both titled `עיר`; a bare one leaves every entry so titled.
-function entriesForTarget(rows: readonly IndexRow[], target: string): Entry[] {
+function entriesForTarget(rows: readonly IndexRow[], target: string): IndexedEntry[] {
   const titled = entriesTitled(rows, toLookupKey(target));
   if (!hasNiqqud(target)) return titled;
   const pointedAlike = titled.filter(

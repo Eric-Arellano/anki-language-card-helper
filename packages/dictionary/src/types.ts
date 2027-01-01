@@ -29,7 +29,7 @@ type DictionaryVerb = {
   // `undefined` for a binyan the deck doesn't have, like hitpu'al.
   binyan: Binyan | undefined;
   infinitives: DictionaryInfinitive[];
-  // For “he”, as the candidate's own `pointed` is the past.
+  // For “he”, as the entry's own `pointed` is the past.
   presents: string[];
   futures: string[];
   // For “she”.
@@ -39,7 +39,7 @@ type DictionaryVerb = {
 };
 
 // A lemma: never a plural, an infinitive or a spelling that only points at one.
-export type DictionaryCandidate = {
+export type DictionaryEntry = {
   id: number;
   // The page's unpointed title, as Wiktionary spells it.
   title: string;
@@ -64,7 +64,7 @@ export type DictionaryCandidate = {
 export type DictionaryLookup = {
   // `possible` when nothing matched exactly, and these match only once ו and י are ignored.
   match: 'exact' | 'possible';
-  candidates: DictionaryCandidate[];
+  entries: DictionaryEntry[];
   // Whether Wiktionary has a Hebrew entry titled with the word as typed.
   titleHasEntry: boolean;
 };

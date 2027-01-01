@@ -10,7 +10,7 @@ import { homographsOf, NOTHING_FOUND } from '@anki-hebrew/card/reading-hint/homo
 import { AiError } from '@anki-hebrew/claude/client.ts';
 import { lookUpEnglish } from '@anki-hebrew/dictionary/english.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
-import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { vi } from 'vitest';
 import { askForExamples, askForMeanings, askForNoteCheck } from '#lib/ai/ask.ts';
 import type { NoteCheck } from '#lib/ai/check.ts';
@@ -112,13 +112,13 @@ function forvoListing(filenames: readonly string[] | { unreadable: string }) {
 
 const notInDictionary: DictionaryLookup = {
   match: 'exact',
-  candidates: [],
+  entries: [],
   titleHasEntry: false,
 };
 
-/** Wiktionary's answer when `candidates` are the word's entries, as `AddonReplies` takes it. */
-export function foundInDictionary(...candidates: DictionaryCandidate[]): DictionaryLookup {
-  return { match: 'exact', candidates, titleHasEntry: true };
+/** Wiktionary's answer when it has `entries` for the word, as `AddonReplies` takes it. */
+export function foundInDictionary(...entries: DictionaryEntry[]): DictionaryLookup {
+  return { match: 'exact', entries, titleHasEntry: true };
 }
 
 /** How the stub answers each route; a route left out answers as an Anki that is set up, with no notes. */
@@ -141,7 +141,7 @@ export type AddonReplies = {
   // Or the error the index's route answered with.
   lookup?: DictionaryLookup | AddonError;
   // The same for English. By default, no entry has it.
-  englishLookup?: readonly DictionaryCandidate[] | AddonError;
+  englishLookup?: readonly DictionaryEntry[] | AddonError;
   storeMedia?: (body: { filename: string }) => Response | Promise<Response>;
   // Every Forvo download in Downloads, or why the folder can't be read. By default, there are none.
   forvoFilenames?: () => readonly string[] | { unreadable: string };

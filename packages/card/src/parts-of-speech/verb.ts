@@ -1,6 +1,6 @@
 import { textToAnkiFieldHtml } from '@anki-hebrew/anki/html.ts';
 import type { FieldValues } from '@anki-hebrew/anki/note-type.ts';
-import type { DictionaryCandidate, DictionaryInfinitive } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry, DictionaryInfinitive } from '@anki-hebrew/dictionary/types.ts';
 import {
   type Binyan,
   type BinyanWithInfinitive,
@@ -39,7 +39,7 @@ export function emptyVerbDraft(): VerbDraft {
   return { binyan: undefined, pastPointed: '', pastUnpointed: '', present: '', future: '' };
 }
 
-type VerbEntry = Extract<DictionaryCandidate, { partOfSpeech: 'verb' }>;
+type VerbEntry = Extract<DictionaryEntry, { partOfSpeech: 'verb' }>;
 
 /** A verb's inputs from its dictionary entry, with the choices where it gives several values. */
 export function verbFromEntry(

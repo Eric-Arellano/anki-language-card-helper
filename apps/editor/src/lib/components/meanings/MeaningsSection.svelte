@@ -21,7 +21,7 @@ import {
 } from '@anki-hebrew/card/meanings/line.ts';
 import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
-import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry } from '@anki-hebrew/dictionary/types.ts';
 import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { tick } from 'svelte';
 import { askForMeanings } from '#lib/ai/ask.ts';
@@ -65,7 +65,7 @@ let {
 // entry, not for a meaning.
 const prepositions: VerbPrepositions | undefined = $derived.by(() => {
   if (partOfSpeech !== 'verb') return undefined;
-  const entry = lookup.picked?.candidate;
+  const entry = lookup.picked?.entry;
   return { suggested: entry?.partOfSpeech === 'verb' ? entry.verb.prepositions : [] };
 });
 
@@ -113,7 +113,7 @@ const status: ClaudeCallStatus = $derived(
 
 // What to ask about `entry`, and the lines to improve, which list its definitions even where the
 // learner didn't pick it.
-function askingWith(entry: DictionaryCandidate | undefined) {
+function askingWith(entry: DictionaryEntry | undefined) {
   if (partOfSpeech === undefined) return undefined;
   const lines =
     lookup.picked === undefined

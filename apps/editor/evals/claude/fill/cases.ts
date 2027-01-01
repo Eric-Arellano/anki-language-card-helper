@@ -16,7 +16,7 @@ import type { QueryEntries } from '@anki-hebrew/dictionary/entries.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
 import { buildFixtureIndex } from '@anki-hebrew/dictionary/testing/dictionary-index.ts';
 import { localIndex } from '@anki-hebrew/dictionary/testing/local-index.ts';
-import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry } from '@anki-hebrew/dictionary/types.ts';
 import { checkNote } from '#lib/ai/check.ts';
 import { writeExamples } from '#lib/ai/examples.ts';
 import { suggestMeanings } from '#lib/ai/meanings.ts';
@@ -28,7 +28,7 @@ import type { FillWord } from './words.ts';
 /** A word as a learner has it once they picked its entry, with what the check is told of its spelling. */
 type Started = {
   name: string;
-  entry: DictionaryCandidate;
+  entry: DictionaryEntry;
   partOfSpeech: CheckRequest['partOfSpeech'];
   draft: CardDraft;
   lookup: Awaited<ReturnType<typeof lookUp>>;
@@ -48,8 +48,8 @@ async function startWord(
   { title, pointed, partOfSpeech, typed = title }: FillWord,
   queryEntries: QueryEntries,
 ): Promise<Started> {
-  const { candidates } = await lookUp(title, queryEntries);
-  const entry = candidates.find(
+  const { entries } = await lookUp(title, queryEntries);
+  const entry = entries.find(
     (each) =>
       each.title === title && each.pointed === pointed && each.partOfSpeech === partOfSpeech,
   );

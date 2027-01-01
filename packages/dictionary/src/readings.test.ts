@@ -23,20 +23,20 @@ describe('spellingReadings', () => {
   });
 
   test('lists entries read alike once', async () => {
-    expect(
-      (await lookupOf('פרה')).candidates.filter(({ pointed }) => pointed === 'פָּרָה'),
-    ).toHaveLength(2);
+    expect((await lookupOf('פרה')).entries.filter(({ pointed }) => pointed === 'פָּרָה')).toHaveLength(
+      2,
+    );
     expect(spellingReadings(await lookupOf('פרה'), 'פרה')).toEqual(['פָּרָה', 'פֶּרֶה']);
   });
 
   test('lists once a reading that two entries point differently', async () => {
     const lookup = await lookupOf('כלב');
-    const withMeteg = lookup.candidates.map((candidate) => ({
-      ...candidate,
-      pointed: candidate.pointed?.replace('כֶּ', 'כֶּ\u05BD'),
+    const withMeteg = lookup.entries.map((entry) => ({
+      ...entry,
+      pointed: entry.pointed?.replace('כֶּ', 'כֶּ\u05BD'),
     }));
     expect(
-      spellingReadings({ ...lookup, candidates: [...lookup.candidates, ...withMeteg] }, 'כלב'),
+      spellingReadings({ ...lookup, entries: [...lookup.entries, ...withMeteg] }, 'כלב'),
     ).toEqual(['כֶּלֶב']);
   });
 
@@ -57,8 +57,8 @@ describe('spellingReadings', () => {
       async (_, spelling, present, readings) => {
         const lookup = await lookupOf(spelling);
         expect(
-          lookup.candidates.flatMap((candidate) =>
-            candidate.partOfSpeech === 'verb' ? candidate.verb.presents : [],
+          lookup.entries.flatMap((entry) =>
+            entry.partOfSpeech === 'verb' ? entry.verb.presents : [],
           ),
         ).toContain(present);
         expect(spellingReadings(lookup, spelling)).toEqual(readings);
@@ -83,8 +83,8 @@ describe('spellingReadings', () => {
     test('leaves out one that ktiv male spells with the title’s י', async () => {
       const lookup = await lookupOf('בהלה');
       expect(
-        lookup.candidates.flatMap((candidate) =>
-          candidate.partOfSpeech === 'verb' ? candidate.verb.femininePasts : [],
+        lookup.entries.flatMap((entry) =>
+          entry.partOfSpeech === 'verb' ? entry.verb.femininePasts : [],
         ),
       ).toEqual(['בִּהֲלָה']);
       expect(spellingReadings(lookup, 'בהלה')).toEqual(['בֶּהָלָה']);
@@ -95,7 +95,7 @@ describe('spellingReadings', () => {
     test('finds none, though the lookup finds the entry', async () => {
       const lookup = await lookupOf('חם');
       expect(lookup.match).toBe('exact');
-      expect(lookup.candidates.map(({ title }) => title)).toEqual(['חום']);
+      expect(lookup.entries.map(({ title }) => title)).toEqual(['חום']);
       expect(spellingReadings(lookup, 'חם')).toEqual([]);
     });
   });

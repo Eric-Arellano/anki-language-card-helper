@@ -3,7 +3,7 @@
 import type { MeaningSuggestions } from '@anki-hebrew/card/ai/requests.ts';
 import { type ClaudeAccess, ClaudeOffError } from '@anki-hebrew/claude/client.ts';
 import { realEntries, realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
-import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry } from '@anki-hebrew/dictionary/types.ts';
 import { fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import { AddonError } from '#lib/api/http.ts';
@@ -184,7 +184,7 @@ describe('CardEditor', () => {
   });
 
   test('searches for pictures with Claude’s phrase, until the meaning is reworded', async () => {
-    const [trouble] = realEntries('צרה', 'noun') as [DictionaryCandidate, DictionaryCandidate];
+    const [trouble] = realEntries('צרה', 'noun') as [DictionaryEntry, DictionaryEntry];
     await renderConnectedEditor({
       lookup: foundInDictionary(trouble),
       improveMeanings: () => ({

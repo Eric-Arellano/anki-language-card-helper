@@ -3,7 +3,7 @@
 import './stub-addon.ts';
 import type { Example } from '@anki-hebrew/card/examples.ts';
 import type { ClaudeAccess } from '@anki-hebrew/claude/client.ts';
-import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry } from '@anki-hebrew/dictionary/types.ts';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import type { ComponentProps } from 'svelte';
 import { expect, vi } from 'vitest';
@@ -92,7 +92,7 @@ function rowLabel(english: string): string {
 }
 
 /** Types a word, `entry`'s title unless `typed` says otherwise, and picks `entry` for it. */
-export async function pickEntry(entry: DictionaryCandidate, typed = entry.title) {
+export async function pickEntry(entry: DictionaryEntry, typed = entry.title) {
   await typeInto(wordInput(), typed);
   await fireEvent.click(
     await dictionarySection().findByRole('button', { name: new RegExp(entry.pointed ?? '') }),
