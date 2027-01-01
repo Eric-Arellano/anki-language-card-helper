@@ -1,7 +1,7 @@
 <script lang="ts">
 import {
   examplesRequest,
-  examplesSuggestion,
+  examplesStatus,
   isStillAsked,
 } from '@anki-hebrew/card/ai/examples-request.ts';
 import type { ExamplesRequest } from '@anki-hebrew/card/ai/requests.ts';
@@ -59,7 +59,7 @@ const word = $derived(hebrewWord(inputs).trim());
 
 // Here rather than beside the button, which moves as the row opens.
 const call = createClaudeCall({ onclaudeoff: (access) => onclaudeoff?.(access) });
-const suggestion = $derived(examplesSuggestion(request, answered));
+const claudeStatus = $derived(examplesStatus(request, answered));
 const hasExamples = $derived(request.examples.length > 0);
 const claudeLabel = $derived(hasExamples ? 'Add more with Claude' : 'Write with Claude');
 
@@ -98,8 +98,8 @@ async function keepFocus() {
       ? 'Claude adds examples for you to read over and fix. The ones you have stay as they are.'
       : 'Claude writes examples for you to read over and fix.'}
     cost={EXAMPLES_COST}
-    blocker={suggestion.kind === 'blocked' ? suggestion.reason : undefined}
-    done={suggestion.kind === 'done' ? 'Added by Claude' : undefined}
+    blocker={claudeStatus.kind === 'blocked' ? claudeStatus.reason : undefined}
+    done={claudeStatus.kind === 'done' ? 'Added by Claude' : undefined}
     status={call.status}
     failure="Claude couldn't write examples."
     onclick={() => call.run(writeExamples)}

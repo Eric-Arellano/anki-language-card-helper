@@ -18,7 +18,7 @@ function requestBlocker({ word, partOfSpeech, meanings }: ExamplesRequest): stri
 }
 
 /** What Claude's button on the examples has to say. */
-export type ExamplesSuggestion =
+export type ExamplesStatus =
   | { kind: 'possible' }
   | { kind: 'done' }
   // `reason` tells the learner what to do first.
@@ -31,10 +31,10 @@ export type ExamplesSuggestion =
 // *Rejected: hiding the button for the learner's own examples, because a word made before they had
 // Claude could then get no help. Rejected: removing it once Claude answers, because a button that goes
 // away when clicked was confusing.*
-export function examplesSuggestion(
+export function examplesStatus(
   request: ExamplesRequest,
   answered: ExamplesRequest | undefined,
-): ExamplesSuggestion {
+): ExamplesStatus {
   const reason = requestBlocker(request);
   if (reason !== undefined) return { kind: 'blocked', reason };
   const isDone = JSON.stringify(request) === JSON.stringify(answered);

@@ -166,7 +166,7 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
 ## PR 4: “Fill in the rest with Claude” in the save bar
 
 - A `.svelte.ts` module beside `saving.svelte.ts` holds where the fill stands: which steps are left, by
-  `meaningsImprovement` and `examplesSuggestion`; which is running; and what failed.
+  `meaningsImprovement` and `examplesStatus`; which is running; and what failed.
 - The button shows until the word has examples or a fill has finished, so deleting every example doesn't bring it back.
 - While it runs, the parts' own buttons are grayed out, so that nothing is asked twice. The page doesn't scroll, and the
   focus stays where it was.

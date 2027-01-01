@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { type CardDraft, emptyCardDraft } from '../draft.ts';
-import { examplesRequest, examplesSuggestion, isStillAsked } from './examples-request.ts';
+import { examplesRequest, examplesStatus, isStillAsked } from './examples-request.ts';
 import type { ExamplesRequest } from './requests.ts';
 
 const seferRequest: ExamplesRequest = {
@@ -30,25 +30,25 @@ function seferDraft(changes: Partial<CardDraft> = {}): CardDraft {
   };
 }
 
-describe('examplesSuggestion', () => {
+describe('examplesStatus', () => {
   const NEEDS_WORD_AND_MEANING = { kind: 'blocked', reason: 'Type the word and a meaning first.' };
 
   describe('before Claude writes any', () => {
-    function suggestionFor(request: ExamplesRequest) {
-      return examplesSuggestion(request, undefined);
+    function statusFor(request: ExamplesRequest) {
+      return examplesStatus(request, undefined);
     }
 
     test('asks for the word first', () => {
-      expect(suggestionFor({ ...seferRequest, word: '' })).toEqual(NEEDS_WORD_AND_MEANING);
+      expect(statusFor({ ...seferRequest, word: '' })).toEqual(NEEDS_WORD_AND_MEANING);
     });
 
     test('asks for a meaning first', () => {
-      expect(suggestionFor({ ...seferRequest, meanings: [] })).toEqual(NEEDS_WORD_AND_MEANING);
+      expect(statusFor({ ...seferRequest, meanings: [] })).toEqual(NEEDS_WORD_AND_MEANING);
     });
 
     test('is possible with the word and a meaning, whatever examples it has', () => {
-      expect(suggestionFor(seferRequest)).toEqual({ kind: 'possible' });
-      expect(suggestionFor({ ...seferRequest, examples: [newBook] })).toEqual({ kind: 'possible' });
+      expect(statusFor(seferRequest)).toEqual({ kind: 'possible' });
+      expect(statusFor({ ...seferRequest, examples: [newBook] })).toEqual({ kind: 'possible' });
     });
 
     test('waits for the preposition of each of a verb’s meanings', () => {
@@ -60,13 +60,13 @@ describe('examplesSuggestion', () => {
         forms: [],
         examples: [],
       };
-      expect(suggestionFor(lishmor)).toEqual({
+      expect(statusFor(lishmor)).toEqual({
         kind: 'blocked',
         reason:
           'Click “Improve with Claude” to fill in each preposition first, or choose them yourself.',
       });
       expect(
-        suggestionFor({
+        statusFor({
           ...lishmor,
           meanings: [
             { english: 'to keep', preposition: 'את' },
@@ -81,7 +81,7 @@ describe('examplesSuggestion', () => {
     const answered: ExamplesRequest = { ...seferRequest, examples: [newBook] };
 
     test('is done while the word stays as it was', () => {
-      expect(examplesSuggestion({ ...answered }, answered)).toEqual({ kind: 'done' });
+      expect(examplesStatus({ ...answered }, answered)).toEqual({ kind: 'done' });
     });
 
     test.each<[string, Partial<ExamplesRequest>]>([
@@ -90,7 +90,7 @@ describe('examplesSuggestion', () => {
       ['a meaning is added', { meanings: [{ english: 'book' }, { english: 'volume' }] }],
       ['the word changes', { word: 'ספרים' }],
     ])('is possible again once %s', (_, change) => {
-      expect(examplesSuggestion({ ...answered, ...change }, answered)).toEqual({
+      expect(examplesStatus({ ...answered, ...change }, answered)).toEqual({
         kind: 'possible',
       });
     });
