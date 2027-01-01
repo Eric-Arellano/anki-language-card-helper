@@ -244,6 +244,8 @@ describe('rewordFirstSense', () => {
     ['a road or street, especially a highway', 'A ROAD'],
     ['To want.', 'TO WANT'],
     [' ', ''],
+    // The aside is about תכלת, which is another color.
+    ['blue, a darker shade than תְּכֵלֶת (tchélet)', 'BLUE'],
   ])('of %j leaves out the other senses', (meaning, reworded) => {
     expect(rewordFirstSense(meaning, shout)).toBe(reworded);
   });

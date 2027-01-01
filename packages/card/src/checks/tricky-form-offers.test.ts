@@ -71,11 +71,9 @@ describe('trickyFormOffers', () => {
   describe('for a feminine counterpart with an irregular plural', () => {
     test('offers it as feminine', () => {
       expect(
-        offersFor(
-          { ...shulchan, feminine: 'אִשָּׁה', femininePlural: 'נָשִׁים', plural: 'אִישִׁים' },
-          'אִישׁ',
-          [{ english: 'man' }],
-        ),
+        offersFor({ ...shulchan, feminine: 'אִשָּׁה', femininePlural: 'נָשִׁים', plural: '' }, 'אִישׁ', [
+          { english: 'man' },
+        ]),
       ).toEqual([
         {
           form: 'נָשִׁים',
