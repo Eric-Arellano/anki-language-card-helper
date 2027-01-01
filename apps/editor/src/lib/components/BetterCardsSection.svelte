@@ -8,7 +8,6 @@ import CommentsRow from './fields/CommentsRow.svelte';
 import ExamplesRow from './fields/ExamplesRow.svelte';
 import type { OptionalFields } from './fields/optional-fields.svelte.ts';
 import MediaRows from './media/MediaRows.svelte';
-import Row from './ui/Row.svelte';
 import Section from './ui/Section.svelte';
 
 let {
@@ -64,23 +63,13 @@ let examplesAnswered: ExamplesRequest | undefined = $state.raw();
         bind:answered={examplesAnswered}
         {onclaudeoff}
       />
-      {#if optionalFields.commentsShown}
-        <CommentsRow
-          {partOfSpeech}
-          value={edits.comments}
-          held={held?.edits.comments}
-          onedit={(value) => (edits.comments = value)}
-        />
-      {:else}
-        <Row name="More">
-          <div class="text-sm @lg:pt-1">
-            <!-- The label says what the field does, since its row and help don't show yet. -->
-            <button type="button" onclick={optionalFields.showComments}>
-              + Add a comment to show with the answer
-            </button>
-          </div>
-        </Row>
-      {/if}
+      <CommentsRow
+        {partOfSpeech}
+        value={edits.comments}
+        held={held?.edits.comments}
+        onedit={(value) => (edits.comments = value)}
+        {optionalFields}
+      />
     {/if}
   </div>
 </Section>

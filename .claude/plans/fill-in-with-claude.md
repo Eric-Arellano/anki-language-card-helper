@@ -183,7 +183,8 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
 
 ## PR 5: Claude writes a comment where one helps
 
-- It needs the row from “Give Comments a row of its own” in `simplify-word-form.md`.
+- The button goes in `CommentsRow.svelte`, before the learner's own, which then says “+ Write your own”, as in
+  `ExamplesRow.svelte`.
 - Claude gets a prompt of its own, which answers with a comment or null. It is sent what the examples' request is, apart from
   the examples. The guard keeps one short line whose Hebrew has no niqqud.
 - The step is a function on a draft, as the other two are. It runs only while the Comments field is blank, and not again once

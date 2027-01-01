@@ -3,7 +3,6 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, test } from 'vitest';
 import { FIELD_HELP } from '#lib/field-help.ts';
 import {
-  addComment,
   addExample,
   choosePartOfSpeech,
   descriptions,
@@ -167,13 +166,10 @@ describe('CardEditor', () => {
         return section.getAllByRole('group').map((group) => group.getAttribute('aria-label'));
       }
       expect(groups()).toEqual(['Images', 'Audio']);
-      expect(section.queryByText('More')).toBeNull();
+      expect(section.queryByText('Comments')).toBeNull();
       await fillDag();
       expect(groups()).toEqual(['Images', 'Audio', 'Examples']);
-      expect(section.getByText('More')).toBeTruthy();
-
-      await addComment();
-      expect(section.queryByText('More')).toBeNull();
+      expect(section.getByText('Comments')).toBeTruthy();
     });
 
     test('put the grammar fields with the forms', async () => {

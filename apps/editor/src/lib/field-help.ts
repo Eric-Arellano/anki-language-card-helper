@@ -174,7 +174,7 @@ export const FIELD_HELP = {
   // No fold, since the learner has already clicked a button to see the field.
   comments: {
     summary:
-      'Anything you want to see with the answer, like “homophone with קרה (to happen)” for קרא.',
+      'Anything you want to see with the answer, like “use סטודנט for university students” for תלמיד.',
   },
 } as const satisfies Partial<Record<FieldKey, FieldHelp>>;
 
