@@ -1,9 +1,8 @@
-# Move to Claude Opus 5.6, and get more from each eval
+# Get more from each eval of Claude Opus 5.6
 
 ## Context
 
-The editor asks Claude Opus 5.5 for everything. Opus 5.6 is out at the same price, so moving to it is a small change
-with no cost.
+The editor asks Claude Opus 5.6 for everything, at medium effort.
 
 The evals say whether a prompt works, and `fill-in-with-claude.md`, `fit-examples-to-the-learner.md` and
 `better-image-searches.md` all change prompts. But a run costs more than it needs to, and loses more than it should:
@@ -30,14 +29,10 @@ The evals say whether a prompt works, and `fill-in-with-claude.md`, `fit-example
 - **Most of the cost is the prompt, not the answer**, and the prompt is nearly the same for every word. For a word that
   isn't a verb, about 70% of the cost of all three steps is input.
 - **Opus 5.6 can end an answer in a new way**, `stop_reason: "schema_enforcement_failed"`: the answer didn't fit the
-  schema. It is billed, and asking again can work. Our SDK, 1.12.0, doesn't know it, and 1.25.0 does.
-- **Opus 5.6 needs Anthropic to keep requests for up to 30 days**, which is already what it does for an ordinary
-  account. Only an organization with a zero data retention agreement would be refused.
+  schema. It is billed, and `askForStructured` throws an `AiError` for it, as for a refusal or a cut-off answer.
 
 ## Decisions
 
-- **Opus 5.6 everywhere, with no comparison to 5.5.** *Rejected: an eval of both, because it costs money and wouldn't
-  change the decision.*
 - **Medium effort, and never low**, because Hebrew is too tricky. `settings.ts` says why not high.
 - **The evals always use the app's own settings**, from `REQUEST_SETTINGS`. Whoever wants to try another effort changes
   it there, so what is graded is always what would ship.
@@ -46,18 +41,7 @@ The evals say whether a prompt works, and `fill-in-with-claude.md`, `fit-example
   word and about a cent on each word of a set, and the add-on's pass-through would have to allow a second shape of
   request.*
 
-## PR 1: Use Claude Opus 5.6
-
-- The model in `settings.ts`, in `claude_pass_through.py` and in `tests/contract/claude-pass-through.json`, whose
-  refused cases gain Opus 5.5. The recorded replies in `tests/fixtures/claude/` stay as they are.
-- `@anthropic-ai/sdk` goes to 1.25.0 or later. Read its changelog, since it is 13 minor versions.
-- `askForStructured` handles `schema_enforcement_failed` before it reads the answer, and says that Claude's answer was
-  unusable and to try again. *Rejected: asking again by itself, because the learner would pay twice for one click.*
-- `claude-cost.ts` cites the trial above in place of its older measurements, and loses its **Open:**. The prices on the
-  buttons stay as they are. The check costs more than in the trial when it finds something: about $0.017.
-- Tests: one for the new stop reason, beside those for a refusal and a cut-off answer.
-
-## PR 2: An eval run that keeps what it paid for
+## PR 1: An eval run that keeps what it paid for
 
 - `run.ts` loses its effort argument, and keeps its path, which `.claude/settings.json` matches.
 - Each answer is written to a file as it arrives, in a folder that git ignores. `pnpm eval check --regrade` grades the
@@ -82,7 +66,4 @@ The evals say whether a prompt works, and `fill-in-with-claude.md`, `fit-example
 
 ## Verification
 
-- Every PR: `pnpm lint && pnpm check && pnpm test`. PR 1 changes the add-on, so also `pnpm build`, then
-  `just lint && just check && just test`.
-- After PR 1, with my key and asking first, click each of Claude's buttons once on one word in `just sandbox-anki`. It
-  costs about $0.05, and proves that the add-on lets the new model through.
+`pnpm lint && pnpm check && pnpm test`.

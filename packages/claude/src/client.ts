@@ -99,10 +99,13 @@ export async function askForStructured<T>(
     }),
   );
 
-  // Checked before parsing, because a refused or truncated answer is not valid JSON.
+  // Checked before parsing, because an answer that stopped early may not be valid JSON.
   if (message.stop_reason === 'refusal') throw new AiError('Claude declined to answer.');
   if (message.stop_reason === 'max_tokens')
     throw new AiError('Claude’s answer was cut off. Try again.');
+  // *Rejected: asking again here, because the learner would pay twice for one click.*
+  if (message.stop_reason === 'schema_enforcement_failed')
+    throw new AiError('Claude’s answer was unusable. Try again.');
 
   const text = message.content.find((block) => block.type === 'text')?.text;
   if (text === undefined) throw new AiError('Claude sent no answer. Try again.');
