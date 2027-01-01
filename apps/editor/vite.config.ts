@@ -53,6 +53,11 @@ export default defineConfig({
     env: { VITE_TYPING_PAUSE_MS: '10' },
     // Undoes every `vi.stubGlobal` after each test, so one test's `fetch` mock can't leak.
     unstubGlobals: true,
-    include: ['src/**/*.test.ts', 'tests/**/*.test.ts', 'evals/**/*.test.ts'],
+    include: [
+      'src/**/*.test.ts',
+      'tests/**/*.test.ts',
+      'evals/**/*.test.ts',
+      'scripts/**/*.test.ts',
+    ],
   },
 });

@@ -8,7 +8,7 @@ paths:
 - **Svelte 5 runes only.** Most Svelte in training data is Svelte 4, so look an API up with the
   Svelte MCP server rather than recalling it, and run `svelte-autofixer` on each Svelte file you
   write until it reports nothing.
-- **Anything `evals/` imports stays clear of `$app/*`**, because Node runs those files directly,
+- **Anything `evals/` or `scripts/` imports stays clear of `$app/*`**, because Node runs those files directly,
   without Vite. `#lib/….ts` is fine there: it is a subpath import in the editor's `package.json`,
   which Node resolves itself.
 - **`svelte-kit sync` is inlined into `check` and `test` on purpose**: it has to run first, and pnpm
@@ -24,6 +24,7 @@ A directory under `src/lib/` says what its files may touch, so put a module wher
 - `anki/` is what the browser makes of Anki's reads, which it asks for by name through
   `api/anki/reads.ts`'s `readOnlyAnki`.
 - `ai/` is what the browser asks Claude and makes of the answers, through the add-on's pass-through.
+- `hebrew-splits/` is the list of English that Hebrew splits between words, which a script writes.
 - `components/` is grouped by the section of the editor a component renders, with `ui/` for
   widgets no section owns. A section of one component stays beside `CardEditor`. A field that does
   more than hold text gets a component of its own in `fields/`, built on `Field` or `TextField`,
