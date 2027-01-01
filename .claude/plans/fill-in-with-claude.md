@@ -65,7 +65,8 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
 
 - **A saved word with no examples gets it too**, with “Save” for “Add”, even when nothing has changed. “Check only”
   waits until the word has examples.
-- **It runs the meanings, then the examples.** The examples need the final meanings, and each verb's preposition.
+- **It runs the meanings, then the examples and the comment at the same time.** Both need the final meanings, and the examples
+  need each verb's preposition.
   *Rejected: one request for everything, because each prompt is tuned and graded by itself, and a learner can still ask
   for one part.*
 - **Each part keeps its own button**, for a learner who wants only that. A step runs only when its own button would have
@@ -110,7 +111,13 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
   word, a formal or casual twin, a second spelling, or a word that sounds the same.
 - **It never repeats what the card already says**, such as brackets in a meaning, or another word with the same English,
   which the card names by itself.
-- **It comes with the examples**, not in a request of its own.
+- **It is a request of its own, with a “Write with Claude” button in the Comments row**, and a part of “Fill in the rest”. A
+  learner often can't know that a word needs a comment, such as a more common word for it, so Claude looks every time.
+  *Rejected: in the examples' answer, because a button in the Examples row would then fill in another row, and a word that
+  already has examples would get a comment only with more of them. Rejected: leaving it out of “Fill in the rest”, because the
+  learner would have to suspect that a word needs one.*
+- **When the word needs none, the button says “✓ Nothing to add”**, and is grayed out until the word or its meanings change.
+  That is the answer for about 9 in 10 words, so it must not look like a failure.
 
 ## PR 1: An example goes with its meaning
 
@@ -173,14 +180,24 @@ words from the fixture dictionary, and `pnpm eval fill-more` on 60 others.
 
 ## PR 5: Claude writes a comment where one helps
 
-- The examples' answer gains a comment, or null, asked for only while the Comments field is blank. The guard keeps one
-  short line whose Hebrew has no niqqud.
-- `pnpm eval suggest` gains my 12 words that have a comment and 20 that don't. It grades only whether there is a
-  comment, and prints each one for me to read. It costs about $0.40 with the cases it has. **Ask me first.**
+- It needs the row from “Give Comments a row of its own” in `simplify-word-form.md`.
+- Claude gets a prompt of its own, which answers with a comment or null. It is sent what the examples' request is, apart from
+  the examples. The guard keeps one short line whose Hebrew has no niqqud.
+- The step is a function on a draft, as the other two are. It runs only while the Comments field is blank, and not again once
+  Claude has answered that the word needs none.
+- “Fill in the rest” runs it beside the examples. If only one of the two fails, the other's answer stays, and a second click
+  asks only for the one that failed.
+- A new eval, `pnpm eval comment`, has my 12 words that have a comment and 20 that don't. It grades only whether there is a
+  comment, and prints each one for me to read. I expect it to cost about $0.30 with `--pay`. **Ask me first.**
+- The eval also measures the price, which I expect to be about $0.01. It goes on the button, and raises what “Fill in the
+  rest” costs in `claude-cost.ts`, in the table above, on the site and in `word-sets.md`.
 - **Open:** how many wrong comments are too many. A comment shows at every review, the button doesn't check it, and the
   trial had none. If the eval writes even one wrong comment, ask me whether to offer it with “Use this” instead of
   filling it in.
-- `/he/claude/` gives an example. Tests: the guard, a comment the learner already has, and one screenshot of `comments`.
+- `/he/claude/` describes the button, and gives an example.
+- Tests: unit tests of the guard. In the fill's module, a comment the learner already has, an answer of none, and one of the
+  two requests failing. One component test from the button to the field. Screenshots of `comments` with its buttons, and with
+  “✓ Nothing to add”.
 
 ## PR 6: “Use this” on what the check finds
 

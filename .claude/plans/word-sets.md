@@ -242,12 +242,9 @@ The home page says what a set is, with a picture from `pnpm showcase`, and that 
 
 ## Open
 
-- **Open:** where the learner finishes a set's words. For now it is the whole form, one word at a time. I plan to redesign the
-  form in a plan of its own, so settle this there. What to weigh:
-  - The form as it is needs nothing new. But the learner scrolls past the grammar on every word, which almost never needs a
-    change.
-  - A shorter form could fold the grammar into one line once an entry fills it in. That leaves the four parts above, with the
-    word's cards under them, and helps a word that isn't in a set too.
+- **Open:** where the learner finishes a set's words. For now it is the whole form, one word at a time.
+  `simplify-word-form.md` makes that form shorter for every word, so decide once it has landed. What to weigh:
+  - The form needs nothing new. Once an entry is picked, it shows the four parts above, and the grammar as one line.
   - A row in the list could unfold to those four parts, so the learner never leaves the set. But that is a second form to keep
     in step with the first, and a set would then hold several unfinished words with their pictures.
   - “Fill in the rest with Claude” is in the save bar, so it stays where it is however the form changes.
