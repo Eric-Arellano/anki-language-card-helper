@@ -22,7 +22,7 @@ import { NO_CHOICES, type PrefillChoices } from '@anki-hebrew/card/entry/prefill
 import { hebrewWord } from '@anki-hebrew/card/inputs.ts';
 import { lookUpEnglish } from '@anki-hebrew/dictionary/english.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
-import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { isEnglish } from '@anki-hebrew/hebrew/letters.ts';
 import { dictionaryIndex } from '#lib/api/dictionary.ts';
 import { searchAfterTyping } from '#lib/search-after-typing.svelte.ts';
@@ -53,10 +53,7 @@ export function createWordLookup({
     if (picked !== undefined) return undefined;
     return draft.inputs.word.trim() || undefined;
   }, lookUpTyped);
-  const deckWords = $derived([
-    hebrewWord(draft.inputs),
-    ...(picked ? [picked.candidate.title] : []),
-  ]);
+  const deckWords = $derived([hebrewWord(draft.inputs), ...(picked ? [picked.entry.title] : [])]);
 
   return {
     /** The English typed to find the Hebrew word by, until an entry is picked for it. */
@@ -78,8 +75,8 @@ export function createWordLookup({
      * that fits it and the English `meanings` on its card. A new word's learner still has the entries in
      * front of them to pick from.
      */
-    async entryToAskWith(meanings: readonly string[]): Promise<DictionaryCandidate | undefined> {
-      if (picked !== undefined || !isInAnki()) return picked?.candidate;
+    async entryToAskWith(meanings: readonly string[]): Promise<DictionaryEntry | undefined> {
+      if (picked !== undefined || !isInAnki()) return picked?.entry;
       try {
         const answer = await search.current;
         return answer?.language === 'hebrew'
@@ -101,8 +98,8 @@ export function createWordLookup({
       return deckWords;
     },
 
-    pick(candidate: DictionaryCandidate): void {
-      const filled = pickEntry($state.snapshot(draft.inputs), candidate, {
+    pick(entry: DictionaryEntry): void {
+      const filled = pickEntry($state.snapshot(draft.inputs), entry, {
         onlyBlanks: isInAnki(),
       });
       draft.inputs = filled.inputs;
@@ -129,6 +126,6 @@ export function createWordLookup({
 async function lookUpTyped(word: string): Promise<WordAnswer> {
   if (!isEnglish(word)) return { language: 'hebrew', ...(await lookUp(word, dictionaryIndex)) };
   const spellings = englishSpellings(word);
-  const candidates = await lookUpEnglish(spellings, dictionaryIndex);
-  return { language: 'english', ...englishMatches(spellings, candidates) };
+  const entries = await lookUpEnglish(spellings, dictionaryIndex);
+  return { language: 'english', ...englishMatches(spellings, entries) };
 }

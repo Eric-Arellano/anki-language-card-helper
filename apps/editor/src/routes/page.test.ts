@@ -406,7 +406,7 @@ describe('the page', () => {
       const entry = realEntry('כלב', 'noun');
       await renderPage({ lookup: foundInDictionary(entry) });
       await pickEntry(entry);
-      expect(keptWord()?.picked?.candidate).toEqual(entry);
+      expect(keptWord()?.picked?.entry).toEqual(entry);
     });
 
     test('is kept when it is changed while Anki adds it', async () => {

@@ -1,7 +1,7 @@
 <script lang="ts">
 // The Hebrew words for the English typed. The learner always picks, even from one.
 import type { EnglishMatch } from '@anki-hebrew/card/entry/english-word.ts';
-import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry } from '@anki-hebrew/dictionary/types.ts';
 import EntryChoices from './EntryChoices.svelte';
 
 let {
@@ -14,7 +14,7 @@ let {
   // As `EnglishMatches` holds them.
   exact: readonly EnglishMatch[];
   others: readonly EnglishMatch[];
-  onpick: (candidate: DictionaryCandidate) => void;
+  onpick: (entry: DictionaryEntry) => void;
 } = $props();
 
 // A common word can have over a hundred others, best first.

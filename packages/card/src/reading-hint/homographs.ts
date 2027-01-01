@@ -3,7 +3,7 @@
 
 import { readingSpelledAs, type SpelledReading } from '@anki-hebrew/dictionary/readings.ts';
 import { sharedSenses } from '@anki-hebrew/dictionary/senses.ts';
-import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import { toLookupKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { isSameReading } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
@@ -37,33 +37,33 @@ export const NOTHING_FOUND: HomographSearch = { ownPartsOfSpeech: [], homographs
  */
 export function homographsOf(lookup: DictionaryLookup, note: SpelledWord): HomographSearch {
   if (lookup.match !== 'exact') return NOTHING_FOUND;
-  const { candidates } = lookup;
+  const { entries } = lookup;
   const ownReading =
     note.wordPointed.trim() === ''
-      ? candidates.find((candidate) => meansTheSame(candidate, note))?.pointed
+      ? entries.find((entry) => meansTheSame(entry, note))?.pointed
       : note.wordPointed;
   if (ownReading === undefined) return NOTHING_FOUND;
 
-  const own = ownEntries(candidates, ownReading, note);
+  const own = ownEntries(entries, ownReading, note);
   const key = toLookupKey(note.word);
-  const homographs = candidates.flatMap((candidate) => {
-    const reading = readingSpelledAs(candidate, key);
-    const definitions = everydayMeanings(candidate.definitions);
+  const homographs = entries.flatMap((entry) => {
+    const reading = readingSpelledAs(entry, key);
+    const definitions = everydayMeanings(entry.definitions);
     if (
       reading === undefined ||
       definitions.length === 0 ||
-      NEVER_A_READING.includes(candidate.wiktionaryPartOfSpeech) ||
-      own.includes(candidate) ||
+      NEVER_A_READING.includes(entry.wiktionaryPartOfSpeech) ||
+      own.includes(entry) ||
       // The Reading card asks for the English, so either word would be a right answer.
-      meansTheSame(candidate, note) ||
-      hasPresentReadAs(candidate, ownReading)
+      meansTheSame(entry, note) ||
+      hasPresentReadAs(entry, ownReading)
     ) {
       return [];
     }
-    return [{ ...reading, partOfSpeech: candidate.partOfSpeech, definitions }];
+    return [{ ...reading, partOfSpeech: entry.partOfSpeech, definitions }];
   });
   return {
-    ownPartsOfSpeech: [...new Set(own.map((candidate) => candidate.partOfSpeech))],
+    ownPartsOfSpeech: [...new Set(own.map((entry) => entry.partOfSpeech))],
     homographs,
   };
 }
@@ -77,53 +77,47 @@ export function homographsOf(lookup: DictionaryLookup, note: SpelledWord): Homog
 // word is every entry under that one's etymology, since Wiktionary files one word as two parts of
 // speech too, like תָּדִיר, “frequent” and “frequently”.
 function ownEntries(
-  candidates: readonly DictionaryCandidate[],
+  entries: readonly DictionaryEntry[],
   ownReading: string,
   note: SpelledWord,
-): DictionaryCandidate[] {
-  const sameReading = candidates.filter((candidate) =>
-    readingsOf(candidate).some((reading) => isSameReading(reading, ownReading)),
+): DictionaryEntry[] {
+  const sameReading = entries.filter((entry) =>
+    readingsOf(entry).some((reading) => isSameReading(reading, ownReading)),
   );
-  const samePartOfSpeech = sameReading.filter(
-    (candidate) => candidate.partOfSpeech === note.partOfSpeech,
-  );
+  const samePartOfSpeech = sameReading.filter((entry) => entry.partOfSpeech === note.partOfSpeech);
   if (samePartOfSpeech.length === 0) return sameReading;
-  const sameMeaning = samePartOfSpeech.filter((candidate) => meansTheSame(candidate, note));
+  const sameMeaning = samePartOfSpeech.filter((entry) => meansTheSame(entry, note));
   const picked = sameMeaning.length === 0 ? samePartOfSpeech : sameMeaning;
-  return sameReading.filter((candidate) =>
+  return sameReading.filter((entry) =>
     picked.some(
-      (mine) =>
-        mine.title === candidate.title && mine.etymologyNumber === candidate.etymologyNumber,
+      (mine) => mine.title === entry.title && mine.etymologyNumber === entry.etymologyNumber,
     ),
   );
 }
 
-/** Whether some sense of `candidate` is among the English `meanings`. */
+/** Whether some sense of `entry` is among the English `meanings`. */
 export function meansTheSame(
-  candidate: DictionaryCandidate,
+  entry: DictionaryEntry,
   { meanings }: Pick<SpelledWord, 'meanings'>,
 ): boolean {
-  return sharedSenses(meanings, candidate.definitions).length > 0;
+  return sharedSenses(meanings, entry.definitions).length > 0;
 }
 
 // Such a verb is the note's own word in another role, as מוֹרֶה is both “teacher” and “teaches”.
-function hasPresentReadAs(candidate: DictionaryCandidate, pointed: string): boolean {
+function hasPresentReadAs(entry: DictionaryEntry, pointed: string): boolean {
   return (
-    candidate.partOfSpeech === 'verb' &&
-    candidate.verb.presents.some((present) => isSameReading(present, pointed))
+    entry.partOfSpeech === 'verb' &&
+    entry.verb.presents.some((present) => isSameReading(present, pointed))
   );
 }
 
-/** Every way `candidate` is pointed as a word of its own. */
-export function readingsOf(candidate: DictionaryCandidate): string[] {
+/** Every way `entry` is pointed as a word of its own. */
+export function readingsOf(entry: DictionaryEntry): string[] {
   return [
-    ...(candidate.pointed === undefined ? [] : [candidate.pointed]),
-    ...candidate.alternatives,
-    ...(candidate.partOfSpeech === 'verb'
-      ? [
-          ...candidate.verb.infinitives.map(({ pointed }) => pointed),
-          ...candidate.verb.femininePasts,
-        ]
+    ...(entry.pointed === undefined ? [] : [entry.pointed]),
+    ...entry.alternatives,
+    ...(entry.partOfSpeech === 'verb'
+      ? [...entry.verb.infinitives.map(({ pointed }) => pointed), ...entry.verb.femininePasts]
       : []),
   ];
 }

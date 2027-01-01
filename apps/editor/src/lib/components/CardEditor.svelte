@@ -103,7 +103,7 @@ const wordToSave = $derived.by(() => {
   const copy = copyDraft(draft);
   return { draft: copy, ...noteToSave(copy, inAnki?.note.fields) };
 });
-const pickedEntry = $derived(lookup.picked?.candidate);
+const pickedEntry = $derived(lookup.picked?.entry);
 const meanings = $derived(filledMeanings(draft.inputs.meanings).map(({ english }) => english));
 const deckWords = createDeckWords({
   anki: readOnlyAnki,

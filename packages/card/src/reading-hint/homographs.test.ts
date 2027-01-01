@@ -114,7 +114,7 @@ describe('homographsOf', () => {
     });
 
     test('leaves it out when the spelling only leaves out a ו or י', async () => {
-      expect((await lookupOf('חם')).candidates.map(({ pointed }) => pointed)).toEqual(['חֹם']);
+      expect((await lookupOf('חם')).entries.map(({ pointed }) => pointed)).toEqual(['חֹם']);
       expect(await homographs('חם', 'חַם', 'adjective')).toEqual([]);
     });
 
@@ -125,7 +125,7 @@ describe('homographsOf', () => {
 
   describe('when the lookup reached an entry through its forms', () => {
     test('leaves it out', async () => {
-      expect((await lookupOf('כלב')).candidates.map(({ pointed }) => pointed)).toContain('כַּלְבָּה');
+      expect((await lookupOf('כלב')).entries.map(({ pointed }) => pointed)).toContain('כַּלְבָּה');
       expect(await homographs('כלב', 'כֶּלֶב', 'noun')).toEqual([]);
     });
 
@@ -147,7 +147,7 @@ describe('homographsOf', () => {
     });
 
     test('leaves out a verb whose infinitive is spelled otherwise', async () => {
-      expect((await lookupOf('לספר')).candidates.map(({ pointed }) => pointed)).toEqual(['סָפַר']);
+      expect((await lookupOf('לספר')).entries.map(({ pointed }) => pointed)).toEqual(['סָפַר']);
       expect(await homographs('לספר', 'לְסַפֵּר', 'verb')).toEqual([]);
     });
   });
@@ -160,7 +160,7 @@ describe('homographsOf', () => {
 
   describe('when every definition of another entry is rare', () => {
     test('leaves it out', async () => {
-      const verb = (await lookupOf('פרה')).candidates.find(
+      const verb = (await lookupOf('פרה')).entries.find(
         ({ partOfSpeech }) => partOfSpeech === 'verb',
       );
       expect(verb?.definitions).toEqual([
@@ -174,7 +174,7 @@ describe('homographsOf', () => {
   describe('when another entry is a name', () => {
     test('leaves it out', async () => {
       // The month of Av.
-      expect((await lookupOf('אב')).candidates).toContainEqual(
+      expect((await lookupOf('אב')).entries).toContainEqual(
         expect.objectContaining({ pointed: 'אָב', wiktionaryPartOfSpeech: 'name' }),
       );
       expect(await readings('אב', 'אָב', 'noun')).not.toContain('אָב');
@@ -183,7 +183,7 @@ describe('homographsOf', () => {
 
   describe('when another entry is a suffix', () => {
     test('leaves it out', async () => {
-      expect((await lookupOf('ים')).candidates).toContainEqual(
+      expect((await lookupOf('ים')).entries).toContainEqual(
         expect.objectContaining({ pointed: '־ִים', wiktionaryPartOfSpeech: 'suffix' }),
       );
       expect(await homographs('ים', 'יָם', 'noun')).toEqual([]);

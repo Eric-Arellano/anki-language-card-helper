@@ -1,5 +1,5 @@
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
-import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { describe, expect, test } from 'vitest';
 import {
   buildLinkUrl,
@@ -110,10 +110,10 @@ describe('wiktionaryPage', () => {
   const kelev = realEntry('כלב', 'noun');
 
   function lookup(
-    candidates: DictionaryCandidate[],
+    entries: DictionaryEntry[],
     { match = 'exact', titleHasEntry = false }: Partial<DictionaryLookup> = {},
   ): DictionaryLookup {
-    return { match, candidates, titleHasEntry };
+    return { match, entries, titleHasEntry };
   }
 
   const none = { verbPast: undefined, picked: undefined, lookup: undefined };

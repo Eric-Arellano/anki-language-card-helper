@@ -7,7 +7,7 @@ import {
   hasUnwrittenYod,
 } from '@anki-hebrew/hebrew/spelling/ktiv-male.ts';
 import { isSameReading } from '@anki-hebrew/hebrew/spelling/pointed-text.ts';
-import type { DictionaryCandidate, DictionaryLookup } from './types.ts';
+import type { DictionaryEntry, DictionaryLookup } from './types.ts';
 
 /** `form` is which of a verb's forms the spelling is: “he” or “she”. An infinitive has none. */
 export type SpelledReading = {
@@ -29,38 +29,35 @@ export type SpelledReading = {
 // left out: `מְדֻבָּר` is `מדובר`, not `מדבר`.
 // *Rejected: every form of a verb, because most of what that adds is a form nobody would read there,
 // like `רכבת`, “train”, as “you rode”.*
-export function readingSpelledAs(
-  candidate: DictionaryCandidate,
-  key: string,
-): SpelledReading | undefined {
-  const lemma = lemmaSpelledAs(candidate, key);
-  if (candidate.partOfSpeech !== 'verb') {
+export function readingSpelledAs(entry: DictionaryEntry, key: string): SpelledReading | undefined {
+  const lemma = lemmaSpelledAs(entry, key);
+  if (entry.partOfSpeech !== 'verb') {
     return lemma === undefined ? undefined : { pointed: lemma };
   }
   if (lemma !== undefined) return { pointed: lemma, form: 'past for he' };
-  const infinitive = candidate.verb.infinitives.find(
+  const infinitive = entry.verb.infinitives.find(
     ({ unpointed }) => unpointed !== undefined && toLookupKey(unpointed) === key,
   );
   if (infinitive !== undefined) return { pointed: infinitive.pointed };
-  const present = candidate.verb.presents.find(
+  const present = entry.verb.presents.find(
     (each) => toLookupKey(each) === key && !lacksKtivMaleLetter(each),
   );
   if (present !== undefined) return { pointed: present, form: 'present for he' };
-  const femininePast = candidate.verb.femininePasts.find(
+  const femininePast = entry.verb.femininePasts.find(
     (each) =>
-      toLookupKey(each) === key && !lacksKtivMaleLetter(each) && !lacksTitleLetter(each, candidate),
+      toLookupKey(each) === key && !lacksKtivMaleLetter(each) && !lacksTitleLetter(each, entry),
   );
   return femininePast === undefined ? undefined : { pointed: femininePast, form: 'past for she' };
 }
 
 // The entry's own word, which for a verb is its past.
-function lemmaSpelledAs(candidate: DictionaryCandidate, key: string): string | undefined {
-  if (candidate.pointed !== undefined && toLookupKey(candidate.title) === key) {
-    return candidate.pointed;
+function lemmaSpelledAs(entry: DictionaryEntry, key: string): string | undefined {
+  if (entry.pointed !== undefined && toLookupKey(entry.title) === key) {
+    return entry.pointed;
   }
-  return candidate.alternatives.find(
+  return entry.alternatives.find(
     (spelling) =>
-      toLookupKey(spelling) === key && toDefectiveKey(key) !== toDefectiveKey(candidate.title),
+      toLookupKey(spelling) === key && toDefectiveKey(key) !== toDefectiveKey(entry.title),
   );
 }
 
@@ -71,7 +68,7 @@ function lacksKtivMaleLetter(pointed: string): boolean {
 // The past for “she” keeps the title's letters up to its last, which can change: `פנה` is `פָּנְתָה`.
 // So a title with a letter that the pointed form lacks is ktiv male, and so is the form without
 // niqqud: `בִּהֲלָה`, of `ביהל`, is `ביהלה`, not `בהלה`.
-function lacksTitleLetter(femininePast: string, { title }: DictionaryCandidate): boolean {
+function lacksTitleLetter(femininePast: string, { title }: DictionaryEntry): boolean {
   return !toLookupKey(femininePast).startsWith(toLookupKey(title).slice(0, -1));
 }
 
@@ -82,9 +79,7 @@ function lacksTitleLetter(femininePast: string, { title }: DictionaryCandidate):
 export function spellingReadings(lookup: DictionaryLookup, spelling: string): string[] {
   if (lookup.match !== 'exact') return [];
   const key = toLookupKey(spelling);
-  const spelled = lookup.candidates.flatMap(
-    (candidate) => readingSpelledAs(candidate, key)?.pointed ?? [],
-  );
+  const spelled = lookup.entries.flatMap((entry) => readingSpelledAs(entry, key)?.pointed ?? []);
   return spelled.filter(
     (reading, index) => spelled.findIndex((other) => isSameReading(other, reading)) === index,
   );

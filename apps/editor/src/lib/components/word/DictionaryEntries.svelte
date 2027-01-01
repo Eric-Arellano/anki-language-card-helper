@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { EntryPick } from '@anki-hebrew/card/entry/entry-pick.ts';
 import { INPUT_NAMES } from '@anki-hebrew/card/input-names.ts';
-import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { untrack } from 'svelte';
 import { buildLinkUrl, LINKS, wiktionaryPage } from '#lib/links.ts';
 import { describeError } from '#lib/problem.ts';
@@ -35,15 +35,15 @@ let {
   editing: boolean;
   // While editing, whether the entries show before the learner asks for them.
   startsOpen: boolean;
-  onpick: (candidate: DictionaryCandidate) => void;
+  onpick: (entry: DictionaryEntry) => void;
   onunpick: () => void;
 } = $props();
 
 // Kept across a pick, so Undo and choose another shows the entries again.
 let open = $state(untrack(() => startsOpen));
 
-function summary({ match, candidates }: DictionaryLookup): string {
-  const count = `${candidates.length} ${candidates.length === 1 ? 'entry' : 'entries'}`;
+function summary({ match, entries }: DictionaryLookup): string {
+  const count = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`;
   return `Fill blanks from Wiktionary (${match === 'exact' ? count : `${count}, spelled differently`})`;
 }
 </script>
@@ -52,7 +52,7 @@ function summary({ match, candidates }: DictionaryLookup): string {
   {@const page = wiktionaryPage({
     word,
     verbPast,
-    picked: picked?.candidate,
+    picked: picked?.entry,
     lookup: result,
   })}
   <ExternalLink
@@ -63,9 +63,9 @@ function summary({ match, candidates }: DictionaryLookup): string {
   />
 {/snippet}
 
-{#snippet candidateList(candidates: DictionaryCandidate[])}
+{#snippet entryList(entries: DictionaryEntry[])}
   <EntryChoices
-    entries={candidates.map((candidate) => ({ candidate, definition: candidate.definitions[0] }))}
+    entries={entries.map((entry) => ({ entry, definition: entry.definitions[0] }))}
     {onpick}
   />
 {/snippet}
@@ -91,7 +91,7 @@ function summary({ match, candidates }: DictionaryLookup): string {
             ? 'Filled in the blanks from Wiktionary:'
             : 'Filled in from Wiktionary:'}
         </span>
-        <EntryHeadline candidate={picked.candidate} />
+        <EntryHeadline entry={picked.entry} />
         <span class="ms-auto flex flex-wrap items-center gap-2">
           {@render wiktionaryLink(undefined)}
           <button type="button" class="text-sm" onclick={onunpick}>Undo and choose another</button>
@@ -111,7 +111,7 @@ function summary({ match, candidates }: DictionaryLookup): string {
           others={result.others}
           {onpick}
         />
-      {:else if result.candidates.length === 0}
+      {:else if result.entries.length === 0}
         <p class="flex flex-wrap items-center gap-2">
           <span class="hint">
             Wiktionary has no entry for <bdi lang="he">{word.trim()}</bdi>. Choose a part of speech
@@ -129,7 +129,7 @@ function summary({ match, candidates }: DictionaryLookup): string {
               Picking an entry keeps everything already filled in. Where Wiktionary differs, you can
               choose its value beside the input.
             </p>
-            {@render candidateList(result.candidates)}
+            {@render entryList(result.entries)}
           </details>
           {@render wiktionaryLink(result)}
         </div>
@@ -146,7 +146,7 @@ function summary({ match, candidates }: DictionaryLookup): string {
           </span>
           {@render wiktionaryLink(result)}
         </p>
-        {@render candidateList(result.candidates)}
+        {@render entryList(result.entries)}
       {/if}
     {:catch error}
       <ErrorMessage

@@ -29,7 +29,7 @@ export type IndexReply = { rows: IndexRow[] };
 
 export type QueryEntries = (query: EntryQuery) => Promise<IndexReply>;
 
-export type Entry = {
+export type IndexedEntry = {
   id: number;
   word: string;
   pos: string;
@@ -38,7 +38,7 @@ export type Entry = {
   facts: EntryFacts;
 };
 
-function toEntry(row: IndexRow): Entry {
+function toIndexedEntry(row: IndexRow): IndexedEntry {
   return {
     id: row.id,
     word: row.word,
@@ -50,14 +50,18 @@ function toEntry(row: IndexRow): Entry {
 }
 
 /** Each entry `rows` hold once, in the order of its first row. */
-export function uniqueEntries(rows: readonly IndexRow[]): Entry[] {
+export function uniqueEntries(rows: readonly IndexRow[]): IndexedEntry[] {
   return rows
     .filter((row, index) => rows.findIndex((other) => other.id === row.id) === index)
-    .map(toEntry);
+    .map(toIndexedEntry);
 }
 
 /** The entries filed under `key`, those it is the title of first, then in the dictionary's order. */
-export function entriesWithKey(rows: readonly IndexRow[], column: KeyColumn, key: string): Entry[] {
+export function entriesWithKey(
+  rows: readonly IndexRow[],
+  column: KeyColumn,
+  key: string,
+): IndexedEntry[] {
   const filed = rows.filter((row) => row[column] === key);
   const titled = new Set(filed.filter((row) => row.is_title === 1).map((row) => row.id));
   return uniqueEntries(filed).toSorted(
@@ -66,7 +70,7 @@ export function entriesWithKey(rows: readonly IndexRow[], column: KeyColumn, key
 }
 
 /** The entries whose title's lookup key is `titleKey`, in the dictionary's order. */
-export function entriesTitled(rows: readonly IndexRow[], titleKey: string): Entry[] {
+export function entriesTitled(rows: readonly IndexRow[], titleKey: string): IndexedEntry[] {
   return uniqueEntries(rows.filter((row) => row.key === titleKey && row.is_title === 1)).toSorted(
     (a, b) => a.id - b.id,
   );

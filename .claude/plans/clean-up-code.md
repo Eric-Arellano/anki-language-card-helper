@@ -47,7 +47,7 @@ Looked at, and left alone:
   module's parts along.*
 - *Rejected: generating the constants that Python and TypeScript both hold, because a test that compares them is simpler.*
 
-## PR 1: Say “entry” for what the dictionary finds
+## PR 1 (done): Say “entry” for what the dictionary finds
 
 The type is `DictionaryCandidate`, in 29 files, while nearly every function and variable says “entry”: `pickedEntry`,
 `onlyEntryFor`, `entryToAskWith`, `EntryPick.candidate`.
@@ -55,6 +55,8 @@ The type is `DictionaryCandidate`, in 29 files, while nearly every function and 
 - `DictionaryCandidate` becomes `DictionaryEntry`, a lookup's `candidates` become `entries`, and `EntryPick.candidate` becomes
   `entry`.
 - `Entry` in `packages/dictionary/src/entries.ts`, which is a row of the index, becomes `IndexedEntry`.
+- `candidate.ts` becomes `dictionary-entry.ts`, and the tests' `candidates.json` becomes `entries.json`, which
+  `pnpm entries:update` writes.
 
 ## PR 2 (done): Say “learner”, and which words a card type is off for
 

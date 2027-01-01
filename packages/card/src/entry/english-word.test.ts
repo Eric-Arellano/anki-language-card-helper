@@ -28,15 +28,15 @@ describe('englishSpellings', () => {
   });
 });
 
-function shown({ candidate, definition }: EnglishMatch): [string | undefined, string] {
-  return [candidate.pointed, definition];
+function shown({ entry, definition }: EnglishMatch): [string | undefined, string] {
+  return [entry.pointed, definition];
 }
 
 /** The pointed spelling and the definition of each match for what a learner typed. */
 async function matchesFor(typed: string) {
   const spellings = englishSpellings(typed);
-  const candidates = await lookUpEnglish(spellings, localIndex(index));
-  const { exact, others } = englishMatches(spellings, candidates);
+  const entries = await lookUpEnglish(spellings, localIndex(index));
+  const { exact, others } = englishMatches(spellings, entries);
   return { exact: exact.map(shown), others: others.map(shown) };
 }
 

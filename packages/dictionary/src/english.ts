@@ -2,10 +2,10 @@
 
 import { isEnglish } from '@anki-hebrew/hebrew/letters.ts';
 import { toLookupKey } from '@anki-hebrew/hebrew/spelling/keys.ts';
-import { toCandidates } from './candidate.ts';
+import { toDictionaryEntries } from './dictionary-entry.ts';
 import { type QueryEntries, rowsFiledUnder, uniqueEntries } from './entries.ts';
 import { mentionedKeys, senseKeys } from './senses.ts';
-import type { DictionaryCandidate } from './types.ts';
+import type { DictionaryEntry } from './types.ts';
 
 /** How a definition gives some English: as one whole sense, or only as part of what it says. */
 export type EnglishFit = 'sense' | 'mention';
@@ -35,7 +35,10 @@ function toEnglishKeys(senses: readonly string[]): string[] {
 export async function lookUpEnglish(
   spellings: readonly string[],
   queryEntries: QueryEntries,
-): Promise<DictionaryCandidate[]> {
+): Promise<DictionaryEntry[]> {
   const keys = toEnglishKeys(senseKeys(spellings));
-  return toCandidates(queryEntries, uniqueEntries(await rowsFiledUnder(queryEntries, 'key', keys)));
+  return toDictionaryEntries(
+    queryEntries,
+    uniqueEntries(await rowsFiledUnder(queryEntries, 'key', keys)),
+  );
 }

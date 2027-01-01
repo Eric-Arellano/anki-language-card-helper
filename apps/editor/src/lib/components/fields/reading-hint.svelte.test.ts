@@ -15,7 +15,7 @@ vi.mock('#lib/api/dictionary.ts', () => ({ fetchHomographs: vi.fn() }));
 
 const lookup = {
   match: 'exact' as const,
-  candidates: [realEntry('ספר', 'noun'), realEntry('ספר', 'verb'), realEntry('ספר', 'noun', 'סַפָּר')],
+  entries: [realEntry('ספר', 'noun'), realEntry('ספר', 'verb'), realEntry('ספר', 'noun', 'סַפָּר')],
   titleHasEntry: true,
 };
 

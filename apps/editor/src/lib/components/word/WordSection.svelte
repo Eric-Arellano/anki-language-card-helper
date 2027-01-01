@@ -65,7 +65,7 @@ const infinitives = $derived(lookup.choices.infinitives);
       {#if lookup.picked !== undefined && infinitives !== undefined}
         <InfinitiveChoices
           {label}
-          verb={lookup.picked.candidate.pointed ?? lookup.picked.candidate.title}
+          verb={lookup.picked.entry.pointed ?? lookup.picked.entry.title}
           {infinitives}
           bind:word={inputs.word}
           bind:wordPointed={inputs.wordPointed}

@@ -1,13 +1,13 @@
 import { realEntries, realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
-import type { DictionaryCandidate, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
 import { describe, expect, test } from 'vitest';
 import { onlyEntryFor } from './own-entry.ts';
 
 const kelev = realEntry('כלב', 'noun');
 const amar = realEntry('אמר', 'verb');
 
-function found(...candidates: DictionaryCandidate[]): DictionaryLookup {
-  return { match: 'exact', candidates, titleHasEntry: true };
+function found(...entries: DictionaryEntry[]): DictionaryLookup {
+  return { match: 'exact', entries, titleHasEntry: true };
 }
 
 test('finds the entry with the word’s niqqud and part of speech', () => {

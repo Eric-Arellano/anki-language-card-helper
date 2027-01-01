@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { emptyCardDraft } from '@anki-hebrew/card/draft.ts';
-import { pickEntry as pickCandidate } from '@anki-hebrew/card/entry/entry-pick.ts';
+import { pickEntry as fillFromEntry } from '@anki-hebrew/card/entry/entry-pick.ts';
 import { realEntry } from '@anki-hebrew/dictionary/testing/real-entries.ts';
 import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebrew.json' with {
   type: 'json',
@@ -195,7 +195,7 @@ describe('CardEditor', () => {
     test('still shows the entry, which can be undone', async () => {
       stubAddon({ lookup: foundInDictionary(kelevEntry) });
       const draft = emptyCardDraft();
-      const { inputs, picked } = pickCandidate({ ...draft.inputs, word: 'כלבים' }, kelevEntry, {
+      const { inputs, picked } = fillFromEntry({ ...draft.inputs, word: 'כלבים' }, kelevEntry, {
         onlyBlanks: false,
       });
       renderEditor({ restoredWord: { draft: { ...draft, inputs }, picked } });

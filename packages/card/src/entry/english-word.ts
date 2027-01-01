@@ -5,7 +5,7 @@
 
 import { englishFit } from '@anki-hebrew/dictionary/english.ts';
 import { senseKeys } from '@anki-hebrew/dictionary/senses.ts';
-import type { DictionaryCandidate } from '@anki-hebrew/dictionary/types.ts';
+import type { DictionaryEntry } from '@anki-hebrew/dictionary/types.ts';
 import { englishSingulars } from '../english-plural.ts';
 import { isRareSense } from '../meanings/rare-senses.ts';
 
@@ -52,7 +52,7 @@ function singularPhrases(phrase: string): string[] {
 }
 
 /** A word whose definition gives the English, and that definition. */
-export type EnglishMatch = { candidate: DictionaryCandidate; definition: string };
+export type EnglishMatch = { entry: DictionaryEntry; definition: string };
 
 /** `exact` has the English as a whole everyday sense. `others` only mention it, or are rare or names. */
 export type EnglishMatches = { exact: EnglishMatch[]; others: EnglishMatch[] };
@@ -65,17 +65,17 @@ const MENTION = 2;
 type RankedMatch = EnglishMatch & { rank: number; spelling: number; sense: number };
 
 /**
- * Those of `candidates` that `spellings` find, each with the definition that gives the English best.
+ * Those of `entries` that `spellings` find, each with the definition that gives the English best.
  * The closest spelling comes first, then the word with that meaning nearest the top of its entry.
  */
 export function englishMatches(
   spellings: readonly string[],
-  candidates: readonly DictionaryCandidate[],
+  entries: readonly DictionaryEntry[],
 ): EnglishMatches {
-  const matches = candidates
+  const matches = entries
     // Wiktionary defines a root as it does a word, but nobody says one.
     .filter(({ wiktionaryPartOfSpeech }) => wiktionaryPartOfSpeech !== 'root')
-    .flatMap((candidate) => bestMatch(spellings, candidate) ?? [])
+    .flatMap((entry) => bestMatch(spellings, entry) ?? [])
     .toSorted(compareMatches);
   return {
     exact: matches.filter(({ rank }) => rank === EVERYDAY_SENSE).map(withoutRank),
@@ -83,33 +83,26 @@ export function englishMatches(
   };
 }
 
-function withoutRank({ candidate, definition }: RankedMatch): EnglishMatch {
-  return { candidate, definition };
+function withoutRank({ entry, definition }: RankedMatch): EnglishMatch {
+  return { entry, definition };
 }
 
-function bestMatch(
-  spellings: readonly string[],
-  candidate: DictionaryCandidate,
-): RankedMatch | undefined {
-  return candidate.definitions
+function bestMatch(spellings: readonly string[], entry: DictionaryEntry): RankedMatch | undefined {
+  return entry.definitions
     .flatMap((definition, sense) =>
       spellings.flatMap((english, spelling): RankedMatch[] => {
-        const rank = rankOf(candidate, definition, english);
-        return rank === undefined ? [] : [{ candidate, definition, rank, spelling, sense }];
+        const rank = rankOf(entry, definition, english);
+        return rank === undefined ? [] : [{ entry, definition, rank, spelling, sense }];
       }),
     )
     .toSorted(compareMatches)[0];
 }
 
-function rankOf(
-  candidate: DictionaryCandidate,
-  definition: string,
-  english: string,
-): number | undefined {
+function rankOf(entry: DictionaryEntry, definition: string, english: string): number | undefined {
   const fit = englishFit(definition, english);
   if (fit === undefined) return undefined;
   if (fit === 'mention') return MENTION;
-  return candidate.wiktionaryPartOfSpeech === 'name' || isRareSense(definition)
+  return entry.wiktionaryPartOfSpeech === 'name' || isRareSense(definition)
     ? RARE_SENSE_OR_NAME
     : EVERYDAY_SENSE;
 }
