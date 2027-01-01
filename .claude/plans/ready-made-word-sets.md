@@ -39,7 +39,7 @@ What others' terms allow, read the same day:
 | Forvo | No. It reportedly replaced its Creative Commons license with a stricter one in 2019. Its license page refused my request, so I haven't read it. |
 
 Tried in throwaway collections on Anki 26.09.5, at the 10 minutes a day that a learner starts with, with every card
-answered right, and with the preset that `bring-up-writing-cards-early.md` makes:
+answered right, and with the preset that `deck_options.py` makes:
 
 - **A big set buries the words that a learner types next.** Anki shows new cards in the order they were added. With four
   sets of 20 words, 5 words typed on day 3 first came up on day 40.
