@@ -13,7 +13,11 @@ export type DictionaryNoun = {
   plurals: string[];
   feminineSingulars: string[];
   femininePlurals: string[];
+  // The first definition in a feminine's own entry, for each feminine that has one.
+  feminineDefinitions: FeminineDefinition[];
 };
+
+export type FeminineDefinition = { feminine: string; definition: string };
 
 export type DictionaryAdjective = {
   feminineSingulars: string[];

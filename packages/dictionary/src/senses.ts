@@ -90,11 +90,14 @@ export function senseKeys(meanings: readonly string[]): string[] {
 // Stands in for each character of an aside, so that nothing inside one reads as the end of a sense.
 const MASK = '\uFFFC';
 
+// An aside after a Hebrew word is about that word, as in `blue, a darker shade than תְּכֵלֶת (tchélet)`.
+const ENDS_IN_HEBREW = /[\u0590-\u05FF]$/;
+
 /**
  * `meaning` with `reword` applied to its first sense, and its other senses left out. Labels, asides and
  * an explanation stay where they were, since they may be all that tells two words apart: `(colloquial)
  * car`, or `time: an instance`. The first sense keeps its own asides, or else those that end the list,
- * which may be about every sense, as in `infant, baby (male)`.
+ * which may be about every sense, as in `infant, baby (male)`, unless they follow a Hebrew word.
  */
 export function rewordFirstSense(meaning: string, reword: (sense: string) => string): string {
   const text = tidySpaces(meaning).replace(/\.$/, '');
@@ -110,7 +113,7 @@ export function rewordFirstSense(meaning: string, reword: (sense: string) => str
   const sense = text.slice(start, start + withoutLastAsides(first).length);
   if (sense === '') return text;
 
-  const asides = [first, senses]
+  const asides = (ENDS_IN_HEBREW.test(withoutLastAsides(senses)) ? [first] : [first, senses])
     .map((part) => text.slice(start + withoutLastAsides(part).length, start + part.length).trim())
     .find((found) => found !== '');
   const reworded = reword(TWO_WORDS.exec(sense)?.[1] ?? sense);

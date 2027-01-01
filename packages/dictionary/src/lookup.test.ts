@@ -74,6 +74,7 @@ describe('lookUp', () => {
             feminineSingulars: ['כַּלְבָּה'],
             // From כלבה's own entry.
             femininePlurals: ['כְּלָבוֹת'],
+            feminineDefinitions: [{ feminine: 'כַּלְבָּה', definition: 'dog (female), bitch' }],
           },
         },
         // כלבה's entry, by its masculine form.
@@ -205,14 +206,26 @@ describe('lookUp', () => {
       ]);
     });
 
-    test('takes the feminine plural only from the feminine that names it', async () => {
+    test('takes the feminine’s plural and definition only from the feminine that names it', async () => {
       // Not חֲתֻלּוֹת, the plural of חֲתֻלָּה, “swaddling band”.
       expect(await entry('חתול', 'חָתוּל')).toHaveProperty('noun', {
         gender: { gender: 'm', pluralOnly: false },
         plurals: ['חֲתוּלִים'],
         feminineSingulars: ['חֲתוּלָה'],
         femininePlurals: ['חֲתוּלוֹת'],
+        feminineDefinitions: [{ feminine: 'חֲתוּלָה', definition: 'female cat' }],
       });
+    });
+
+    test('gives no definition of a feminine whose entries define it differently', async () => {
+      const changed = await changedIndex((db) => {
+        // Has חֲתֻלָּה, “swaddling band”, name חָתוּל as its masculine too.
+        db.exec(`UPDATE entries SET facts = json_set(facts, '$.masculines', json('["חָתוּל"]'))
+                 WHERE word = 'חתולה'`);
+      });
+      const chatul = (await look('חתול', changed)).entries.find((found) => found.title === 'חתול');
+      expect(chatul).toHaveProperty('noun.feminineDefinitions', []);
+      changed.remove();
     });
 
     test('gives a canonical form without niqqud no pointed spelling', async () => {
@@ -221,7 +234,7 @@ describe('lookUp', () => {
       ]);
     });
 
-    test('without a pointed spelling of its own, takes no feminine plural from the feminine', async () => {
+    test('without a pointed spelling of its own, takes nothing from the feminine’s entry', async () => {
       const changed = await changedIndex((db) => {
         db.exec("UPDATE entries SET pointed = NULL WHERE pointed = 'חָתוּל'");
       });
@@ -231,6 +244,7 @@ describe('lookUp', () => {
         plurals: ['חֲתוּלִים'],
         feminineSingulars: ['חֲתוּלָה'],
         femininePlurals: [],
+        feminineDefinitions: [],
       });
       changed.remove();
     });

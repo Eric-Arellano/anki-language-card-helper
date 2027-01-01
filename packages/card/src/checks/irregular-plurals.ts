@@ -13,6 +13,8 @@ export function irregularPlurals(
   noun: NounDraft,
   wordPointed: string,
   meanings: readonly MeaningLine[],
+  // What the feminine's own entry says it means, or blank.
+  feminineEnglish: string,
 ): TrickyFormOffer[] {
   if (noun.gender === undefined || noun.pluralOnly) return [];
   // The first meaning is the one the card leads with.
@@ -32,7 +34,7 @@ export function irregularPlurals(
             singular: noun.feminine,
             plural: noun.femininePlural,
             gender: 'f' as const,
-            english: '',
+            english: feminineEnglish,
           },
         ]
       : []),

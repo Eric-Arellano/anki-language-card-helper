@@ -10,11 +10,14 @@ export function isSamePointedText(a: string, b: string): boolean {
 // the dots over and under a letter.
 const CHANT_AND_STRESS = /[\u0591-\u05AF\u05BD\u05BF\u05C4\u05C5]/g;
 
-// What two pointings of one word may differ in. Unicode has a qamats qatan and a vav's holam haser
-// of their own, which most sources write as a plain qamats and holam. And a source may point the
-// ktiv male spelling, whose vowel letters another leaves out: `שָׁחוֹר` and `שָׁחֹר`, `שׁוּלְחָן` and
-// `שֻׁלְחָן`, `דִּיבֵּר` and `דִּבֵּר`. A ו followed straight by a dagesh is a shuruk, as in `plural.ts`.
-function toReadingKey(pointed: string): string {
+/**
+ * `pointed` as it is read aloud, for comparing and never for display. It leaves out what two pointings of
+ * one word may differ in. Unicode has a qamats qatan and a vav's holam haser of their own, which most
+ * sources write as a plain qamats and holam. And a source may point the ktiv male spelling, whose vowel
+ * letters another leaves out: `שָׁחוֹר` and `שָׁחֹר`, `שׁוּלְחָן` and `שֻׁלְחָן`, `דִּיבֵּר` and `דִּבֵּר`. A ו followed
+ * straight by a dagesh is a shuruk, as in `plural.ts`.
+ */
+export function toReadingKey(pointed: string): string {
   return (
     withoutDirectionControls(pointed)
       .normalize('NFC')

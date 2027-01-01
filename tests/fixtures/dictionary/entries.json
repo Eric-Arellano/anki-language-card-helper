@@ -19,7 +19,13 @@
       },
       "plurals": ["כְּלָבִים"],
       "feminineSingulars": ["כַּלְבָּה"],
-      "femininePlurals": ["כְּלָבוֹת"]
+      "femininePlurals": ["כְּלָבוֹת"],
+      "feminineDefinitions": [
+        {
+          "feminine": "כַּלְבָּה",
+          "definition": "dog (female), bitch"
+        }
+      ]
     }
   },
   {
@@ -38,7 +44,8 @@
       },
       "plurals": ["שֻׁלְחָנוֹת"],
       "feminineSingulars": [],
-      "femininePlurals": []
+      "femininePlurals": [],
+      "feminineDefinitions": []
     }
   },
   {
@@ -57,7 +64,8 @@
       },
       "plurals": [],
       "feminineSingulars": [],
-      "femininePlurals": []
+      "femininePlurals": [],
+      "feminineDefinitions": []
     }
   },
   {
@@ -76,7 +84,8 @@
       },
       "plurals": ["כְּנָפוֹת", "כְּנָפַיִם"],
       "feminineSingulars": [],
-      "femininePlurals": []
+      "femininePlurals": [],
+      "feminineDefinitions": []
     }
   },
   {
@@ -95,7 +104,8 @@
       },
       "plurals": ["רַמְקוֹלִים"],
       "feminineSingulars": [],
-      "femininePlurals": []
+      "femininePlurals": [],
+      "feminineDefinitions": []
     }
   },
   {
@@ -351,7 +361,8 @@
       },
       "plurals": ["סְפָרִים"],
       "feminineSingulars": [],
-      "femininePlurals": []
+      "femininePlurals": [],
+      "feminineDefinitions": []
     }
   },
   {
@@ -395,7 +406,8 @@
       },
       "plurals": [],
       "feminineSingulars": [],
-      "femininePlurals": []
+      "femininePlurals": [],
+      "feminineDefinitions": []
     }
   },
   {
@@ -460,7 +472,8 @@
       },
       "plurals": ["דּוֹקְטוֹרִים"],
       "feminineSingulars": ["דּוֹקְטוֹרִית"],
-      "femininePlurals": []
+      "femininePlurals": [],
+      "feminineDefinitions": []
     }
   },
   {
@@ -480,7 +493,8 @@
       },
       "plurals": ["רוֹפְאִים"],
       "feminineSingulars": ["רוֹפְאָה"],
-      "femininePlurals": []
+      "femininePlurals": [],
+      "feminineDefinitions": []
     }
   },
   {
@@ -500,7 +514,8 @@
       },
       "plurals": ["צָרוֹת"],
       "feminineSingulars": [],
-      "femininePlurals": []
+      "femininePlurals": [],
+      "feminineDefinitions": []
     }
   },
   {
@@ -520,7 +535,8 @@
       },
       "plurals": ["צָרוֹת"],
       "feminineSingulars": [],
-      "femininePlurals": []
+      "femininePlurals": [],
+      "feminineDefinitions": []
     }
   },
   {

@@ -35,22 +35,31 @@ const { shown } = $derived(trickyFormsState);
   <bdi lang="he" class="text-xl">{text}</bdi>
 {/snippet}
 
-{#snippet why(form: string, { kind, singular }: TrickyFormReason)}
-  {#if kind === 'changed-stem'}
+{#snippet why(form: string, reason: TrickyFormReason)}
+  {#if 'masculine' in reason}
+    {@render hebrew(form)}
+    {#if reason.kind === 'first-vowel'}
+      starts with a different vowel from {@render hebrew(reason.masculine)}.
+    {:else}
+      is said with “u”, but
+      {@render hebrew(reason.masculine)}
+      is said with “o”.
+    {/if}
+  {:else if reason.kind === 'changed-stem'}
     {@render hebrew(form)}
     isn't just
-    {@render hebrew(singular)}
+    {@render hebrew(reason.singular)}
     with a plural ending.
   {:else}
-    {@const isMasculine = kind === 'masculine-with-ot'}
+    {@const isMasculine = reason.kind === 'masculine-with-ot'}
     {@render hebrew(form)}
     ends in <bdi lang="he">{isMasculine ? '־ות' : '־ים'}</bdi>, like most
     {isMasculine ? 'feminine' : 'masculine'}
     plurals, but
-    {#if isSamePointedText(singular, wordPointed.trim())}
+    {#if isSamePointedText(reason.singular, wordPointed.trim())}
       the word
     {:else}
-      {@render hebrew(singular)}
+      {@render hebrew(reason.singular)}
     {/if}
     is {isMasculine ? 'masculine' : 'feminine'}.
   {/if}

@@ -20,6 +20,7 @@ import {
 import { onlyEntryFor } from '@anki-hebrew/card/entry/own-entry.ts';
 import { NO_CHOICES, type PrefillChoices } from '@anki-hebrew/card/entry/prefill.ts';
 import { hebrewWord } from '@anki-hebrew/card/inputs.ts';
+import { filledMeanings } from '@anki-hebrew/card/meanings/filled.ts';
 import { lookUpEnglish } from '@anki-hebrew/dictionary/english.ts';
 import { lookUp } from '@anki-hebrew/dictionary/lookup.ts';
 import type { DictionaryEntry, DictionaryLookup } from '@anki-hebrew/dictionary/types.ts';
@@ -53,6 +54,39 @@ export function createWordLookup({
     if (picked !== undefined) return undefined;
     return draft.inputs.word.trim() || undefined;
   }, lookUpTyped);
+  // Kept once it comes, for a word in Anki, whose learner has no need to pick its entry.
+  let answer: WordAnswer | undefined = $state.raw();
+  $effect(() => {
+    let superseded = false;
+    search.current?.then(
+      (found) => {
+        if (!superseded) answer = found;
+      },
+      () => {
+        // The word's own section says that the lookup failed.
+      },
+    );
+    return () => {
+      superseded = true;
+    };
+  });
+
+  function entryAmong(
+    found: WordAnswer | undefined,
+    meanings: readonly string[],
+  ): DictionaryEntry | undefined {
+    return found?.language === 'hebrew'
+      ? onlyEntryFor(found, { ...draft.inputs, meanings })
+      : undefined;
+  }
+
+  const entry = $derived.by(() => {
+    if (picked !== undefined || !isInAnki()) return picked?.entry;
+    return entryAmong(
+      answer,
+      filledMeanings(draft.inputs.meanings).map(({ english }) => english),
+    );
+  });
   const deckWords = $derived([hebrewWord(draft.inputs), ...(picked ? [picked.entry.title] : [])]);
 
   return {
@@ -71,17 +105,18 @@ export function createWordLookup({
     },
 
     /**
-     * The entry to ask Claude about the word with: the one picked, or for a word in Anki, the only one
-     * that fits it and the English `meanings` on its card. A new word's learner still has the entries in
-     * front of them to pick from.
+     * The word's own entry: the one picked, or for a word in Anki, the only one that fits it and the
+     * English on its card. A new word's learner still has the entries in front of them to pick from.
      */
+    get entry(): DictionaryEntry | undefined {
+      return entry;
+    },
+
+    /** `entry` to ask Claude about the word with, for these `meanings`, once Wiktionary has answered. */
     async entryToAskWith(meanings: readonly string[]): Promise<DictionaryEntry | undefined> {
       if (picked !== undefined || !isInAnki()) return picked?.entry;
       try {
-        const answer = await search.current;
-        return answer?.language === 'hebrew'
-          ? onlyEntryFor(answer, { ...draft.inputs, meanings })
-          : undefined;
+        return entryAmong(await search.current, meanings);
       } catch {
         // The word's own section says that the lookup failed.
         return undefined;

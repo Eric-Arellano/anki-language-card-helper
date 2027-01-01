@@ -1,3 +1,4 @@
+import type { ChangedFeminine } from '@anki-hebrew/hebrew/feminine.ts';
 import type { PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
 import type { IrregularPlural } from '@anki-hebrew/hebrew/plural.ts';
 import type { Attachment } from './attachments.ts';
@@ -20,8 +21,10 @@ export type TrickyFormOffer = {
   answer: string;
 };
 
-/** Why a form is hard to guess. `singular` is the word, or the feminine the plural belongs to. */
-export type TrickyFormReason = { kind: IrregularPlural; singular: string };
+/** Why a form is hard to guess. */
+export type TrickyFormReason =
+  // `singular` is the word, or the feminine the plural belongs to.
+  { kind: IrregularPlural; singular: string } | { kind: ChangedFeminine; masculine: string };
 
 /** The note type has room for two. */
 export type TrickyForms = [TrickyForm, TrickyForm];

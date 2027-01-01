@@ -63,7 +63,7 @@ function start(
   const { anki, calls } = fakeAnki({ findNotes: foundNotes ?? (() => []) });
   let trickyForms: ReturnType<typeof createTrickyForms> | undefined;
   stop = $effect.root(() => {
-    trickyForms = createTrickyForms({ draft, held: () => held, anki });
+    trickyForms = createTrickyForms({ draft, held: () => held, entry: () => undefined, anki });
   });
   flushSync();
   if (trickyForms === undefined) throw new Error('The effect never ran');
