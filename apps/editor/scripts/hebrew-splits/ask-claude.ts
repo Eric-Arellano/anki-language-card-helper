@@ -9,7 +9,8 @@
 // folder that all worktrees share, so an answer outlives a branch that never lands.
 //
 // A change to a prompt leaves the verdicts as they are. To judge again with the new one, put back `[]` in
-// `verdicts.json`. An answer that was refused, cut off or unreadable gives no verdict, and is saved too,
+// `verdicts.json`. That also loses the verdicts corrected by hand, such as “call”, whose split lacked שיחה, so
+// compare the two lists in git. An answer that was refused, cut off or unreadable gives no verdict, and is saved too,
 // since it was billed and would likely come out the same.
 //
 // `--pay` keeps its name, which `.claude/settings.json` matches to ask before a billed run.

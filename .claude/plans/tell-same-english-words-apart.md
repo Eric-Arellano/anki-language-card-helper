@@ -46,12 +46,12 @@ Measured on 2026-12-30, on the same deck, the local index and a public list of t
 - **Labels were the only brackets in my deck that hid a clash.** The other brackets do tell the words apart, as for boat,
   road, this and nurse. The three cars say only “(formal)”, “(colloquial)” and “(neutral register)”. Now that
   `asidesTellApart` ignores such a label, they name each other once one is saved.
-- **930 English meanings belong to two or more of the common Hebrew words**, those among the 5,000 most frequent
-  spellings. In a sample of about 45, by my reading, 1 in 5 was a real split, so a list of them has about 200 entries.
-- **The Hebrew index has some of the splits that the English tables miss**, such as four verbs for “to wear” and
-  “to win (a prize)” for לזכות. It lacks לבקש under “to ask”.
-- **The index is too noisy to show as it is.** The other words with brackets that differ showed for 37 of my 115 words,
-  and by my reading about 15 were useful.
+
+Measured on 2027-01-01, when the list was made:
+
+- **It has 238 splits**, of 1,071 English meanings that were asked about, for $2.35. By one reading of them all, nearly
+  every one is right. Three more were taken out by hand, as “call” was, which lacked שיחה.
+- **Of 12 wrong entries written to test the second request, it caught all 12**, such as חמור for “serious (a medical condition)”.
 
 ## Decisions
 
@@ -110,60 +110,24 @@ Measured on 2026-12-30, on the same deck, the local index and a public list of t
 - **The form says when Hebrew has another word, in one quiet line under the meaning.** It is never amber, since nothing
   is wrong. It isn't on the cards, where the meaning's own words do the job. It shows at most three words, and none
   that the deck's notice already names.
-- **The line comes from a list of our own, checked in**, of about 200 splits between common words. The learner's page only
-  reads it. *Rejected: a second dictionary file from Wiktionary's English entries, because it adds a download, a license, a
-  release step and an index table for one gray line. Rejected: every Hebrew word with the same English, because it is mostly
+- **The line comes from a list of our own, checked in**, `hebrew-splits/verdicts.json`. The learner's page
+  only reads it. *Rejected: a second dictionary file from Wiktionary's English entries, because it adds a download, a
+  license, a release step and an index table for one gray line. Rejected: every Hebrew word with the same English, because it is mostly
   noise and says nothing of the difference.*
-- **A developer's script makes the list, and Claude judges it.** The script finds the candidates in the index, and Claude
-  says which are real splits. Claude's answers vary from run to run, so what is stable is the list: a later run asks only
-  about candidates that are new or changed.
-- **Claude judges one English meaning per request**, since it does better with one thing to think about. *Rejected: a Claude
-  Code skill, because its context fills with the other words, and each session would judge differently.*
 - **An entry ships when two separate requests to Claude agree on it**, with Wiktionary's definitions in front of both. No
   fluent speaker is available. The line only advises, and Claude already writes such brackets for a learner with a key.
-  When in doubt an entry is left out.
+  When in doubt an entry is left out. A correction by hand stays, since a later run asks only about what is new or
+  changed.
 
-## PR 1: A script that makes the list of splits
-
-It has two commands, so that what the free one finds can be read before paying for the other:
-
-1. **`pnpm hebrew-splits:find-candidates`** reads the index and the list of frequent spellings, which I put
-   in `data/`. For each English sense, by `senseKeys`, that two or more common words give, it writes the words and their
-   definitions to `data/`. Rare senses are left out, by `isRareSense`. The same input always gives the same file.
-2. **`pnpm hebrew-splits:ask-claude`** asks Claude about each candidate that has no verdict yet: a split, synonyms,
-   or neither. For a split, Claude gives each word's brackets, and may add an everyday word that the candidate lacks, such
-   as לבקש for “to ask”. A second request, which doesn't see the first one's reasons, then checks each split. Whatever it
-   disputes is recorded as neither.
-
-- **The verdicts are one checked-in file**, a line per English meaning, with a hash of what Claude was asked. That includes
-  synonyms and neither, or each run would pay for them again. The page reads only the splits. The brackets are our own
-  words, so no Wiktionary text lands in git.
-- **What keeps it cheap**:
-  - The Batch API, at half price, since no one is waiting. Most of the cost is what Claude writes, which caching doesn't
-    help.
-  - The instructions come first and are the same in every request, with `cache_control` and a 1-hour lifetime. Within a
-    batch, cache hits aren't guaranteed, so the run prints how many it got.
-  - Only a split gets the second request.
-  - It prints an estimate and stops unless given `--yes`. `--limit 40` tries a sample.
-  - The batch's ID is saved in `data/`, so a run that was interrupted picks up its answers rather than paying again.
-- **A sample of 40 decides whether the list is made at all.** I read its verdicts before the full run is paid for or PR 2 is
-  started. If fewer than about 3 in 4 of its splits would help a learner, even after a change to the prompt, drop the list and
-  PR 2.
-- A full run is very roughly $5 to $10 with Opus at medium effort, as the app uses. Run 40 first, read them, and work out
-  the real cost from that. **Both cost money, so ask me first.**
-- A batch can't take `fallbacks`, so its settings are `REQUEST_SETTINGS` without that and its beta. A refused, failed or
-  unreadable answer is recorded nowhere, so the next run asks again.
-- The script lives in `apps/editor/scripts/`, which may import both the index and `packages/claude`. `.claude/settings.json`
-  asks before `pnpm hebrew-splits:ask-claude`, as it does before `pnpm eval`. The README says when to run both: after a
-  new dictionary.
-- Tests: the candidates from the fixture dictionary, which ones a second run asks about, and what each pair of answers
-  records. One test reads the checked-in file: each split has two or more words, and `asidesTellApart` holds between any
-  two of them. The script itself drops a word that isn't in the index, since CI has no index.
-
-## PR 2: Say when Hebrew has another word
+## PR 1: Say when Hebrew has another word
 
 - A line under the meaning, beside `OtherWords.svelte`'s: “Hebrew has another word for “to ask”: לבקש, for a favor.” It
   shows when the list has the learner's word under that English.
+- What the list holds, in `verdicts.ts`:
+  - Most of its entries aren't splits, and are there only for the script, so the page shouldn't have to load those.
+  - Eight splits have more than three words, such as “to wear”, and the line shows at most three.
+  - A word may be missing from the dictionary, as להשכיר is, so nothing may count on looking one up.
+  - Words are unpointed. “Plague” has דבר, which a beginner knows as “thing”.
 - When the meaning has no brackets, a button beside it adds the list's: “Use “to ask (a question)””. So the learner needn't
   know how the words differ.
 - **The cards name the other word of a split when the deck has both**, though their English there differs. My deck has רחוב as
@@ -171,6 +135,12 @@ It has two commands, so that what the free one finds can be read before paying f
   tricky form. A meaning names the list's words for its own English, and brackets still win, as they do in `otherWordsFor`.
   - The search has to find the list's words by their Hebrew, since `findSameMeaningNotes` goes by the English. Adding or saving
     כביש has to update רחוב too, by `changesToOtherNotes`.
+  - **Open:** the list has neither “street” nor “road”, which Claude judged not to be splits. So it doesn't cover the pair above
+    unless someone adds it by hand. Without that, count how many pairs in my deck this would name before building it.
+  - **Open:** how to tell that a note found by its Hebrew is that word in that sense. The deck's שיעור is “lesson”, which
+    “rate” shouldn't name, though its שיעור is on the list.
+  - **Open:** what the back says. “also כביש” under “street” would teach that both are right, which is so of synonyms but not of a
+    split.
   - The deck's notice lists a word named this way, so the line about another word leaves it out.
   - *Rejected: comparing with Wiktionary's definitions of the deck's words instead. All of them added 5 names to my 115
     words, such as “not ילדה” under “woman”, and only כביש was useful. The first definition alone added just כביש, but it
@@ -183,7 +153,6 @@ It has two commands, so that what the free one finds can be read before paying f
 - Every PR: `pnpm lint && pnpm check && pnpm test`.
 - Each PR that changes the editor: the screenshot specs of `meanings`, `examples` or `save`,
   looking at each new image. Each PR that changes the site: `pnpm site`, at a phone's width too.
-- For PR 1, read every verdict in the sample of 40. About 8 of them will be splits, so try more if they don't settle it.
 
 ## Left out
 

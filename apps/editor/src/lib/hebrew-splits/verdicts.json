@@ -1,1 +1,3059 @@
-[]
+[
+  { "english": "ability", "askedAbout": "2e1773b7cfad9184", "verdict": "neither" },
+  {
+    "english": "about",
+    "askedAbout": "d8ecdee401605658",
+    "verdict": "split",
+    "words": [
+      { "word": "על", "part": "a topic, like a story" },
+      { "word": "בערך", "part": "a rough number or amount" }
+    ]
+  },
+  { "english": "above", "askedAbout": "33e2f8ba1291f797", "verdict": "neither" },
+  { "english": "absolute", "askedAbout": "25824f7b02589745", "verdict": "neither" },
+  {
+    "english": "accidentally",
+    "askedAbout": "6256eb98cacb04b4",
+    "verdict": "split",
+    "words": [
+      { "word": "בטעות", "part": "by mistake, like deleting a file" },
+      { "word": "במקרה", "part": "by chance, like discovering something" }
+    ]
+  },
+  { "english": "according to", "askedAbout": "f367565f0544309a", "verdict": "neither" },
+  { "english": "act", "askedAbout": "7a12eaf45ccc8c96", "verdict": "neither" },
+  { "english": "action", "askedAbout": "5c049b95da6c9ca7", "verdict": "neither" },
+  {
+    "english": "actually",
+    "askedAbout": "3860bea844592ebb",
+    "verdict": "split",
+    "words": [
+      { "word": "בעצם", "part": "when correcting yourself or changing your mind" },
+      { "word": "דווקא", "part": "contrary to what someone expects" }
+    ]
+  },
+  { "english": "additionally", "askedAbout": "b38b98b447938de2", "verdict": "neither" },
+  { "english": "adequate", "askedAbout": "a150ec677cf8bf4b", "verdict": "neither" },
+  { "english": "adjacent", "askedAbout": "42401f9b0cf23a04", "verdict": "neither" },
+  { "english": "advantage", "askedAbout": "873e19c67be109db", "verdict": "neither" },
+  { "english": "after", "askedAbout": "6a21d72268d746c4", "verdict": "synonyms" },
+  { "english": "again", "askedAbout": "3b567b51c575df7b", "verdict": "neither" },
+  { "english": "against", "askedAbout": "a85c79c7ce0ce73a", "verdict": "neither" },
+  { "english": "age", "askedAbout": "e27eff4b92d28eef", "verdict": "neither" },
+  { "english": "ahead", "askedAbout": "30bf5a0be8545c66", "verdict": "neither" },
+  { "english": "air", "askedAbout": "1482747cf0fbb2ea", "verdict": "neither" },
+  { "english": "alas", "askedAbout": "a26abf5a48dc9ef2", "verdict": "neither" },
+  { "english": "allowed", "askedAbout": "12d9ceb9fa75597c", "verdict": "neither" },
+  { "english": "alone", "askedAbout": "955cc2271870f529", "verdict": "neither" },
+  { "english": "also", "askedAbout": "d24f3d16cea0ef94", "verdict": "neither" },
+  { "english": "among", "askedAbout": "d9be883a61b9ba76", "verdict": "neither" },
+  {
+    "english": "amount",
+    "askedAbout": "8918528874c34c4c",
+    "verdict": "split",
+    "words": [
+      { "word": "כמות", "part": "of water or food" },
+      { "word": "סכום", "part": "of money" }
+    ]
+  },
+  {
+    "english": "another",
+    "askedAbout": "f6c2f56aecad8366",
+    "verdict": "split",
+    "words": [
+      { "word": "עוד", "part": "one more, an additional one" },
+      { "word": "אחר", "part": "a different one instead" }
+    ]
+  },
+  { "english": "any", "askedAbout": "b9aa58b6d58839da", "verdict": "neither" },
+  {
+    "english": "anyone",
+    "askedAbout": "f3d0ae917408225b",
+    "verdict": "split",
+    "words": [
+      { "word": "מישהו", "part": "in a question" },
+      { "word": "אף אחד", "part": "like I didn't see anyone" }
+    ]
+  },
+  {
+    "english": "anything",
+    "askedAbout": "69f4c6d72669a407",
+    "verdict": "split",
+    "words": [
+      { "word": "משהו", "part": "in a question" },
+      { "word": "כלום", "part": "after not, like don't want anything" }
+    ]
+  },
+  {
+    "english": "appear",
+    "askedAbout": "4a544b3362794297",
+    "verdict": "split",
+    "words": [
+      { "word": "להיראות", "part": "tired, happy or sick" },
+      { "word": "להופיע", "part": "on a screen or list" }
+    ]
+  },
+  {
+    "english": "appearance",
+    "askedAbout": "05195585d626e102",
+    "verdict": "split",
+    "words": [
+      { "word": "מראה", "part": "how someone or something looks" },
+      { "word": "הופעה", "part": "on stage or on TV" }
+    ]
+  },
+  {
+    "english": "appointment",
+    "askedAbout": "925242889d73754d",
+    "verdict": "split",
+    "words": [
+      { "word": "תור", "part": "with a doctor or hairdresser" },
+      { "word": "פגישה", "part": "a business meeting" }
+    ]
+  },
+  { "english": "approach", "askedAbout": "52a0b35d87c547fb", "verdict": "neither" },
+  { "english": "appropriate", "askedAbout": "f6edf775a6eef104", "verdict": "neither" },
+  { "english": "approximately", "askedAbout": "27b04c273895aa13", "verdict": "synonyms" },
+  {
+    "english": "area",
+    "askedAbout": "44d858ad292c64ec",
+    "verdict": "split",
+    "words": [
+      { "word": "אזור", "part": "a region or part of town" },
+      { "word": "שטח", "part": "size in square meters" }
+    ]
+  },
+  { "english": "army", "askedAbout": "ae7c84b9a90700f8", "verdict": "neither" },
+  {
+    "english": "as",
+    "askedAbout": "dc689ccdd2d9c11e",
+    "verdict": "split",
+    "words": [
+      { "word": "כמו", "part": "comparing, like as big as" },
+      { "word": "כ־", "part": "in a role, like as a teacher" }
+    ]
+  },
+  { "english": "aspect", "askedAbout": "c3e8d541bb9229d7", "verdict": "synonyms" },
+  { "english": "assault", "askedAbout": "c57050f883cb0063", "verdict": "neither" },
+  { "english": "astern", "askedAbout": "f3e8b0868e8f0989", "verdict": "neither" },
+  { "english": "at", "askedAbout": "e8c057a7c0ab9836", "verdict": "neither" },
+  { "english": "at all", "askedAbout": "c05167a7d8b099d5", "verdict": "synonyms" },
+  { "english": "at that time", "askedAbout": "e3434c164b2ea02c", "verdict": "neither" },
+  { "english": "at this place", "askedAbout": "89a67cbf6e2b8031", "verdict": "synonyms" },
+  {
+    "english": "attack",
+    "askedAbout": "982982708fd6683a",
+    "verdict": "split",
+    "words": [
+      { "word": "התקפה", "part": "by an army or sports team" },
+      { "word": "התקף", "part": "medical, like heart or panic" }
+    ]
+  },
+  { "english": "attractive", "askedAbout": "71cb6ae2fc9ec697", "verdict": "neither" },
+  { "english": "author", "askedAbout": "1620d81411bf917d", "verdict": "neither" },
+  {
+    "english": "authority",
+    "askedAbout": "774213e31a2379b2",
+    "verdict": "split",
+    "words": [
+      { "word": "סמכות", "part": "the power to make decisions" },
+      { "word": "רשות", "part": "a government agency" }
+    ]
+  },
+  { "english": "awesome", "askedAbout": "154fe93de62bb2f7", "verdict": "neither" },
+  { "english": "awful", "askedAbout": "ba223b4084164b21", "verdict": "synonyms" },
+  { "english": "baby", "askedAbout": "e4412aac836b7787", "verdict": "neither" },
+  { "english": "back", "askedAbout": "43ccdff296cdb861", "verdict": "neither" },
+  {
+    "english": "backward",
+    "askedAbout": "79fa75f34248b2df",
+    "verdict": "split",
+    "words": [
+      { "word": "אחורה", "part": "moving, like walking or driving" },
+      { "word": "הפוך", "part": "wrong way around, like a shirt" }
+    ]
+  },
+  { "english": "backwards", "askedAbout": "a97bee876541fb4b", "verdict": "synonyms" },
+  {
+    "english": "bad",
+    "askedAbout": "3aca36a7b518a76b",
+    "verdict": "split",
+    "words": [
+      { "word": "רע", "part": "a cruel or evil person" },
+      { "word": "גרוע", "part": "low quality, or unskilled" }
+    ]
+  },
+  { "english": "bargain", "askedAbout": "2c8589fa015eae2c", "verdict": "neither" },
+  { "english": "base", "askedAbout": "18087edc34b781be", "verdict": "neither" },
+  { "english": "battle", "askedAbout": "d6944d78133d8e21", "verdict": "neither" },
+  { "english": "be seen", "askedAbout": "d9cf7c82bdf1c5d6", "verdict": "neither" },
+  { "english": "beat", "askedAbout": "263977f258fb0d38", "verdict": "neither" },
+  { "english": "beautiful", "askedAbout": "2dddcc203f858006", "verdict": "neither" },
+  { "english": "beauty", "askedAbout": "02f64f4793b1c94b", "verdict": "neither" },
+  { "english": "because", "askedAbout": "4a332bcc2be96af4", "verdict": "synonyms" },
+  { "english": "because of", "askedAbout": "0c48046d0963ab63", "verdict": "synonyms" },
+  { "english": "before", "askedAbout": "5d494f439869c85f", "verdict": "neither" },
+  { "english": "beginning", "askedAbout": "c021467ec7b76ff2", "verdict": "neither" },
+  { "english": "behind", "askedAbout": "a7cd7d73a5e2e97f", "verdict": "neither" },
+  { "english": "behold", "askedAbout": "7ec73c4326bfcc38", "verdict": "neither" },
+  { "english": "below", "askedAbout": "2ae9c88131de3352", "verdict": "neither" },
+  { "english": "benefit", "askedAbout": "aaac0b9098290c1e", "verdict": "neither" },
+  { "english": "beside", "askedAbout": "17809e78db55fff4", "verdict": "neither" },
+  { "english": "besides", "askedAbout": "a57b9efc0d2c4666", "verdict": "neither" },
+  { "english": "best", "askedAbout": "ceeb2200a4f1c2d5", "verdict": "neither" },
+  { "english": "better", "askedAbout": "9baa735140d82c5a", "verdict": "neither" },
+  { "english": "bill", "askedAbout": "7c7873548385159f", "verdict": "neither" },
+  { "english": "bird", "askedAbout": "3ca6d9f5a3e0163c", "verdict": "neither" },
+  { "english": "birth", "askedAbout": "3d72909663664c64", "verdict": "neither" },
+  { "english": "bit", "askedAbout": "45088bd861f4c019", "verdict": "synonyms" },
+  { "english": "bitch", "askedAbout": "7edb1a96cea0cd9b", "verdict": "neither" },
+  { "english": "blood", "askedAbout": "d3f2a9c302ac8bdf", "verdict": "neither" },
+  { "english": "boat", "askedAbout": "733f2dfee50d981c", "verdict": "neither" },
+  {
+    "english": "body",
+    "askedAbout": "14b0cabf3bad6b01",
+    "verdict": "split",
+    "words": [
+      { "word": "גוף", "part": "of a living person or animal" },
+      { "word": "גופה", "part": "of a dead person" }
+    ]
+  },
+  { "english": "border", "askedAbout": "06c39771442f59ca", "verdict": "neither" },
+  { "english": "boring", "askedAbout": "df68f847e3be5364", "verdict": "neither" },
+  { "english": "boss", "askedAbout": "e0f2cb0cd248312b", "verdict": "synonyms" },
+  { "english": "bottle", "askedAbout": "958f3779efdca653", "verdict": "neither" },
+  { "english": "bound", "askedAbout": "d843a9769d85ca10", "verdict": "neither" },
+  {
+    "english": "boy",
+    "askedAbout": "740e6895cc788adb",
+    "verdict": "split",
+    "words": [
+      { "word": "ילד", "part": "a child, like a little boy" },
+      { "word": "בן", "part": "the sex, like it's a boy" }
+    ]
+  },
+  { "english": "brave", "askedAbout": "da4f40cc8ad5a76a", "verdict": "neither" },
+  { "english": "break", "askedAbout": "5a9cfcd8bf878a6c", "verdict": "neither" },
+  { "english": "burden", "askedAbout": "59fccbf45db496c3", "verdict": "neither" },
+  { "english": "bus", "askedAbout": "ce61463cba673b24", "verdict": "neither" },
+  { "english": "business", "askedAbout": "9bf94e78017877f1", "verdict": "neither" },
+  {
+    "english": "busy",
+    "askedAbout": "6e70d98a594990f2",
+    "verdict": "split",
+    "words": [
+      { "word": "עסוק", "part": "a person with much to do" },
+      { "word": "תפוס", "part": "a phone line or a seat" }
+    ]
+  },
+  {
+    "english": "but",
+    "askedAbout": "bb8f01266b6b672c",
+    "verdict": "split",
+    "words": [
+      { "word": "אבל", "part": "like small but nice" },
+      { "word": "אלא", "part": "like not today but tomorrow" }
+    ]
+  },
+  { "english": "butt", "askedAbout": "cbb8eba5e423d881", "verdict": "neither" },
+  {
+    "english": "by",
+    "askedAbout": "cdb493bf17b83b2d",
+    "verdict": "split",
+    "words": [
+      { "word": "ליד", "part": "a place, like by the door" },
+      { "word": "עד", "part": "a deadline, like by Friday" },
+      { "word": "על ידי", "part": "a doer, like written by Dan" },
+      { "word": "ב־", "part": "transport, like by bus" },
+      { "word": "על", "part": "dimensions, like 3 by 4 meters" }
+    ]
+  },
+  { "english": "bye", "askedAbout": "7eaacfa9bac611cd", "verdict": "synonyms" },
+  { "english": "call", "askedAbout": "49b273eaa7c84472", "verdict": "neither" },
+  { "english": "calm", "askedAbout": "b82683bbac1dc155", "verdict": "neither" },
+  {
+    "english": "can",
+    "askedAbout": "ba00932c756c14df",
+    "verdict": "split",
+    "words": [
+      { "word": "יכול", "part": "be able or allowed to" },
+      { "word": "לדעת", "part": "a learned skill, like swimming" }
+    ]
+  },
+  { "english": "canal", "askedAbout": "6d547a0c3f3c43f3", "verdict": "neither" },
+  { "english": "cantillation mark", "askedAbout": "73ef832b7de018b1", "verdict": "neither" },
+  { "english": "capacity", "askedAbout": "4d597a0379d5e037", "verdict": "neither" },
+  { "english": "capital", "askedAbout": "70592d8c8b3612dd", "verdict": "neither" },
+  {
+    "english": "captain",
+    "askedAbout": "e8479de108fb0117",
+    "verdict": "split",
+    "words": [
+      { "word": "סרן", "part": "army rank" },
+      { "word": "קפטן", "part": "of a sports team" }
+    ]
+  },
+  { "english": "car", "askedAbout": "153e29683d48bc53", "verdict": "synonyms" },
+  {
+    "english": "care",
+    "askedAbout": "6fb030a64cbaa396",
+    "verdict": "split",
+    "words": [
+      { "word": "זהירות", "part": "when driving or handling glass" },
+      { "word": "טיפול", "part": "given to a patient or baby" }
+    ]
+  },
+  {
+    "english": "case",
+    "askedAbout": "3b3d9625c4ff1ce0",
+    "verdict": "split",
+    "words": [
+      { "word": "מקרה", "part": "an instance or situation" },
+      { "word": "תיק", "part": "handled by police or a lawyer" }
+    ]
+  },
+  { "english": "cause", "askedAbout": "e012968dd501375c", "verdict": "synonyms" },
+  { "english": "cavity", "askedAbout": "36f4018d65e9632d", "verdict": "neither" },
+  { "english": "center", "askedAbout": "bd38fcd415319603", "verdict": "neither" },
+  {
+    "english": "certain",
+    "askedAbout": "29854517c92177a0",
+    "verdict": "split",
+    "words": [
+      { "word": "בטוח", "part": "having no doubt about something" },
+      { "word": "מסוים", "part": "like a certain person or place" }
+    ]
+  },
+  { "english": "certainly", "askedAbout": "feb6eda87bbcb258", "verdict": "synonyms" },
+  {
+    "english": "chain",
+    "askedAbout": "0701ee8e3503365b",
+    "verdict": "split",
+    "words": [
+      { "word": "שרשרת", "part": "metal links, as on a bike" },
+      { "word": "רשת", "part": "of stores or restaurants" }
+    ]
+  },
+  {
+    "english": "chance",
+    "askedAbout": "294c90b07124ab95",
+    "verdict": "split",
+    "words": [
+      { "word": "סיכוי", "part": "how likely something is" },
+      { "word": "הזדמנות", "part": "an opportunity to do something" }
+    ]
+  },
+  { "english": "change", "askedAbout": "c0e5d9e009e55c36", "verdict": "neither" },
+  { "english": "charm", "askedAbout": "15b329986193546f", "verdict": "neither" },
+  { "english": "charming", "askedAbout": "a254a0f4ef8f8ab5", "verdict": "neither" },
+  { "english": "chief", "askedAbout": "99009420f7bf8488", "verdict": "neither" },
+  {
+    "english": "choice",
+    "askedAbout": "d8cc42c1b1ee669b",
+    "verdict": "split",
+    "words": [
+      { "word": "בחירה", "part": "a decision, like a good choice" },
+      { "word": "ברירה", "part": "like I have no choice" }
+    ]
+  },
+  { "english": "city", "askedAbout": "e5a86da19da5a484", "verdict": "neither" },
+  {
+    "english": "class",
+    "askedAbout": "85d6ccd2643cfc0e",
+    "verdict": "split",
+    "words": [
+      { "word": "כיתה", "part": "group of pupils, or their room" },
+      { "word": "שיעור", "part": "a lesson you go to" },
+      { "word": "מעמד", "part": "in society, like middle class" }
+    ]
+  },
+  { "english": "clean", "askedAbout": "229bac26f7061407", "verdict": "neither" },
+  {
+    "english": "clear",
+    "askedAbout": "1a7225d1aaa5aad9",
+    "verdict": "split",
+    "words": [
+      { "word": "ברור", "part": "an explanation or answer" },
+      { "word": "צלול", "part": "water you can see through" },
+      { "word": "בהיר", "part": "sky without clouds" }
+    ]
+  },
+  { "english": "close", "askedAbout": "4f9e3fab780bc55e", "verdict": "neither" },
+  { "english": "closed", "askedAbout": "a70ca7af47b73cdf", "verdict": "neither" },
+  { "english": "clothing", "askedAbout": "3d7495920b8795f3", "verdict": "neither" },
+  { "english": "cock", "askedAbout": "440826c210b1a32b", "verdict": "neither" },
+  {
+    "english": "come on",
+    "askedAbout": "eac98c4e93028fe0",
+    "verdict": "split",
+    "words": [
+      { "word": "יאללה", "part": "hurrying someone, let's go" },
+      { "word": "בחייך", "part": "when you don't believe someone" }
+    ]
+  },
+  { "english": "coming", "askedAbout": "c97e4918bafcd355", "verdict": "neither" },
+  { "english": "command", "askedAbout": "84f8b228d82c36ac", "verdict": "neither" },
+  { "english": "commander", "askedAbout": "306691de7fa61083", "verdict": "neither" },
+  { "english": "community", "askedAbout": "21ae0e06999ce577", "verdict": "neither" },
+  { "english": "company", "askedAbout": "138140449e2e055a", "verdict": "neither" },
+  { "english": "complete", "askedAbout": "8e731df79933a698", "verdict": "neither" },
+  { "english": "completely", "askedAbout": "8c1e4762496daed8", "verdict": "synonyms" },
+  { "english": "concept", "askedAbout": "abcb041318a6c95c", "verdict": "neither" },
+  {
+    "english": "confidence",
+    "askedAbout": "314d532c69b4ac2c",
+    "verdict": "split",
+    "words": [
+      { "word": "ביטחון", "part": "in yourself, feeling self-assured" },
+      { "word": "אמון", "part": "trust in a person or government" }
+    ]
+  },
+  {
+    "english": "connected",
+    "askedAbout": "d2170dd5ec7892db",
+    "verdict": "split",
+    "words": [
+      { "word": "מחובר", "part": "to the internet or electricity" },
+      { "word": "קשור", "part": "to a topic or an event" }
+    ]
+  },
+  {
+    "english": "contact",
+    "askedAbout": "02c36953569e204c",
+    "verdict": "split",
+    "words": [
+      { "word": "קשר", "part": "by phone or email" },
+      { "word": "מגע", "part": "physical, like skin touching" }
+    ]
+  },
+  { "english": "contract", "askedAbout": "ff9b10d1081b47e3", "verdict": "neither" },
+  { "english": "control", "askedAbout": "fa3c1a4d4ea18752", "verdict": "neither" },
+  { "english": "convenient", "askedAbout": "85a22ffc0c9d1c95", "verdict": "neither" },
+  {
+    "english": "cool",
+    "askedAbout": "560376d3f4be034b",
+    "verdict": "split",
+    "words": [
+      { "word": "מגניב", "part": "an impressive shirt or idea" },
+      { "word": "סבבה", "part": "OK, agreeing to a plan" }
+    ]
+  },
+  { "english": "corps", "askedAbout": "22e1da65799df0dd", "verdict": "neither" },
+  {
+    "english": "correct",
+    "askedAbout": "8ecd48276db653c4",
+    "verdict": "split",
+    "words": [
+      { "word": "נכון", "part": "an answer or a fact" },
+      { "word": "צודק", "part": "a person, like you're correct" }
+    ]
+  },
+  { "english": "courage", "askedAbout": "b5509f764dcf95ff", "verdict": "neither" },
+  { "english": "course", "askedAbout": "b707fa670623c372", "verdict": "neither" },
+  {
+    "english": "cover",
+    "askedAbout": "c45cc178962e17ba",
+    "verdict": "split",
+    "words": [
+      { "word": "כיסוי", "part": "for a phone or sofa" },
+      { "word": "כריכה", "part": "of a book" }
+    ]
+  },
+  { "english": "crazy", "askedAbout": "3b0a084e7fefd7f0", "verdict": "synonyms" },
+  { "english": "cruel", "askedAbout": "4e8e23668178d2d9", "verdict": "neither" },
+  { "english": "cup", "askedAbout": "1f1530ee7a2e3fb0", "verdict": "neither" },
+  { "english": "current", "askedAbout": "72bcad11e3ed109f", "verdict": "neither" },
+  { "english": "dance", "askedAbout": "502fb90ccb6af519", "verdict": "neither" },
+  { "english": "danger", "askedAbout": "2dddeffa5e4752bd", "verdict": "neither" },
+  { "english": "dead", "askedAbout": "f92f42a5631d68ff", "verdict": "neither" },
+  { "english": "deal", "askedAbout": "3200a7cb4e9a2881", "verdict": "neither" },
+  { "english": "decision", "askedAbout": "840961e66d2f8449", "verdict": "neither" },
+  { "english": "deed", "askedAbout": "d83eac7bc5091b74", "verdict": "neither" },
+  { "english": "delivery", "askedAbout": "b350b3e3ed1ba4be", "verdict": "neither" },
+  { "english": "demand", "askedAbout": "6436ab83192da27a", "verdict": "neither" },
+  { "english": "demon", "askedAbout": "b5faa365318570b2", "verdict": "neither" },
+  { "english": "departure", "askedAbout": "f6d48c6991854c26", "verdict": "neither" },
+  { "english": "deputy", "askedAbout": "745b7edea81610c8", "verdict": "neither" },
+  { "english": "desirable", "askedAbout": "c17fb088dcd2c0e0", "verdict": "neither" },
+  { "english": "destruction", "askedAbout": "af4487cde6f9cd32", "verdict": "neither" },
+  { "english": "detective", "askedAbout": "c2f482901e3d27ce", "verdict": "neither" },
+  { "english": "direction", "askedAbout": "c137cbe1c06e3e0d", "verdict": "neither" },
+  {
+    "english": "director",
+    "askedAbout": "e8a392c0b4311d16",
+    "verdict": "split",
+    "words": [
+      { "word": "מנהל", "part": "of a department or institution" },
+      { "word": "במאי", "part": "of a film or play" }
+    ]
+  },
+  { "english": "disaster", "askedAbout": "b194453562b12a9d", "verdict": "neither" },
+  { "english": "distance", "askedAbout": "8d876e69d1870c89", "verdict": "neither" },
+  { "english": "dog", "askedAbout": "6cddfcdb6ce3b3f7", "verdict": "neither" },
+  { "english": "domain", "askedAbout": "90b0cad64efd6cd4", "verdict": "neither" },
+  {
+    "english": "double",
+    "askedAbout": "5b50308845e0d3e7",
+    "verdict": "split",
+    "words": [
+      { "word": "כפול", "part": "twice the amount or size" },
+      { "word": "זוגי", "part": "a bed or hotel room" }
+    ]
+  },
+  { "english": "down", "askedAbout": "8212453e8a892656", "verdict": "neither" },
+  { "english": "dress", "askedAbout": "dedf0328e1242d4b", "verdict": "neither" },
+  {
+    "english": "drug",
+    "askedAbout": "a9cc9bd1b04128ee",
+    "verdict": "split",
+    "words": [
+      { "word": "סם", "part": "illegal, for getting high" },
+      { "word": "תרופה", "part": "for treating an illness" }
+    ]
+  },
+  { "english": "due to", "askedAbout": "e1143309a982af2d", "verdict": "synonyms" },
+  { "english": "dull", "askedAbout": "5591543ba217a067", "verdict": "neither" },
+  { "english": "dumb", "askedAbout": "a5ae4b54b17249c3", "verdict": "synonyms" },
+  { "english": "during", "askedAbout": "01dd392d1915897d", "verdict": "synonyms" },
+  { "english": "each", "askedAbout": "f00b85bebd82666b", "verdict": "synonyms" },
+  { "english": "early", "askedAbout": "e031954e7ff5b5cf", "verdict": "neither" },
+  { "english": "earth", "askedAbout": "b09a93bfd152ba0e", "verdict": "neither" },
+  { "english": "easy", "askedAbout": "7f2fb3092774014a", "verdict": "neither" },
+  { "english": "element", "askedAbout": "406993016dac256b", "verdict": "neither" },
+  { "english": "enchantment", "askedAbout": "fe41ed6a66955cc8", "verdict": "neither" },
+  {
+    "english": "end",
+    "askedAbout": "31ef068345ba7220",
+    "verdict": "split",
+    "words": [
+      { "word": "סוף", "part": "of a story or the week" },
+      { "word": "קצה", "part": "of a rope or stick" }
+    ]
+  },
+  { "english": "enduring", "askedAbout": "16045a24f8bf56ca", "verdict": "neither" },
+  { "english": "energy", "askedAbout": "6b6c97eed7e97242", "verdict": "neither" },
+  { "english": "enough", "askedAbout": "b6de7be534a97f46", "verdict": "synonyms" },
+  { "english": "entrance", "askedAbout": "5884391e92f8638b", "verdict": "neither" },
+  { "english": "entry", "askedAbout": "302b19df92e6e398", "verdict": "neither" },
+  { "english": "era", "askedAbout": "2889113b176ab73d", "verdict": "neither" },
+  { "english": "especially", "askedAbout": "a360d0c6eb135d45", "verdict": "neither" },
+  { "english": "etc", "askedAbout": "9c2f498a5f1f049b", "verdict": "neither" },
+  { "english": "eternity", "askedAbout": "c78cfa10401a1ea9", "verdict": "neither" },
+  { "english": "even", "askedAbout": "a43a0a86f717c938", "verdict": "neither" },
+  { "english": "event", "askedAbout": "d12bf5ed6f7e4750", "verdict": "neither" },
+  { "english": "ever", "askedAbout": "531bfd2c840caa26", "verdict": "neither" },
+  { "english": "every", "askedAbout": "d83096083f1924a7", "verdict": "synonyms" },
+  { "english": "evidence", "askedAbout": "2b816fd30a281175", "verdict": "neither" },
+  { "english": "evil", "askedAbout": "67e0802cd8bdd86c", "verdict": "neither" },
+  { "english": "exact", "askedAbout": "5c91a8aeaecffddd", "verdict": "neither" },
+  { "english": "exactly", "askedAbout": "4402f2c2a553c740", "verdict": "neither" },
+  {
+    "english": "examination",
+    "askedAbout": "d055540d8157ef8c",
+    "verdict": "split",
+    "words": [
+      { "word": "בדיקה", "part": "by a doctor" },
+      { "word": "מבחן", "part": "at school or university" }
+    ]
+  },
+  { "english": "excellent", "askedAbout": "9d3419550412d9e1", "verdict": "synonyms" },
+  { "english": "except", "askedAbout": "2528e5072dba2315", "verdict": "neither" },
+  { "english": "extremely", "askedAbout": "bb8774068e99c2e7", "verdict": "neither" },
+  { "english": "face", "askedAbout": "b7112d4470699748", "verdict": "neither" },
+  { "english": "facing", "askedAbout": "c7eaab7a5f38814d", "verdict": "neither" },
+  { "english": "fair", "askedAbout": "6f1c841be12973ad", "verdict": "neither" },
+  { "english": "faith", "askedAbout": "98a029b0e6beb7fa", "verdict": "neither" },
+  { "english": "family", "askedAbout": "5c4828c25322eb33", "verdict": "neither" },
+  { "english": "famous", "askedAbout": "26c4a1471d2ce056", "verdict": "synonyms" },
+  { "english": "fast", "askedAbout": "d98289fd972ea0d2", "verdict": "neither" },
+  { "english": "fatal", "askedAbout": "dfdc1afb4504895a", "verdict": "neither" },
+  { "english": "father", "askedAbout": "ae9ea17aa1d5e3f8", "verdict": "synonyms" },
+  { "english": "fear", "askedAbout": "6134bfbb9cead619", "verdict": "neither" },
+  { "english": "feeling", "askedAbout": "4172d4ba4815ee5e", "verdict": "synonyms" },
+  { "english": "fellow", "askedAbout": "89678f4a4d82afd7", "verdict": "neither" },
+  { "english": "few", "askedAbout": "e8ceabdcc75b9ed0", "verdict": "neither" },
+  {
+    "english": "field",
+    "askedAbout": "c31c554dad7cdd1c",
+    "verdict": "split",
+    "words": [
+      { "word": "שדה", "part": "of crops or flowers" },
+      { "word": "תחום", "part": "of study or work" },
+      { "word": "מגרש", "part": "for soccer or other sports" }
+    ]
+  },
+  {
+    "english": "fight",
+    "askedAbout": "055ffdfad170987a",
+    "verdict": "split",
+    "words": [
+      { "word": "קרב", "part": "in a boxing ring or battle" },
+      { "word": "ריב", "part": "between friends or a couple" },
+      { "word": "מאבק", "part": "for rights or a cause" }
+    ]
+  },
+  { "english": "filled", "askedAbout": "2635098b5a1b8015", "verdict": "neither" },
+  { "english": "film", "askedAbout": "2fb1cdd3997d31e1", "verdict": "neither" },
+  {
+    "english": "finally",
+    "askedAbout": "56d3fec166df2b45",
+    "verdict": "split",
+    "words": [
+      { "word": "סוף סוף", "part": "at last, after a long wait" },
+      { "word": "בסוף", "part": "how things turned out" }
+    ]
+  },
+  { "english": "fine", "askedAbout": "d1d5382162e9c943", "verdict": "synonyms" },
+  {
+    "english": "fire",
+    "askedAbout": "e9418460da449425",
+    "verdict": "split",
+    "words": [
+      { "word": "אש", "part": "flames, like from a match" },
+      { "word": "שריפה", "part": "a building or forest burning" }
+    ]
+  },
+  { "english": "first", "askedAbout": "8636beaac55ed6d9", "verdict": "neither" },
+  { "english": "fitting", "askedAbout": "a229586631aa484f", "verdict": "neither" },
+  { "english": "fixed", "askedAbout": "fcca15af6225e2a5", "verdict": "neither" },
+  { "english": "flammable", "askedAbout": "31bb8f0890b200d3", "verdict": "neither" },
+  { "english": "flesh", "askedAbout": "6c048b158281f3ff", "verdict": "neither" },
+  {
+    "english": "floor",
+    "askedAbout": "438182d08b64a7d4",
+    "verdict": "split",
+    "words": [
+      { "word": "רצפה", "part": "surface you walk on" },
+      { "word": "קומה", "part": "level of a building" }
+    ]
+  },
+  { "english": "food", "askedAbout": "e63b729ea0964d2b", "verdict": "synonyms" },
+  { "english": "for", "askedAbout": "b8c3df660d741062", "verdict": "neither" },
+  { "english": "for sure", "askedAbout": "1a5208c2e9462ac5", "verdict": "synonyms" },
+  { "english": "for the sake of", "askedAbout": "5552b6e80a4c800c", "verdict": "synonyms" },
+  { "english": "foreigner", "askedAbout": "f875db30add53cac", "verdict": "neither" },
+  { "english": "forever", "askedAbout": "5a5e702de02a419b", "verdict": "synonyms" },
+  { "english": "form", "askedAbout": "e6ec3845946d3009", "verdict": "neither" },
+  {
+    "english": "former hebrew unit of dry volume",
+    "askedAbout": "17dbf206313ffde5",
+    "verdict": "neither"
+  },
+  { "english": "fortune", "askedAbout": "81300f25b9a565d7", "verdict": "neither" },
+  { "english": "forward", "askedAbout": "5124d0a373934d63", "verdict": "neither" },
+  { "english": "fountain", "askedAbout": "33a708278272221b", "verdict": "neither" },
+  { "english": "fraction", "askedAbout": "7d6f02b0360e7601", "verdict": "neither" },
+  {
+    "english": "free",
+    "askedAbout": "4d742daea2b7dd98",
+    "verdict": "split",
+    "words": [
+      { "word": "חופשי", "part": "at liberty, not imprisoned" },
+      { "word": "חינם", "part": "at no cost" }
+    ]
+  },
+  { "english": "friend", "askedAbout": "5ed410e146d23f90", "verdict": "neither" },
+  { "english": "friendly", "askedAbout": "9d73ec62f6fbda03", "verdict": "neither" },
+  { "english": "frightening", "askedAbout": "011a827838e784ed", "verdict": "neither" },
+  { "english": "from", "askedAbout": "c123f10e6c0f9745", "verdict": "neither" },
+  {
+    "english": "full",
+    "askedAbout": "298d42d866a9d7ff",
+    "verdict": "split",
+    "words": [
+      { "word": "מלא", "part": "a glass or a room" },
+      { "word": "שבע", "part": "a person after eating" }
+    ]
+  },
+  { "english": "function", "askedAbout": "1b5c260e60613b23", "verdict": "neither" },
+  { "english": "further", "askedAbout": "6d105b47a1a97f77", "verdict": "neither" },
+  { "english": "gal", "askedAbout": "3073e23c37a4d5af", "verdict": "neither" },
+  { "english": "gang", "askedAbout": "6ea78fe9efb5df17", "verdict": "neither" },
+  { "english": "garment", "askedAbout": "47281ea289c817e2", "verdict": "neither" },
+  { "english": "general", "askedAbout": "17a51e2f25c82be6", "verdict": "neither" },
+  { "english": "ghost", "askedAbout": "92fda79ba53785aa", "verdict": "neither" },
+  { "english": "giant", "askedAbout": "17a77c3ac5dfee0f", "verdict": "neither" },
+  {
+    "english": "girl",
+    "askedAbout": "2c31ae31cf327a15",
+    "verdict": "split",
+    "words": [
+      { "word": "ילדה", "part": "a young child" },
+      { "word": "בחורה", "part": "a young adult woman" },
+      { "word": "בת", "part": "a baby's sex, not a boy" }
+    ]
+  },
+  {
+    "english": "glass",
+    "askedAbout": "f31a373915c621e4",
+    "verdict": "split",
+    "words": [
+      { "word": "כוס", "part": "for drinking water" },
+      { "word": "זכוכית", "part": "the material in windows" }
+    ]
+  },
+  { "english": "goal", "askedAbout": "10f1a3c610e0e185", "verdict": "neither" },
+  { "english": "god", "askedAbout": "3377da7cf6c44571", "verdict": "neither" },
+  { "english": "gold", "askedAbout": "a0ed711fa9b8b05f", "verdict": "neither" },
+  { "english": "good", "askedAbout": "4f8b8552548d71b9", "verdict": "neither" },
+  { "english": "grandfather", "askedAbout": "080ecd93fae2c8a3", "verdict": "neither" },
+  { "english": "grave", "askedAbout": "b485ca79252b1585", "verdict": "neither" },
+  { "english": "great", "askedAbout": "91cc53614d868ad7", "verdict": "synonyms" },
+  { "english": "group", "askedAbout": "0bb4d2c8bdfb4358", "verdict": "neither" },
+  { "english": "guilty", "askedAbout": "5bcbccc62b898825", "verdict": "neither" },
+  { "english": "guy", "askedAbout": "1e82bc4ce2f541a1", "verdict": "neither" },
+  { "english": "ha", "askedAbout": "6af3385223f93b88", "verdict": "neither" },
+  { "english": "hair", "askedAbout": "64cc5ec6a6850cb4", "verdict": "neither" },
+  { "english": "handsome", "askedAbout": "943009888c9aa8dc", "verdict": "synonyms" },
+  { "english": "happiness", "askedAbout": "7081f22f2f201d38", "verdict": "neither" },
+  { "english": "happy", "askedAbout": "060946bb98d44f34", "verdict": "neither" },
+  { "english": "hard", "askedAbout": "1fd749d9163b3f21", "verdict": "neither" },
+  { "english": "head", "askedAbout": "fefe746db1e1da7b", "verdict": "neither" },
+  { "english": "heavy", "askedAbout": "3971a9b8c762441e", "verdict": "neither" },
+  { "english": "heel", "askedAbout": "20714c20389cbd0f", "verdict": "neither" },
+  {
+    "english": "help",
+    "askedAbout": "83c4ed3a2dc987a9",
+    "verdict": "split",
+    "words": [
+      { "word": "עזרה", "part": "that you give or get" },
+      { "word": "הצילו", "part": "shouted when in danger" }
+    ]
+  },
+  {
+    "english": "her",
+    "askedAbout": "c037c76b0edc1a7e",
+    "verdict": "split",
+    "words": [
+      { "word": "אותה", "part": "like I saw her" },
+      { "word": "שלה", "part": "like her book" },
+      { "word": "־ה", "part": "ending, like in to her" }
+    ]
+  },
+  { "english": "here", "askedAbout": "f18ecce24f4c13e6", "verdict": "neither" },
+  { "english": "here is", "askedAbout": "b7d19ffa1fce860c", "verdict": "neither" },
+  { "english": "hidden", "askedAbout": "84b17a7dd4180121", "verdict": "neither" },
+  {
+    "english": "hide",
+    "askedAbout": "09a1342052dedc84",
+    "verdict": "split",
+    "words": [
+      { "word": "להחביא", "part": "a present or a key" },
+      { "word": "להתחבא", "part": "yourself, behind a tree" },
+      { "word": "להסתיר", "part": "feelings or the truth" }
+    ]
+  },
+  { "english": "high", "askedAbout": "2b3c007996d1da7d", "verdict": "neither" },
+  {
+    "english": "hit",
+    "askedAbout": "61baf7e061e08b60",
+    "verdict": "split",
+    "words": [
+      { "word": "מכה", "part": "a blow to the body" },
+      { "word": "פגיעה", "part": "a missile or shot on target" },
+      { "word": "להיט", "part": "a popular song" }
+    ]
+  },
+  { "english": "hither", "askedAbout": "d31bd11429308968", "verdict": "synonyms" },
+  { "english": "hold on", "askedAbout": "c818809583e4a675", "verdict": "synonyms" },
+  {
+    "english": "holiday",
+    "askedAbout": "987d1e6cdafe10c8",
+    "verdict": "split",
+    "words": [
+      { "word": "חג", "part": "a festival, like Passover" },
+      { "word": "חופשה", "part": "time off work, a trip" }
+    ]
+  },
+  { "english": "hope", "askedAbout": "f97c96702fb2c3d6", "verdict": "neither" },
+  { "english": "hot", "askedAbout": "2e01edf874ff7a26", "verdict": "neither" },
+  {
+    "english": "how",
+    "askedAbout": "48210142d57c48d5",
+    "verdict": "split",
+    "words": [
+      { "word": "איך", "part": "the way something is done" },
+      { "word": "כמה", "part": "before much, many or far" }
+    ]
+  },
+  { "english": "human", "askedAbout": "4c44f4a9f3203de1", "verdict": "neither" },
+  { "english": "hundredth", "askedAbout": "dab35ee1693b9609", "verdict": "neither" },
+  { "english": "husband", "askedAbout": "a9539104a025f22e", "verdict": "neither" },
+  { "english": "i wish", "askedAbout": "a8919810bda7ec31", "verdict": "neither" },
+  {
+    "english": "idea",
+    "askedAbout": "dc60e3a07e1b4eae",
+    "verdict": "split",
+    "words": [
+      { "word": "רעיון", "part": "a suggestion or plan" },
+      { "word": "מושג", "part": "like I have no idea" }
+    ]
+  },
+  { "english": "identical", "askedAbout": "04fe74d6336ee540", "verdict": "neither" },
+  { "english": "idiot", "askedAbout": "c9f9259510623827", "verdict": "synonyms" },
+  { "english": "if", "askedAbout": "36bb33152782a717", "verdict": "neither" },
+  { "english": "image", "askedAbout": "17f30586c6e34f07", "verdict": "neither" },
+  { "english": "immediately", "askedAbout": "bc601982d98be46f", "verdict": "synonyms" },
+  { "english": "importance", "askedAbout": "2cf7ec670a46fd80", "verdict": "neither" },
+  { "english": "important", "askedAbout": "b688c887882d7a07", "verdict": "neither" },
+  {
+    "english": "in",
+    "askedAbout": "1bfe1f45b1d502e4",
+    "verdict": "split",
+    "words": [
+      { "word": "ב־", "part": "a place, month or year" },
+      { "word": "בעוד", "part": "an amount of time from now" }
+    ]
+  },
+  { "english": "in addition", "askedAbout": "4fec7e931bbc083d", "verdict": "neither" },
+  { "english": "in fact", "askedAbout": "5c6b8e7a6c5b627f", "verdict": "synonyms" },
+  { "english": "in favor of", "askedAbout": "74d5d3b926aec45a", "verdict": "neither" },
+  { "english": "in lieu of", "askedAbout": "f7d011f90b4788d8", "verdict": "neither" },
+  { "english": "in order", "askedAbout": "62271a8ad4283ce2", "verdict": "neither" },
+  { "english": "in other words", "askedAbout": "6339c97da12d81cd", "verdict": "neither" },
+  { "english": "in place", "askedAbout": "7b92160dba2f240d", "verdict": "neither" },
+  { "english": "in the opinion of", "askedAbout": "75fe65326ee85e99", "verdict": "neither" },
+  { "english": "indeed", "askedAbout": "fd640f780f2291f5", "verdict": "neither" },
+  { "english": "infant", "askedAbout": "f4248b1638843338", "verdict": "neither" },
+  { "english": "inhabitant", "askedAbout": "6f811c2d54a54ef5", "verdict": "neither" },
+  { "english": "injury", "askedAbout": "8d38640f8a5e5099", "verdict": "neither" },
+  { "english": "insane", "askedAbout": "3025d7e2b446960e", "verdict": "synonyms" },
+  {
+    "english": "inside",
+    "askedAbout": "f3618c6fc2bf034d",
+    "verdict": "split",
+    "words": [
+      { "word": "בתוך", "part": "like inside the box" },
+      { "word": "בפנים", "part": "like he is waiting inside" },
+      { "word": "פנימה", "part": "like let's go inside" }
+    ]
+  },
+  { "english": "instance", "askedAbout": "37f08c8fc017dfbb", "verdict": "neither" },
+  { "english": "instead of", "askedAbout": "4cb768289a92e303", "verdict": "neither" },
+  { "english": "interest", "askedAbout": "80fe8ce1b5a8daec", "verdict": "neither" },
+  { "english": "into", "askedAbout": "181e6409979740f6", "verdict": "synonyms" },
+  { "english": "investigation", "askedAbout": "24906fa00e4e98fd", "verdict": "neither" },
+  { "english": "issue", "askedAbout": "6aeb5463e8a0de3f", "verdict": "neither" },
+  { "english": "it", "askedAbout": "cc5266b03e05bc69", "verdict": "neither" },
+  { "english": "it is", "askedAbout": "45a9ea982434e41a", "verdict": "neither" },
+  { "english": "its", "askedAbout": "2133530754176fda", "verdict": "neither" },
+  { "english": "job", "askedAbout": "180f975501f7b6d7", "verdict": "neither" },
+  { "english": "joint", "askedAbout": "23a43f43e63e965e", "verdict": "neither" },
+  { "english": "journey", "askedAbout": "4a231fbb86afbf2c", "verdict": "neither" },
+  { "english": "joy", "askedAbout": "b9206d102e81a57e", "verdict": "neither" },
+  { "english": "just", "askedAbout": "fa9c6dda58b97f20", "verdict": "neither" },
+  { "english": "just now", "askedAbout": "b872befc92da817b", "verdict": "synonyms" },
+  { "english": "killer", "askedAbout": "ecb126df2008a578", "verdict": "neither" },
+  { "english": "kin", "askedAbout": "442053363c0791c5", "verdict": "neither" },
+  { "english": "kind", "askedAbout": "c678bb7d2a4140f4", "verdict": "neither" },
+  { "english": "kiss", "askedAbout": "a16faaf4e2e1b13b", "verdict": "neither" },
+  { "english": "known", "askedAbout": "630d82c4916997ee", "verdict": "synonyms" },
+  {
+    "english": "land",
+    "askedAbout": "a34f9cb2b1841e64",
+    "verdict": "split",
+    "words": [
+      { "word": "אדמה", "part": "for farming or owning" },
+      { "word": "ארץ", "part": "a country, a faraway place" },
+      { "word": "יבשה", "part": "as opposed to sea" }
+    ]
+  },
+  { "english": "large", "askedAbout": "4b6f912f9ab1f702", "verdict": "neither" },
+  {
+    "english": "last",
+    "askedAbout": "50f295e0a6b9c3bb",
+    "verdict": "split",
+    "words": [
+      { "word": "אחרון", "part": "final one in a series" },
+      { "word": "שעבר", "part": "last week or last year" }
+    ]
+  },
+  {
+    "english": "late",
+    "askedAbout": "99329e7790dbfbee",
+    "verdict": "split",
+    "words": [
+      { "word": "מאוחר", "part": "time of day, like late evening" },
+      { "word": "לאחר", "part": "a person, to work or class" }
+    ]
+  },
+  {
+    "english": "law",
+    "askedAbout": "c4553a086b74bc1f",
+    "verdict": "split",
+    "words": [
+      { "word": "חוק", "part": "a rule, or what police enforce" },
+      { "word": "משפטים", "part": "the subject studied at university" }
+    ]
+  },
+  { "english": "leader", "askedAbout": "811cdd6e2a906b95", "verdict": "neither" },
+  {
+    "english": "lesson",
+    "askedAbout": "6e6ae4a41220ddf1",
+    "verdict": "split",
+    "words": [
+      { "word": "שיעור", "part": "at school or with a teacher" },
+      { "word": "לקח", "part": "learned from a mistake" }
+    ]
+  },
+  { "english": "let's", "askedAbout": "b680e6797f125f71", "verdict": "neither" },
+  { "english": "let's go", "askedAbout": "1884b5def1dea6fd", "verdict": "synonyms" },
+  { "english": "letter", "askedAbout": "083085aac6e4fbcc", "verdict": "neither" },
+  { "english": "life", "askedAbout": "d592e8534ebd1574", "verdict": "neither" },
+  { "english": "light", "askedAbout": "7c322fac7013cd75", "verdict": "neither" },
+  {
+    "english": "like",
+    "askedAbout": "4c743481f9919f6f",
+    "verdict": "split",
+    "words": [
+      { "word": "כמו", "part": "similar to someone or something" },
+      { "word": "כאילו", "part": "as a filler in casual speech" }
+    ]
+  },
+  {
+    "english": "line",
+    "askedAbout": "26b76e084c74672f",
+    "verdict": "split",
+    "words": [
+      { "word": "קו", "part": "drawn on paper, bus route" },
+      { "word": "תור", "part": "of people waiting their turn" },
+      { "word": "שורה", "part": "of text in a book" }
+    ]
+  },
+  {
+    "english": "little",
+    "askedAbout": "e5ad1e2ebac5c29d",
+    "verdict": "split",
+    "words": [
+      { "word": "קטן", "part": "in size, like a little house" },
+      { "word": "קצת", "part": "in amount, like a little water" }
+    ]
+  },
+  { "english": "loads of", "askedAbout": "9367ccb54e683bd7", "verdict": "synonyms" },
+  { "english": "logical", "askedAbout": "4b5b16be4867f945", "verdict": "neither" },
+  { "english": "lord", "askedAbout": "8bf4617199ecd3a4", "verdict": "neither" },
+  { "english": "lost", "askedAbout": "96dba4973d37f32a", "verdict": "neither" },
+  { "english": "lot", "askedAbout": "3a90fe6820e111d8", "verdict": "neither" },
+  { "english": "lot of", "askedAbout": "d45878a965694f99", "verdict": "synonyms" },
+  { "english": "loud", "askedAbout": "c9a97b7702b870c0", "verdict": "neither" },
+  { "english": "lovely", "askedAbout": "cd539eeebd6606a6", "verdict": "neither" },
+  { "english": "loyal", "askedAbout": "06ace437490edb22", "verdict": "neither" },
+  { "english": "madam", "askedAbout": "b9388476c0f6e77d", "verdict": "neither" },
+  { "english": "magic", "askedAbout": "4c606956d64539e5", "verdict": "neither" },
+  { "english": "mainly", "askedAbout": "9466b44d63d6b54f", "verdict": "neither" },
+  { "english": "male", "askedAbout": "1cd858e0e059ce53", "verdict": "neither" },
+  { "english": "man", "askedAbout": "1a771e2065f41519", "verdict": "synonyms" },
+  { "english": "manager", "askedAbout": "da6ba7f605a4457d", "verdict": "neither" },
+  { "english": "manner", "askedAbout": "f829c9760cf48914", "verdict": "neither" },
+  { "english": "manner in which", "askedAbout": "ac2a88b5a587ba96", "verdict": "synonyms" },
+  { "english": "many", "askedAbout": "fb7a219f5495e083", "verdict": "neither" },
+  { "english": "material", "askedAbout": "e4b6e5556f59ac6d", "verdict": "neither" },
+  { "english": "matter", "askedAbout": "5596f5454798c326", "verdict": "neither" },
+  { "english": "mature", "askedAbout": "dfeb1cf925e642e6", "verdict": "neither" },
+  { "english": "may", "askedAbout": "444b4df0f2cee108", "verdict": "neither" },
+  { "english": "maybe", "askedAbout": "ae1197da8d078325", "verdict": "neither" },
+  { "english": "meaning", "askedAbout": "0e2c1043745b00d1", "verdict": "synonyms" },
+  {
+    "english": "message",
+    "askedAbout": "8888e165d3acab6c",
+    "verdict": "split",
+    "words": [
+      { "word": "הודעה", "part": "a text or voicemail" },
+      { "word": "מסר", "part": "the idea behind a film" }
+    ]
+  },
+  { "english": "meter", "askedAbout": "1855a3d7f7d9f07d", "verdict": "neither" },
+  { "english": "method", "askedAbout": "7605c729d3f6c465", "verdict": "neither" },
+  { "english": "might", "askedAbout": "a0832306a3cc520b", "verdict": "neither" },
+  { "english": "military", "askedAbout": "5ad6a67ace9e5217", "verdict": "neither" },
+  { "english": "mind", "askedAbout": "4fe889463e2603d8", "verdict": "neither" },
+  { "english": "miracle", "askedAbout": "6fd5e9926687de76", "verdict": "neither" },
+  { "english": "mixture", "askedAbout": "e5ea9b4d0db11bcc", "verdict": "neither" },
+  { "english": "mobile", "askedAbout": "81c27f51ea3c8373", "verdict": "neither" },
+  { "english": "model", "askedAbout": "44e6a308eb02b17d", "verdict": "neither" },
+  { "english": "moral", "askedAbout": "0609ab97204da10e", "verdict": "neither" },
+  {
+    "english": "more",
+    "askedAbout": "2b721be92a32c3ec",
+    "verdict": "split",
+    "words": [
+      { "word": "יותר", "part": "in comparisons, like more than you" },
+      { "word": "עוד", "part": "an additional amount, like more water" }
+    ]
+  },
+  { "english": "more than", "askedAbout": "3b0d1f7b0cc05e88", "verdict": "synonyms" },
+  {
+    "english": "most",
+    "askedAbout": "29351987595a8e23",
+    "verdict": "split",
+    "words": [
+      { "word": "הכי", "part": "like the most interesting book" },
+      { "word": "רוב", "part": "like most people, most of the day" }
+    ]
+  },
+  { "english": "mother", "askedAbout": "7504e3818074af49", "verdict": "synonyms" },
+  {
+    "english": "move",
+    "askedAbout": "da4e953a0840f2d9",
+    "verdict": "split",
+    "words": [
+      { "word": "תנועה", "part": "a movement of the body" },
+      { "word": "מהלך", "part": "a turn in chess" }
+    ]
+  },
+  { "english": "much", "askedAbout": "b263d1d53d1d5543", "verdict": "neither" },
+  { "english": "murder", "askedAbout": "90f7c4a01254600e", "verdict": "neither" },
+  { "english": "must", "askedAbout": "f035122b4382deb9", "verdict": "synonyms" },
+  { "english": "name", "askedAbout": "789d2e685aceb51c", "verdict": "neither" },
+  { "english": "naturally", "askedAbout": "ccc3726d4d2fdd54", "verdict": "synonyms" },
+  { "english": "near", "askedAbout": "ce5f62b80fa6fd55", "verdict": "neither" },
+  { "english": "near to", "askedAbout": "194f9dfbebbbf2e7", "verdict": "neither" },
+  { "english": "necklace", "askedAbout": "a1189d037f38dd7f", "verdict": "neither" },
+  { "english": "need", "askedAbout": "51beb59d21fcb37c", "verdict": "neither" },
+  { "english": "neighbor", "askedAbout": "9d108fa4b64546df", "verdict": "neither" },
+  { "english": "net", "askedAbout": "e4af1f0b11811b51", "verdict": "neither" },
+  { "english": "news", "askedAbout": "b7cabb328221bf05", "verdict": "neither" },
+  { "english": "next", "askedAbout": "d2bd8af5f5e30fbc", "verdict": "neither" },
+  { "english": "next to", "askedAbout": "c55461224c90c53f", "verdict": "neither" },
+  { "english": "nice", "askedAbout": "a4b9cd70785da228", "verdict": "neither" },
+  { "english": "night", "askedAbout": "c3bf2c01f4176e3a", "verdict": "neither" },
+  {
+    "english": "no",
+    "askedAbout": "2c630b7e7657c7f6",
+    "verdict": "split",
+    "words": [
+      { "word": "לא", "part": "answering a question" },
+      { "word": "אין", "part": "like there is no milk" }
+    ]
+  },
+  { "english": "no more", "askedAbout": "e9dd492a61e0c388", "verdict": "neither" },
+  { "english": "norm", "askedAbout": "f0b88e384aa8327a", "verdict": "neither" },
+  {
+    "english": "not",
+    "askedAbout": "16b858374f056137",
+    "verdict": "split",
+    "words": [
+      { "word": "לא", "part": "like I do not know" },
+      { "word": "אל", "part": "like do not worry" }
+    ]
+  },
+  { "english": "nothing", "askedAbout": "d209758cc02e5a3d", "verdict": "neither" },
+  { "english": "now", "askedAbout": "d68a555109ed52be", "verdict": "synonyms" },
+  { "english": "nurse", "askedAbout": "e7d056400c74637f", "verdict": "neither" },
+  { "english": "occurrence", "askedAbout": "3f17e9e5af3bea9d", "verdict": "neither" },
+  {
+    "english": "of",
+    "askedAbout": "fa0278774bd28197",
+    "verdict": "split",
+    "words": [
+      { "word": "של", "part": "belonging to someone" },
+      { "word": "מ־", "part": "like one of them, made of wood" },
+      { "word": "ל־", "part": "like north of the city" }
+    ]
+  },
+  { "english": "of course", "askedAbout": "664585bca19aa311", "verdict": "synonyms" },
+  { "english": "offer", "askedAbout": "d9958abef6ead975", "verdict": "neither" },
+  { "english": "office", "askedAbout": "ea10ace978681c41", "verdict": "neither" },
+  { "english": "often used figuratively", "askedAbout": "f54366983e8e4459", "verdict": "neither" },
+  {
+    "english": "oh",
+    "askedAbout": "84473b4e8cf8ab3c",
+    "verdict": "split",
+    "words": [
+      { "word": "אוי", "part": "when something goes wrong" },
+      { "word": "אה", "part": "when you suddenly understand" }
+    ]
+  },
+  { "english": "ok", "askedAbout": "d3461fc5bfb898fd", "verdict": "synonyms" },
+  { "english": "okay", "askedAbout": "88878f8f5c3e579f", "verdict": "synonyms" },
+  {
+    "english": "old",
+    "askedAbout": "58b5906d5d1ea2a7",
+    "verdict": "split",
+    "words": [
+      { "word": "ישן", "part": "a thing, like a house" },
+      { "word": "זקן", "part": "a person or animal" }
+    ]
+  },
+  {
+    "english": "on",
+    "askedAbout": "f1b9857fcd2bc483",
+    "verdict": "split",
+    "words": [
+      { "word": "על", "part": "a surface, like a table" },
+      { "word": "ב־", "part": "a day, TV, the phone" }
+    ]
+  },
+  { "english": "on one's own", "askedAbout": "9840f8e8342f4776", "verdict": "neither" },
+  { "english": "only", "askedAbout": "5c70621f9012897c", "verdict": "synonyms" },
+  { "english": "onward", "askedAbout": "8b0ec98a69f1a208", "verdict": "neither" },
+  {
+    "english": "operation",
+    "askedAbout": "27523f7aae153532",
+    "verdict": "split",
+    "words": [
+      { "word": "ניתוח", "part": "on a patient, by a surgeon" },
+      { "word": "מבצע", "part": "by the army or police" }
+    ]
+  },
+  {
+    "english": "opposite",
+    "askedAbout": "448e82756b7e218d",
+    "verdict": "split",
+    "words": [
+      { "word": "הפך", "part": "the reverse, like hot and cold" },
+      { "word": "מול", "part": "facing a place or person" }
+    ]
+  },
+  { "english": "or", "askedAbout": "c19c9d5a2ea79046", "verdict": "neither" },
+  { "english": "orbit", "askedAbout": "eded7fd06e43c7ff", "verdict": "neither" },
+  {
+    "english": "order",
+    "askedAbout": "c895853b5d828359",
+    "verdict": "split",
+    "words": [
+      { "word": "סדר", "part": "sequence or tidiness" },
+      { "word": "הזמנה", "part": "at a restaurant or store" },
+      { "word": "פקודה", "part": "given to a soldier" }
+    ]
+  },
+  {
+    "english": "origin",
+    "askedAbout": "f81bd9a1455f030e",
+    "verdict": "split",
+    "words": [
+      { "word": "מקור", "part": "of a word or an idea" },
+      { "word": "מוצא", "part": "a person's family or ethnic background" }
+    ]
+  },
+  { "english": "out of", "askedAbout": "2b3339f113ca8a0d", "verdict": "neither" },
+  {
+    "english": "outside",
+    "askedAbout": "282ba782626abae2",
+    "verdict": "split",
+    "words": [
+      { "word": "בחוץ", "part": "being or waiting there" },
+      { "word": "החוצה", "part": "going or running there" }
+    ]
+  },
+  { "english": "over", "askedAbout": "c4654d380531eede", "verdict": "neither" },
+  { "english": "over here", "askedAbout": "cc4fc7c220446c2c", "verdict": "synonyms" },
+  { "english": "pace", "askedAbout": "a90d3474116257ee", "verdict": "neither" },
+  {
+    "english": "part",
+    "askedAbout": "7274b4603651eb07",
+    "verdict": "split",
+    "words": [
+      { "word": "חלק", "part": "of a whole, a machine" },
+      { "word": "תפקיד", "part": "in a play or movie" }
+    ]
+  },
+  {
+    "english": "partner",
+    "askedAbout": "25b06bf8c2fd83a0",
+    "verdict": "split",
+    "words": [
+      { "word": "שותף", "part": "in a business or project" },
+      { "word": "בן זוג", "part": "in a romantic relationship" }
+    ]
+  },
+  { "english": "passage", "askedAbout": "64830b2f8ff11680", "verdict": "neither" },
+  { "english": "past", "askedAbout": "4627287ebca7fea7", "verdict": "neither" },
+  {
+    "english": "path",
+    "askedAbout": "60e45cc96b6ac71a",
+    "verdict": "split",
+    "words": [
+      { "word": "שביל", "part": "in a garden or park" },
+      { "word": "דרך", "part": "to success or peace" },
+      { "word": "מסלול", "part": "of a storm or planet" }
+    ]
+  },
+  { "english": "payment", "askedAbout": "93df27a01717cc71", "verdict": "neither" },
+  { "english": "peril", "askedAbout": "385abefb38209451", "verdict": "neither" },
+  { "english": "period", "askedAbout": "d149f890bd5f72bd", "verdict": "neither" },
+  { "english": "permanent", "askedAbout": "30e5d7e2f6bd49a1", "verdict": "neither" },
+  { "english": "permitted", "askedAbout": "b360f6507371387a", "verdict": "neither" },
+  { "english": "person", "askedAbout": "bde20a0793d594a3", "verdict": "neither" },
+  { "english": "personal", "askedAbout": "48d98729d0a5ea8b", "verdict": "neither" },
+  { "english": "personality", "askedAbout": "35d9ee90047bc531", "verdict": "neither" },
+  { "english": "phase", "askedAbout": "69da51510553e556", "verdict": "neither" },
+  { "english": "photograph", "askedAbout": "d2bd923826b67836", "verdict": "neither" },
+  { "english": "picture", "askedAbout": "b10a9adefa799faf", "verdict": "neither" },
+  {
+    "english": "piece",
+    "askedAbout": "da07272f1247b8a3",
+    "verdict": "split",
+    "words": [
+      { "word": "חתיכה", "part": "of cake or cheese" },
+      { "word": "קטע", "part": "of text or music" },
+      { "word": "כלי", "part": "in chess" }
+    ]
+  },
+  {
+    "english": "plague",
+    "askedAbout": "008df771e81dc124",
+    "verdict": "split",
+    "words": [
+      { "word": "דבר", "part": "the disease spread by fleas" },
+      { "word": "מכה", "part": "one of Egypt's ten" }
+    ]
+  },
+  { "english": "plain", "askedAbout": "d78d21c1213af111", "verdict": "neither" },
+  { "english": "pleasant", "askedAbout": "e04e938b736b0b50", "verdict": "neither" },
+  { "english": "please", "askedAbout": "a69e55bdbb0b4af2", "verdict": "neither" },
+  { "english": "pleasure", "askedAbout": "d4c79ce0019fd322", "verdict": "neither" },
+  {
+    "english": "point",
+    "askedAbout": "e1e45a08bcbec80b",
+    "verdict": "split",
+    "words": [
+      { "word": "נקודה", "part": "in a game or discussion" },
+      { "word": "טעם", "part": "like no point in waiting" }
+    ]
+  },
+  { "english": "poison", "askedAbout": "39ca8e2b9718e4c5", "verdict": "neither" },
+  {
+    "english": "portion",
+    "askedAbout": "3300027e1f572f21",
+    "verdict": "split",
+    "words": [
+      { "word": "חלק", "part": "of the money or time" },
+      { "word": "מנה", "part": "of food, at a meal" }
+    ]
+  },
+  {
+    "english": "position",
+    "askedAbout": "67949c8c3e86ab13",
+    "verdict": "split",
+    "words": [
+      { "word": "מיקום", "part": "where something is located" },
+      { "word": "עמדה", "part": "an opinion on an issue" },
+      { "word": "מעמד", "part": "a person's standing in society" },
+      { "word": "תפקיד", "part": "a person's role at work" }
+    ]
+  },
+  { "english": "possibility", "askedAbout": "45ccc3322cddff35", "verdict": "neither" },
+  {
+    "english": "possible",
+    "askedAbout": "40d442880ca6dee9",
+    "verdict": "split",
+    "words": [
+      { "word": "אפשר", "part": "like it's possible to pay" },
+      { "word": "אפשרי", "part": "like a possible solution" }
+    ]
+  },
+  { "english": "post", "askedAbout": "2403400c58859969", "verdict": "neither" },
+  {
+    "english": "power",
+    "askedAbout": "00e4ebb6257aa3f4",
+    "verdict": "split",
+    "words": [
+      { "word": "כוח", "part": "strength or influence" },
+      { "word": "חשמל", "part": "electricity in a home" },
+      { "word": "חזקה", "part": "in math, like 2 to the third" }
+    ]
+  },
+  { "english": "powerful", "askedAbout": "360dca9fa0d1ec6f", "verdict": "neither" },
+  { "english": "precisely", "askedAbout": "dbd369c42deffe30", "verdict": "neither" },
+  { "english": "preferable", "askedAbout": "103a67edaac8ba28", "verdict": "synonyms" },
+  { "english": "prepared", "askedAbout": "819cb80902ee13ab", "verdict": "neither" },
+  { "english": "principal", "askedAbout": "b610428f75592426", "verdict": "neither" },
+  { "english": "prior to", "askedAbout": "d51c7324e5a9ee24", "verdict": "neither" },
+  { "english": "prisoner", "askedAbout": "6e5c2095829e2327", "verdict": "neither" },
+  { "english": "private", "askedAbout": "25ac9f2a457df8fd", "verdict": "neither" },
+  { "english": "proof", "askedAbout": "05fa6980c73f6648", "verdict": "neither" },
+  { "english": "property", "askedAbout": "6ac4889768d876a1", "verdict": "neither" },
+  { "english": "protection", "askedAbout": "c0b7c564e3121a91", "verdict": "neither" },
+  { "english": "public", "askedAbout": "b3cf7af3bb51d090", "verdict": "neither" },
+  { "english": "quarter", "askedAbout": "dfad298a24186d93", "verdict": "neither" },
+  { "english": "quickly", "askedAbout": "056f50a0745f67b6", "verdict": "synonyms" },
+  { "english": "quite", "askedAbout": "0404f3c4ecf015f4", "verdict": "neither" },
+  { "english": "rabbi", "askedAbout": "f5ce3819eab99264", "verdict": "neither" },
+  { "english": "rank", "askedAbout": "d9b07a6e7958db63", "verdict": "neither" },
+  { "english": "rapidly", "askedAbout": "65cb76c11de06b40", "verdict": "synonyms" },
+  {
+    "english": "rate",
+    "askedAbout": "085028fedae4ef38",
+    "verdict": "split",
+    "words": [
+      { "word": "קצב", "part": "how fast something happens" },
+      { "word": "שיעור", "part": "share of people, like unemployment" },
+      { "word": "שער", "part": "currency exchange" },
+      { "word": "תעריף", "part": "set price, like per hour" }
+    ]
+  },
+  { "english": "ready", "askedAbout": "5186fbf162c6091e", "verdict": "neither" },
+  {
+    "english": "really",
+    "askedAbout": "c3afcd434c92a7d7",
+    "verdict": "split",
+    "words": [
+      { "word": "באמת", "part": "truly, like did it really happen" },
+      { "word": "ממש", "part": "very, like really tired" }
+    ]
+  },
+  { "english": "reasonable", "askedAbout": "845b78ed132fa7ac", "verdict": "neither" },
+  { "english": "reed", "askedAbout": "707cc928d212ca14", "verdict": "neither" },
+  { "english": "region", "askedAbout": "00575f23eafc8fac", "verdict": "neither" },
+  {
+    "english": "regular",
+    "askedAbout": "5a9e8d4f5d2d1b29",
+    "verdict": "split",
+    "words": [
+      { "word": "רגיל", "part": "ordinary, not special" },
+      { "word": "קבוע", "part": "a customer, a weekly meeting" }
+    ]
+  },
+  { "english": "regularly", "askedAbout": "f33158b1498001be", "verdict": "neither" },
+  { "english": "related", "askedAbout": "1b9bbe94b9411609", "verdict": "neither" },
+  { "english": "relationship", "askedAbout": "19986cf7fa3412fa", "verdict": "neither" },
+  { "english": "relative", "askedAbout": "24670aaf8b8f51de", "verdict": "neither" },
+  {
+    "english": "remainder",
+    "askedAbout": "4a44c4a9a976ef1e",
+    "verdict": "split",
+    "words": [
+      { "word": "שאר", "part": "of the day or a group" },
+      { "word": "שארית", "part": "left over in division" }
+    ]
+  },
+  { "english": "remnant", "askedAbout": "4b36ca0a1ef1bc30", "verdict": "neither" },
+  { "english": "reply", "askedAbout": "44089c1d80f2fbe9", "verdict": "neither" },
+  { "english": "residue", "askedAbout": "98af33262ab8823f", "verdict": "neither" },
+  {
+    "english": "response",
+    "askedAbout": "140153148d376e28",
+    "verdict": "split",
+    "words": [
+      { "word": "תשובה", "part": "answer to a question" },
+      { "word": "תגובה", "part": "reaction to news or a post" }
+    ]
+  },
+  { "english": "responsibility", "askedAbout": "b5d72f88cb68f24a", "verdict": "neither" },
+  { "english": "responsible", "askedAbout": "b9f3e82ecfad02eb", "verdict": "neither" },
+  { "english": "rest", "askedAbout": "db54326d61510274", "verdict": "synonyms" },
+  {
+    "english": "return",
+    "askedAbout": "f16766b2672fef8a",
+    "verdict": "split",
+    "words": [
+      { "word": "לחזור", "part": "come or go back" },
+      { "word": "להחזיר", "part": "give or bring something back" }
+    ]
+  },
+  { "english": "returning", "askedAbout": "b69e8991af303315", "verdict": "neither" },
+  { "english": "revolution", "askedAbout": "639b5fb4f32b92ac", "verdict": "neither" },
+  { "english": "reward", "askedAbout": "b50ad8340a317d26", "verdict": "neither" },
+  { "english": "rhythm", "askedAbout": "9be9cb09a27ea5ed", "verdict": "neither" },
+  {
+    "english": "right",
+    "askedAbout": "772525e70ff41f59",
+    "verdict": "split",
+    "words": [
+      { "word": "נכון", "part": "of an answer or statement" },
+      { "word": "צודק", "part": "of a person, like you're right" }
+    ]
+  },
+  { "english": "ring", "askedAbout": "4de9b40509df5e62", "verdict": "neither" },
+  { "english": "road", "askedAbout": "bba2082c53573fdb", "verdict": "neither" },
+  { "english": "rod", "askedAbout": "e4d397e350cd19e2", "verdict": "neither" },
+  {
+    "english": "room",
+    "askedAbout": "d1a2c904ed03e1c1",
+    "verdict": "split",
+    "words": [
+      { "word": "חדר", "part": "in a house or hotel" },
+      { "word": "מקום", "part": "space for someone or something" }
+    ]
+  },
+  { "english": "rope", "askedAbout": "c9e205925ffdcb11", "verdict": "neither" },
+  { "english": "round", "askedAbout": "9ed232aea609b664", "verdict": "neither" },
+  { "english": "rule", "askedAbout": "82de8543c547b2ec", "verdict": "synonyms" },
+  { "english": "sage", "askedAbout": "09b70609540fd711", "verdict": "neither" },
+  {
+    "english": "sale",
+    "askedAbout": "46a3bea590c7d4a5",
+    "verdict": "split",
+    "words": [
+      { "word": "מבצע", "part": "lower prices in a store" },
+      { "word": "מכירה", "part": "the selling of a house" }
+    ]
+  },
+  { "english": "same", "askedAbout": "fe15774f86db038d", "verdict": "neither" },
+  { "english": "second", "askedAbout": "3b9820367801aef3", "verdict": "neither" },
+  { "english": "secret", "askedAbout": "174159040aa25fc1", "verdict": "neither" },
+  { "english": "section", "askedAbout": "bae1bd423a5d0dc0", "verdict": "neither" },
+  {
+    "english": "security",
+    "askedAbout": "ea9b84cc2ce50ff1",
+    "verdict": "split",
+    "words": [
+      { "word": "ביטחון", "part": "of a country, or feeling safe" },
+      { "word": "אבטחה", "part": "guarding an event or building" }
+    ]
+  },
+  { "english": "seemingly", "askedAbout": "cc935364167342d9", "verdict": "neither" },
+  { "english": "selection", "askedAbout": "f7c3b805a6e67f34", "verdict": "neither" },
+  { "english": "sense", "askedAbout": "ab65a97bf8cb9e99", "verdict": "neither" },
+  { "english": "sensitive", "askedAbout": "990feae20864c029", "verdict": "neither" },
+  { "english": "serenity", "askedAbout": "f4e4de679ca85dba", "verdict": "neither" },
+  {
+    "english": "serious",
+    "askedAbout": "03e80e5463205b4c",
+    "verdict": "split",
+    "words": [
+      { "word": "רציני", "part": "a person, not joking" },
+      { "word": "חמור", "part": "a crime or offense" }
+    ]
+  },
+  { "english": "service", "askedAbout": "75312b2c42bee283", "verdict": "neither" },
+  { "english": "set", "askedAbout": "18748b66e401a4b3", "verdict": "neither" },
+  { "english": "severe", "askedAbout": "dddfb84e3824cf6f", "verdict": "neither" },
+  { "english": "shape", "askedAbout": "00e4ca52df34acd3", "verdict": "neither" },
+  { "english": "sheet", "askedAbout": "4b3fd9cac9f09814", "verdict": "neither" },
+  { "english": "shine", "askedAbout": "3e60d402edf7c2ef", "verdict": "neither" },
+  {
+    "english": "short",
+    "askedAbout": "2db1b9b7316cec49",
+    "verdict": "split",
+    "words": [
+      { "word": "קצר", "part": "length or time" },
+      { "word": "נמוך", "part": "a person's height" }
+    ]
+  },
+  { "english": "should", "askedAbout": "166f47729985266d", "verdict": "neither" },
+  { "english": "show", "askedAbout": "1945dd905772e015", "verdict": "neither" },
+  { "english": "side", "askedAbout": "42828c19b32d9a2a", "verdict": "neither" },
+  {
+    "english": "sight",
+    "askedAbout": "7098f3f569da0579",
+    "verdict": "split",
+    "words": [
+      { "word": "ראייה", "part": "the ability to see" },
+      { "word": "מראה", "part": "something you see, like a sunset" }
+    ]
+  },
+  {
+    "english": "sign",
+    "askedAbout": "f0a676e71bc4d345",
+    "verdict": "split",
+    "words": [
+      { "word": "סימן", "part": "that something is happening" },
+      { "word": "שלט", "part": "on a shop or door" }
+    ]
+  },
+  { "english": "significance", "askedAbout": "44df201beb2d5963", "verdict": "neither" },
+  { "english": "similar", "askedAbout": "083e211379d1f228", "verdict": "neither" },
+  { "english": "simply", "askedAbout": "1803e3d9001a1964", "verdict": "neither" },
+  {
+    "english": "since",
+    "askedAbout": "6fbf63daa89e0ac2",
+    "verdict": "split",
+    "words": [
+      { "word": "מאז", "part": "from a past time until now" },
+      { "word": "מכיוון", "part": "giving a reason" }
+    ]
+  },
+  { "english": "skin", "askedAbout": "c6207ab3193082d6", "verdict": "neither" },
+  { "english": "slave", "askedAbout": "62cb96e765121b27", "verdict": "neither" },
+  {
+    "english": "so",
+    "askedAbout": "53037b04cbf14570",
+    "verdict": "split",
+    "words": [
+      { "word": "אז", "part": "like so I went home" },
+      { "word": "כל כך", "part": "like so tired, so beautiful" }
+    ]
+  },
+  { "english": "soil", "askedAbout": "fe08f451095a3614", "verdict": "neither" },
+  {
+    "english": "some",
+    "askedAbout": "4230ce01831f341b",
+    "verdict": "split",
+    "words": [
+      { "word": "כמה", "part": "several books or days" },
+      { "word": "קצת", "part": "an amount of water or time" },
+      { "word": "איזה", "part": "one unknown person or thing" }
+    ]
+  },
+  { "english": "somebody", "askedAbout": "ce4f31d49a0ddb5d", "verdict": "neither" },
+  { "english": "someone", "askedAbout": "fc0c8782b221b357", "verdict": "neither" },
+  { "english": "something bad", "askedAbout": "22dcc0475de8ebca", "verdict": "neither" },
+  { "english": "sometimes", "askedAbout": "fc03528a9e642bd8", "verdict": "synonyms" },
+  { "english": "son", "askedAbout": "34b24646d88ac6e9", "verdict": "neither" },
+  { "english": "soon", "askedAbout": "49568a190015bff5", "verdict": "neither" },
+  { "english": "sorcery", "askedAbout": "0f6854207cb80114", "verdict": "neither" },
+  { "english": "soul", "askedAbout": "198265385f57c9fe", "verdict": "synonyms" },
+  { "english": "sound", "askedAbout": "23cf2838b9027cb0", "verdict": "neither" },
+  { "english": "source", "askedAbout": "fbe1c799a4198bbc", "verdict": "neither" },
+  {
+    "english": "space",
+    "askedAbout": "6bd04ffe707f480a",
+    "verdict": "split",
+    "words": [
+      { "word": "מקום", "part": "room for people or things" },
+      { "word": "חלל", "part": "where stars and astronauts are" },
+      { "word": "רווח", "part": "a gap between typed words" }
+    ]
+  },
+  { "english": "spade", "askedAbout": "c5a30e8e2fbc282b", "verdict": "neither" },
+  { "english": "specifically", "askedAbout": "65862efa77365fa4", "verdict": "neither" },
+  { "english": "spectator", "askedAbout": "1beb63f8b219c51d", "verdict": "neither" },
+  { "english": "spell", "askedAbout": "474c7e5349688ae8", "verdict": "neither" },
+  { "english": "sphere", "askedAbout": "a2c1ea7e798a3660", "verdict": "neither" },
+  { "english": "spirit", "askedAbout": "cedbade1f6fc85b5", "verdict": "neither" },
+  { "english": "squad", "askedAbout": "fdd879f3f0f850d3", "verdict": "neither" },
+  { "english": "staff", "askedAbout": "94fd2d64df86743b", "verdict": "neither" },
+  { "english": "stage", "askedAbout": "55e852d26cb28118", "verdict": "neither" },
+  { "english": "stand", "askedAbout": "33e7f83c55f1de10", "verdict": "neither" },
+  { "english": "start", "askedAbout": "6f51005681f2d8a8", "verdict": "neither" },
+  { "english": "state", "askedAbout": "f9165d5b992573af", "verdict": "neither" },
+  {
+    "english": "step",
+    "askedAbout": "4ec3e6e4a16a7caf",
+    "verdict": "split",
+    "words": [
+      { "word": "צעד", "part": "made with the foot" },
+      { "word": "מדרגה", "part": "of a staircase" },
+      { "word": "שלב", "part": "in a process or recipe" }
+    ]
+  },
+  { "english": "stick", "askedAbout": "ff920425ba3b2847", "verdict": "neither" },
+  { "english": "still", "askedAbout": "7d5b7c5af0ec32c3", "verdict": "synonyms" },
+  { "english": "story", "askedAbout": "463402dc9d224cd7", "verdict": "neither" },
+  {
+    "english": "straight",
+    "askedAbout": "8cffdf6f2a85145d",
+    "verdict": "split",
+    "words": [
+      { "word": "ישר", "part": "a line or road" },
+      { "word": "חלק", "part": "hair, not curly" }
+    ]
+  },
+  { "english": "street", "askedAbout": "fbe0132c02073f2e", "verdict": "neither" },
+  { "english": "strength", "askedAbout": "ea3652b3bcabb4c3", "verdict": "neither" },
+  { "english": "stress", "askedAbout": "45c86a44d6133cc5", "verdict": "neither" },
+  {
+    "english": "string",
+    "askedAbout": "77f5cdac3882bd5c",
+    "verdict": "split",
+    "words": [
+      { "word": "חוט", "part": "for tying things" },
+      { "word": "מיתר", "part": "on a guitar or violin" }
+    ]
+  },
+  { "english": "stripe", "askedAbout": "8a04d665b608e3d1", "verdict": "neither" },
+  { "english": "strong", "askedAbout": "db6a701382cf4ecd", "verdict": "neither" },
+  { "english": "stuck", "askedAbout": "23e1040ef99db113", "verdict": "neither" },
+  { "english": "stud", "askedAbout": "60cf83f8e50cc220", "verdict": "neither" },
+  { "english": "stupid", "askedAbout": "68a6512947e2720a", "verdict": "synonyms" },
+  { "english": "substance", "askedAbout": "b24053e0f68a0b47", "verdict": "neither" },
+  {
+    "english": "successful",
+    "askedAbout": "34227486f9e017e1",
+    "verdict": "split",
+    "words": [
+      { "word": "מצליח", "part": "a person or business" },
+      { "word": "מוצלח", "part": "an event or attempt" }
+    ]
+  },
+  { "english": "such", "askedAbout": "26e14dae301c892d", "verdict": "neither" },
+  { "english": "suggestion", "askedAbout": "cb486327ab13b292", "verdict": "neither" },
+  { "english": "suitable", "askedAbout": "08097a9ea6aca7f2", "verdict": "neither" },
+  { "english": "sun", "askedAbout": "40b66d485b17bee2", "verdict": "neither" },
+  { "english": "superb", "askedAbout": "5195f48a4e941e30", "verdict": "synonyms" },
+  {
+    "english": "sure",
+    "askedAbout": "a27d249e55efebd6",
+    "verdict": "split",
+    "words": [
+      { "word": "בטוח", "part": "having no doubt, like I'm sure" },
+      { "word": "בטח", "part": "saying yes to a request" }
+    ]
+  },
+  { "english": "sweet", "askedAbout": "0b6196a805c620c7", "verdict": "neither" },
+  { "english": "table", "askedAbout": "2e261eac13c2cffc", "verdict": "neither" },
+  { "english": "task", "askedAbout": "b6bc22334786c462", "verdict": "neither" },
+  {
+    "english": "team",
+    "askedAbout": "457925baf99861db",
+    "verdict": "split",
+    "words": [
+      { "word": "קבוצה", "part": "in sports, like soccer" },
+      { "word": "צוות", "part": "people working together, at work" }
+    ]
+  },
+  { "english": "terrible", "askedAbout": "c472d161419a8e00", "verdict": "synonyms" },
+  { "english": "territory", "askedAbout": "ea2b102985b67364", "verdict": "neither" },
+  {
+    "english": "test",
+    "askedAbout": "cf37b9d9911e4ad2",
+    "verdict": "split",
+    "words": [
+      { "word": "מבחן", "part": "at school or university" },
+      { "word": "בדיקה", "part": "medical, like a blood test" }
+    ]
+  },
+  {
+    "english": "that",
+    "askedAbout": "7f0b927c113cdf69",
+    "verdict": "split",
+    "words": [
+      { "word": "ש־", "part": "like I know that he came" },
+      { "word": "ההוא", "part": "like that man over there" },
+      { "word": "זה", "part": "like that is true" }
+    ]
+  },
+  { "english": "that is", "askedAbout": "e3da8e1cbc6c0e10", "verdict": "neither" },
+  { "english": "that's all", "askedAbout": "7c51a1f52d3cf8c2", "verdict": "neither" },
+  { "english": "that's it", "askedAbout": "75cd8ccdb0c6cb23", "verdict": "neither" },
+  { "english": "that's that", "askedAbout": "aa343d09b256be28", "verdict": "neither" },
+  { "english": "then", "askedAbout": "2b6aeb35ad009731", "verdict": "neither" },
+  { "english": "there", "askedAbout": "2e2bfab8cfbf6511", "verdict": "synonyms" },
+  { "english": "therefore", "askedAbout": "4b9700f07ca45a29", "verdict": "synonyms" },
+  { "english": "these", "askedAbout": "3da4995fedcb7367", "verdict": "synonyms" },
+  { "english": "they", "askedAbout": "933c836afa9ae493", "verdict": "neither" },
+  { "english": "thing", "askedAbout": "87743ef2b5b60226", "verdict": "neither" },
+  { "english": "this", "askedAbout": "dabdd051e872f109", "verdict": "neither" },
+  { "english": "this is", "askedAbout": "02445597a9c10fea", "verdict": "neither" },
+  { "english": "this one", "askedAbout": "82768e95630eee83", "verdict": "neither" },
+  { "english": "this place", "askedAbout": "fe5b0577d53b11db", "verdict": "synonyms" },
+  { "english": "those", "askedAbout": "a96416aaab4ed599", "verdict": "neither" },
+  { "english": "thou", "askedAbout": "cda2e51427255ec4", "verdict": "neither" },
+  { "english": "thought", "askedAbout": "95751c4c29d1faa3", "verdict": "neither" },
+  { "english": "thus", "askedAbout": "3291fae9c53b299c", "verdict": "synonyms" },
+  { "english": "tied", "askedAbout": "0cd220ac3bfd1e0a", "verdict": "neither" },
+  { "english": "tied up", "askedAbout": "72f64af676b915aa", "verdict": "neither" },
+  {
+    "english": "time",
+    "askedAbout": "1b7e62f7a4b064df",
+    "verdict": "split",
+    "words": [
+      { "word": "זמן", "part": "that passes, or you have" },
+      { "word": "פעם", "part": "one occasion, like the first time" },
+      { "word": "שעה", "part": "on the clock" }
+    ]
+  },
+  { "english": "times", "askedAbout": "82040d0f4cc55906", "verdict": "neither" },
+  { "english": "tip", "askedAbout": "09de8561d6733d38", "verdict": "neither" },
+  {
+    "english": "to",
+    "askedAbout": "1c92dde5edd354ce",
+    "verdict": "split",
+    "words": [
+      { "word": "ל־", "part": "a place, or give to someone" },
+      { "word": "אל", "part": "like come to me" },
+      { "word": "עד", "part": "like from nine to five" }
+    ]
+  },
+  { "english": "to abandon", "askedAbout": "6c3760cfa3475746", "verdict": "neither" },
+  { "english": "to absorb", "askedAbout": "4054d0f4d1aa7b20", "verdict": "neither" },
+  {
+    "english": "to abuse",
+    "askedAbout": "a283ac2ba6ad860d",
+    "verdict": "split",
+    "words": [
+      { "word": "להתעלל", "part": "be cruel to a person or animal" },
+      { "word": "לנצל", "part": "power or someone's trust" }
+    ]
+  },
+  { "english": "to accuse", "askedAbout": "3b84a9cb28bce5f4", "verdict": "neither" },
+  { "english": "to acquire", "askedAbout": "48acfb8212e2174c", "verdict": "synonyms" },
+  {
+    "english": "to act",
+    "askedAbout": "56e96e3770b9ca03",
+    "verdict": "split",
+    "words": [
+      { "word": "לפעול", "part": "do something about a problem" },
+      { "word": "להתנהג", "part": "strangely, or like a child" },
+      { "word": "לשחק", "part": "in a film or play" }
+    ]
+  },
+  { "english": "to activate", "askedAbout": "a3e985a33a3262cd", "verdict": "neither" },
+  { "english": "to admit", "askedAbout": "9bb213d6be1a9f5e", "verdict": "neither" },
+  { "english": "to adopt", "askedAbout": "f27fb935b4134eb1", "verdict": "neither" },
+  {
+    "english": "to advance",
+    "askedAbout": "ac1aecc7f6f18dff",
+    "verdict": "split",
+    "words": [
+      { "word": "להתקדם", "part": "move forward yourself" },
+      { "word": "לקדם", "part": "a project or a cause" }
+    ]
+  },
+  { "english": "to allocate", "askedAbout": "ac12ce0accfb68c3", "verdict": "neither" },
+  { "english": "to allow", "askedAbout": "2445cc1d957978ff", "verdict": "neither" },
+  { "english": "to anger", "askedAbout": "74fd0ac5226feaaf", "verdict": "neither" },
+  { "english": "to announce", "askedAbout": "e39ade4c8bf45058", "verdict": "neither" },
+  { "english": "to appeal", "askedAbout": "e9f4538b24ca3ca6", "verdict": "neither" },
+  { "english": "to appear", "askedAbout": "8feccfa427f01126", "verdict": "neither" },
+  { "english": "to appoint", "askedAbout": "8061ea0fcae44095", "verdict": "neither" },
+  {
+    "english": "to approach",
+    "askedAbout": "56bea395bf65b88a",
+    "verdict": "split",
+    "words": [
+      { "word": "להתקרב", "part": "get nearer, like a holiday" },
+      { "word": "לגשת", "part": "go up to someone to talk" }
+    ]
+  },
+  { "english": "to approve", "askedAbout": "62cd8cbe256af35c", "verdict": "neither" },
+  { "english": "to arm", "askedAbout": "7404b39868f56dd0", "verdict": "neither" },
+  { "english": "to arouse", "askedAbout": "f3c406ad953d50f9", "verdict": "neither" },
+  { "english": "to arrive", "askedAbout": "2ffdb269dc4b9edc", "verdict": "neither" },
+  {
+    "english": "to ask",
+    "askedAbout": "04e58fbdda49ab54",
+    "verdict": "split",
+    "words": [
+      { "word": "לשאול", "part": "a question" },
+      { "word": "לבקש", "part": "for help or a favor" }
+    ]
+  },
+  { "english": "to assemble", "askedAbout": "c2bf09996641bbbd", "verdict": "neither" },
+  { "english": "to assert", "askedAbout": "198b0dd060e1c9da", "verdict": "neither" },
+  { "english": "to assess", "askedAbout": "e2101eebd26f23d4", "verdict": "neither" },
+  { "english": "to associate", "askedAbout": "fa5959a37e9bb273", "verdict": "neither" },
+  { "english": "to attack", "askedAbout": "1a4602eadf890053", "verdict": "neither" },
+  { "english": "to avoid", "askedAbout": "0655886fa6ecaa47", "verdict": "neither" },
+  {
+    "english": "to awaken",
+    "askedAbout": "93fc08618b480661",
+    "verdict": "split",
+    "words": [
+      { "word": "להעיר", "part": "someone else who is sleeping" },
+      { "word": "להתעורר", "part": "stop sleeping yourself" }
+    ]
+  },
+  { "english": "to be caught", "askedAbout": "4cc1c969135bb752", "verdict": "neither" },
+  { "english": "to be completed", "askedAbout": "f62084ecc8937951", "verdict": "neither" },
+  { "english": "to be consumed", "askedAbout": "1ba61b263136eb50", "verdict": "neither" },
+  { "english": "to be finished", "askedAbout": "4786e091a561d1fa", "verdict": "neither" },
+  { "english": "to be fired", "askedAbout": "153ad8ed8a19676b", "verdict": "neither" },
+  { "english": "to be given", "askedAbout": "ce6d805d9ce5260c", "verdict": "neither" },
+  { "english": "to be happy", "askedAbout": "e42b6234d00b9e71", "verdict": "neither" },
+  { "english": "to be left", "askedAbout": "2758e0adddef0200", "verdict": "synonyms" },
+  { "english": "to be located", "askedAbout": "907b6be0159f1a92", "verdict": "neither" },
+  { "english": "to be produced", "askedAbout": "d148536f30af3286", "verdict": "neither" },
+  { "english": "to bear", "askedAbout": "76101c69d5c1f6c5", "verdict": "synonyms" },
+  {
+    "english": "to beat",
+    "askedAbout": "f6abe3da03485dfc",
+    "verdict": "split",
+    "words": [
+      { "word": "לנצח", "part": "an opponent in a game" },
+      { "word": "לפעום", "part": "what a heart does" },
+      { "word": "להרביץ", "part": "a person, with fists" }
+    ]
+  },
+  { "english": "to beat up", "askedAbout": "9ffe192317ec820a", "verdict": "neither" },
+  { "english": "to become", "askedAbout": "4308852f550fd113", "verdict": "synonyms" },
+  { "english": "to begin", "askedAbout": "977547b262bac7e5", "verdict": "neither" },
+  { "english": "to behave", "askedAbout": "43ec4d2779966748", "verdict": "neither" },
+  { "english": "to believe", "askedAbout": "ddffbf3b6f257413", "verdict": "neither" },
+  { "english": "to bleed", "askedAbout": "51f02b051550a902", "verdict": "neither" },
+  { "english": "to block", "askedAbout": "191937d2a8478eb5", "verdict": "neither" },
+  {
+    "english": "to blow",
+    "askedAbout": "9db628a84ccf9305",
+    "verdict": "split",
+    "words": [
+      { "word": "לנשוף", "part": "air from your mouth" },
+      { "word": "לנשוב", "part": "what the wind does" },
+      { "word": "לתקוע", "part": "a shofar" },
+      { "word": "לקנח", "part": "your nose" }
+    ]
+  },
+  {
+    "english": "to blow up",
+    "askedAbout": "aa380413429563ab",
+    "verdict": "split",
+    "words": [
+      { "word": "לפוצץ", "part": "destroy a bridge or building" },
+      { "word": "להתפוצץ", "part": "what a bomb itself does" },
+      { "word": "לנפח", "part": "fill a balloon with air" }
+    ]
+  },
+  {
+    "english": "to borrow",
+    "askedAbout": "25810e0e9e785c83",
+    "verdict": "split",
+    "words": [
+      { "word": "לשאול", "part": "a book or an item" },
+      { "word": "ללוות", "part": "money" }
+    ]
+  },
+  {
+    "english": "to breach",
+    "askedAbout": "57e1dd189a138954",
+    "verdict": "split",
+    "words": [
+      { "word": "לפרוץ", "part": "a wall or fence" },
+      { "word": "להפר", "part": "a contract or agreement" }
+    ]
+  },
+  {
+    "english": "to break",
+    "askedAbout": "c0daddefc21d1aad",
+    "verdict": "split",
+    "words": [
+      { "word": "לשבור", "part": "a glass or a window" },
+      { "word": "להישבר", "part": "what a dropped glass does" },
+      { "word": "להתקלקל", "part": "stop working, like a fridge" },
+      { "word": "להפר", "part": "a promise or an agreement" }
+    ]
+  },
+  { "english": "to bring", "askedAbout": "cdcf1d237006db22", "verdict": "neither" },
+  {
+    "english": "to bring down",
+    "askedAbout": "d138c60f5ce14991",
+    "verdict": "split",
+    "words": [
+      { "word": "להוריד", "part": "prices, a box from upstairs" },
+      { "word": "להפיל", "part": "a government, an enemy plane" }
+    ]
+  },
+  { "english": "to bump into", "askedAbout": "73475a11ff87ce0e", "verdict": "neither" },
+  { "english": "to burn", "askedAbout": "616d179f3979b3ad", "verdict": "neither" },
+  {
+    "english": "to call",
+    "askedAbout": "674aba727b22ed1a",
+    "verdict": "split",
+    "words": [
+      { "word": "להתקשר", "part": "someone on the phone" },
+      { "word": "לקרוא", "part": "someone over, or a name" }
+    ]
+  },
+  {
+    "english": "to calm down",
+    "askedAbout": "a9d7856472742c24",
+    "verdict": "split",
+    "words": [
+      { "word": "להירגע", "part": "become calm, after being upset" },
+      { "word": "להרגיע", "part": "make someone else calm" }
+    ]
+  },
+  { "english": "to capture", "askedAbout": "2996ada6d7b5177b", "verdict": "neither" },
+  { "english": "to carry", "askedAbout": "6900cdb5f346346b", "verdict": "neither" },
+  { "english": "to cease", "askedAbout": "ffc3e99d05f39ce5", "verdict": "neither" },
+  {
+    "english": "to change",
+    "askedAbout": "cabab250e7775f75",
+    "verdict": "split",
+    "words": [
+      { "word": "לשנות", "part": "a plan or someone's opinion" },
+      { "word": "להשתנות", "part": "become different, like the weather" },
+      { "word": "להחליף", "part": "clothes or a light bulb" }
+    ]
+  },
+  { "english": "to charge", "askedAbout": "74bca2e4dbdc20fa", "verdict": "neither" },
+  { "english": "to cheat", "askedAbout": "fb5d9f15e0348846", "verdict": "neither" },
+  { "english": "to choose", "askedAbout": "29ab9ee3c6301ebc", "verdict": "neither" },
+  {
+    "english": "to claim",
+    "askedAbout": "cdb967b86708d573",
+    "verdict": "split",
+    "words": [
+      { "word": "לטעון", "part": "that something is true" },
+      { "word": "לתבוע", "part": "compensation or insurance money" }
+    ]
+  },
+  { "english": "to clarify", "askedAbout": "a817fe0eb73c6e19", "verdict": "neither" },
+  { "english": "to clear", "askedAbout": "c198eda34dedfa95", "verdict": "neither" },
+  {
+    "english": "to close",
+    "askedAbout": "945406b7a6adaa63",
+    "verdict": "split",
+    "words": [
+      { "word": "לסגור", "part": "a door or a shop" },
+      { "word": "לעצום", "part": "your eyes" }
+    ]
+  },
+  { "english": "to coerce", "askedAbout": "b47aa613a75c6720", "verdict": "neither" },
+  {
+    "english": "to collect",
+    "askedAbout": "c8eb9e39313832ef",
+    "verdict": "split",
+    "words": [
+      { "word": "לאסוף", "part": "things, like stamps or toys" },
+      { "word": "לגבות", "part": "a debt or taxes" }
+    ]
+  },
+  { "english": "to combine", "askedAbout": "fcbf064320787ef2", "verdict": "neither" },
+  { "english": "to come", "askedAbout": "363e0bef06676369", "verdict": "neither" },
+  { "english": "to compete", "askedAbout": "726ef617eccfdf55", "verdict": "neither" },
+  { "english": "to complete", "askedAbout": "96a529acc28b0e18", "verdict": "synonyms" },
+  { "english": "to comprehend", "askedAbout": "6fe2cf6003386d17", "verdict": "neither" },
+  { "english": "to conceal", "askedAbout": "8c17df5346553387", "verdict": "neither" },
+  { "english": "to concern", "askedAbout": "bd675bbc9dcd60b7", "verdict": "neither" },
+  {
+    "english": "to connect",
+    "askedAbout": "aeb206ba4da4f856",
+    "verdict": "split",
+    "words": [
+      { "word": "לחבר", "part": "a cable, or two parts together" },
+      { "word": "להתחבר", "part": "to the internet or Wi-Fi" }
+    ]
+  },
+  { "english": "to conquer", "askedAbout": "cb4196a582a94fcd", "verdict": "neither" },
+  { "english": "to contemplate", "askedAbout": "d42e60419426743b", "verdict": "neither" },
+  { "english": "to contend", "askedAbout": "8a45c40f6e59f10b", "verdict": "neither" },
+  {
+    "english": "to continue",
+    "askedAbout": "ec5ceeb0028c57cd",
+    "verdict": "split",
+    "words": [
+      { "word": "להמשיך", "part": "doing something, like working" },
+      { "word": "להימשך", "part": "of an event, for two hours" }
+    ]
+  },
+  { "english": "to convince", "askedAbout": "41047fc136573daa", "verdict": "neither" },
+  { "english": "to count", "askedAbout": "6c7cd78732c07ae7", "verdict": "neither" },
+  { "english": "to cover", "askedAbout": "5b68338350694f05", "verdict": "neither" },
+  {
+    "english": "to crash",
+    "askedAbout": "a0b8e1a4763fee73",
+    "verdict": "split",
+    "words": [
+      { "word": "להתרסק", "part": "a plane, to the ground" },
+      { "word": "להתנגש", "part": "into another car" },
+      { "word": "לקרוס", "part": "a computer or app" }
+    ]
+  },
+  { "english": "to create", "askedAbout": "337808f856dbc1f8", "verdict": "neither" },
+  { "english": "to criticize", "askedAbout": "fd547a1b298121cb", "verdict": "neither" },
+  { "english": "to cross", "askedAbout": "333dc3b831e02e61", "verdict": "synonyms" },
+  { "english": "to crush", "askedAbout": "ee273b0acab4c5f9", "verdict": "neither" },
+  {
+    "english": "to cut",
+    "askedAbout": "35b1ebe94d9f65b4",
+    "verdict": "split",
+    "words": [
+      { "word": "לחתוך", "part": "food, with a knife" },
+      { "word": "לגזור", "part": "paper or fabric, with scissors" }
+    ]
+  },
+  {
+    "english": "to cut off",
+    "askedAbout": "084efc094f612f7e",
+    "verdict": "split",
+    "words": [
+      { "word": "לחתוך", "part": "a piece, with a knife" },
+      { "word": "לקטוע", "part": "someone who is speaking" },
+      { "word": "לנתק", "part": "electricity or a phone line" }
+    ]
+  },
+  { "english": "to damage", "askedAbout": "268bf62905e878be", "verdict": "neither" },
+  { "english": "to deceive", "askedAbout": "860fff173455951d", "verdict": "synonyms" },
+  { "english": "to decide", "askedAbout": "67e3be960baa5f41", "verdict": "neither" },
+  { "english": "to declare", "askedAbout": "22f3da40d4bc3f79", "verdict": "neither" },
+  { "english": "to decline", "askedAbout": "9c6a75224388fdef", "verdict": "neither" },
+  {
+    "english": "to decrease",
+    "askedAbout": "5209e7965b75d258",
+    "verdict": "split",
+    "words": [
+      { "word": "לרדת", "part": "prices or numbers, by themselves" },
+      { "word": "להפחית", "part": "make an amount smaller" }
+    ]
+  },
+  { "english": "to defeat", "askedAbout": "d934b3a5bd14e6dd", "verdict": "neither" },
+  { "english": "to define", "askedAbout": "2f57d53dd538ce0f", "verdict": "neither" },
+  {
+    "english": "to deliver",
+    "askedAbout": "f698f6d619e0e9a8",
+    "verdict": "split",
+    "words": [
+      { "word": "למסור", "part": "a package or message" },
+      { "word": "לשאת", "part": "a speech" },
+      { "word": "ליילד", "part": "a baby, as a midwife" }
+    ]
+  },
+  { "english": "to demonstrate", "askedAbout": "a250582cc317f02a", "verdict": "neither" },
+  { "english": "to depart", "askedAbout": "6bd492a74926f153", "verdict": "neither" },
+  { "english": "to desist", "askedAbout": "0ce00ff39df91caa", "verdict": "neither" },
+  {
+    "english": "to destroy",
+    "askedAbout": "c92b5306bb5c3c65",
+    "verdict": "split",
+    "words": [
+      { "word": "להרוס", "part": "a house or a relationship" },
+      { "word": "להשמיד", "part": "documents, evidence or weapons" }
+    ]
+  },
+  {
+    "english": "to develop",
+    "askedAbout": "f9f86722d4e3c876",
+    "verdict": "split",
+    "words": [
+      { "word": "לפתח", "part": "a product or an idea" },
+      { "word": "להתפתח", "part": "by itself, like a child" }
+    ]
+  },
+  { "english": "to die", "askedAbout": "2081c28a076b1e9a", "verdict": "neither" },
+  {
+    "english": "to direct",
+    "askedAbout": "95f2a6d52368035e",
+    "verdict": "split",
+    "words": [
+      { "word": "לכוון", "part": "traffic" },
+      { "word": "להפנות", "part": "a patient to a specialist" },
+      { "word": "לביים", "part": "a film or play" }
+    ]
+  },
+  { "english": "to discard", "askedAbout": "465393d45d2fbe29", "verdict": "neither" },
+  { "english": "to disconnect", "askedAbout": "4daf8e254304ac55", "verdict": "neither" },
+  { "english": "to discover", "askedAbout": "e7b52e35ad564733", "verdict": "neither" },
+  {
+    "english": "to distribute",
+    "askedAbout": "7595375cf9d0842e",
+    "verdict": "split",
+    "words": [
+      { "word": "לחלק", "part": "food or gifts, to people" },
+      { "word": "להפיץ", "part": "a film, software or information" }
+    ]
+  },
+  { "english": "to divert", "askedAbout": "c6c04e83e38e3fd1", "verdict": "neither" },
+  { "english": "to divide", "askedAbout": "8ddf0e44d23b17ff", "verdict": "neither" },
+  { "english": "to do", "askedAbout": "42762557872cee33", "verdict": "neither" },
+  { "english": "to don", "askedAbout": "c3468c7c4fd5877e", "verdict": "neither" },
+  { "english": "to drag", "askedAbout": "558e539c9b95498f", "verdict": "neither" },
+  { "english": "to draw", "askedAbout": "58977dff785ea1b9", "verdict": "neither" },
+  {
+    "english": "to drive",
+    "askedAbout": "da98834c3174e04b",
+    "verdict": "split",
+    "words": [
+      { "word": "לנהוג", "part": "be at the wheel" },
+      { "word": "לנסוע", "part": "go somewhere by car" }
+    ]
+  },
+  { "english": "to drop", "askedAbout": "8d20eabd63b6dfd3", "verdict": "neither" },
+  {
+    "english": "to drown",
+    "askedAbout": "1c5fbf023159b13e",
+    "verdict": "split",
+    "words": [
+      { "word": "לטבוע", "part": "die in the sea yourself" },
+      { "word": "להטביע", "part": "kill someone in water" }
+    ]
+  },
+  { "english": "to dwell", "askedAbout": "18548b8a8d7557ba", "verdict": "neither" },
+  { "english": "to ejaculate", "askedAbout": "4d2aad05722551e6", "verdict": "synonyms" },
+  {
+    "english": "to end",
+    "askedAbout": "fc3f02d2ee6c9be5",
+    "verdict": "split",
+    "words": [
+      { "word": "להיגמר", "part": "a movie or class ends" },
+      { "word": "לסיים", "part": "end a meeting or conversation" }
+    ]
+  },
+  { "english": "to endure", "askedAbout": "87f8f3b8ddb2e0de", "verdict": "neither" },
+  { "english": "to enter", "askedAbout": "9933a8c69fbcda56", "verdict": "neither" },
+  { "english": "to erect", "askedAbout": "cfcc211489d140c2", "verdict": "neither" },
+  { "english": "to etc", "askedAbout": "81ed5c0a5bc04b0d", "verdict": "neither" },
+  { "english": "to evade", "askedAbout": "a4f1ba44111126ed", "verdict": "neither" },
+  { "english": "to experience", "askedAbout": "15dc28ec4836e5fa", "verdict": "neither" },
+  { "english": "to explain", "askedAbout": "784c59c9671bce07", "verdict": "neither" },
+  { "english": "to extend", "askedAbout": "1d2001685d63e702", "verdict": "neither" },
+  { "english": "to fall", "askedAbout": "85c8041219ed92a3", "verdict": "neither" },
+  { "english": "to fall in love", "askedAbout": "cf63965575bc0406", "verdict": "neither" },
+  { "english": "to fear", "askedAbout": "3abe7d91a2f20771", "verdict": "neither" },
+  {
+    "english": "to fight",
+    "askedAbout": "ac36ac40571465f1",
+    "verdict": "split",
+    "words": [
+      { "word": "להילחם", "part": "in a war, against an enemy" },
+      { "word": "לריב", "part": "to quarrel, like a couple" }
+    ]
+  },
+  { "english": "to find", "askedAbout": "f05654a1f3418f09", "verdict": "neither" },
+  { "english": "to finish", "askedAbout": "725072250f7c7b19", "verdict": "neither" },
+  { "english": "to fire", "askedAbout": "22913c6b4b3fb2dc", "verdict": "neither" },
+  { "english": "to flee", "askedAbout": "c35f61a60f9ac54d", "verdict": "neither" },
+  { "english": "to flow", "askedAbout": "e6e4eaccd889bfa2", "verdict": "neither" },
+  {
+    "english": "to fly",
+    "askedAbout": "292946527b0ab8f3",
+    "verdict": "split",
+    "words": [
+      { "word": "לטוס", "part": "by plane, as a passenger" },
+      { "word": "לעוף", "part": "like a bird or insect" },
+      { "word": "להטיס", "part": "a plane, as its pilot" }
+    ]
+  },
+  { "english": "to force", "askedAbout": "48435037a4d944fe", "verdict": "neither" },
+  { "english": "to forget", "askedAbout": "82838ffc29ec7789", "verdict": "neither" },
+  { "english": "to forgive", "askedAbout": "200535c9ba51a24d", "verdict": "neither" },
+  { "english": "to formulate", "askedAbout": "929911d199639672", "verdict": "neither" },
+  { "english": "to fuck", "askedAbout": "ec729b3fcf6063bd", "verdict": "synonyms" },
+  { "english": "to fulfill", "askedAbout": "2381a541532b53de", "verdict": "neither" },
+  { "english": "to function", "askedAbout": "ff10d3994264f287", "verdict": "neither" },
+  {
+    "english": "to get",
+    "askedAbout": "7905942cab2a17c0",
+    "verdict": "split",
+    "words": [
+      { "word": "לקבל", "part": "a gift or a message" },
+      { "word": "להגיע", "part": "to a place" }
+    ]
+  },
+  { "english": "to get out", "askedAbout": "a874817d1b143ce5", "verdict": "neither" },
+  { "english": "to give", "askedAbout": "cf77c69aaa0c41f5", "verdict": "neither" },
+  { "english": "to give up", "askedAbout": "b6773d6d551c91cc", "verdict": "neither" },
+  {
+    "english": "to go",
+    "askedAbout": "2b80bd14fe540e55",
+    "verdict": "split",
+    "words": [
+      { "word": "ללכת", "part": "on foot, or to an event" },
+      { "word": "לנסוע", "part": "by vehicle, or to another city" }
+    ]
+  },
+  { "english": "to go away", "askedAbout": "879a8928fe5e3280", "verdict": "neither" },
+  { "english": "to go on", "askedAbout": "d88de473a98bd70a", "verdict": "neither" },
+  { "english": "to grab", "askedAbout": "d43376f645153d92", "verdict": "neither" },
+  { "english": "to grasp", "askedAbout": "e5c078acb6b580f7", "verdict": "neither" },
+  {
+    "english": "to grow",
+    "askedAbout": "2b88a73debd77108",
+    "verdict": "split",
+    "words": [
+      { "word": "לגדול", "part": "get bigger, like a child" },
+      { "word": "לגדל", "part": "vegetables or a beard" }
+    ]
+  },
+  { "english": "to hand in", "askedAbout": "ac31f66203e85c55", "verdict": "neither" },
+  { "english": "to hang out", "askedAbout": "8243cb08f269b4fe", "verdict": "neither" },
+  { "english": "to happen", "askedAbout": "6cbc32efd23d95a9", "verdict": "synonyms" },
+  { "english": "to have sex", "askedAbout": "45cfb00c071a9da8", "verdict": "neither" },
+  { "english": "to heat", "askedAbout": "5d4fb0c1e25f78bb", "verdict": "neither" },
+  { "english": "to hide", "askedAbout": "9f76a7c03828605e", "verdict": "neither" },
+  {
+    "english": "to hit",
+    "askedAbout": "8162fcfa6f1253c8",
+    "verdict": "split",
+    "words": [
+      { "word": "להרביץ", "part": "a person, in a fight" },
+      { "word": "לפגוע", "part": "a target, like an arrow does" }
+    ]
+  },
+  { "english": "to hold", "askedAbout": "2c9d558207d6ec65", "verdict": "synonyms" },
+  { "english": "to hurry", "askedAbout": "abbbfe1e8cdcfe5b", "verdict": "synonyms" },
+  {
+    "english": "to hurt",
+    "askedAbout": "86a06846663ec58c",
+    "verdict": "split",
+    "words": [
+      { "word": "לכאוב", "part": "like my head hurts" },
+      { "word": "להכאיב", "part": "to cause someone physical pain" },
+      { "word": "לפגוע", "part": "someone's feelings" }
+    ]
+  },
+  { "english": "to imagine", "askedAbout": "2174c8042dd616d8", "verdict": "neither" },
+  {
+    "english": "to improve",
+    "askedAbout": "ba8df8e5ce9437ae",
+    "verdict": "split",
+    "words": [
+      { "word": "לשפר", "part": "make something better" },
+      { "word": "להשתפר", "part": "get better, like the situation" }
+    ]
+  },
+  { "english": "to include", "askedAbout": "e76f00da23813952", "verdict": "neither" },
+  {
+    "english": "to increase",
+    "askedAbout": "c2f5d6c6ecaac333",
+    "verdict": "split",
+    "words": [
+      { "word": "להגדיל", "part": "the size or amount of something" },
+      { "word": "להגביר", "part": "sound volume or intensity" }
+    ]
+  },
+  { "english": "to indicate", "askedAbout": "8eca1a240f654322", "verdict": "neither" },
+  { "english": "to inform", "askedAbout": "355d4dae70bee51c", "verdict": "synonyms" },
+  { "english": "to inspect", "askedAbout": "1adc65e4ba6818e3", "verdict": "neither" },
+  { "english": "to integrate", "askedAbout": "504dfbed7b242be9", "verdict": "neither" },
+  { "english": "to intend", "askedAbout": "4115668daddea926", "verdict": "neither" },
+  { "english": "to interrupt", "askedAbout": "89bd0a689e6e1ecf", "verdict": "neither" },
+  {
+    "english": "to join",
+    "askedAbout": "3a4e55225285c603",
+    "verdict": "split",
+    "words": [
+      { "word": "להצטרף", "part": "a group or a person" },
+      { "word": "לחבר", "part": "two things together" }
+    ]
+  },
+  { "english": "to judge", "askedAbout": "80ae3cf014e7d7a8", "verdict": "neither" },
+  { "english": "to knock", "askedAbout": "a99fe34e1e4f6a2a", "verdict": "neither" },
+  {
+    "english": "to know",
+    "askedAbout": "5dd7e3471a091620",
+    "verdict": "split",
+    "words": [
+      { "word": "לדעת", "part": "a fact or how to" },
+      { "word": "להכיר", "part": "a person or place" }
+    ]
+  },
+  {
+    "english": "to lay",
+    "askedAbout": "7a8b695c35cfed09",
+    "verdict": "split",
+    "words": [
+      { "word": "להטיל", "part": "an egg" },
+      { "word": "להניח", "part": "an object on a table" }
+    ]
+  },
+  { "english": "to lead", "askedAbout": "7a4532f08c7fcf88", "verdict": "neither" },
+  { "english": "to learn", "askedAbout": "5d1e04b732697752", "verdict": "neither" },
+  {
+    "english": "to leave",
+    "askedAbout": "35d9c5e1b3638537",
+    "verdict": "split",
+    "words": [
+      { "word": "לעזוב", "part": "a partner or a job" },
+      { "word": "לצאת", "part": "the house, to go somewhere" },
+      { "word": "להשאיר", "part": "a thing somewhere, like keys" }
+    ]
+  },
+  { "english": "to leave behind", "askedAbout": "99fd1ec6e71f02df", "verdict": "neither" },
+  {
+    "english": "to lend",
+    "askedAbout": "6f6881932c91fb0d",
+    "verdict": "split",
+    "words": [
+      { "word": "להשאיל", "part": "a book or other object" },
+      { "word": "להלוות", "part": "money" }
+    ]
+  },
+  { "english": "to lift", "askedAbout": "489d211949fa8a95", "verdict": "neither" },
+  { "english": "to light", "askedAbout": "49b1e5352a4a74cb", "verdict": "neither" },
+  { "english": "to light up", "askedAbout": "61a6f38eb28e5f55", "verdict": "neither" },
+  {
+    "english": "to listen",
+    "askedAbout": "a3d99b93e02b14dc",
+    "verdict": "split",
+    "words": [
+      { "word": "לשמוע", "part": "to music or a podcast" },
+      { "word": "להקשיב", "part": "to a person, paying attention" }
+    ]
+  },
+  {
+    "english": "to live",
+    "askedAbout": "e7ddcfbd7245d9d6",
+    "verdict": "split",
+    "words": [
+      { "word": "לחיות", "part": "to be alive" },
+      { "word": "לגור", "part": "in a home or city" }
+    ]
+  },
+  {
+    "english": "to load",
+    "askedAbout": "82425984475b9ab9",
+    "verdict": "split",
+    "words": [
+      { "word": "לטעון", "part": "a file or a gun" },
+      { "word": "להעמיס", "part": "boxes onto a truck" }
+    ]
+  },
+  {
+    "english": "to look",
+    "askedAbout": "f832a44f9ce37159",
+    "verdict": "split",
+    "words": [
+      { "word": "להסתכל", "part": "at a person or picture" },
+      { "word": "להיראות", "part": "tired, good, or young" }
+    ]
+  },
+  {
+    "english": "to lose",
+    "askedAbout": "771f927cb42b6ee2",
+    "verdict": "split",
+    "words": [
+      { "word": "לאבד", "part": "your keys or phone" },
+      { "word": "להפסיד", "part": "a game or a bet" }
+    ]
+  },
+  { "english": "to lower", "askedAbout": "009b0adc095428a1", "verdict": "synonyms" },
+  { "english": "to maintain", "askedAbout": "ca72a6cdacb25566", "verdict": "neither" },
+  {
+    "english": "to make",
+    "askedAbout": "a2d4ef99e2078372",
+    "verdict": "split",
+    "words": [
+      { "word": "לעשות", "part": "noise or a mistake" },
+      { "word": "להכריח", "part": "someone do something unwillingly" },
+      { "word": "לקבוע", "part": "an appointment" }
+    ]
+  },
+  { "english": "to make peace", "askedAbout": "3f69609c2497a108", "verdict": "neither" },
+  {
+    "english": "to manage",
+    "askedAbout": "d8f02f712c1fb801",
+    "verdict": "split",
+    "words": [
+      { "word": "לנהל", "part": "a business or a team" },
+      { "word": "להספיק", "part": "to do something in time" },
+      { "word": "להסתדר", "part": "to get by, cope alone" }
+    ]
+  },
+  {
+    "english": "to mark",
+    "askedAbout": "2fc1ae39ab7a6f38",
+    "verdict": "split",
+    "words": [
+      { "word": "לסמן", "part": "a spot on a map" },
+      { "word": "לציין", "part": "an anniversary or special occasion" }
+    ]
+  },
+  { "english": "to mean", "askedAbout": "5fc1d93c6f397b00", "verdict": "neither" },
+  {
+    "english": "to meet",
+    "askedAbout": "a59a728d83e71dd0",
+    "verdict": "split",
+    "words": [
+      { "word": "להכיר", "part": "someone new, for the first time" },
+      { "word": "להיפגש", "part": "get together as planned" }
+    ]
+  },
+  {
+    "english": "to miss",
+    "askedAbout": "49629791b1809ea8",
+    "verdict": "split",
+    "words": [
+      { "word": "להתגעגע", "part": "a person or home" },
+      { "word": "לפספס", "part": "a bus or a chance" }
+    ]
+  },
+  {
+    "english": "to move",
+    "askedAbout": "545fe8349c97acd1",
+    "verdict": "split",
+    "words": [
+      { "word": "לזוז", "part": "change position yourself" },
+      { "word": "להזיז", "part": "an object, like a chair" },
+      { "word": "לעבור", "part": "to a new home" }
+    ]
+  },
+  { "english": "to multiply", "askedAbout": "266a54b1d1c93b0d", "verdict": "neither" },
+  { "english": "to number", "askedAbout": "807c7013d30626ea", "verdict": "neither" },
+  { "english": "to observe", "askedAbout": "83863c49cf6acee7", "verdict": "neither" },
+  { "english": "to obtain", "askedAbout": "fdd4645ad080ae30", "verdict": "neither" },
+  { "english": "to occur", "askedAbout": "898d31d55c17e5e5", "verdict": "synonyms" },
+  { "english": "to offer", "askedAbout": "e487570a65fe6682", "verdict": "neither" },
+  {
+    "english": "to open",
+    "askedAbout": "59b6f0bbe97dd139",
+    "verdict": "split",
+    "words": [
+      { "word": "לפתוח", "part": "a door or box, yourself" },
+      { "word": "להיפתח", "part": "by itself, like a door" }
+    ]
+  },
+  {
+    "english": "to operate",
+    "askedAbout": "23b314e8d546e33a",
+    "verdict": "split",
+    "words": [
+      { "word": "לנתח", "part": "on a patient, in surgery" },
+      { "word": "להפעיל", "part": "a machine or device" },
+      { "word": "לפעול", "part": "as a company or organization does" }
+    ]
+  },
+  { "english": "to opt", "askedAbout": "47a50537ac30f1e5", "verdict": "neither" },
+  {
+    "english": "to organize",
+    "askedAbout": "779db54966b6f352",
+    "verdict": "split",
+    "words": [
+      { "word": "לארגן", "part": "an event or a trip" },
+      { "word": "לסדר", "part": "a room or a closet" }
+    ]
+  },
+  { "english": "to overcome", "askedAbout": "3f7a09be49f4d68b", "verdict": "neither" },
+  {
+    "english": "to pass",
+    "askedAbout": "6a9b8bd34e858c28",
+    "verdict": "split",
+    "words": [
+      { "word": "לעבור", "part": "a test, or by a place" },
+      { "word": "להעביר", "part": "the salt to someone" }
+    ]
+  },
+  { "english": "to pass away", "askedAbout": "7ffc872cd7303ea3", "verdict": "neither" },
+  { "english": "to pass on", "askedAbout": "661c23208e59b848", "verdict": "neither" },
+  { "english": "to pay attention", "askedAbout": "32cd26186e45e70c", "verdict": "neither" },
+  {
+    "english": "to perform",
+    "askedAbout": "0add771adc370de9",
+    "verdict": "split",
+    "words": [
+      { "word": "לבצע", "part": "a task or surgery" },
+      { "word": "להופיע", "part": "on stage, like a singer" }
+    ]
+  },
+  { "english": "to permit", "askedAbout": "7627516255491bf9", "verdict": "synonyms" },
+  {
+    "english": "to pick up",
+    "askedAbout": "1a035f0e31fcaeac",
+    "verdict": "split",
+    "words": [
+      { "word": "להרים", "part": "something you dropped" },
+      { "word": "לאסוף", "part": "someone by car" }
+    ]
+  },
+  { "english": "to place", "askedAbout": "59c6b94e45d1d35a", "verdict": "synonyms" },
+  {
+    "english": "to play",
+    "askedAbout": "add80ff658c8ea7b",
+    "verdict": "split",
+    "words": [
+      { "word": "לשחק", "part": "a game or sport" },
+      { "word": "לנגן", "part": "a musical instrument" }
+    ]
+  },
+  { "english": "to point out", "askedAbout": "86f1e98e18b4176a", "verdict": "synonyms" },
+  { "english": "to postpone", "askedAbout": "ae2c75643dcebe9a", "verdict": "neither" },
+  {
+    "english": "to pour",
+    "askedAbout": "bb3761bb05c63028",
+    "verdict": "split",
+    "words": [
+      { "word": "למזוג", "part": "a drink into a glass" },
+      { "word": "לשפוך", "part": "out, like water down the sink" }
+    ]
+  },
+  {
+    "english": "to practice",
+    "askedAbout": "85211e3baaeec281",
+    "verdict": "split",
+    "words": [
+      { "word": "להתאמן", "part": "a sport, for a match" },
+      { "word": "לתרגל", "part": "a language, math exercises" }
+    ]
+  },
+  {
+    "english": "to prepare",
+    "askedAbout": "661071dc540ac7ff",
+    "verdict": "split",
+    "words": [
+      { "word": "להכין", "part": "a meal or a lesson" },
+      { "word": "להתכונן", "part": "for a test or an interview" }
+    ]
+  },
+  { "english": "to present", "askedAbout": "748cf8fe7887b085", "verdict": "neither" },
+  {
+    "english": "to produce",
+    "askedAbout": "b3a356f2bc4b1509",
+    "verdict": "split",
+    "words": [
+      { "word": "לייצר", "part": "goods in a factory" },
+      { "word": "להפיק", "part": "a film or show" }
+    ]
+  },
+  { "english": "to profit", "askedAbout": "081079996f13a044", "verdict": "neither" },
+  {
+    "english": "to project",
+    "askedAbout": "d8b878af88498db6",
+    "verdict": "split",
+    "words": [
+      { "word": "להקרין", "part": "a film onto a screen" },
+      { "word": "להשליך", "part": "your own feelings onto others" }
+    ]
+  },
+  { "english": "to promise", "askedAbout": "f9809e120cacb45e", "verdict": "neither" },
+  { "english": "to protect", "askedAbout": "ec9acc69b090d063", "verdict": "neither" },
+  { "english": "to provide", "askedAbout": "234b827f1ed6a952", "verdict": "neither" },
+  { "english": "to pull", "askedAbout": "48275de66fc311db", "verdict": "neither" },
+  { "english": "to pull out", "askedAbout": "3f93758b7484808f", "verdict": "neither" },
+  { "english": "to put", "askedAbout": "41ece4606441ac24", "verdict": "synonyms" },
+  { "english": "to put on", "askedAbout": "73ebe2546661f4de", "verdict": "neither" },
+  {
+    "english": "to quit",
+    "askedAbout": "5e5419472b992a42",
+    "verdict": "split",
+    "words": [
+      { "word": "להתפטר", "part": "a job" },
+      { "word": "להפסיק", "part": "smoking or another habit" }
+    ]
+  },
+  {
+    "english": "to raise",
+    "askedAbout": "dd782154d2d84e4c",
+    "verdict": "split",
+    "words": [
+      { "word": "להרים", "part": "a hand or an object" },
+      { "word": "לגדל", "part": "children or animals" },
+      { "word": "להעלות", "part": "a price or salary" }
+    ]
+  },
+  { "english": "to reach", "askedAbout": "34797f1e43e46eb0", "verdict": "neither" },
+  { "english": "to react", "askedAbout": "0eb90a4f887d3528", "verdict": "neither" },
+  {
+    "english": "to recognize",
+    "askedAbout": "337f50b8fe7d14fc",
+    "verdict": "split",
+    "words": [
+      { "word": "לזהות", "part": "a face or voice" },
+      { "word": "להכיר", "part": "a country or right, officially" }
+    ]
+  },
+  { "english": "to refuse", "askedAbout": "bbc2c3abcd7dcf74", "verdict": "neither" },
+  { "english": "to regret", "askedAbout": "a08fdd7ddb6cefeb", "verdict": "synonyms" },
+  { "english": "to rely on", "askedAbout": "da8f43c31ec60892", "verdict": "neither" },
+  { "english": "to remain", "askedAbout": "b7f3e520823e5b09", "verdict": "synonyms" },
+  { "english": "to remove", "askedAbout": "20b692c047d2c714", "verdict": "synonyms" },
+  {
+    "english": "to rent",
+    "askedAbout": "461b4b9bbe60948f",
+    "verdict": "split",
+    "words": [
+      { "word": "לשכור", "part": "an apartment from its owner" },
+      { "word": "להשכיר", "part": "your own apartment to someone" }
+    ]
+  },
+  { "english": "to repeat", "askedAbout": "39e323713f00cee8", "verdict": "neither" },
+  { "english": "to require", "askedAbout": "5a3493912e2c51c6", "verdict": "neither" },
+  { "english": "to rescue", "askedAbout": "df787f1be78c80b1", "verdict": "synonyms" },
+  { "english": "to reside", "askedAbout": "56be9b5512fbdb4b", "verdict": "neither" },
+  { "english": "to respect", "askedAbout": "eefa1d4f4fb73706", "verdict": "neither" },
+  {
+    "english": "to respond",
+    "askedAbout": "ae8c883f3e469340",
+    "verdict": "split",
+    "words": [
+      { "word": "לענות", "part": "to a question" },
+      { "word": "להגיב", "part": "to news or a post" }
+    ]
+  },
+  { "english": "to rest", "askedAbout": "d4f8e441532ffae7", "verdict": "neither" },
+  { "english": "to restore", "askedAbout": "349bdeff87b7a7f4", "verdict": "neither" },
+  { "english": "to resuscitate", "askedAbout": "7638a99a9ef062a1", "verdict": "neither" },
+  {
+    "english": "to return",
+    "askedAbout": "95ebd1a5d47c2b25",
+    "verdict": "split",
+    "words": [
+      { "word": "לחזור", "part": "to come or go back" },
+      { "word": "להחזיר", "part": "to give something back" }
+    ]
+  },
+  { "english": "to reveal", "askedAbout": "32f8d81555bc6818", "verdict": "synonyms" },
+  { "english": "to rinse", "askedAbout": "782dd9e715a12bdd", "verdict": "neither" },
+  {
+    "english": "to rise",
+    "askedAbout": "0be12c043974f4fc",
+    "verdict": "split",
+    "words": [
+      { "word": "לעלות", "part": "prices or temperature" },
+      { "word": "לקום", "part": "from a chair or bed" }
+    ]
+  },
+  {
+    "english": "to risk",
+    "askedAbout": "e889da3a5ae49c2f",
+    "verdict": "split",
+    "words": [
+      { "word": "לסכן", "part": "your life, your money" },
+      { "word": "להסתכן", "part": "getting a fine, being late" }
+    ]
+  },
+  { "english": "to ruin", "askedAbout": "199a5f5faede7b2d", "verdict": "synonyms" },
+  {
+    "english": "to rule",
+    "askedAbout": "c3a686287ece7033",
+    "verdict": "split",
+    "words": [
+      { "word": "לשלוט", "part": "over a country or people" },
+      { "word": "לפסוק", "part": "as a judge in court" }
+    ]
+  },
+  {
+    "english": "to run",
+    "askedAbout": "50ea3a95e3af02d6",
+    "verdict": "split",
+    "words": [
+      { "word": "לרוץ", "part": "on foot, in a race" },
+      { "word": "להריץ", "part": "a computer program" },
+      { "word": "לנהל", "part": "a business or organization" }
+    ]
+  },
+  { "english": "to satisfy", "askedAbout": "447fb91b6ba09ecf", "verdict": "neither" },
+  {
+    "english": "to save",
+    "askedAbout": "14afb3ffcfc1f663",
+    "verdict": "split",
+    "words": [
+      { "word": "לשמור", "part": "a file on a computer" },
+      { "word": "להציל", "part": "someone from danger" },
+      { "word": "לחסוך", "part": "money or time" }
+    ]
+  },
+  { "english": "to say", "askedAbout": "79cea4a05c8a54cf", "verdict": "synonyms" },
+  { "english": "to see", "askedAbout": "d4f16f2b178d2ae7", "verdict": "neither" },
+  { "english": "to seek", "askedAbout": "4a99b64b6cca4bf4", "verdict": "neither" },
+  { "english": "to send", "askedAbout": "d258c34127811403", "verdict": "neither" },
+  { "english": "to separate", "askedAbout": "e88e819de4bd924c", "verdict": "neither" },
+  {
+    "english": "to serve",
+    "askedAbout": "e17e139f74123683",
+    "verdict": "split",
+    "words": [
+      { "word": "להגיש", "part": "food or drinks" },
+      { "word": "לשרת", "part": "in the army" },
+      { "word": "לשמש", "part": "as a tool or example" }
+    ]
+  },
+  {
+    "english": "to set",
+    "askedAbout": "343b706213f850a5",
+    "verdict": "split",
+    "words": [
+      { "word": "לערוך", "part": "the table for a meal" },
+      { "word": "להציב", "part": "limits or conditions" },
+      { "word": "לקבוע", "part": "a date or time" },
+      { "word": "לכוון", "part": "a clock or alarm" }
+    ]
+  },
+  { "english": "to settle", "askedAbout": "c329937eec8180a9", "verdict": "neither" },
+  { "english": "to shape", "askedAbout": "c24cd7c03cc73174", "verdict": "neither" },
+  {
+    "english": "to share",
+    "askedAbout": "70da5c8b1dbe8102",
+    "verdict": "split",
+    "words": [
+      { "word": "לשתף", "part": "a post, photo or news" },
+      { "word": "לחלוק", "part": "a room or an apartment" }
+    ]
+  },
+  { "english": "to show", "askedAbout": "4ac0aaaeb1217067", "verdict": "neither" },
+  { "english": "to shut", "askedAbout": "e1f0ff9fcde8f6c4", "verdict": "neither" },
+  { "english": "to sit", "askedAbout": "0d2cdf8f56728c22", "verdict": "neither" },
+  { "english": "to sound", "askedAbout": "ca1415d9d9bacd86", "verdict": "neither" },
+  { "english": "to speed up", "askedAbout": "e64d0d9fb701ae1c", "verdict": "neither" },
+  {
+    "english": "to spend",
+    "askedAbout": "94c911cf9ae9a537",
+    "verdict": "split",
+    "words": [
+      { "word": "להוציא", "part": "money" },
+      { "word": "לבלות", "part": "time with friends or family" }
+    ]
+  },
+  { "english": "to split", "askedAbout": "06fd5a1671a600a4", "verdict": "neither" },
+  {
+    "english": "to spread",
+    "askedAbout": "ec37def5906e4053",
+    "verdict": "split",
+    "words": [
+      { "word": "למרוח", "part": "butter or cream" },
+      { "word": "להפיץ", "part": "a rumor or news, to others" },
+      { "word": "להתפשט", "part": "by itself, like a fire" },
+      { "word": "לפרוס", "part": "a blanket or a map" }
+    ]
+  },
+  { "english": "to spread out", "askedAbout": "11a0f814f17b0e71", "verdict": "neither" },
+  { "english": "to stand", "askedAbout": "25296fcaabe8f404", "verdict": "neither" },
+  { "english": "to stand up", "askedAbout": "7635a61def106d63", "verdict": "neither" },
+  { "english": "to start", "askedAbout": "74059c02f46bf483", "verdict": "neither" },
+  {
+    "english": "to stay",
+    "askedAbout": "4f94fa21ab9d0fee",
+    "verdict": "split",
+    "words": [
+      { "word": "להישאר", "part": "not leave, like stay home" },
+      { "word": "להתארח", "part": "at a hotel, as a guest" }
+    ]
+  },
+  {
+    "english": "to stop",
+    "askedAbout": "71196af05738b657",
+    "verdict": "split",
+    "words": [
+      { "word": "לעצור", "part": "moving, like a car" },
+      { "word": "להפסיק", "part": "doing something, like smoking" }
+    ]
+  },
+  { "english": "to strengthen", "askedAbout": "1d4f3c72ebb9d97e", "verdict": "neither" },
+  { "english": "to stretch", "askedAbout": "6ddcac2b4275b206", "verdict": "neither" },
+  { "english": "to stretch out", "askedAbout": "79dfea76101a8840", "verdict": "neither" },
+  { "english": "to strike", "askedAbout": "fbafe8242c19c854", "verdict": "neither" },
+  { "english": "to struggle", "askedAbout": "19fac06d36af53ee", "verdict": "neither" },
+  { "english": "to study", "askedAbout": "79adb7f66020b918", "verdict": "neither" },
+  { "english": "to supervise", "askedAbout": "651ad45f32031498", "verdict": "neither" },
+  { "english": "to support", "askedAbout": "7f10264c272be8c7", "verdict": "neither" },
+  { "english": "to surrender", "askedAbout": "d7c4ddc08611ef38", "verdict": "neither" },
+  { "english": "to take", "askedAbout": "60a9c19566e4c6a0", "verdict": "neither" },
+  { "english": "to take off", "askedAbout": "9d72c9562590829a", "verdict": "neither" },
+  { "english": "to take place", "askedAbout": "00f946124c434ff5", "verdict": "synonyms" },
+  { "english": "to taste", "askedAbout": "ba35ff4e9f0d9dd3", "verdict": "neither" },
+  { "english": "to teach", "askedAbout": "ce4107bee5714518", "verdict": "neither" },
+  {
+    "english": "to tell",
+    "askedAbout": "64eaf05e4c831c10",
+    "verdict": "split",
+    "words": [
+      { "word": "לספר", "part": "a story or about your day" },
+      { "word": "להגיד", "part": "the truth, or to do something" }
+    ]
+  },
+  { "english": "to terminate", "askedAbout": "987f4fe6138fb1e2", "verdict": "neither" },
+  {
+    "english": "to test",
+    "askedAbout": "47d4ba1cb74a7f7c",
+    "verdict": "split",
+    "words": [
+      { "word": "לבחון", "part": "a student on their knowledge" },
+      { "word": "לבדוק", "part": "a microphone or blood" }
+    ]
+  },
+  { "english": "to throw", "askedAbout": "f396906d501307d1", "verdict": "synonyms" },
+  { "english": "to tie", "askedAbout": "eb8bf758488fd737", "verdict": "neither" },
+  { "english": "to toss", "askedAbout": "101e2ba59d8d7e02", "verdict": "neither" },
+  {
+    "english": "to train",
+    "askedAbout": "f3f248ae4ea9da76",
+    "verdict": "split",
+    "words": [
+      { "word": "להתאמן", "part": "yourself, at the gym" },
+      { "word": "לאמן", "part": "a team or an athlete" },
+      { "word": "לאלף", "part": "a dog or other animal" }
+    ]
+  },
+  { "english": "to transmit", "askedAbout": "97a3642a8962df5d", "verdict": "neither" },
+  {
+    "english": "to transport",
+    "askedAbout": "c77be96a4728b8d6",
+    "verdict": "split",
+    "words": [
+      { "word": "להוביל", "part": "goods or furniture" },
+      { "word": "להסיע", "part": "people, in a vehicle" }
+    ]
+  },
+  {
+    "english": "to travel",
+    "askedAbout": "27c89cbf2c9acede",
+    "verdict": "split",
+    "words": [
+      { "word": "לנסוע", "part": "to a place, by car or train" },
+      { "word": "לטייל", "part": "around a country, for fun" }
+    ]
+  },
+  {
+    "english": "to turn",
+    "askedAbout": "4c22ddc8f12e5aba",
+    "verdict": "split",
+    "words": [
+      { "word": "לפנות", "part": "left or right, on a road" },
+      { "word": "להסתובב", "part": "around, to face someone behind" },
+      { "word": "לסובב", "part": "a key or a knob" }
+    ]
+  },
+  {
+    "english": "to turn around",
+    "askedAbout": "9edfdec2c184bc2f",
+    "verdict": "split",
+    "words": [
+      { "word": "להסתובב", "part": "yourself, to face the other way" },
+      { "word": "לסובב", "part": "an object, like a chair" }
+    ]
+  },
+  {
+    "english": "to turn on",
+    "askedAbout": "ab8403b1cd3ff615",
+    "verdict": "split",
+    "words": [
+      { "word": "להדליק", "part": "a light or the TV" },
+      { "word": "להפעיל", "part": "a washing machine or alarm system" },
+      { "word": "לפתוח", "part": "a tap or the water" }
+    ]
+  },
+  { "english": "to use up", "askedAbout": "cd4adee8b6ae3809", "verdict": "neither" },
+  { "english": "to verify", "askedAbout": "96fab8e07715dcd4", "verdict": "neither" },
+  { "english": "to violate", "askedAbout": "9050089f7c6f590e", "verdict": "neither" },
+  { "english": "to wait", "askedAbout": "c6caf826542e2675", "verdict": "synonyms" },
+  {
+    "english": "to wake",
+    "askedAbout": "6ee85bccfa5999ed",
+    "verdict": "split",
+    "words": [
+      { "word": "להעיר", "part": "someone who is sleeping" },
+      { "word": "להתעורר", "part": "up from your own sleep" }
+    ]
+  },
+  {
+    "english": "to wake up",
+    "askedAbout": "36b68b82755014cf",
+    "verdict": "split",
+    "words": [
+      { "word": "להתעורר", "part": "yourself, from sleep" },
+      { "word": "להעיר", "part": "someone else, from sleep" }
+    ]
+  },
+  { "english": "to want", "askedAbout": "c893807d1fb7d85e", "verdict": "neither" },
+  {
+    "english": "to wash",
+    "askedAbout": "1577108cdd009d49",
+    "verdict": "split",
+    "words": [
+      { "word": "לשטוף", "part": "dishes, hands or the floor" },
+      { "word": "לכבס", "part": "clothes or laundry" }
+    ]
+  },
+  { "english": "to waste", "askedAbout": "2011171a5dfa3e78", "verdict": "neither" },
+  { "english": "to watch", "askedAbout": "ff6bb122d2ae3fe9", "verdict": "neither" },
+  {
+    "english": "to wear",
+    "askedAbout": "b2ff53061901e99c",
+    "verdict": "split",
+    "words": [
+      { "word": "ללבוש", "part": "clothes, like a shirt" },
+      { "word": "לנעול", "part": "shoes or sandals" },
+      { "word": "לחבוש", "part": "a hat or helmet" },
+      { "word": "להרכיב", "part": "glasses" },
+      { "word": "לענוד", "part": "jewelry or a watch" }
+    ]
+  },
+  {
+    "english": "to win",
+    "askedAbout": "a71fe8ff5d7ade03",
+    "verdict": "split",
+    "words": [
+      { "word": "לנצח", "part": "a game or an election" },
+      { "word": "לזכות", "part": "a prize or the lottery" }
+    ]
+  },
+  { "english": "to wink", "askedAbout": "7c61d705a45bba27", "verdict": "neither" },
+  { "english": "to work", "askedAbout": "465fd4673891813c", "verdict": "neither" },
+  {
+    "english": "to worry",
+    "askedAbout": "fb8b370211ca3954",
+    "verdict": "split",
+    "words": [
+      { "word": "לדאוג", "part": "about someone or something" },
+      { "word": "להדאיג", "part": "like the news worries me" }
+    ]
+  },
+  { "english": "to wrap", "askedAbout": "ba07371b7531f101", "verdict": "neither" },
+  { "english": "to wrestle", "askedAbout": "2ce20af1d219e589", "verdict": "neither" },
+  { "english": "to write", "askedAbout": "811dd9af17f10a15", "verdict": "neither" },
+  { "english": "toast", "askedAbout": "739e58be225a9e34", "verdict": "neither" },
+  { "english": "together", "askedAbout": "6d42af253b22601f", "verdict": "synonyms" },
+  { "english": "tons of", "askedAbout": "2cf8ca03b865f31f", "verdict": "synonyms" },
+  { "english": "too", "askedAbout": "9edac4e86dfc7a73", "verdict": "neither" },
+  { "english": "tool", "askedAbout": "6fdd5da5e0849ef9", "verdict": "neither" },
+  {
+    "english": "total",
+    "askedAbout": "a4848cc4f1f6ef70",
+    "verdict": "split",
+    "words": [
+      { "word": "מוחלט", "part": "complete, like total silence" },
+      { "word": "כולל", "part": "all added up, like total price" }
+    ]
+  },
+  { "english": "totally", "askedAbout": "5d47152080158a75", "verdict": "synonyms" },
+  { "english": "tour", "askedAbout": "605dd4b76950188a", "verdict": "neither" },
+  {
+    "english": "toward",
+    "askedAbout": "a6674be730507862",
+    "verdict": "split",
+    "words": [
+      { "word": "לכיוון", "part": "moving in a direction" },
+      { "word": "כלפי", "part": "feelings or behavior, about a person" }
+    ]
+  },
+  { "english": "trace", "askedAbout": "8e22229b4fe193e4", "verdict": "neither" },
+  { "english": "trial", "askedAbout": "26e87c789443e041", "verdict": "neither" },
+  { "english": "tribe", "askedAbout": "0ef2bd764b85691c", "verdict": "neither" },
+  {
+    "english": "trip",
+    "askedAbout": "1ff2bb6294ee9946",
+    "verdict": "split",
+    "words": [
+      { "word": "טיול", "part": "for fun, like sightseeing" },
+      { "word": "נסיעה", "part": "the ride itself, or for work" }
+    ]
+  },
+  { "english": "trouble", "askedAbout": "7b00c53839b4276c", "verdict": "neither" },
+  {
+    "english": "true",
+    "askedAbout": "9a9090a269a943bf",
+    "verdict": "split",
+    "words": [
+      { "word": "נכון", "part": "what someone says" },
+      { "word": "אמיתי", "part": "a story, love" }
+    ]
+  },
+  { "english": "truly", "askedAbout": "54a53edf087f93b1", "verdict": "neither" },
+  { "english": "trust", "askedAbout": "4ae82d7bb18986ca", "verdict": "neither" },
+  { "english": "trustworthy", "askedAbout": "6929306ca2639c4f", "verdict": "neither" },
+  { "english": "turn", "askedAbout": "5d5fad8575873014", "verdict": "neither" },
+  { "english": "twice", "askedAbout": "cf20ac4c00442f9f", "verdict": "neither" },
+  { "english": "under", "askedAbout": "88bdd731f7982354", "verdict": "neither" },
+  { "english": "understanding", "askedAbout": "5ed1a3e761027f12", "verdict": "neither" },
+  { "english": "until", "askedAbout": "a604e5e6102b003e", "verdict": "neither" },
+  { "english": "unusual", "askedAbout": "fd0cf303d4f081e6", "verdict": "neither" },
+  { "english": "up", "askedAbout": "dfed685ba00a5578", "verdict": "neither" },
+  { "english": "upcoming", "askedAbout": "d75095220904822d", "verdict": "synonyms" },
+  { "english": "used as a copula", "askedAbout": "8f903512c1d6dad2", "verdict": "neither" },
+  { "english": "used figuratively", "askedAbout": "62852ec9ee2727f6", "verdict": "neither" },
+  {
+    "english": "used in forming exclamations",
+    "askedAbout": "b9aea3839e0f03f0",
+    "verdict": "neither"
+  },
+  {
+    "english": "used in forming interrogative content clauses",
+    "askedAbout": "bf8a4939fc6bb615",
+    "verdict": "neither"
+  },
+  {
+    "english": "used in forming questions",
+    "askedAbout": "f388bbcd7f6e4c62",
+    "verdict": "neither"
+  },
+  {
+    "english": "used other than figuratively or idiomatically",
+    "askedAbout": "47f3f30d71ecd162",
+    "verdict": "neither"
+  },
+  { "english": "using", "askedAbout": "d11c446ce36729ae", "verdict": "neither" },
+  { "english": "vacation", "askedAbout": "69b2b49e810354e4", "verdict": "synonyms" },
+  { "english": "valor", "askedAbout": "c129e6e96e436a47", "verdict": "neither" },
+  { "english": "value", "askedAbout": "7cfafcc6c726353a", "verdict": "neither" },
+  {
+    "english": "verse",
+    "askedAbout": "42ae167f6b6c9a52",
+    "verdict": "split",
+    "words": [
+      { "word": "בית", "part": "of a song or poem" },
+      { "word": "פסוק", "part": "of the Bible" }
+    ]
+  },
+  { "english": "very", "askedAbout": "95485011e8099991", "verdict": "synonyms" },
+  { "english": "very much", "askedAbout": "c96bd74599b0a44b", "verdict": "neither" },
+  { "english": "veteran", "askedAbout": "7ae58b1796a7056c", "verdict": "neither" },
+  { "english": "via", "askedAbout": "37374d182d9296dc", "verdict": "neither" },
+  { "english": "viewer", "askedAbout": "5f9fd866788b70e7", "verdict": "neither" },
+  { "english": "viewpoint", "askedAbout": "30d36a46d7e8f4cf", "verdict": "neither" },
+  { "english": "virtue", "askedAbout": "5b75f5f55290cbe7", "verdict": "neither" },
+  {
+    "english": "vote",
+    "askedAbout": "efcdf27ea1d55272",
+    "verdict": "split",
+    "words": [
+      { "word": "קול", "part": "one person's, counted in an election" },
+      { "word": "הצבעה", "part": "held in parliament or a meeting" }
+    ]
+  },
+  { "english": "voyage", "askedAbout": "3c481bfcbeee48a8", "verdict": "neither" },
+  { "english": "walk", "askedAbout": "7a46a58e275f70d0", "verdict": "neither" },
+  { "english": "wand", "askedAbout": "c5b43325493ce341", "verdict": "neither" },
+  { "english": "war", "askedAbout": "edbe161165027eef", "verdict": "neither" },
+  { "english": "warning", "askedAbout": "68f6f79119595662", "verdict": "neither" },
+  { "english": "watch", "askedAbout": "98cf055cd6fa1e57", "verdict": "neither" },
+  { "english": "way", "askedAbout": "65da919e20d38676", "verdict": "synonyms" },
+  { "english": "way how", "askedAbout": "ce6563efaf593e0d", "verdict": "synonyms" },
+  { "english": "wealth", "askedAbout": "799c2fc00eac5c5b", "verdict": "neither" },
+  { "english": "wedding", "askedAbout": "1afd97c3b1a737f6", "verdict": "neither" },
+  { "english": "weird", "askedAbout": "10816a2931830f51", "verdict": "neither" },
+  { "english": "well", "askedAbout": "b6c491adbf879d64", "verdict": "synonyms" },
+  {
+    "english": "what",
+    "askedAbout": "129dc3eab788e781",
+    "verdict": "split",
+    "words": [
+      { "word": "מה", "part": "like what do you want" },
+      { "word": "איזה", "part": "like what movie did you see" }
+    ]
+  },
+  {
+    "english": "when",
+    "askedAbout": "e7236908a06ccc4d",
+    "verdict": "split",
+    "words": [
+      { "word": "מתי", "part": "in a question" },
+      { "word": "כש־", "part": "like when I was young" }
+    ]
+  },
+  {
+    "english": "where",
+    "askedAbout": "7668023c6153288b",
+    "verdict": "split",
+    "words": [
+      { "word": "איפה", "part": "where something or someone is" },
+      { "word": "לאן", "part": "where someone is going to" }
+    ]
+  },
+  {
+    "english": "which",
+    "askedAbout": "0d93c3ecb1a4d27a",
+    "verdict": "split",
+    "words": [
+      { "word": "איזה", "part": "in a question" },
+      { "word": "ש־", "part": "like the book which I read" }
+    ]
+  },
+  { "english": "while", "askedAbout": "c5ae4890b9d4674f", "verdict": "neither" },
+  {
+    "english": "who",
+    "askedAbout": "e3e836c53b45f663",
+    "verdict": "split",
+    "words": [
+      { "word": "מי", "part": "in a question" },
+      { "word": "ש־", "part": "like the man who called" }
+    ]
+  },
+  {
+    "english": "whole",
+    "askedAbout": "d65602b9de6b940b",
+    "verdict": "split",
+    "words": [
+      { "word": "כל", "part": "like the whole day" },
+      { "word": "שלם", "part": "like a whole day" }
+    ]
+  },
+  { "english": "why", "askedAbout": "79394997c0c7a2ba", "verdict": "synonyms" },
+  { "english": "will", "askedAbout": "6975fd319df56ee9", "verdict": "neither" },
+  { "english": "willing", "askedAbout": "7c181c894ea6b9a5", "verdict": "neither" },
+  { "english": "wind", "askedAbout": "f5bf96aca38259eb", "verdict": "neither" },
+  { "english": "with", "askedAbout": "62575b52019dab0e", "verdict": "neither" },
+  { "english": "without", "askedAbout": "5cb028ba38f0481f", "verdict": "synonyms" },
+  { "english": "woe", "askedAbout": "738e72de1ebe5f74", "verdict": "neither" },
+  { "english": "woman", "askedAbout": "37e60e17d47d078a", "verdict": "neither" },
+  { "english": "wonderful", "askedAbout": "353147852167c2db", "verdict": "synonyms" },
+  { "english": "wood", "askedAbout": "47f00d783923e280", "verdict": "neither" },
+  { "english": "worker", "askedAbout": "74fbd53bc5dd6762", "verdict": "neither" },
+  { "english": "worthwhile", "askedAbout": "724da93dbcc7c43d", "verdict": "neither" },
+  { "english": "worthy", "askedAbout": "131aebd08a2127b3", "verdict": "neither" },
+  { "english": "wound", "askedAbout": "44bff3560c5224f0", "verdict": "neither" },
+  {
+    "english": "writer",
+    "askedAbout": "eb0b5ad7def8ba7a",
+    "verdict": "split",
+    "words": [
+      { "word": "סופר", "part": "of novels, as a profession" },
+      { "word": "כותב", "part": "of a particular article or letter" }
+    ]
+  },
+  { "english": "y'all", "askedAbout": "44922c81e8f7e7ba", "verdict": "neither" },
+  { "english": "yes", "askedAbout": "8dc6bdbe567eab2b", "verdict": "neither" },
+  {
+    "english": "yet",
+    "askedAbout": "776bf0ceebb6a99c",
+    "verdict": "split",
+    "words": [
+      { "word": "עדיין", "part": "like not ready yet" },
+      { "word": "כבר", "part": "in a question, like ready yet?" }
+    ]
+  },
+  { "english": "you", "askedAbout": "64d8b5daa884426f", "verdict": "neither" },
+  { "english": "you guys", "askedAbout": "614d0a06714b1772", "verdict": "neither" },
+  { "english": "young", "askedAbout": "781211896bb07183", "verdict": "neither" },
+  { "english": "young woman", "askedAbout": "d6bc5e2375b48a79", "verdict": "synonyms" },
+  { "english": "youth", "askedAbout": "1820017da49189c2", "verdict": "synonyms" }
+]
