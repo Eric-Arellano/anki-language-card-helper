@@ -15,6 +15,7 @@ from hebrew_editor_dev.sandbox.collection import (
     NoteEdit,
     Renames,
     edit_notes,
+    note_type_named,
     rename,
     saved_notes,
 )
@@ -264,13 +265,28 @@ def test_save_note_names_a_field_renamed_in_anki_and_changes_nothing(
     assert response == ApiResponse(
         HTTPStatus.SERVICE_UNAVAILABLE,
         {
-            "message": "Anki's “Hebrew” note type has no field named “Comments”. It also has a "
-            "field named “Notes” that the card helper doesn't know. If you renamed a field, rename "
-            "that field back in Anki. Choose “Tools › Manage Note Types”, select “Hebrew”, and "
-            "click “Fields”."
+            "message": "Anki's “Hebrew” note type has no field named “Comments”. If you renamed a "
+            "field, rename that field back in Anki. Choose “Tools › Manage Note Types”, select "
+            "“Hebrew”, and click “Fields”."
         },
     )
     assert notes_in(collection) == notes
+
+
+def test_save_note_keeps_what_a_field_of_the_learners_own_holds(
+    collection: Collection, ask: Ask
+) -> None:
+    note_type = note_type_named(collection, NOTE_TYPE)
+    collection.models.add_field(note_type, collection.models.new_field("Source"))
+    collection.models.update_dict(note_type)
+    note_id = NoteId(KELEV["noteId"])
+    edit_notes(collection, [NoteEdit(note_id, {"Source": "class"})])
+
+    response = save(collection, ask, note_id, {"Meanings": "hound"})
+
+    assert response.status == HTTPStatus.OK
+    note = collection.get_note(note_id)
+    assert (note["Meanings"], note["Source"]) == ("hound", "class")
 
 
 @pytest.mark.parametrize(

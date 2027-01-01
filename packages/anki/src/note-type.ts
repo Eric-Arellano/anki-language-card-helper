@@ -6,10 +6,10 @@
 // Renaming a field also requires renaming it in Anki and in `tests/fixtures/anki/`.
 //
 // **Open:** how a new field or card type reaches learners. The add-on never adds one, because Anki
-// would then ask for a full sync, and it refuses to save while the fields disagree. A deck shared
-// after a field is added or reordered also arrives with a second note type, `Hebrew+`, unless the
-// learner turns on Anki's option to merge note types. Decide with the first change that needs it,
-// starting with whether that option is enough.
+// would then ask for a full sync, and it refuses to save while a field is missing. A deck shared
+// after a field is added, deleted or reordered also arrives with a second note type, `Hebrew+`,
+// unless the learner turns on Anki's option to merge note types. Decide with the first change that
+// needs it, starting with whether that option is enough.
 
 // Writing cards and those for tricky forms land in its `Hebrew::Writing` subdeck through Deck
 // Override on those card types in Anki, so they get their own FSRS preset. The add-on's `set_up.py`
@@ -60,10 +60,6 @@ export const FIELDS = {
   meanings: {
     name: 'Meanings',
     description: 'In English, like “dog”',
-  },
-  writingHint: {
-    name: 'Writing hint',
-    description: 'Optional. Tells apart Hebrew words that share English',
   },
   readingHint: {
     name: 'Reading hint',
@@ -180,7 +176,6 @@ export function fieldKeyNamed(name: string): FieldKey | undefined {
 // word, as a note on כלב might. The rest hold Hebrew, or an example's Hebrew and its English.
 export const ENGLISH_FIELDS: ReadonlySet<FieldKey> = new Set([
   'meanings',
-  'writingHint',
   'partOfSpeech',
   'gender',
   'binyan',
