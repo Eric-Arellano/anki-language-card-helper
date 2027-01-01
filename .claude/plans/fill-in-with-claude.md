@@ -22,6 +22,9 @@ each step.
 - **The check found nothing in any of the 20 words.** Claude, reading the 53 examples again for this plan, saw no
   mistake that the check had missed. No fluent speaker has read them. With 20 words, problems in as many as 1 word in 7
   could still have gone unseen by chance.
+- **It did find a mistake in the next word I tried**, כלב, in the app on the same day. Claude's meanings had “(derogatory)
+  scoundrel, bitch”, and the check said that “bitch” is wrong for the masculine כלב, since Hebrew uses כלבה for that.
+  So it is 1 word in 21, which is too few to say how often the check is worth its price.
 - **Without the check, a verb costs about $0.033 and another word $0.022.** The check adds about half as much again, but
   only about a second to a wait of 4 to 9 seconds. The longest waits were 14 to 20 seconds.
 - **For 6 of the 20 words, the card got meanings that I hadn't kept on mine**, and most of those meanings got an example
@@ -65,10 +68,15 @@ each step.
 
 ### The check
 
-- **The button leaves the check out**, because the check found nothing in what Claude had just written.
-  `pnpm eval fill`, planned in `opus-5-6-and-evals.md`, keeps asking that question whenever a prompt or the model changes.
-  *Rejected: checking anyway, because it costs half as much again, and unchecking a meaning afterward would offer to
-  check a second time.*
+- **Open:** whether the button ends with a check. The rest of this plan is written as if it doesn't, because a check costs
+  half as much again, and unchecking a meaning afterward would offer to check a second time. But the evidence is thin
+  either way. **Decide before PR 2**, from one run of `pnpm eval fill` on 60 words, which `opus-5-6-and-evals.md` plans. I
+  read each finding, and count the words where the check is right about a mistake that I would have fixed:
+  - **None:** leave the check out. Mistakes in more than about 1 word in 20 would then be unlikely.
+  - **Three or more:** end the button with a check. That changes the table above, the prices, PR 2 and PR 4, and the
+    steps that `word-sets.md` runs.
+  - **One or two:** ask me, with the mistakes in front of us. If they are all of one kind, as with כלב, try fixing the
+    meanings prompt first.
 - **The bar offers a check only when the word holds text that the learner typed**, since that is where the mistakes are.
   Text from Wiktionary or Claude doesn't count, nor does a reading hint that the card helper wrote. Unchecking or
   reordering a meaning, deleting an example, and adding a picture or recording aren't typing. Choosing another
@@ -111,6 +119,8 @@ each step.
 
 ## PR 2: Offer a check only for what the learner typed
 
+- **Settle the open decision on the check first**, since this PR takes the check away from a word that only Wiktionary
+  and Claude wrote.
 - `createNoteCheck` compares only the text that Claude is sent, by `fieldTexts`, so a picture no longer makes an answer
   out of date.
 - A pure function in `ai/` says whether a word holds typed text. It is given the lines that Wiktionary and Claude
