@@ -1,11 +1,11 @@
 <script lang="ts">
-import type { FieldKey } from '@anki-hebrew/anki/note-type.ts';
 import type { CardDraft } from '@anki-hebrew/card/draft.ts';
 import type { PrefillChoices } from '@anki-hebrew/card/entry/prefill.ts';
 import { INPUT_NAMES } from '@anki-hebrew/card/input-names.ts';
 import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
 import type { UnofferedValues } from '@anki-hebrew/card/note/from-note.ts';
 import { fieldsShownFor } from '@anki-hebrew/card/note/shown-fields.ts';
+import type { TrickyForm, TrickyForms } from '@anki-hebrew/card/tricky-forms.ts';
 import { buildLinkUrl, LINKS } from '#lib/links.ts';
 import FieldGrid from '../fields/FieldGrid.svelte';
 import TextField from '../fields/TextField.svelte';
@@ -15,22 +15,22 @@ import GrammarInputs from './GrammarInputs.svelte';
 
 let {
   inputs = $bindable(),
-  edits,
+  edits = $bindable(),
+  trickyForms,
   held,
   choices,
   unoffered,
-  onedit,
+  onusetrickyform,
 }: {
   inputs: CardDraft['inputs'];
   edits: CardDraft['edits'];
+  trickyForms: TrickyForms;
   held: Held<CardDraft>;
   choices: PrefillChoices;
   // What a loaded note holds for a chip that no chip offers.
   unoffered: UnofferedValues;
-  onedit: (field: FieldKey, value: string) => void;
+  onusetrickyform: (trickyForm: TrickyForm, text: Pick<TrickyForm, 'prompt' | 'answer'>) => void;
 } = $props();
-
-const shownFields: readonly FieldKey[] = $derived(fieldsShownFor(inputs.partOfSpeech));
 </script>
 
 <Section title="Grammar">
@@ -46,18 +46,17 @@ const shownFields: readonly FieldKey[] = $derived(fieldsShownFor(inputs.partOfSp
     held={held?.inputs}
     {choices}
     {unoffered}
-    {edits}
-    {shownFields}
-    {onedit}
+    {trickyForms}
+    {onusetrickyform}
   />
-  {#if inputs.partOfSpeech !== undefined && shownFields.includes('forms')}
+  {#if inputs.partOfSpeech !== undefined && fieldsShownFor(inputs.partOfSpeech).includes('forms')}
     <FieldGrid>
       <TextField
         field="forms"
         partOfSpeech={inputs.partOfSpeech}
-        {edits}
-        held={held?.edits}
-        {onedit}
+        value={edits.forms ?? ''}
+        held={held && (held.edits.forms ?? '')}
+        onedit={(value) => (edits.forms = value)}
       />
     </FieldGrid>
   {/if}

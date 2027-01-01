@@ -14,7 +14,8 @@ import Section from './ui/Section.svelte';
 
 let {
   inputs,
-  edits,
+  edits = $bindable(),
+  trickyForms = $bindable(),
   media = $bindable(),
   examples = $bindable(),
   held,
@@ -25,6 +26,7 @@ let {
 }: {
   inputs: CardDraft['inputs'];
   edits: CardDraft['edits'];
+  trickyForms: CardDraft['trickyForms'];
   media: CardDraft['media'];
   examples: CardDraft['examples'];
   held: Held<CardDraft>;
@@ -41,7 +43,7 @@ let examplesAnswered: ExamplesRequest | undefined = $state.raw();
 
 // Once a tricky form shows, its row offers the next.
 const offersTrickyForm = $derived(
-  optionalFields.trickyForms.length === 0 && optionalFields.trickyFormWaits,
+  optionalFields.trickyFormsShown === 0 && optionalFields.trickyFormWaits,
 );
 </script>
 
@@ -70,17 +72,16 @@ const offersTrickyForm = $derived(
         bind:answered={examplesAnswered}
         {onclaudeoff}
       />
-      {#if optionalFields.trickyForms.length > 0}
-        <TrickyFormsRow
-          {optionalFields}
-          {partOfSpeech}
-          {edits}
-          {held}
-          bind:promptImages={media.promptImages}
-        />
+      {#if optionalFields.trickyFormsShown > 0}
+        <TrickyFormsRow {optionalFields} {partOfSpeech} bind:trickyForms held={held?.trickyForms} />
       {/if}
       {#if optionalFields.commentsShown}
-        <CommentsRow {partOfSpeech} {edits} held={held?.edits} onedit={optionalFields.setEdit} />
+        <CommentsRow
+          {partOfSpeech}
+          value={edits.comments ?? ''}
+          held={held && (held.edits.comments ?? '')}
+          onedit={(value) => (edits.comments = value)}
+        />
       {/if}
       <!-- Each label says what the field does, since its row and help don't show yet. -->
       {#if offersTrickyForm || !optionalFields.commentsShown}

@@ -5,7 +5,12 @@
 
 import { ankiFieldHtmlToText, ankiFieldHtmlToTextarea } from '@anki-hebrew/anki/html.ts';
 import { soundsInAnkiField, splitImages } from '@anki-hebrew/anki/media.ts';
-import { type FieldKey, fromAnkiFields, isTrickyFormPrompt } from '@anki-hebrew/anki/note-type.ts';
+import {
+  type FieldKey,
+  fromAnkiFields,
+  TRICKY_FORM_FIELDS,
+  type TrickyFormFields,
+} from '@anki-hebrew/anki/note-type.ts';
 import { toBinyan } from '@anki-hebrew/hebrew/binyan.ts';
 import { GENDERS } from '@anki-hebrew/hebrew/gender.ts';
 import { PARTS_OF_SPEECH } from '@anki-hebrew/hebrew/part-of-speech.ts';
@@ -20,6 +25,7 @@ import { adjectiveInputsFrom } from '../parts-of-speech/adjective.ts';
 import { formsByLabel } from '../parts-of-speech/forms.ts';
 import { nounDraftFrom } from '../parts-of-speech/noun.ts';
 import { verbDraftFrom } from '../parts-of-speech/verb.ts';
+import type { TrickyForm } from '../tricky-forms.ts';
 import { SHOWN_FIELDS } from './shown-fields.ts';
 
 type ChipInput = 'partOfSpeech' | 'gender' | 'binyan';
@@ -105,6 +111,13 @@ export function draftFromNote(ankiFields: Readonly<Record<string, string>>): Not
   function imagesIn(key: FieldKey): StoredAttachment[] {
     return splitImages(html(key)).images.map(stored);
   }
+  function trickyForm({ prompt, answer }: TrickyFormFields): TrickyForm {
+    return {
+      prompt: ankiFieldHtmlToTextarea(splitImages(html(prompt)).text),
+      answer: ankiFieldHtmlToTextarea(html(answer)),
+      images: imagesIn(prompt),
+    };
+  }
 
   const word = text('word');
   const wordPointed = text('wordPointed');
@@ -136,21 +149,13 @@ export function draftFromNote(ankiFields: Readonly<Record<string, string>>): Not
 
   return {
     inputs,
-    // A tricky form prompt's images go to its own image input, after its text.
     edits: Object.fromEntries(
-      TEXTAREA_FIELDS.map((key) => [
-        key,
-        ankiFieldHtmlToTextarea(isTrickyFormPrompt(key) ? splitImages(html(key)).text : html(key)),
-      ]),
+      TEXTAREA_FIELDS.map((key) => [key, ankiFieldHtmlToTextarea(html(key))]),
     ),
+    trickyForms: [trickyForm(TRICKY_FORM_FIELDS[0]), trickyForm(TRICKY_FORM_FIELDS[1])],
     examples: examplesFromHtml(html('examples')),
     media: {
       images: imagesIn('images'),
-      // No field holds the choice, so it is made again on each save.
-      promptImages: {
-        trickyForm1Prompt: imagesIn('trickyForm1Prompt'),
-        trickyForm2Prompt: imagesIn('trickyForm2Prompt'),
-      },
       audio: recordingsFrom(soundsInAnkiField(html('audio')), {
         word,
         verbPast: holdsVerbPast(inputs) ? inputs.verb.pastUnpointed : undefined,

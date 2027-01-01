@@ -84,14 +84,15 @@ Three files have to strip one or both.
 - A draft that the add-on kept needs no conversion, since `api/draft.ts` drops one from another build.
 - Tests: the ones there cover each rule, so only the shape of their lines changes.
 
-## PR 4: A list of tricky forms in the draft
+## PR 4 (done): A list of tricky forms in the draft
 
 A tricky form's text is in `edits.trickyForm1Prompt` and `edits.trickyForm1Answer`, and its images are in `media.promptImages`.
 `edits` can also hold any of the note's fields, though only some have a text box.
 
 - The draft gets `trickyForms`, a pair of `{ prompt, answer, images }`, since the note type has room for two. `promptImages` goes.
 - `edits` can hold only `readingHint`, `forms` and `comments`.
-- Only `to-note`, `from-note` and the ids that the save bar links to know a tricky form's field names.
+- Only `to-note`, `from-note` and the components that label a tricky form's boxes know its field names, from `TRICKY_FORM_FIELDS`.
+- `TextField` takes one field's text and not all of `edits`, and `setEdit` goes. `fillTrickyForm` shows the form that it fills in.
 - The components change only as much as the new shape needs, since `detect-tricky-forms.md` replaces two of them.
 - Tests: `tricky-forms.test.ts` still owns how many forms a draft uses, and the `to-note` and `from-note` tests own the fields.
 
@@ -132,7 +133,7 @@ ask separately whether the word is new. The markup then combines them again.
 ## Bugs found
 
 1. **A comment in `from-note.ts` explains a line that is gone.** “No field holds the choice, so it is made again on each save” was
-   about `noImage`, and now sits above `promptImages`. PR 4 removes it.
+   about `noImage`, and now sits above `promptImages`. PR 4 removed it.
 
 ## Verification
 

@@ -1,10 +1,10 @@
 <script lang="ts">
-import type { FieldKey, FieldValues } from '@anki-hebrew/anki/note-type.ts';
 import type { PrefillChoices } from '@anki-hebrew/card/entry/prefill.ts';
 import { inputName, wordLabel } from '@anki-hebrew/card/input-names.ts';
 import { type CardInputsDraft, hebrewWord, requiresPointedWord } from '@anki-hebrew/card/inputs.ts';
 import type { Held } from '@anki-hebrew/card/note/changed-from.ts';
 import type { UnofferedValues } from '@anki-hebrew/card/note/from-note.ts';
+import type { TrickyForm, TrickyForms } from '@anki-hebrew/card/tricky-forms.ts';
 import { spellsWord } from '@anki-hebrew/hebrew/spelling/keys.ts';
 import { inputId } from '#lib/input-ids.ts';
 import TextInput from '../ui/TextInput.svelte';
@@ -18,18 +18,16 @@ let {
   held,
   choices,
   unoffered,
-  edits,
-  shownFields,
-  onedit,
+  trickyForms,
+  onusetrickyform,
 }: {
   inputs: CardInputsDraft;
   held: Held<CardInputsDraft>;
   choices: PrefillChoices;
   // What a loaded note holds for a chip that no chip offers.
   unoffered: UnofferedValues;
-  edits: FieldValues;
-  shownFields: readonly FieldKey[];
-  onedit: (field: FieldKey, value: string) => void;
+  trickyForms: TrickyForms;
+  onusetrickyform: (trickyForm: TrickyForm, text: Pick<TrickyForm, 'prompt' | 'answer'>) => void;
 } = $props();
 
 // Only a warning, since a correct spelling can fail the comparison.
@@ -78,9 +76,8 @@ const misspellsWord = $derived(
       noun={inputs.noun}
       wordPointed={inputs.wordPointed}
       meanings={inputs.meanings}
-      {edits}
-      {shownFields}
-      onuse={onedit}
+      {trickyForms}
+      onuse={onusetrickyform}
     />
   {:else if inputs.partOfSpeech === 'verb'}
     <VerbInputs

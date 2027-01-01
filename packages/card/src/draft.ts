@@ -1,11 +1,12 @@
 // Everything the editor holds of the card itself, which a note loaded from Anki would fill. The
 // dictionary entry picked and Anki's status belong to the session, not the card, so they stay out.
 
-import type { FieldValues, TrickyFormPrompt } from '@anki-hebrew/anki/note-type.ts';
 import type { Attachment, RecordedForm } from './attachments.ts';
 import { blankExample, type Example } from './examples.ts';
 import { type CardInputsDraft, emptyInputsDraft } from './inputs.ts';
 import { meaningsOnCard } from './meanings/line.ts';
+import type { ShownField } from './note/shown-fields.ts';
+import { blankTrickyForm, type TrickyForms } from './tricky-forms.ts';
 
 // A recording of each form the note quizzes: the word, and a verb's past, since neither form
 // predicts the other. Either may be blank.
@@ -13,17 +14,18 @@ export type Recordings = Record<RecordedForm, Attachment | undefined>;
 
 export type MediaDraft = {
   images: Attachment[];
-  // Kept while another part of speech hides the tricky forms, as their text is.
-  promptImages: Record<TrickyFormPrompt, Attachment[]>;
   // The verb past's recording is kept while the note holds no past, as the past's inputs are.
   audio: Recordings;
 };
 
+/** The fields with a textarea, as the learner typed them. `Examples` has a row each instead. */
+export type Edits = Partial<Record<Exclude<ShownField, 'examples'>, string>>;
+
 export type CardDraft = {
   inputs: CardInputsDraft;
-  // Each shown field's textarea, as the learner typed it.
-  edits: FieldValues;
-  // `Examples`, a row each, which has no textarea in `edits`.
+  edits: Edits;
+  // Kept while another part of speech hides them.
+  trickyForms: TrickyForms;
   examples: Example[];
   media: MediaDraft;
 };
@@ -32,10 +34,10 @@ export function emptyCardDraft(): CardDraft {
   return {
     inputs: emptyInputsDraft(),
     edits: {},
+    trickyForms: [blankTrickyForm(), blankTrickyForm()],
     examples: [blankExample()],
     media: {
       images: [],
-      promptImages: { trickyForm1Prompt: [], trickyForm2Prompt: [] },
       audio: { word: undefined, verbPast: undefined },
     },
   };

@@ -5,6 +5,7 @@ import fieldNames from '@anki-hebrew/tests/fixtures/anki/model-field-names-hebre
 import { describe, expect, test } from 'vitest';
 import { type CardDraft, emptyCardDraft, type MediaDraft } from '../draft.ts';
 import { meaningsToAnkiFieldHtml } from '../meanings/html.ts';
+import { blankTrickyForm } from '../tricky-forms.ts';
 import { draftFromNote } from './from-note.ts';
 import { attachmentsToStore, noteFields, noteToSave } from './to-note.ts';
 
@@ -34,7 +35,7 @@ describe('noteFields', () => {
       expect(
         noteFields({
           composed: { forms: 'plural: דָּגִים' },
-          edits: { forms: 'feminine: דָּגָה', binyan: "pi'el" },
+          edits: { forms: 'feminine: דָּגָה' },
           shownFields: ['comments'],
         }),
       ).toEqual({ ...blankFields, Forms: 'plural: דָּגִים' });
@@ -64,16 +65,20 @@ describe('noteFields', () => {
       ).toEqual({ ...blankFields, Images: `${imageHtml}${imageHtml}` });
     });
 
-    test("puts a shown tricky form prompt's images after its text", () => {
+    test("puts a tricky form prompt's images after its text", () => {
       expect(
         noteFields({
           composed: {},
-          edits: { trickyForm1Prompt: 'female dog' },
-          shownFields: ['trickyForm1Prompt'],
-          media: media({ promptImages: { trickyForm1Prompt: [image], trickyForm2Prompt: [] } }),
+          edits: {},
+          shownFields: [],
+          trickyForms: [{ prompt: 'female dog', answer: 'כַּלְבָּה', images: [image] }],
           storedAs,
         }),
-      ).toEqual({ ...blankFields, 'Tricky form 1 prompt': `female dog${imageHtml}` });
+      ).toEqual({
+        ...blankFields,
+        'Tricky form 1 prompt': `female dog${imageHtml}`,
+        'Tricky form 1 answer': 'כַּלְבָּה',
+      });
     });
 
     test('lets a tricky form prompt be only an image', () => {
@@ -81,24 +86,11 @@ describe('noteFields', () => {
         noteFields({
           composed: {},
           edits: {},
-          shownFields: ['trickyForm2Prompt'],
-          media: media({ promptImages: { trickyForm1Prompt: [], trickyForm2Prompt: [image] } }),
+          shownFields: [],
+          trickyForms: [blankTrickyForm(), { ...blankTrickyForm(), images: [image] }],
           storedAs,
         }),
       ).toEqual({ ...blankFields, 'Tricky form 2 prompt': imageHtml });
-    });
-
-    test("ignores a hidden tricky form prompt's images", () => {
-      expect(
-        noteFields({
-          composed: {},
-          edits: {},
-          shownFields: ['comments'],
-          media: media({
-            promptImages: { trickyForm1Prompt: [image], trickyForm2Prompt: [image] },
-          }),
-        }),
-      ).toEqual(blankFields);
     });
 
     test('fills Audio with a sound under the name Anki used', () => {
@@ -190,22 +182,20 @@ describe('attachmentsToStore', () => {
   const media: MediaDraft = {
     ...emptyCardDraft().media,
     images: [first],
-    promptImages: { trickyForm1Prompt: [second], trickyForm2Prompt: [first] },
   };
 
-  const shownComments = { shownFields: ['comments'], withVerbPast: false } as const;
+  const noTrickyForms = { trickyForms: [], withVerbPast: false };
 
   test('gives each file once, wherever else the note holds it', () => {
     expect(
       attachmentsToStore(media, {
-        shownFields: ['trickyForm1Prompt', 'trickyForm2Prompt'],
+        trickyForms: [
+          { ...blankTrickyForm(), images: [second] },
+          { ...blankTrickyForm(), images: [first] },
+        ],
         withVerbPast: false,
       }),
     ).toEqual([first, second]);
-  });
-
-  test("leaves out a hidden tricky form prompt's images", () => {
-    expect(attachmentsToStore(media, shownComments)).toEqual([first]);
   });
 
   test('gives the audio too', () => {
@@ -217,7 +207,7 @@ describe('attachmentsToStore', () => {
     expect(
       attachmentsToStore(
         { ...media, audio: { word: recording, verbPast: undefined } },
-        shownComments,
+        noTrickyForms,
       ),
     ).toEqual([first, recording]);
   });
@@ -229,11 +219,11 @@ describe('attachmentsToStore', () => {
       blob: new Blob(['mp3']),
     } as const;
     const withPast = { ...media, audio: { word: undefined, verbPast } };
-    expect(attachmentsToStore(withPast, { ...shownComments, withVerbPast: true })).toEqual([
+    expect(attachmentsToStore(withPast, { ...noTrickyForms, withVerbPast: true })).toEqual([
       first,
       verbPast,
     ]);
-    expect(attachmentsToStore(withPast, shownComments)).toEqual([first]);
+    expect(attachmentsToStore(withPast, noTrickyForms)).toEqual([first]);
   });
 
   test('leaves out what Anki already holds', () => {
@@ -245,7 +235,7 @@ describe('attachmentsToStore', () => {
           images: [held, first],
           audio: { word: { kind: 'stored', filename: 'a.mp3' }, verbPast: undefined },
         },
-        shownComments,
+        noTrickyForms,
       ),
     ).toEqual([first]);
   });
@@ -258,7 +248,11 @@ describe('noteToSave', () => {
   const image = { kind: 'new', filename: 'paste-a.jpg', blob: new Blob(['a']) } as const;
 
   test('composes a new word that still has no picture', () => {
-    const { attachments, fieldsWith } = noteToSave({ ...draft, media: emptyCardDraft().media });
+    const { attachments, fieldsWith } = noteToSave({
+      ...draft,
+      trickyForms: [{ ...draft.trickyForms[0], images: [] }, blankTrickyForm()],
+      media: emptyCardDraft().media,
+    });
     expect(attachments).toEqual([]);
     expect(fieldsWith(new Map())).toEqual({
       ...held,
@@ -280,6 +274,22 @@ describe('noteToSave', () => {
     expect(fieldsWith(new Map([['paste-a.jpg', 'paste-a-1.jpg']])).Images).toBe(
       '<div><img src="paste-a-1.jpg"></div>',
     );
+  });
+
+  test('leaves out the tricky forms while the part of speech hides them', () => {
+    const trickyForm = { prompt: 'female dog', answer: 'כַּלְבָּה', images: [image] };
+    const { attachments, fieldsWith } = noteToSave({
+      ...draft,
+      inputs: { ...draft.inputs, partOfSpeech: 'adverb' },
+      trickyForms: [trickyForm, trickyForm],
+    });
+    expect(attachments).toEqual([]);
+    expect(fieldsWith(new Map())).toMatchObject({
+      'Tricky form 1 prompt': '',
+      'Tricky form 1 answer': '',
+      'Tricky form 2 prompt': '',
+      'Tricky form 2 answer': '',
+    });
   });
 
   test('bolds the word in each example', () => {

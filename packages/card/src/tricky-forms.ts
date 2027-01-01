@@ -1,24 +1,35 @@
-import {
-  type FieldKey,
-  TRICKY_FORM_ANSWERS,
-  type TrickyFormPrompt,
-} from '@anki-hebrew/anki/note-type.ts';
-import type { CardDraft } from './draft.ts';
+import { PARTS_OF_SPEECH, type PartOfSpeech } from '@anki-hebrew/hebrew/part-of-speech.ts';
+import type { Attachment } from './attachments.ts';
 
-/** Each tricky form by its prompt, the first before the second. */
-export const TRICKY_FORM_PROMPTS = Object.keys(TRICKY_FORM_ANSWERS) as TrickyFormPrompt[];
+export type TrickyForm = {
+  prompt: string;
+  answer: string;
+  // Shown with the prompt, which may be only an image.
+  images: Attachment[];
+};
 
-export function trickyFormFields(prompt: TrickyFormPrompt): FieldKey[] {
-  return [prompt, TRICKY_FORM_ANSWERS[prompt]];
+/** The note type has room for two. */
+export type TrickyForms = [TrickyForm, TrickyForm];
+
+export function blankTrickyForm(): TrickyForm {
+  return { prompt: '', answer: '', images: [] };
 }
 
-/** How many tricky forms `draft` uses, counting a blank first one before a second in use. */
-export function trickyFormsUsed({ edits, media }: Pick<CardDraft, 'edits' | 'media'>): number {
+// An adverb never changes form, so it has no unusual one to quiz.
+export const PARTS_OF_SPEECH_WITH_TRICKY_FORMS = PARTS_OF_SPEECH.filter(
+  (partOfSpeech) => partOfSpeech !== 'adverb',
+);
+
+export function takesTrickyForms(partOfSpeech: PartOfSpeech | undefined): boolean {
+  return PARTS_OF_SPEECH_WITH_TRICKY_FORMS.some((each) => each === partOfSpeech);
+}
+
+/** How many of `trickyForms` are in use, counting a blank first one before a second in use. */
+export function trickyFormsUsed(trickyForms: TrickyForms): number {
   return (
-    TRICKY_FORM_PROMPTS.findLastIndex(
-      (prompt) =>
-        trickyFormFields(prompt).some((field) => (edits[field] ?? '').trim() !== '') ||
-        media.promptImages[prompt].length > 0,
+    trickyForms.findLastIndex(
+      ({ prompt, answer, images }) =>
+        prompt.trim() !== '' || answer.trim() !== '' || images.length > 0,
     ) + 1
   );
 }
